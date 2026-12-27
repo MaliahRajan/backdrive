@@ -1,0 +1,22 @@
+---
+import StudyLayout from '../layouts/StudyLayout.astro';
+import { PRICE } from '../lib/access';
+import Plans from '../components/Plans.astro';
+---
+<StudyLayout title="Pricing" description="Free lessons, and one payment for the rest." page="pricing" crumbs={[{ label: 'Pricing' }]}>
+  <header class="card pad"><h1 class="h1">One <i>payment</i></h1><p class="lede">Lessons 1 to 3 and the Duck Lab are free. One payment opens all eleven lessons and projects.</p></header>
+  <div class="pass">
+    <div class="face front">
+      <span class="kicker">BACKDRIVE · MEMBER'S PASS</span>
+      <p class="big">{PRICE.label} <i>once</i></p>
+      <span class="kicker">HOLDER<br />YOUR NAME HERE</span>
+      <span class="chipdot" aria-hidden="true"></span>
+    </div>
+    <div class="face back">
+      <ul><li>All eleven lessons and labs</li><li>All eleven project guides</li><li>No subscription</li></ul>
+      <span class="kicker">VALID FOR LIFE OF THE SERVICE</span>
+    </div>
+  </div>
+  <h2 class="sr">Plans</h2>
+  <Plans />
+</StudyLayout>

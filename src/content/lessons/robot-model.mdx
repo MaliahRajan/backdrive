@@ -1,0 +1,107 @@
+---
+order: 5
+module: simulate
+title: "Model your"
+em: "robot"
+summary: "Turn a physical robot into numbers a simulator understands, reading Microduck's real model files."
+minutes: 25
+repo: { name: "microduck_rl", url: "https://github.com/pollen-robotics/microduck_rl", license: "Apache-2.0" }
+parts:
+  - { title: "A tree of bodies", goal: "Describe a robot as bodies nested inside bodies, joined by joints." }
+  - { title: "Joints and limits", goal: "Give every joint an axis and a range that matches the hardware." }
+  - { title: "Motors that behave like motors", goal: "Explain why the actuator model decides whether training transfers." }
+remember:
+  - "A model is a tree: each body hangs from a parent."
+  - "A joint needs an axis, a range and friction values."
+  - "Position commands go through a gain and a force limit, not instantly to the angle."
+  - "Visual shapes and collision shapes can differ."
+recap:
+  - { head: "Structure", points: ["worldbody, then nested bodies", "Geoms give shape and mass"] }
+  - { head: "Joints", points: ["Hinge with axis and range", "Damping, friction loss, armature"] }
+  - { head: "Actuators", points: ["Position actuator: kp and forcerange", "Fit the values to the real servo"] }
+glossary:
+  - { term: "Body", def: "A rigid piece that moves as one." }
+  - { term: "Geom", def: "A shape attached to a body, used for collision, mass or looks." }
+  - { term: "Armature", def: "Extra inertia at a joint, such as a spinning motor seen through gears." }
+  - { term: "kp", def: "How hard the position controller pushes per radian of error." }
+  - { term: "Force range", def: "The most torque the motor is allowed to produce." }
+tryIt:
+  need: ["pip install mujoco", "The microduck_rl repository"]
+  look: ["robot_walk.xml: the joint names and ranges for one leg", "joints_properties.xml: several actuator fits, and which one is chosen"]
+links:
+  - { title: "Microduck model files", url: "https://github.com/pollen-robotics/microduck_rl/tree/main/src/mjlab_microduck/robot/microduck" }
+  - { title: "MJCF XML reference", url: "https://mujoco.readthedocs.io/en/stable/XMLreference.html" }
+  - { title: "BAM: better actuator models", url: "https://github.com/Rhoban/bam" }
+---
+
+The simulator from lesson 4 knows nothing about your robot until you write it down. MuJoCo reads **MJCF**, an XML format. You'll read the one for Microduck, a small two-legged robot, and build a leg of your own.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A robot is a **tree**. The trunk is the root; each leg is a chain hanging from it; the head is another. In MJCF you nest a `<body>` inside its parent, and put a `<joint>` in the child to say how it can move relative to that parent.
+
+<Flow n="1" caption="One Microduck leg as a chain, from the trunk down." items={[{t:"trunk",hot:true},{t:"hip yaw"},{t:"hip roll"},{t:"hip pitch"},{t:"knee"},{t:"ankle"}]} />
+
+<Term name="Kinematic tree">
+The parent and child structure of a robot. Moving a joint moves everything below it and nothing above.
+</Term>
+
+<Turn id="robot-model:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A **hinge** turns about one axis. Its `range` says how far, in radians in Microduck's files. The range should match what the real parts allow, or the simulator will learn moves the robot can't make.
+
+| Joint | Range in the model | In degrees |
+| --- | --- | --- |
+| left_hip_yaw | −0.436 to 0.524 | −25° to 30° |
+| left_hip_roll | ±0.384 | ±22° |
+| left_hip_pitch | ±1.571 | ±90° |
+| left_knee | ±1.571 | ±90° |
+
+<Lab id="robot-model" title="Build a two-joint leg" note="A side view in a flat plane. The XML shows the matching MJCF structure; a full model also needs masses, inertia and collision shapes." />
+
+<Term name="Forward kinematics">
+Working out where the foot is from the joint angles. It's the sum done in the drawing above.
+</Term>
+
+<Turn id="robot-model:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Commanding 30° doesn't put a joint at 30°. The motor pushes in proportion to the error (`kp`), up to a limit (`forcerange`), while damping and friction resist. Microduck's chosen settings are:
+
+```xml
+<joint damping="0.053" frictionloss="0.0048" armature="0.0018"/>
+<position kp="0.55" kv="0.0" forcerange="-0.96 0.96"/>
+```
+
+<Example k="3.1" title="Where does the joint settle?" problem="A joint with kp = 0.55 N·m per radian holds against a steady 0.055 N·m load. How far short of its target does it stop?" steps={[{do:"Balance motor torque and load",math:"kp × error = 0.055"},{do:"Solve for error",math:"error = 0.055 ÷ 0.55 = 0.1 rad"}]} answer="About 0.1 rad, or 5.7°. A policy trained with a perfect motor would not expect this sag." />
+
+The repository goes further and uses a detailed actuator model, BAM, with voltage control and load-dependent friction.
+
+<Term name="System identification">
+Measuring a real part and adjusting the model until both behave alike.
+</Term>
+
+<Turn id="robot-model:t3" />
+
+</Part>
+
+<Meet interview="'Why does your simulated robot look right but train badly?' Mention wrong inertias, missing limits, self-collision and an idealised motor." job="Loading a model and printing its joints is the fastest sanity check. Run it from inside the folder holding the XML and its meshes.">
+
+```python
+import mujoco
+
+model = mujoco.MjModel.from_xml_path('robot_walk.xml')
+for i in range(model.njnt):
+    name = model.joint(i).name
+    low, high = model.jnt_range[i]
+    print(f'{name:20s} {low:+.3f} {high:+.3f}')
+```
+
+</Meet>

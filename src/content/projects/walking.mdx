@@ -1,0 +1,23 @@
+---
+lesson: walking
+title: "Train something small"
+summary: "Run one training job, watch the result and read its reward terms."
+time: "an afternoon"
+needs: ["uv, as the Playground README describes", "A GPU is strongly advised for walking; a small arm task can start on a CPU"]
+done: "You have watched a trained policy play, and can say what each large reward term asks for."
+---
+## Steps
+
+1. Follow the Playground README to train the small arm task.
+2. Play the result with its `play` command and watch it.
+3. With an NVIDIA GPU, train Microduck's walk:
+
+```bash
+git clone https://github.com/pollen-robotics/microduck_rl
+cd microduck_rl
+uv run train Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096
+```
+
+4. Change one weight, train again, and compare the videos, not only the reward curve.
+
+Training can take hours and cloud GPUs cost money. Check prices before you start one.

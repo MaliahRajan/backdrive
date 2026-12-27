@@ -1,0 +1,39 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const link = z.object({ title: z.string(), url: z.url() });
+
+const lessons = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/lessons' }),
+  schema: z.object({
+    order: z.number().int(),
+    module: z.enum(['build', 'simulate', 'ship']),
+    /** The heading is `title` followed by `em` in italic. */
+    title: z.string(),
+    em: z.string(),
+    summary: z.string(),
+    minutes: z.number(),
+    repo: z.object({ name: z.string(), url: z.url(), license: z.string() }),
+    parts: z.array(z.object({ title: z.string(), goal: z.string() })).min(3).max(4),
+    remember: z.array(z.string()).min(3),
+    recap: z.array(z.object({ head: z.string(), points: z.array(z.string()) })),
+    glossary: z.array(z.object({ term: z.string(), def: z.string() })),
+    tryIt: z.object({ need: z.array(z.string()), look: z.array(z.string()) }),
+    links: z.array(link).min(2),
+  }),
+});
+
+const projects = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/projects' }),
+  schema: z.object({
+    lesson: z.string(),
+    title: z.string(),
+    summary: z.string(),
+    time: z.string(),
+    needs: z.array(z.string()),
+    done: z.string(),
+  }),
+});
+
+export const collections = { lessons, projects };

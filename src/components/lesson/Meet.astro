@@ -1,0 +1,11 @@
+---
+const { interview, job } = Astro.props;
+---
+<section class="section" id="meet" data-part>
+  <h2>Where you'll <i>meet it</i></h2>
+  <h3>In interviews</h3>
+  <p>{interview}</p>
+  <h3>On the bench</h3>
+  <p>{job}</p>
+  <slot />
+</section>

@@ -1,0 +1,22 @@
+---
+lesson: robot-hat
+title: "Read a real robot board"
+summary: "Trace power, sensor and servo paths through the Robot HAT schematics."
+time: "2 hours"
+needs: ["KiCad 9 or newer", "git"]
+done: "You can draw, from memory, how power and each data link reach their parts."
+---
+## Steps
+
+1. Get the files and open the project in KiCad.
+
+```bash
+git clone https://github.com/pollen-robotics/elec_RPI_Robot_HAT
+```
+
+2. On the power sheet, follow the input from the motor connector to each regulator. Note the voltages.
+3. On the sensor sheet, find the IMU and which I²C lines reach the Pi header.
+4. On the servo sheet, find the chips that switch the direction of the data line.
+5. Write one paragraph per sheet in your own words.
+
+If you have the board and a Pi Zero 2 W, follow the README to bring it up, power first.

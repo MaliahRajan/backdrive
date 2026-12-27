@@ -1,0 +1,30 @@
+/* Lesson pages: each part is its own sheet with a folder tab. */
+.body.sheets { background: none; box-shadow: none; padding: 0; }
+.sheets .prose { max-width: 860px; }
+.sheets .open, .sheets .part, .sheets .section, .sheets .lfoot { background: var(--card); box-shadow: var(--lift-1); border-radius: 22px; }
+.sheets .open { border: 0; padding: 36px clamp(20px, 5vw, 48px); background: color-mix(in srgb, var(--tint) 62%, var(--card)); }
+.sheets .lead > p, .sheets .lead > ul, .sheets .lead > ol { padding-inline: clamp(20px, 5vw, 48px); }
+.sheets .part, .sheets .section { position: relative; margin-top: 62px; padding: 0 clamp(20px, 5vw, 48px) 24px; scroll-margin-top: 100px; }
+.sheets .part-head { margin: 0 calc(-1 * clamp(20px, 5vw, 48px)) 26px; padding: 26px clamp(20px, 5vw, 48px) 22px; border-radius: 0 22px 0 0; background: color-mix(in srgb, var(--tint) 62%, var(--card)); }
+.sheets .part-n { position: absolute; top: -34px; left: 0; width: 76px; height: 34px; border-radius: 12px 12px 0 0; background: color-mix(in srgb, var(--tint) 62%, var(--card)); color: var(--orange-ink); font-size: 19px; }
+.sheets .part { border-top-left-radius: 0; }
+.sheets .part-head h2 { font-style: normal; }
+.sheets .section { padding-top: 30px; margin-top: 24px; }
+.sheets .lfoot { border: 0; padding: 20px; margin-top: 24px; }
+.sheets .ex { padding-left: 52px; background:
+    linear-gradient(90deg, transparent 33px, color-mix(in srgb, var(--orange) 55%, transparent) 33px 34.5px, transparent 34.5px),
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 24px 100%,
+    var(--card);
+  background-blend-mode: normal; box-shadow: var(--lift-1); }
+.sheets .term { border: 0; border-radius: 6px; padding: 18px 22px 8px; box-shadow: var(--lift-2); background: var(--card); }
+.sheets .term dfn { font: 750 21px/1.3 var(--display); padding-bottom: 10px; margin-bottom: 0; border-bottom: 2px solid var(--orange); }
+.prose .term p, .sheets.body .term p { line-height: 30px; background: repeating-linear-gradient(transparent 0 29px, var(--rule) 29px 30px); padding: 0; }
+.sheets .quiz { border: 0; background: color-mix(in srgb, var(--tint) 62%, var(--card)); }
+.sheets .section > .quiz:first-of-type { margin-top: 0; }
+:root[data-theme="dark"] .sheets .open, :root[data-theme="dark"] .sheets .part-head, :root[data-theme="dark"] .sheets .part-n, :root[data-theme="dark"] .sheets .quiz { background: color-mix(in srgb, var(--tint) 13%, var(--card-2)); }
+:root[data-theme="dark"] .sheets .ex { background: var(--card-2); border-left: 3px solid var(--orange); padding-left: 24px; }
+@media (max-width: 620px) {
+  .sheets .ex { padding-left: 44px; padding-right: 16px; }
+  .sheets .lead > p, .sheets .lead > ul, .sheets .lead > ol { padding-inline: 8px; }
+}

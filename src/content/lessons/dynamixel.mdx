@@ -1,0 +1,111 @@
+---
+order: 3
+module: build
+title: "Spin a"
+em: "servo"
+summary: "A smart servo is a motor you talk to in bytes. Read the packet, write one, and move a joint."
+minutes: 30
+repo: { name: "DynamixelSDK", url: "https://github.com/ROBOTIS-GIT/DynamixelSDK", license: "Apache-2.0" }
+parts:
+  - { title: "A motor that listens", goal: "Say what a smart servo does that a plain motor can't." }
+  - { title: "The packet", goal: "Read a Protocol 2.0 instruction packet byte by byte." }
+  - { title: "The control table", goal: "Move a joint by writing the right values in the right order." }
+remember:
+  - "A smart servo has a motor, gears, a position sensor and its own controller."
+  - "A packet is header, ID, length, instruction, parameters, CRC."
+  - "Multi-byte numbers are sent low byte first."
+  - "Turn torque on before you expect movement. On X-series, 4096 ticks is one turn."
+recap:
+  - { head: "Hardware", points: ["One bus, many servos, unique IDs", "XL330: 3.7 to 6 V, 4096 ticks per turn"] }
+  - { head: "Protocol", points: ["FF FF FD 00 starts every packet", "A 16-bit CRC ends it"] }
+  - { head: "Addresses", points: ["64 torque enable", "116 goal position", "132 present position"] }
+glossary:
+  - { term: "Servo", def: "A motor that holds a commanded position using feedback." }
+  - { term: "Control table", def: "Numbered memory inside the servo. You read and write it to control it." }
+  - { term: "CRC", def: "A check value computed from the bytes, so damage on the wire is noticed." }
+  - { term: "Little-endian", def: "Low byte first." }
+  - { term: "Torque enable", def: "The switch that lets the motor apply force." }
+tryIt:
+  need: ["pip install dynamixel-sdk", "Optional: one X-series servo and a USB adapter"]
+  look: ["The read_write example in the SDK's Python tests", "What happens to the goal write when torque is off"]
+links:
+  - { title: "Protocol 2.0 reference (ROBOTIS e-Manual)", url: "https://emanual.robotis.com/docs/en/dxl/protocol2/" }
+  - { title: "XL330-M288 datasheet page", url: "https://emanual.robotis.com/docs/en/dxl/x/xl330-m288/" }
+  - { title: "Python examples in DynamixelSDK", url: "https://github.com/ROBOTIS-GIT/DynamixelSDK/tree/main/python" }
+---
+
+Lesson 2 gave the robot a bus. Now something on the bus has to move. DYNAMIXEL servos are common in small robots, and the XL330 is the one Microduck's training repository models on a test bench.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A plain motor spins faster with more voltage and knows nothing else. A **smart servo** adds gears, a position sensor and a small controller. You say "go to this angle", and it works until it gets there. It can also tell you where it actually is.
+
+The XL330-M288 is tiny. At 5 V it stalls at about 0.52 N·m and turns at about 103 rpm with no load.
+
+<Example k="1.1" title="Can it hold the weight?" problem="A servo holds a 100 g foot at the end of a level 10 cm arm. Is 0.52 N·m enough?" steps={[{do:"Find the force",math:"0.1 kg × 9.81 = 0.98 N"},{do:"Multiply by the lever arm",math:"0.98 N × 0.10 m = 0.098 N·m"},{do:"Compare with stall torque",math:"0.098 ÷ 0.52 ≈ 19 %",why:"Stall torque is the absolute limit, so you want plenty of margin below it."}]} answer="Yes, at about a fifth of stall torque. At 40 cm it would need most of it." />
+
+<Term name="Feedback">
+Measuring the result and correcting the command. Without it a motor only hopes it arrived.
+</Term>
+
+<Turn id="dynamixel:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The computer sends an **instruction packet**; the servo replies with a status packet. Every instruction starts `FF FF FD 00`, then the ID, a two-byte length, the instruction, its parameters, and a two-byte **CRC**.
+
+This is the whole "are you there?" message for servo 1:
+
+```text
+FF FF FD 00 | 01 | 03 00 | 01   | 19 4E
+header      | ID | length| ping | CRC
+```
+
+The length is 3 because it counts the instruction and the two CRC bytes. Build other packets here:
+
+<Lab id="dynamixel" title="Build and send a packet" note="The bytes and CRC are computed as Protocol 2.0 specifies. The servo itself is simulated, with ID 1 and torque off at the start." />
+
+<Term name="Byte stuffing">
+If the pattern FF FF FD appears inside a packet's body, an extra FD is added so it isn't mistaken for a new header. The SDK does this for you.
+</Term>
+
+<Turn id="dynamixel:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The servo's memory is a **control table**. Each setting lives at an address, and writing there changes behaviour. For X-series servos three addresses get you moving: torque enable at **64**, goal position at **116** (4 bytes) and present position at **132** (4 bytes).
+
+A full turn is **4096 ticks**, so 90° is tick 1024.
+
+<Flow n="2" caption="The order that works. Skip the first write and nothing moves." items={[{t:"torque on",s:"write 1 to 64",hot:true},{t:"goal",s:"write ticks to 116"},{t:"read",s:"read 132"},{t:"repeat",s:"until close enough"}]} />
+
+<Term name="Daisy chain">
+Servos plugged one into the next on a single cable. Each needs its own ID, or two will answer at once.
+</Term>
+
+<Turn id="dynamixel:t3" />
+
+</Part>
+
+<Meet interview="'The servo acknowledges every command but never moves.' Check torque enable, operating mode and position limits before blaming the cable." job="The Python SDK hides the framing. You open a port, choose protocol 2.0, and read or write by address.">
+
+```python
+from dynamixel_sdk import PortHandler, PacketHandler
+
+port = PortHandler('/dev/ttyUSB0')   # change to your adapter
+bus = PacketHandler(2.0)
+port.openPort()
+port.setBaudRate(57600)
+
+bus.write1ByteTxRx(port, 1, 64, 1)       # ID 1: torque on
+bus.write4ByteTxRx(port, 1, 116, 1024)   # goal: 90 degrees
+pos, result, error = bus.read4ByteTxRx(port, 1, 132)
+print(pos)
+port.closePort()
+```
+
+</Meet>

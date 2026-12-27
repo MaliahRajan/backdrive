@@ -1,0 +1,110 @@
+---
+order: 8
+module: ship
+title: "Give it"
+em: "eyes"
+summary: "An image is a grid of numbers. Find an object in it with blur, threshold, edges and a centre point."
+minutes: 30
+repo: { name: "OpenCV", url: "https://github.com/opencv/opencv", license: "Apache-2.0" }
+parts:
+  - { title: "Pixels are numbers", goal: "Read an image as an array, and know its colour order." }
+  - { title: "Clean, then decide", goal: "Use blur and threshold to separate an object from its background." }
+  - { title: "From pixels to action", goal: "Turn a mask into a position and a steering command." }
+remember:
+  - "A colour image is height × width × 3 numbers, in BGR order in OpenCV."
+  - "Blur trades detail for less noise."
+  - "For coloured objects, threshold in HSV, not BGR."
+  - "A robot needs a number to act on, such as how far the target is from centre."
+recap:
+  - { head: "Capture", points: ["VideoCapture gives frames", "Check the frame arrived"] }
+  - { head: "Process", points: ["GaussianBlur", "inRange or threshold", "Canny for edges"] }
+  - { head: "Decide", points: ["findContours and moments", "Error from image centre"] }
+glossary:
+  - { term: "Pixel", def: "One point of an image." }
+  - { term: "Kernel", def: "A small window of weights moved across an image." }
+  - { term: "Mask", def: "A black and white image marking the pixels you want." }
+  - { term: "HSV", def: "Colour as hue, saturation and value." }
+  - { term: "Centroid", def: "The average position of a shape." }
+tryIt:
+  need: ["pip install opencv-python numpy", "A webcam and a brightly coloured object"]
+  look: ["How the mask changes when the light changes", "What blur does to a small, far object"]
+links:
+  - { title: "OpenCV Python tutorials", url: "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html" }
+  - { title: "Thresholding", url: "https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html" }
+  - { title: "Canny edge detection", url: "https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html" }
+---
+
+A camera hands the robot a few hundred thousand numbers, thirty times a second. Vision means turning them into one useful sentence: "the ball is a little to the left". **OpenCV** is the standard free library for the steps in between.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A grey image is a grid of brightness values from 0 to 255. A colour image has three per pixel. OpenCV stores them **blue, green, red**, not the usual red, green, blue, which surprises everyone once.
+
+<Example k="1.1" title="How many numbers per second?" problem="A 640 × 480 colour camera runs at 30 frames per second." steps={[{do:"Pixels per frame",math:"640 × 480 = 307,200"},{do:"Three values each",math:"× 3 = 921,600 bytes"},{do:"Thirty frames",math:"× 30 ≈ 27.6 million bytes per second"}]} answer="About 28 MB a second, which is why robots often shrink frames before processing them." />
+
+<Term name="Frame">
+One still image from a video stream.
+</Term>
+
+<Turn id="opencv:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Real images are noisy. A **blur** averages each pixel with its neighbours, so single bright specks fade. A **threshold** then makes a yes or no decision per pixel. Try it: the goal is a mask that holds the ball and nothing else.
+
+<Lab id="opencv" title="Find the ball" note="A small drawn scene with added noise, processed by simplified versions of box blur, threshold and Sobel edges. OpenCV offers faster and better versions of each." />
+
+For a coloured object, convert to **HSV** first. Hue stays roughly steady as light dims, while blue, green and red all change.
+
+<Term name="Threshold">
+A cut-off: pixels above it become white, the rest black.
+</Term>
+
+<Turn id="opencv:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A mask is still a picture. Take the largest white region and compute its **centroid**. Then compare it with the middle of the image: that difference is your steering signal.
+
+<Flow n="1" caption="A full pipeline: each stage keeps less data and more meaning." items={[{t:"frame",s:"921,600 numbers"},{t:"blur"},{t:"mask",s:"yes or no per pixel"},{t:"largest contour"},{t:"error",s:"1 number",hot:true}]} />
+
+<Example k="3.1" title="Which way to turn?" problem="The image is 640 pixels wide and the ball's centre is at x = 480." steps={[{do:"Find the image centre",math:"640 ÷ 2 = 320"},{do:"Subtract",math:"480 − 320 = +160"},{do:"Scale to the range −1 to 1",math:"160 ÷ 320 = 0.5"}]} answer="Turn right, at half strength. A negative value would mean left." />
+
+<Term name="Contour">
+The outline of a connected region in a mask.
+</Term>
+
+<Turn id="opencv:t3" />
+
+</Part>
+
+<Meet interview="'Your colour tracker works at noon and fails at night.' Talk about exposure, HSV ranges, and when a learned detector is the better choice." job="A complete tracker for an orange object fits in a screen of code. Tune the two HSV bounds for your object and lighting.">
+
+```python
+import cv2 as cv
+import numpy as np
+
+cam = cv.VideoCapture(0)
+while True:
+    ok, frame = cam.read()
+    if not ok:
+        break
+    hsv = cv.cvtColor(cv.GaussianBlur(frame, (5, 5), 0), cv.COLOR_BGR2HSV)
+    mask = cv.inRange(hsv, np.array([5, 120, 120]), np.array([20, 255, 255]))
+    contours, _ = cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)
+    if contours:
+        m = cv.moments(max(contours, key=cv.contourArea))
+        if m['m00'] > 0:
+            x = m['m10'] / m['m00']
+            print('steer', (x - frame.shape[1] / 2) / (frame.shape[1] / 2))
+    cv.imshow('mask', mask)
+    if cv.waitKey(1) == ord('q'):
+        break
+cam.release()
+```
+
+</Meet>

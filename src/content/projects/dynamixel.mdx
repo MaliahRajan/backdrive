@@ -1,0 +1,39 @@
+---
+lesson: dynamixel
+title: "Make a servo sweep"
+summary: "Write a script that moves one servo back and forth and reports where it is."
+time: "1 to 2 hours"
+needs: ["One DYNAMIXEL X-series servo", "A USB adapter and a supply within the servo rating", "Python 3"]
+done: "The servo moves between 90° and 270° and your script prints positions close to each goal."
+---
+## Steps
+
+1. Install the SDK.
+
+```bash
+pip install dynamixel-sdk
+```
+
+2. Check the servo's datasheet page for voltage, then connect it. Keep fingers clear of the horn.
+3. Save and run this, with your port name. It assumes ID 1 and 57600 baud.
+
+```python
+import time
+from dynamixel_sdk import PortHandler, PacketHandler
+
+port = PortHandler('/dev/ttyUSB0')
+bus = PacketHandler(2.0)
+assert port.openPort() and port.setBaudRate(57600)
+bus.write1ByteTxRx(port, 1, 64, 1)
+try:
+    for goal in [1024, 3072] * 3:
+        bus.write4ByteTxRx(port, 1, 116, goal)
+        time.sleep(1.5)
+        pos, result, error = bus.read4ByteTxRx(port, 1, 132)
+        print(goal, pos, result, error)
+finally:
+    bus.write1ByteTxRx(port, 1, 64, 0)
+    port.closePort()
+```
+
+No hardware? Build the same packets in the lesson's lab and compare the bytes.

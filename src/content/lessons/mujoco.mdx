@@ -1,0 +1,118 @@
+---
+order: 4
+module: simulate
+title: "Simulate"
+em: "physics"
+summary: "Test a robot thousands of times without breaking it: models, state, timesteps and contact in MuJoCo."
+minutes: 30
+repo: { name: "MuJoCo", url: "https://github.com/google-deepmind/mujoco", license: "Apache-2.0" }
+parts:
+  - { title: "Model and state", goal: "Separate what a robot is from what it is doing right now." }
+  - { title: "One step at a time", goal: "See how the timestep and integrator decide whether a simulation can be trusted." }
+  - { title: "Contact and the reality gap", goal: "Name what a simulator gets wrong, and what to do about it." }
+remember:
+  - "The model is fixed; the data changes every step."
+  - "A simulator advances in small steps, and errors add up step by step."
+  - "MuJoCo's default Euler integrator is the semi-implicit kind."
+  - "Contact and friction are approximations. Never assume the real robot will match exactly."
+recap:
+  - { head: "Objects", points: ["MjModel: bodies, joints, motors", "MjData: positions, velocities, controls"] }
+  - { head: "Stepping", points: ["mj_step advances one timestep", "Default timestep 0.002 s"] }
+  - { head: "Trust", points: ["Too large a step goes unstable", "Randomise what you can't measure"] }
+glossary:
+  - { term: "MJCF", def: "MuJoCo's XML format for describing models." }
+  - { term: "qpos / qvel", def: "Joint positions and velocities: the heart of the state." }
+  - { term: "Timestep", def: "How much simulated time one step covers." }
+  - { term: "Integrator", def: "The rule that turns accelerations into the next state." }
+  - { term: "Sim-to-real gap", def: "The difference between simulated and real behaviour." }
+tryIt:
+  need: ["pip install mujoco", "The script below"]
+  look: ["Set the timestep to 0.02 and watch the energy", "Add a floor and drop the pendulum on it"]
+links:
+  - { title: "MuJoCo documentation: overview", url: "https://mujoco.readthedocs.io/en/stable/overview.html" }
+  - { title: "MuJoCo Python bindings", url: "https://mujoco.readthedocs.io/en/stable/python.html" }
+  - { title: "Numerical integration in MuJoCo", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html" }
+---
+
+Teaching a robot to walk means letting it fall tens of thousands of times. Real servos would not survive that. So it falls in a **simulator** first. MuJoCo is a free physics engine from Google DeepMind, built for jointed bodies that touch things.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+MuJoCo keeps two things apart. The **model** describes what never changes during a run: bodies, joints, masses, motors. The **data** holds what changes: joint positions (`qpos`), velocities (`qvel`) and motor commands (`ctrl`).
+
+<Flow n="1" caption="One model can feed many data objects, which is how thousands of robots are simulated side by side." items={[{t:"XML file",s:"you write it"},{t:"MjModel",s:"what it is"},{t:"MjData",s:"what it's doing",hot:true},{t:"mj_step",s:"advance, repeat"}]} />
+
+<Example k="1.1" title="Counting the state of a pendulum" problem="A pendulum has one hinge. How many numbers describe where it is and how it moves?" steps={[{do:"Count position numbers",math:"qpos = [angle]",why:"One hinge, one angle."},{do:"Count velocity numbers",math:"qvel = [angular velocity]"}]} answer="Two numbers. A free-floating robot body adds 7 position and 6 velocity numbers, because orientation is stored as a 4-number quaternion." />
+
+<Term name="Degrees of freedom">
+The number of independent ways a system can move. Each hinge adds one.
+</Term>
+
+<Turn id="mujoco:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A simulator doesn't solve motion in one go. It asks "what are the forces now?", moves forward a tiny **timestep**, and asks again. Each step is slightly wrong. Whether the errors cancel or pile up depends on the step size and the **integrator**.
+
+The pendulum below has no motor and, at first, no friction. Its energy should never grow.
+
+<Lab id="mujoco" title="Break a pendulum, then fix it" note="A one-joint pendulum written for this page to show the idea. It is not MuJoCo, which also handles contacts, constraints and many joints." />
+
+<Note label="Watch the names:">
+The integrator MuJoCo calls Euler, its default, is the **semi-implicit** kind: it updates velocity first, then uses the new velocity to update position. It also offers RK4, implicit and implicitfast.
+</Note>
+
+<Example k="2.1" title="The price of a small step" problem="You simulate 10 seconds. How many steps at a timestep of 0.002 s, and at 0.02 s?" steps={[{do:"Small step",math:"10 ÷ 0.002 = 5,000 steps"},{do:"Large step",math:"10 ÷ 0.02 = 500 steps",why:"Ten times less work, but each step is a rougher guess."}]} answer="5,000 against 500. Choose the largest step that stays stable and accurate enough." />
+
+<Term name="Instability">
+Error that grows each step until numbers explode. A robot that suddenly flies off the screen is the usual sign.
+</Term>
+
+<Turn id="mujoco:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Falling and walking are about **contact**. MuJoCo treats contact as slightly soft, which keeps the maths smooth and fast. Real floors, gears and cables behave differently: gears have play, friction varies, and commands arrive late.
+
+That difference is the **sim-to-real gap**. You shrink it by measuring what you can, and by **randomising** what you can't, so the controller learns to cope with a range instead of one perfect world. Microduck's training simulates gear backlash of about ±1° and delays commands by 15 to 30 ms.
+
+<Flow n="2" caption="Closing the gap is a loop, not a single step." items={[{t:"Measure",s:"mass, motor, delay"},{t:"Simulate"},{t:"Randomise",s:"friction, mass, pushes",hot:true},{t:"Test on robot"},{t:"Fix the model"}]} />
+
+<Term name="Domain randomisation">
+Changing physical values from one simulated run to the next, so the result doesn't depend on any one of them being exact.
+</Term>
+
+<Turn id="mujoco:t3" />
+
+</Part>
+
+<Meet interview="'Your policy works in simulation and falls on the real robot. Why?' Go through actuator model, delay, friction, mass and sensor noise, and how you'd measure each." job="This is a complete pendulum simulation in Python. On macOS, the interactive viewer has to be run with mjpython.">
+
+```python
+import mujoco
+
+xml = """
+<mujoco>
+  <option timestep="0.002"/>
+  <worldbody>
+    <body pos="0 0 1.2">
+      <joint name="pin" type="hinge" axis="0 1 0"/>
+      <geom type="capsule" fromto="0 0 0 0.5 0 0" size="0.02" mass="1"/>
+    </body>
+  </worldbody>
+</mujoco>
+"""
+model = mujoco.MjModel.from_xml_string(xml)
+data = mujoco.MjData(model)
+
+while data.time < 2.0:
+    mujoco.mj_step(model, data)
+
+print(data.qpos, data.qvel)
+```
+
+</Meet>

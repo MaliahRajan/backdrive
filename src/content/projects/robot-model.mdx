@@ -1,0 +1,25 @@
+---
+lesson: robot-model
+title: "Inspect and change a real model"
+summary: "Load Microduck, list its joints, then change one and see the effect."
+time: "1 to 2 hours"
+needs: ["Python 3", "git", "No hardware"]
+done: "You can name each joint of one leg with its range, and show what a tighter knee limit does."
+---
+## Steps
+
+1. Get the repository and go to the model folder.
+
+```bash
+git clone https://github.com/pollen-robotics/microduck_rl
+cd microduck_rl/src/mjlab_microduck/robot/microduck
+```
+
+2. Run the joint-listing script from the lesson on `robot_walk.xml`.
+3. Open the viewer to see it. On macOS use `mjpython -m mujoco.viewer`.
+
+```bash
+python -m mujoco.viewer --mjcf=scene_walk.xml
+```
+
+4. Copy the folder, narrow a knee range in the copy, and compare.

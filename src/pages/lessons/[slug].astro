@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content';
+import '../../styles/sheets.css';
+import StudyLayout from '../../layouts/StudyLayout.astro';
+import Folder from '../../components/art/Folder.astro';
+import { skills } from '../../components/art/skills';
+import { allLessons, fullTitle } from '../../lib/lessons';
+import { modules } from '../../config';
+import { quizzes } from '../../data/quiz';
+import Part from '../../components/lesson/Part.astro';
+import Example from '../../components/lesson/Example.astro';
+import Term from '../../components/lesson/Term.astro';
+import Note from '../../components/lesson/Note.astro';
+import Flow from '../../components/lesson/Flow.astro';
+import Lab from '../../components/lesson/Lab.astro';
+import Meet from '../../components/lesson/Meet.astro';
+import Quiz from '../../components/lesson/Quiz.astro';
+
+export async function getStaticPaths() {
+  const lessons = await allLessons();
+  return lessons.map((lesson, i) => ({ params: { slug: lesson.id }, props: { lesson, prev: lessons[i - 1], next: lessons[i + 1], total: lessons.length } }));
+}
+const { lesson, prev, next, total } = Astro.props;
+const d = lesson.data;
+const { Content } = await render(lesson);
+const mod = modules.find((m) => m.id === d.module)!;
+const check = quizzes[lesson.id]!.check;
+const toc = [
+  ...d.parts.map((p, i) => ({ id: `part-${i + 1}`, n: String(i + 1), title: p.title })),
+  { id: 'meet', n: '', title: "Where you'll meet it" },
+  { id: 'check', n: '', title: 'Check yourself' },
+  { id: 'remember', n: '', title: 'What to remember' },
+  { id: 'recap', n: '', title: 'Recap and going further' },
+];
+---
+<StudyLayout title={fullTitle(d)} description={d.summary} page="learn" crumbs={[{ label: 'Learn', href: '/learn' }, { label: mod.name, href: `/learn#${mod.id}` }, { label: fullTitle(d) }]}>
+  <div class="card lhead">
+    <p>{String(d.order).padStart(2, '0')} · {fullTitle(d)}</p>
+    <button class="btn small" type="button" id="toc-btn" aria-expanded="false" aria-controls="toc">Sections</button>
+    <nav class="card toc" id="toc" aria-label="In this lesson" hidden>
+      <ol>{toc.map((t) => <li><a href={`#${t.id}`}><span>{t.n}</span>{t.title}</a></li>)}</ol>
+    </nav>
+    <span class="progressline" aria-hidden="true"><i id="readbar"></i></span>
+  </div>
+  <article class="card body sheets" data-lesson={lesson.id} style={`--tint:${skills[lesson.id]!.tint}`}>
+    <div class="prose">
+      <header class="open">
+        <div>
+          <p class="label">Lesson {d.order} of {total} · about {d.minutes} min · <a href={d.repo.url} rel="noopener" target="_blank">{d.repo.name}</a></p>
+          <h1 class="h1">{d.title} <i>{d.em}</i></h1>
+          <p class="sub">{d.summary}</p>
+        </div>
+        <Folder id={lesson.id} />
+      </header>
+      <div class="lead">
+        <Content components={{ Part, Example, Term, Note, Flow, Lab, Meet, Turn: Quiz }} />
+      </div>
+
+      <section class="section" id="check" data-part>
+        <h2>Check <i>yourself</i></h2>
+        {check.map((_, i) => <Quiz id={`${lesson.id}:c${i + 1}`} label={`Question ${i + 1} of ${check.length}`} />)}
+      </section>
+
+      <section class="section remember" id="remember" data-part>
+        <h2>What to <i>remember</i></h2>
+        <ol>{d.remember.map((r) => <li>{r}</li>)}</ol>
+      </section>
+
+      <section class="section" id="recap" data-part>
+        <h2>Recap and <i>going further</i></h2>
+        <h3>The lesson on one page</h3>
+        <div class="cols">{d.recap.map((r) => <div class="box"><h4>{r.head}</h4><ul>{r.points.map((p) => <li>{p}</li>)}</ul></div>)}</div>
+        <h3>Try this</h3>
+        <div class="cols">
+          <div class="box"><h4>You need</h4><ul>{d.tryIt.need.map((n) => <li>{n}</li>)}</ul></div>
+          <div class="box"><h4>Look for</h4><ul>{d.tryIt.look.map((n) => <li>{n}</li>)}</ul></div>
+        </div>
+        <p><a class="btn" href={`/projects/${lesson.id}`}>Build the project for this lesson</a></p>
+        <h3>The words, in plain language</h3>
+        <dl class="gloss">{d.glossary.map((g) => <Fragment><dt>{g.term}</dt><dd>{g.def}</dd></Fragment>)}</dl>
+        <h3>Read next</h3>
+        <ul>{d.links.map((l) => <li><a href={l.url} rel="noopener" target="_blank">{l.title}</a></li>)}</ul>
+        <p class="label">{d.repo.name} is released under {d.repo.license}. This lesson is independent and not endorsed by its authors.</p>
+      </section>
+
+      <nav class="lfoot" aria-label="Lesson navigation">
+        {prev && <a class="navcard" href={`/lessons/${prev.id}`}><small>Previous</small><b>{fullTitle(prev.data)}</b></a>}
+        <button class="btn dark" type="button" id="done-btn" aria-pressed="false">Mark lesson as done</button>
+        {next
+          ? <a class="navcard next" href={`/lessons/${next.id}`}><small>Next lesson</small><b>{fullTitle(next.data)}</b></a>
+          : <a class="navcard next" href="/progress"><small>You reached the end</small><b>See your progress</b></a>}
+      </nav>
+    </div>
+  </article>
+  <script>
+    import '../../scripts/lesson';
+  </script>
+</StudyLayout>

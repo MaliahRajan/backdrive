@@ -1,0 +1,35 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/doto';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import { site } from '../config';
+interface Props { title?: string; description?: string; htmlClass?: string; bodyClass?: string; themed?: boolean }
+const { title, description = site.description, htmlClass, bodyClass, themed = true } = Astro.props;
+const full = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`;
+---
+<!doctype html>
+<html lang="en" data-theme="light" class={htmlClass}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#F1F3FB" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" />
+    {themed && (
+      <script is:inline>
+        try { var t = localStorage.getItem('backdrive.theme'); if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) {}
+      </script>
+    )}
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

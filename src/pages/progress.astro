@@ -1,0 +1,34 @@
+---
+import StudyLayout from '../layouts/StudyLayout.astro';
+import { allLessons, fullTitle } from '../lib/lessons';
+const lessons = await allLessons();
+---
+<StudyLayout title="Progress" page="progress" crumbs={[{ label: 'Progress' }]}>
+  <header class="card pad"><h1 class="h1">Your <i>progress</i></h1><p class="lede">Saved in this browser only. Export it from Settings to keep a copy.</p></header>
+  <div class="stats">
+    <div class="card stat"><b id="s-done">0</b>lessons done</div>
+    <div class="card stat"><b id="s-streak">0</b>day streak</div>
+    <div class="card stat"><b id="s-right">0</b>questions answered right</div>
+    <div class="card stat"><b id="s-due">0</b>reviews due today</div>
+  </div>
+  <section class="card pad">
+    <ul class="rows">
+      {lessons.map((l) => <li data-row={l.id}><a href={`/lessons/${l.id}`}>{l.data.order}. {fullTitle(l.data)}</a><span class="label" data-state>Not started</span></li>)}
+    </ul>
+  </section>
+  <script>
+    import { load, streak, today } from '../lib/progress';
+    const p = load();
+    const set = (id: string, v: number) => (document.getElementById(id)!.textContent = String(v));
+    set('s-done', Object.keys(p.done).length);
+    set('s-streak', streak(p.days));
+    set('s-right', Object.values(p.answers).filter(Boolean).length);
+    set('s-due', Object.values(p.review).filter((r) => r.due <= today()).length);
+    document.querySelectorAll<HTMLElement>('[data-row]').forEach((li) => {
+      const id = li.dataset.row!;
+      const state = li.querySelector('[data-state]')!;
+      if (id in p.done) state.textContent = `✓ Done on ${p.done[id]}`;
+      else if (p.seen[id]?.length) state.textContent = `In progress: ${p.seen[id]!.length} sections read`;
+    });
+  </script>
+</StudyLayout>

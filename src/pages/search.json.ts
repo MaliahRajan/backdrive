@@ -1,0 +1,15 @@
+import { getCollection } from 'astro:content';
+import { allLessons, fullTitle } from '../lib/lessons';
+
+export async function GET() {
+  const lessons = await allLessons();
+  const projects = await getCollection('projects');
+  const items = [
+    ...lessons.map((l) => ({
+      title: fullTitle(l.data), kind: `Lesson ${l.data.order}`, url: `/lessons/${l.id}`,
+      text: [l.data.summary, l.data.repo.name, ...l.data.parts.map((p) => p.title), ...l.data.glossary.map((g) => g.term)].join(' '),
+    })),
+    ...projects.map((p) => ({ title: p.data.title, kind: 'Project', url: `/projects/${p.id}`, text: p.data.summary })),
+  ];
+  return new Response(JSON.stringify(items), { headers: { 'Content-Type': 'application/json' } });
+}

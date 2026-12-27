@@ -1,0 +1,27 @@
+---
+lesson: mujoco
+title: "Drop things and measure them"
+summary: "Build a pendulum in MuJoCo and test how the timestep changes its energy."
+time: "1 hour"
+needs: ["Python 3", "No hardware"]
+done: "You have a table of timestep, integrator and energy drift, and can explain the trend."
+---
+## Steps
+
+1. Install MuJoCo.
+
+```bash
+pip install mujoco
+```
+
+2. Run the pendulum script from the lesson.
+3. Enable energy reporting and print `data.energy` at the start and end.
+
+```xml
+<option timestep="0.02" integrator="RK4">
+  <flag energy="enable"/>
+</option>
+```
+
+4. Try timesteps 0.001, 0.01 and 0.05 with `Euler` and `RK4`.
+5. Add a floor with `<geom type="plane" size="2 2 0.1"/>` and lower the pivot so the pendulum hits it.

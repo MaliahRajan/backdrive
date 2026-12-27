@@ -1,0 +1,28 @@
+---
+import StudyLayout from '../layouts/StudyLayout.astro';
+import { allLessons, fullTitle } from '../lib/lessons';
+const lessons = await allLessons();
+const terms = lessons.flatMap((l) => l.data.glossary.map((g) => ({ ...g, slug: l.id, lesson: fullTitle(l.data) })))
+  .sort((a, b) => a.term.localeCompare(b.term));
+---
+<StudyLayout title="Glossary" description="Every robotics word from the lessons, in plain language." page="glossary" crumbs={[{ label: 'Glossary' }]}>
+  <header class="card pad">
+    <h1 class="h1">Plain <i>words</i></h1>
+    <p class="lede">{terms.length} terms from the lessons.</p>
+    <p><label class="sr" for="gl-q">Filter terms</label><input id="gl-q" type="search" class="btn" placeholder="Filter terms" autocomplete="off" /></p>
+    <p class="label" id="gl-n" role="status"></p>
+  </header>
+  <ul class="terms">
+    {terms.map((t) => <li><b>{t.term}</b><p>{t.def}</p><a href={`/lessons/${t.slug}`}>{t.lesson}</a></li>)}
+  </ul>
+  <script>
+    const input = document.querySelector<HTMLInputElement>('#gl-q')!;
+    const items = [...document.querySelectorAll<HTMLElement>('.terms li')];
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let n = 0;
+      for (const li of items) { li.hidden = !li.textContent!.toLowerCase().includes(q); if (!li.hidden) n++; }
+      document.querySelector('#gl-n')!.textContent = q ? `${n} matching` : '';
+    });
+  </script>
+</StudyLayout>

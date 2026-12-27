@@ -1,0 +1,35 @@
+---
+lesson: voice
+title: "Ask a desk robot to look around"
+summary: "Run the voice SDK's tests on your computer, then, with a StackChan, talk to it and add one tool of your own."
+time: "2 to 6 hours"
+needs: ["ESP-IDF 5.5.6 with ESP32-S3 tools, on macOS or Linux", "Optional: M5Stack StackChan (K151)", "Optional: your own OpenAI API key, which is billed for use"]
+done: "The host tests pass. With hardware, the head moves when you ask and refuses a request outside its limits."
+---
+## Without hardware
+
+```bash
+git clone https://github.com/openai/openai-live-esp32
+cd openai-live-esp32
+cmake -S . -B build-host -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-host
+ctest --test-dir build-host --output-on-failure
+```
+
+These tests use made-up data and need no API key. Read `MotionPolicy.hpp` in `examples/stackchan/main` to see the tools and limits.
+
+## With a StackChan
+
+1. Read the StackChan guide first, including how to back up the factory firmware.
+2. Keep your key and Wi-Fi details in private files outside the repository, then prepare and build:
+
+```bash
+python tools/prepare_stackchan.py \
+  --key-file "$HOME/.config/openai-live-esp32/api-key" \
+  --wifi-file "$HOME/.config/openai-live-esp32/wifi.json"
+idf.py -C examples/stackchan build
+```
+
+3. Flash as the guide describes. Ask it to look left, then ask for something outside the limits.
+
+Never publish the build folder, firmware or backups: they can contain your key.

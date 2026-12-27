@@ -1,0 +1,103 @@
+---
+order: 10
+module: ship
+title: "Build the whole"
+em: "robot"
+summary: "Board, bus, servos, model, policy and camera, assembled into one small walking duck."
+minutes: 30
+repo: { name: "Microduck", url: "https://github.com/pollen-robotics/microduck", license: "Apache-2.0" }
+parts:
+  - { title: "The body", goal: "Match each part of a real robot to a lesson you've done." }
+  - { title: "The software", goal: "See why the robot runs several small programs instead of one large one." }
+  - { title: "One tick, and when it fails", goal: "Trace a control tick and diagnose a fault at the stage that causes it." }
+remember:
+  - "A whole robot is these nine skills joined by clear interfaces."
+  - "Only one program should command the motors."
+  - "Updates need a way back."
+  - "Test in simulation, then on a stand, then on the floor."
+recap:
+  - { head: "Hardware", points: ["About 25 cm and 800 g", "15 servos and an IMU on one serial bus", "Rockchip RK3566 computer"] }
+  - { head: "Software", points: ["Small services in Rust", "robotd owns the 50 Hz loop"] }
+  - { head: "Brains", points: ["Policies trained in microduck_rl", "Loaded as ONNX files"] }
+glossary:
+  - { term: "Daemon", def: "A program that runs in the background." }
+  - { term: "Safety layer", def: "Code that limits what can reach the motors." }
+  - { term: "Intent", def: "A request such as 'walk this fast', not a motor command." }
+  - { term: "Rollback", def: "Returning to the previous software version." }
+  - { term: "Teststand", def: "A support that holds the robot while you try new code." }
+tryIt:
+  need: ["The microduck repository", "No robot needed: its simulation script runs the real software against a MuJoCo body"]
+  look: ["docs/design/architecture.md: who may talk to whom", "Which services keep running if the control loop crashes"]
+links:
+  - { title: "Microduck repository", url: "https://github.com/pollen-robotics/microduck" }
+  - { title: "Architecture document", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/design/architecture.md" }
+  - { title: "Running the simulated duck", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/robot/simulation.md" }
+---
+
+Microduck is a tiny two-legged robot from Pollen Robotics that walks using learned policies. Its code is open, so it makes a good final exam: nearly everything in the last nine lessons shows up inside it.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+About 25 cm tall and 800 g, it carries **fifteen servos** and an IMU on one serial bus, a camera, and a Rockchip RK3566 computer.
+
+| Part of the duck | Where you met it |
+| --- | --- |
+| Circuit board | Lessons 1 and 2 |
+| Servos on one bus | Lesson 3 |
+| Simulated twin | Lessons 4 and 5 |
+| Walking policy | Lesson 6 |
+| Running it on board | Lesson 7 |
+| Camera | Lesson 8 |
+
+<Term name="Interface">
+The agreement between two parts: connector, message format or list of numbers. Clear ones let you change a part without breaking the rest.
+</Term>
+
+<Turn id="microduck:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The software is a set of small **services**. `robotd` runs the control loop and is the only thing that touches the motors. Others handle Wi-Fi and identity, updates, Bluetooth, the gamepad and video. A gamepad or app sends **intents**, and the safety layer decides what is actually possible.
+
+<Flow n="1" caption="Requests go in as intents. Only robotd speaks to the motors." items={[{t:"gamepad · app · script",s:"intents"},{t:"robotd",s:"safety + policy",hot:true},{t:"servo bus"},{t:"15 servos + IMU"}]} />
+
+The services that configure and update the robot don't depend on `robotd`, so a broken control loop can't lock you out. If an update comes up unhealthy, the old release is put back.
+
+<Term name="Health gate">
+A check after an update. Pass and the new version stays; fail and it is rolled back.
+</Term>
+
+<Turn id="microduck:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Fifty times a second: read, build the observation, run the policy, check safety, write targets. Step through a tick, then break something.
+
+<Lab id="microduck" title="Trace one 20 ms tick" note="The stage times are made-up examples to show the budget. The order of work and the 50 Hz rate come from the project; the faults are teaching cases." />
+
+<Note label="Privacy note:">
+The project's README says the robot sends anonymous usage data by default and explains how to turn it off. Read that before you run it at home.
+</Note>
+
+<Term name="Control tick">
+One pass of the control loop.
+</Term>
+
+<Turn id="microduck:t3" />
+
+</Part>
+
+<Meet interview="'Design the software for a small legged robot.' Separate the control loop from everything else, give motors one owner, and plan for a bad update." job="The repository's simulation script runs the real daemons against a MuJoCo body, so you can learn the whole system without hardware. Its simulation guide lists what to install first.">
+
+```bash
+git clone https://github.com/pollen-robotics/microduck
+cd microduck
+# read docs/robot/simulation.md, then:
+scripts/duck-sim
+```
+
+</Meet>

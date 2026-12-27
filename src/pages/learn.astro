@@ -1,0 +1,51 @@
+---
+import { FREE_LESSONS } from '../lib/access';
+import StudyLayout from '../layouts/StudyLayout.astro';
+import Folder from '../components/art/Folder.astro';
+import { skills } from '../components/art/skills';
+import { allLessons, fullTitle } from '../lib/lessons';
+import { modules } from '../config';
+const lessons = await allLessons();
+---
+<StudyLayout title="Learn" page="learn" crumbs={[{ label: 'Learn' }]}>
+  <header class="card pad">
+    <h1 class="h1">From board to <i>walking robot</i></h1>
+    <p class="lede">Eleven lessons in order. Each builds on the one before, but you can open any of them.</p>
+    <p class="meta"><span class="bar" aria-hidden="true"><i id="total-bar"></i></span><span id="total-text">0 of {lessons.length} done</span></p>
+  </header>
+  {modules.map((m) => (
+    <Fragment>
+      <h2 class="sectitle" id={m.id}>{m.name}: {m.line.toLowerCase()}</h2>
+      <ol class="grid">
+        {lessons.filter((l) => l.data.module === m.id).map((l) => (
+          <li>
+            <a class="card mod" href={`/lessons/${l.id}`} data-card={l.id}>
+              <span class="vis" style={`--tint:${skills[l.id]!.tint}`}><Folder id={l.id} /></span>
+              <span class="mod-body">
+                <span class="label">Lesson {l.data.order} · {l.data.repo.name} {!FREE_LESSONS.includes(l.id) && <span class="pro-tag">Pro</span>}</span>
+                <h3>{fullTitle(l.data)}</h3>
+                <p>{l.data.summary}</p>
+                <span class="meta"><span>{l.data.minutes} min</span><span data-state>Not started</span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </Fragment>
+  ))}
+  <script>
+    import { load } from '../lib/progress';
+    const p = load();
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+    let done = 0;
+    for (const c of cards) {
+      const id = c.dataset.card!;
+      const state = c.querySelector('[data-state]')!;
+      if (id in p.done) { done++; state.textContent = '✓ Done'; }
+      else if (p.seen[id]?.length) state.textContent = 'In progress';
+    }
+    document.querySelector('#total-text')!.textContent = `${done} of ${cards.length} done`;
+    document.querySelector<HTMLElement>('#total-bar')!.style.width = `${(done / cards.length) * 100}%`;
+  </script>
+  <p class="label">Every term from the lessons is in the <a href="/glossary">glossary</a>.</p>
+</StudyLayout>

@@ -1,0 +1,11 @@
+---
+interface Props { n: number; title: string; goal: string }
+const { n, title, goal } = Astro.props;
+---
+<section class="part" id={`part-${n}`} data-part>
+  <header class="part-head">
+    <span class="part-n" aria-hidden="true">{n}</span>
+    <div><h2><span class="sr">Part {n}. </span>{title}</h2><p>{goal}</p></div>
+  </header>
+  <slot />
+</section>

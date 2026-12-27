@@ -1,0 +1,17 @@
+---
+import Legal from '../components/Legal.astro';
+import { PRICE } from '../lib/access';
+---
+<Legal title="Terms of use">
+  <p>backdrive is run by [your legal name or business name], [address]. Contact: [support email].</p>
+  <h2>The service</h2>
+  <p>Interactive robotics lessons, labs and project guides. Some are free. Pro is a one-time payment of {PRICE.label} that opens the rest for as long as the service runs.</p>
+  <h2>Your account</h2>
+  <p>One person per account. Do not share it or copy the paid lessons elsewhere.</p>
+  <h2>Accuracy and safety</h2>
+  <p>Lessons are for learning. Simulations are simplified and real hardware behaves differently. You are responsible for what you build, including battery, electrical and mechanical safety.</p>
+  <h2>Other people's work</h2>
+  <p>The open-source tools belong to their authors and keep their own licences. backdrive is independent and not endorsed by them.</p>
+  <h2>Law</h2>
+  <p>[Which country's and state's law applies, and where disputes are heard.]</p>
+</Legal>

@@ -1,0 +1,8 @@
+---
+interface Props { n: string; caption: string; items: { t: string; s?: string; hot?: boolean }[] }
+const { n, caption, items } = Astro.props;
+---
+<figure class="fig">
+  <div class="fig-art"><ol class="flow">{items.map((i) => <li><span class:list={['node', { hot: i.hot }]}>{i.t}{i.s && <small>{i.s}</small>}</span></li>)}</ol></div>
+  <figcaption><b>Figure {n}</b>{caption}</figcaption>
+</figure>

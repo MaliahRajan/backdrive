@@ -1,0 +1,47 @@
+---
+import StudyLayout from '../layouts/StudyLayout.astro';
+---
+<StudyLayout title="Settings" page="settings" crumbs={[{ label: 'Settings' }]}>
+  <header class="card pad"><h1 class="h1">Settings</h1></header>
+  <section class="card pad">
+    <div class="setrow"><div><b>Appearance</b><p>Light, dark, or follow your system.</p></div>
+      <div class="row">{['light', 'dark', 'system'].map((t) => <button class="btn small" type="button" data-set-theme={t} aria-pressed="false">{t[0]!.toUpperCase() + t.slice(1)}</button>)}</div></div>
+    <div class="setrow"><div><b>Export progress</b><p>Download your progress as a file.</p></div><button class="btn" type="button" id="export">Download</button></div>
+    <div class="setrow"><div><b>Import progress</b><p>Replace what is here with a file you exported.</p></div><label class="btn">Choose file<input class="sr" type="file" id="import" accept="application/json,.json" /></label></div>
+    <div class="setrow"><div><b>Reset progress</b><p>Delete lessons done, streak and reviews from this browser.</p></div><button class="btn" type="button" id="reset">Reset</button></div>
+    <p class="label" role="status" id="msg"></p>
+  </section>
+  <script>
+    import { KEY, load, parse, reset, save } from '../lib/progress';
+    import { call } from '../scripts/account';
+    import { setTheme } from '../scripts/common';
+    const msg = document.querySelector('#msg')!;
+    const themeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-set-theme]')];
+    const paint = (t: string) => themeButtons.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)); b.classList.toggle('dark', b.dataset.setTheme === t); });
+    let stored = 'system';
+    try { stored = localStorage.getItem('backdrive.theme') ?? 'system'; } catch { /* blocked */ }
+    paint(stored);
+    themeButtons.forEach((b) => b.addEventListener('click', () => { setTheme(b.dataset.setTheme as 'light'); paint(b.dataset.setTheme!); }));
+
+    document.querySelector('#export')!.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: `${KEY}.json` });
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.querySelector<HTMLInputElement>('#import')!.addEventListener('change', async (e) => {
+      const input = e.target as HTMLInputElement;
+      const file = input.files?.[0];
+      if (!file) return;
+      const data = parse(await file.text());
+      const empty = !Object.keys(data.done).length && !Object.keys(data.answers).length && !Object.keys(data.seen).length;
+      if (empty) msg.textContent = 'That file holds no progress, so nothing was changed.';
+      else if (confirm('Replace the progress in this browser with the file?')) { save(data); msg.textContent = 'Progress imported.'; }
+      input.value = '';
+    });
+    document.querySelector('#reset')!.addEventListener('click', () => {
+      if (confirm('Delete all progress here and, if you are signed in, in your account?')) { reset(); void call('/api/progress', 'DELETE'); msg.textContent = 'Progress deleted.'; }
+    });
+  </script>
+  <p class="label">See <a href="/pricing">pricing</a> or the <a href="/glossary">glossary</a>.</p>
+</StudyLayout>

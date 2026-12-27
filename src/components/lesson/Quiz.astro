@@ -1,0 +1,18 @@
+---
+import { shuffle } from '../../lib/shuffle';
+import { quizById } from '../../data/quiz';
+interface Props { id: string; label?: string }
+const { id, label = 'Your turn' } = Astro.props;
+const quiz = quizById(id);
+const options = shuffle([quiz.right, ...quiz.wrong], id);
+---
+<div class="quiz" data-quiz={id}>
+  <p class="eyebrow">{label}</p>
+  <p class="q" id={`q-${id}`}>{quiz.q}</p>
+  <ul aria-labelledby={`q-${id}`}>
+    {options.map((o, i) => (
+      <li><button class="opt" type="button" data-right={o === quiz.right ? '' : undefined}><span class="letter">{'ABCD'[i]}</span><span>{o}</span></button></li>
+    ))}
+  </ul>
+  <div class="verdict" role="status"><strong></strong>{quiz.why}</div>
+</div>

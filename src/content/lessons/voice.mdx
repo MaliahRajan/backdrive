@@ -1,0 +1,92 @@
+---
+order: 11
+module: ship
+title: "Give it a"
+em: "voice"
+summary: "Talk to a small board, let a model answer, and let it move hardware only through tools you wrote."
+minutes: 30
+repo: { name: "openai-live-esp32", url: "https://github.com/openai/openai-live-esp32", license: "Apache-2.0" }
+parts:
+  - { title: "Sound in, sound out", goal: "Trace speech from a microphone to a model and back." }
+  - { title: "Words become tool calls", goal: "Explain how a sentence turns into a movement." }
+  - { title: "Moving safely", goal: "Say what your code must check before and during a movement." }
+remember:
+  - "The model asks. Your code decides what the hardware does."
+  - "Declare tools with strict limits, and refuse anything outside them."
+  - "Every movement needs a way to be cancelled."
+  - "An API key inside firmware can be read by anyone who gets the firmware."
+recap:
+  - { head: "The link", points: ["ESP32-S3 with PSRAM", "WebRTC carries Opus audio", "JSON events on a data channel"] }
+  - { head: "Tools", points: ["A JSON schema per tool", "One callback runs them", "Text result goes back"] }
+  - { head: "Care", points: ["Check arguments", "Poll for cancel", "Protect the key"] }
+glossary:
+  - { term: "PSRAM", def: "Extra memory chip beside the microcontroller, used here for audio and video buffers." }
+  - { term: "WebRTC", def: "A standard for sending live audio, video and data over the internet." }
+  - { term: "Opus", def: "An audio format that compresses speech well with little delay." }
+  - { term: "Tool call", def: "The model asking your program to run a named function with arguments." }
+  - { term: "Standby", def: "Staying connected while the model waits for speech before working again." }
+tryIt:
+  need: ["The openai-live-esp32 repository", "ESP-IDF 5.5.6", "Optional: an M5Stack StackChan and your own API key"]
+  look: ["examples/stackchan/README.md: the tool table and its limits", "components/live_esp32/include/live_esp32.h: the callback rules"]
+links:
+  - { title: "openai-live-esp32 on GitHub", url: "https://github.com/openai/openai-live-esp32" }
+  - { title: "StackChan example", url: "https://github.com/openai/openai-live-esp32/blob/main/examples/stackchan/README.md" }
+  - { title: "Live API guide", url: "https://developers.openai.com/api/docs/guides/live" }
+---
+
+Your duck can walk. Now you want to ask it to. OpenAI publishes an **experimental** SDK that connects an ESP32 board to its Live voice API. It is a proof of concept and not officially supported, which is worth knowing before you build on it.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The board needs a microphone, a speaker, Wi-Fi and enough memory: the SDK targets dual-core **ESP32-S3 boards with PSRAM**. It creates a session over HTTPS, then streams audio over **WebRTC** as Opus, with **JSON events** on a data channel beside it.
+
+<Flow n="1" caption="One exchange. The key and the session setup travel over HTTPS; the talking goes over WebRTC." items={[{ t: 'Microphone', s: '24 kHz' }, { t: 'Opus', s: 'compress' }, { t: 'Live API', s: 'listens', hot: true }, { t: 'Opus', s: 'reply' }, { t: 'Speaker', s: 'you hear it' }]} />
+
+<Example k="1.1" title="How much sound is that?" problem="The SDK's callbacks exchange 24 kHz, 16-bit, mono audio. How big is the 120 ms reserve it keeps to smooth playback?" steps={[{ do: 'Bytes per second', math: '24,000 samples × 2 bytes = 48,000' }, { do: 'Take 120 ms of it', math: '48,000 × 0.12 = 5,760 bytes' }]} answer="About 5.8 kB, held back so a late packet does not cause a gap." />
+
+<Term name="Data channel">A second lane in a WebRTC connection that carries messages, not sound.</Term>
+
+<Turn id="voice:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A language model cannot touch a motor. You give it a list of **tools**, each with a name, a description and a schema for its arguments. When someone says something that needs one, the model sends back a **tool call**. Your `execute_tool` callback runs it and returns a short text result.
+
+On M5Stack's StackChan, a desk robot with a camera and a moving head, the example declares tools such as `look_at`:
+
+```json
+{ "type": "function", "name": "look_at",
+  "parameters": { "type": "object",
+    "properties": {
+      "yaw_degrees":   { "type": "integer", "minimum": -40, "maximum": 40 },
+      "pitch_degrees": { "type": "integer", "minimum": 10,  "maximum": 60 } },
+    "required": ["yaw_degrees", "pitch_degrees"],
+    "additionalProperties": false },
+  "strict": true }
+```
+
+<Lab id="voice" title="From sentence to movement" note="A fixed set of examples, with no model or network. The Duck Lab has a free version you can type into." />
+
+<Term name="Schema">A precise description of which arguments are allowed, with their types and limits.</Term>
+
+<Turn id="voice:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Treat every call as untrusted input. The StackChan example **rejects** missing, fractional or out-of-range arguments instead of changing them, limits head speed to about 45° a second, and reports the angle it actually measured.
+
+The SDK also sets rules for your callback: finish within **five seconds**, check for cancellation before doing anything physical, and at least every **50 ms** while moving, so Stop really stops.
+
+Two costs are easy to miss. The example apps put your **API key in the firmware**, so never publish a build or a flash backup. And the API is charged to your account; **standby** pauses the model after a quiet spell.
+
+<Term name="Fail closed">When in doubt, do nothing and say so.</Term>
+
+<Turn id="voice:t3" />
+
+</Part>
+
+<Meet interview="“A model asks your robot to turn its head 400 degrees. What happens?” Describe the schema, the check on the board, and the result you report." job="Voice control is usually a thin layer of tools over motion code that already has limits. Get the motion code right first." />

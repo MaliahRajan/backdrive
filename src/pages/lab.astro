@@ -1,0 +1,106 @@
+---
+import StudyLayout from '../layouts/StudyLayout.astro';
+import '../styles/lab.css';
+import { challenges } from '../sim/challenges';
+import { OBS_GROUPS, JOINTS } from '../sim/core';
+const drive = [['KeyW', '↑', 'Forward'], ['KeyA', '←', 'Turn left'], ['KeyS', '↓', 'Back'], ['KeyD', '→', 'Turn right']] as const;
+const knobs = [
+  ['friction', 'Floor grip', 0.05, 1.5, 0.05, 1],
+  ['payload', 'Extra weight (kg)', 0, 1, 0.05, 0],
+  ['strength', 'Motor strength (×)', 0.1, 1.5, 0.05, 1],
+  ['gravity', 'Gravity (m/s²)', 1.6, 15, 0.1, 9.8],
+  ['noise', 'Sensor noise', 0, 1.5, 0.05, 0],
+  ['delay', 'Control delay (×20 ms)', 0, 6, 1, 0],
+] as const;
+---
+<StudyLayout title="Duck Lab" description="Drive a simulated walking robot with its real trained brain, then look inside it." page="lab" crumbs={[{ label: 'Lab' }]}>
+  <header class="card pad">
+    <h1 class="h1">Drive the real <i>brain</i></h1>
+    <p class="lede">This is Microduck's actual trained walking policy, running in your browser against real MuJoCo physics. Drive it, shove it, change the world, and watch what goes in and what comes out.</p>
+  </header>
+
+  <div class="lab-grid" id="lab" data-state="idle">
+    <section class="card stagebox" aria-label="Simulation">
+      <canvas id="stage" tabindex="0" role="img" aria-label="3D view of the robot. Drag to look around. Use W A S D to drive."></canvas>
+      <div class="boot" id="boot">
+        <p>The physics engine and the policy are about <b id="boot-size">10 MB</b> to download, once.</p>
+        <button class="key key-dark" type="button" id="start">Wake the duck</button>
+        <p class="label" id="boot-msg" role="status"></p>
+      </div>
+      <div class="hud" hidden>
+        <span><small>Time</small><b id="h-time">0.0 s</b></span>
+        <span><small>Speed</small><b id="h-speed">0.00 m/s</b></span>
+        <span><small>Lean</small><b id="h-tilt">0°</b></span>
+        <span><small>Brain</small><b id="h-ms">0 ms</b></span>
+      </div>
+      <p class="fallen" id="fallen" hidden>It fell over. <button class="btn small" type="button" data-reset>Stand it up</button></p>
+    </section>
+
+    <section class="card pane" aria-labelledby="drive-h">
+      <h2 id="drive-h">Drive</h2>
+      <div class="pad-keys">
+        {drive.map(([code, glyph, name]) => <button class={`btn k-${code}`} type="button" data-drive={code} aria-label={name} aria-pressed="false" disabled>{glyph}</button>)}
+      </div>
+      <p class="label">Hold W A S D. Q and E step sideways. Click a button to keep it pressed.</p>
+      <div class="row">
+        <button class="btn" type="button" data-shove="3" disabled>Nudge (3 N)</button>
+        <button class="btn" type="button" data-shove="6" disabled>Shove (6 N)</button>
+        <button class="btn" type="button" data-shove="12" disabled>Kick (12 N)</button>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="xray" aria-pressed="false" disabled>X-ray</button>
+        <button class="btn" type="button" id="pause" aria-pressed="false" disabled>Pause</button>
+        <button class="btn" type="button" data-reset disabled>Reset</button>
+        <button class="btn" type="button" data-zoom="0.82" disabled aria-label="Zoom in">+</button>
+        <button class="btn" type="button" data-zoom="1.22" disabled aria-label="Zoom out">−</button>
+      </div>
+    </section>
+
+    <section class="card pane" aria-labelledby="say-h">
+      <h2 id="say-h">Tell it what to do</h2>
+      <p class="label">Typed words become a tool call, the way a voice model would ask. A simple keyword matcher stands in for the model here.</p>
+      <form id="say"><label class="sr" for="say-text">Command</label><input id="say-text" class="field" placeholder="walk forward for 3 seconds" autocomplete="off" disabled /><button class="btn" type="submit" disabled>Send</button></form>
+      <div class="row">{['walk forward', 'turn left 2 seconds', 'step right', 'walk for 60 seconds'].map((t) => <button class="btn small" type="button" data-say={t} disabled>{t}</button>)}</div>
+      <pre id="say-call" tabindex="0" aria-label="Last tool call">No call yet.</pre>
+      <p class="status" id="say-result" role="status"></p>
+    </section>
+
+    <section class="card pane" aria-labelledby="world-h">
+      <h2 id="world-h">Change the world</h2>
+      {knobs.map(([id, label, min, max, step, value]) => (
+        <label class="knob"><span>{label}</span><input type="range" data-knob={id} min={min} max={max} step={step} value={value} disabled /><output>{value}</output></label>
+      ))}
+      <button class="btn small" type="button" id="defaults" disabled>Back to normal</button>
+    </section>
+
+    <section class="card pane" aria-labelledby="ch-h">
+      <h2 id="ch-h">Challenges</h2>
+      <ul class="challenges">
+        {challenges.map((c) => <li data-badge={c.id}><span class="tick" aria-hidden="true"></span><div><b>{c.name}</b><p>{c.task}</p></div><span class="sr state">Not done</span></li>)}
+      </ul>
+      <p class="sr" role="status" id="announce"></p>
+    </section>
+
+    <section class="card pane wide" aria-labelledby="brain-h">
+      <h2 id="brain-h">Inside the brain</h2>
+      <p class="label">50 times a second, 61 numbers go in and 14 come out. That is all the robot knows and all it can do. Blue is positive, amber is negative.</p>
+      <div class="brain">
+        <div>
+          <h3>In: 61 numbers</h3>
+          {OBS_GROUPS.map((g) => (
+            <div class="group"><span>{g.name}</span><div class="cells">{Array.from({ length: g.len }, () => <i data-obs></i>)}</div></div>
+          ))}
+        </div>
+        <div>
+          <h3>Out: 14 joint targets</h3>
+          <ul class="bars">{JOINTS.map((j) => <li><span>{j}</span><span class="track"><i data-act></i></span><output data-actv>0.00</output></li>)}</ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="label credit">Policy <a href="https://huggingface.co/pollen-robotics/microduck-policies" target="_blank" rel="noopener">alpha_walking</a> and robot model by Pollen Robotics, Apache 2.0 (<a href="/sim/NOTICE.txt">notice</a>). The body you see is drawn by us; the physics uses flat box soles and MuJoCo's simple motor model, so a real Microduck will behave differently. Independent, not endorsed by Pollen Robotics.</p>
+  <script>
+    import '../scripts/duck-lab';
+  </script>
+</StudyLayout>

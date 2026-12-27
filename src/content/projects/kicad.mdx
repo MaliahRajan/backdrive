@@ -1,0 +1,24 @@
+---
+lesson: kicad
+title: "Draw a sensor breakout board"
+summary: "A small board with a connector, a regulator and an IMU, taken all the way to Gerber files."
+time: "3 to 5 hours"
+needs: ["A computer with KiCad", "The datasheet of the sensor you choose"]
+done: "ERC and DRC report no errors and you have Gerber and drill files in one folder."
+---
+## Steps
+
+1. Create a project and draw the schematic: a 4-pin connector (power, ground, SDA, SCL), a 3.3 V regulator, the IMU and its capacitors.
+2. Run **ERC** and fix each message. Read the sensor datasheet's example circuit and match it.
+3. Assign a footprint to every symbol, checking each against a datasheet.
+4. Set your factory's minimum width and clearance in the board setup.
+5. Place connectors at the edges, route power wide, and add a ground plane.
+6. Run **DRC**, then export:
+
+```bash
+kicad-cli pcb drc board.kicad_pcb
+kicad-cli pcb export gerbers --output fab/ board.kicad_pcb
+kicad-cli pcb export drill --output fab/ board.kicad_pcb
+```
+
+Ordering the board is optional. Have someone else read the schematic first.

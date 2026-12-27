@@ -1,0 +1,15 @@
+---
+import { skills } from './skills';
+interface Props { id: string; class?: string }
+const s = skills[Astro.props.id]!;
+---
+<span class:list={['folder', Astro.props.class]} style={`--fold:${s.fold};--fold-2:${s.fold2}`} aria-hidden="true">
+  <span class="folder-tab"></span>
+  <span class="folder-face">
+    <svg viewBox="0 0 240 300" focusable="false">
+      <text x="20" y="36" font-family="Doto Variable, monospace" font-weight="800" font-size="19" fill="#1D1C1A">{s.label}</text>
+      <text x="20" y="54" font-family="JetBrains Mono Variable, monospace" font-size="9" fill="#46423C">{s.tag}</text>
+      <g fill="none" stroke="#1D1C1A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" set:html={s.art} />
+    </svg>
+  </span>
+</span>

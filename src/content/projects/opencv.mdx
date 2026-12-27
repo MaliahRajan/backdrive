@@ -1,0 +1,20 @@
+---
+lesson: opencv
+title: "Follow a coloured object"
+summary: "Use a webcam to print a steering value toward something brightly coloured."
+time: "1 to 2 hours"
+needs: ["A webcam", "Python 3", "A bright object"]
+done: "The value goes from negative to positive as you move the object left to right, and is silent when it is gone."
+---
+## Steps
+
+1. Install OpenCV.
+
+```bash
+pip install opencv-python numpy
+```
+
+2. Run the tracker from the lesson.
+3. Tune the HSV bounds until only your object is white in the mask.
+4. Ignore tiny blobs: require a minimum `cv.contourArea`.
+5. Test by daylight and by lamp light, and note what changed.

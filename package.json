@@ -1,0 +1,40 @@
+{
+  "name": "backdrive",
+  "type": "module",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && wrangler types --strict-vars false >/dev/null && tsc -p worker",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "links": "node scripts/check-links.mjs",
+    "dev:full": "astro build && wrangler d1 migrations apply backdrive --local && wrangler dev",
+    "test:server": "astro build && playwright test -c playwright.server.config.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@fontsource-variable/doto": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@mujoco/mujoco": "^4.2.0",
+    "astro": "^7.5.3",
+    "better-auth": "^1.7.32",
+    "onnxruntime-web": "^1.31.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/three": "^0.188.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

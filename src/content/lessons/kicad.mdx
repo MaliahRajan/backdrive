@@ -1,0 +1,95 @@
+---
+order: 1
+module: build
+title: "Design a"
+em: "board"
+summary: "From a schematic to copper: what KiCad does, and the two rules that save your first board."
+minutes: 25
+repo: { name: "KiCad", url: "https://github.com/KiCad/kicad-source-mirror", license: "GPL-3.0" }
+parts:
+  - { title: "Schematic first", goal: "Say what a schematic records, and what it leaves out." }
+  - { title: "Footprints and layout", goal: "Turn symbols into real parts with a place on the board." }
+  - { title: "Width, clearance and checks", goal: "Size a trace for its current and read a design rule check." }
+remember:
+  - "A schematic says what connects to what. A layout says where the copper goes."
+  - "Every symbol needs a footprint that matches the part you will actually buy."
+  - "Current sets the minimum trace width; the manufacturer sets the minimum clearance."
+  - "Run ERC on the schematic and DRC on the board before you order anything."
+recap:
+  - { head: "Schematic", points: ["Symbols and nets", "ERC catches unconnected and conflicting pins"] }
+  - { head: "Layout", points: ["Footprints are physical pads", "Route power wide and short"] }
+  - { head: "Manufacture", points: ["DRC against the fab's rules", "Export Gerber and drill files"] }
+glossary:
+  - { term: "Net", def: "A set of pins that are all electrically connected." }
+  - { term: "Footprint", def: "The copper pads and outline for one physical package." }
+  - { term: "Ratsnest", def: "Thin guide lines showing connections you have not routed yet." }
+  - { term: "DRC", def: "Design rule check: compares the board against limits such as minimum gap." }
+  - { term: "Gerber", def: "The files a factory uses to make each layer." }
+tryIt:
+  need: ["KiCad, free from kicad.org", "The Robot HAT project files, which are built with KiCad 9"]
+  look: ["How the schematic is split into sheets: power, sensors, audio, servos", "Which traces are wide, and what they carry"]
+links:
+  - { title: "KiCad getting started guide", url: "https://docs.kicad.org/master/en/getting_started_in_kicad/getting_started_in_kicad.html" }
+  - { title: "A real robot board drawn in KiCad: Robot HAT", url: "https://github.com/pollen-robotics/elec_RPI_Robot_HAT" }
+---
+
+A robot is mostly wires: battery to motors, sensors to computer, computer to everything. A printed circuit board replaces that nest with copper that can't shake loose. KiCad is the free tool used to design one. You need to know what voltage and current are, and nothing more.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+You start by drawing a **schematic**: a diagram where each part is a symbol and each line is a connection. It says nothing about size or position. Its job is to be correct and easy to read.
+
+Say your board powers one servo and reads one sensor. The schematic holds a connector for the battery, a regulator that makes 3.3 V, the sensor, and the servo connector. Pins that share a name, such as `+3V3` or `GND`, are one **net** even with no line between them.
+
+<Flow n="1" caption="The path from idea to board. Each step feeds the next, so a mistake found late costs more." items={[{t:"Schematic",s:"what connects",hot:true},{t:"ERC",s:"check"},{t:"Footprints",s:"real packages"},{t:"Layout",s:"where copper goes"},{t:"DRC",s:"check"},{t:"Gerbers",s:"to the factory"}]} />
+
+<Term name="Electrical rules check (ERC)">
+An automatic read of the schematic that reports problems such as an input pin nothing drives, or two outputs wired together.
+</Term>
+
+<Turn id="kicad:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A symbol is an idea; a **footprint** is the set of pads a real part solders onto. The same resistor symbol can be a part 1 mm long or one with wire legs. You pick the footprint from the datasheet of the exact part you will buy.
+
+In the PCB editor the footprints arrive in a heap, joined by thin guide lines. You place them, then route copper along those lines.
+
+<Example k="2.1" title="Placing a small servo board" problem="You have a battery connector, a servo connector, a regulator and an IMU (motion sensor). Where do they go?" steps={[{do:"Put connectors on the edges",why:"Cables have to reach them once the board is mounted."},{do:"Keep the high-current path short",math:"battery → servo connector",why:"Short, wide copper loses less voltage and heats less."},{do:"Keep the IMU away from the power path, near the centre of rotation",why:"Current makes heat and noise, and the sensor should measure the body, not a flapping edge."}]} answer="Power along one edge, sensor in a quiet area, short route between battery and servos." />
+
+<Term name="Ground plane">
+A layer of copper connected to ground that covers most of the board. It gives every signal a short way back and makes routing much easier.
+</Term>
+
+<Turn id="kicad:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Copper has resistance, so current warms it. A thin trace carrying servo current gets hot and drops voltage just when the motor needs it. The widely used IPC-2221 formula gives a minimum width for a chosen temperature rise. On ordinary 1 oz copper, 1 A with a 10 °C rise needs about 0.3 mm on an outer layer.
+
+The second rule is **clearance**: the smallest gap allowed between two nets. It comes from what your factory can reliably make. Try both rules below.
+
+<Lab id="kicad" title="Route two traces and pass the check" note="Width uses the IPC-2221 outer-layer formula for 1 oz copper and a 10 °C rise. The 0.20 mm clearance is an example rule: use your manufacturer's numbers." />
+
+<Term name="Design rule check (DRC)">
+The board-level version of ERC. It measures every gap and width against your rules and lists each violation with its location.
+</Term>
+
+<Turn id="kicad:t3" />
+
+</Part>
+
+<Meet interview="'Why is this trace wider than that one?' Answer with current, heating and voltage drop, not with habit." job="KiCad ships a command line tool, so you can run the same checks without opening the editor, for example in continuous integration.">
+
+```bash
+kicad-cli sch erc board.kicad_sch
+kicad-cli pcb drc board.kicad_pcb
+kicad-cli pcb export gerbers --output fab/ board.kicad_pcb
+kicad-cli pcb export drill --output fab/ board.kicad_pcb
+```
+
+</Meet>

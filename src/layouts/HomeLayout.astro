@@ -1,0 +1,52 @@
+---
+import Base from './Base.astro';
+import Mark from '../components/Mark.astro';
+import '../styles/home.css';
+import { site } from '../config';
+const links = [
+  { label: 'Lab', href: '/lab' },
+  { label: 'Learn', href: '/learn' },
+  { label: 'Practice', href: '/practice' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Progress', href: '/progress' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'FAQ', href: '#faq' },
+];
+---
+<Base htmlClass="home-html" bodyClass="home" themed={false}>
+  <Fragment slot="head">
+    <script is:inline>
+      /* splash: once per visit, never for reduced motion or a deep link */
+      try { if (sessionStorage.getItem('ir-splash') || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) document.documentElement.classList.add('no-splash'); else sessionStorage.setItem('ir-splash', '1'); } catch (e) { document.documentElement.classList.add('no-splash'); }
+    </script>
+    <noscript><style>.splash{display:none}</style></noscript>
+  </Fragment>
+  <div class="splash" aria-hidden="true"><Mark /></div>
+  <div class="sheet-wrap">
+    <header class="nav" id="top">
+      <div class="nav-in">
+        <a class="wordmark" href="/" aria-label={`${site.name}, home`}><Mark /><span>{site.wordmark[0]}<i>{site.wordmark[1]}</i></span></a>
+        <nav class="pill-wrap" aria-label="Main">
+          <div class="pill"><i class="pill-hi" aria-hidden="true"></i>{links.map((l) => <a href={l.href}>{l.label}</a>)}</div>
+        </nav>
+        <div class="nav-right">
+          <a class="key key-dark" href="/learn">Start learning</a>
+          <button class="burger" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        </div>
+      </div>
+    </header>
+    <nav class="menu" id="menu" aria-label="Menu" hidden>
+      {links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">→</span></a>)}
+      <a class="key key-dark" href="/learn">Start learning</a>
+    </nav>
+    <main id="main"><slot /></main>
+  </div>
+  <footer class="foot">
+    <div class="foot-mark" aria-hidden="true">{site.wordmark[0]}<i>{site.wordmark[1]}</i></div>
+    <nav aria-label="Footer">{links.slice(0, -1).map((l) => <a href={l.href}>{l.label}</a>)}<a href="/settings">Settings</a><a href="/account">Account</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></nav>
+    <p>Independent. Tool names belong to their projects.</p>
+  </footer>
+  <script>
+    import '../scripts/home';
+  </script>
+</Base>

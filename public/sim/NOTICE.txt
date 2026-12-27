@@ -1,0 +1,10 @@
+Files in this folder, all under the Apache License 2.0 (LICENSE.txt):
+
+walking.onnx    alpha_walking.onnx, unmodified, from
+                https://huggingface.co/pollen-robotics/microduck-policies
+microduck.xml   Modified from robot_walk.xml in
+                https://github.com/pollen-robotics/microduck_rl
+                Changes: all 3D meshes removed (they are not Apache licensed), foot soles
+                replaced by boxes of the same extent, a floor and light added.
+
+backdrive is independent and not endorsed by Pollen Robotics.

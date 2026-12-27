@@ -1,0 +1,15 @@
+---
+interface Props { k: string; title: string; problem: string; steps: { do: string; math?: string; why?: string }[]; answer: string }
+const { k, title, problem, steps, answer } = Astro.props;
+---
+<figure class="ex">
+  <p class="ex-k">Example {k}</p>
+  <h3>{title}</h3>
+  <p>{problem}</p>
+  <ol>
+    {steps.map((s) => (
+      <li><strong>{s.do}</strong>{s.math && <span class="ex-math">{s.math}</span>}{s.why && <p class="why">{s.why}</p>}</li>
+    ))}
+  </ol>
+  <p class="ans"><span>Answer</span><b>{answer}</b></p>
+</figure>

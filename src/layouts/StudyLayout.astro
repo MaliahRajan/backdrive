@@ -1,0 +1,63 @@
+---
+import Base from './Base.astro';
+import Mark from '../components/Mark.astro';
+import '../styles/study.css';
+import { site } from '../config';
+interface Props { title: string; description?: string; page: 'learn' | 'account' | 'lab' | 'glossary' | 'practice' | 'projects' | 'progress' | 'pricing' | 'settings' | 'none'; crumbs?: { label: string; href?: string }[] }
+const { title, description, page, crumbs = [] } = Astro.props;
+const nav = [
+  { id: 'learn', label: 'Learn', href: '/learn', icon: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 23H20v-5"/>' },
+  { id: 'lab', label: 'Lab', href: '/lab', icon: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M2 13v2M22 13v2"/>' },
+  { id: 'practice', label: 'Practice', href: '/practice', icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>' },
+  { id: 'projects', label: 'Projects', href: '/projects', icon: '<path d="M14.700 6.300a4 4 0 0 0 5 5L11 20a2.500 2.500 0 0 1-3.500-3.500zM14.700 6.300a4 4 0 0 1 5-3l-2.500 2.500.5 2.500 2.500.5L22.700 6.300"/>' },
+  { id: 'progress', label: 'Progress', href: '/progress', icon: '<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>' },
+];
+const gear = '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900L7 7M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100"/>';
+const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+---
+<Base title={title} description={description} bodyClass="study">
+  <div class="shell">
+    <nav class="rail" aria-label="Main">
+      {nav.map((n) => <a href={n.href} aria-current={page === n.id ? 'page' : undefined}><Fragment set:html={svg(n.icon)} /><span>{n.label}</span></a>)}
+      <span class="grow"></span>
+      <a class="rail-price" href="/pricing" aria-current={page === 'pricing' ? 'page' : undefined}><Fragment set:html={svg('<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>')} /><span>Pricing</span></a>
+      <a href="/settings" aria-current={page === 'settings' ? 'page' : undefined}><Fragment set:html={svg(gear)} /><span>Settings</span></a>
+    </nav>
+    <div class="main">
+      <header class="top">
+        <a class="wordmark" href="/" aria-label={`${site.name}, home`}><Mark /><span>{site.wordmark[0]}<i>{site.wordmark[1]}</i></span></a>
+        {crumbs.length > 0 && (
+          <Fragment>
+            <span class="crumbs wsep"><span class="sep"></span></span>
+            <nav class="crumbs" aria-label="Breadcrumb">
+              {crumbs.map((c, i) => (
+                <Fragment>
+                  {i > 0 && <span class="sep" aria-hidden="true"></span>}
+                  {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+                </Fragment>
+              ))}
+            </nav>
+          </Fragment>
+        )}
+        <button class="searchbtn" type="button" data-search>
+          <Fragment set:html={svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')} /><span>Search lessons and projects</span><kbd aria-hidden="true">⌘K</kbd>
+        </button>
+        <a class="iconbtn" href="/account" aria-label="Account" aria-current={page === 'account' ? 'page' : undefined}><Fragment set:html={svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/>')} /></a>
+        <button class="iconbtn" type="button" data-theme-toggle aria-label="Switch light or dark">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg>
+        </button>
+      </header>
+      <main id="main" class="main">
+        <slot />
+      </main>
+    </div>
+  </div>
+  <dialog class="search" id="search" aria-label="Search">
+    <input type="search" id="search-q" placeholder="Search lessons and projects" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="search-list" aria-label="Search" />
+    <ul id="search-list" role="listbox" aria-label="Results"></ul>
+  </dialog>
+  <script>
+    import '../scripts/common';
+  </script>
+</Base>

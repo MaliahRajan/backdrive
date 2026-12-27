@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-const lab = async (page: import('@playwright/test').Page, id: string) => {
-  await page.goto(`/lessons/${id}`);
+const lab = async (page: import('@playwright/test').Page, id: string, lesson = id) => {
+  await page.goto(`/lessons/${lesson}`);
   const el = page.locator(`[data-lab="${id}"][data-ready]`);
   await el.scrollIntoViewIfNeeded();
   return el;
@@ -170,10 +170,43 @@ test('lab p-step and p-limits: friction removes overshoot, a weak motor drops th
 test('learn is grouped into fields, then modules, then lessons', async ({ page }) => {
   await page.goto('/learn');
   await expect(page.locator('.shelf h2')).toHaveText(['Robot engineering', 'Motion and navigation', 'Robot AI']);
-  await expect(page.locator('a.tile')).toHaveCount(14);
+  await expect(page.locator('a.tile')).toHaveCount(15);
   await page.locator('#motion a.tile').first().click();
   await expect(page).toHaveURL(/modules\/control/);
   await expect(page.locator('a[data-card]')).toHaveCount(10);
   await page.locator('a[data-card="proportional"]').click();
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Motion and navigation');
+});
+
+test('lab pid-tuning-bench: a passed mission is kept after a reload', async ({ page }) => {
+  const el = await lab(page, 'pid-tuning-bench', 'pid-tuning');
+  await expect(el.locator('.m-count')).toHaveText('0 of 3 passed');
+  for (const [id, v] of [['kp', '6'], ['ki', '12'], ['kd', '0.3']]) await el.locator(`#ptb-${id}`).fill(v!);
+  await expect(el.locator('[data-m="target"]')).toHaveClass(/passed/);
+  await page.reload();
+  await expect(page.locator('[data-lab="pid-tuning-bench"] [data-m="target"]')).toHaveClass(/passed/);
+});
+
+test('lab pid-tuning-swing: finding the steady swing and reading it', async ({ page }) => {
+  const el = await lab(page, 'pid-tuning-swing', 'pid-tuning');
+  await el.locator('#pts-kp').fill('2.66');
+  await expect(el.locator('#pts-status')).toContainText('Steady swinging');
+  await el.locator('#pts-tu-v').fill('0.56');
+  await el.locator('#pts-tu button').click();
+  await el.locator('#pts-gain-v').fill('1.6');
+  await el.locator('#pts-gain button').click();
+  await expect(el.locator('.m-count')).toHaveText('3 of 3 passed');
+});
+
+test('lab pid-tuning-fault: all five faults can be found', async ({ page }) => {
+  const el = await lab(page, 'pid-tuning-fault', 'pid-tuning');
+  await el.getByRole('button', { name: 'Time the control loop' }).click();
+  await expect(el.locator('#ptf-results')).toContainText('ms');
+  for (let fault = 0; fault < 5; fault++) {
+    const answers = el.locator('#ptf-answers button');
+    for (let i = 0; i < 5 && !(await el.locator('#ptf-next').isVisible()); i++) await answers.nth(i).click();
+    await expect(el.locator('#ptf-status')).toContainText('Found it');
+    if (fault < 4) await el.locator('#ptf-next').click();
+  }
+  await expect(el.locator('[data-m="all"]')).toHaveClass(/passed/);
 });

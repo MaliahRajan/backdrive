@@ -36,3 +36,10 @@ Limits: Probabilistic Robotics could not be retrieved. Job data is one aggregato
 
 ## Advanced lessons (everything else is Core)
 can-rs485, backdrivability, state-space, lqr, mpc, numerical-ik, singularities, equations-of-motion, inverted-pendulum, gaits, extended-kalman, particle-filter, trajectory-optimisation, grasp-geometry, force-impedance, gpu-simulation, policy-gradients, ppo, domain-randomisation, action-chunking, diffusion-policies, vla, world-models.
+
+## Building the robot (27 December 2026, asked for by the owner)
+The user asked for the hands-on side: 3D printing, components, connections and soldering. The job data above does not support it; the case is the hobby-builder half of the audience.
+- **Add module** `build`, Building the robot, after Motors in Robot engineering: 8 lessons from bench tools to a two-joint arm.
+- **Fill gaps** found on a second pass (judgement, not new research): `power-safety` and `robot-computers` in Electronics, `range-sensors` in Sensing.
+- No published lesson moved, so the free and paid sets for published lessons are unchanged.
+- Nothing hands-on can be tested by the course author. The arm build waits for someone who can make it.

@@ -16,7 +16,7 @@ const starts = fields.map((f) => {
     planned: placed.filter((p) => (f.modules as readonly string[]).includes(p.module.id)).length, first: inField.find((l) => freeSlugs.includes(l.id))! };
 });
 const faqs = [
-  ['What is this?', `A robotics course in ${curriculum.length} modules and ${placed.length} lessons: maths, electronics, motors, control, sensing, vision, planning, software, simulation and robot learning. ${lessons.length} lessons are published so far.`],
+  ['What is this?', `A robotics course in ${curriculum.length} modules and ${placed.length} lessons: maths, electronics, motors, building, control, sensing, vision, planning, software, simulation and robot learning. ${lessons.length} lessons are published so far.`],
   ['Where does the material come from?', 'The lessons are written for this site. Claims are checked against official documentation and textbooks, and each lesson lists its sources.'],
   ['What do I need to know first?', 'School algebra and a little Python. Each idea starts in plain words with small numbers.'],
   ['Do I need to buy a robot?', 'No. Every lab runs in your browser. Projects say clearly when hardware is needed, and several run entirely in simulation.'],

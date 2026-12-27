@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 18 of 123 lessons pass · 9 short drafts · 0 failing · 96 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 18 of 134 lessons pass · 9 short drafts · 0 failing · 107 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -37,11 +37,13 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 1 | Voltage and current | `voltage-current` | not started |
 | 2 | Power and batteries | `power-batteries` | not started |
 | 3 | Regulators | `regulators` | not started |
-| 4 | GPIO and PWM | `gpio-pwm` | not started |
-| 5 | I2C, SPI and UART | `serial-buses` | not started |
-| 6 | CAN and RS-485 | `can-rs485` | not started |
-| 7 | Board design with KiCad | `kicad` | short draft |
-| 8 | Wiring the robot computer | `robot-hat` | short draft |
+| 4 | Fuses, switches and emergency stops | `power-safety` | not started |
+| 5 | Choosing a robot computer | `robot-computers` | not started |
+| 6 | GPIO and PWM | `gpio-pwm` | not started |
+| 7 | I2C, SPI and UART | `serial-buses` | not started |
+| 8 | CAN and RS-485 | `can-rs485` | not started |
+| 9 | Board design with KiCad | `kicad` | short draft |
+| 10 | Wiring the robot computer | `robot-hat` | short draft |
 
 ## Motors and actuators
 
@@ -55,6 +57,19 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 6 | Encoders | `encoders` | passes |
 | 7 | Smart servos | `dynamixel` | passes |
 | 8 | Choosing a motor | `choosing-motor` | passes |
+
+## Building the robot
+
+| # | Lesson | Slug | Status |
+|---|---|---|---|
+| 1 | Bench tools and the multimeter | `bench-tools` | not started |
+| 2 | Soldering | `soldering` | not started |
+| 3 | Wire, connectors and crimping | `wiring-connectors` | not started |
+| 4 | Wiring a whole robot | `wiring-harness` | not started |
+| 5 | Designing parts in CAD | `cad` | not started |
+| 6 | 3D printing | `printing-3d` | not started |
+| 7 | Fasteners, bearings and assembly | `mechanical-assembly` | not started |
+| 8 | Build a two-joint arm | `first-build` | not started |
 
 ## Control
 
@@ -104,14 +119,15 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 |---|---|---|---|
 | 1 | Noise | `sensor-noise` | not started |
 | 2 | The IMU | `imu` | not started |
-| 3 | The complementary filter | `complementary-filter` | not started |
-| 4 | Probability and Bayes | `bayes` | not started |
-| 5 | Kalman filter in one dimension | `kalman-1d` | not started |
-| 6 | The Kalman filter | `kalman` | not started |
-| 7 | The extended Kalman filter | `extended-kalman` | not started |
-| 8 | Wheel and leg odometry | `odometry` | not started |
-| 9 | The particle filter | `particle-filter` | not started |
-| 10 | Sensor fusion | `sensor-fusion` | not started |
+| 3 | Distance sensors and lidar | `range-sensors` | not started |
+| 4 | The complementary filter | `complementary-filter` | not started |
+| 5 | Probability and Bayes | `bayes` | not started |
+| 6 | Kalman filter in one dimension | `kalman-1d` | not started |
+| 7 | The Kalman filter | `kalman` | not started |
+| 8 | The extended Kalman filter | `extended-kalman` | not started |
+| 9 | Wheel and leg odometry | `odometry` | not started |
+| 10 | The particle filter | `particle-filter` | not started |
+| 11 | Sensor fusion | `sensor-fusion` | not started |
 
 ## Vision and perception
 

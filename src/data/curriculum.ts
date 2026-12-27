@@ -14,12 +14,17 @@ const modules: Module[] = [
     ['frame-trees', 'Frame trees'], ['derivatives-jacobians', 'Derivatives and Jacobians'] ] },
   { id: 'electronics', name: 'Electronics and power', line: 'Power it and wire it without smoke.', tint: '#DCE5D9', lessons: [
     ['voltage-current', 'Voltage and current'], ['power-batteries', 'Power and batteries'], ['regulators', 'Regulators'],
+    ['power-safety', 'Fuses, switches and emergency stops'], ['robot-computers', 'Choosing a robot computer'],
     ['gpio-pwm', 'GPIO and PWM'], ['serial-buses', 'I2C, SPI and UART'], ['can-rs485', 'CAN and RS-485'],
     ['kicad', 'Board design with KiCad'], ['robot-hat', 'Wiring the robot computer'] ] },
   { id: 'motors', name: 'Motors and actuators', line: 'What turns electricity into movement.', tint: '#F1DAD2', lessons: [
     ['dc-motor', 'The DC motor'], ['brushless-motor', 'Brushless motors'], ['steppers-servos', 'Steppers and hobby servos'],
     ['gearing-torque', 'Gearing and torque'], ['backdrivability', 'Backdrivability'], ['encoders', 'Encoders'],
     ['dynamixel', 'Smart servos'], ['choosing-motor', 'Choosing a motor'] ] },
+  { id: 'build', name: 'Building the robot', line: 'Solder, crimp, print and bolt it together.', tint: '#E6E0D4', lessons: [
+    ['bench-tools', 'Bench tools and the multimeter'], ['soldering', 'Soldering'], ['wiring-connectors', 'Wire, connectors and crimping'],
+    ['wiring-harness', 'Wiring a whole robot'], ['cad', 'Designing parts in CAD'], ['printing-3d', '3D printing'],
+    ['mechanical-assembly', 'Fasteners, bearings and assembly'], ['first-build', 'Build a two-joint arm'] ] },
   { id: 'control', name: 'Control', line: 'Make it go where you say, and stay there.', tint: '#E3DCEA', lessons: [
     ['feedback', 'Feedback control'], ['proportional', 'Proportional control'], ['integral', 'The integral term'], ['derivative', 'The derivative term'],
     ['pid-tuning', 'Tuning a PID'], ['feedforward', 'Feedforward'], ['saturation-safety', 'Saturation and safety'],
@@ -32,7 +37,7 @@ const modules: Module[] = [
     ['force-torque', 'Force and torque'], ['inertia', 'Inertia'], ['equations-of-motion', 'Equations of motion'], ['gravity-compensation', 'Gravity compensation'],
     ['contact-friction', 'Contact and friction'], ['centre-of-mass', 'Centre of mass'], ['inverted-pendulum', 'The inverted pendulum'], ['gaits', 'Gaits'] ] },
   { id: 'estimation', name: 'Sensing and estimation', line: 'Work out the truth from noisy sensors.', tint: '#D8E8E4', lessons: [
-    ['sensor-noise', 'Noise'], ['imu', 'The IMU'], ['complementary-filter', 'The complementary filter'], ['bayes', 'Probability and Bayes'],
+    ['sensor-noise', 'Noise'], ['imu', 'The IMU'], ['range-sensors', 'Distance sensors and lidar'], ['complementary-filter', 'The complementary filter'], ['bayes', 'Probability and Bayes'],
     ['kalman-1d', 'Kalman filter in one dimension'], ['kalman', 'The Kalman filter'], ['extended-kalman', 'The extended Kalman filter'],
     ['odometry', 'Wheel and leg odometry'], ['particle-filter', 'The particle filter'], ['sensor-fusion', 'Sensor fusion'] ] },
   { id: 'perception', name: 'Vision and perception', line: 'Turn pixels into things and distances.', tint: '#F4E2CF', lessons: [
@@ -62,7 +67,7 @@ const modules: Module[] = [
 
 /** The three fields a learner chooses between, each a shelf of modules in teaching order. */
 export const fields = [
-  { id: 'engineering', name: 'Robot engineering', line: 'Build the machine: its maths, power, motors and software.', modules: ['toolkit', 'maths', 'electronics', 'motors', 'software'] },
+  { id: 'engineering', name: 'Robot engineering', line: 'Build the machine: its maths, electronics, motors, parts and software.', modules: ['toolkit', 'maths', 'electronics', 'motors', 'build', 'software'] },
   { id: 'motion', name: 'Motion and navigation', line: 'Make it move well, know where it is and find its way.', modules: ['control', 'kinematics', 'dynamics', 'estimation', 'planning'] },
   { id: 'ai', name: 'Robot AI', line: 'Teach it to see, to handle things and to learn.', modules: ['perception', 'manipulation', 'simulation', 'learning'] },
 ] as const;

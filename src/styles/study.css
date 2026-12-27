@@ -324,3 +324,15 @@ a.mrow:hover .mrow-title { color: var(--orange-ink); }
   .mrow-line { display: none; }
   .mrow-title { font-size: 15.5px; }
 }
+
+/* Lab missions, answers and choices */
+.lab .missions { border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); padding: 12px 14px; }
+.lab .missions ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.lab .missions li { margin: 0; padding-left: 26px; position: relative; line-height: 1.45; }
+.lab .missions li::before { content: '○'; position: absolute; left: 4px; color: var(--ink-3); }
+.lab .missions li.passed::before { content: '✓'; color: var(--green); font-weight: 700; }
+.lab .missions li.passed { color: var(--ink-2); }
+.lab .answer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lab .answer input { width: 96px; }
+.lab .choices { display: grid; gap: 8px; justify-items: start; }
+.lab button:disabled { opacity: .45; cursor: default; }

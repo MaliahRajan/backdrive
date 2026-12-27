@@ -92,6 +92,10 @@ That target, **overshoot 15% or less, settled within 1 second, no final error**,
 
 <Part n={2} {...frontmatter.parts[1]}>
 
+**Try it before you read on.** The joint below has three empty gains. See how far you get by feel, then come back to the missions with the method.
+
+<Lab id="pid-tuning-bench" title="Tune the joint" note="The joint of Part 1, shown for four seconds, so a response that settles later reads as never. A simulation, not real hardware." />
+
 The manual method brings the terms in one at a time, in an order that keeps the joint under control: P, then D, then I. After each change, run the same step and read the same four numbers.
 
 ### Step 1: P alone
@@ -112,7 +116,7 @@ It removes the swinging, because it pushes against speed. It does **not** close 
 
 <Figure n={4} src="pid-tuning/d-sweep" alt="Step responses at Kp 6 with Kd 0.1, 0.2 and 0.3: the swinging shrinks as Kd grows and all settle near 21 degrees." caption="Damping calms the motion. Where the joint comes to rest does not move." />
 
-Raise Kd until the overshoot is as small as you want. Here 0.3 removes it. More is not free: D works from a measured speed, so it amplifies sensor noise, and and a very large Kd makes the move sluggish; combined with a slower loop (Kd 3 at 10 ms in this model) it brings fast ringing back.
+Raise Kd until the overshoot is as small as you want. Here 0.3 removes it. More is not free: D works from a measured speed, so it amplifies sensor noise, and a very large Kd makes the move sluggish; combined with a slower loop (Kd 3 at 10 ms in this model) it brings fast ringing back.
 
 The joint now rests 8.7° short. That is exactly what gravity and Kp predict. At 21.3° the holding torque is 0.981 × cos 21.3° = 0.914 N·m, and 0.914 / 6 = 0.152 rad, which is 8.7°.
 
@@ -128,10 +132,6 @@ Ki = 4 takes 3.54 s to settle: too slow. Ki = 40 overshoots by 50%: too much. **
 
 <Example k="2.1" title="How much torque is the integral holding?" problem="The tuned joint is at rest at exactly 30°. What are the P, I and D contributions to the torque?" steps={[{ do: 'Error at rest on target', math: '30° − 30° = 0, so P = 6 × 0 = 0' }, { do: 'Speed at rest', math: '0, so D = 0' }, { do: 'The torque needed against gravity', math: '0.981 × cos 30° = 0.850 N·m' }, { do: 'Only one term is left to supply it', math: 'I = 0.850 N·m', why: 'The integral stored this value while the error was still there, and keeps it when the error reaches zero.' }]} answer="P and D give nothing; the integral alone holds the arm with 0.85 N·m." />
 
-Now do it yourself. The lab runs the same joint. Because it shows four seconds and not eight, so a response that settles after 3.5 s is shown as 'never'; Ki = 4 is an example.
-
-<Lab id="pid-tuning-bench" title="Tune the joint" note="Target: overshoot 15% or less and settled within 1 s. Then make the weight heavier and see whether your gains survive. A simulation, not real hardware." />
-
 <Term name="Manual tuning">Changing one gain at a time, repeating the same test, and keeping the change only if the measured response improves.</Term>
 
 <Turn id="pid-tuning:t2" />
@@ -139,6 +139,10 @@ Now do it yourself. The lab runs the same joint. Because it shows four seconds a
 </Part>
 
 <Part n={3} {...frontmatter.parts[2]}>
+
+**Try it first.** This joint lies flat and has only P. Raise the gain until it swings without dying away or growing, and note that gain: it is the key to the rule that follows.
+
+<Lab id="pid-tuning-swing" title="Find the steady swing" note="P control only, on the flat joint with the 20 ms motor lag. Never do this on a fragile or loaded robot." />
 
 Manual tuning needs judgement. In 1942, J. G. Ziegler and N. B. Nichols published a recipe that needs only one experiment. It is still widely taught.
 
@@ -194,6 +198,10 @@ This does not make the method useless. It gets you gains of roughly the right si
 
 <Part n={4} {...frontmatter.parts[3]}>
 
+**Try it first.** The gains below are good, yet the joint misbehaves. Find out why.
+
+<Lab id="pid-tuning-fault" title="Find the fault" note="Gains fixed at Kp 6, Ki 12, Kd 0.3. One thing about the machine or the software is wrong. A simulation, not real hardware." />
+
 A simulator forgives a bad gain. A real joint can strip a gear, overheat a motor or hit your hand. Set up the safety measures **before** the first test.
 
 **Before you start**
@@ -225,7 +233,7 @@ Read the checks as a list of things the gains depend on.
 
 - **Loop period.** At 10 ms the shape barely changes, but settling slips to 1.14 s, just outside the target. At 20 ms overshoot doubles. At 30 ms it is still swinging after 8 s and takes about 15 s to settle; at 35 ms it never does. Measure the period your computer really achieves, including the slow ones.
 - **Load.** A heavier weight means more inertia and more holding torque. Tune with the heaviest load you expect, then check the lightest.
-- **Step size.** A 90° step overshoots 25%, more than the 15% allowed, although the 30° step passed. A 10° step is slow to rise because the arm first droops. The whole loop is not **linear**, meaning that doubling the step does not simply double the response,: doubling the step does not simply double the response, because of gravity and the torque limit.
+- **Step size.** A 90° step overshoots 25%, more than the 15% allowed, although the 30° step passed. A 10° step is slow to rise because the arm first droops. The whole loop is not **linear**, meaning that doubling the step does not simply double the response, because of gravity and the torque limit.
 
 So the honest result is: these gains pass the test they were tuned on and fail it for a smaller step, a much larger one, a heavier weight or a slower loop. To fix that, you could move the target gradually instead of jumping, and add the gravity torque directly, as the feedforward lesson does.
 

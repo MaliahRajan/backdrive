@@ -36,5 +36,6 @@ export function paidLabFiles() {
       if (existsSync(used)) walk(used, open);
     }
   }
-  return new Set([...all].filter((f) => !open.has(f)));
+  // Shared site code (saved progress, say) is never paid, whichever lab imports it.
+  return new Set([...all].filter((f) => !open.has(f) && f.startsWith(`${labs}/`)));
 }

@@ -3,7 +3,7 @@
 `src/content/lessons/proportional.mdx` is the reference. Match it. `node scripts/check-lessons.mjs --module <id> --links` must pass.
 
 ## Files for one lesson `<slug>` (slugs and titles: src/data/curriculum.ts)
-- `src/content/lessons/<slug>.mdx` with `full: true`. No `order` or `module` in frontmatter.
+- `src/content/lessons/<slug>.mdx` with `full: true`. No `order` or `module` in frontmatter. Add prerequisites and the one-line idea in `src/data/curriculum.ts`.
 - `src/data/quiz/<slug>.ts`: one "turn" question per part, three "check" questions.
 - `lesson-code/<slug>/NN_name.py` + `NN_name.py.out` (real output, produced by running it). `figures.py` draws the figures using `lesson-code/_lib/svg.py`.
 - `src/figures/<slug>/*.svg`, written by `figures.py`. Never paste numbers into a figure that the code can compute.
@@ -13,7 +13,8 @@
 - 2,000 to 3,000 words of body text; 3 or 4 parts; simple words; each new term defined where it first appears.
 - Open with a concrete problem, not a definition.
 - A new lesson opens with its lab ("Try it first") and explains afterwards. Lessons written before this rule may keep their order.
-- Per part: a `Predict` before its main reveal, a `Term`, a `Turn`. In the lesson: at least 5 `Figure`s, 2 `Example`s with every step, 1 `Lab`, 1 `Run`, a `Meet` with an interview question and bench advice.
+- Per part: a `Predict` before its main reveal, a `Term`, a `Turn`, and something the reader operates: a `Lab` or a `Walk`.
+- A `Walk` is a figure stepped through, 3 to 6 frames named `<name>-1.svg` onwards, drawn by `figures.py`. It counts as a figure. In the lesson: at least 5 `Figure`s, 2 `Example`s with every step, 1 `Lab`, 1 `Run`, a `Meet` with an interview question and bench advice.
 - Frontmatter: `watch` (verified video, with channel) and at least 3 `links` to primary sources, each with a note.
 - Say what an approximation is, and label anything not run on real hardware.
 

@@ -20,6 +20,7 @@ import Quiz from '../../components/lesson/Quiz.astro';
 import Figure from '../../components/lesson/Figure.astro';
 import Predict from '../../components/lesson/Predict.astro';
 import Run from '../../components/lesson/Run.astro';
+import Walk from '../../components/lesson/Walk.astro';
 
 export async function getStaticPaths() {
   const lessons = await allLessons();
@@ -29,6 +30,9 @@ const { lesson, prev, next, total } = Astro.props;
 const d = lesson.data;
 const { Content } = await render(lesson);
 const mod = curriculum.find((m) => m.id === d.module)!;
+const published = new Set((await allLessons()).map((l) => l.id));
+const before = place.get(lesson.id)!.needs.map((slug) => ({ ...place.get(slug)!, out: published.has(slug) }));
+const ahead = next && place.get(next.id)!;
 const hasProject = (await getCollection('projects')).some((p) => p.id === lesson.id);
 const check = quizzes[lesson.id]!.check;
 const toc = [
@@ -58,8 +62,11 @@ const toc = [
         </div>
         <Folder id={lesson.id} />
       </header>
+      {before.length > 0 && (
+        <p class="needs"><b>Learn first:</b> {before.map((b, i) => <Fragment>{i > 0 && ', '}{b.out ? <a href={`/lessons/${b.slug}`}>{b.title}</a> : <span>{b.title} (coming)</span>}</Fragment>)}</p>
+      )}
       <div class="lead">
-        <Content components={{ Part, Example, Term, Note, Flow, Lab, Meet, Turn: Quiz, Figure, Predict, Run }} />
+        <Content components={{ Part, Example, Term, Note, Flow, Lab, Meet, Turn: Quiz, Figure, Predict, Run, Walk }} />
       </div>
 
       <section class="section" id="check" data-part>
@@ -89,6 +96,8 @@ const toc = [
         <ul>{d.links.map((l) => <li><a href={l.url} rel="noopener" target="_blank">{l.title}</a>{l.note && `: ${l.note}`}</li>)}</ul>
         {d.repo && <p class="label">{d.repo.name} is released under {d.repo.license}. This lesson is independent and not endorsed by its authors.</p>}
       </section>
+
+      {ahead && <p class="needs"><b>Up next:</b> {ahead.idea}{ahead.needs.includes(lesson.id) && ' It builds on this lesson.'}</p>}
 
       <nav class="lfoot" aria-label="Lesson navigation">
         {prev && <a class="navcard" href={`/lessons/${prev.id}`}><small>Previous</small><b>{fullTitle(prev.data)}</b></a>}

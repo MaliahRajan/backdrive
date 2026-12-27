@@ -94,6 +94,8 @@ export const skills: Record<string, Skill> = {
 const circle = (x: number, y: number, r: number, fill = P) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 const hot = (x: number, y: number, r = 6) => `<g class="pulse">${dot(x, y, r, O)}</g>`;
 const covers: Record<string, [label: string, tag: string, tint: string, fold: string, fold2: string, art: string]> = {
+  basics: ['ROBOT', 'sense, think, act', '#F3E7C9', '#E3CD94', '#D7BF82', box(78, 112, 84, 60, 16) + circle(102, 140, 9) + circle(138, 140, 9) + line('M120 112V92') + box(66, 184, 108, 66, 12) + line('M66 200H44v36 M174 200h22v36 M96 250v24 M144 250v24') + hot(120, 90, 7)],
+  whole: ['SYSTEM', 'all together', '#F3E6C4', '#E6CC85', '#D9BD70', box(46, 108, 62, 54, 8) + box(132, 108, 62, 54, 8) + box(46, 196, 62, 54, 8) + box(132, 196, 62, 54, 8) + line('M108 135h24 M77 162v34 M163 162v34 M108 223h24') + hot(120, 180, 8)],
   toolkit: ['TOOLS', 'the basics', '#DDE1E8', '#B9C0CD', '#AAB2C1', box(40, 110, 160, 130, 10) + line('M40 140h160 M62 165l20 18-20 18 M94 204h40') + hot(56, 125, 5)],
   maths: ['MATHS', 'where and which way', '#DDE5EC', '#B3C2D6', '#A2B3CA', line('M62 232h130 M62 232V102 M62 232l70-80 M132 152l-16 4 M132 152l-3 16') + line('M132 152h46v-46', 'stroke-dasharray="4 5"') + hot(178, 106)],
   electronics: ['POWER', 'wire it safely', '#DCE5D9', '#B4C9B5', '#A3BBA5', line('M50 130h40 M90 112v36 M104 122v16 M104 130h86v90H50v-90') + line('M108 220l10-16 12 32 12-32 12 32 10-16', 'stroke-width="2.4"') + hot(190, 130)],

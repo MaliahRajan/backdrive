@@ -12,8 +12,9 @@ export function getStaticPaths() {
 const { m } = Astro.props;
 const field = fieldOf(m.id);
 const out = (await allLessons()).filter((l) => l.data.module === m.id);
-// Every planned lesson has a row, in order; only published ones are links.
-const rows = m.lessons.map(([slug, title], i) => ({ slug, title, num: String(i + 1).padStart(2, '0'), lesson: out.find((l) => l.id === slug) }));
+// Every planned lesson has a row, in order, grouped by topic; only published ones are links.
+const rows = m.lessons.map(([slug, title, idea], i) => ({ slug, title, idea, num: String(i + 1).padStart(2, '0'), lesson: out.find((l) => l.id === slug) }));
+const topics = m.topics.map(([name, list]) => ({ name, rows: list.map(([slug]) => rows.find((r) => r.slug === slug)!) }));
 const first = rows.find((r) => r.lesson);
 const at = m.name.lastIndexOf(' ');
 const [start, last] = at < 0 ? ['', m.name] : [m.name.slice(0, at), m.name.slice(at + 1)];
@@ -23,7 +24,7 @@ const [start, last] = at < 0 ? ['', m.name] : [m.name.slice(0, at), m.name.slice
     <div>
       <p class="label">{field.name} · {moduleLabel(m)}</p>
       <h1 class="h1">{start} <i>{last}</i></h1>
-      <p class="lede">{m.line}</p>
+      <p class="lede">{m.line} {m.outcome}</p>
       {first && <a class="btn dark mhead-go" href={`/lessons/${first.slug}`}>Start with: {fullTitle(first.lesson!.data)}</a>}
     </div>
     <span class="mhead-art"><Folder id={m.lessons.at(-1)![0]} module={m.id} /></span>
@@ -38,24 +39,29 @@ const [start, last] = at < 0 ? ['', m.name] : [m.name.slice(0, at), m.name.slice
   )}
   <section class="card mlist" aria-labelledby="lessons-h">
     <h2 id="lessons-h">Lessons</h2>
-    <ol>
-      {rows.map(({ slug, title, num, lesson }) => {
-        const free = FREE_LESSONS.includes(slug);
-        const row = (
-          <Fragment>
-            <span class="mrow-num">{num}</span>
-            <span class="mrow-body">
-              <span class="mrow-title">{lesson ? fullTitle(lesson.data) : title}</span>
-              {lesson && <span class="mrow-line">{lesson.data.summary}</span>}
-              <LevelTag level={levelOf(slug)} />
-            </span>
-            {lesson && <span class="mrow-state" data-state></span>}
-            <span class:list={['pill', !lesson ? 'soon' : free ? 'free' : 'pro']}>{!lesson ? 'Coming' : free ? 'Free' : 'Full access'}</span>
-          </Fragment>
-        );
-        return <li>{lesson ? <a class="mrow" href={`/lessons/${slug}`} data-card={slug}>{row}</a> : <div class="mrow">{row}</div>}</li>;
-      })}
-    </ol>
+    {topics.map((t) => (
+      <Fragment>
+        <h3 class="mtopic">{t.name}</h3>
+        <ol>
+          {t.rows.map(({ slug, title, idea, num, lesson }) => {
+            const free = FREE_LESSONS.includes(slug);
+            const row = (
+              <Fragment>
+                <span class="mrow-num">{num}</span>
+                <span class="mrow-body">
+                  <span class="mrow-title">{lesson ? fullTitle(lesson.data) : title}</span>
+                  <span class="mrow-line">{idea}</span>
+                  <LevelTag level={levelOf(slug)} />
+                </span>
+                {lesson && <span class="mrow-state" data-state></span>}
+                <span class:list={['pill', !lesson ? 'soon' : free ? 'free' : 'pro']}>{!lesson ? 'Coming' : free ? 'Free' : 'Full access'}</span>
+              </Fragment>
+            );
+            return <li>{lesson ? <a class="mrow" href={`/lessons/${slug}`} data-card={slug}>{row}</a> : <div class="mrow">{row}</div>}</li>;
+          })}
+        </ol>
+      </Fragment>
+    ))}
   </section>
   <script>
     import { load } from '../../lib/progress';

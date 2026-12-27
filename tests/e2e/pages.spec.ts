@@ -1,15 +1,15 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const lessons = ['bench-tools', 'soldering', 'kicad', 'robot-hat', 'dynamixel', 'mujoco', 'robot-model', 'walking', 'onnx', 'opencv', 'lerobot', 'microduck', 'feedback', 'proportional', 'integral', 'derivative', 'pid-tuning', 'feedforward', 'saturation-safety', 'state-space', 'lqr', 'mpc', 'dc-motor', 'brushless-motor', 'steppers-servos', 'gearing-torque', 'backdrivability', 'encoders', 'choosing-motor'];
-const routes = ['/', '/learn', '/modules/control', '/modules/toolkit', '/practice', '/projects', '/progress', '/pricing', '/lab', '/glossary', '/account', '/pro', '/terms', '/privacy', '/refunds', '/settings', ...lessons.map((l) => `/lessons/${l}`), ...lessons.filter((l) => existsSync(`src/content/projects/${l}.mdx`)).map((l) => `/projects/${l}`)];
+const lessons = readdirSync('src/content/lessons').map((f) => f.replace('.mdx', ''));
+const routes = ['/', '/learn', '/modules/control', '/modules/toolkit', '/modules/basics', '/practice', '/projects', '/progress', '/pricing', '/lab', '/glossary', '/account', '/pro', '/terms', '/privacy', '/refunds', '/settings', ...lessons.map((l) => `/lessons/${l}`), ...lessons.filter((l) => existsSync(`src/content/projects/${l}.mdx`)).map((l) => `/projects/${l}`)];
 
 function watch(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // The static preview has no server, so account calls 404 here; tests/server covers them for real.
-  page.on('console', (m) => { if (m.type() === 'error' && !m.location().url.includes('/api/')) errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/\/api\/|api\.fontshare\.com/.test(m.location().url)) errors.push(m.text()); });
   return errors;
 }
 

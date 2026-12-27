@@ -1,6 +1,6 @@
 # backdrive
 
-A robotics course of 15 modules and 138 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
+A robotics course of 17 modules and 173 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
 
 ## Run it
 

@@ -5,10 +5,10 @@ import { badgeKey, labKey, pickQuestions, standing } from '../../src/lib/levels'
 import { empty } from '../../src/lib/progress';
 
 describe('levels', () => {
-  it('splits the course into 24 Beginner, 91 Expert and 23 Pro lessons', () => {
+  it('splits the course into 32 Beginner, 114 Expert and 27 Pro lessons', () => {
     const count = (l: string) => placed.filter((p) => levelOf(p.slug) === l).length;
-    expect([count('Beginner'), count('Expert'), count('Pro')]).toEqual([24, 91, 23]);
-    expect([BEGINNER.size, PRO.size]).toEqual([24, 23]);
+    expect([count('Beginner'), count('Expert'), count('Pro')]).toEqual([32, 114, 27]);
+    expect([BEGINNER.size, PRO.size]).toEqual([32, 27]);
   });
 });
 

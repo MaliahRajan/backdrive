@@ -2,11 +2,13 @@
 import StudyLayout from '../layouts/StudyLayout.astro';
 import Folder from '../components/art/Folder.astro';
 import { allLessons } from '../lib/lessons';
-import { curriculum, fields, moduleLabel, placed } from '../data/curriculum';
+import { curriculum, fields, moduleLabel, placed, routeLessons, routes } from '../data/curriculum';
 import { FREE_LESSONS } from '../lib/access';
 
 const lessons = await allLessons();
 const first = lessons.find((l) => FREE_LESSONS.includes(l.id))!;
+const published = new Set(lessons.map((l) => l.id));
+const paths = routes.map((r) => ({ ...r, steps: routeLessons(r).map((p) => ({ ...p, out: published.has(p.slug) })) }));
 const italic = (name: string) => { const at = name.lastIndexOf(' '); return at < 0 ? ['', name] : [name.slice(0, at), name.slice(at + 1)]; };
 ---
 <StudyLayout title="Learn" page="learn" crumbs={[{ label: 'Learn' }]}>
@@ -18,6 +20,27 @@ const italic = (name: string) => { const at = name.lastIndexOf(' '); return at <
     </div>
     <a class="btn dark" href={`/lessons/${first.id}`}>Start with a free lesson</a>
   </header>
+  <section class="shelf" id="routes" aria-labelledby="routes-h">
+    <header><h2 id="routes-h">Pick a route</h2><p>Not sure what to open first? A route lists the lessons in order, each after the ones it needs.</p></header>
+    <ul class="routes">
+      {paths.map((r) => (
+        <li class="card route">
+          <h3>{r.name}</h3>
+          <p>{r.line}</p>
+          <p class="meta"><span data-count>{r.steps.length} lessons</span></p>
+          <a class="btn small dark" data-next href={r.steps.some((s) => s.out) ? `/lessons/${r.steps.find((s) => s.out)!.slug}` : `#fields`}>Start</a>
+          <details>
+            <summary>See every step</summary>
+            <ol>
+              {r.steps.map((s) => <li data-step={s.out ? s.slug : undefined}>{s.out ? <a href={`/lessons/${s.slug}`}>{s.title}</a> : <span>{s.title} <small>coming</small></span>}</li>)}
+            </ol>
+            <p>Ends with a project: {published.has(r.project) ? <a href={`/projects/${r.project}`}>{placed.find((p) => p.slug === r.project)!.title}</a> : placed.find((p) => p.slug === r.project)!.title}</p>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <div id="fields"></div>
   {fields.map((f) => (
     <section class="shelf" id={f.id} aria-labelledby={`${f.id}-h`}>
       <header><h2 id={`${f.id}-h`}>{f.name}</h2><p>{f.line}</p></header>
@@ -34,6 +57,7 @@ const italic = (name: string) => { const at = name.lastIndexOf(' '); return at <
                   <span class="label">{moduleLabel(m)}</span>
                   <h3>{start} <i>{last}</i></h3>
                   <p class="line">{m.line}</p>
+                  <span class="label">{m.lessons.length} lessons</span>
                   <span class="meta"><span data-state>{out.length ? 'Not started' : 'In preparation'}</span></span>
                 </span>
               </a>
@@ -51,6 +75,20 @@ const italic = (name: string) => { const at = name.lastIndexOf(' '); return at <
     const done = all.filter((s) => s in p.done).length;
     total.textContent = `${done} of ${all.length} done`;
     document.querySelector<HTMLElement>('#total-bar')!.style.width = `${(done / all.length) * 100}%`;
+    // Each route's button goes to the first published step the learner has not finished.
+    for (const route of document.querySelectorAll<HTMLElement>('.route')) {
+      const steps = [...route.querySelectorAll<HTMLElement>('[data-step]')];
+      const finished = steps.filter((li) => li.dataset.step! in p.done);
+      finished.forEach((li) => li.classList.add('passed'));
+      const next = steps.find((li) => !(li.dataset.step! in p.done));
+      const go = route.querySelector<HTMLAnchorElement>('[data-next]')!;
+      if (finished.length && next) {
+        go.href = `/lessons/${next.dataset.step}`;
+        go.textContent = `Continue: ${next.textContent!.trim()}`;
+        const count = route.querySelector('[data-count]')!;
+        count.textContent = `${finished.length} of ${count.textContent} done`;
+      }
+    }
     for (const card of document.querySelectorAll<HTMLElement>('[data-module]')) {
       const slugs = card.dataset.module!.split(' ').filter(Boolean);
       const finished = slugs.filter((s) => s in p.done).length;

@@ -1,4 +1,4 @@
-# Proposed course structure (not applied)
+# Proposed course structure (superseded: see src/data/curriculum.ts)
 
 27 December 2026. Field > Module > Topic > Lesson. **New** marks a lesson that does not exist yet.
 4 fields, 17 modules, 168 lessons (138 existing, 30 new). No existing lesson is dropped or renamed. Levels stay on each lesson.

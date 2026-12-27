@@ -1,0 +1,29 @@
+---
+/** A figure the reader steps through. Frames are src/figures/<src>-1.svg, -2.svg and so on, drawn by the lesson's code.
+ *  Without JavaScript every step shows, one under another. */
+const figures = import.meta.glob<string>('../../figures/**/*.svg', { query: '?raw', import: 'default', eager: true });
+interface Props { n: number | string; src: string; caption: string; steps: { say: string; alt: string }[] }
+const { n, src, caption, steps } = Astro.props;
+const frames = steps.map((s, i) => {
+  const svg = figures[`../../figures/${src}-${i + 1}.svg`];
+  if (!svg) throw new Error(`Missing walk frame ${src}-${i + 1}`);
+  return { ...s, svg };
+});
+---
+<figure class="fig walk" data-walk>
+  <ol class="walk-frames">
+    {frames.map((f, i) => (
+      <li>
+        <div class="fig-art draw" role="img" aria-label={f.alt} set:html={f.svg} />
+        <p class="walk-say"><b>Step {i + 1} of {frames.length}</b> {f.say}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="walk-nav" hidden>
+    <button class="btn small" type="button" data-go="-1">Back</button>
+    <button class="btn small dark" type="button" data-go="1">Next step</button>
+    <button class="btn small" type="button" data-play>Play</button>
+    <span class="sr" role="status"></span>
+  </div>
+  <figcaption><b>Figure {n}</b>{caption}</figcaption>
+</figure>

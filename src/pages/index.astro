@@ -3,22 +3,22 @@ import HomeLayout from '../layouts/HomeLayout.astro';
 import Plans from '../components/Plans.astro';
 import Folder from '../components/art/Folder.astro';
 import { coverFor } from '../components/art/skills';
-import { curriculum, fields, freeSlugs, place, placed } from '../data/curriculum';
+import { curriculum, freeSlugs, place, placed, routeLessons, routes } from '../data/curriculum';
 import { allLessons } from '../lib/lessons';
 import { site } from '../config';
 const lessons = await allLessons();
-// One card per field, starting at its first free published lesson.
-const tints = { engineering: '#D9B3A9', motion: '#C9BCD6', ai: '#A9CBC6' };
-const starts = fields.map((f) => {
-  const inField = lessons.filter((l) => (f.modules as readonly string[]).includes(l.data.module));
-  const at = f.name.lastIndexOf(' ');
-  return { name: f.name.slice(0, at), em: f.name.slice(at + 1), line: f.line, tint: tints[f.id], published: inField.length,
-    planned: placed.filter((p) => (f.modules as readonly string[]).includes(p.module.id)).length, first: inField.find((l) => freeSlugs.includes(l.id))! };
+// One card per route, starting at its first free published lesson.
+const tints: Record<string, string> = { 'from-zero': '#E6CC85', build: '#D9B3A9', navigate: '#C9BCD6', 'robot-ai': '#A9CBC6' };
+const starts = routes.map((r) => {
+  const steps = routeLessons(r);
+  const out = steps.filter((p) => lessons.some((l) => l.id === p.slug));
+  const free = out.find((p) => freeSlugs.includes(p.slug));
+  return { ...r, tint: tints[r.id], planned: steps.length, published: out.length, art: (free ?? steps[0]!).slug, href: free ? `/lessons/${free.slug}` : '/learn#routes' };
 });
 const faqs = [
-  ['What is this?', `A robotics course in ${curriculum.length} modules and ${placed.length} lessons: maths, electronics, motors, building, control, sensing, vision, planning, software, simulation and robot learning. ${lessons.length} lessons are published so far.`],
+  ['What is this?', `A robotics course in ${curriculum.length} modules and ${placed.length} lessons: robot basics, programming, maths, electronics, motors, building, software, control, sensing, vision, planning, simulation and robot learning. ${lessons.length} lessons are published so far.`],
   ['Where does the material come from?', 'The lessons are written for this site. Claims are checked against official documentation and textbooks, and each lesson lists its sources.'],
-  ['What do I need to know first?', 'School algebra and a little Python. Each idea starts in plain words with small numbers.'],
+  ['What do I need to know first?', 'School algebra. The Start from zero route teaches the Python, and each idea starts in plain words with small numbers.'],
   ['Do I need to buy a robot?', 'No. Every lab runs in your browser. Projects say clearly when hardware is needed, and several run entirely in simulation.'],
   ['What does it cost?', 'The first two lessons of every module, the Duck Lab and daily practice are free. Full access, a single payment with no subscription, goes on sale when every module is published.'],
   ['Does it work on a phone?', 'Lessons, labs and practice work on a phone. Projects need a computer.'],
@@ -47,15 +47,15 @@ const more = [
   </section>
 
   <section class="sec" aria-labelledby="start-title">
-    <div class="sec-head"><h2 class="display" id="start-title">Pick your <i>field</i>.</h2><p>Three fields in one course. Begin at the start, or jump to what you need.</p></div>
-    <ul class="trio">
-      {starts.map((m) => (
-        <li class="subject" style={`--face:${m.tint}`}>
-          <div class="field"><Folder id={m.first.id} /></div>
+    <div class="sec-head"><h2 class="display" id="start-title">Pick your <i>route</i>.</h2><p>New to robotics? Start from zero. Otherwise jump to what you want to make.</p></div>
+    <ul class="trio quad">
+      {starts.map((r) => (
+        <li class="subject" style={`--face:${r.tint}`}>
+          <div class="field"><Folder id={r.art} /></div>
           <div class="paper">
-            <h3>{m.name} <i>{m.em}</i></h3>
-            <p>{m.line} {m.published} of {m.planned} lessons published.</p>
-            <a class="key key-dark" href={`/lessons/${m.first.id}`}>Start this field</a>
+            <h3>{r.name}</h3>
+            <p>{r.line} {r.published} of {r.planned} lessons published.</p>
+            <a class="key key-dark" href={r.href}>Start this route</a>
           </div>
         </li>
       ))}

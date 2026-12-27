@@ -8,10 +8,12 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const only = args.includes('--module') ? args[args.indexOf('--module') + 1] : null;
 const slug = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
-const src = readFileSync('src/data/curriculum.ts', 'utf8');
-const modules = [...src.matchAll(/\{ id: '([a-z]+)', name: '([^']+)'[^\n]*lessons: \[([\s\S]*?)\] \},/g)]
-  .map(([, id, name, body]) => ({ id, name, lessons: [...body.matchAll(/\['([a-z0-9-]+)', '([^']+)'\]/g)].map(([, slug, title]) => ({ slug, title })) }));
-if (modules.reduce((n, m) => n + m.lessons.length, 0) !== 138) throw new Error('could not read the curriculum');
+// Node strips the types, so the curriculum is read from the one place it is written.
+const { curriculum } = await import('../src/data/curriculum.ts');
+const modules = curriculum.map((m) => ({ id: m.id, name: m.name, lessons: m.lessons.map(([slug, title]) => ({ slug, title })) }));
+
+/** Written before every part had to have something to operate. Remove each as it gains its walk. */
+const BEFORE_WALKS = new Set(['bench-tools', 'soldering', 'feedback', 'proportional', 'integral', 'derivative', 'pid-tuning', 'feedforward', 'saturation-safety', 'state-space', 'lqr', 'mpc', 'dc-motor', 'brushless-motor', 'steppers-servos', 'gearing-torque', 'backdrivability', 'encoders', 'dynamixel', 'choosing-motor']);
 
 const python = existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3';
 const words = (s) => (s.match(/[A-Za-z0-9’']+/g) ?? []).length;
@@ -39,7 +41,8 @@ function standard(slug, text, fail) {
   const need = [
     [n >= 2000 && n <= 3300, `words ${n}, want 2000 to 3000`],
     [parts >= 3 && parts <= 4, `parts ${parts}, want 3 or 4`],
-    [count(body, /<Figure\b/g) >= 5, `figures ${count(body, /<Figure\b/g)}, want 5`],
+    [count(body, /<(Figure|Walk)\b/g) >= 5, `figures ${count(body, /<(Figure|Walk)\b/g)}, want 5`],
+    [BEFORE_WALKS.has(slug) || body.split(/<Part\b/).slice(1).every((p) => /<(Lab|Walk)\b/.test(p.split('</Part>')[0])), 'every part needs a lab or a walk'],
     [count(body, /<Lab\b/g) >= 1, 'no lab'],
     [count(body, /<Predict\b/g) >= parts, `predictions ${count(body, /<Predict\b/g)}, want one per part`],
     [count(body, /<Example\b/g) >= 2, 'fewer than 2 worked examples'],
@@ -59,6 +62,7 @@ function standard(slug, text, fail) {
     else if (!/\bmissions\(el,/.test(readFileSync(ui, 'utf8'))) fail(`lab ${id} sets no missions`);
   }
   for (const [, f] of body.matchAll(/<Figure[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}.svg`)) fail(`figure ${f} is missing`);
+  for (const [, f] of body.matchAll(/<Walk[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}-1.svg`)) fail(`walk ${f} is missing`);
 }
 
 async function links(text, fail) {

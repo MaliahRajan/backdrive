@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 18 of 134 lessons pass · 9 short drafts · 0 failing · 107 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 20 of 138 lessons pass · 9 short drafts · 0 failing · 109 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -62,8 +62,8 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Bench tools and the multimeter | `bench-tools` | not started |
-| 2 | Soldering | `soldering` | not started |
+| 1 | Bench tools and the multimeter | `bench-tools` | passes |
+| 2 | Soldering | `soldering` | passes |
 | 3 | Wire, connectors and crimping | `wiring-connectors` | not started |
 | 4 | Wiring a whole robot | `wiring-harness` | not started |
 | 5 | Designing parts in CAD | `cad` | not started |
@@ -82,9 +82,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 5 | Tuning a PID | `pid-tuning` | passes |
 | 6 | Feedforward | `feedforward` | passes |
 | 7 | Saturation and safety | `saturation-safety` | passes |
-| 8 | State space | `state-space` | passes |
-| 9 | LQR | `lqr` | passes |
-| 10 | Model predictive control | `mpc` | passes |
+| 8 | Controllers in ROS 2 | `ros2-control` | not started |
+| 9 | State space | `state-space` | passes |
+| 10 | LQR | `lqr` | passes |
+| 11 | Model predictive control | `mpc` | passes |
 
 ## Kinematics
 
@@ -141,7 +142,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 6 | Stereo and depth | `stereo-depth` | not started |
 | 7 | Point clouds | `point-clouds` | not started |
 | 8 | Fiducial markers | `fiducial-markers` | not started |
-| 9 | Learned detection | `learned-detection` | not started |
+| 9 | Neural networks | `neural-networks` | not started |
+| 10 | Training a network in PyTorch | `training-networks` | not started |
+| 11 | Learned detection | `learned-detection` | not started |
 
 ## Planning and navigation
 
@@ -157,6 +160,7 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 8 | Localisation | `localisation` | not started |
 | 9 | SLAM | `slam` | not started |
 | 10 | Behaviour trees | `behaviour-trees` | not started |
+| 11 | Navigation with Nav2 | `nav2` | not started |
 
 ## Manipulation
 

@@ -1,0 +1,33 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8" y="12" width="150" height="236" rx="8"/>
+<text x="83.0" y="38.0" text-anchor="middle">1  Heat both</text>
+<text class="dim" x="83.0" y="232.0" text-anchor="middle">tip on pad and lead</text>
+<rect class="soft" x="28" y="176" width="110" height="16" rx="2"/>
+<rect class="box" x="50" y="170" width="66" height="6" rx="1"/>
+<line class="line" x1="83.0" y1="100.0" x2="83.0" y2="208.0"/>
+<line class="accent" x1="32.0" y1="92.0" x2="76.0" y2="166.0"/>
+<rect class="box" x="166" y="12" width="150" height="236" rx="8"/>
+<text x="241.0" y="38.0" text-anchor="middle">2  Feed</text>
+<text class="dim" x="241.0" y="232.0" text-anchor="middle">solder into the joint</text>
+<rect class="soft" x="186" y="176" width="110" height="16" rx="2"/>
+<rect class="box" x="208" y="170" width="66" height="6" rx="1"/>
+<line class="line" x1="241.0" y1="100.0" x2="241.0" y2="208.0"/>
+<line class="accent" x1="190.0" y1="92.0" x2="234.0" y2="166.0"/>
+<line class="second" x1="300.0" y1="100.0" x2="246.0" y2="164.0"/>
+<path class="line" d="M212.0 170.0 L234.0 164.7 L241.0 154.0 L248.0 164.7 L270.0 170.0"/>
+<rect class="box" x="324" y="12" width="150" height="236" rx="8"/>
+<text x="399.0" y="38.0" text-anchor="middle">3  Solder away</text>
+<text class="dim" x="399.0" y="232.0" text-anchor="middle">iron stays a moment</text>
+<rect class="soft" x="344" y="176" width="110" height="16" rx="2"/>
+<rect class="box" x="366" y="170" width="66" height="6" rx="1"/>
+<line class="line" x1="399.0" y1="100.0" x2="399.0" y2="208.0"/>
+<line class="accent" x1="348.0" y1="92.0" x2="392.0" y2="166.0"/>
+<path class="line" d="M370.0 170.0 L392.0 158.7 L399.0 136.0 L406.0 158.7 L428.0 170.0"/>
+<rect class="box" x="482" y="12" width="150" height="236" rx="8"/>
+<text x="557.0" y="38.0" text-anchor="middle">4  Iron away</text>
+<text class="dim" x="557.0" y="232.0" text-anchor="middle">do not move it</text>
+<rect class="soft" x="502" y="176" width="110" height="16" rx="2"/>
+<rect class="box" x="524" y="170" width="66" height="6" rx="1"/>
+<line class="line" x1="557.0" y1="100.0" x2="557.0" y2="208.0"/>
+<path class="line" d="M528.0 170.0 L550.0 158.7 L557.0 136.0 L564.0 158.7 L586.0 170.0"/>
+</svg>

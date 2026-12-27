@@ -2,7 +2,7 @@
 import StudyLayout from '../layouts/StudyLayout.astro';
 ---
 <StudyLayout title="Account" description="Sign in to sync your progress." page="account" crumbs={[{ label: 'Account' }]}>
-  <header class="card pad"><h1 class="h1">Your <i>account</i></h1><p class="lede" id="ac-lede">Sign in to keep your progress on every device and to use Pro.</p></header>
+  <header class="card pad"><h1 class="h1">Your <i>account</i></h1><p class="lede" id="ac-lede">Sign in to keep your progress on every device and to use full access.</p></header>
   <section class="card pad account">
     <p id="ac-status" role="status">Checking…</p>
     <div id="ac-out" hidden>
@@ -18,7 +18,7 @@ import StudyLayout from '../layouts/StudyLayout.astro';
     <div id="ac-in" hidden>
       <p id="ac-plan"></p>
       <div class="row">
-        <a class="btn dark" id="ac-buy" href="/pricing" hidden>Get Pro</a>
+        <a class="btn dark" id="ac-buy" href="/pricing" hidden>Get full access</a>
         <button class="btn" type="button" id="ac-signout">Sign out</button>
         <button class="btn" type="button" id="ac-delete">Delete account</button>
       </div>
@@ -43,8 +43,8 @@ import StudyLayout from '../layouts/StudyLayout.astro';
         remember(who.user.id);
         await sync();
         if (next !== '/account') { location.replace(next); return; }
-        status.textContent = params.has('welcome') && who.pro ? 'Thank you. Pro is unlocked.' : `Signed in as ${who.user.email}`;
-        $('#ac-plan').textContent = who.pro ? 'Plan: Pro. Every lesson is open.' : 'Plan: Free.';
+        status.textContent = params.has('welcome') && who.pro ? 'Thank you. Full access is unlocked.' : `Signed in as ${who.user.email}`;
+        $('#ac-plan').textContent = who.pro ? 'Plan: Full access. Every lesson is open.' : 'Plan: Free.';
         $('#ac-buy').hidden = who.pro;
         $('#ac-in').hidden = false;
         return;
@@ -72,7 +72,7 @@ import StudyLayout from '../layouts/StudyLayout.astro';
     });
     $('#ac-signout').addEventListener('click', async () => { await signOut(); location.reload(); });
     $('#ac-delete').addEventListener('click', async () => {
-      if (!confirm('Delete your account and its saved progress? Pro access goes with it, and this cannot be undone.')) return;
+      if (!confirm('Delete your account and its saved progress? Full access goes with it, and this cannot be undone.')) return;
       const res = await call('/api/account', 'DELETE');
       if (!res.ok) { status.textContent = 'Could not delete the account.'; return; }
       forget();

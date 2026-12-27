@@ -1,6 +1,8 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { simulate, type AntiWindup } from '../logic/integral';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/i-windup';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('iw-mode', 'Anti-windup method', [['none', 'None'], ['clamp', 'Clamp I term'], ['freeze', 'Freeze']], 'none')}
@@ -20,4 +22,7 @@ export default function mount(el: HTMLElement) {
   onSeg($('#iw-mode'), (v) => { mode = v as AntiWindup; paint(); });
   for (const id of ['iw-held', 'iw-max']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'i-windup', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ mode, held: read('iw-held'), limit: read('iw-max') }).forEach(pass));
 }

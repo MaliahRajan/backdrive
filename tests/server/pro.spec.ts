@@ -28,7 +28,7 @@ test('a visitor gets free lessons and a paywall for the rest, however the path i
     expect([403, 400, 404], path).toContain(res.status());
   }
   await page.goto('/lessons/walking');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pro');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('full access');
   expect((await page.request.post('/api/order', { headers: ORIGIN, data: {} })).status()).toBe(401);
 });
 
@@ -97,7 +97,7 @@ test('writes from other sites are refused and an account can be deleted', async 
 test('the pricing page offers checkout once signed in', async ({ page }) => {
   await signUp(page, 'shopper@example.test');
   await page.goto('/pricing');
-  await expect(page.getByRole('button', { name: 'Get Pro' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Get full access' })).toBeEnabled();
 });
 
 test('paid lab code and questions are refused to visitors; buyers get a traceable page and a daily limit', async ({ page }) => {

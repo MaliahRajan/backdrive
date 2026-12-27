@@ -15,6 +15,8 @@ function chart(volts: number, load: number) {
     <path class="accent" d="M${X(0)} ${Y(steady(volts, 0).speed)}L${X(30)} ${Y(steady(volts, 0.03).speed)}"/>
     <circle class="fill-ink" cx="${X(load)}" cy="${Y(speed)}" r="5"/></svg>`;
 }
+import { met, tasks } from '../goals/dc-motor-line';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('dm-duty', 'PWM duty (%, sign is direction)', -100, 100, 5, 100)}${slider('dm-load', 'Load torque (mN·m)', 0, 30, 1, 5)}
@@ -33,4 +35,7 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['dm-duty', 'dm-load']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'dc-motor-line', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ duty: read('dm-duty'), load: read('dm-load') }).forEach(pass));
 }

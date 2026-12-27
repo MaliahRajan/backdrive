@@ -1,0 +1,77 @@
+/** Every lab mission can be passed with the lab's own controls, and none is passed before the learner acts. */
+import { describe, expect, it } from 'vitest';
+import { actuator, board, type Assembly } from '../../src/labs/logic/assemblies';
+
+type Value = string | number | boolean | null | string[];
+interface Lab { start: Record<string, Value> | null; grid: Record<string, Value[]> }
+
+/** Slider positions from min to max. */
+const range = (min: number, max: number, step: number) => Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round((min + i * step) * 1000) / 1000);
+const both = [true, false];
+
+/** An exploded view is passed by picking its parts in order. */
+const picks = (a: Assembly): Lab => ({ start: { task: a.challenges[0]!.id, picked: [] }, grid: { task: a.challenges.map((c) => c.id), picked: a.challenges.map((c) => c.answer) } });
+
+const labs: Record<string, Lab> = {
+  'actuator-3d': picks(actuator),
+  'board-3d': picks(board),
+  'p-step': { start: { kp: 2, friction: 0.05 }, grid: { kp: [2, 6, 12], friction: [0.01, 0.3, 0.6, 0.8] } },
+  'p-limits': { start: { kp: 5, ms: 1, limit: 3 }, grid: { kp: [5, 20, 30, 40], ms: [1, 60, 100], limit: [0.9, 3, 6] } },
+  'feedback-loop': { start: { closed: false, sign: 1, friction: 0.05, knock: 0.2, off: 0 }, grid: { closed: [true], sign: [1, -1], friction: [0.05, 0.1], knock: [0.2, 0.3], off: [0, 4, 5] } },
+  'i-hold': { start: { kp: 5, ki: 4 }, grid: { kp: [2, 8, 10, 12], ki: range(0, 20, 0.5) } },
+  'i-windup': { start: { mode: 'none', held: 3, limit: 2 }, grid: { mode: ['none', 'clamp', 'freeze'], held: range(0.5, 4, 0.5), limit: [1.2, 1.5, 2, 3, 5] } },
+  'd-term': { start: { kp: 2, kd: 0.1, tau: 0, on: 'measurement' }, grid: { kp: [2], kd: [0.2, 0.4, 0.6], tau: [0, 100, 400], on: ['measurement', 'error'] } },
+  'ff-track': { start: { mode: 'full', mass: 0.5, move: 1, kp: 5 }, grid: { mode: ['feedback', 'gravity', 'full'], mass: [0, 0.25, 0.5, 0.75], move: [0.4, 1, 2], kp: [2, 5, 20] } },
+  'safety-watchdog': { start: { ms: 0, torque: 0.3 }, grid: { ms: range(0, 500, 20), torque: [0.1, 0.3, 0.5] } },
+  'state-space-gains': { start: { k1: 3, k2: 0.35, limit: 2 }, grid: { k1: [0, 0.5, 2, 3, 4], k2: range(0.3, 0.6, 0.05), limit: [2] } },
+  'lqr-weights': { start: { angle: 0.1, speed: 2, torque: 1 }, grid: { angle: [0.02, 0.05, 0.1, 0.2, 0.3, 0.5], speed: [0.5, 1, 2, 4, 10], torque: [0.2, 0.5, 1, 1.5, 2, 3] } },
+  'mpc-horizon': { start: { n: 25, torque: 0.2, speed: 4 }, grid: { n: [2, 5, 10, 15], torque: [0.2, 0.3], speed: [1.5, 4] } },
+  'dc-motor-line': { start: { duty: 100, load: 5 }, grid: { duty: range(-100, 100, 5), load: range(0, 30, 1) } },
+  'bldc-commutate': { start: { mode: 'six', rotor: 0, off: 0 }, grid: { mode: ['six', 'foc'], rotor: range(0, 359, 1), off: [-120, -60, 0, 60, 120] } },
+  'steppers-servos-ramp': { start: { speed: 2, accel: 0 }, grid: { speed: range(1, 8, 0.5), accel: [0, 10, 20, 30] } },
+  'steppers-servos-pulse': { start: { us: 1500, low: 1000 }, grid: { us: range(800, 2200, 10), low: [900, 1000, 1100] } },
+  'gt-lift': { start: { n: 100, eta: 0.73, j: 1 }, grid: { n: [30, 50, 100, 200, 300, 400, 500], eta: [0.4, 0.73, 1], j: [0, 1, 3] } },
+  'bd-push': { start: { motor: 'small', shorted: false, n: 200, eta: 70, speed: 1, accel: 0 }, grid: { motor: ['small', 'wide'], shorted: [false], n: [1, 6, 30, 200], eta: [50, 70, 95], speed: [0, 2], accel: [0, 10] } },
+  'enc-quadrature': { start: { position: 0, count: 0, errors: 0 }, grid: { position: range(-4, 4, 1), count: range(-4, 4, 1), errors: [0, 1] } },
+  'enc-speed': { start: { speed: 0.5, ms: 1 }, grid: { speed: [0.1, 1, 3], ms: range(1, 50, 1) } },
+  'choosing-motor-bench': { start: { mass: 0.5, length: 0.2, time: 0.8, n: 20 }, grid: { mass: [0.5, 1, 1.5], length: [0.1, 0.2, 0.3], time: [0.2, 0.5, 0.8, 2], n: range(1, 100, 1) } },
+  // Checked only when a packet is sent, so there is no untouched state to test.
+  dynamixel: { start: null, grid: { op: ['goal', 'read'], id: [1, 2], torque: both, angle: [90, 180, 270] } },
+  kicad: { start: null, grid: { amps: [1.5, 3], width: [0.25, 2], need: [0.5, 1.6], gap: [-0.1, 0.1, 0.5] } },
+  'robot-hat': { start: { power: '', imu: '', servo: '', i2s: '' }, grid: { power: ['5', '7', '36'], imu: ['i2c'], servo: ['uart'], i2s: ['i2s'] } },
+  mujoco: { start: { kind: 'euler', dt: 0.02, damping: 0, t: 5, ratio: 1.5 }, grid: { kind: ['euler', 'rk4'], dt: [0.02, 0.05], damping: [0, 0.5], t: [5], ratio: [0.3, 1, 3] } },
+  'robot-model': { start: { thigh: 0.07, shin: 0.07, hip: -25, knee: 50, kneeMin: -90, kneeMax: 90 }, grid: { thigh: [0.07, 0.12], shin: [0.07, 0.12], hip: range(-90, 90, 5), knee: [50, 60, 120], kneeMin: [-90], kneeMax: [90, 150] } },
+  walking: { start: { velocity: 2, upright: 2, airTime: 3, smooth: 0.1, slip: 0.1 }, grid: { velocity: [0, 2, 5], upright: [0, 2, 5], airTime: [0, 3, 5], smooth: [0, 0.1, 1], slip: [0, 0.1, 1] } },
+  onnx: { start: { bits: 8, width: 512, speed: 100 }, grid: { bits: [32, 8, 4, 2], width: range(32, 1024, 32), speed: [5, 100] } },
+  opencv: { start: { noise: 8, blur: 1, off: 1 }, grid: { noise: [0, 20], blur: [0, 1], off: [1, 20, null] } },
+  lerobot: { start: null, grid: { pushed: both, reached: both } },
+  microduck: { start: { fault: 'none', at: 'sense', last: false }, grid: { fault: ['none', 'imu', 'slow'], at: ['sense', 'policy', 'act'], last: both } },
+};
+
+const modules = import.meta.glob<{ tasks: { id: string }[]; met: (s: never) => string[] }>('../../src/labs/goals/*.ts', { eager: true });
+const load = (lab: string) => modules[`../../src/labs/goals/${lab}.ts`]!;
+
+it('covers every mission file', () => {
+  expect(Object.keys(labs).sort()).toEqual(Object.keys(modules).map((p) => p.split('/').at(-1)!.slice(0, -3)).sort());
+});
+
+describe.each(Object.entries(labs))('%s', (lab, { start, grid }) => {
+  const { tasks, met } = load(lab);
+
+  it('has at least three missions, none passed at the start', () => {
+    expect(new Set(tasks.map((t) => t.id)).size).toBeGreaterThanOrEqual(3);
+    if (start) expect(met(start as never)).toEqual([]);
+  });
+
+  it('can pass each mission', () => {
+    const left = new Set(tasks.map((t) => t.id));
+    const search = (keys: string[], state: Record<string, Value>) => {
+      if (!left.size) return;
+      const [key, ...rest] = keys;
+      if (!key) { for (const id of met(state as never)) left.delete(id); return; }
+      for (const value of grid[key]!) search(rest, { ...state, [key]: value });
+    };
+    search(Object.keys(grid), {});
+    expect([...left]).toEqual([]);
+  }, 60_000);
+});

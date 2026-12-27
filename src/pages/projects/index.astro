@@ -15,7 +15,7 @@ const projects = (await getCollection('projects')).sort((a, b) => (order.get(a.i
       <li>
         <a class="card mod" href={`/projects/${p.id}`}>
           <span class="vis" style={`--tint:${coverFor(p.id).tint}`}><Folder id={p.id} /></span>
-          <span class="mod-body"><span class="label">{order.has(p.id) ? `Project ${order.get(p.id)}` : 'Project'} · {p.data.time} {!FREE_LESSONS.includes(p.id) && <span class="pro-tag">Pro</span>}</span><h2>{p.data.title}</h2><p>{p.data.summary}</p></span>
+          <span class="mod-body"><span class="label">{order.has(p.id) ? `Project ${order.get(p.id)}` : 'Project'} · {p.data.time} {!FREE_LESSONS.includes(p.id) && <span class="pro-tag">Full access</span>}</span><h2>{p.data.title}</h2><p>{p.data.summary}</p></span>
         </a>
       </li>
     ))}

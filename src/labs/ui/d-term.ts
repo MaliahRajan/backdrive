@@ -1,6 +1,8 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { jitter, measures, simulatePd } from '../logic/derivative';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/d-term';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('dt-kp', 'Kp (N·m per rad)', 0.5, 12, 0.5, 2)}${slider('dt-kd', 'Kd (N·m per rad/s)', 0, 0.8, 0.01, 0.1)}${slider('dt-tau', 'Filter time constant (ms)', 0, 400, 5, 0)}
@@ -21,4 +23,6 @@ export default function mount(el: HTMLElement) {
   for (const id of ['dt-kp', 'dt-kd', 'dt-tau']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   onSeg($('#dt-on'), (v) => { on = v as typeof on; paint(); });
   paint();
+  const pass = missions(el, 'd-term', tasks);
+  onAct(el, () => met({ kp: value('dt-kp'), kd: value('dt-kd'), tau: value('dt-tau'), on }).forEach(pass));
 }

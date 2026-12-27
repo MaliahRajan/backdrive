@@ -1,0 +1,9 @@
+---
+/** A shield with one bar for each level. */
+interface Props { bars: number }
+const { bars } = Astro.props;
+---
+<svg class="medal" viewBox="0 0 56 62" aria-hidden="true">
+  <path d="M28 3 52 12v18c0 15-10 24-24 29C14 54 4 45 4 30V12Z" />
+  {Array.from({ length: bars }, (_, i) => <path d={`M18 ${37 - i * 9}l10-6 10 6`} />)}
+</svg>

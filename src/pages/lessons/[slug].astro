@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import '../../styles/sheets.css';
 import StudyLayout from '../../layouts/StudyLayout.astro';
 import Folder from '../../components/art/Folder.astro';
+import LevelTag from '../../components/LevelTag.astro';
 import { coverFor } from '../../components/art/skills';
 import { allLessons, fullTitle } from '../../lib/lessons';
 import { getCollection } from 'astro:content';
@@ -51,7 +52,7 @@ const toc = [
     <div class="prose">
       <header class="open">
         <div>
-          <p class="label">{mod.name} · lesson {d.n} of {mod.lessons.length} · {levelOf(lesson.id)} · about {d.minutes} min{d.repo && <Fragment> · <a href={d.repo.url} rel="noopener" target="_blank">{d.repo.name}</a></Fragment>}</p>
+          <p class="label">{mod.name} · lesson {d.n} of {mod.lessons.length} · <LevelTag level={levelOf(lesson.id)} /> · about {d.minutes} min{d.repo && <Fragment> · <a href={d.repo.url} rel="noopener" target="_blank">{d.repo.name}</a></Fragment>}</p>
           <h1 class="h1">{d.title} <i>{d.em}</i></h1>
           <p class="sub">{d.summary}</p>
         </div>

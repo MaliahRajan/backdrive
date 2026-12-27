@@ -7,7 +7,7 @@
 - Skillenai, 169 robotics software postings, 90 days to 25 December 2026: C++ 80.5%, Python 75.7%, Linux 34.9%, sensor fusion 32.5%, computer vision 30.8%, CI/CD 30.2%, motion planning 26%, ROS 2 26%, Docker 25.4%. https://skillenai.com/data/role/robotics-software-engineer
 - A few robot-learning postings (search summary, not a sample): imitation learning, reinforcement learning, sim-to-real, VLA models.
 
-Limits: Probabilistic Robotics could not be retrieved. Job data is one aggregator. The evidence supports subjects and modules; the Core or Advanced mark on each lesson is my judgement.
+Limits: Probabilistic Robotics could not be retrieved. Job data is one aggregator. The evidence supports subjects and modules; the level of each lesson is my judgement.
 
 ## Modules
 | Module | Evidence | Verdict |
@@ -34,7 +34,20 @@ Limits: Probabilistic Robotics could not be retrieved. Job data is one aggregato
 4. **Rename** nine drafts to say what they teach: Spin a servo → Smart servos; Design a board → Board design with KiCad; Wire the brain → Wiring the robot computer; Model your robot → Robot description files; Give it eyes → Filtering and colour; Simulate physics → Simulation and timesteps; Teach it to walk → Reward design; Run the brain → Running a policy on board; Teach it new tricks → Behaviour cloning.
 5. **One grouping**: replace the home page's three "tracks" with the three fields used on Learn.
 
-## Advanced lessons (everything else is Core)
+## Second check (27 December 2026): levels and four more lessons
+| Finding | Source |
+|---|---|
+| Deep learning comes before imitation learning and reinforcement learning; PyTorch or similar and probability are required | Cornell CS 4756, Spring 2026. https://www.cs.cornell.edu/courses/cs4756/2026sp/ |
+| Homework 1 is PyTorch, before control, imitation learning and RL (read from folder names only) | ETH Robot Learning 2026. https://github.com/mees-robot-learning-course/ethz-course-2026 |
+| Kinematics, estimation, planning and control are the core | Cornell CS 5750, Fall 2026; Modern Robotics (links above) |
+| 6,606 postings, January to October 2026: Python 53%, controls 39%, ROS 37%, embedded 31%, ML 25%, motion planning 21%, vision 19%, SLAM 16%, PLC 14%. These are mentions, not requirements | Kello. https://kello.ai/blog/robotics-engineer-salary/ |
+| ROS 2 Lyrical is the current long-term release, supported to May 2031; Jazzy to May 2029 | https://docs.ros.org |
+
+The Skillenai page cited above showed no data ("still being computed") when fetched for this check, so do not lean on its figures.
+
+Added: `neural-networks` and `training-networks` (Perception), `ros2-control` (Control), `nav2` (Planning). PLCs and factory automation stay out: a different career path.
+
+## Pro lessons (Beginner lessons are listed in `src/data/curriculum.ts`; the rest are Expert)
 can-rs485, backdrivability, state-space, lqr, mpc, numerical-ik, singularities, equations-of-motion, inverted-pendulum, gaits, extended-kalman, particle-filter, trajectory-optimisation, grasp-geometry, force-impedance, gpu-simulation, policy-gradients, ppo, domain-randomisation, action-chunking, diffusion-policies, vla, world-models.
 
 ## Building the robot (27 December 2026, asked for by the owner)

@@ -27,7 +27,7 @@ const modules: Module[] = [
     ['mechanical-assembly', 'Fasteners, bearings and assembly'], ['first-build', 'Build a two-joint arm'] ] },
   { id: 'control', name: 'Control', line: 'Make it go where you say, and stay there.', tint: '#E3DCEA', lessons: [
     ['feedback', 'Feedback control'], ['proportional', 'Proportional control'], ['integral', 'The integral term'], ['derivative', 'The derivative term'],
-    ['pid-tuning', 'Tuning a PID'], ['feedforward', 'Feedforward'], ['saturation-safety', 'Saturation and safety'],
+    ['pid-tuning', 'Tuning a PID'], ['feedforward', 'Feedforward'], ['saturation-safety', 'Saturation and safety'], ['ros2-control', 'Controllers in ROS 2'],
     ['state-space', 'State space'], ['lqr', 'LQR'], ['mpc', 'Model predictive control'] ] },
   { id: 'kinematics', name: 'Kinematics', line: 'From joint angles to where the hand is, and back.', tint: '#F0E3C8', lessons: [
     ['joints-dof', 'Joints and degrees of freedom'], ['forward-kinematics', 'Forward kinematics'], ['inverse-geometry', 'Inverse kinematics by geometry'],
@@ -43,11 +43,11 @@ const modules: Module[] = [
   { id: 'perception', name: 'Vision and perception', line: 'Turn pixels into things and distances.', tint: '#F4E2CF', lessons: [
     ['images', 'Images as numbers'], ['opencv', 'Filtering and colour'], ['edges-features', 'Edges and features'], ['camera-model', 'The camera model'],
     ['calibration', 'Calibration'], ['stereo-depth', 'Stereo and depth'], ['point-clouds', 'Point clouds'],
-    ['fiducial-markers', 'Fiducial markers'], ['learned-detection', 'Learned detection'] ] },
+    ['fiducial-markers', 'Fiducial markers'], ['neural-networks', 'Neural networks'], ['training-networks', 'Training a network in PyTorch'], ['learned-detection', 'Learned detection'] ] },
   { id: 'planning', name: 'Planning and navigation', line: 'Get from here to there without hitting things.', tint: '#DFE8D4', lessons: [
     ['configuration-space', 'Configuration space'], ['graph-search', 'Graph search'], ['a-star', 'A*'], ['sampling-planners', 'Sampling planners'],
     ['trajectory-optimisation', 'Trajectory optimisation'], ['local-avoidance', 'Local avoidance'], ['occupancy-maps', 'Occupancy maps'],
-    ['localisation', 'Localisation'], ['slam', 'SLAM'], ['behaviour-trees', 'Behaviour trees'] ] },
+    ['localisation', 'Localisation'], ['slam', 'SLAM'], ['behaviour-trees', 'Behaviour trees'], ['nav2', 'Navigation with Nav2'] ] },
   { id: 'manipulation', name: 'Manipulation', line: 'Pick things up and put them down.', tint: '#EAD9E0', lessons: [
     ['grippers', 'Grippers'], ['grasp-geometry', 'Grasp geometry'], ['grasp-detection', 'Grasp detection'], ['pick-place', 'Pick and place'],
     ['force-impedance', 'Force and impedance'], ['arm-motion-planning', 'Motion planning for arms'], ['failure-recovery', 'Failure and recovery'] ] },
@@ -79,14 +79,23 @@ export const fieldOf = (moduleId: string): Field => fields.find((f) => (f.module
 /** "Module 03" counts within a field. */
 export const moduleLabel = (m: Module): string => `Module ${String((fieldOf(m.id).modules as readonly string[]).indexOf(m.id) + 1).padStart(2, '0')}`;
 
-/** Lessons beyond what most robotics jobs and builds need. Everything else is Core. See docs/review/relevance.md. */
-export const ADVANCED: ReadonlySet<string> = new Set([
+export const LEVELS = ['Beginner', 'Expert', 'Pro'] as const;
+export type Level = (typeof LEVELS)[number];
+
+/** The route from zero. */
+export const BEGINNER: ReadonlySet<string> = new Set([
+  'python-numpy', 'vectors', 'rotation-2d', 'voltage-current', 'power-batteries', 'power-safety', 'bench-tools', 'soldering',
+  'dc-motor', 'gearing-torque', 'encoders', 'dynamixel', 'feedback', 'proportional', 'integral', 'derivative',
+  'saturation-safety', 'forward-kinematics', 'inverse-geometry', 'ros2-nodes', 'ros2-topics', 'images', 'opencv', 'mujoco',
+]);
+/** For experienced learners going deeper. A lesson in neither list is Expert. See docs/review/relevance.md. */
+export const PRO: ReadonlySet<string> = new Set([
   'can-rs485', 'backdrivability', 'state-space', 'lqr', 'mpc', 'numerical-ik', 'singularities', 'equations-of-motion',
   'inverted-pendulum', 'gaits', 'extended-kalman', 'particle-filter', 'trajectory-optimisation', 'grasp-geometry',
   'force-impedance', 'gpu-simulation', 'policy-gradients', 'ppo', 'domain-randomisation', 'action-chunking',
   'diffusion-policies', 'vla', 'world-models',
 ]);
-export const levelOf = (slug: string) => (ADVANCED.has(slug) ? 'Advanced' : 'Core');
+export const levelOf = (slug: string): Level => (BEGINNER.has(slug) ? 'Beginner' : PRO.has(slug) ? 'Pro' : 'Expert');
 
 export interface Placed { slug: string; title: string; order: number; n: number; module: Module }
 export const placed: Placed[] = curriculum.flatMap((m) => m.lessons.map(([slug, title], i) => ({ slug, title, n: i + 1, module: m, order: 0 })));

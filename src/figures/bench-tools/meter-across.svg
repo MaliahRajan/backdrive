@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<text x="170.0" y="57.0" text-anchor="end">battery pack</text>
+<rect class="soft" x="184" y="40" width="390.0" height="26" rx="3"/>
+<text class="dim" x="584.0" y="57.0" text-anchor="start">9.23 A</text>
+<text x="170.0" y="109.0" text-anchor="end">supply, limit 3 A</text>
+<rect class="soft" x="184" y="92" width="126.8" height="26" rx="3"/>
+<text class="dim" x="320.8" y="109.0" text-anchor="start">3.00 A</text>
+<text x="170.0" y="161.0" text-anchor="end">supply, limit 0.1 A</text>
+<rect class="soft" x="184" y="144" width="4.2" height="26" rx="3"/>
+<text class="dim" x="215.1" y="161.0" text-anchor="start">0.10 A</text>
+<line class="line dash" x1="205.1" y1="26.0" x2="205.1" y2="190.0"/>
+<text class="t-accent" x="209.1" y="208.0" text-anchor="start">meter fuse, 0.5 A</text>
+</svg>

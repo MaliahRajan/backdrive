@@ -2,6 +2,9 @@ import { html, slider } from '../dom';
 import { gapMm, minWidthMm, padGapMm, type Pt } from '../logic/kicad';
 
 /** A 20 × 12 mm patch of board drawn at 30 px per mm. */
+import { met, tasks } from '../goals/kicad';
+import { missions } from '../missions';
+
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
     <svg class="stage" viewBox="0 0 600 360" role="group" aria-label="Two copper traces on a board: a servo power trace and a signal trace. Drag the bend points.">
@@ -20,6 +23,8 @@ export default function mount(el: HTMLElement) {
   const signal: Pt[] = [{ x: 2, y: 4 }, { x: 10, y: 4 }, { x: 18, y: 4 }];
   const val = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
   const svg = $<SVGSVGElement>('svg');
+  let touched = false;
+  const pass = missions(el, 'kicad', tasks);
   const NS = 'http://www.w3.org/2000/svg';
   const circle = (parent: string, p: Pt, r: number, fill: string) => {
     const c = document.createElementNS(NS, 'circle');
@@ -72,7 +77,9 @@ export default function mount(el: HTMLElement) {
     status.className = `status ${errors.length ? 'bad' : 'good'}`;
     status.textContent = errors.length ? `Check: ${errors.join(' ')}` : `Check passes. Needed width ${need.toFixed(2)} mm, closest gap ${gap.toFixed(2)} mm.`;
     for (const id of ['kc-pw', 'kc-sw', 'kc-amps']) $(`#${id}-out`).textContent = String(val(id));
+    if (touched) met({ amps, width: pw, need, gap }).forEach(pass);
   }
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));
   paint();
+  touched = true;
 }

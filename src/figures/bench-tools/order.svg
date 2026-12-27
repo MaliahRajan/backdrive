@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="12" y="56" width="108" height="64" rx="8"/>
+<text x="66.0" y="88.0" text-anchor="middle">look</text>
+<text class="dim" x="66.0" y="105.0" text-anchor="middle">power off</text>
+<line class="line" x1="120.0" y1="88.0" x2="136.0" y2="88.0"/>
+<path class="line" d="M130.7 90.9 L136.0 88.0 L130.7 85.1"/>
+<rect class="box" x="138" y="56" width="108" height="64" rx="8"/>
+<text x="192.0" y="88.0" text-anchor="middle">beep</text>
+<text class="dim" x="192.0" y="105.0" text-anchor="middle">each wire</text>
+<line class="line" x1="246.0" y1="88.0" x2="262.0" y2="88.0"/>
+<path class="line" d="M256.7 90.9 L262.0 88.0 L256.7 85.1"/>
+<rect class="box" x="264" y="56" width="108" height="64" rx="8"/>
+<text x="318.0" y="88.0" text-anchor="middle">ohms</text>
+<text class="dim" x="318.0" y="105.0" text-anchor="middle">plus to minus</text>
+<line class="line" x1="372.0" y1="88.0" x2="388.0" y2="88.0"/>
+<path class="line" d="M382.7 90.9 L388.0 88.0 L382.7 85.1"/>
+<rect class="box" x="390" y="56" width="108" height="64" rx="8"/>
+<text x="444.0" y="88.0" text-anchor="middle">set supply</text>
+<text class="dim" x="444.0" y="105.0" text-anchor="middle">volts, limit</text>
+<line class="line" x1="498.0" y1="88.0" x2="514.0" y2="88.0"/>
+<path class="line" d="M508.7 90.9 L514.0 88.0 L508.7 85.1"/>
+<rect class="soft" x="516" y="56" width="108" height="64" rx="8"/>
+<text x="570.0" y="88.0" text-anchor="middle">power</text>
+<text class="dim" x="570.0" y="105.0" text-anchor="middle">watch it</text>
+<text class="t-accent" x="320.0" y="160.0" text-anchor="middle">any surprise: stop, power off, find out why</text>
+</svg>

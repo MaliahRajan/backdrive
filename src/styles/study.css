@@ -258,7 +258,7 @@ a.mod:hover .vis .folder { transform: rotate(1deg) translateY(-4px); }
 .face ul { margin: 0; padding-left: 18px; line-height: 1.9; }
 .face .chipdot { position: absolute; right: 24px; bottom: 24px; width: 40px; height: 28px; border-radius: 6px; background: #3D3BF3; }
 /* Small text that sits on the frame or a tint needs the stronger grey. */
-main > .label, .open .label { color: var(--ink-2); }
+main > .label, #badges > .label, .open .label { color: var(--ink-2); }
 /* Account */
 .account { display: grid; gap: 12px; }
 .account > * { margin: 0; }
@@ -307,7 +307,17 @@ a.mrow:hover .mrow-title { color: var(--orange-ink); }
 .mrow-title { font-size: 17.5px; font-weight: 500; letter-spacing: -.008em; }
 .mrow-line { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .mrow-state { font-size: 13px; color: var(--ink-2); }
-.mrow-level { font-size: 12.5px; color: var(--ink-2); }
+.mrow .level { justify-self: start; }
+.level { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); vertical-align: -1px; }
+.level svg { width: 14px; height: 12px; fill: var(--rule-2); }
+.level rect.on { fill: var(--orange); }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.badge-card { display: grid; gap: 8px; justify-items: start; padding: 22px 24px; }
+.badge-card p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.medal { width: 56px; height: 62px; color: var(--ink-3); }
+.medal path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.badge-card[data-state="earned"] .medal { color: var(--green); }
+.test-list { margin: 0; padding-left: 20px; line-height: 1.8; }
 .pill { grid-column: 4; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--rule-2); color: var(--ink-2); }
 .pill.free { border-color: var(--green); color: var(--ink); }
 .pill.soon { border-style: dashed; }
@@ -336,3 +346,24 @@ a.mrow:hover .mrow-title { color: var(--orange-ink); }
 .lab .answer input { width: 96px; }
 .lab .choices { display: grid; gap: 8px; justify-items: start; }
 .lab button:disabled { opacity: .45; cursor: default; }
+
+/* Exploded views */
+.ex-task:empty { display: none; }
+.lab .ex-task { margin: 0; font-weight: 600; }
+.ex-stage { position: relative; }
+.lab .ex-stage canvas { height: 340px; touch-action: pan-y; cursor: grab; }
+.ex-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ex-marks span { position: absolute; translate: -50% -50%; min-width: 20px; padding: 0 4px; border-radius: 10px; border: 2px solid var(--ink-3); background: var(--card); font: 600 11.5px/16px var(--mono); text-align: center; }
+.ex-view { display: grid; gap: 6px; }
+.lab .ex-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.lab .ex-parts li { margin: 0; }
+.ex-parts button { width: 100%; text-align: left; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--rule-2); border-left: 4px solid var(--ink-3); background: var(--card); cursor: pointer; font-size: 13.5px; }
+.ex-parts button[aria-pressed="true"] { background: var(--card-2); border-color: var(--ink); }
+.ex-parts small { display: block; color: var(--ink-2); }
+.ex-parts [data-role="compute"], .ex-marks [data-role="compute"] { border-left-color: var(--blue); border-color: var(--blue); }
+.ex-parts [data-role="sense"], .ex-marks [data-role="sense"] { border-left-color: var(--green); border-color: var(--green); }
+.ex-parts [data-role="control"], .ex-marks [data-role="control"] { border-left-color: var(--orange); border-color: var(--orange); }
+.ex-parts [data-role="power"], .ex-marks [data-role="power"] { border-left-color: var(--red); border-color: var(--red); }
+.lab .table-wrap { overflow-x: auto; }
+.lab .table-wrap caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.ex-bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--blue); vertical-align: middle; }

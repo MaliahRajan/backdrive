@@ -1,6 +1,8 @@
 import { html, slider } from '../dom';
 import { lqrGain, runGain } from '../logic/lqr';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/lqr-weights';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const ids = ['lqr-angle', 'lqr-speed', 'lqr-torque'] as const;
@@ -18,4 +20,7 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ids) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'lqr-weights', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ angle: read(ids[0]), speed: read(ids[1]), torque: read(ids[2]) }).forEach(pass));
 }

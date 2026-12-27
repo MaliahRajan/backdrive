@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="40" width="600" height="220" rx="10"/>
+<text class="dim" x="320.0" y="30.0" text-anchor="middle">a clear, dry, non-metal top</text>
+<rect class="box" x="44" y="68" width="130" height="66" rx="8"/>
+<text x="109.0" y="101.0" text-anchor="middle">bench supply</text>
+<text class="dim" x="109.0" y="118.0" text-anchor="middle">limit set low</text>
+<rect class="box" x="44" y="164" width="130" height="66" rx="8"/>
+<text x="109.0" y="197.0" text-anchor="middle">multimeter</text>
+<text class="dim" x="109.0" y="214.0" text-anchor="middle">leads checked</text>
+<rect class="soft" x="234" y="100" width="160" height="100" rx="8"/>
+<text x="314.0" y="150.0" text-anchor="middle">your work</text>
+<text class="dim" x="314.0" y="167.0" text-anchor="middle">power off</text>
+<rect class="box" x="454" y="68" width="142" height="46" rx="8"/>
+<text x="525.0" y="95.0" text-anchor="middle">hand tools</text>
+<rect class="box" x="454" y="130" width="142" height="46" rx="8"/>
+<text x="525.0" y="157.0" text-anchor="middle">eye protection</text>
+<rect class="box" x="454" y="192" width="142" height="46" rx="8"/>
+<text x="525.0" y="215.0" text-anchor="middle">off switch</text>
+<text class="dim" x="525.0" y="232.0" text-anchor="middle">in reach</text>
+<line class="line" x1="174.0" y1="101.0" x2="232.0" y2="130.0"/>
+<path class="line" d="M224.0 130.3 L232.0 130.0 L227.4 123.4"/>
+<line class="line" x1="174.0" y1="197.0" x2="232.0" y2="170.0"/>
+<path class="line" d="M227.3 176.4 L232.0 170.0 L224.0 169.5"/>
+<text class="dim" x="320.0" y="284.0" text-anchor="middle">batteries stay away until the checks are done</text>
+</svg>

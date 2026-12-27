@@ -13,7 +13,7 @@ const italic = (name: string) => { const at = name.lastIndexOf(' '); return at <
   <header class="card pad learn-head">
     <div>
       <h1 class="h1">Learn <i>robotics</i></h1>
-      <p class="lede">{placed.length} lessons in {curriculum.length} modules across {fields.length} fields. {lessons.length} are published so far. Core lessons cover what most robotics work needs; Advanced ones go further.</p>
+      <p class="lede">{placed.length} lessons in {curriculum.length} modules across {fields.length} fields. {lessons.length} are published so far. Each is marked Beginner, Expert or Pro.</p>
       <p class="meta"><span class="bar" aria-hidden="true"><i id="total-bar"></i></span><span id="total-text" data-slugs={lessons.map((l) => l.id).join(' ')}>0 of {lessons.length} done</span></p>
     </div>
     <a class="btn dark" href={`/lessons/${first.id}`}>Start with a free lesson</a>

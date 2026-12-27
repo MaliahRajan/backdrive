@@ -1,6 +1,8 @@
 import { html, slider } from '../dom';
 import { cablePull, travelAfterLoss } from '../logic/saturation-safety';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/safety-watchdog';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('sw-t', 'Watchdog timeout (ms)', 0, 500, 20, 0)}${slider('sw-u', 'Last torque (N·m)', 0.1, 0.5, 0.05, 0.3)}
@@ -18,4 +20,7 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['sw-t', 'sw-u']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'safety-watchdog', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ ms: read('sw-t'), torque: read('sw-u') }).forEach(pass));
 }

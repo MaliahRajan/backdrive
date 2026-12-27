@@ -1,5 +1,7 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { ADDR, degToTicks, hex, hi, le32, lo, packet, PING, READ, statusPacket, WRITE } from '../logic/dynamixel';
+import { met, tasks } from '../goals/dynamixel';
+import { missions } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -23,6 +25,7 @@ export default function mount(el: HTMLElement) {
     <p id="dx-reply">No reply yet.</p>
     <p class="status" role="status" id="dx-status">Choose an instruction, then send it.</p>`);
   let op = 'goal', torque = false, angle = 0;
+  const pass = missions(el, 'dynamixel', tasks);
 
   const build = () => {
     const id = Number($<HTMLInputElement>('#dx-id').value);
@@ -70,6 +73,7 @@ export default function mount(el: HTMLElement) {
     horn.style.transformOrigin = '110px 95px';
     horn.style.transform = `rotate(${180 - angle}deg)`;
     $('#dx-pos').textContent = torque ? `${degToTicks(angle)} ticks` : 'torque off';
+    met({ op, id, torque, angle }).forEach(pass);
   });
   onSeg($('#dx-op'), (v) => { op = v; paint(); });
   for (const id of ['dx-id', 'dx-deg'])

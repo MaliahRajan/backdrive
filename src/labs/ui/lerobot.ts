@@ -1,5 +1,7 @@
 import { css, html } from '../dom';
 import { nearest, resample, rollout, samples, type Pt } from '../logic/imitate';
+import { met, tasks } from '../goals/lerobot';
+import { missions } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -15,6 +17,7 @@ export default function mount(el: HTMLElement) {
   const ctx = canvas.getContext('2d')!;
   const start = { x: 70, y: 290 }, goal = { x: 570, y: 80 };
   let demos: Pt[][] = [], run: Pt[] = [], stroke: Pt[] | null = null, pushed = false;
+  const pass = missions(el, 'lerobot', tasks);
 
   function line(path: Pt[], color: string, width: number) {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = ctx.lineCap = 'round';
@@ -67,6 +70,7 @@ export default function mount(el: HTMLElement) {
     const closest = Math.min(...run.map((p) => Math.hypot(p.x - goal.x, p.y - goal.y)));
     const worst = Math.max(...run.map((p) => nearest(data, p).dist));
     draw();
+    met({ pushed, reached: closest < 26 }).forEach(pass);
     if (closest < 26) say(`Reached the goal. It never strayed more than ${worst.toFixed(0)} px from something you showed it.`, 'good');
     else say(`Missed by ${closest.toFixed(0)} px. It was up to ${worst.toFixed(0)} px from any demonstration, where it has no idea what to do.`, 'bad');
   });

@@ -13,6 +13,8 @@ const faults: Record<string, { at: string; text: string }> = {
   slow: { at: 'policy', text: 'The policy took 30 ms, longer than the whole 20 ms tick. Targets arrive late and the gait falls apart.' },
   id: { at: 'sense', text: 'Two servos share an ID, so both reply to the read at once and the replies collide. The loop gets no usable sensor data.' },
 };
+import { met, tasks } from '../goals/microduck';
+import { missions } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -21,6 +23,7 @@ export default function mount(el: HTMLElement) {
     <p class="row"><button class="btn dark small" type="button" id="md-step">Step through one tick</button><span class="readout" id="md-clock">t = 0.0 ms of 20 ms</span></p>
     <p class="status" role="status" id="md-status">Press the button to move one stage at a time.</p>`);
   let fault = 'none', i = 0, t = 0;
+  const pass = missions(el, 'microduck', tasks);
   const reset = () => {
     i = 0; t = 0;
     el.querySelectorAll('.node').forEach((n) => { n.classList.remove('hot'); n.querySelector('small')!.textContent = ''; });
@@ -41,6 +44,7 @@ export default function mount(el: HTMLElement) {
     node.querySelector('small')!.textContent = `${ms} ms`;
     $('#md-clock').textContent = `t = ${t.toFixed(1)} ms of 20 ms`;
     const stop = p.id === f.at, last = i === parts.length;
+    met({ fault, at: p.id, last }).forEach(pass);
     const status = $('#md-status');
     status.className = `status ${stop ? 'bad' : last ? 'good' : ''}`;
     status.textContent = stop ? f.text : last ? faults.none!.text : p.note;

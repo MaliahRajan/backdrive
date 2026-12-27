@@ -1,5 +1,7 @@
 import { html, slider } from '../dom';
 import { gaits, realWeights, score, terms, winner } from '../logic/reward';
+import { met, tasks } from '../goals/walking';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -38,4 +40,6 @@ export default function mount(el: HTMLElement) {
   $('#rw-zero').addEventListener('click', () => set({ velocity: 2 }));
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));
   paint();
+  const pass = missions(el, 'walking', tasks);
+  onAct(el, () => met(Object.fromEntries(terms.map((t) => [t.id, Number(input(t.id).value)])) as typeof realWeights).forEach(pass));
 }

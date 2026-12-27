@@ -1,5 +1,7 @@
 import { css, html, onSeg, reducedMotion, seg, slider } from '../dom';
 import { defaults, energy, step, type Integrator, type State } from '../logic/pendulum';
+import { met, tasks } from '../goals/mujoco';
+import { missions } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -14,6 +16,7 @@ export default function mount(el: HTMLElement) {
   const p = { ...defaults, dt: 0.02 };
   let kind: Integrator = 'euler';
   let s: State, e0 = 1, t = 0, trace: number[] = [], paused = reducedMotion(), seen = true;
+  const pass = missions(el, 'mujoco', tasks);
 
   function reset() {
     s = { q: 1.9, v: 0 };
@@ -58,6 +61,7 @@ export default function mount(el: HTMLElement) {
     ctx.stroke();
 
     const ratio = energy(s, p) / e0;
+    met({ kind, dt: p.dt, damping: p.damping, t, ratio }).forEach(pass);
     const status = $('#pm-status');
     const [cls, msg] = ratio > 1.25 ? ['bad', `Energy is ${ratio.toFixed(2)}× what you started with. Nothing is pushing the pendulum: the simulator invented it.`]
       : p.damping > 0 && ratio > 1 ? ['', `Damping removes energy, but the integrator is adding it faster: ${ratio.toFixed(2)}× the starting value.`]

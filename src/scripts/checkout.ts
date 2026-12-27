@@ -19,7 +19,7 @@ export async function setupCheckout() {
   const say = (t: string) => document.querySelectorAll('[data-buy-note]').forEach((n) => { n.textContent = t; });
   const [who, config] = await Promise.all([hasSignedIn() ? me() : { user: null, pro: false }, call<{ payments: boolean }>('/api/config')]);
   if (who.pro) {
-    buttons.forEach((b) => { b.disabled = true; b.textContent = 'You have Pro'; });
+    buttons.forEach((b) => { b.disabled = true; b.textContent = 'You have full access'; });
     return;
   }
   if (!config.data?.payments) return say('Checkout opens soon.');
@@ -35,12 +35,12 @@ export async function setupCheckout() {
         const Razorpay = (window as any).Razorpay;
         new Razorpay({
           key: data.key, order_id: data.order, amount: data.amount, currency: data.currency,
-          name: site.name, description: 'Pro, one-time', prefill: { email: data.email },
+          name: site.name, description: 'Full access, one-time', prefill: { email: data.email },
           handler: async (r: Record<string, string>) => {
             say('Confirming your payment…');
             const res = await call('/api/verify', 'POST', { order_id: data.order, payment_id: r.razorpay_payment_id, signature: r.razorpay_signature });
             if (res.ok) location.href = '/account?welcome';
-            else say('We could not confirm it yet. If money left your account, Pro unlocks shortly; refresh this page.');
+            else say('We could not confirm it yet. If money left your account, full access unlocks shortly; refresh this page.');
           },
           modal: { ondismiss: () => { b.disabled = false; say(''); } },
         }).open();

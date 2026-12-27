@@ -174,7 +174,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
 
   if (path === '/api/order' && method === 'POST') {
     if (!paymentsOn(env) || env.SALES_OPEN !== '1') return json({ error: 'checkout is not open yet' }, 503);
-    if (await isPro(env, user.id)) return json({ error: 'you already have Pro' }, 409);
+    if (await isPro(env, user.id)) return json({ error: 'you already have full access' }, 409);
     const base = (local(url) && env.RAZORPAY_API) || 'https://api.razorpay.com';
     const res = await fetch(`${base}/v1/orders`, {
       method: 'POST',

@@ -12,6 +12,7 @@
 ## Content
 - 2,000 to 3,000 words of body text; 3 or 4 parts; simple words; each new term defined where it first appears.
 - Open with a concrete problem, not a definition.
+- A new lesson opens with its lab ("Try it first") and explains afterwards. Lessons written before this rule may keep their order.
 - Per part: a `Predict` before its main reveal, a `Term`, a `Turn`. In the lesson: at least 5 `Figure`s, 2 `Example`s with every step, 1 `Lab`, 1 `Run`, a `Meet` with an interview question and bench advice.
 - Frontmatter: `watch` (verified video, with channel) and at least 3 `links` to primary sources, each with a note.
 - Say what an approximation is, and label anything not run on real hardware.
@@ -21,9 +22,10 @@
 - Every number is computed or checked. Every link must load; do not cite a page you have not fetched.
 - Do not invent product specifications, prices or quotes.
 - Labs: use `src/labs/dom.ts` and `src/labs/plot.ts`; keyboard usable; a `role="status"` readout; SVG uses the `draw` classes so both themes work.
+- Every lab sets at least three missions, one of them finding something that breaks or is wrong. Call `missions(el, '<lab-id>', tasks)` from `src/labs/missions.ts`, keep the checks in `src/labs/goals/<lab-id>.ts`, and add the lab to `tests/unit/goals.test.ts`. A mission must not pass before the learner acts.
 
 ## Wording and relevance
 - Every claim on a page is true of the site today. Do not write "every lesson has" unless it does.
 - The heading is the curriculum title, or a fuller form of it. Titles name the topic, not a slogan.
 - A glossary term has one definition across all lessons.
-- Each lesson is Core or Advanced (`ADVANCED` in `src/data/curriculum.ts`), and earns its place against `docs/review/relevance.md`.
+- Each lesson is Beginner, Expert or Pro (`BEGINNER` and `PRO` in `src/data/curriculum.ts`; the rest are Expert), and earns its place against `docs/review/relevance.md`.

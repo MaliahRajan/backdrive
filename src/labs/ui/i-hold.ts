@@ -1,6 +1,8 @@
 import { html, slider } from '../dom';
 import { kiLimit, simulate } from '../logic/integral';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/i-hold';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('ih-kp', 'Kp (N·m per rad)', 2, 12, 0.5, 5)}${slider('ih-ki', 'Ki (N·m per rad·s)', 0, 20, 0.5, 4)}
@@ -19,4 +21,7 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['ih-kp', 'ih-ki']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'i-hold', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ kp: read('ih-kp'), ki: read('ih-ki') }).forEach(pass));
 }

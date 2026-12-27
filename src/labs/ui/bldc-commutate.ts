@@ -1,5 +1,7 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { drive } from '../logic/brushless-motor';
+import { met, tasks } from '../goals/bldc-commutate';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('bc-mode', 'Control method', [['six', 'Six-step'], ['foc', 'FOC']], 'six')}
@@ -28,4 +30,7 @@ export default function mount(el: HTMLElement) {
   onSeg($('#bc-mode'), (v) => { mode = v as 'six' | 'foc'; paint(); });
   for (const id of ['bc-rotor', 'bc-off']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'bldc-commutate', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ mode, rotor: read('bc-rotor'), off: read('bc-off') }).forEach(pass));
 }

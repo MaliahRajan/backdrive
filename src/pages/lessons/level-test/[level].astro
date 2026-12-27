@@ -1,0 +1,47 @@
+---
+// The test for a level badge. Being under /lessons, the Worker serves it to full-access accounts only.
+import StudyLayout from '../../../layouts/StudyLayout.astro';
+import Quiz from '../../../components/lesson/Quiz.astro';
+import { LEVELS } from '../../../data/curriculum';
+import { allQuestions } from '../../../data/quiz';
+import { levelNeeds } from '../../../lib/level-needs';
+import { PASS_MARK, TEST_SIZE } from '../../../lib/levels';
+import { allLessons, fullTitle } from '../../../lib/lessons';
+
+export function getStaticPaths() {
+  return LEVELS.map((level) => ({ params: { level: level.toLowerCase() }, props: { level } }));
+}
+const { level } = Astro.props;
+const needs = (await levelNeeds())[level];
+const open = needs.lessons.length === needs.total;
+const title = Object.fromEntries((await allLessons()).map((l) => [l.id, fullTitle(l.data)]));
+const pool = open ? allQuestions().filter((q) => needs.lessons.includes(q.lesson) && /:c\d+$/.test(q.id)) : [];
+---
+<StudyLayout title={`${level} test`} description={`The test for the ${level} badge.`} page="progress" crumbs={[{ label: 'Progress', href: '/progress' }, { label: `${level} test` }]}>
+  <header class="card pad">
+    <h1 class="h1">{level} <i>test</i></h1>
+    <p class="lede">{TEST_SIZE} questions from the {level} lessons. {PASS_MARK} right answers earn the badge. You can try again.</p>
+  </header>
+  <section class="card body" id="test" data-level={level} data-needs={JSON.stringify(needs)}>
+    <div class="prose">
+      {open ? (
+        <Fragment>
+          <noscript><p>The test needs JavaScript.</p></noscript>
+          <p id="lt-blocked" role="status" hidden></p>
+          <p class="label" id="lt-count" aria-live="polite"></p>
+          <div id="lt-stage"></div>
+          <h2 class="h1" id="lt-score" tabindex="-1" hidden></h2>
+          <p><button class="btn dark" type="button" id="lt-start" hidden>Start the test</button> <button class="btn dark" type="button" id="lt-next" hidden>Next question</button></p>
+        </Fragment>
+      ) : (
+        <p>This test is not open yet: {needs.lessons.length} of {needs.total} {level} lessons are published. <a href="/progress#badges">See your badges</a>.</p>
+      )}
+    </div>
+  </section>
+  <div id="lt-pool" hidden>
+    {pool.map((q) => <div data-q={q.id}><Quiz id={q.id} label={title[q.lesson]!} /></div>)}
+  </div>
+  <script>
+    import '../../../scripts/level-test';
+  </script>
+</StudyLayout>

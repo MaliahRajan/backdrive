@@ -16,7 +16,7 @@ export const plans: { name: string; price: string; period: string; line: string;
     points: ['The first two lessons of every module', 'The Duck Lab', 'Daily practice and the glossary', 'An account syncs your progress'],
   },
   {
-    name: 'Pro', price: PRICE.label, period: 'once, no subscription', line: 'The whole course.',
+    name: 'Full access', price: PRICE.label, period: 'once, no subscription', line: 'The whole course.',
     points: ['Every lesson in every module', 'Every lab and project guide', 'Everything in Free'],
   },
 ];

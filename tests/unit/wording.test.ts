@@ -1,13 +1,22 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ADVANCED, place } from '../../src/data/curriculum';
+import { BEGINNER, PRO, place } from '../../src/data/curriculum';
 
 const dir = 'src/content/lessons';
 const lessons = readdirSync(dir).map((f) => ({ slug: f.replace('.mdx', ''), text: readFileSync(`${dir}/${f}`, 'utf8') }));
 
 describe('wording', () => {
-  it('marks only real lessons as Advanced', () => {
-    expect([...ADVANCED].filter((slug) => !place.has(slug))).toEqual([]);
+  it('gives real lessons a level, and no lesson two', () => {
+    expect([...BEGINNER, ...PRO].filter((slug) => !place.has(slug))).toEqual([]);
+    expect([...BEGINNER].filter((slug) => PRO.has(slug))).toEqual([]);
+  });
+
+  it('never prints a sentence twice in one line', () => {
+    const twice = lessons.filter(({ text }) => text.split('\n').some((line) => {
+      const sentences = line.split(/(?<=[.!?])\s+/).map((s) => s.replace(/^[\s"-]+|[\s"]+$/g, '')).filter((s) => s.length > 25);
+      return new Set(sentences).size < sentences.length;
+    }));
+    expect(twice.map((l) => l.slug)).toEqual([]);
   });
 
   it('heads each lesson with a title from the curriculum, or a fuller form of it', () => {

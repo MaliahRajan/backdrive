@@ -1,6 +1,8 @@
 import { html, slider } from '../dom';
 import { lift, output, reflected } from '../logic/gearing-torque';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/gt-lift';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('gt-n', 'Gear ratio', 30, 500, 5, 100)}${slider('gt-eta', 'Efficiency', 0.4, 1, 0.01, 0.73)}${slider('gt-j', 'Rotor inertia (millionths of kg·m²)', 0, 3, 0.1, 1)}
@@ -19,4 +21,6 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['gt-n', 'gt-eta', 'gt-j']) $<HTMLInputElement>(`#${id}`).addEventListener('input', () => { $(`#${id}-out`).textContent = String(value(id)); paint(); });
   paint();
+  const pass = missions(el, 'gt-lift', tasks);
+  onAct(el, () => met({ n: value('gt-n'), eta: value('gt-eta'), j: value('gt-j') }).forEach(pass));
 }

@@ -1,5 +1,7 @@
 import { html } from '../dom';
 import { decode, ORDER } from '../logic/encoders';
+import { met, tasks } from '../goals/enc-quadrature';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `<div class="seg" id="eq-move" role="group" aria-label="Move the shaft">
@@ -22,4 +24,6 @@ export default function mount(el: HTMLElement) {
     show(step === null ? 'Both signals changed: direction unknown.' : `Step ${step > 0 ? '+1' : '−1'}.`);
   });
   show('Press a button to turn the shaft.');
+  const pass = missions(el, 'enc-quadrature', tasks);
+  onAct(el, () => met({ position, count, errors }).forEach(pass));
 }

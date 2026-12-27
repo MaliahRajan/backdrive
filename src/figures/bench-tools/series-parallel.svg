@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<text x="150.0" y="24.0" text-anchor="middle">voltage: across</text>
+<rect class="box" x="20" y="90" width="70" height="80" rx="8"/>
+<text x="55.0" y="134.0" text-anchor="middle">supply</text>
+<rect class="soft" x="210" y="90" width="70" height="80" rx="8"/>
+<text x="245.0" y="134.0" text-anchor="middle">load</text>
+<path class="line" d="M55.0 90.0 L55.0 60.0 L245.0 60.0 L245.0 90.0"/>
+<path class="line" d="M55.0 170.0 L55.0 200.0 L245.0 200.0 L245.0 170.0"/>
+<circle class="box" cx="150.0" cy="130.0" r="24"/>
+<text x="150.0" y="135.0" text-anchor="middle">V</text>
+<path class="accent" d="M150.0 106.0 L150.0 60.0"/>
+<path class="accent" d="M150.0 154.0 L150.0 200.0"/>
+<text class="dim" x="150.0" y="232.0" text-anchor="middle">circuit left whole</text>
+<text x="490.0" y="24.0" text-anchor="middle">current: in line</text>
+<rect class="box" x="360" y="90" width="70" height="80" rx="8"/>
+<text x="395.0" y="134.0" text-anchor="middle">supply</text>
+<rect class="soft" x="550" y="90" width="70" height="80" rx="8"/>
+<text x="585.0" y="134.0" text-anchor="middle">load</text>
+<path class="line" d="M395.0 90.0 L395.0 60.0 L466.0 60.0"/>
+<path class="line" d="M514.0 60.0 L585.0 60.0 L585.0 90.0"/>
+<path class="line" d="M395.0 170.0 L395.0 200.0 L585.0 200.0 L585.0 170.0"/>
+<circle class="box" cx="490.0" cy="60.0" r="24"/>
+<text x="490.0" y="65.0" text-anchor="middle">A</text>
+<text class="dim" x="490.0" y="232.0" text-anchor="middle">circuit opened, meter fills the gap</text>
+</svg>

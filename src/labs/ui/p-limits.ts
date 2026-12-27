@@ -1,6 +1,8 @@
 import { html, slider } from '../dom';
 import { simulate } from '../logic/control';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/p-limits';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('pl-kp', 'Kp (N·m per rad)', 1, 40, 1, 5)}${slider('pl-t', 'Loop period (ms)', 1, 100, 1, 1)}${slider('pl-max', 'Torque limit (N·m)', 0.5, 6, 0.1, 3)}
@@ -22,4 +24,7 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['pl-kp', 'pl-t', 'pl-max']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'p-limits', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ kp: read('pl-kp'), ms: read('pl-t'), limit: read('pl-max') }).forEach(pass));
 }

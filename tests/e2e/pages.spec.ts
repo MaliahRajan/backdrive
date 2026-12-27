@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const lessons = ['kicad', 'robot-hat', 'dynamixel', 'mujoco', 'robot-model', 'walking', 'onnx', 'opencv', 'lerobot', 'microduck', 'feedback', 'proportional', 'integral', 'derivative', 'pid-tuning', 'feedforward', 'saturation-safety', 'state-space', 'lqr', 'mpc', 'dc-motor', 'brushless-motor', 'steppers-servos', 'gearing-torque', 'backdrivability', 'encoders', 'choosing-motor'];
+const lessons = ['bench-tools', 'soldering', 'kicad', 'robot-hat', 'dynamixel', 'mujoco', 'robot-model', 'walking', 'onnx', 'opencv', 'lerobot', 'microduck', 'feedback', 'proportional', 'integral', 'derivative', 'pid-tuning', 'feedforward', 'saturation-safety', 'state-space', 'lqr', 'mpc', 'dc-motor', 'brushless-motor', 'steppers-servos', 'gearing-torque', 'backdrivability', 'encoders', 'choosing-motor'];
 const routes = ['/', '/learn', '/modules/control', '/modules/toolkit', '/practice', '/projects', '/progress', '/pricing', '/lab', '/glossary', '/account', '/pro', '/terms', '/privacy', '/refunds', '/settings', ...lessons.map((l) => `/lessons/${l}`), ...lessons.filter((l) => existsSync(`src/content/projects/${l}.mdx`)).map((l) => `/projects/${l}`)];
 
 function watch(page: Page) {

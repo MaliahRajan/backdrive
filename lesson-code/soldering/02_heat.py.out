@@ -1,0 +1,11 @@
+pad    chisel bridged  leaded 340 C: flows after 0.9 s
+pad    chisel dry      leaded 340 C: flows after 3.4 s
+pad    chisel oxidised leaded 340 C: never flows, levels off at 162 C
+pad    chisel bridged  leaded 220 C: never flows, levels off at 194 C
+plane  chisel bridged  leaded 340 C: flows after 9.2 s (too slow)
+plane  chisel bridged  leaded 400 C: flows after 5.5 s (too slow)
+plane  broad  bridged  leaded 340 C: flows after 3.1 s
+plane  chisel bridged  free   390 C: flows after 11.3 s (too slow)
+plane  broad  bridged  free   390 C: flows after 3.4 s
+splice chisel bridged  leaded 340 C: flows after 8.8 s (too slow)
+splice broad  bridged  leaded 340 C: flows after 3.8 s

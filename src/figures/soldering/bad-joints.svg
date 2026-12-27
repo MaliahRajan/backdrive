@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="14" y="130" width="132" height="14" rx="2"/>
+<rect class="box" x="26" y="124" width="108" height="6" rx="1"/>
+<rect class="box" x="76" y="48" width="8" height="112" rx="1"/>
+<path class="accent" d="M132.0 124.0 L100.0 116.0 L87.0 98.0 L84.0 70.0"/>
+<path class="accent" d="M28.0 124.0 L60.0 116.0 L73.0 98.0 L76.0 70.0"/>
+<text x="80.0" y="30.0" text-anchor="middle">good</text>
+<text class="dim" x="80.0" y="178.0" text-anchor="middle">hollow sides</text>
+<rect class="soft" x="174" y="130" width="132" height="14" rx="2"/>
+<rect class="box" x="186" y="124" width="108" height="6" rx="1"/>
+<rect class="box" x="236" y="48" width="8" height="112" rx="1"/>
+<path class="line" d="M270.0 124.0 L274.0 110.0 L266.0 96.0 L250.0 94.0 L244.0 98.0"/>
+<path class="line" d="M210.0 124.0 L206.0 110.0 L214.0 96.0 L230.0 94.0 L236.0 98.0"/>
+<text x="240.0" y="30.0" text-anchor="middle">not wetted</text>
+<text class="dim" x="240.0" y="178.0" text-anchor="middle">a ball on the pad</text>
+<rect class="soft" x="334" y="130" width="132" height="14" rx="2"/>
+<rect class="box" x="346" y="124" width="108" height="6" rx="1"/>
+<rect class="box" x="396" y="48" width="8" height="112" rx="1"/>
+<path class="line" d="M424.0 124.0 L408.0 120.0 L404.0 112.0"/>
+<path class="line" d="M376.0 124.0 L392.0 120.0 L396.0 112.0"/>
+<text x="400.0" y="30.0" text-anchor="middle">starved</text>
+<text class="dim" x="400.0" y="178.0" text-anchor="middle">too little solder</text>
+<rect class="soft" x="494" y="130" width="132" height="14" rx="2"/>
+<rect class="box" x="506" y="124" width="108" height="6" rx="1"/>
+<rect class="box" x="556" y="48" width="8" height="112" rx="1"/>
+<path class="line" d="M612.0 124.0 L610.0 90.0 L590.0 70.0 L564.0 62.0"/>
+<path class="line" d="M508.0 124.0 L510.0 90.0 L530.0 70.0 L556.0 62.0"/>
+<text x="560.0" y="30.0" text-anchor="middle">too much</text>
+<text class="dim" x="560.0" y="178.0" text-anchor="middle">lead and edge hidden</text>
+</svg>

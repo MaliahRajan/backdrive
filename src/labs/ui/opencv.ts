@@ -17,6 +17,8 @@ function scene(bx: number, by: number, noise: number): Img {
     }
   return m;
 }
+import { met, tasks } from '../goals/opencv';
+import { missions } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -28,7 +30,8 @@ export default function mount(el: HTMLElement) {
     <p class="status" role="status" id="cv-status"></p>`);
   const canvas = $<HTMLCanvasElement>('canvas');
   const ctx = canvas.getContext('2d')!;
-  let view = 'raw', bx = 62, by = 28;
+  let view = 'raw', bx = 62, by = 28, touched = false;
+  const pass = missions(el, 'opencv', tasks);
   const v = (id: string) => Number($<HTMLInputElement>(`#cv-${id}`).value);
   function paint() {
     const raw = scene(bx, by, v('noise'));
@@ -43,6 +46,7 @@ export default function mount(el: HTMLElement) {
     for (const id of ['noise', 'blur', 'th']) $(`#cv-${id}-out`).textContent = String(v(id));
     const status = $('#cv-status');
     const off = c ? Math.hypot(c.x - bx, c.y - by) : Infinity;
+    if (touched) met({ noise: v('noise'), blur: v('blur'), off: c ? off : null }).forEach(pass);
     status.className = `status ${off < 2 ? 'good' : 'bad'}`;
     status.textContent = !c ? 'No white pixels: the threshold is above everything in the image.'
       : off < 2 ? `Ball found at x ${c.x.toFixed(0)}, y ${c.y.toFixed(0)}.`
@@ -60,4 +64,5 @@ export default function mount(el: HTMLElement) {
   onSeg($('#cv-view'), (x) => { view = x; paint(); });
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));
   paint();
+  touched = true;
 }

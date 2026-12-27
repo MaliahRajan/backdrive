@@ -1,6 +1,8 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { errors, track, type Mode } from '../logic/feedforward';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/ff-track';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('ff-mode', 'What the controller adds to feedback', [['feedback', 'Feedback only'], ['gravity', 'Plus gravity'], ['full', 'Plus whole model']], 'full')}
@@ -19,4 +21,7 @@ export default function mount(el: HTMLElement) {
   onSeg($('#ff-mode'), (v) => { mode = v as Mode; paint(); });
   for (const id of ['ff-mass', 'ff-move', 'ff-kp']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'ff-track', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ mode, mass: read('ff-mass'), move: read('ff-move'), kp: read('ff-kp') }).forEach(pass));
 }

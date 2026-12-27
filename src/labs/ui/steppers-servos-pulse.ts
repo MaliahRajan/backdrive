@@ -1,5 +1,7 @@
 import { html, slider } from '../dom';
 import { angleFor } from '../logic/steppers-servos';
+import { met, tasks } from '../goals/steppers-servos-pulse';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('ssp-us', 'Pulse width (µs)', 800, 2200, 10, 1500)}${slider('ssp-low', 'Your servo: pulse at 0° (µs)', 900, 1100, 10, 1000)}
@@ -23,4 +25,7 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['ssp-us', 'ssp-low']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'steppers-servos-pulse', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ us: read('ssp-us'), low: read('ssp-low') }).forEach(pass));
 }

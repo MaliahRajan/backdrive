@@ -1,6 +1,8 @@
 import { html, slider } from '../dom';
 import { measures, planner, run } from '../logic/mpc';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/mpc-horizon';
+import { missions } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('mpc-n', 'Horizon (steps of 20 ms)', 2, 40, 1, 25)}${slider('mpc-u', 'Torque limit (N·m)', 0.1, 0.5, 0.05, 0.2)}${slider('mpc-w', 'Speed limit (rad/s)', 1, 4, 0.25, 4)}
@@ -26,4 +28,6 @@ export default function mount(el: HTMLElement) {
     });
   }
   paint();
+  const pass = missions(el, 'mpc-horizon', tasks);
+  el.addEventListener('change', () => met({ n: value('mpc-n'), torque: value('mpc-u'), speed: value('mpc-w') }).forEach(pass));
 }

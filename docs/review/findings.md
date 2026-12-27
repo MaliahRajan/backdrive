@@ -53,3 +53,5 @@ Checked again against the source before applying: the sheet names and simulator 
 
 ## Still to review
 Nothing left in the plan. Practice sums, legal pages and planned lesson titles were read with no changes; the legal pages still hold placeholders (name, address, support email, law, record period) that only the owner can fill.
+- `bench-tools` and `soldering` have not had an independent review. Both give safety advice, so review them before anyone relies on them.
+- The lab missions added on 27 December 2026 are tested to be passable and not passed untouched; no reviewer has judged whether they teach well.

@@ -1,5 +1,7 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { SMALL, WIDE, push, type Actuator } from '../logic/backdrivability';
+import { met, tasks } from '../goals/bd-push';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('bd-motor', 'Motor', [['wide', 'Wide motor'], ['small', 'Small motor']], 'small')}
@@ -33,4 +35,6 @@ export default function mount(el: HTMLElement) {
   });
   onSeg($('#bd-term'), (v) => { shorted = v === 'short'; paint(); });
   paint();
+  const pass = missions(el, 'bd-push', tasks);
+  onAct(el, () => met({ motor: motor === WIDE ? 'wide' : 'small', shorted, n: value('bd-n'), eta: value('bd-eta'), speed: value('bd-w'), accel: value('bd-a') }).forEach(pass));
 }

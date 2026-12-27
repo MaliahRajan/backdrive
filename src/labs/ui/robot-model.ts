@@ -1,5 +1,7 @@
 import { html, slider } from '../dom';
 import { mjcf, solve, type Leg } from '../logic/leg';
+import { met, tasks } from '../goals/robot-model';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -44,4 +46,6 @@ export default function mount(el: HTMLElement) {
   }
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));
   paint();
+  const pass = missions(el, 'robot-model', tasks);
+  onAct(el, () => met({ thigh: v('thigh'), shin: v('shin'), hip: v('hip'), knee: v('knee'), kneeMin: v('kmin'), kneeMax: v('kmax') }).forEach(pass));
 }

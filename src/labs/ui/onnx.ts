@@ -2,6 +2,8 @@ import { css, html, onSeg, seg, slider } from '../dom';
 import { paramCount, params, rmse, roundTrip } from '../logic/quant';
 
 const signal = Array.from({ length: 120 }, (_, i) => Math.sin(i / 9) * 1.6 + Math.sin(i / 3.3) * 0.5);
+import { met, tasks } from '../goals/onnx';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -41,4 +43,7 @@ export default function mount(el: HTMLElement) {
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));
   new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   paint();
+  const pass = missions(el, 'onnx', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ bits, width: read('qz-width'), speed: read('qz-speed') }).forEach(pass));
 }

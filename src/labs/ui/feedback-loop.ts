@@ -1,6 +1,8 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { run } from '../logic/feedback';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/feedback-loop';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('fb-mode', 'Control mode', [['open', 'Open loop'], ['closed', 'Closed loop']], 'open')}
@@ -27,4 +29,7 @@ export default function mount(el: HTMLElement) {
   onSeg($('#fb-sign'), (v) => { sign = v === '-1' ? -1 : 1; paint(); });
   for (const id of ['fb-b', 'fb-knock', 'fb-off']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'feedback-loop', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ closed, sign, friction: read('fb-b'), knock: read('fb-knock'), off: read('fb-off') }).forEach(pass));
 }

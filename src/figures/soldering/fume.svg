@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="60" y="200" width="520" height="14" rx="3"/>
+<rect class="box" x="290" y="188" width="60" height="12" rx="2"/>
+<path class="line dash" d="M320.0 184.0 L306.0 160.0 L328.0 134.0 L308.0 108.0 L326.0 80.0 L316.0 50.0"/>
+<text class="dim" x="344.0" y="66.0" text-anchor="start">fume rises straight up</text>
+<circle class="soft" cx="320.0" cy="40.0" r="26"/>
+<text x="320.0" y="45.0" text-anchor="middle">no</text>
+<circle class="box" cx="150.0" cy="80.0" r="26"/>
+<text x="150.0" y="85.0" text-anchor="middle">yes</text>
+<text class="dim" x="150.0" y="130.0" text-anchor="middle">head to the side</text>
+<rect class="box" x="470" y="120" width="100" height="60" rx="8"/>
+<text x="520.0" y="148.0" text-anchor="middle">extractor</text>
+<text class="dim" x="520.0" y="166.0" text-anchor="middle">close in</text>
+<line class="second" x1="335.0" y1="150.0" x2="464.0" y2="150.0"/>
+<path class="second" d="M457.0 153.8 L464.0 150.0 L457.0 146.2"/>
+</svg>

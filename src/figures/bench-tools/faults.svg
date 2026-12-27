@@ -1,0 +1,36 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<text x="160.0" y="24.0" text-anchor="middle">sound</text>
+<rect class="box" x="30" y="34" width="50" height="100" rx="8"/>
+<text x="55.0" y="88.0" text-anchor="middle">plug</text>
+<rect class="soft" x="240" y="34" width="60" height="100" rx="8"/>
+<text x="270.0" y="88.0" text-anchor="middle">board</text>
+<line class="line" x1="80.0" y1="56.0" x2="240.0" y2="56.0"/>
+<line class="line" x1="80.0" y1="112.0" x2="240.0" y2="112.0"/>
+<text class="dim" x="160.0" y="156.0" text-anchor="middle">across board: 1000.0 Ω</text>
+<text x="480.0" y="24.0" text-anchor="middle">broken wire</text>
+<rect class="box" x="350" y="34" width="50" height="100" rx="8"/>
+<text x="375.0" y="88.0" text-anchor="middle">plug</text>
+<rect class="soft" x="560" y="34" width="60" height="100" rx="8"/>
+<text x="590.0" y="88.0" text-anchor="middle">board</text>
+<line class="line" x1="400.0" y1="56.0" x2="466.0" y2="56.0"/>
+<line class="line" x1="494.0" y1="56.0" x2="560.0" y2="56.0"/>
+<line class="line" x1="400.0" y1="112.0" x2="560.0" y2="112.0"/>
+<text class="dim" x="480.0" y="156.0" text-anchor="middle">across board: 1000.0 Ω</text>
+<text x="160.0" y="184.0" text-anchor="middle">bridged</text>
+<rect class="box" x="30" y="194" width="50" height="100" rx="8"/>
+<text x="55.0" y="248.0" text-anchor="middle">plug</text>
+<rect class="soft" x="240" y="194" width="60" height="100" rx="8"/>
+<text x="270.0" y="248.0" text-anchor="middle">board</text>
+<line class="line" x1="80.0" y1="216.0" x2="240.0" y2="216.0"/>
+<line class="line" x1="80.0" y1="272.0" x2="240.0" y2="272.0"/>
+<line class="accent" x1="210.0" y1="216.0" x2="210.0" y2="272.0"/>
+<text class="dim" x="160.0" y="316.0" text-anchor="middle">across board: 0.2 Ω</text>
+<text x="480.0" y="184.0" text-anchor="middle">swapped</text>
+<rect class="box" x="350" y="194" width="50" height="100" rx="8"/>
+<text x="375.0" y="248.0" text-anchor="middle">plug</text>
+<rect class="soft" x="560" y="194" width="60" height="100" rx="8"/>
+<text x="590.0" y="248.0" text-anchor="middle">board</text>
+<path class="accent" d="M400.0 216.0 L450.0 216.0 L510.0 272.0 L560.0 272.0"/>
+<path class="line" d="M400.0 272.0 L450.0 272.0 L510.0 216.0 L560.0 216.0"/>
+<text class="dim" x="480.0" y="316.0" text-anchor="middle">across board: 1000.0 Ω</text>
+</svg>

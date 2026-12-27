@@ -11,7 +11,7 @@ const slug = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const src = readFileSync('src/data/curriculum.ts', 'utf8');
 const modules = [...src.matchAll(/\{ id: '([a-z]+)', name: '([^']+)'[^\n]*lessons: \[([\s\S]*?)\] \},/g)]
   .map(([, id, name, body]) => ({ id, name, lessons: [...body.matchAll(/\['([a-z0-9-]+)', '([^']+)'\]/g)].map(([, slug, title]) => ({ slug, title })) }));
-if (modules.reduce((n, m) => n + m.lessons.length, 0) !== 134) throw new Error('could not read the curriculum');
+if (modules.reduce((n, m) => n + m.lessons.length, 0) !== 138) throw new Error('could not read the curriculum');
 
 const python = existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3';
 const words = (s) => (s.match(/[A-Za-z0-9’']+/g) ?? []).length;
@@ -53,7 +53,11 @@ function standard(slug, text, fail) {
     [existsSync(`src/labs/ui`), 'no labs folder'],
   ];
   for (const [ok, why] of need) if (!ok) fail(why);
-  for (const [, id] of body.matchAll(/<Lab\s+id="([^"]+)"/g)) if (!existsSync(`src/labs/ui/${id}.ts`)) fail(`lab ${id} has no code`);
+  for (const [, id] of body.matchAll(/<Lab\s+id="([^"]+)"/g)) {
+    const ui = `src/labs/ui/${id}.ts`;
+    if (!existsSync(ui)) fail(`lab ${id} has no code`);
+    else if (!/\bmissions\(el,/.test(readFileSync(ui, 'utf8'))) fail(`lab ${id} sets no missions`);
+  }
   for (const [, f] of body.matchAll(/<Figure[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}.svg`)) fail(`figure ${f} is missing`);
 }
 

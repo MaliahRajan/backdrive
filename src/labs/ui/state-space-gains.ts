@@ -3,6 +3,8 @@ import { balance, eigenvalues, isStable, type Eigen } from '../logic/state-space
 import { plot } from '../plot';
 
 const show = (v: Eigen) => `${v.re.toFixed(1)}${v.im ? ` ${v.im < 0 ? '−' : '+'} ${Math.abs(v.im).toFixed(1)}j` : ''}`;
+import { met, tasks } from '../goals/state-space-gains';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('ss-k1', 'k1, angle gain (N·m per rad)', 0, 10, 0.1, 3)}${slider('ss-k2', 'k2, speed gain (N·m·s per rad)', 0, 1, 0.01, 0.35)}${slider('ss-lim', 'Torque limit (N·m)', 0.2, 2, 0.1, 2)}
@@ -20,4 +22,6 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['ss-k1', 'ss-k2', 'ss-lim']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'state-space-gains', tasks);
+  onAct(el, () => met({ k1: value('ss-k1'), k2: value('ss-k2'), limit: value('ss-lim') }).forEach(pass));
 }

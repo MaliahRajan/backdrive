@@ -6,6 +6,8 @@ const rows = [
   { id: 'servo', label: 'Servo data link', options: [['', 'not connected'], ['uart', 'UART through bus driver'], ['gpio', 'one GPIO per servo'], ['i2c', 'I²C']] },
   { id: 'i2s', label: 'Audio link', options: [['', 'not connected'], ['i2s', 'I²S'], ['i2c', 'I²C only']] },
 ] as const;
+import { met, tasks } from '../goals/robot-hat';
+import { missions } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -15,9 +17,11 @@ export default function mount(el: HTMLElement) {
     <p><button class="btn dark small" type="button" id="hat-on">Switch on</button></p>
     <ul class="rows" id="hat-log" aria-live="polite"></ul>`);
   const v = (id: string) => $<HTMLSelectElement>(`#hat-${id}`).value;
+  const pass = missions(el, 'robot-hat', tasks);
   $('#hat-on').addEventListener('click', () => {
     const out: [boolean, string][] = [];
     const volts = v('power');
+    met({ power: volts, imu: v('imu'), servo: v('servo'), i2s: v('i2s') }).forEach(pass);
     if (!volts) out.push([false, 'Nothing lights up. The board takes its power from the motor connector.']);
     else if (volts === '3') out.push([false, '3.7 V is below the board’s 5 to 28 V input range.']);
     else if (volts === '36') out.push([false, '36 V is above the 28 V limit. On a real board you would now be shopping for a new one.']);

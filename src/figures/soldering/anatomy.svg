@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="120" y="150" width="170" height="34" rx="2"/>
+<rect class="soft" x="350" y="150" width="170" height="34" rx="2"/>
+<rect class="box" x="200" y="138" width="90" height="12" rx="2"/>
+<rect class="box" x="350" y="138" width="90" height="12" rx="2"/>
+<path class="line" d="M214.0 138.0 L262.0 130.0 L290.0 112.0 L305.0 76.0 L305.0 138.0 L214.0 138.0"/>
+<path class="line" d="M426.0 138.0 L378.0 130.0 L350.0 112.0 L335.0 76.0 L335.0 138.0 L426.0 138.0"/>
+<rect class="box" x="308" y="40" width="24" height="190" rx="2"/>
+<text x="320.0" y="30.0" text-anchor="middle">component lead</text>
+<line class="line" x1="372.0" y1="70.0" x2="338.0" y2="88.0"/>
+<text x="378.0" y="70.0" text-anchor="start">solder fillet: hollow sides</text>
+<line class="line" x1="470.0" y1="110.0" x2="420.0" y2="140.0"/>
+<text x="476.0" y="108.0" text-anchor="start">copper pad</text>
+<line class="line" x1="130.0" y1="108.0" x2="225.0" y2="137.0"/>
+<text class="dim" x="124.0" y="100.0" text-anchor="middle">thin copper-tin layer</text>
+<text class="dim" x="150.0" y="205.0" text-anchor="middle">circuit board</text>
+<line class="line" x1="250.0" y1="232.0" x2="306.0" y2="205.0"/>
+<text class="dim" x="244.0" y="240.0" text-anchor="end">lead is trimmed later</text>
+</svg>

@@ -1,7 +1,12 @@
 ---
 import StudyLayout from '../layouts/StudyLayout.astro';
 import { allLessons, fullTitle } from '../lib/lessons';
+import { levelNeeds } from '../lib/level-needs';
+import { LEVELS, type Level } from '../data/curriculum';
+import Medal from '../components/Medal.astro';
 const lessons = await allLessons();
+const needs = await levelNeeds();
+const about: Record<Level, string> = { Beginner: 'The route from zero.', Expert: 'Working robotics, module by module.', Pro: 'Going deeper.' };
 ---
 <StudyLayout title="Progress" page="progress" crumbs={[{ label: 'Progress' }]}>
   <header class="card pad"><h1 class="h1">Your <i>progress</i></h1><p class="lede">Saved in this browser only. Export it from Settings to keep a copy.</p></header>
@@ -11,6 +16,21 @@ const lessons = await allLessons();
     <div class="card stat"><b id="s-right">0</b>questions answered right</div>
     <div class="card stat"><b id="s-due">0</b>reviews due today</div>
   </div>
+  <section id="badges" aria-labelledby="badges-h">
+    <h2 id="badges-h">Badges</h2>
+    <ul class="badges">
+      {LEVELS.map((level, i) => (
+        <li class="card badge-card" data-level={level} data-needs={JSON.stringify(needs[level])}>
+          <Medal bars={i + 1} />
+          <h3>{level}</h3>
+          <p>{about[level]} {needs[level].lessons.length} of {needs[level].total} lessons published.</p>
+          <p data-badge-state role="status"></p>
+          <a class="btn small" href={`/lessons/level-test/${level.toLowerCase()}`} hidden>Take the test</a>
+        </li>
+      ))}
+    </ul>
+    <p class="label">Finish a level's lessons and lab missions, then pass its test. A badge is your own marker, saved in this browser, not a certificate.</p>
+  </section>
   <section class="card pad">
     <ul class="rows">
       {lessons.map((l) => <li data-row={l.id}><a href={`/lessons/${l.id}`}>{l.data.order}. {fullTitle(l.data)}</a><span class="label" data-state>Not started</span></li>)}
@@ -18,7 +38,19 @@ const lessons = await allLessons();
   </section>
   <script>
     import { load, streak, today } from '../lib/progress';
+    import { standing } from '../lib/levels';
+    import type { Level } from '../data/curriculum';
     const p = load();
+    document.querySelectorAll<HTMLElement>('[data-level]').forEach((card) => {
+      const needs = JSON.parse(card.dataset.needs!);
+      const s = standing(card.dataset.level as Level, needs, p);
+      const counts = `${s.lessonsDone} of ${needs.total} lessons done, ${s.labsDone} of ${needs.labs.length} labs passed.`;
+      card.dataset.state = s.state;
+      card.querySelector('[data-badge-state]')!.textContent = s.state === 'earned' ? '✓ Badge earned.'
+        : s.state === 'coming' ? `Coming: the test opens when every lesson is published. ${counts}`
+        : s.state === 'ready' ? 'Ready for the test.' : counts;
+      card.querySelector<HTMLElement>('a.btn')!.hidden = s.state !== 'ready';
+    });
     const set = (id: string, v: number) => (document.getElementById(id)!.textContent = String(v));
     set('s-done', Object.keys(p.done).length);
     set('s-streak', streak(p.days));

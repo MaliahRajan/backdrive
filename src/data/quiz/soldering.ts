@@ -1,0 +1,14 @@
+import type { LessonQuiz } from './index';
+export default {
+  turns: [
+    { q: "A pad is heating very slowly. The tip is clean but completely dry. What is the best first change?", right: "Put a little fresh solder on the tip so more of it touches the joint", wrong: ["Turn the station to its highest temperature", "Press down as hard as you can", "Blow on the joint between touches"], why: "A little molten solder fills the gap between tip and metal, and heat crosses a filled gap far better than a few points of contact." },
+    { q: "A solder sucker or a length of wick is not to hand, and there is a blob of solder on the tip. What should you not do?", right: "Flick or knock the iron to throw the solder off", wrong: ["Wipe the tip on a moist sponge", "Put the iron back in its stand", "Switch the station off when you have finished"], why: "Flicked solder is molten metal in the air, and striking the handpiece can damage it. Wipe the tip instead." },
+    { q: "A joint is a round ball sitting on top of the pad, with a shadow under its edge. What does that tell you?", right: "The pad never got hot or clean enough for the solder to wet it", wrong: ["The joint is strong because it has plenty of solder", "The solder was lead-free", "The lead was cut too short"], why: "Wetting shows as a low, hollow slope onto both surfaces. A ball means the solder only melted against the tip or the lead." },
+    { q: "You have soldered two wires into a splice. Which sleeve step has to happen before soldering?", right: "Sliding the heat-shrink onto one wire, well away from the heat", wrong: ["Shrinking the sleeve", "Cutting the wire ends flush", "Bending the splice where it will flex"], why: "Once the wires are joined at both ends the sleeve cannot be threaded on, and a sleeve too close shrinks early." },
+  ],
+  check: [
+    { q: "What does flux do?", right: "Cleans oxide from the metal so that molten solder can wet it", wrong: ["Glues the parts until the solder sets", "Lowers the melting point of copper", "Insulates the joint after soldering"], why: "Solder does not wet an oxide skin. Flux removes it and keeps new oxide from forming for a short while." },
+    { q: "How can lead from solder get into your body?", right: "By swallowing it from unwashed hands, or breathing lead dust or fume", wrong: ["Only through unbroken skin", "Only if the solder is overheated past 1000 °C", "It cannot, once the joint is made"], why: "HSE names breathing and swallowing. So no food at the bench, and wash hands and face afterwards." },
+    { q: "Where should your head be while soldering?", right: "To the side of the joint, not above it", wrong: ["Directly above, to see well", "Behind the extractor's outlet", "It makes no difference if the window is open"], why: "Fume rises from the joint, so a face above it breathes it." },
+  ],
+} satisfies LessonQuiz;

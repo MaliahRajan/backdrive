@@ -1,6 +1,8 @@
 import { html, slider } from '../dom';
 import { jumpLimit, lostSteps, simulate } from '../logic/steppers-servos';
 import { plot } from '../plot';
+import { met, tasks } from '../goals/steppers-servos-ramp';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('ssr-v', 'Top speed (rad per s)', 1, 8, 0.5, 2)}${slider('ssr-a', 'Ramp (rad per s², 0 = sudden start)', 0, 60, 5, 0)}
@@ -20,4 +22,7 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['ssr-v', 'ssr-a']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'steppers-servos-ramp', tasks);
+  const read = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
+  onAct(el, () => met({ speed: read('ssr-v'), accel: read('ssr-a') }).forEach(pass));
 }

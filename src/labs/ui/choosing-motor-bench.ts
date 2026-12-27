@@ -2,6 +2,8 @@ import { html, slider } from '../dom';
 import { geared } from '../logic/choosing-motor';
 
 const W = 560, H = 240, L = 44, B = H - 34;
+import { met, tasks } from '../goals/choosing-motor-bench';
+import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('cm-mass', 'Mass at the end (kg)', 0.1, 2, 0.1, 0.5)}${slider('cm-len', 'Arm length (m)', 0.1, 0.5, 0.05, 0.2)}
@@ -31,4 +33,6 @@ export default function mount(el: HTMLElement) {
   };
   for (const id of ['cm-mass', 'cm-len', 'cm-time', 'cm-n']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();
+  const pass = missions(el, 'choosing-motor-bench', tasks);
+  onAct(el, () => met({ mass: value('cm-mass'), length: value('cm-len'), time: value('cm-time'), n: value('cm-n') }).forEach(pass));
 }

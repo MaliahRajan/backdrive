@@ -1,0 +1,12 @@
+---
+/** A lesson's level: one, two or three bars of three, with the word beside them. */
+import { LEVELS, type Level } from '../data/curriculum';
+interface Props { level: Level }
+const { level } = Astro.props;
+const filled = LEVELS.indexOf(level) + 1;
+---
+<span class="level">
+  <svg viewBox="0 0 14 12" aria-hidden="true">
+    {LEVELS.map((_, i) => <rect x={i * 5} y={8 - i * 4} width="3.5" height={4 + i * 4} rx="1" class={i < filled ? 'on' : undefined} />)}
+  </svg>{level}
+</span>

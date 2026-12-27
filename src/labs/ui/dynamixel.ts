@@ -14,9 +14,9 @@ export default function mount(el: HTMLElement) {
       <svg class="stage horn" viewBox="0 0 220 200" role="img" aria-label="Servo horn">
         <rect x="55" y="40" width="110" height="140" rx="14" class="ink" stroke-width="2"/>
         <circle cx="110" cy="95" r="46" class="ink" stroke-width="2"/>
-        <g id="dx-horn"><line x1="110" y1="95" x2="110" y2="30" stroke="#3D3BF3" stroke-width="9" stroke-linecap="round"/></g>
+        <g id="dx-horn" transform="rotate(180 110 95)"><line x1="110" y1="95" x2="110" y2="30" stroke="#3D3BF3" stroke-width="9" stroke-linecap="round"/></g>
         <circle cx="110" cy="95" r="7" fill="#3D3BF3"/>
-        <text x="110" y="172" text-anchor="middle" id="dx-pos">torque off</text>
+        <text x="110" y="190" text-anchor="middle" id="dx-pos">torque off</text>
       </svg>
     </div>
     <div class="chips" id="dx-bytes" aria-label="Packet bytes"></div>
@@ -37,7 +37,7 @@ export default function mount(el: HTMLElement) {
   function paint() {
     const { bytes } = build();
     const names = bytes.map((_, i) =>
-      i < 3 ? 'header' : i === 3 ? 'resv' : i === 4 ? 'ID' : i < 7 ? 'length' : i === 7 ? 'instr' : i >= bytes.length - 2 ? 'CRC' : 'param');
+      i < 3 ? 'header' : i === 3 ? 'header' : i === 4 ? 'ID' : i < 7 ? 'length' : i === 7 ? 'instr' : i >= bytes.length - 2 ? 'CRC' : 'param');
     $('#dx-bytes').replaceChildren(...bytes.map((b, i) => {
       const c = document.createElement('span');
       c.className = `chip${names[i] === 'param' || names[i] === 'instr' ? ' hot' : ''}`;
@@ -65,9 +65,10 @@ export default function mount(el: HTMLElement) {
     status.className = `status ${ok ? 'good' : 'bad'}`;
     status.textContent = msg;
     const horn = $<SVGGElement>('#dx-horn');
+    horn.removeAttribute('transform');
     horn.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1)';
     horn.style.transformOrigin = '110px 95px';
-    horn.style.transform = `rotate(${-angle}deg)`;
+    horn.style.transform = `rotate(${180 - angle}deg)`;
     $('#dx-pos').textContent = torque ? `${degToTicks(angle)} ticks` : 'torque off';
   });
   onSeg($('#dx-op'), (v) => { op = v; paint(); });

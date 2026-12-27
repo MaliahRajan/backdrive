@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { crc16, packet, PING, READ, stuff } from '../../src/labs/logic/dynamixel';
 import { defaults, energy, run } from '../../src/labs/logic/pendulum';
 import { paramCount, rmse, roundTrip } from '../../src/labs/logic/quant';
-import { gapMm, minWidthMm } from '../../src/labs/logic/kicad';
+import { gapMm, minWidthMm, padGapMm } from '../../src/labs/logic/kicad';
 import { realWeights, winner } from '../../src/labs/logic/reward';
 import { solve } from '../../src/labs/logic/leg';
 import { centroid, make, sobel, threshold } from '../../src/labs/logic/vision';
@@ -61,5 +61,11 @@ describe('other labs', () => {
     const demo = resample([{ x: 0, y: 0 }, { x: 10, y: 0 }], 1);
     const path = rollout(samples([demo]), { x: 0, y: 0 }, 8);
     expect(path.at(-1)!.x).toBeCloseTo(8, 5);
+  });
+});
+
+describe('the KiCad lab checks pads as well as traces', () => {
+  it('reports copper laid over the other net\'s pad', () => {
+    expect(padGapMm([{ x: 2, y: 8 }, { x: 2, y: 4.75 }, { x: 18, y: 8 }], 0.6, [{ x: 2, y: 4 }], 0.5)).toBeLessThan(0);
   });
 });

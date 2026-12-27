@@ -62,8 +62,9 @@ f.save("feedback/loop")
 p = Plot((0, 8), (0, 60), "time (s)", "angle (deg)", xticks=8)
 p.hline(30)
 p.series(curve(opened.play(push, brake, nudge=0.2), opened.DT), "second")
+p.series(curve(closed.run(), closed.DT), "line")
 p.series(curve(closed.run(nudge=0.2), closed.DT), "accent")
-legend(p, [("open loop", "second"), ("closed loop", "accent")], 470, 216)
+legend(p, [("open loop, knocked", "second"), ("closed loop, knocked", "accent"), ("closed loop, no knock", "line")], 430, 204)
 p.save("feedback/knock")
 
 # Figure 5: a sensor that lies

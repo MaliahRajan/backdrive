@@ -4,7 +4,7 @@ import { SMALL, WIDE, push, type Actuator } from '../logic/backdrivability';
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('bd-motor', 'Motor', [['wide', 'Wide motor'], ['small', 'Small motor']], 'small')}
     ${seg('bd-term', 'Motor wires', [['open', 'Open'], ['short', 'Shorted']], 'open')}
-    ${slider('bd-n', 'Gear ratio N', 1, 300, 1, 200)}${slider('bd-eta', 'Gear efficiency (%)', 50, 98, 1, 70)}
+    ${slider('bd-n', 'Gear ratio N', 1, 300, 1, 200)}${slider('bd-eta', 'Forward gear efficiency (%)', 50, 98, 1, 70)}
     ${slider('bd-w', 'Speed (rad/s)', 0, 3, 0.1, 1)}${slider('bd-a', 'Acceleration (rad/s²)', 0, 20, 1, 0)}
     <div class="draw" id="bd-bars"></div><p class="status" role="status" id="bd-status"></p>`);
   let motor: Actuator = SMALL, shorted = false;

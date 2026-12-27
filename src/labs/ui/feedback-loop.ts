@@ -5,7 +5,7 @@ import { plot } from '../plot';
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('fb-mode', 'Control mode', [['open', 'Open loop'], ['closed', 'Closed loop']], 'open')}
     ${seg('fb-sign', 'Direction of the correction', [['1', 'Correct sign'], ['-1', 'Reversed sign']], '1')}
-    ${slider('fb-b', 'Real friction (N·m·s per rad)', 0.02, 0.15, 0.01, 0.05)}${slider('fb-knock', 'Knock at 1 s (N·m, for 0.1 s)', -0.3, 0.3, 0.05, 0.2)}${slider('fb-off', 'Sensor error (degrees)', -5, 5, 1, 0)}
+    ${slider('fb-b', 'Real friction (N·m·s per rad)', 0.02, 0.15, 0.01, 0.05)}${slider('fb-knock', 'Knock at 1 s (N·m, for 0.1 s)', -0.3, 0.3, 0.05, 0.2)}${slider('fb-off', 'Sensor reads high by (degrees)', -5, 5, 1, 0)}
     <div class="draw" id="fb-plot"></div><p class="status" role="status" id="fb-status"></p>`);
   let closed = false;
   let sign: 1 | -1 = 1;
@@ -14,7 +14,7 @@ export default function mount(el: HTMLElement) {
     const trace = run({ closed, friction, nudge, sign, offset: (off * Math.PI) / 180 });
     const deg = (a: number) => (a * 180) / Math.PI;
     const points = trace.filter((_, i) => i % 40 === 0).map((a, i) => [i * 0.02, deg(a)] as [number, number]);
-    $('#fb-plot').innerHTML = plot(points, { x: [0, 8], y: [-30, 90], target: 30, label: 'Joint angle in degrees over eight seconds' });
+    $('#fb-plot').innerHTML = plot(points, { x: [0, 8], y: closed && sign === -1 ? [-180, 180] : [-30, 90], target: 30, label: 'Joint angle in degrees over eight seconds' });
     const end = deg(trace.at(-1)!);
     const miss = Math.abs(end - 30);
     const out = $('#fb-status');

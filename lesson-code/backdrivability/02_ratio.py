@@ -1,8 +1,7 @@
-# One small example motor behind different gearboxes (all taken as 80% efficient).
+# One small example motor behind different gearboxes The first table leaves gear losses out.
 from importlib import import_module
 
 m = import_module("01_resist")
-ETA = 0.80
 
 print("ratio   friction at output   rotor inertia at output")
 for N in (1, 6, 20, 50, 100, 200):

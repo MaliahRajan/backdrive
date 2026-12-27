@@ -2,7 +2,7 @@
 full: true
 title: "Proportional"
 em: "control"
-summary: "Push in proportion to how wrong you are. It is the simplest controller that works, and its failures explain every controller that follows."
+summary: "Push in proportion to how wrong you are. It is about the simplest smooth controller there is, and its failures show why the next ones exist."
 minutes: 40
 parts:
   - { title: "A push in proportion", goal: "Turn an angle error into a motor torque, with units." }
@@ -22,10 +22,10 @@ glossary:
   - { term: "Setpoint", def: "The value you want the system to reach, also called the target." }
   - { term: "Error", def: "Target minus measured value." }
   - { term: "Gain", def: "The number a controller multiplies by. Kp is the proportional gain." }
-  - { term: "Overshoot", def: "How far the response goes past the target, as a share of the step." }
+  - { term: "Overshoot", def: "How far the peak goes past the target, as a share of the step." }
   - { term: "Steady-state error", def: "The gap that remains after everything has stopped moving." }
   - { term: "Damping", def: "Anything that takes energy out of motion, such as friction." }
-  - { term: "Saturation", def: "A motor or driver reaching its limit, so asking for more changes nothing." }
+  - { term: "Saturation", def: "An output stuck at its limit, so asking for more changes nothing." }
 tryIt:
   need: ["Python 3, no extra packages", "The four programs shown on this page"]
   look: ["Change FRICTION to 0.2 and compare the overshoot", "Find the loop period at which Kp = 8 starts to grow"]
@@ -33,16 +33,16 @@ watch:
   - { title: "PID Control: a brief introduction", url: "https://www.youtube.com/watch?v=UR0hOmjaHp0", by: "Brian Douglas", note: "The same loop drawn by hand, and where the other two terms fit." }
   - { title: "What Is PID Control?", url: "https://www.youtube.com/watch?v=wkfEZmsQqiA", by: "MATLAB", note: "The loop applied to everyday systems." }
 links:
-  - { title: "Feedback Systems, by Åström and Murray", url: "https://fbsbook.org/", note: "A free university textbook; see the chapter on PID control." }
+  - { title: "Feedback Systems, by Åström and Murray", url: "https://fbswiki.org/wiki/index.php/Main_Page", note: "A free university textbook; see the chapter on PID control." }
   - { title: "ros2_control PID controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/pid_controller/doc/userdoc.html", note: "How the same gains appear in ROS 2." }
   - { title: "XL330-M288 in ROBOTIS Docs", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "A small servo whose control table includes a Position P Gain." }
 ---
 
 You tell a robot joint to go to 30 degrees. The sensor says it is at 0. How hard should the motor push?
 
-You could switch the motor fully on until the angle reads 30, then switch it off. The joint would arrive fast, keep going because it is already moving, get switched into reverse, overshoot the other way and chatter around the target. What you want is a push that is **large when you are far away and small when you are close**. The simplest way to write that is to multiply: push = some number × how wrong you are.
+You could drive the motor fully forwards while the angle is below 30 and fully backwards while it is above. The joint would arrive fast, keep going because it is already moving, get switched into reverse, overshoot the other way and chatter around the target. What you want is a push that is **large when you are far away and small when you are close**. The simplest way to write that is to multiply: push = some number × how wrong you are.
 
-That is proportional control, the P in PID. It runs inside smart servos, drone flight controllers and factory arms. It is also not enough on its own, and seeing exactly where it falls short tells you why the other terms exist.
+That is proportional control, the P in PID (proportional, integral, derivative). It runs inside smart servos, drone flight controllers and factory arms. It is also not enough on its own, and seeing exactly where it falls short tells you why the other terms exist.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
@@ -100,7 +100,7 @@ J × acceleration = torque − b × speed
 
 For now the arm moves flat on a table, so gravity does not pull it either way.
 
-A computer can follow this forward in tiny steps. In each step it computes the torque, turns torque into a change of speed, and speed into a change of angle. The step here is half a millisecond.
+A computer can follow this forward in tiny steps. In each step it computes the torque, turns torque into a change of speed, and speed into a change of angle. The time step here is half a millisecond.
 
 <Predict q="You give this arm a sudden new target of 0.5 rad with Kp = 2. Will it slide up and stop, or go past? If past, by a little or a lot?">
 
@@ -126,7 +126,7 @@ Below 1 the arm overshoots; at 1 or above it does not. Inertia sits under the sq
 
 You cannot add friction to a robot by wishing. But a controller can imitate it, by also pushing against the speed. That is the D term, two lessons from now.
 
-<Term name="Overshoot">How far past the target the first swing goes, as a share of the size of the step.</Term>
+<Term name="Overshoot">How far past the target the first swing goes, as a share of the size of the step (engineers call a sudden change of target a step).</Term>
 
 <Lab id="p-step" title="Turn up the gain" note="The same model as the program above, running in your browser. There is no gravity in this one." />
 
@@ -146,7 +146,7 @@ Now stand the arm up so it moves in a vertical plane, and ask it to hold itself 
 
 </Predict>
 
-At rest nothing moves, so friction contributes nothing and the two torques must cancel:
+In this model friction depends only on speed, so at rest it contributes nothing (a real joint also has some friction at rest, so it may stop a little to either side). The two torques must cancel:
 
 K<sub>p</sub> × error = m × g × L × cos(angle)
 
@@ -180,13 +180,13 @@ Three ways out exist, and you will meet each:
 
 So far K<sub>p</sub> = 50 looks better than K<sub>p</sub> = 2 in every way but overshoot. Real hardware adds two limits.
 
-**The motor runs out of torque.** A step of 90° with K<sub>p</sub> = 50 asks for 50 × 1.57 = 79 N·m. A small servo produces well under 1 N·m. It simply gives all it has, which is called **saturation**. While saturated, your gain has no effect at all: the motor is flat out whether K<sub>p</sub> is 50 or 500.
+**The motor runs out of torque.** A step of 90° with K<sub>p</sub> = 50 asks for 50 × 1.57 = 79 N·m. The XL330-M288, a small servo, stalls at about 0.5 N·m. It simply gives all it has, which is called **saturation**. While saturated, your gain has no effect at all: the motor is flat out whether K<sub>p</sub> is 50 or 500.
 
 <Term name="Saturation">An output stuck at its limit. Asking for more changes nothing until the request drops back inside the limit.</Term>
 
 **The controller is not continuous.** A computer reads the sensor, computes, writes the torque, and then holds that torque until the next reading. The gap between readings is the **loop period**. During the gap the arm keeps moving and the torque goes stale: it may still be pushing forward after the arm has passed the target.
 
-<Predict q="Kp = 2 works well when the angle is read every millisecond. What happens if it is read every 100 ms, ten times a second?">
+<Predict q="Kp = 2 is stable when the angle is read every millisecond. What happens if it is read every 100 ms, ten times a second?">
 
 It gets **worse with every swing** until something hits a stop. Each push arrives late and is too large for where the arm is by then, so it adds energy instead of removing it.
 
@@ -202,15 +202,15 @@ K<sub>p</sub> × T / 2 &lt; b, so T &lt; 2b / K<sub>p</sub>
 
 For K<sub>p</sub> = 2 and b = 0.05, that is T &lt; 0.05 s. The program agrees: 40 ms dies away, 60 ms grows. It is an approximation that works when T is short compared with one swing, but it shows the trade: **the higher the gain, the faster the loop must run**.
 
-<Example k="4.1" title="How fast must the loop be?" problem="You want Kp = 10 on this arm. What is the longest loop period that stays stable, and what is a sensible choice?" steps={[{ do: 'Apply the bound', math: 'T < 2 × 0.05 / 10 = 0.01 s' }, { do: 'Leave a wide margin', math: 'about a tenth of the limit: 1 ms', why: 'At the limit the swings never die, and real systems have extra delays from sensors and communication.' }]} answer="Below 10 ms to be stable at all; around 1 ms to behave well." />
+<Example k="4.1" title="How fast must the loop be?" problem="You want Kp = 10 on this arm. What is the longest loop period that stays stable, and what is a sensible choice?" steps={[{ do: 'Apply the bound', math: 'T < 2 × 0.05 / 10 = 0.01 s' }, { do: 'Leave a wide margin', math: 'about a tenth of the limit: 1 ms', why: 'At the limit the swings never die, and real systems have extra delays from sensors and communication.' }]} answer="Below about 10 ms to be stable at all; around 1 ms so that delay adds little. It will still overshoot heavily, because friction alone gives very little damping." />
 
-<Lab id="p-limits" title="Add gravity, delay and a torque limit" note="Lower the torque limit below 0.98 N·m and the motor cannot hold the arm up at any gain." />
+<Lab id="p-limits" title="Add gravity, delay and a torque limit" note="Lower the torque limit below 0.98 N·m and the motor cannot hold the arm level at any gain." />
 
 <Turn id="proportional:t4" />
 
 </Part>
 
-<Meet interview="“Your arm holds position a few degrees low. Why, and what would you change?” Say that a proportional controller needs an error to produce the holding torque, estimate it as load over gain, then compare raising the gain, adding an integral term and adding gravity compensation." job="Smart servos expose this gain as a register. Before touching it, lift the robot so nothing can strike anything, lower the torque limit, and raise the gain a little at a time while watching for buzzing.">
+<Meet interview="“Your arm holds position a few degrees low. Why, and what would you change?” Say that a proportional controller needs an error to produce the holding torque, estimate it as load over gain, then compare raising the gain, adding an integral term and adding gravity compensation." job="Smart servos have a related position P gain register. Its number is in the servo's own units and sets motor PWM, not N·m per radian, so do not copy values from this lesson into it. Before touching it, support the robot on a stand with its limbs clear, keep your hands out of reach and keep the power switch within reach, lower the torque limit, and raise the gain a little at a time while watching for buzzing.">
 
 The whole controller is three lines. The rest of a real one is reading the sensor, keeping the loop on time and refusing unsafe commands.
 

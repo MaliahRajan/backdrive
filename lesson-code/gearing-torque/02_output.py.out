@@ -5,4 +5,4 @@ ratio  stall N·m  free rad/s  lifting rad/s
   100       2.19         6.0           3.31
   200       4.37         3.0           2.33
   300       6.56         2.0           1.70
-smallest ratio that can hold the arm: 44.9
+smallest ratio that can lift the arm: 44.9

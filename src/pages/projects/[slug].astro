@@ -7,13 +7,14 @@ export async function getStaticPaths() {
   return (await getCollection('projects')).map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
 const { project } = Astro.props;
-const lesson = (await getEntry('lessons', project.data.lesson))!;
+const lesson = project.data.lesson ? await getEntry('lessons', project.data.lesson) : undefined;
+const repo = lesson?.data.repo ?? project.data.repo;
 const { Content } = await render(project);
 ---
 <StudyLayout title={project.data.title} description={project.data.summary} page="projects" crumbs={[{ label: 'Projects', href: '/projects' }, { label: project.data.title }]}>
   <article class="card body">
     <div class="prose">
-      <p class="label">Project · {project.data.time} · {lesson.data.repo && <a href={lesson.data.repo.url} rel="noopener" target="_blank">{lesson.data.repo.name}</a>}</p>
+      <p class="label">Project · {project.data.time} · {repo && <a href={repo.url} rel="noopener" target="_blank">{repo.name}</a>}</p>
       <h1 class="h1">{project.data.title}</h1>
       <p class="sub">{project.data.summary}</p>
       <div class="box" style="margin:28px 0"><h2 class="boxhead">You need</h2><ul>{project.data.needs.map((n) => <li>{n}</li>)}</ul></div>
@@ -21,7 +22,7 @@ const { Content } = await render(project);
       <div class="term"><dfn>You're done when</dfn><p>{project.data.done}</p></div>
       <nav class="lfoot" aria-label="Project navigation">
         <a class="navcard" href="/projects"><small>Back to</small><b>All projects</b></a>
-        <a class="navcard next" href={`/lessons/${lesson.id}`}><small>The lesson behind it</small><b>{fullTitle(lesson.data)}</b></a>
+        {lesson && <a class="navcard next" href={`/lessons/${lesson.id}`}><small>The lesson behind it</small><b>{fullTitle(lesson.data)}</b></a>}
       </nav>
     </div>
   </article>

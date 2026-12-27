@@ -6,7 +6,7 @@ import Folder from '../../components/art/Folder.astro';
 import { coverFor } from '../../components/art/skills';
 import { allLessons, fullTitle } from '../../lib/lessons';
 import { getCollection } from 'astro:content';
-import { curriculum, fieldOf, place } from '../../data/curriculum';
+import { curriculum, fieldOf, place, levelOf } from '../../data/curriculum';
 import { quizzes } from '../../data/quiz';
 import Part from '../../components/lesson/Part.astro';
 import Example from '../../components/lesson/Example.astro';
@@ -51,7 +51,7 @@ const toc = [
     <div class="prose">
       <header class="open">
         <div>
-          <p class="label">{mod.name} · lesson {d.n} of {mod.lessons.length} · about {d.minutes} min{d.repo && <Fragment> · <a href={d.repo.url} rel="noopener" target="_blank">{d.repo.name}</a></Fragment>}</p>
+          <p class="label">{mod.name} · lesson {d.n} of {mod.lessons.length} · {levelOf(lesson.id)} · about {d.minutes} min{d.repo && <Fragment> · <a href={d.repo.url} rel="noopener" target="_blank">{d.repo.name}</a></Fragment>}</p>
           <h1 class="h1">{d.title} <i>{d.em}</i></h1>
           <p class="sub">{d.summary}</p>
         </div>

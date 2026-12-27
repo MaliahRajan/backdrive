@@ -8,13 +8,13 @@ model, track, timing = import_module("01_torque"), import_module("02_track"), im
 times = [k / 100 for k in range(121)]
 
 f = Fig(640, 260)
-f.box(16, 104, 90, 52, "plan", "angle, speed")
+f.box(8, 104, 138, 52, "plan", "angle, speed, accel")
 f.box(176, 24, 150, 52, "model", "feedforward", "soft")
 f.box(176, 164, 150, 52, "controller", "feedback")
 f.circle(420, 130, 18); f.text(420, 135, "+")
 f.box(520, 104, 100, 52, "joint", "motor + arm")
-f.path([(61, 104), (61, 50), (176, 50)], "line"); f.arrow(160, 50, 176, 50)
-f.path([(61, 156), (61, 190), (176, 190)], "line"); f.arrow(160, 190, 176, 190)
+f.path([(77, 104), (77, 50), (176, 50)], "line"); f.arrow(160, 50, 176, 50)
+f.path([(77, 156), (77, 190), (176, 190)], "line"); f.arrow(160, 190, 176, 190)
 f.path([(326, 50), (420, 50), (420, 112)], "accent"); f.arrow(420, 96, 420, 112, "accent")
 f.path([(326, 190), (420, 190), (420, 148)], "line"); f.arrow(420, 164, 420, 148)
 f.arrow(438, 130, 520, 130); f.text(479, 120, "torque", "dim")

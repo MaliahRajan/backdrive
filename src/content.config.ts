@@ -29,7 +29,9 @@ const lessons = defineCollection({
 const projects = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/projects' }),
   schema: z.object({
-    lesson: z.string(),
+    /** Left out for a project that stands on its own; it then names its repository itself. */
+    lesson: z.string().optional(),
+    repo: z.object({ name: z.string(), url: z.url(), license: z.string() }).optional(),
     title: z.string(),
     summary: z.string(),
     time: z.string(),

@@ -25,7 +25,7 @@ export default function mount(el: HTMLElement) {
     const { amps, speed } = steady(volts, load / 1000);
     const rise = settledRise(amps);
     $('#dm-plot').innerHTML = chart(volts, load);
-    const motion = Math.abs(speed) < 0.5 ? 'Stalled' : speed > 0 ? `Turning forward at ${speed.toFixed(0)} rad/s` : `${volts < 0 ? 'Turning in reverse' : 'The load wins: turning backwards'} at ${(-speed).toFixed(0)} rad/s`;
+    const motion = Math.abs(speed) < 0.5 ? (duty === 0 ? 'Not turning' : 'Stalled') : speed > 0 ? `Turning forward at ${speed.toFixed(0)} rad/s` : `${volts < 0 ? 'Turning in reverse' : 'The load wins: turning backwards'} at ${(-speed).toFixed(0)} rad/s`;
     const temp = rise > MOTOR.LIMIT ? `Left like this it would pass the ${MOTOR.LIMIT} K heating limit.` : `The windings would level off ${rise.toFixed(0)} K above the room.`;
     const out = $('#dm-status');
     out.textContent = `${motion}. Current ${amps.toFixed(2)} A, heat ${(amps ** 2 * MOTOR.R).toFixed(1)} W. ${temp}`;

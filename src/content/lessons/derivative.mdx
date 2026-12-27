@@ -2,7 +2,7 @@
 full: true
 title: "The derivative"
 em: "term"
-summary: "Push against the speed, not only towards the target. It stops the swinging, and then teaches you about sudden targets and noisy sensors."
+summary: "Push against the speed, not only towards the target. It stops the swinging, but needs care with sudden targets and noisy sensors."
 minutes: 45
 parts:
   - { title: "A push against speed", goal: "Add a term that brakes a moving joint, with correct units and sign." }
@@ -22,14 +22,14 @@ glossary:
   - { term: "Derivative", def: "The rate at which a value is changing, such as radians per second for an angle." }
   - { term: "Derivative gain", def: "Kd, the torque produced for each unit of rate of change." }
   - { term: "Critical damping", def: "The smallest amount of damping that gives no overshoot." }
-  - { term: "Settling time", def: "The time after which the response stays within a chosen band of the target, here 2%." }
+  - { term: "Settling time", def: "The time after which the response stays within a chosen band of the target, often 2%." }
   - { term: "Derivative kick", def: "A short, large output caused by differentiating a target that jumps." }
-  - { term: "Quantisation", def: "A sensor reporting only whole steps, so small changes appear as jumps or not at all." }
+  - { term: "Quantisation", def: "Replacing fine values with a limited set of steps, as in a sensor’s whole counts or a network’s low-bit numbers." }
   - { term: "Low-pass filter", def: "A calculation that lets slow changes through and smooths out fast ones." }
   - { term: "Time constant", def: "A measure of how slowly a filter responds; a longer one smooths more and lags more." }
 tryIt:
   need: ["Python 3, no extra packages", "The four programs shown on this page"]
-  look: ["Set KD to 0.23 and compare the settling time with 0.35", "Double SIGMA and see what happens to the jitter at each loop period"]
+  look: ["In 04_filter.py, set KD to 0.23 and see how overshoot changes for each filter", "Double SIGMA and see what happens to the jitter at each loop period"]
 watch:
   - { title: "Noise Filtering in PID Control (Understanding PID Control, Part 3)", url: "https://www.youtube.com/watch?v=7dUVdrs1e18", by: "MATLAB", note: "Why the derivative term is usually filtered." }
   - { title: "PID Control: a brief introduction", url: "https://www.youtube.com/watch?v=UR0hOmjaHp0", by: "Brian Douglas", note: "All three terms drawn on one loop." }
@@ -41,7 +41,7 @@ links:
   - { title: "Feedback Systems, by Åström and Murray", url: "https://fbsbook.org/", note: "A free university textbook; see the chapter on PID control." }
 ---
 
-Picture the small arm from the last lesson: a 0.5 kg weight, 0.2 m from the motor, told to swing to 0.5 rad. With a proportional gain of 2 it races there, flies past to 0.84 rad, falls back, and is still swinging about three seconds later. If this were a robot hand reaching for a cup, the cup would be on the floor.
+Picture the small arm from the proportional control lesson: a 0.5 kg weight, 0.2 m from the motor, told to swing to 0.5 rad. With a proportional gain of 2 it races there, flies past to 0.84 rad, falls back, and is still swinging about three seconds later. If this were a robot hand reaching for a cup, the cup would be on the floor.
 
 You could lower the gain, but then the arm is slow and weak. What you want is the same strong pull towards the target, plus something that **slows the joint down before it gets there**. A person does this without thinking: you start braking a door before it reaches the frame, because you can see how fast it is closing.
 
@@ -57,11 +57,11 @@ u = K<sub>p</sub> × error − K<sub>d</sub> × speed
 
 Here u is the motor torque in N·m and K<sub>d</sub> is the **derivative gain**, in N·m per rad/s: how many newton metres of braking you get for each radian per second of motion. A controller with these two terms is called a PD controller.
 
-<Term name="Derivative gain">The number that multiplies the rate of change. A larger Kd brakes a moving joint harder. It has no say over a joint that is still.</Term>
+<Term name="Derivative gain">The number that multiplies the rate of change. A larger Kd brakes a moving joint harder. While the target is fixed, it has no say over a joint that is still.</Term>
 
-<Figure n={1} src="derivative/loop" alt="A feedback loop. The error is multiplied by Kp. The rate of change of the measured angle is multiplied by Kd and subtracted before the motor." caption="A PD loop. The upper path is the spring from the last lesson. The lower path looks only at how the measured angle is changing." />
+<Figure n={1} src="derivative/loop" alt="A feedback loop. The error is multiplied by Kp. The rate of change of the measured angle is multiplied by Kd and subtracted before the motor." caption="A PD loop. The upper path is the spring from proportional control. The lower path looks only at how the measured angle is changing." />
 
-The minus sign is the whole idea. Whichever way the joint moves, the term pushes the other way. A car's shock absorber and the closer on a heavy door behave like this: they resist movement, and more movement meets more resistance. They are called dampers. The proportional term is a spring made of software; the derivative term is a **damper made of software**, mounted beside it.
+The minus sign is the whole idea. Whichever way the joint moves, the term pushes the other way. A car's shock absorber and the closer on a heavy door behave like this: they resist movement, and faster movement meets more resistance. They are called dampers. The proportional term is a spring made of software; the derivative term is a **damper made of software**, mounted beside it.
 
 <Example k="1.1" title="Spring and damper together" problem="The target is 0.5 rad. The joint is at 0.4 rad and moving towards it at 2 rad/s. Kp = 2 and Kd = 0.35. What torque is asked for?" steps={[{ do: 'Find the error', math: '0.5 − 0.4 = 0.1 rad' }, { do: 'Compute the spring part', math: '2 × 0.1 = 0.20 N·m' }, { do: 'Compute the damper part', math: '−0.35 × 2 = −0.70 N·m', why: 'The joint moves in the positive direction, so the damper pushes in the negative one.' }, { do: 'Add them', math: '0.20 − 0.70 = −0.50 N·m' }]} answer="−0.50 N·m. The motor is already braking although the joint has not yet reached the target." />
 
@@ -77,7 +77,7 @@ Friction is a damper too. Your arm already has a little, b = 0.05 N·m per rad/s
 
 J × acceleration = K<sub>p</sub> × error − (b + K<sub>d</sub>) × speed
 
-J is the moment of inertia, 0.02 kg·m². Friction and derivative gain appear only as a sum. Last lesson ended by saying you cannot add friction to a robot by wishing. Now you can add something that behaves like it, and set the amount by typing a number. One difference remains: real friction is always there and never late, while your damper depends on a sensor, a computer and a motor. The second half of this lesson is about what that costs.
+J is the moment of inertia, 0.02 kg·m². Friction and derivative gain appear only as a sum. The proportional control lesson said you cannot add friction to a robot by wishing. Now you can add something that behaves like it, and set the amount by typing a number. One difference remains: real friction is always there and never late, while your damper depends on a sensor, a computer and a motor. The second half of this lesson is about what that costs.
 
 <Turn id="derivative:t1" />
 
@@ -85,7 +85,7 @@ J is the moment of inertia, 0.02 kg·m². Friction and derivative gain appear on
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The damping ratio from the last lesson still applies, with the derivative gain added to the friction:
+The damping ratio from proportional control still applies, with the derivative gain added to the friction:
 
 ζ = (b + K<sub>d</sub>) / (2 × √(K<sub>p</sub> × J))
 
@@ -103,7 +103,7 @@ The program below runs the same step with five derivative gains. It measures ove
 
 <Run file="derivative/01_damping.py" title="Five amounts of damping" />
 
-<Figure n={2} src="derivative/damping" alt="Angle against time for three derivative gains with Kp 2. With no damping the joint overshoots to 0.84 rad and keeps swinging; with 0.1 it overshoots a little; with 0.35 it rises smoothly to the target." caption="The same spring with three dampers. Only Kd changes between the curves." />
+<Figure n={2} src="derivative/damping" alt="Angle against time for three derivative gains with Kp 2. With no damping the joint overshoots to 0.84 rad and keeps swinging; with 0.1 it overshoots to about 0.64 rad; with 0.35 it rises smoothly to the target." caption="The same spring with three dampers. Only Kd changes between the curves." />
 
 Read the table of numbers again. From K<sub>d</sub> = 0 to 0.35 the overshoot falls from 67% to nothing and the settling time from 2.93 s to 0.58 s. Beyond that, more damping only slows the arm down. A ratio of about 0.7 overshoots by 5% and settles in 0.60 s, almost as quickly as critical damping. Many designers aim somewhere between 0.7 and 1: choose nearer 1 when going past the target could hit something.
 
@@ -111,7 +111,7 @@ Read the table of numbers again. From K<sub>d</sub> = 0 to 0.35 the overshoot fa
 
 Notice that four times the K<sub>p</sub> needed only a little more than twice the K<sub>d</sub>, because of the square root. Notice also that J is in the formula. If the robot picks something up, J rises and the same K<sub>d</sub> damps less. A joint tuned with an empty hand may bounce with a full one.
 
-One thing the derivative term does **not** do is remove sag. A loaded arm at rest has zero speed, so the term is zero, and the arm rests exactly as far below the target as it did with proportional control alone. Closing that gap is the job of the integral term, covered in its own lesson, or of calculating the gravity torque, covered under feedforward.
+One thing the derivative term does **not** do is remove sag. A loaded arm at rest has zero speed, so the term is zero, and the arm rests exactly as far below the target as it did with proportional control alone. Closing that gap is the job of the integral term, from the previous lesson, or of calculating the gravity torque, covered under feedforward.
 
 <Turn id="derivative:t2" />
 
@@ -129,7 +129,7 @@ Now there is a choice. The textbook PID formula differentiates the **error**:
 
 D = K<sub>d</sub> × (error now − error before) / T
 
-You showed in Part 1 that this equals −K<sub>d</sub> × speed while the target stays still. The word "while" is important. Targets change.
+Part 1 showed that this equals −K<sub>d</sub> × speed while the target stays still. The word "while" is important. Targets change.
 
 <Predict q="The joint rests at 0 and the target jumps to 0.5 rad. The loop runs every 1 ms with Kd = 0.35. How much torque does the D term ask for in that first millisecond?">
 
@@ -169,7 +169,7 @@ Some software expects exactly this. The ROS 2 `pid_controller` can take both a p
 
 Sensors do not report the angle exactly. A 12 bit position sensor divides a turn into 4096 steps, which is the resolution listed for the XL330 servo. One step is 0.001534 rad, or 0.088 degrees. That sounds negligible. This rounding to whole steps is called **quantisation**.
 
-<Example k="4.1" title="What one step of flicker does" problem="The joint is still, sitting on the boundary between two sensor steps, and the reading flips by one step. Kd = 0.35 and the loop runs every 1 ms. What torque does the D term produce?" steps={[{ do: 'Apparent speed', math: '0.001534 / 0.001 = 1.534 rad/s' }, { do: 'Multiply by Kd', math: '0.35 × 1.534 = 0.537 N·m' }, { do: 'Compare with something real', math: 'holding the arm level takes 0.981 N·m', why: 'A flicker of under a tenth of a degree asks for more than half of that.' }]} answer="About 0.54 N·m, with its sign flipping every time the reading flips." />
+<Example k="4.1" title="What one step of flicker does" problem="The joint is still, sitting on the boundary between two sensor steps, and the reading flips by one step. Kd = 0.35 and the loop runs every 1 ms. What torque does the D term produce?" steps={[{ do: 'Apparent speed', math: '0.001534 / 0.001 = 1.534 rad/s' }, { do: 'Multiply by Kd', math: '0.35 × 1.534 = 0.537 N·m' }, { do: 'Compare with something real', math: 'holding this arm level in a vertical plane, as in proportional control, takes 0.981 N·m', why: 'A flicker of under a tenth of a degree asks for more than half of that.' }]} answer="About 0.54 N·m, with its sign flipping every time the reading flips." />
 
 <Predict q="Your D term is noisy. You make the loop run ten times faster. Does the noise in the torque get smaller or larger?">
 
@@ -177,19 +177,19 @@ Sensors do not report the angle exactly. A 12 bit position sensor divides a turn
 
 </Predict>
 
-The next program holds the joint perfectly still and adds a little random noise to each reading, with a standard deviation of 0.001 rad. That figure is an assumption to illustrate the effect, not a measurement of any sensor. It reports the typical size of the false torque as an **rms** value: square each sample, average, take the square root.
+The next program holds the joint perfectly still and adds a little random noise to each reading, with a standard deviation of 0.001 rad, and rounds it to whole sensor steps. That figure is an assumption to illustrate the effect, not a measurement of any sensor. It reports the typical size of the false torque as an **rms** value: square each sample, average, take the square root.
 
 <Run file="derivative/03_noise.py" title="Noise against loop period" />
 
 <Figure n={4} src="derivative/rate-noise" alt="Torque jitter against loop period: 0.540 N·m at 1 ms, 0.269 at 2 ms, 0.108 at 5 ms and 0.055 at 10 ms." caption="The joint never moves, yet the D term is busy. Halving the period doubles the jitter." />
 
-Last lesson showed that a high gain needs a fast loop. Here a fast loop makes differencing noisier. On a real robot you feel this as buzzing, hear it as hiss from the gears and may find the motor warm while it is doing nothing useful.
+Proportional control showed that a high gain needs a fast loop. Here a fast loop makes differencing noisier. On a real robot you feel this as buzzing, hear it as hiss from the gears and may find the motor warm while it is doing nothing useful.
 
 The usual cure is a **low-pass filter**: instead of using each new speed estimate as it is, move only part of the way towards it.
 
 filtered = filtered + α × (raw − filtered)
 
-The share α is T / (τ + T), where τ is the **time constant**, roughly how long the filter takes to catch up with a change. With τ = 20 ms and T = 1 ms, α is about 0.048: each new sample moves the estimate less than 5% of the way. Random flickers mostly cancel before they can build up.
+The share α is T / (τ + T), where τ is the **time constant**, roughly the time the filter takes to cover about two thirds of a sudden change. With τ = 20 ms and T = 1 ms, α is about 0.048: each new sample moves the estimate less than 5% of the way. Random flickers mostly cancel before they can build up.
 
 <Term name="Low-pass filter">A calculation that passes slow changes and suppresses fast ones. The one here keeps a single number and updates it each loop.</Term>
 
@@ -205,7 +205,7 @@ The pattern is clear. Going from no filter to 5 ms cuts the jitter from 0.540 to
 
 A useful starting point is a filter several times faster than the joint itself. Here the joint's natural time scale is √(J / K<sub>p</sub>) = 0.1 s, and a filter around a twentieth to a fifth of that behaves well. Treat this as a rule of thumb for this simulation and check the trade on your own hardware. Other ways to lower the noise include a finer sensor, a slower speed calculation and a motor driver that measures speed itself.
 
-Now put all of it together. Set the gains, switch between the two derivatives and lengthen the filter until the swinging comes back.
+Now put all of it together. Set Kd to 0.35 so the swinging stops, switch between the two derivatives, then lengthen the filter until the swinging comes back.
 
 <Lab id="d-term" title="Spring, damper and filter" note="The same arm, without gravity, with a 1 ms loop. The step response assumes a clean sensor; the jitter figure is computed separately with a still joint and simulated noise, so its digits differ slightly from the Python." />
 
@@ -213,14 +213,14 @@ Now put all of it together. Set the gains, switch between the two derivatives an
 
 </Part>
 
-<Meet interview="“Your joint overshoots, so you add a D term, and now it buzzes. What is going on and what do you do?” Say that differencing divides sensor noise by the loop period and Kd passes it to the motor. Then offer the remedies in order: check the sensor, add a low-pass filter whose delay is small compared with the joint's motion, lower Kd, and use a measured velocity if the hardware provides one. Mention derivative on measurement if the spikes come at target changes." job="The XL330 control table has a Position D Gain at address 80, zero by default, and the manual gives its own scaling for the number, so do not copy a Kd from a simulation into it. Support the arm so it cannot strike anything, set a low current or PWM limit, and raise D in small steps while listening. Stop as soon as you hear buzzing and back off.">
+<Meet interview="“Your joint overshoots, so you add a D term, and now it buzzes. What is going on and what do you do?” Say that differencing divides sensor noise by the loop period and Kd passes it to the motor. Then offer the remedies in order: check the sensor, add a low-pass filter whose delay is small compared with the joint's motion, lower Kd, and use a measured velocity if the hardware provides one. Mention derivative on measurement if the spikes come at target changes." job="The XL330 control table has a Position D Gain at address 80, zero by default, and the manual gives its own scaling for the number, so do not copy a Kd from a simulation into it. Support the arm so it cannot strike anything, lower Goal PWM so that a mistake can only push gently (the manual does not list a current limit as acting in this mode), and raise D in small steps while listening. Stop as soon as you hear buzzing and back off.">
 
 In code, the two extra ideas of this lesson take three lines: difference the measurement, filter it, subtract it.
 
 ```python
 speed += alpha * ((angle - last_angle) / period - speed)
 last_angle = angle
-torque = kp * (target - angle) - kd * speed
+torque = max(-limit, min(limit, kp * (target - angle) - kd * speed))
 ```
 
 Set `last_angle` to the first real reading before the loop starts, or the first difference becomes a kick of its own. These lines have not been run on a physical robot.

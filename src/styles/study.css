@@ -307,6 +307,7 @@ a.mrow:hover .mrow-title { color: var(--orange-ink); }
 .mrow-title { font-size: 17.5px; font-weight: 500; letter-spacing: -.008em; }
 .mrow-line { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .mrow-state { font-size: 13px; color: var(--ink-2); }
+.mrow-level { font-size: 12.5px; color: var(--ink-2); }
 .pill { grid-column: 4; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--rule-2); color: var(--ink-2); }
 .pill.free { border-color: var(--green); color: var(--ink); }
 .pill.soon { border-style: dashed; }

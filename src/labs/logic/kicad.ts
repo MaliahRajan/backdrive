@@ -23,3 +23,10 @@ export function gapMm(a: Pt[], widthA: number, b: Pt[], widthB: number): number 
     for (let j = 1; j < b.length; j++) best = Math.min(best, segDistance(a[i - 1]!, a[i]!, b[j - 1]!, b[j]!));
   return best - (widthA + widthB) / 2;
 }
+/** Smallest gap between a trace and the other net's round pads. */
+export function padGapMm(trace: Pt[], width: number, pads: Pt[], radius: number): number {
+  let best = Infinity;
+  for (const p of pads)
+    for (let i = 1; i < trace.length; i++) best = Math.min(best, segPoint(p, trace[i - 1]!, trace[i]!));
+  return best - radius - width / 2;
+}

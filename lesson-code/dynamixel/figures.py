@@ -10,7 +10,7 @@ dxl, units, move = import_module("01_packet"), import_module("03_units"), import
 # 1: the chain
 f = Fig(640, 230)
 f.box(12, 60, 110, 56, "computer", "your script")
-f.box(170, 60, 110, 56, "adapter", "USB to TTL")
+f.box(170, 60, 110, 56, "adapter", "USB to data wire")
 f.box(340, 60, 110, 56, "servo", "ID 1", "soft")
 f.box(510, 60, 110, 56, "servo", "ID 2", "soft")
 f.arrow(122, 88, 170, 88); f.line(280, 88, 340, 88, "accent"); f.line(450, 88, 510, 88, "accent")
@@ -66,12 +66,19 @@ f = Fig(640, 300)
 cx, cy, r = 320, 150, 100
 f.circle(cx, cy, r)
 for deg in (0, 90, 180, 270):
-    a = math.radians(deg)                       # counter-clockwise, seen from the front
+    a = math.radians(deg - 90)                  # tick 0 is at the bottom; counter-clockwise, seen from the front
     x, y = cx + r * math.cos(a), cy - r * math.sin(a)
     f.circle(x, y, 5, "fill-accent")
-    f.text(cx + (r + 16) * math.cos(a), cy - (r + 22) * math.sin(a) + 4, f"{units.ticks(deg)} = {deg}°", "", {0: "start", 180: "end"}.get(deg, "middle"))
-f.path([(cx + 60 * math.cos(math.radians(d)), cy - 60 * math.sin(math.radians(d))) for d in range(10, 71, 5)], "accent")
-f.arrow(cx + 60 * math.cos(math.radians(70)), cy - 60 * math.sin(math.radians(70)), cx + 60 * math.cos(math.radians(80)), cy - 60 * math.sin(math.radians(80)), "accent")
+    f.text(cx + (r + 16) * math.cos(a), cy - (r + 22) * math.sin(a) + 4, f"{units.ticks(deg)} = {deg}°", "", {90: "start", 270: "end"}.get(deg, "middle"))
+
+
+def arc(d):
+    a = math.radians(d - 90)
+    return cx + 60 * math.cos(a), cy - 60 * math.sin(a)
+
+
+f.path([arc(d) for d in range(10, 71, 5)], "accent")
+f.arrow(*arc(70), *arc(80), "accent")
 f.text(cx, cy + 5, "ticks increase", "dim")
 f.save("dynamixel/ticks")
 

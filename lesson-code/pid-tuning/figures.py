@@ -35,7 +35,7 @@ for a, b in [(88, 110), (142, 190), (286, 314), (406, 442), (528, 564)]:
     f.arrow(a, 82, b, 82)
 f.path([(597, 108), (597, 164), (126, 164)], "line"); f.arrow(126, 164, 126, 98)
 f.arrow(485, 16, 485, 56, "second"); f.text(497, 34, "gravity", "t-second", "start")
-f.text(166, 72, "error", "dim"); f.text(300, 72, "u", "dim"); f.text(424, 72, "τ", "dim")
+f.text(166, 72, "error", "dim"); f.text(300, 72, "u", "dim"); f.text(424, 46, "torque", "dim")
 f.text(360, 186, "the sensor reports the angle every 1 ms", "dim")
 f.save("pid-tuning/loop")
 

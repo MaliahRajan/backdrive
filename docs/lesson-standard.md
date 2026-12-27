@@ -21,3 +21,9 @@
 - Every number is computed or checked. Every link must load; do not cite a page you have not fetched.
 - Do not invent product specifications, prices or quotes.
 - Labs: use `src/labs/dom.ts` and `src/labs/plot.ts`; keyboard usable; a `role="status"` readout; SVG uses the `draw` classes so both themes work.
+
+## Wording and relevance
+- Every claim on a page is true of the site today. Do not write "every lesson has" unless it does.
+- The heading is the curriculum title, or a fuller form of it. Titles name the topic, not a slogan.
+- A glossary term has one definition across all lessons.
+- Each lesson is Core or Advanced (`ADVANCED` in `src/data/curriculum.ts`), and earns its place against `docs/review/relevance.md`.

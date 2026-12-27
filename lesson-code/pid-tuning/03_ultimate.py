@@ -23,7 +23,7 @@ def period_of(trace):
 
 
 def ultimate():
-    low, high = 1.0, 5.0
+    low, high = 1.0, 20.0
     for _ in range(20):
         mid = (low + high) / 2
         low, high = (low, mid) if grows(mid) else (mid, high)

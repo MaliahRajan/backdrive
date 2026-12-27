@@ -1,7 +1,7 @@
 # A two-stage gear train: how ratios combine.
 stages = [(12, 60), (15, 60)]   # (driving teeth, driven teeth)
 
-motor_speed = 600.0             # rad/s, the example motor running free
+motor_speed = 400.0             # rad/s, the example motor while giving 0.01 N·m
 motor_torque = 0.01             # N·m the motor is giving
 
 total = 1.0

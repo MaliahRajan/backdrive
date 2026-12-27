@@ -19,11 +19,17 @@ export default function mount(el: HTMLElement) {
     const span = Math.max(1, ...scores.map(Math.abs));
     $('#rw-list').replaceChildren(...gaits.map((g, i) => {
       const li = document.createElement('li');
-      li.className = `status${g === best ? ' good' : ''}`;
+      li.className = `status${score(g, w) === score(best, w) && gaits.filter((x) => score(x, w) === score(best, w)).length === 1 ? ' good' : ''}`;
       li.innerHTML = `<b style="min-width:8em">${g.name}</b><span class="readout">${scores[i]!.toFixed(2)}</span><span style="flex:1;min-width:80px"><span style="display:block;height:6px;border-radius:6px;background:${scores[i]! < 0 ? 'var(--red)' : 'var(--orange)'};width:${(Math.abs(scores[i]!) / span) * 100}%"></span></span><small style="width:100%">${g.note}</small>`;
       return li;
     }));
     const status = $('#rw-status');
+    const tied = gaits.filter((g) => Math.abs(score(g, w) - score(best, w)) < 1e-9);
+    if (tied.length > 1) {
+      status.className = 'status bad';
+      status.textContent = `${tied.map((g) => g.name).join(' and ')} score the same: this reward cannot tell them apart.`;
+      return;
+    }
     status.className = `status ${best.id === 'walk' ? 'good' : 'bad'}`;
     status.textContent = best.id === 'walk' ? 'Training would be pushed towards walking.' : `Your reward pays best for "${best.name}". An optimiser would find this and be perfectly happy.`;
   }

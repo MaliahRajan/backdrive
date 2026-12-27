@@ -33,6 +33,6 @@
 <text class="t-second" x="497.0" y="34.0" text-anchor="start">gravity</text>
 <text class="dim" x="166.0" y="72.0" text-anchor="middle">error</text>
 <text class="dim" x="300.0" y="72.0" text-anchor="middle">u</text>
-<text class="dim" x="424.0" y="72.0" text-anchor="middle">τ</text>
+<text class="dim" x="424.0" y="46.0" text-anchor="middle">torque</text>
 <text class="dim" x="360.0" y="186.0" text-anchor="middle">the sensor reports the angle every 1 ms</text>
 </svg>

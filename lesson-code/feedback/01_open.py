@@ -39,7 +39,7 @@ def play(push_steps, brake_steps, inertia=INERTIA, friction=FRICTION,
 CASES = [
     ("as planned", {}),
     ("heavier: 0.7 kg", {"inertia": 0.7 * 0.2 ** 2}),
-    ("stiffer: friction 0.10", {"friction": 0.10}),
+    ("more friction: 0.10", {"friction": 0.10}),
     ("starts 10 deg off", {"start": math.radians(10)}),
     ("knocked at 1 s", {"nudge": 0.2}),
     ("steady tug 0.03 N·m", {"tug": 0.03}),

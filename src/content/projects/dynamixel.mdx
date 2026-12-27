@@ -3,7 +3,7 @@ lesson: dynamixel
 title: "Make a servo sweep"
 summary: "Write a script that moves one servo back and forth and reports where it is."
 time: "1 to 2 hours"
-needs: ["One DYNAMIXEL X-series servo", "A USB adapter and a supply within the servo rating", "Python 3"]
+needs: ["One XL330, or another X-series servo whose control table has the same addresses", "A USB adapter and a supply within the servo rating", "Python 3"]
 done: "The servo moves between 90° and 270° and your script prints positions close to each goal."
 ---
 ## Steps
@@ -14,8 +14,8 @@ done: "The servo moves between 90° and 270° and your script prints positions c
 pip install dynamixel-sdk
 ```
 
-2. Check the servo's datasheet page for voltage, then connect it. Keep fingers clear of the horn.
-3. Leave the horn empty, then save and run this with your port name. It assumes ID 1, 57600 baud and position mode. It limits speed and drive **before** switching torque on. It has not been run on hardware.
+2. Check your servo's voltage on its manual page, set the supply, and connect with the power off. Keep fingers clear of the horn.
+3. Leave the horn empty, then save and run this with your port name. It assumes ID 1, 57600 baud and position mode. It limits speed and drive, and tells the servo to stay where it is, **before** switching torque on. It has not been run on hardware.
 
 ```python
 import time
@@ -36,12 +36,21 @@ try:
     mode, result, error = bus.read1ByteTxRx(port, 1, 11)
     check(result, error)
     assert mode == 3, 'set position control mode first'
+    drive, result, error = bus.read1ByteTxRx(port, 1, 10)
+    check(result, error)
+    assert not drive & 4, 'Drive Mode is time-based: 33 would mean a 33 ms move'
     check(*bus.write4ByteTxRx(port, 1, 112, 33))    # about 45 deg/s
     check(*bus.write2ByteTxRx(port, 1, 100, 300))   # limited drive
+    pos, result, error = bus.read4ByteTxRx(port, 1, 132)
+    check(result, error)
+    if pos >= 2**31:                                # the value is signed
+        pos -= 2**32
+    hold = max(0, min(4095, pos))
+    check(*bus.write4ByteTxRx(port, 1, 116, hold))  # first goal: stay put
     check(*bus.write1ByteTxRx(port, 1, 64, 1))      # torque on
     for goal in [1024, 3072] * 3:                   # 90 and 270 degrees
         check(*bus.write4ByteTxRx(port, 1, 116, goal))
-        time.sleep(5)                               # 180 degrees takes about 4 s
+        time.sleep(9)                               # even a full turn takes about 8 s
         pos, result, error = bus.read4ByteTxRx(port, 1, 132)
         check(result, error)
         print(goal, pos)

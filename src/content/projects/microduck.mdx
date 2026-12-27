@@ -15,7 +15,7 @@ git clone https://github.com/pollen-robotics/microduck
 cd microduck
 ```
 
-2. Read the telemetry document and set your preference before running anything.
+2. Read the telemetry document. The simulated duck sends nothing (`scripts/duck-sim` turns telemetry off); a real robot sends anonymous data unless you turn it off.
 3. Start the simulation as the guide shows with `scripts/duck-sim`.
-4. Send movement commands and watch the logs.
+4. Walk it forward with `scripts/duck-sim drive 0.15 0` (speed in m/s, turn rate in rad/s), and watch `scripts/duck-sim log` in a second terminal.
 5. Draw the services involved from your command to a moving joint.

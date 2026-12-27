@@ -1,6 +1,6 @@
 ---
 full: true
-title: "Saturation and safety"
+title: "Saturation and"
 em: "safety"
 summary: "A controller will ask for anything. This is how to limit what it gets, notice when it has gone blind, and decide what the joint does when something is wrong."
 minutes: 45
@@ -20,12 +20,12 @@ recap:
   - { head: "Silence", points: ["Watchdog trips when messages stop", "Timeout longer than normal gaps", "Trip is latched"] }
   - { head: "Stopping", points: ["Choose the state for this machine", "Releasing a button does not restart", "Software alone is not a safety system"] }
 glossary:
-  - { term: "Saturation", def: "An output stuck at its limit. Asking for more changes nothing." }
+  - { term: "Saturation", def: "An output stuck at its limit, so asking for more changes nothing." }
   - { term: "Clamp", def: "Replace a value outside a range with the nearest end of the range." }
   - { term: "Rate limit", def: "A cap on how much a value may change per second." }
   - { term: "Watchdog", def: "A timer that acts unless it is regularly told that all is well." }
-  - { term: "Fail-safe state", def: "What the machine is set to do when something goes wrong, chosen so the outcome is the least harmful." }
-  - { term: "Emergency stop", def: "A manually triggered stop for emergencies." }
+  - { term: "Fail-safe state", def: "What the machine is set to do when something is wrong, chosen so that the result does the least harm." }
+  - { term: "Emergency stop", def: "A stop that a person triggers by hand in an emergency. It is a backup, not the main protection." }
   - { term: "Latch", def: "A condition that stays set after its cause has gone, until deliberately cleared." }
 tryIt:
   need: ["Python 3, no extra packages", "The six programs shown on this page"]
@@ -63,11 +63,11 @@ Position needs a limit too. A real joint cannot turn for ever: there are cables,
 
 <Example k="1.1" title="The mistyped target" problem="Kp is 5 N·m/rad, the joint is at 0°, the target arrives as 300°, the allowed range is −90° to 90° and the torque limit is 2 N·m. What reaches the motor?" steps={[{ do: 'Clamp the target', math: '300° becomes 90°' }, { do: 'Find the error in radians', math: '90 × π / 180 = 1.571 rad' }, { do: 'Apply the control law', math: '5 × 1.571 = 7.85 N·m' }, { do: 'Clamp the torque', math: '7.85 becomes 2.00 N·m', why: 'Without either clamp the request would have been 5 × 5.236 = 26.2 N·m.' }]} answer="2 N·m, towards 90° rather than 300°." />
 
-Look again at that answer. The torque clamp alone would also have produced 2 N·m. The difference is where the arm would stop: at 90°, or somewhere past a full half turn. **A torque limit bounds how hard the motor pushes, not where the joint goes.**
+Look again at that answer. The torque clamp alone would also have produced 2 N·m. The difference is where the arm is heading: to 90°, or on towards 300°. **A torque limit bounds how hard the motor pushes, not where the joint goes.**
 
 <Predict q="A sensor fault makes the target read nan, which means not a number. The code is max(-2, min(2, torque)). What torque do you expect the clamp to produce: zero, nan, or something else?">
 
-In Python it produces **+2 N·m, full torque**. Every comparison with nan is false, so `min(2, nan)` keeps the 2. Other languages and libraries treat nan differently, but none of them turns it into a sensible torque for you.
+In Python it produces **+2 N·m, full torque**. Every `<` or `>` comparison with nan is false, so `min(2, nan)` keeps the 2. Other languages and libraries treat nan differently, but none of them turns it into a sensible torque for you.
 
 </Predict>
 
@@ -77,9 +77,9 @@ The guarded version asks `math.isfinite` first, which is false for nan and for i
 
 Order matters: **check, then clamp**. A clamp is for values that are real but too large. It is not a test of whether a value makes sense.
 
-Real servos often hold limits of their own. The XL330-M288 manual lists a Current Limit, which caps the motor current and therefore the torque, a Velocity Limit, and minimum and maximum position limits. Read the small print: the manual says the position limits are not used in the extended position control mode or the current-based position control mode. A limit you set may not apply in the mode you are in, so test it.
+Real servos often hold limits of their own. The XL330-M288 has limit registers, but each works only in some operating modes. Current Limit caps torque in current control and current-based position control, not in the default position control mode. Velocity Limit caps the goal speed used in velocity control. The position limits are not used in the extended or current-based position control modes. PWM Limit applies in every mode and lowers both torque and speed. Check your mode.
 
-In ROS 2, the `ros2_control` framework can enforce joint limits on commands, switched with the `enforce_command_limits` parameter. It is still worth knowing exactly which layer enforces each limit on your robot.
+In ROS 2, the `ros2_control` framework can enforce joint limits on commands, switched with the `enforce_command_limits` parameter. It is off by default in Jazzy and on by default in newer releases, and it can only enforce limits your robot description actually states. It is still worth knowing exactly which layer enforces each limit on your robot.
 
 <Turn id="saturation-safety:t1" />
 
@@ -127,7 +127,7 @@ Turn the formula around and it gives the fastest speed you may have with a certa
 
 <Figure n={3} src="saturation-safety/safe-speed" alt="Allowed speed against room left before the end stop. It rises steeply from zero and then flattens: 1.3 radians per second at 2 degrees, 4.2 at 10 degrees and 10.7 at 45 degrees." caption="The speed you can still stop from. It goes to zero at the stop." />
 
-The formula is an approximation. It assumes full braking torque is available and there is no gravity. An arm being lowered must use part of its torque just to carry the weight, so it brakes more weakly. Work out the deceleration for the worst direction and leave a margin on top.
+The formula is an approximation. It assumes full braking torque is available and there is no gravity. An arm being lowered must use part of its torque just to carry the weight, so it brakes more weakly. Work out the deceleration for the worst direction and leave a margin on top. For this arm moving down, braking is only about 51 rad/s², half the figure used above, so the safe speeds printed by the program are too high for that direction.
 
 It is common to use two boundaries: a **soft limit** enforced by code, and beyond it a **hard stop**, a physical block that works when the code does not. Put the soft limit far enough inside the hard one to brake in.
 
@@ -139,7 +139,7 @@ It is common to use two boundaries: a **soft limit** enforced by code, and beyon
 
 Clamps and ramps act on commands that arrive. The nastier fault is when they stop arriving: a cable pulls out, a program crashes, a Wi-Fi link drops.
 
-A motor driver may simply hold the last command until told otherwise. Suppose a computer sends a torque of 0.3 N·m every 10 ms and the cable comes out after 0.2 s.
+A motor driver may simply hold the last command until told otherwise. Suppose a computer sends a torque of 0.3 N·m every 10 ms and the computer's data cable comes out after 0.2 s.
 
 <Predict q="The arm is flat and the motor keeps applying the last 0.3 N·m. What is the joint doing one second after the cable came out?">
 
@@ -166,11 +166,13 @@ The watchdog must live on the far side of the thing that can fail. A check insid
 
 A shorter timeout means less travel, but one shorter than the normal gap between messages trips during healthy operation. Ordinary computers are sometimes late.
 
-<Example k="3.1" title="Choosing a timeout" problem="Commands are sent every 10 ms and you have measured gaps of up to 35 ms when the computer is busy. The servo watchdog counts in units of 20 ms. What value do you write?" steps={[{ do: 'Start above the worst normal gap', math: 'must be greater than 35 ms' }, { do: 'Leave a margin of about two or three times', math: '35 × 3 = 105 ms', why: 'The factor is a judgement, not a standard.' }, { do: 'Convert to register units', math: '100 ms / 20 ms = 5' }, { do: 'Check the travel', math: '17.5° in the program above at 100 ms', why: 'If that is more room than the joint has, reduce speed rather than only shortening the timeout.' }]} answer="Write 5, giving a 100 ms timeout, then test it by pulling the cable." />
+<Example k="3.1" title="Choosing a timeout" problem="Commands are sent every 10 ms and you have measured gaps of up to 35 ms when the computer is busy. The servo watchdog counts in units of 20 ms. What value do you write?" steps={[{ do: 'Start above the worst normal gap', math: 'must be greater than 35 ms' }, { do: 'Leave a margin of about two or three times', math: '35 × 3 = 105 ms', why: 'The factor is a judgement, not a standard.' }, { do: 'Convert to register units', math: '100 ms / 20 ms = 5' }, { do: 'Check the travel', math: '17.5° in the program above at 100 ms', why: 'If that is more room than the joint has, reduce speed rather than only shortening the timeout.' }]} answer="Write 5, giving a 100 ms timeout, then test it by stopping your program from sending, or by unplugging the computer's USB lead from the adapter. Never unplug a servo or motor cable while it is powered." />
 
-The XL330-M288 has this built in, as **Bus Watchdog**, in units of 20 ms. Its manual says it is off by default (value 0), and that after a trip the goal values become read-only until you write 0 to the register. Mobile robot software does the same: the ROS 2 differential drive controller treats a velocity command older than `cmd_vel_timeout`, 0.5 s by default, as stale.
+The XL330-M288 has this built in, as **Bus Watchdog**, in units of 20 ms. Its manual says it is off by default (value 0), and that after a trip the goal values become read-only until you write 0 to the register. On a trip the servo stops; torque is not switched off. Any instruction packet resets the timer, even a read, so a program that only keeps reading will not trip it. Higher software may time out too: the ROS 2 differential drive controller treats a velocity command older than `cmd_vel_timeout`, 0.5 s by default, as stale. That runs on the computer, so it does not replace a watchdog in the motor driver.
 
-A watchdog can also watch the computer itself. The Linux kernel documentation describes a hardware watchdog timer that resets the computer when software fails to keep signalling it.
+**Watch the sensor too.** A frozen reading is still an ordinary number. Trip if a reading is too old, or if the joint is driven hard and the angle does not change.
+
+A watchdog can also watch the computer itself. Rebooting does not stop a motor, so the drive still needs its own. The Linux kernel documentation describes a hardware watchdog timer that resets the computer when software fails to keep signalling it.
 
 Once the watchdog trips, what should the joint do? The chosen answer is the **fail-safe state**. It is tempting to say "torque off". Stand the arm in a vertical plane, held level, and compare three choices.
 
@@ -178,15 +180,15 @@ Once the watchdog trips, what should the joint do? The chosen answer is the **fa
 
 <Figure n={5} src="saturation-safety/failsafe" alt="Angle of a level arm over one second. With torque off it falls quickly and swings; with damping it sinks slowly; with holding it stays a few degrees below level." caption="Three stopped states for one raised arm. Which is safest depends on what is under it and around it." />
 
-With torque off the arm falls, reaching 430° per second. With **damping** it sinks slowly. **Holding** keeps it nearly still, but needs working power, a working sensor and a working processor. If the fault is in one of those, holding is not available. A motor that keeps pushing against a trapped hand is also worse than one that lets go.
+With torque off the arm falls, reaching 430° per second. With **damping** it sinks slowly. **Holding** keeps it nearly still. Both holding and this kind of damping need working power, a working speed or position sensor and a working processor, because the torque is computed. If one of those has failed, neither may be available. A mechanical brake holds a weight with no power. A motor that keeps pushing against a trapped hand is also worse than one that lets go.
 
-So there is no universal safe state. A wheeled robot on flat ground may simply cut torque. A raised arm may need a mechanical brake that engages without power. A walking robot that goes limp falls over, so it might crouch first. Decide for each fault, and write it down.
+So there is no universal safe state. A slow wheeled robot on flat ground may simply cut torque and coast to a stop, if there is room. A raised arm may need a mechanical brake that engages without power. A walking robot that goes limp falls over, so it might crouch first. Decide for each fault, and write it down.
 
 <Term name="Fail-safe state">What the machine is set to do when something is wrong, chosen so that the result does the least harm.</Term>
 
 Servos also protect themselves. The XL330 manual lists shutdown conditions including overload, overheating and input voltage errors, and says a reboot is needed before torque can be turned on again. For a raised joint, that protective shutdown is itself a way of falling.
 
-<Lab id="safety-watchdog" title="Pull the cable" note="The flat-arm model from the watchdog program. A timeout of 0 means no watchdog. It does not model gravity or a real communication bus." />
+<Lab id="safety-watchdog" title="Pull the cable" note="A trip here switches to damping, which is not what the XL330 does. The flat-arm model from the watchdog program. A timeout of 0 means no watchdog. It does not model gravity or a real communication bus." />
 
 <Turn id="saturation-safety:t3" />
 
@@ -208,7 +210,7 @@ An **emergency stop** is a manually triggered stop for emergencies, usually a la
 | 1 | The robot is brought to a stop under control, then power is removed | Brake first, then switch off |
 | 2 | The robot stops and power stays on | Stop and hold |
 
-The middle column is a short form of the manual's wording; the last column is our reading of it for this arm. In the Universal Robots system the emergency stop is category 1 and the safeguard stop is category 2. Other machines choose differently, and choosing for a real one means working from the standard itself and a risk assessment, not from this table.
+The middle column is a short form of the manual's wording; the last column is our reading of it for this arm. In the Universal Robots system the emergency stop is category 1 and the safeguard stop is category 2. Other machines choose differently, and choosing for a real one means working from the standard itself (for an emergency stop the standards allow only category 0 or 1) and a risk assessment, not from this table.
 
 <Predict q="Someone presses the emergency stop, then twists it to release it. The program that was moving the arm is still running. Should the arm start moving again?">
 
@@ -218,15 +220,15 @@ The middle column is a short form of the manual's wording; the last column is ou
 
 <Term name="Latch">A condition that stays set after its cause has gone, until someone clears it on purpose.</Term>
 
-<Figure n={6} src="saturation-safety/latch" alt="A two state diagram. RUN moves to STOPPED on a button press, bad data or a timeout. STOPPED returns to RUN only when the cause is gone and a person presses reset." caption="Getting into STOPPED is easy and automatic. Getting out needs the cause gone and a person." />
+<Figure n={6} src="saturation-safety/latch" alt="A three state diagram. A button press, bad data or a timeout leads to STOPPED. With the cause gone, pressing and releasing reset leads from STOPPED to READY. A separate start command leads from READY to RUN." caption="Getting into STOPPED is easy and automatic. Getting out needs the cause gone and two deliberate actions." />
 
 <Run file="saturation-safety/06_latch.py" title="A stop that stays stopped" />
 
-Read the last three rows. Pressing reset while the button is still down does nothing. Good data returning does not restart anything. Only a reset with every cause gone does.
+The program starts stopped. Reset acts when it is let go, so a stuck button cannot restart the machine, and a separate start makes it run. On start, take the measured angle as the target.
 
 This short function is a model of the logic, **not an emergency stop**. A program can hang, and then the line that checks the button never runs. An emergency stop on a machine that can injure should act on the power or the drive through hardware designed and assessed for that job, with software only informed. A sensible habit for wiring is to ask of each part, "what happens if this wire breaks?" A contact that is closed when all is well, and opens to stop, turns a broken wire into a stop rather than a silent failure.
 
-Bring the layers together. Each one assumes the one inside it can fail:
+Bring the layers together. Each layer assumes the ones above it can fail:
 
 | Layer | Catches |
 | --- | --- |
@@ -234,29 +236,33 @@ Bring the layers together. Each one assumes the one inside it can fail:
 | Target, rate and torque limits | Valid but aggressive commands |
 | Watchdog | Lost messages and dead programs |
 | Drive protections | Overload, heat, wrong voltage |
-| Emergency stop and hard stops | Whatever the rest missed |
+| Emergency stop and hard stops | What a person sees going wrong, and motion past the soft limit |
 
 The same OSHA chapter says each robot application should have a risk assessment performed and documented before it goes into service. Even on a desk robot, the small version is worth doing: list what can move, what can go wrong, who could be in the way, and which layer catches each case.
 
-Then **test every layer on purpose**. Send 300°. Send nan. Pull the cable with the arm over a soft pad, at low speed and low torque. A protection that has never been triggered is only a hope.
+Then **test every layer on purpose**. Send 300°. Send nan. Then stop the messages (end the program, or unplug the computer's data lead, never a motor, servo or power cable) with the arm over a soft pad, at low speed and low torque, with everyone clear. A protection that has never been triggered is only a hope.
 
 <Turn id="saturation-safety:t4" />
 
 </Part>
 
-<Meet interview="“Your robot's computer crashes while the arm is moving. What happens?” Say that unless something notices, the drive may keep the last command. Describe a watchdog on the motor side, a latched fault, and a fail-safe state chosen for the load, noting that torque off drops a raised arm." job="Before the first powered test, set low current and velocity limits, keep your hand on the power switch, clear the space, and support anything that could fall. Then break things deliberately, one at a time.">
+<Meet interview="“Your robot's computer crashes while the arm is moving. What happens?” Say that unless something notices, the drive may keep the last command. Describe a watchdog on the motor side, a latched fault, and a fail-safe state chosen for the load, noting that torque off drops a raised arm." job="Before the first powered test, set low limits that are active in your operating mode (on the XL330, PWM Limit works in all of them), keep your hand on the power switch, clear the space, and support anything that could fall. Then break things deliberately, one at a time.">
 
 The order of operations in one place:
 
 ```python
-command, fresh = read_command()
-state = step(state, button_down(), reset_pressed(), fresh and math.isfinite(command))
+command, fresh = read_command()   # fresh: younger than the watchdog timeout
+angle, angle_fresh = read_angle() # the sensor is checked too
+data_ok = fresh and angle_fresh and math.isfinite(command) and math.isfinite(angle)
+reset_now = reset_down()
+state = step(state, button_down(), data_ok, reset_was, reset_now, start_pressed())
+reset_was = reset_now
 if state == "run":
     send(limited_torque(command))
 else:
     enter_fail_safe()
 ```
 
-All the functions other than `step` and `math.isfinite` stand for code your hardware needs. These lines have not been run on a physical robot, and they do not replace a watchdog in the drive or a hardware emergency stop.
+Before the loop, set `state = "stopped"` and `reset_was = False`. All the functions other than `step` and `math.isfinite` stand for code your hardware needs. These lines have not been run on a physical robot, and they do not replace a watchdog in the drive or a hardware emergency stop.
 
 </Meet>

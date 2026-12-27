@@ -60,6 +60,7 @@ export default function mount(el: HTMLElement) {
     const ratio = energy(s, p) / e0;
     const status = $('#pm-status');
     const [cls, msg] = ratio > 1.25 ? ['bad', `Energy is ${ratio.toFixed(2)}× what you started with. Nothing is pushing the pendulum: the simulator invented it.`]
+      : p.damping > 0 && ratio > 1 ? ['', `Damping removes energy, but the integrator is adding it faster: ${ratio.toFixed(2)}× the starting value.`]
       : p.damping > 0 ? ['good', `Damping is removing energy, as friction would. ${Math.round(ratio * 100)}% is left.`]
       : Math.abs(ratio - 1) < 0.08 ? ['good', `Energy is holding near its starting value (${ratio.toFixed(2)}×).`]
       : ['', `Energy is drifting: ${ratio.toFixed(2)}× the starting value.`];

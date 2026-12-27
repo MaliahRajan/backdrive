@@ -50,9 +50,9 @@ for k in [2, 10, 50]:
     p.circle(p.X(k), p.Y(v), 4.5, "fill-accent"); p.label(k + 1, v + 1.2, f"{v:.1f}°")
 p.save("proportional/sag")
 
-p = Plot((0, 2), (-1, 2), "time (s)", "angle (rad)", xticks=4, yticks=3)
+p = Plot((0, 2), (-3, 3), "time (s)", "angle (rad)", xticks=4, yticks=6)
 p.hline(0.5)
 p.series(thin(rate.run(2.0, 0.01, seconds=2.0)), "accent")
 p.series(thin(rate.run(2.0, 0.1, seconds=2.0)), "second")
-p.label(0.9, 1.75, "read every 100 ms", "t-second"); p.label(1.35, 0.28, "every 10 ms")
+p.label(0.55, 2.75, "read every 100 ms", "t-second"); p.label(1.35, 0.28, "every 10 ms")
 p.save("proportional/rate")

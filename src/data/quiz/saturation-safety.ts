@@ -7,7 +7,7 @@ export default {
     { q: "A bad sensor reading caused a stop. The next reading is fine. What should happen?", right: "Stay stopped until a person resets", wrong: ["Resume immediately", "Resume at double speed to catch up", "Delete the fault and resume after one tick"], why: "A latched stop gives someone the chance to find out why it happened." },
   ],
   check: [
-    { q: "Why check that a command is finite before clamping it?", right: "A clamp can turn nan into a full-scale value", wrong: ["A clamp is too slow for large numbers", "nan is always clamped to zero", "Clamping changes the units"], why: "Comparisons with nan are false, so the result depends on how the clamp is written." },
+    { q: "Why check that a command is finite before clamping it?", right: "A clamp can turn nan into a full-scale value", wrong: ["A clamp is too slow for large numbers", "nan is always clamped to zero", "Clamping changes the units"], why: "The < and > comparisons with nan are false, so the result depends on how the clamp is written." },
     { q: "Why can switching torque off be the wrong reaction for a raised arm?", right: "Gravity makes it fall", wrong: ["It increases the motor torque", "It removes friction", "It makes the sensor read nan"], why: "Holding the weight needs torque or a mechanical brake." },
     { q: "Where should a watchdog against a pulled cable run?", right: "On the motor side of the cable", wrong: ["In the program that sends commands", "In the plotting tool", "On the sending computer's screen"], why: "Only the side that stops receiving can act when the link is gone." },
   ],

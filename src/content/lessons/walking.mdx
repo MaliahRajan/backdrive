@@ -1,6 +1,6 @@
 ---
-title: "Teach it to"
-em: "walk"
+title: "Reward"
+em: "design"
 summary: "Nobody writes the steps. You score behaviour and let an optimiser find the motion."
 minutes: 35
 repo: { name: "MuJoCo Playground", url: "https://github.com/google-deepmind/mujoco_playground", license: "Apache-2.0" }
@@ -11,7 +11,7 @@ parts:
 remember:
   - "A policy maps what the robot senses to what its joints should do."
   - "The optimiser gets exactly what you reward, not what you meant."
-  - "Penalties shape style: smooth, quiet, no slipping."
+  - "Penalties shape style: smooth, no slipping, no self-collision."
   - "Thousands of simulated robots gather experience in parallel."
 recap:
   - { head: "Loop", points: ["Observe, act, score, repeat", "PPO is a common algorithm"] }
@@ -22,21 +22,22 @@ glossary:
   - { term: "Observation", def: "What the policy is allowed to see." }
   - { term: "Reward", def: "A score given each step." }
   - { term: "PPO", def: "Proximal Policy Optimization, a widely used reinforcement learning method." }
-  - { term: "Episode", def: "One attempt, from reset until a fall or a time limit." }
+  - { term: "Episode", def: "One attempt at a task, from reset to finish. In imitation learning, one recorded demonstration." }
 tryIt:
   need: ["uv and Python, as the Playground README describes", "A GPU helps a great deal; a CPU run works for a small test"]
   look: ["The reward terms in Microduck's velocity task", "What the robot does early in training compared with late"]
 links:
   - { title: "MuJoCo Playground README", url: "https://github.com/google-deepmind/mujoco_playground" }
   - { title: "Microduck velocity task and rewards", url: "https://github.com/pollen-robotics/microduck_rl/blob/main/src/mjlab_microduck/tasks/microduck_velocity_env_cfg.py" }
+  - { title: "Microduck training README", url: "https://github.com/pollen-robotics/microduck_rl" }
   - { title: "PPO paper", url: "https://arxiv.org/abs/1707.06347" }
 ---
 
-Writing fifty joint angles a second by hand for every slope and push is hopeless. **Reinforcement learning** flips the job: you describe what good looks like, and search finds how. MuJoCo Playground collects ready-made robot tasks for this.
+A walking robot needs new targets for all its joints about fifty times a second. Writing rules by hand for every slope and push is very hard. **Reinforcement learning** flips the job: you describe what good looks like, and search finds how. MuJoCo Playground collects ready-made robot tasks for this.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Fifty times a second the **policy** reads an **observation** and returns an **action**. For walking, the observation holds joint angles and speeds, the body's tilt, the last action and the command ("forward, this fast"). The action is a target for each joint. After each step the simulator hands back a **reward**.
+Fifty times a second the **policy** reads an **observation** and returns an **action**. For walking, the observation holds joint angles and speeds, the body's tilt and how fast it is turning, the last action and the command ("forward, this fast"). The action is a target for each joint. After each step the simulator hands back a **reward**. One try, from reset to a fall or a time limit, is an **episode**.
 
 <Flow n="1" caption="The same loop runs in training and on the robot. Only training uses the reward." items={[{t:"observe",s:"joints, tilt, command"},{t:"policy",s:"small network",hot:true},{t:"act",s:"joint targets"},{t:"score",s:"training only"}]} />
 
@@ -57,14 +58,14 @@ A reward is a sum of terms, each with a **weight**. Microduck's walking task inc
 | Track commanded linear velocity | 2.0 |
 | Track commanded turn rate | 2.0 |
 | Stay upright | 2.0 |
-| Feet spend time in the air | 3.0 |
-| Change in action from step to step | −0.1 |
+| Each foot lifted for a short step (0.125 to 0.3 s), when told to move | 3.0 |
+| Change in action from step to step | −0.1 at first, raised in stages to −1.0 |
 | Feet slipping | −0.1 |
 | Self-collision | −1.0 |
 
-Now be the reward designer. Take a term away and see which behaviour wins.
+Now be the reward designer. Take away “Stay upright” or the jerk penalty and see which behaviour wins. Then try removing two terms at once.
 
-<Lab id="walking" title="Which gait does your reward pay for?" note="A toy: four hand-made gaits with invented scores, ranked by your weights. No learning happens here. The starting weights are from Microduck's task; the real task has more terms." />
+<Lab id="walking" title="Which behaviour does your reward pay for?" note="A toy: four hand-made behaviours with invented scores, ranked by your weights. No learning happens here. The starting weights are those Microduck's task begins with; some change during training, and the real task has more terms." />
 
 <Term name="Reward hacking">
 Finding a way to score highly that misses the point, such as standing still because falling is punished and nothing pays for moving.
@@ -80,7 +81,9 @@ One robot learns too slowly, so training runs **thousands** of copies at once on
 
 <Example k="3.1" title="How much practice is that?" problem="4,096 simulated robots run at 50 decisions per simulated second. How much robot experience is one simulated minute?" steps={[{do:"Time per robot",math:"1 minute"},{do:"Multiply by the number of robots",math:"4,096 minutes ≈ 68 hours"},{do:"Count decisions",math:"4,096 × 50 × 60 ≈ 12.3 million"}]} answer="About 68 hours of experience and 12 million decisions." />
 
-Microduck trains with a related tool, mjlab, which also runs MuJoCo on the GPU. Its README puts a usable walk at about one to two hours on a suitable GPU.
+Microduck trains with a related tool, mjlab, which also runs MuJoCo on the GPU. Microduck's own README puts a usable walk at about one to two hours with 4096 simulated robots on a suitable GPU.
+
+Training also delays some signals by a few milliseconds, as real hardware does, and the finished network is exported to a file the robot can run. The training method used here is called PPO.
 
 <Term name="Sim-to-real transfer">
 Running a policy trained in simulation on the physical robot.
@@ -90,10 +93,10 @@ Running a policy trained in simulation on the physical robot.
 
 </Part>
 
-<Meet interview="'Your robot learned to vibrate its feet instead of walking.' Explain which term it is exploiting and which penalty or condition you'd add." job="Playground's README shows training straight from the command line with uv. Microduck's repository uses its own command.">
+<Meet interview="'Your robot learned to vibrate its feet instead of walking.' Explain which term it is exploiting and which penalty or condition you'd add." job="Before a long run, do a short small one to check that training starts, and watch a video of the finished policy, not only the reward number.">
 
 ```bash
-# MuJoCo Playground: a small CPU test run on an arm task
+# MuJoCo Playground: a small CPU run on an arm task (not walking), to check your setup
 uvx --default-index https://pypi.org/simple --python 3.14 "playground[rl]>=1.1" \
   train rsl_rl --env=SO101PickCube \
   --logdir=/tmp/rslrl_logs/so101_pick_cube --overrides='{"nworld": 64}'

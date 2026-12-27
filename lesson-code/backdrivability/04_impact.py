@@ -1,5 +1,5 @@
 # The arm hits a springy stop at 3 rad/s with the motor switched off.
-# Friction is ignored: during a fast hit it matters far less than inertia.
+# Motor friction and gearbox drag are ignored: during a fast hit it matters far less than inertia.
 from importlib import import_module
 
 m = import_module("01_resist")

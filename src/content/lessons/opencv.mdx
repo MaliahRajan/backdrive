@@ -1,7 +1,7 @@
 ---
-title: "Give it"
-em: "eyes"
-summary: "An image is a grid of numbers. Find an object in it with blur, threshold, edges and a centre point."
+title: "Filtering and"
+em: "colour"
+summary: "An image is a grid of numbers. Find an object in it with blur, a threshold and a centre point."
 minutes: 30
 repo: { name: "OpenCV", url: "https://github.com/opencv/opencv", license: "Apache-2.0" }
 parts:
@@ -15,7 +15,7 @@ remember:
   - "A robot needs a number to act on, such as how far the target is from centre."
 recap:
   - { head: "Capture", points: ["VideoCapture gives frames", "Check the frame arrived"] }
-  - { head: "Process", points: ["GaussianBlur", "inRange or threshold", "Canny for edges"] }
+  - { head: "Process", points: ["GaussianBlur", "cvtColor to HSV", "inRange or threshold"] }
   - { head: "Decide", points: ["findContours and moments", "Error from image centre"] }
 glossary:
   - { term: "Pixel", def: "One point of an image." }
@@ -29,10 +29,9 @@ tryIt:
 links:
   - { title: "OpenCV Python tutorials", url: "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html" }
   - { title: "Thresholding", url: "https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html" }
-  - { title: "Canny edge detection", url: "https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html" }
 ---
 
-A camera hands the robot a few hundred thousand numbers, thirty times a second. Vision means turning them into one useful sentence: "the ball is a little to the left". **OpenCV** is the standard free library for the steps in between.
+A small colour camera hands the robot nearly a million numbers, up to thirty times a second. Vision means turning them into one useful sentence: "the ball is a little to the left". **OpenCV** is the standard free library for the steps in between.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
@@ -50,13 +49,13 @@ One still image from a video stream.
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Real images are noisy. A **blur** averages each pixel with its neighbours, so single bright specks fade. A **threshold** then makes a yes or no decision per pixel. Try it: the goal is a mask that holds the ball and nothing else.
+Real images are noisy. A **blur** averages each pixel with its neighbours, inside a small window called a kernel, so single bright specks fade. A **threshold** then makes a yes or no decision per pixel. Try it: the goal is a mask that holds the ball and nothing else.
 
-<Lab id="opencv" title="Find the ball" note="A small drawn scene with added noise, processed by simplified versions of box blur, threshold and Sobel edges. OpenCV offers faster and better versions of each." />
+<Lab id="opencv" title="Find the ball" note="A small drawn scene with added noise, processed by simplified versions of box blur, threshold and Sobel edges. The Edges view marks where brightness changes sharply; it is not used to find the ball. Unlike the code below, the lab takes the centre of all white pixels, not just the largest region, so anything else that passes the threshold pulls the cross away. OpenCV has fast, ready-made versions of each step, with more options." />
 
-For a coloured object, convert to **HSV** first. Hue stays roughly steady as light dims, while blue, green and red all change.
+For a coloured object, convert to **HSV** first. If only the brightness changes, hue stays roughly steady while blue, green and red all change. A different colour of light, such as a warm lamp, shifts hue too, and a very dim object can fall below the lower value bound. In OpenCV, hue runs from 0 to 179 (half the usual degrees); saturation and value run from 0 to 255. The bounds in the code below pick out orange. Red sits at both ends of the hue range, so it needs two ranges joined together.
 
-<Term name="Threshold">
+<Term name="Image threshold">
 A cut-off: pixels above it become white, the rest black.
 </Term>
 
@@ -68,7 +67,7 @@ A cut-off: pixels above it become white, the rest black.
 
 A mask is still a picture. Take the largest white region and compute its **centroid**. Then compare it with the middle of the image: that difference is your steering signal.
 
-<Flow n="1" caption="A full pipeline: each stage keeps less data and more meaning." items={[{t:"frame",s:"921,600 numbers"},{t:"blur"},{t:"mask",s:"yes or no per pixel"},{t:"largest contour"},{t:"error",s:"1 number",hot:true}]} />
+<Flow n="1" caption="The full pipeline. The first steps clean the picture; the later ones turn it into a single number." items={[{t:"frame",s:"921,600 numbers"},{t:"blur"},{t:"HSV"},{t:"mask",s:"yes or no per pixel"},{t:"largest contour"},{t:"error",s:"1 number",hot:true}]} />
 
 <Example k="3.1" title="Which way to turn?" problem="The image is 640 pixels wide and the ball's centre is at x = 480." steps={[{do:"Find the image centre",math:"640 ÷ 2 = 320"},{do:"Subtract",math:"480 − 320 = +160"},{do:"Scale to the range −1 to 1",math:"160 ÷ 320 = 0.5"}]} answer="Turn right, at half strength. A negative value would mean left." />
 

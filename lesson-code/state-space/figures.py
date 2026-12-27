@@ -75,7 +75,7 @@ def trace(K, seconds=1.0, dt=0.0001):
 p = Plot((0, 1), (0, 12), "time (s)", "angle from upright (degrees)", xticks=5, yticks=4)
 for pole, cls in [(5, "line"), (10, "accent"), (20, "second")]:
     p.series(trace(fb.gain(-pole, -pole)), cls)
-p.label(0.72, 10.5, "poles −5, grey", "dim"); p.label(0.72, 9.2, "poles −10"); p.label(0.72, 7.9, "poles −20", "t-second")
+p.label(0.72, 10.5, "poles −5", "dim"); p.label(0.72, 9.2, "poles −10"); p.label(0.72, 7.9, "poles −20", "t-second")
 p.save("state-space/responses")
 
 # 6: sampled eigenvalues and the unit circle

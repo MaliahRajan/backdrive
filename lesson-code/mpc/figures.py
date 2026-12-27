@@ -52,7 +52,7 @@ f3 = Plot((0, 0.8), (0, 1.2), "time (s)", "angle (rad)", xticks=4, yticks=4)
 f3.hline(1.0)
 f3.series(path, "accent"); f3.series(plans[0], "line dash"); f3.series(plans[12], "second dash")
 f3.line(f3.X(0.24), f3.Y(0.02), f3.X(0.24), f3.Y(0.25), "line"); f3.label(0.25, 0.08, "knock", "dim")
-f3.label(0.26, 0.62, "first plan", "dim"); f3.label(0.47, 0.3, "plan after knock (dashed)", "t-second"); f3.label(0.62, 1.08, "what happened")
+f3.label(0.26, 0.62, "first plan", "dim"); f3.label(0.47, 0.3, "plan after knock", "t-second"); f3.label(0.62, 1.08, "what happened")
 f3.save("mpc/receding")
 
 # 4 and 5. The same move by clipped LQR and by MPC.

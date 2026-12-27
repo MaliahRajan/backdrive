@@ -3,7 +3,7 @@ import { dampingRatio, overshoot, simulate } from '../logic/control';
 import { plot } from '../plot';
 
 export default function mount(el: HTMLElement) {
-  const $ = html(el, `${slider('ps-kp', 'Kp (N·m per rad)', 0.5, 12, 0.5, 2)}${slider('ps-b', 'Friction', 0.01, 0.8, 0.01, 0.05)}
+  const $ = html(el, `${slider('ps-kp', 'Kp (N·m per rad)', 0.5, 12, 0.5, 2)}${slider('ps-b', 'Friction b (N·m per rad/s)', 0.01, 0.8, 0.01, 0.05)}
     <div class="draw" id="ps-plot"></div><p class="status" role="status" id="ps-status"></p>`);
   const paint = () => {
     const kp = Number($<HTMLInputElement>('#ps-kp').value), friction = Number($<HTMLInputElement>('#ps-b').value);

@@ -8,26 +8,26 @@ parts:
   - { title: "Push from the far end", goal: "Name what resists a push on a joint and work out the force it takes." }
   - { title: "The ratio multiplies", goal: "Calculate how gear ratio and efficiency change what you feel at the output." }
   - { title: "Quasi-direct drive", goal: "Weigh a big motor with few gears against a small motor with many." }
-  - { title: "Feeling a touch", goal: "Turn motor current into a contact estimate and choose a safe threshold." }
+  - { title: "Feeling a touch", goal: "Turn motor current into a contact estimate and choose a workable threshold." }
 remember:
   - "Backdrivability is how easily the output can move the motor."
   - "Friction is felt at any speed, damping grows with speed, inertia grows with acceleration."
   - "Gear ratio N multiplies motor friction by N, and motor damping and inertia by N squared."
-  - "Current can reveal a contact only if it is larger than your doubt about friction."
+  - "Current reveals a contact only if the contact's torque is larger than your doubt about friction, plus the noise."
 recap:
   - { head: "What resists", points: ["Friction in motor and gears", "Damping, including back-EMF with shorted wires", "Rotor inertia"] }
   - { head: "Ratio and losses", points: ["Friction scales with N", "Inertia and damping scale with N²", "Poor gears are worse backwards"] }
   - { head: "Design", points: ["Low ratio: gives way, feels, survives hits", "It pays in current, heat and motor size", "Threshold must exceed friction error and noise"] }
 glossary:
   - { term: "Backdrivability", def: "How easily a force at the output can move the gears and motor behind it." }
-  - { term: "Reflected inertia", def: "The motor's rotor inertia as felt at the output, multiplied by the gear ratio squared." }
-  - { term: "Back-EMF", def: "The voltage a turning motor generates, which opposes the voltage driving it." }
+  - { term: "Reflected inertia", def: "The inertia on one side of a gearbox as felt from the other. A rotor felt at the output is multiplied by the gear ratio squared." }
+  - { term: "Back-EMF", def: "The voltage a turning motor generates, which opposes the supply driving it." }
   - { term: "Self-locking", def: "A gear train that the output cannot turn, however hard it pushes." }
   - { term: "Quasi-direct drive", def: "A high-torque motor behind a low gear ratio, so current tracks joint torque fairly closely." }
   - { term: "Threshold", def: "The level a signal must pass before the software treats it as real." }
 tryIt:
   need: ["Python 3, no extra packages", "The five programs shown on this page"]
-  look: ["Set the small example motor's efficiency to 0.5 and run the first program", "Halve UNSURE in the last program and see which actuator gains more"]
+  look: ["Set the small example motor's efficiency to 0.6 and run the first program", "Halve UNSURE in the last program and see which actuator’s detection torque falls by more newton metres"]
 watch:
   - { title: "What Are Gear Backlash and Backdrive in Mechanical Design?", url: "https://www.youtube.com/watch?v=W2gE5HQgLeI", by: "Bonsystems Global", note: "A gear maker's view of backdriving alongside backlash." }
   - { title: "Impedance Control of Quasi Direct Drive Actuators and Robots", url: "https://www.youtube.com/watch?v=Kl6psSMTJtg", by: "Biomechatronics and Intelligent Robotics Lab", note: "A research lab on controlling low-ratio actuators; more advanced than this lesson." }
@@ -49,7 +49,7 @@ This lesson uses two invented example actuators, each a motor with its gearbox. 
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Imagine the course joint with its motor switched off: a light rod with a weight 0.2 m out. You push on the weight. To move it you must turn the gearbox, and the gearbox must turn the motor's **rotor**, the part that spins inside. (The weight and rod resist too, but they would do that whatever drove them, so this lesson counts only what the actuator adds.)
+Imagine the course joint with its motor switched off: a light rod with a 0.5 kg weight 0.2 m out. (Its inertia is 0.02 kg·m², and holding it level takes 0.98 N·m.) You push on the weight. To move it you must turn the gearbox, and the gearbox must turn the motor's **rotor**, the part that spins inside. (The weight and rod resist too, but they would do that whatever drove them, so this lesson counts only what the actuator adds.)
 
 <Figure n={1} src="backdrivability/push" alt="A motor and gearbox joined by a 0.2 metre rod to a weight that is being pushed down; friction, damping and inertia are listed as the things that resist." caption="You push at one end. Everything that resists sits at the other, and there are three kinds of it." />
 
@@ -59,17 +59,19 @@ The three kinds behave differently, so it pays to keep them apart.
 
 **Damping** is resistance that grows with speed. Thick grease does this. So does the motor itself, as you will see in a moment.
 
-**Inertia** is resistance to changing speed. A rotor at rest does not want to start, and it only matters while you are accelerating.
+**Inertia** is resistance to changing speed. A rotor at rest does not want to start. Inertia matters only while the speed is changing.
 
-<Term name="Back-EMF">A turning motor works as a generator. The voltage it makes is called back-EMF, and it is K<sub>e</sub> times the speed. In standard units K<sub>e</sub> has the same value as the torque constant K<sub>t</sub>. The [DC motor lesson](/lessons/dc-motor) builds this up.</Term>
+A turning motor works as a generator. The voltage it makes is K<sub>e</sub> times the speed, and in standard units K<sub>e</sub> has the same value as the torque constant K<sub>t</sub>. The [DC motor lesson](/lessons/dc-motor) builds this up.
+
+<Term name="Back-EMF">The voltage a turning motor generates against its own supply. It is zero at rest and grows with speed.</Term>
 
 That generated voltage can only do something if current has somewhere to flow. With the motor's wires **open**, joined to nothing, no current flows and the motor adds no electrical resistance to your push. With the wires **shorted**, joined to each other, as a driver's brake setting does, the voltage drives a current of K<sub>e</sub> × speed / R through the windings of resistance R. That current makes a torque against you of K<sub>t</sub> × K<sub>e</sub> / R for each unit of rotor speed. It feels like stirring syrup.
 
-(Real motor drivers have diodes that can also conduct if the generated voltage rises above the supply. We leave that case out.)
+(Real motor drivers have diodes that can also conduct if the generated voltage rises above the supply. On a switched-off robot the supply starts near zero, so moving a geared joint quickly by hand can put voltage on the power rail. Our model leaves this out.)
 
 <Predict q="Both actuators are unpowered with their wires open. You move each one very slowly, so speed and acceleration are nearly zero. Is there still a difference?">
 
-Yes. The wide-motor joint takes **0.16 N·m**, about 0.8 N of force at the weight. The geared joint takes **0.45 N·m**, about 2.2 N, nearly three times as much. That is friction alone.
+Yes. The wide-motor joint takes **0.16 N·m**, about 0.8 N of force at the weight. The 200:1 joint takes **0.45 N·m**, about 2.2 N, nearly three times as much. That is friction alone.
 
 </Predict>
 
@@ -77,9 +79,9 @@ The program below adds up all three for both actuators. The full formula has gea
 
 <Run file="backdrivability/01_resist.py" title="What it takes to push each joint" />
 
-Look at the line with shorted wires. At only 1 rad/s, about 57 degrees a second, the geared joint needs 29 N at the weight, roughly what it takes to lift 3 kg. The same joint with open wires needs 3 N. **What the electronics do with the wires changes how a robot feels**, even with no power going in.
+Look at the line with shorted wires. At only 1 rad/s, about 57 degrees a second, the 200:1 joint needs 29 N at the weight, roughly what it takes to lift 3 kg. The same joint with open wires needs 3 N. **What the electronics do with the wires changes how a robot feels**, even when the motor is not being driven. A driver must itself be powered to hold its brake setting; switched off, it usually does not.
 
-<Figure n={2} src="backdrivability/parts" alt="Stacked bars of friction, damping and inertia torque: the wide motor joint totals 0.21 newton metres, mostly friction; the 200 to 1 joint totals 1.64, mostly inertia." caption="The same motion applied to both, split by cause. In the geared joint, inertia is the largest part once you accelerate." />
+<Figure n={2} src="backdrivability/parts" alt="Stacked bars of friction, damping and inertia torque: the wide motor joint totals 0.21 newton metres, mostly friction; the 200 to 1 joint totals 1.64, mostly inertia." caption="The same motion applied to both, split by cause. In the 200:1 joint, inertia is the largest part once you accelerate." />
 
 The parts simply add:
 
@@ -99,7 +101,7 @@ Friction is magnified once. The motor's friction torque passes through the gears
 
 Inertia is magnified twice. When you accelerate the output, the rotor must accelerate N times as hard, so it needs N times the torque. That torque then reaches you multiplied by N again. The result is N².
 
-<Term name="Reflected inertia">The rotor's inertia as it appears at the output: N² × J<sub>rotor</sub>. A rotor too small to notice in your fingers can outweigh the whole arm once a large ratio stands in front of it.</Term>
+<Term name="Reflected inertia">The inertia on one side of a gearbox as felt from the other side. A rotor of inertia J behind a ratio N feels like N² × J at the joint.</Term>
 
 Damping and back-EMF follow the same N² rule, for the same reason: N times the speed at the motor, then N times the torque on the way out.
 
@@ -141,15 +143,15 @@ Real servos often sit at the high end. The XL330-M288 manual, for instance, list
 
 If a high ratio causes the trouble, why not remove the gearbox? Because then the motor must make all the torque itself. A motor's torque is K<sub>t</sub> × current, and the current heats the windings by I²R.
 
-**Quasi-direct drive** is the compromise: a motor built for torque, usually wide and flat, with a single low-ratio gear stage, often somewhere around 6:1 to 10:1. "Quasi" means almost: not quite a direct drive, which has no gears at all.
+**Quasi-direct drive** is the compromise: a motor built for torque, usually wide and flat, with a single low-ratio stage of gears or belt, often somewhere between 3:1 and 10:1. "Quasi" means almost: not quite a direct drive, which has no gears at all.
 
 <Term name="Quasi-direct drive">A high-torque motor behind a low gear ratio. The low ratio keeps friction and reflected inertia small, so the joint gives way easily and its current says a lot about the torque on it.</Term>
 
-The word "wide" is doing the work. Our example wide motor gives 0.12 N·m per amp with 0.4 Ω of resistance. The small one gives 0.015 N·m per amp with 3 Ω. The wide motor buys this with more copper and more magnet, so it is bigger and heavier.
+The word "wide" is doing the work. Our example wide motor gives 0.12 N·m per amp with 0.4 Ω of resistance. The small one gives 0.015 N·m per amp with 3 Ω. So for the same motor torque the small motor needs 8 times the current and makes about 480 times the heat. The wide motor buys this with more copper and more magnet, so it is bigger and heavier.
 
 <Predict q="Suppose you want a joint that gives way, so you keep the small motor and simply fit it with a 6:1 gearbox. What happens when it holds the arm level?">
 
-It cooks. It needs about **10 to 12 A** to hold 0.98 N·m, which is up to 424 W of heat in a small winding. It would be destroyed, or the driver would cut out first. A low ratio only works with a motor that can make torque cheaply.
+It cooks. It needs about **10 to 12 A** to hold 0.98 N·m, which is up to 424 W of heat in a small winding. It would be destroyed, or the driver would cut out first. A low ratio only works with a motor that can make torque without much heat.
 
 </Predict>
 
@@ -157,17 +159,17 @@ It cooks. It needs about **10 to 12 A** to hold 0.98 N·m, which is up to 424 W 
 
 Each line gives a **range** of currents, and this is friction again. To raise the arm, the motor must supply gravity plus the losses. To stop it falling, the motor needs less, because friction helps carry the load. Any current in between leaves the arm where it is.
 
-<Example k="3.1" title="The most current needed to hold" problem="The wide-motor joint holds the level arm: load 0.981 N·m, gearbox drag 0.03 N·m, 6:1 at 95%, motor friction 0.02 N·m, Kt = 0.12 N·m/A, R = 0.4 Ω. What is the top of the range, and how much heat is that?" steps={[{ do: 'Add the drag to the load', math: '0.981 + 0.03 = 1.011 N·m' }, { do: 'Find the motor torque needed through the gears', math: '1.011 / (6 × 0.95) = 0.177 N·m' }, { do: 'Add the motor friction', math: '0.177 + 0.02 = 0.197 N·m' }, { do: 'Divide by the torque constant', math: '0.197 / 0.12 = 1.65 A' }, { do: 'Find the winding heat', math: '1.65² × 0.4 = 1.1 W' }]} answer="About 1.65 A and 1.1 W, which the example wide motor is assumed to shed comfortably." />
+<Example k="3.1" title="The most current needed to hold" problem="The wide-motor joint holds the level arm: load 0.981 N·m, gearbox drag 0.03 N·m, 6:1 at 95%, motor friction 0.02 N·m, Kt = 0.12 N·m/A, R = 0.4 Ω. What is the top of the range, and how much heat is that?" steps={[{ do: 'Add the drag to the load', math: '0.981 + 0.03 = 1.011 N·m' }, { do: 'Find the motor torque needed through the gears', math: '1.011 / (6 × 0.95) = 0.177 N·m' }, { do: 'Add the motor friction', math: '0.177 + 0.02 = 0.197 N·m' }, { do: 'Divide by the torque constant', math: '0.197 / 0.12 = 1.64 A' }, { do: 'Find the winding heat', math: '1.64² × 0.4 = 1.1 W' }]} answer="About 1.64 A and 1.1 W, which the example wide motor is assumed to shed comfortably." />
 
-<Figure n={5} src="backdrivability/hold" alt="Two horizontal bands of holding current: 1.08 to 1.64 amps for the wide motor joint and 0.10 to 0.58 amps for the geared joint." caption="The currents that keep the level arm still. The band is wider, in proportion, on the geared joint: more of its torque is friction." />
+<Figure n={5} src="backdrivability/hold" alt="Two horizontal bands of holding current: 1.08 to 1.64 amps for the wide motor joint and 0.10 to 0.58 amps for the 200:1 joint." caption="The currents that keep the level arm still. The band is wider, in proportion, on the 200:1 joint: more of its torque is friction." />
 
 Now the payoff. Let the arm, turning at 3 rad/s, strike a springy stop. The motor is off. The arm and the rotor are both moving, and both must be stopped. The arm's share goes straight from the weight into the stop. The rotor's share has to travel **through the gear teeth**.
 
 <Run file="backdrivability/04_impact.py" title="A hit at 3 rad/s" />
 
-<Figure n={6} src="backdrivability/impact" alt="Torque through the gears after contact: the 200 to 1 joint rises to nearly 9 newton metres, while the 6 to 1 joint peaks below 1 newton metre and ends sooner." caption="The same speed and the same stop. The geared joint puts about ten times as much torque through its teeth." />
+<Figure n={6} src="backdrivability/impact" alt="Torque through the gears after contact: the 200 to 1 joint rises to nearly 9 newton metres, while the 6 to 1 joint peaks below 1 newton metre and ends sooner." caption="The same speed and the same stop. The 200:1 joint puts about ten times as much torque through its teeth." />
 
-The geared joint hits the stop more than twice as hard, and its gears see about ten times the torque. This is why robots that run and jump tend towards low ratios. The MIT Cheetah work linked below treats this directly, and designs such as Stanford Doggo and the Berkeley Blue arm use the quasi-direct idea.
+The 200:1 joint hits the stop more than twice as hard, and its gears see about ten times the torque. This is why robots that run and jump tend towards low ratios. The MIT Cheetah work linked below treats this directly, and designs such as Stanford Doggo and the Berkeley Blue arm use the quasi-direct idea.
 
 | Compared | Low ratio, big motor | High ratio, small motor |
 | --- | --- | --- |
@@ -177,7 +179,7 @@ The geared joint hits the stop more than twice as hard, and its gears see about 
 | Motor size and mass | Larger | Smaller |
 | Sensing force from current | Clearer | Muddier |
 
-Neither column wins. A camera mount that must stay still may want the right-hand one. A leg usually wants the left.
+Neither column wins. A lifting joint that moves slowly and mostly holds still may want the right-hand one. A leg usually wants the left.
 
 <Turn id="backdrivability:t3" />
 
@@ -185,7 +187,7 @@ Neither column wins. A camera mount that must stay still may want the right-hand
 
 <Part n={4} {...frontmatter.parts[3]}>
 
-A motor's current is a measure of the torque it is making, since torque = K<sub>t</sub> × current. If you know what torque the motion *should* take, anything extra came from outside. So the current sensor in the driver can double as a sense of touch.
+A motor's current is a measure of the torque it is making, since torque = K<sub>t</sub> × current. If you know what torque the motion *should* take, anything extra came from outside. So a driver that measures current can double as a sense of touch.
 
 Take the joint creeping forwards on a flat table, so that gravity plays no part, at a steady speed. The torque reaching the output is the motor's torque times N and eta. Some of that is used up by friction, which you have modelled. What is left is the estimate:
 
@@ -209,9 +211,9 @@ There is also a worst case on the other side. If friction today is 30% **lower**
 
 <Example k="4.1" title="Setting the threshold" problem="For the wide-motor joint (6:1, eta 0.95, motor friction 0.02 N·m, drag 0.03 N·m, Kt = 0.12), find the threshold." steps={[{ do: 'Find the friction seen in the current', math: '6 × 0.02 × 0.95 + 0.03 = 0.144 N·m' }, { do: 'Take the uncertain share', math: '0.30 × 0.144 = 0.043 N·m' }, { do: 'Turn three noise widths of current into output torque', math: '3 × 0.01 × 6 × 0.12 × 0.95 = 0.021 N·m' }, { do: 'Add them', math: '0.043 + 0.021 = 0.064 N·m' }]} answer="About 0.064 N·m. A contact weaker than this looks like ordinary friction." />
 
-<Figure n={7} src="backdrivability/contact" alt="Contact torque rising in a straight line after touching; the 6 to 1 joint notices it at 2.1 milliseconds and the 200 to 1 joint at 4.1 milliseconds, at twice the torque." caption="Worst case while creeping into a springy surface. The geared joint pushes about twice as hard before it can be sure." />
+<Figure n={7} src="backdrivability/contact" alt="Contact torque rising in a straight line after touching; the 6 to 1 joint notices it at 2.1 milliseconds and the 200 to 1 joint at 4.1 milliseconds, at twice the torque." caption="Worst case while creeping into a springy surface. The 200:1 joint pushes about twice as hard before it can be sure." />
 
-In a slow, gentle touch both joints do reasonably well: about 0.5 N against about 1 N at the weight, on these assumptions. Speed changes the picture. In the hit of Part 3, the torque in the geared joint comes from its own rotor, and it arrives whether or not the software has noticed. Detection tells the controller to stop **driving**. It cannot take away momentum the rotor already has. Those milliseconds also leave out the time to read the current, run the loop and act, so add your own delays.
+In a slow, gentle touch both joints do reasonably well: about 0.5 N against about 1 N at the weight, on these assumptions. Speed changes the picture. In the hit of Part 3, the torque in the 200:1 joint comes from its own rotor, and it arrives whether or not the software has noticed. Detection tells the controller to stop **driving**. It cannot take away momentum the rotor already has. Those milliseconds also leave out the time to read the current, run the loop and act, so add your own delays.
 
 Note also where the sensor sits. The current is measured at the motor, so everything between motor and contact, friction above all, blurs the message. A torque sensor or a spring at the output avoids much of that blur, at the price of extra parts. And if the gears are self-locking, a push from outside barely reaches the motor, and current tells you very little.
 
@@ -219,7 +221,7 @@ Note also where the sensor sits. The current is measured at the motor, so everyt
 
 </Part>
 
-<Meet interview="“Why do many legged robots use low gear ratios, and what do they give up?” Say that motor friction reflects by N and rotor inertia by N squared, so a low ratio lets the leg give way on impact and lets current estimate force. Then name the price: more current for the same torque, more heat, and a bigger motor." job="Before trusting a contact threshold, lift the robot clear, set a low current limit, and log the current while each joint moves freely in both directions, cold and warm. The spread you see is the floor under your threshold. Keep your hands out of pinch points, and do not treat this detection as a certified safety function.">
+<Meet interview="“Why do many legged robots use low gear ratios, and what do they give up?” Say that motor friction reflects by N and rotor inertia by N squared, so a low ratio lets the leg give way on impact and lets current estimate force. Then name the price: more torque needed from the motor, so more current, and a bigger, heavier motor to keep the heat down." job="Before trusting a contact threshold, lift the robot clear, set a low current limit, and log the current while each joint moves freely in both directions, cold and warm. The spread you see is the floor under your threshold. Keep your hands out of pinch points, and do not treat this detection as a certified safety function.">
 
 A minimal version of the check looks like this.
 

@@ -37,9 +37,9 @@ for i, name in enumerate("ABC"):
     f.line(x, 40, x, 66); f.box(x - 34, 66, 68, 40, name + " high", "", "soft" if name == "A" else "box")
     f.line(x, 106, x, 194); f.circle(x, 150, 5, "fill-accent")
     f.box(x - 34, 194, 68, 40, name + " low", "", "soft" if name == "B" else "box"); f.line(x, 234, x, 260)
-    f.arrow(x, 150, x + 52, 150, "accent"); f.text(x + 30, 140, name, "t-accent")
+    f.line(x, 150, x + 52, 150, "accent"); f.text(x + 30, 140, name, "t-accent")
 f.text(480, 100, "shaded: on", "", "start"); f.text(480, 124, "state A+ B-", "dim", "start")
-f.text(480, 166, "arrows: wires", "", "start"); f.text(480, 188, "to the motor", "dim", "start")
+f.text(480, 166, "lines: wires", "", "start"); f.text(480, 188, "to the motor", "dim", "start")
 f.save(NAME + "bridge")
 
 # 3: the six field directions.

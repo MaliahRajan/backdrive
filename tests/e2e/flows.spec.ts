@@ -40,8 +40,8 @@ test('practice runs a set of five to a score', async ({ page }) => {
 test('search finds a lesson by keyboard', async ({ page }) => {
   await page.goto('/learn');
   await page.keyboard.press('ControlOrMeta+k');
-  await page.locator('#search-q').fill('brain quantisation');
-  await expect(page.locator('#search-list a').first()).toContainText('Run the brain');
+  await page.locator('#search-q').fill('policy quantisation');
+  await expect(page.locator('#search-list a').first()).toContainText('Running a policy on board');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/lessons\/onnx/);
 });
@@ -79,7 +79,7 @@ test('lab kicad: thin power trace fails, wide one passes', async ({ page }) => {
   await expect(el.locator('#kc-status')).toContainText('Short circuit');
   await el.getByRole('button', { name: /Power trace bend point/ }).focus();
   for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
-  await expect(el.locator('#kc-status')).toContainText('DRC passes');
+  await expect(el.locator('#kc-status')).toContainText('Check passes');
 });
 
 test('lab robot-hat: a correct wiring brings everything up', async ({ page }) => {
@@ -151,7 +151,7 @@ test('lab lerobot: imitation reaches the goal, fails off course', async ({ page 
 
 test('lab microduck: a slow policy is caught at its stage', async ({ page }) => {
   const el = await lab(page, 'microduck');
-  await el.getByRole('button', { name: 'Huge policy' }).click();
+  await el.getByRole('button', { name: 'Slow policy' }).click();
   for (let i = 0; i < 3; i++) await el.locator('#md-step').click();
   await expect(el.locator('#md-status')).toContainText('longer than the whole 20 ms');
 });

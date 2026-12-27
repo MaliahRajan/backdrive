@@ -10,7 +10,7 @@ export default function mount(el: HTMLElement) {
   const paint = () => {
     const [modelMass, move, kp] = ['ff-mass', 'ff-move', 'ff-kp'].map((id) => Number($<HTMLInputElement>(`#${id}`).value)) as [number, number, number];
     const trace = track({ mode, modelMass, move, kp });
-    $('#ff-plot').innerHTML = plot(trace.filter((_, i) => i % 10 === 0).map((p) => [p.t, ((p.goal - p.angle) * 180) / Math.PI]), { x: [0, 2], y: [-20, 20], target: 0, label: 'Tracking error in degrees over two seconds' });
+    $('#ff-plot').innerHTML = plot(trace.filter((_, i) => i % 10 === 0).map((p) => [p.t, ((p.goal - p.angle) * 180) / Math.PI]), { x: [0, 2], y: [-35, 35], target: 0, label: 'Tracking error in degrees over two seconds' });
     const { worst, final } = errors(trace);
     const out = $('#ff-status');
     out.textContent = `Worst error ${worst.toFixed(1)}°, error at the end ${final.toFixed(1)}°.${mode === 'feedback' ? ' The model is not used, so believed mass has no effect.' : ''}`;

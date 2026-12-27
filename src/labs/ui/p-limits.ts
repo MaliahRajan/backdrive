@@ -14,10 +14,11 @@ export default function mount(el: HTMLElement) {
     const rest = tail.at(-1)!;
     const out = $('#pl-status');
     const falls = limit < 0.981;
-    out.textContent = falls ? 'The motor cannot make the 0.98 N·m it needs, so the arm drops.'
+    out.textContent = falls ? 'The motor cannot make the 0.98 N·m needed at level, so the arm sags until gravity’s torque falls to the limit.'
       : swing > 20 ? 'Still swinging hard: too much gain for this loop period.'
+      : swing > 1 ? 'Still swinging after 3 seconds, so it has not come to rest.'
       : `It rests near ${Math.abs(rest).toFixed(1)}° ${rest < 0 ? 'below' : 'above'} level.`;
-    out.className = `status ${falls || swing > 20 ? 'bad' : 'good'}`;
+    out.className = `status ${falls || swing > 20 ? 'bad' : swing > 1 ? '' : 'good'}`;
   };
   for (const id of ['pl-kp', 'pl-t', 'pl-max']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
   paint();

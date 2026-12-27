@@ -18,6 +18,7 @@ cd microduck_rl
 uv run train Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096
 ```
 
-4. Change one weight, train again, and compare the videos, not only the reward curve.
+   Watch it with `uv run play Mjlab-Velocity-Flat-MicroDuck --wandb-run-path <entity/project/run_id>`; the run path comes from your Weights & Biases run.
+4. Change one weight that no training schedule overrides, for example `air_time`, train again, and compare the videos, not only the reward curve. (`action_rate_l2` is set by a schedule further down the task file, so edit the schedule to change it.)
 
 Training can take hours and cloud GPUs cost money. Check prices before you start one.

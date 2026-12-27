@@ -1,6 +1,6 @@
 ---
-title: "Wire the"
-em: "brain"
+title: "Wiring the robot"
+em: "computer"
 summary: "How a small computer talks to a motion sensor, a chain of servos and a speaker, using one real board."
 minutes: 25
 repo: { name: "Robot HAT", url: "https://github.com/pollen-robotics/elec_RPI_Robot_HAT", license: "Apache-2.0" }
@@ -25,26 +25,27 @@ glossary:
   - { term: "Device tree overlay", def: "A file that tells Linux what hardware is attached." }
 tryIt:
   need: ["The Robot HAT repository (schematics open in KiCad)", "Optional: a Raspberry Pi Zero 2 W and the board"]
-  look: ["Which sheet holds the servo driver, and which parts switch the direction of the bus", "The audio codec and the two settings it needs in config.txt"]
+  look: ["Which sheet holds the servo driver, and which parts switch the direction of the bus", "The audio codec, and the lines it needs in config.txt"]
 links:
   - { title: "Robot HAT README and schematics", url: "https://github.com/pollen-robotics/elec_RPI_Robot_HAT" }
-  - { title: "Raspberry Pi documentation", url: "https://www.raspberrypi.com/documentation/" }
+  - { title: "config.txt (Raspberry Pi documentation)", url: "https://www.raspberrypi.com/documentation/computers/config_txt.html" }
+  - { title: "XL330-M288 voltage rating (ROBOTIS)", url: "https://emanual.robotis.com/docs/en/dxl/x/xl330-m288/" }
 ---
 
-A Raspberry Pi can think, but it has no motion sensor, no motor bus and no amplifier. The Robot HAT from Pollen Robotics adds them on one small board drawn in KiCad, so it's a good real example to read after lesson 1.
+A Raspberry Pi can think, but it has no motion sensor, no motor bus and no amplifier. The Robot HAT from Pollen Robotics adds them on one small board drawn in KiCad, so it's a good real example to read after [Board design with KiCad](/lessons/kicad).
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-The board gathers four things: an **IMU**, connectors for DYNAMIXEL-style servos, audio in and out with a microphone, and spare Qwiic sensor sockets. It also takes power from the motor connector and makes the steady voltages the computer and chips need.
+The board gathers four things: an **IMU**, connectors for DYNAMIXEL-style servos, audio in and out with a microphone, and Qwiic sensor sockets (small four-wire I²C plugs; which of them work depends on the Pi model). It also takes power from the motor connector and makes 5 V for the computer (the Pi then supplies 3.3 V to most of the chips).
 
-<Flow n="1" caption="The computer in the middle, and what the board puts around it." items={[{t:"Battery",s:"motor connector"},{t:"Robot HAT",s:"regulate and translate",hot:true},{t:"Raspberry Pi",s:"think"},{t:"IMU · servos · audio",s:"the body"}]} />
+<Flow n="1" caption="The board sits between the battery, the Raspberry Pi and the body’s parts." items={[{t:"Battery",s:"motor connector"},{t:"Robot HAT",s:"regulate and translate",hot:true},{t:"IMU · servos · audio",s:"the body"}]} />
 
 <Note label="Worth knowing:">
-Microduck, the robot in lesson 10, runs on a different computer (a Rockchip RK3566). Treat this board as a worked example of the same wiring problem, not as a promise that it is the exact board inside that robot.
+Microduck, the robot in [A whole robot](/lessons/microduck), runs on a different computer (a Rockchip RK3566). Treat this board as a worked example of the same wiring problem, not as a promise that it is the exact board inside that robot.
 </Note>
 
 <Term name="Regulator">
-A part that turns a changing input voltage into a steady lower one. The chips see 3.3 V even while the battery sags under motor load.
+A part that turns a changing input voltage into a steady lower one. This board’s main regulator makes 5 V for the Pi, which holds as the battery sags, as long as the battery stays above 5 V by a margin.
 </Term>
 
 <Turn id="robot-hat:t1" />
@@ -53,18 +54,18 @@ A part that turns a changing input voltage into a steady lower one. The chips se
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Different jobs need different links. A motion sensor sends a few numbers: **I²C** does that on two shared wires. Smart servos sit on one long **serial bus** and are addressed by ID. Sound is a continuous stream of samples, which goes over **I²S**, while I²C is used only to configure the audio chip.
+Different jobs need different links. A motion sensor sends a few numbers: **I²C** does that on two shared wires. Smart servos sit on one long **serial bus**, driven by the computer’s serial port (its UART), and are addressed by ID. Sound is a continuous stream of samples, which goes over **I²S**, while I²C is used only to configure the audio chip, called the codec.
 
 | Job | Link | Why |
 | --- | --- | --- |
 | Read the IMU | I²C | Few wires, small messages, several devices |
-| Command servos | Serial, TTL or RS-485 | One cable chain, each servo has an ID |
+| Command servos | Serial: TTL (one data wire) or RS-485 (a pair) | One cable chain, each servo has an ID |
 | Play sound | I²S + I²C | Samples on one, settings on the other |
 
-<Example k="2.1" title="One wire, two directions" problem="The computer's serial port has separate send and receive pins. A TTL servo bus has a single data wire. How can they share it?" steps={[{do:"Only one side may speak at a time",math:"half duplex"},{do:"A driver chip connects the send pin only while sending",why:"Otherwise the computer's idle output would fight the servo's reply."},{do:"After the last byte, switch to listening",why:"The servo answers quickly, so the switch must be prompt."}]} answer="A small bus driver flips the wire between sending and listening. On this board the direction follows the transmit line." />
+<Example k="2.1" title="One wire, two directions" problem="The computer's serial port has separate send and receive pins. A TTL servo bus has a single data wire. How can they share it?" steps={[{do:"Only one side may speak at a time",math:"half duplex"},{do:"Buffers connect the send pin to the wire only while it is needed",why:"Otherwise the computer's idle output would fight the servo's reply."},{do:"Let the send line itself choose the direction",why:"On this board a low bit switches the transmit buffer on. A high bit, or silence, switches it off: a resistor holds the wire high and the receiver listens."}]} answer="Two small buffers and a transistor turn the wire round automatically. Some other boards use a separate direction pin, which software must release promptly after the last byte." />
 
 <Term name="Half duplex">
-Both sides can talk, but not at the same time, like a walkie-talkie.
+Both directions share one wire, so only one device may talk at a time. The others listen.
 </Term>
 
 <Turn id="robot-hat:t2" />
@@ -87,12 +88,13 @@ Testing a new board one function at a time, so each fault has only one likely ca
 
 </Part>
 
-<Meet interview="'Your servo bus works with one servo but not with five.' Talk about shared IDs, supply sag under load and cable quality." job="On a Pi, audio needs I²S switched on and the codec's overlay loaded. The board's README gives these lines for /boot/firmware/config.txt. The overlay has to be compiled and copied first; follow the README for that.">
+<Meet interview="'Your servo bus works with one servo but not with five.' Talk about shared IDs, supply sag under load and cable quality." job="On a Pi, audio needs I²C and I²S switched on, the codec’s overlay loaded and the codec’s clock set at start-up. Compile and copy tlv320aic3104.dts as the README describes, add these lines to /boot/firmware/config.txt, and run firmware/aic3104-init.sh at start-up. (The README prints tlv320aic3x; the file it builds, and the repository’s own config.txt, use tlv320aic3104.) Not tested on hardware for this course.">
 
 ```ini
+dtparam=i2c_arm=on
 dtparam=i2s=on
 dtparam=audio=off
-dtoverlay=tlv320aic3x
+dtoverlay=tlv320aic3104
 ```
 
 ```bash

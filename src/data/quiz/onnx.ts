@@ -1,7 +1,7 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "On the robot, two inputs are fed in the wrong order. What happens?", right: "It runs without error and behaves badly", wrong: ["The file refuses to load", "ONNX Runtime reorders them", "Only speed changes"], why: "The network cannot know what a number was meant to be." },
+    { q: "On the robot, two numbers in the observation are swapped. What happens?", right: "It runs without error and behaves badly", wrong: ["The file refuses to load", "ONNX Runtime reorders them", "Only speed changes"], why: "The network cannot know what a number was meant to be." },
     { q: "How long is one tick at 100 Hz?", right: "10 ms", wrong: ["100 ms", "20 ms", "1 ms"], why: "1000 ms divided by 100." },
     { q: "Going from 32-bit to 8-bit weights makes them take…", right: "About a quarter of the space", wrong: ["Half the space", "The same space", "An eighth of the space"], why: "8 is a quarter of 32." },
   ],

@@ -1,6 +1,6 @@
 ---
-title: "Model your"
-em: "robot"
+title: "Robot description"
+em: "files"
 summary: "Turn a physical robot into numbers a simulator understands, reading Microduck's real model files."
 minutes: 25
 repo: { name: "microduck_rl", url: "https://github.com/pollen-robotics/microduck_rl", license: "Apache-2.0" }
@@ -10,11 +10,11 @@ parts:
   - { title: "Motors that behave like motors", goal: "Explain why the actuator model decides whether training transfers." }
 remember:
   - "A model is a tree: each body hangs from a parent."
-  - "A joint needs an axis, a range and friction values."
+  - "A realistic joint model states its axis, range and friction."
   - "Position commands go through a gain and a force limit, not instantly to the angle."
   - "Visual shapes and collision shapes can differ."
 recap:
-  - { head: "Structure", points: ["worldbody, then nested bodies", "Geoms give shape and mass"] }
+  - { head: "Structure", points: ["worldbody, then nested bodies", "Geoms give shape; inertial gives mass"] }
   - { head: "Joints", points: ["Hinge with axis and range", "Damping, friction loss, armature"] }
   - { head: "Actuators", points: ["Position actuator: kp and forcerange", "Fit the values to the real servo"] }
 glossary:
@@ -32,11 +32,11 @@ links:
   - { title: "BAM: better actuator models", url: "https://github.com/Rhoban/bam" }
 ---
 
-The simulator from lesson 4 knows nothing about your robot until you write it down. MuJoCo reads **MJCF**, an XML format. You'll read the one for Microduck, a small two-legged robot, and build a leg of your own.
+A physics simulator knows nothing about your robot until you write it down. MuJoCo, the simulator used later in this course, reads **MJCF**, an XML format. You'll read the one for Microduck, a small two-legged robot, and build a leg of your own.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A robot is a **tree**. The trunk is the root; each leg is a chain hanging from it; the head is another. In MJCF you nest a `<body>` inside its parent, and put a `<joint>` in the child to say how it can move relative to that parent.
+A robot is a **tree**. The trunk is the root; each leg is a chain hanging from it; the head is another. In MJCF you nest a `<body>` inside its parent, and put a `<joint>` in the child to say how it can move relative to that parent. A `<geom>` gives a body a shape, either for looks or for contact: Microduck’s file puts them in two classes, `visual` (detailed meshes that never collide) and `collision`. An `<inertial>` element gives its mass and inertia; without one, MuJoCo works them out from the shapes.
 
 <Flow n="1" caption="One Microduck leg as a chain, from the trunk down." items={[{t:"trunk",hot:true},{t:"hip yaw"},{t:"hip roll"},{t:"hip pitch"},{t:"knee"},{t:"ankle"}]} />
 
@@ -50,7 +50,7 @@ The parent and child structure of a robot. Moving a joint moves everything below
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A **hinge** turns about one axis. Its `range` says how far, in radians in Microduck's files. The range should match what the real parts allow, or the simulator will learn moves the robot can't make.
+A **hinge** turns about one axis. Its `range` says how far. MJCF uses degrees unless the file says otherwise; Microduck’s files use radians. The range should match what the real parts allow, or the simulator will learn moves the robot can't make.
 
 | Joint | Range in the model | In degrees |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ A **hinge** turns about one axis. Its `range` says how far, in radians in Microd
 | left_hip_pitch | ±1.571 | ±90° |
 | left_knee | ±1.571 | ±90° |
 
-<Lab id="robot-model" title="Build a two-joint leg" note="A side view in a flat plane. The XML shows the matching MJCF structure; a full model also needs masses, inertia and collision shapes." />
+<Lab id="robot-model" title="Build a two-joint leg" note="A side view in a flat plane, with the matching MJCF structure. MuJoCo would work out mass and inertia from these capsules, assuming the density of water, and use them for collision. A real model should give measured masses and inertias. There is no floor here." />
 
 <Term name="Forward kinematics">
 Working out where the foot is from the joint angles. It's the sum done in the drawing above.
@@ -71,16 +71,16 @@ Working out where the foot is from the joint angles. It's the sum done in the dr
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Commanding 30° doesn't put a joint at 30°. The motor pushes in proportion to the error (`kp`), up to a limit (`forcerange`), while damping and friction resist. Microduck's chosen settings are:
+Commanding 30° doesn't put a joint at 30°. The motor pushes in proportion to the error (`kp`), up to a limit (`forcerange`), while damping and friction resist. The XML file sets these values for every joint, in a default class named `chosen_actuator`. They give plain MuJoCo a simple position motor:
 
 ```xml
 <joint damping="0.053" frictionloss="0.0048" armature="0.0018"/>
 <position kp="0.55" kv="0.0" forcerange="-0.96 0.96"/>
 ```
 
-<Example k="3.1" title="Where does the joint settle?" problem="A joint with kp = 0.55 N·m per radian holds against a steady 0.055 N·m load. How far short of its target does it stop?" steps={[{do:"Balance motor torque and load",math:"kp × error = 0.055"},{do:"Solve for error",math:"error = 0.055 ÷ 0.55 = 0.1 rad"}]} answer="About 0.1 rad, or 5.7°. A policy trained with a perfect motor would not expect this sag." />
+<Example k="3.1" title="Where does the joint settle?" problem="A joint with kp = 0.55 N·m per radian holds against a steady 0.055 N·m load. Ignore friction. How far short of its target does it stop?" steps={[{do:"Balance motor torque and load",math:"kp × error = 0.055"},{do:"Solve for error",math:"error = 0.055 ÷ 0.55 = 0.1 rad"}]} answer="About 0.1 rad, or 5.7°. A policy trained with a perfect motor would not expect this sag." />
 
-The repository goes further and uses a detailed actuator model, BAM, with voltage control and load-dependent friction.
+Training does not use these numbers. It replaces them with a more detailed actuator model, BAM, which computes torque from voltage and has friction that changes with load.
 
 <Term name="System identification">
 Measuring a real part and adjusting the model until both behave alike.
@@ -90,7 +90,7 @@ Measuring a real part and adjusting the model until both behave alike.
 
 </Part>
 
-<Meet interview="'Why does your simulated robot look right but train badly?' Mention wrong inertias, missing limits, self-collision and an idealised motor." job="Loading a model and printing its joints is the fastest sanity check. Run it from inside the folder holding the XML and its meshes.">
+<Meet interview="'Why does your simulated robot look right but train badly?' Mention wrong inertias, missing limits, self-collision and an idealised motor." job="Loading a model and printing its joints is the fastest sanity check. Run it from inside the folder holding the XML and its meshes. The first line is the free joint that lets the trunk move anywhere: its two zeros mean no limits, not no movement. The other ranges are in radians.">
 
 ```python
 import mujoco

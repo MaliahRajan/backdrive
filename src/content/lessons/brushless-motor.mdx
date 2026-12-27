@@ -40,9 +40,9 @@ links:
   - { title: "ODrive: controller documentation", url: "https://docs.odriverobotics.com/v/latest/manual/control.html", note: "The current, velocity and position loops of a real driver, and how it sets a torque constant from Kv." }
 ---
 
-You want a small, strong motor for a robot's hip. You order a brushless one, and it arrives with **three wires**. You touch two of them to a battery. The rotor snaps to one position and stops, the wires get warm, and nothing else happens.
+You want a small, strong motor for a robot's hip. You order a brushless one, and it arrives with **three wires**. You connect two of them to a bench supply set to a low voltage, with the current limit at 0.5 A. The rotor snaps to one position and stops, the wires slowly warm, and nothing else happens.
 
-Nothing is broken. A brushed motor spins from a battery because it carries its own switch inside: brushes rubbing on a commutator move the current to the right coil as the shaft turns. A brushless motor has thrown that switch away. It will turn only if something outside keeps moving the current along, at the right moment, for as long as you want motion.
+Nothing is broken. (Never touch the wires straight to a battery: the winding resistance is so low that the current can burn the motor or the battery.) A brushed motor spins from a battery because it carries its own switch inside: brushes rubbing on a commutator move the current to the right coil as the shaft turns. A brushless motor has thrown that switch away. It will turn only if something outside keeps moving the current along, at the right moment, for as long as you want motion.
 
 That something is electronics. This lesson is about what it has to do.
 
@@ -50,7 +50,7 @@ That something is electronics. This lesson is about what it has to do.
 
 The brushed motor from the last lesson has coils on the part that turns and magnets on the part that stays still. A **brushless** motor swaps them. The permanent magnets sit on the **rotor**, the turning part. The coils sit on the **stator**, the fixed part. Coils that do not move can be wired straight to the outside world, so nothing has to rub.
 
-That buys three things. There are no brushes to wear out or spark. The heat is made in the stator, which touches the motor's case, so it escapes more easily. And the rotor carries no windings that need power.
+That buys three things. There are no brushes to wear out or spark. The heat is made in the stator, which is fixed to the mounting, so it has a solid path out. (Many robot motors are outrunners, with the magnets on an outer shell that spins around the coils. The electronics is the same.) And the rotor carries no windings that need power.
 
 The coils are grouped into three sets called A, B and C. Picture them spaced a third of a circle apart.
 
@@ -58,7 +58,7 @@ The coils are grouped into three sets called A, B and C. Picture them spaced a t
 
 <Figure n={1} src="brushless-motor/section" alt="Cross-section of a motor: a magnet rotor in the middle and three coils A, B and C spaced 120 degrees apart around it." caption="The simplest layout, with one north and one south pole. The arrow is the direction of the rotor magnet." />
 
-In the common star connection, the three windings meet at one point inside the motor. Send current in through one wire and out through another, and two windings make a magnetic field pointing in one particular direction. The rotor magnet turns to line up with it, like a compass needle. That is the snap you saw with the battery.
+In the common star connection, the three windings meet at one point inside the motor. Send current in through one wire and out through another, and two windings make a magnetic field pointing in one particular direction. The rotor magnet turns to line up with it, like a compass needle. That is the snap you saw with the supply.
 
 To keep the rotor turning, the field must keep moving **ahead** of it. If the field moves only when the rotor has nearly caught up, the rotor never catches it.
 
@@ -102,7 +102,7 @@ The box of switches with its microcontroller is the **ESC**, electronic speed co
 
 <Predict q="Three on/off sensors can form eight codes. How many appear as a healthy motor turns?">
 
-**Six.** 000 and 111 never happen, because the three half-circles the sensors watch cannot all miss, or all contain, the north pole. Each of the other six codes covers 60 electrical degrees, matching the six switch states. Seeing 000 or 111 means a broken wire or sensor.
+**Six.** 000 and 111 never happen, because the three half-circles the sensors watch cannot all miss, or all contain, the north pole. Each of the other six codes covers 60 electrical degrees, matching the six switch states. With this spacing, seeing 000 or 111 means a fault such as a broken wire or sensor.
 
 </Predict>
 
@@ -120,7 +120,7 @@ The strength of the current is set separately, by switching the active pair on a
 
 Some drivers have no Hall sensors. A turning magnet induces a voltage, the **back-EMF**, in every winding, including the one that is switched off. Watching that idle wire tells the driver when to switch. This is **sensorless** commutation. Its weakness is that back-EMF is proportional to speed: at rest there is nothing to watch. A sensorless drive starts by stepping the field blindly and hoping the rotor follows. That is fine for a fan and poor for a leg joint that must hold still under load.
 
-<Lab id="bldc-commutate" title="Turn the rotor, watch the field" note="An idealised motor with one pole pair and a fixed current. Start in six-step and drag the rotor angle; then add an angle error, and switch to FOC." />
+<Lab id="bldc-commutate" title="Turn the rotor, watch the field" note="An idealised motor with one pole pair and a fixed current. Start in six-step and move the rotor angle. Then try the other method, field-oriented control (FOC), and an angle error (the controller being wrong about where the rotor is); Part 4 explains both." />
 
 <Turn id="brushless-motor:t2" />
 
@@ -128,7 +128,7 @@ Some drivers have no Hall sensors. A turning magnet induces a voltage, the **bac
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Motor listings lead with one number: **Kv**. It is the speed in revolutions per minute, with no load, for each volt applied. An example motor marked Kv 100, on a 24 V supply, would spin at about 100 × 24 = 2400 rpm with nothing attached. Real motors come in a little under, because friction and resistance take their share. (This Kv is not a controller gain. The letters are an unfortunate clash.)
+Motor listings put one number first: **Kv**. It is the speed in revolutions per minute, with no load, for each volt applied. An example motor marked Kv 100, on a 24 V supply, would spin at about 100 × 24 = 2400 rpm with nothing attached. Real motors come in a little under, because friction and resistance take their share. (This Kv is not a controller gain. The letters are an unfortunate clash.)
 
 <Term name="Kv">No-load rpm per volt. A high Kv winding is fast and weak per amp; a low Kv winding is slow and strong per amp.</Term>
 
@@ -136,17 +136,17 @@ Kv is the back-EMF constant written upside down, in unusual units. In SI units, 
 
 K<sub>t</sub> = 60 / (2π × K<sub>v</sub>) ≈ 9.55 / K<sub>v</sub>
 
-Treat the result as an estimate. It assumes a particular way of counting the current. ODrive's documentation, for instance, sets the torque constant to about **8.27 / Kv**, because its current is measured differently, as the peak current in a phase of a sinusoidal drive. The two differ by a factor of √3/2. Before trusting a torque figure, find out which current it means.
+Treat the result as an estimate. 9.55 / Kv is torque per amp of steady current flowing in through one wire and out through another, as in six-step, with Kv measured between two wires. ODrive's documentation, for instance, sets the torque constant to about **8.27 / Kv**, because its current is measured differently, as the peak current in a phase of a sinusoidal drive. The two differ by a factor of √3/2. Before trusting a torque figure, find out which current it means.
 
 <Figure n={5} src="brushless-motor/kv" alt="Kt falling along a curve as Kv rises: 0.191 at Kv 50, 0.095 at Kv 100 and 0.032 at Kv 300." caption="Torque per amp is inversely proportional to Kv, using the ideal formula." />
 
-<Example k="3.1" title="Holding the course joint directly" problem="The joint needs 0.981 N·m to stay level. Use the Kv 100 example motor, with 0.5 Ω between two of its wires, and no gearbox. Find the current and the heat." steps={[{ do: 'Torque constant', math: 'Kt = 9.55 / 100 = 0.0955 N·m/A' }, { do: 'Current for the load', math: 'I = 0.981 / 0.0955 = 10.3 A' }, { do: 'Heat in the copper', math: 'I² × R = 10.3² × 0.5 = 52.8 W', why: 'The joint is not moving, so none of the electrical power becomes useful work. All of it is heat.' }]} answer="About 10 A and 53 W, just to stand still." />
+<Example k="3.1" title="Holding the course joint directly" problem="The joint needs 0.981 N·m to stay level. Use the Kv 100 example motor, with 0.5 Ω between two of its wires, and no gearbox. Find the current and the heat." steps={[{ do: 'Torque constant', math: 'Kt = 9.55 / 100 = 0.0955 N·m/A' }, { do: 'Current for the load', math: 'I = 0.981 / 0.0955 = 10.3 A' }, { do: 'Heat in the copper', math: 'I² × R = 10.27² × 0.5 = 52.8 W', why: 'The joint is not moving, so none of the electrical power becomes useful work. All of it is heat.' }]} answer="About 10 A and 53 W, just to stand still." />
 
 That is a lot of heat for a small motor. The tempting fix is a lower Kv, which needs fewer amps.
 
 <Predict q="You rewind the same motor to Kv 50, using the same total amount of copper. The current to hold the joint halves. What happens to the heat?">
 
-**It stays the same.** Halving Kv means twice as many turns of wire that is half as thick. That wire is twice as long with half the cross-section, so resistance goes up **four times**. Half the current squared is one quarter, and one quarter times four is one.
+**It stays the same.** Halving Kv means twice as many turns, so each wire can have only half the cross-section to fit the same copper. That wire is twice as long with half the cross-section, so resistance goes up **four times**. Half the current squared is one quarter, and one quarter times four is one.
 
 </Predict>
 
@@ -174,7 +174,7 @@ The worst lead is 30° away from ideal, so torque drops to sin 60° = **0.866** 
 
 <Figure n={6} src="brushless-motor/ripple" alt="Torque against electrical angle: field-oriented control is flat at 1.0, six-step dips to 0.866 every 60 degrees." caption="The same current, two ways of aiming it. A sine-wave motor is assumed, and switching is taken to be instant." />
 
-This rise and fall is **torque ripple**. At speed the rotor's inertia smooths it out. When a robot joint creeps, or holds a camera, you feel it. A real trapezoidal motor is flatter than this curve in theory, though current cannot jump instantly from one winding to another, so there are still bumps at each switch.
+This rise and fall is **torque ripple**. At speed the rotor's inertia smooths it out. When a robot joint creeps, or holds a camera, you feel it. A motor with trapezoidal back-EMF would in theory give flat torque under six-step. In practice current cannot jump instantly from one winding to another, so there are still bumps at each switch.
 
 <Term name="Torque ripple">A repeating rise and fall of torque as the shaft turns, although the commanded current is steady.</Term>
 
@@ -193,17 +193,17 @@ All of that depends on the angle. If the driver's idea of the angle is wrong by 
 
 <Figure n={7} src="brushless-motor/error" alt="A cosine curve: full torque at zero angle error, none at 90 degrees, and full torque backwards at 180 degrees." caption="Torque against the error in the angle the driver believes. Beyond 90° the motor pushes the wrong way." />
 
-<Example k="4.1" title="A crooked sensor" problem="A position sensor is mounted 3° off on the shaft of a motor with 14 pole pairs. What share of the torque is left?" steps={[{ do: 'Convert the error to electrical degrees', math: '3 × 14 = 42°', why: 'Pole pairs magnify every mechanical error.' }, { do: 'Take the cosine', math: 'cos 42° = 0.743' }, { do: 'Find the current needed for the old torque', math: '1 / 0.743 = 1.35 times', why: 'And heat grows with current squared: 1.35² is about 1.8 times.' }]} answer="74% of the torque per amp, or 1.8 times the heat for the same torque." />
+<Example k="4.1" title="A crooked sensor" problem="After calibration, the driver’s stored sensor offset is wrong by 3° at the shaft of a motor with 14 pole pairs. What share of the torque is left?" steps={[{ do: 'Convert the error to electrical degrees', math: '3 × 14 = 42°', why: 'Pole pairs magnify every mechanical error.' }, { do: 'Take the cosine', math: 'cos 42° = 0.743' }, { do: 'Find the current needed for the old torque', math: '1 / 0.743 = 1.35 times', why: 'And heat grows with current squared: 1.35² is about 1.8 times.' }]} answer="74% of the torque per amp, or 1.8 times the heat for the same torque." />
 
 <Run file="brushless-motor/03_ripple.py" title="Ripple and angle error" />
 
 This is why a driver **calibrates**: it applies a known field, reads where the sensor says the rotor settled, and stores the offset. A position sensor fine enough for FOC is usually an encoder, which has its own lesson.
 
-FOC must also be fast. The angle changes pole-pairs times faster than the shaft.
+FOC must also be fast. The electrical angle turns faster than the shaft, by a factor equal to the number of pole pairs.
 
 <Run file="brushless-motor/04_timing.py" title="How little time there is" />
 
-At 3000 rpm one six-step sector lasts under half a millisecond, and at an example loop rate of 20 kHz FOC gets 57 updates per electrical turn. That work belongs on the motor driver's microcontroller, close to the current sensors. Your robot's main computer sends it a torque, speed or position.
+At 3000 rpm, with 7 pole pairs, one six-step sector lasts under half a millisecond, and at an example loop rate of 20 kHz FOC gets 57 updates per electrical turn. That work belongs on the motor driver's microcontroller, close to the current sensors. Your robot's main computer sends it a torque, speed or position.
 
 | Compared | Six-step | FOC |
 | --- | --- | --- |
@@ -219,7 +219,7 @@ In between sits **sinusoidal commutation**: smooth sine-wave voltages timed from
 
 </Part>
 
-<Meet interview="“What is the difference between trapezoidal control and FOC, and when would you pay for FOC?” Say that both keep the stator field ahead of the rotor magnet; six-step chooses among six directions, FOC aims continuously at 90°. Then name what FOC costs (a fine angle, phase current sensing, a fast loop) and what it gives (smooth low-speed torque and direct torque control)." job="First power-up of a new motor and driver: clamp the motor, leave the shaft bare, use a bench supply with a low current limit, and set the driver's own current limit low. Enter the pole pairs, run the driver's calibration, then command a very small torque or speed. Buzzing, jerking or heat with no motion usually points to wrong pole pairs, a wrong sensor offset or swapped wires. Cut power and check. This procedure has not been run on hardware for this lesson; follow your driver's manual.">
+<Meet interview="“What is the difference between trapezoidal control and FOC, and when would you pay for FOC?” Say that both keep the stator field ahead of the rotor magnet; six-step chooses among six directions, FOC aims continuously at 90°. Then name what FOC costs (a fine angle, phase current sensing, a fast loop) and what it gives (smooth low-speed torque and direct torque control)." job="First power-up of a new motor and driver: clamp the motor, leave the shaft bare, use a bench supply with a low current limit, and set the driver's own current limit low. Enter the pole pairs, run the driver's calibration, then command a very low speed, with a low speed limit set. (A torque command on a bare shaft can spin it up to full speed.) Buzzing, jerking or heat with no motion usually points to wrong pole pairs, a wrong sensor offset or swapped wires. Cut power and check. This procedure has not been run on hardware for this lesson; follow your driver's manual.">
 
 The commutation step of a six-step driver fits in a few lines.
 

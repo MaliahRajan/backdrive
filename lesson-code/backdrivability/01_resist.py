@@ -19,7 +19,10 @@ def push(a, speed, accel=0.0, shorted=False):
     at_motor = (a["N"] * a["friction"]
                 + a["N"] ** 2 * (a["b"] + brake) * speed
                 + a["N"] ** 2 * a["J"] * accel)
-    return at_motor / backward(a["eta"]) + a["drag"]
+    back = backward(a["eta"])
+    if back <= 1e-9:
+        return float("inf")                  # the gears are locked from this side
+    return at_motor / back + a["drag"]
 
 
 if __name__ == "__main__":

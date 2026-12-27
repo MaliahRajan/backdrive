@@ -30,7 +30,7 @@ p = Plot((0, 1), (0, 0.6), "time (s)", "angle (rad)", xticks=5, yticks=3)
 p.hline(0.5)
 for torque, cls in [(0.2, "line"), (1.0, "accent"), (5.0, "second")]:
     p.series(angle(limits.run(gain(torque), seconds=1.0)), cls)
-p.label(0.6, 0.30, "dark: accept 0.2 N·m", "dim"); p.label(0.6, 0.23, "accept 1 N·m"); p.label(0.6, 0.16, "accept 5 N·m", "t-second")
+p.label(0.6, 0.30, "thin: accept 0.2 N·m", "dim"); p.label(0.6, 0.23, "accept 1 N·m"); p.label(0.6, 0.16, "accept 5 N·m", "t-second")
 p.save("lqr/weights")
 
 p = Plot((0.2, 1.4), (1.4, 2.8), "fixed gain", "total cost from x = 1", xticks=6, yticks=4)
@@ -43,7 +43,7 @@ history = lqr.riccati(*lqr.model(), *lqr.weights())[2]
 p = Plot((0, 40), (0, 10), "steps back from the end", "gain", xticks=4, yticks=5)
 p.series([(n + 1, k[0]) for n, k in enumerate(history[:40])], "accent")
 p.series([(n + 1, 10 * k[1]) for n, k in enumerate(history[:40])], "second")
-p.label(28, 9.0, f"k1 ends at {history[-1][0]:.2f}"); p.label(28, 5.8, f"10 × k2 ends at {10 * history[-1][1]:.2f}", "t-second", "middle")
+p.label(28, 9.0, f"angle gain ends at {history[-1][0]:.2f}"); p.label(28, 5.8, f"10 × speed gain ends at {10 * history[-1][1]:.2f}", "t-second", "middle")
 p.save("lqr/converge")
 
 p = Plot((0, 1), (0, 0.8), "time (s)", "angle (rad)", xticks=5, yticks=4)
@@ -51,7 +51,7 @@ p.hline(0.5)
 K = gain()
 for k, cls in [((10, 0.2), "line"), ((10, 1.5), "second"), (K, "accent")]:
     p.series(angle(limits.run(k, seconds=1.0)), cls)
-p.label(0.55, 0.3, "dark: PD, Kd 0.2", "dim"); p.label(0.55, 0.22, "PD, Kd 1.5", "t-second"); p.label(0.55, 0.14, "LQR")
+p.label(0.55, 0.3, "thin: PD, Kd 0.2", "dim"); p.label(0.55, 0.22, "PD, Kd 1.5", "t-second"); p.label(0.55, 0.14, "LQR")
 p.save("lqr/compare")
 
 

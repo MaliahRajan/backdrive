@@ -3,7 +3,7 @@ import StudyLayout from '../../layouts/StudyLayout.astro';
 import Folder from '../../components/art/Folder.astro';
 import { FREE_LESSONS } from '../../lib/access';
 import { allLessons, fullTitle } from '../../lib/lessons';
-import { curriculum, fieldOf, moduleLabel } from '../../data/curriculum';
+import { curriculum, fieldOf, moduleLabel, levelOf } from '../../data/curriculum';
 
 export function getStaticPaths() {
   return curriculum.map((m) => ({ params: { id: m.id }, props: { m } }));
@@ -46,6 +46,7 @@ const [start, last] = at < 0 ? ['', m.name] : [m.name.slice(0, at), m.name.slice
             <span class="mrow-body">
               <span class="mrow-title">{lesson ? fullTitle(lesson.data) : title}</span>
               {lesson && <span class="mrow-line">{lesson.data.summary}</span>}
+              <span class="mrow-level">{levelOf(slug)}</span>
             </span>
             {lesson && <span class="mrow-state" data-state></span>}
             <span class:list={['pill', !lesson ? 'soon' : free ? 'free' : 'pro']}>{!lesson ? 'Coming' : free ? 'Free' : 'Pro'}</span>

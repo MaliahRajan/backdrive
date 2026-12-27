@@ -1,5 +1,5 @@
 import { html, slider } from '../dom';
-import { gapMm, minWidthMm, type Pt } from '../logic/kicad';
+import { gapMm, minWidthMm, padGapMm, type Pt } from '../logic/kicad';
 
 /** A 20 × 12 mm patch of board drawn at 30 px per mm. */
 export default function mount(el: HTMLElement) {
@@ -13,8 +13,8 @@ export default function mount(el: HTMLElement) {
     </svg>
     ${slider('kc-pw', 'Power width (mm)', 0.2, 2, 0.05, 0.25)}
     ${slider('kc-sw', 'Signal width (mm)', 0.15, 1, 0.05, 0.25)}
-    ${slider('kc-amps', 'Current (A)', 0.1, 4, 0.1, 1.5)}
-    <p class="label">Drag the white points, or focus one and use the arrow keys.</p>
+    ${slider('kc-amps', 'Power trace current (A)', 0.1, 3.9, 0.1, 1.5)}
+    <p class="label">Orange is power, cream is signal. Drag the white points, or focus one and use the arrow keys.</p>
     <p class="status" role="status" id="kc-status"></p>`);
   const power: Pt[] = [{ x: 2, y: 8 }, { x: 10, y: 4.5 }, { x: 18, y: 8 }];
   const signal: Pt[] = [{ x: 2, y: 4 }, { x: 10, y: 4 }, { x: 18, y: 4 }];
@@ -63,14 +63,14 @@ export default function mount(el: HTMLElement) {
     $('#kc-power').setAttribute('points', pts(power)); $('#kc-power').setAttribute('stroke-width', String(pw * 30));
     $('#kc-signal').setAttribute('points', pts(signal)); $('#kc-signal').setAttribute('stroke-width', String(sw * 30));
     handles.forEach((h, i) => { const p = i ? signal[1]! : power[1]!; h.setAttribute('cx', String(p.x * 30)); h.setAttribute('cy', String(p.y * 30)); });
-    const need = minWidthMm(amps), gap = gapMm(power, pw, signal, sw);
+    const need = minWidthMm(amps), gap = Math.min(gapMm(power, pw, signal, sw), padGapMm(power, pw, [signal[0]!, signal[2]!], 0.5), padGapMm(signal, sw, [power[0]!, power[2]!], 0.5));
     const errors: string[] = [];
     if (pw < need) errors.push(`Power trace too thin: ${amps} A needs at least ${need.toFixed(2)} mm.`);
-    if (gap <= 0) errors.push('Short circuit: the two traces touch.');
-    else if (gap < 0.2) errors.push(`Clearance violation: ${gap.toFixed(2)} mm, the rule is 0.20 mm.`);
+    if (gap <= 0) errors.push('Short circuit: copper from the two nets touches.');
+    else if (gap < 0.2 - 1e-9) errors.push(`Clearance violation: ${gap.toFixed(2)} mm, the rule is 0.20 mm.`);
     const status = $('#kc-status');
     status.className = `status ${errors.length ? 'bad' : 'good'}`;
-    status.textContent = errors.length ? `DRC: ${errors.join(' ')}` : `DRC passes. Needed width ${need.toFixed(2)} mm, closest gap ${gap.toFixed(2)} mm.`;
+    status.textContent = errors.length ? `Check: ${errors.join(' ')}` : `Check passes. Needed width ${need.toFixed(2)} mm, closest gap ${gap.toFixed(2)} mm.`;
     for (const id of ['kc-pw', 'kc-sw', 'kc-amps']) $(`#${id}-out`).textContent = String(val(id));
   }
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));

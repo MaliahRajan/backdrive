@@ -12,7 +12,7 @@ remember:
   - "Open loop plays a plan and never checks the result, so it is only as good as its prediction."
   - "Closed loop measures, compares with the target and corrects, again and again."
   - "Feedback can only be as accurate as the sensor it trusts."
-  - "Negative feedback shrinks the error. A reversed sign turns it into positive feedback, which grows it."
+  - "Negative feedback pushes against the error. A reversed sign turns it into positive feedback, which grows it. A reversed sign turns it into positive feedback, which grows it."
 recap:
   - { head: "Two ways to command", points: ["Open loop: predict, then send", "Closed loop: measure, compare, correct", "Disturbance: an influence you did not command"] }
   - { head: "The loop", points: ["Sensor reads the joint", "Controller turns error into a command", "Actuator moves the plant"] }
@@ -21,9 +21,9 @@ glossary:
   - { term: "Plant", def: "The thing being controlled, here the motor's load: the joint and its arm." }
   - { term: "Actuator", def: "The part that turns a command into physical action, such as a motor with its driver." }
   - { term: "Sensor", def: "The part that measures what the plant is really doing, such as an encoder." }
-  - { term: "Open loop", def: "Control that sends commands without using a measurement of the result." }
+  - { term: "Open loop", def: "Sending commands without using a measurement of the result to correct them." }
   - { term: "Closed loop", def: "Control whose commands depend on the measured result. Also called feedback control." }
-  - { term: "Disturbance", def: "An outside influence on the plant that the controller did not command." }
+  - { term: "Disturbance", def: "An outside influence on the system that the controller did not command, such as a knock or an extra load." }
   - { term: "Negative feedback", def: "Correction that opposes the error, so the error shrinks." }
   - { term: "Positive feedback", def: "Action that reinforces a change, so the change grows." }
 tryIt:
@@ -35,12 +35,12 @@ watch:
 links:
   - { title: "Feedback Systems, by Åström and Murray", url: "https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers", note: "A university textbook free to read online. Its first chapter introduces feedback and feedforward." }
   - { title: "ros2_control: getting started", url: "https://control.ros.org/rolling/doc/getting_started/getting_started.html", note: "How a robot framework organises reading hardware, running controllers and writing commands." }
-  - { title: "XL330-M288 in ROBOTIS Docs", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "A small servo with a built-in angle sensor, a position reading you can read back, and several control modes." }
+  - { title: "XL330-M288 in ROBOTIS Docs", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "A small servo with a built-in angle sensor, a position you can read back, and several control modes." }
 ---
 
 You want a robot joint to turn to 30 degrees. You know the arm: its weight, its length, how much friction the bearing has. So you do the sums, work out how hard the motor should push and for how long, send that to the motor, and walk away.
 
-On your desk it lands on 30 degrees. Then someone brushes against it, or the grease gets cold and stiff, or you hang a slightly different gripper on the end. The motor does exactly what you told it to. The arm ends up somewhere else, and **nothing in your robot knows**.
+Suppose it lands on 30 degrees. Then someone brushes against it, or the grease gets cold and stiff, or you hang a slightly different gripper on the end. The motor does exactly what you told it to. The arm ends up somewhere else, and **nothing in your robot knows**.
 
 The cure is not a better sum. It is to look. This lesson is about the difference between those two approaches, and it is the idea underneath every controller in this module.
 
@@ -48,7 +48,7 @@ The cure is not a better sum. It is to look. This lesson is about the difference
 
 The joint used in these control lessons is a 0.5 kg weight on a light rod, 0.2 m from a motor. For now it lies flat on a table, so gravity does not pull it round. The motor produces **torque**, a turning force measured in newton metres (N·m).
 
-Two numbers describe how the joint responds. The **moment of inertia**, J, says how hard it is to spin up: mass × distance², here 0.5 × 0.2² = 0.02 kg·m². The **friction** b says how strongly motion is resisted: 0.05 N·m for every radian per second of speed. A radian is the angle unit used in formulas; 180 degrees is π radians.
+Two numbers describe how the joint responds. The **moment of inertia**, J, says how hard it is to spin up: mass × distance², here 0.5 × 0.2² = 0.02 kg·m². The **friction** b says how strongly motion is resisted: 0.05 N·m for every radian per second of speed. This is a simplification: a real joint also has some friction that does not fade as it slows, and it may stick. The simple form keeps the sums clear. A radian is the angle unit used in formulas; 180 degrees is π radians.
 
 With those numbers you can predict. Push with a steady 0.1 N·m, then reverse to brake, and choose the two durations so that the arm comes to a stop exactly at 30°. A computer finds them by trying: it simulates a push, checks where the arm ends, and adjusts.
 
@@ -62,17 +62,17 @@ Your set of beliefs about the machine (J, b, and the starting angle of zero) is 
 
 <Predict q="The plan takes about 0.68 s and was made for friction 0.05. The real friction is twice that, 0.10. Where does the arm end up: still 30°, a bit short, or about half way?">
 
-**Half way, at 15°.** The same torques now have to fight twice the resistance. Nothing extends the push to make up for it, because nothing knows the arm fell short.
+**Half way, at 15°.** The same torques now have to fight twice the resistance. Watch too for what the planned brake does once the arm has nearly stopped. Nothing extends the push to make up for it, because nothing knows the arm fell short.
 
 </Predict>
 
 The program below makes the plan once, then plays the identical torques on several joints. A **disturbance** is anything acting on the arm that you did not command. Here there are two: a knock (0.2 N·m for a tenth of a second) and a steady tug, like a stiff cable pulling one way.
 
-<Run file="feedback/01_open.py" title="One plan, six different joints" />
+<Run file="feedback/01_open.py" title="One plan, six different cases" />
 
 Only the first row is right both at the planned arrival time and later. Read the others one by one.
 
-The heavier arm is late: 25° when it should have arrived, and it then coasts in. It happens to finish at 30° on this flat table, which is luck of the physics and not something to rely on. The arm that started 10° off finishes 10° off, because the plan assumed zero and never asked. The knocked arm moves 23° past and stays there. The tugged arm never stops, since after the plan ends the motor does nothing to resist.
+The heavier arm is late: 25° when it should have arrived, and it then coasts in. It still finishes at 30° in this model, because on a flat table with this kind of friction the final angle depends on the torques and the friction, not on the mass. A real joint, with gravity or sticky friction, would not be so kind. The arm that started 10° off finishes 10° off, because the plan assumed zero and never asked. The knocked arm moves 23° past and stays there. The tugged arm never stops, since after the plan ends the motor does nothing to resist.
 
 <Figure n={2} src="feedback/drift" alt="Angle against time for three open-loop runs. As planned it reaches 30 degrees and stays; with double friction it stops at 15; with a knock at one second it moves from 30 up to about 53 and stays." caption="The same commands on three joints. Once the arm has been knocked away, open loop has no way back." />
 
@@ -100,7 +100,7 @@ The simplest correction that works is a push proportional to the error. Here the
 
 <Figure n={3} src="feedback/loop" alt="A closed loop: the target minus the measured angle gives the error; the controller turns it into a command u; the actuator drives the plant, which also receives a disturbance; a sensor measures the angle and feeds it back to the subtraction." caption="The closed loop. The path from the joint through the sensor back to the comparison is what closes it." />
 
-Each block has a standard name, and the names are used across all of engineering:
+Each part of the loop has a standard name, and the names are used across all of engineering:
 
 | Block | What it does | On a robot joint |
 | --- | --- | --- |
@@ -108,9 +108,9 @@ Each block has a standard name, and the names are used across all of engineering
 | Controller | Decides the command from the error | A few lines of code |
 | Actuator | Turns the command into action | Motor and motor driver |
 | Plant | The thing being controlled | The arm and its bearing |
-| Sensor | Reports what the plant is doing | Encoder or potentiometer |
+| Sensor | Reports what the plant is doing | Encoder or potentiometer (a variable resistor whose reading follows the angle) |
 
-An **encoder** is a sensor that reports the angle of a shaft. Many smart servos put the whole loop in one case: motor, gears, angle sensor and a small computer running the correction.
+An **encoder** is a sensor that measures the rotation of a shaft. Many smart servos put the whole loop in one case: motor, gears, angle sensor and a small computer running the correction.
 
 <Term name="Closed loop">Control whose command depends on a measurement of the result, so the result feeds back into the next decision. "Feedback control" means the same thing.</Term>
 
@@ -120,7 +120,7 @@ This drawing is called a **block diagram**. Arrows carry signals, boxes transfor
 
 The computer then does it again a moment later with a new reading. In the program here that moment is half a millisecond.
 
-<Predict q="Run the same six joints with the loop closed. The controller is told nothing about the weight, the friction or the knock. Which of the six still miss after 8 s?">
+<Predict q="Run the same six cases with the loop closed. The controller is told nothing about the weight, the friction or the knock. Which of the six still miss after 8 s?">
 
 Only the **steady tug**. The others all finish at 30°. The controller never needed to know why the arm was in the wrong place, only that it was.
 
@@ -130,7 +130,7 @@ Only the **steady tug**. The others all finish at 30°. The controller never nee
 
 Compare this with the open-loop table. The knock, the wrong start, the extra friction and the extra weight are all absorbed. One program handles cases its author never listed.
 
-<Figure n={4} src="feedback/knock" alt="Angle against time after a knock. The open-loop arm moves to about 53 degrees and stays; the closed-loop arm overshoots at first, then settles on 30 degrees and recovers from the knock." caption="A knock at 1 s. Open loop keeps the damage; closed loop works its way back." />
+<Figure n={4} src="feedback/knock" alt="Angle against time after a knock. The open-loop arm moves to about 53 degrees and stays; the closed-loop arm overshoots at first, then settles on 30 degrees and recovers from the knock." caption="A knock at 1 s. Open loop keeps the damage; closed loop works its way back to where it would have been." />
 
 This is why **measuring beats predicting**. A prediction has to get every cause right in advance. A measurement only has to report the outcome, and the outcome already includes every cause, including ones you never thought of.
 
@@ -166,9 +166,9 @@ In a robot you rarely choose positive feedback. You get it by mistake. The motor
 
 <Example k="3.1" title="Three corrections each way" problem="The error is 10°. A simplified joint moves by half the error on every correction, with no inertia. Follow three corrections with the right sign, then with the wrong sign." steps={[{ do: 'Right sign: move towards the target by half the error', math: '10° → 5° → 2.5° → 1.25°', why: 'Each step leaves half of what was there.' }, { do: 'Wrong sign: move away by the same amount', math: '10° → 15° → 22.5° → 33.75°', why: 'Each step multiplies the error by 1.5.' }, { do: 'Compare after three steps', math: '1.25° against 33.75°' }]} answer="The same size of correction shrinks the error to about 1° or grows it past 33°. Only the sign differs." />
 
-<Predict q="The real arm starts just 1° short of the target, and the correction is reversed. After 1 s, is the error still a degree or two, about 30°, or something else?">
+<Predict q="Now simulate the arm with its inertia and friction. It starts just 1° short of the target, and the correction is reversed. After 1 s, is the error still a degree or two, about 30°, or something else?">
 
-About **31°**, and after 1.5 s more than 200°. The growth multiplies, so it looks harmless for the first fraction of a second and then leaves no time to react.
+About **31°**, at 1 s, and more than 200° by 1.5 s. The growth multiplies, so it looks harmless for the first fraction of a second and then leaves no time to react.
 
 </Predict>
 
@@ -178,7 +178,7 @@ The program has no end stops, so its numbers keep climbing past what any real jo
 
 <Figure n={6} src="feedback/sign" alt="Error against time from a 1 degree start. With the right sign the error stays near zero; with the reversed sign it curves upward ever more steeply, passing 30 degrees at one second." caption="Both runs begin 1° from the target. Negative feedback keeps it there; positive feedback multiplies it." />
 
-The right-sign run is not perfectly smooth either: the error dips just below zero and returns. That small swing is normal. An error that grows steadily in one direction from the very start is the signature of a wrong sign.
+The right-sign run is not perfectly smooth either: the error swings below zero and back a few times, getting smaller. That small swing is normal. An error that keeps growing, faster and faster, from the very start is the usual sign of a reversed sign.
 
 A correct sign is necessary but not the whole story. Negative feedback that arrives too late, or pushes too hard for how often the sensor is read, can also build up swings, because by the time a push lands the arm has moved on. The proportional lesson shows exactly when that happens.
 
@@ -186,13 +186,13 @@ Positive feedback does have uses. Electronic circuits use a little of it to make
 
 Try all of it here. Start in open loop and add a knock. Close the loop. Then reverse the sign.
 
-<Lab id="feedback-loop" title="Open, closed and reversed" note="The same model as the programs above, without gravity. In reversed mode the lab stops the joint at half a turn, like a hard stop." />
+<Lab id="feedback-loop" title="Open, closed and reversed" note="The same flat, gravity-free model as the programs above. In reversed mode the lab stops the joint at half a turn, like a hard stop." />
 
 <Turn id="feedback:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between open-loop and closed-loop control, and when would you pick each?” Say that open loop sends a command computed in advance while closed loop measures the result and corrects it. Give one failure of each: open loop cannot see a disturbance, and closed loop believes its sensor and can become unstable." job="Before closing a loop on new hardware, check the sign by hand. With motor power off, turn the joint and confirm the reading changes the way you expect. Then, with a low torque limit and the arm clear of everything, send a tiny open-loop command and confirm the reading moves in the same direction. Only then let the controller drive, with your hand on the power switch.">
+<Meet interview="“What is the difference between open-loop and closed-loop control, and when would you pick each?” Say that open loop sends a command computed in advance while closed loop measures the result and corrects it. Give one failure of each: open loop cannot see a disturbance, and closed loop believes its sensor and can become unstable." job="Before closing a loop on new hardware, check the sign by hand. With the sensor powered but motor torque switched off, turn the joint gently by hand, if it turns freely, and confirm the reading changes the way you expect. Then, with a low torque limit and the arm clear of everything, send a tiny positive open-loop command and confirm the reading goes up. If it goes down, the sign is reversed: stop and fix it before closing the loop. Only then let the controller drive, with your hand on the power switch.">
 
 The heart of a controller is a loop like this one. `read_angle`, `set_torque`, `running` and `wait_for_next_tick` stand for whatever your hardware and software provide, and these lines have not been run on a physical robot.
 
@@ -203,6 +203,6 @@ while running():
     wait_for_next_tick()            # repeat at a steady rate
 ```
 
-A real one also limits the torque, stops if the sensor goes silent and refuses targets outside the joint's range. Those protections have their own lesson, saturation and safety.
+A real one also limits the torque, keeps the target inside the joint's range, rejects readings and commands that are not numbers, and stops safely if new messages stop arriving. Those protections have their own lesson, saturation and safety.
 
 </Meet>

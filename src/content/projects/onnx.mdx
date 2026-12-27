@@ -4,14 +4,14 @@ title: "Time a network honestly"
 summary: "Export a small network to ONNX, quantise it and measure the slow cases."
 time: "1 to 2 hours"
 needs: ["Python 3", "No hardware"]
-done: "You report median and worst latency for both models, and how far their outputs differ."
+done: "You report median and worst latency for both models on your own computer (the robot's board will differ), and how far their outputs differ."
 ---
 ## Steps
 
 1. Install the tools.
 
 ```bash
-pip install torch onnx onnxruntime numpy
+pip install torch onnx onnxscript onnxruntime numpy
 ```
 
 2. Export a small network with 61 inputs and 14 outputs.
@@ -21,6 +21,8 @@ import torch
 net = torch.nn.Sequential(torch.nn.Linear(61, 256), torch.nn.ELU(), torch.nn.Linear(256, 14))
 torch.onnx.export(net, torch.zeros(1, 61), 'policy.onnx', input_names=['obs'], output_names=['action'])
 ```
+
+This may write the weights to a second file, `policy.onnx.data`. Keep the two together.
 
 3. Quantise it with `quantize_dynamic`, as in the lesson.
 4. Time 10,000 runs of each and print the median, the 99th percentile and the maximum.

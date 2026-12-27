@@ -3,7 +3,7 @@ import { nearest, resample, rollout, samples, type Pt } from '../logic/imitate';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
-    <canvas width="640" height="360" style="touch-action:none;cursor:crosshair" aria-label="Drawing area. Drag from the green start to the orange goal to record a demonstration."></canvas>
+    <canvas width="640" height="360" style="touch-action:none;cursor:crosshair" aria-label="Drawing area. Drag from the green start dot to the blue goal ring to record a demonstration."></canvas>
     <div class="row">
       <button class="btn small" type="button" id="im-example">Add an example demo</button>
       <button class="btn dark small" type="button" id="im-run">Run the policy</button>
@@ -47,7 +47,7 @@ export default function mount(el: HTMLElement) {
   canvas.addEventListener('pointerup', () => { if (stroke) addDemo(stroke); stroke = null; draw(); });
   canvas.addEventListener('pointercancel', () => { stroke = null; draw(); });
   $('#im-example').addEventListener('click', () => {
-    const lift = 40 + demos.length * 30;
+    const lift = 40 + (demos.length % 4) * 30;
     addDemo(Array.from({ length: 61 }, (_, i) => {
       const t = i / 60;
       return { x: start.x + (goal.x - start.x) * t, y: start.y + (goal.y - start.y) * t - Math.sin(Math.PI * t) * lift };
@@ -63,7 +63,7 @@ export default function mount(el: HTMLElement) {
     if (!demos.length) return say('There is nothing to imitate yet. Record a demonstration first.', 'bad');
     const data = samples(demos);
     const from = pushed ? { x: start.x + 90, y: start.y + 40 } : start;
-    run = rollout(data, from, 110);
+    run = rollout(data, from, 110, goal);
     const closest = Math.min(...run.map((p) => Math.hypot(p.x - goal.x, p.y - goal.y)));
     const worst = Math.max(...run.map((p) => nearest(data, p).dist));
     draw();

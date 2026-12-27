@@ -1,7 +1,7 @@
 ---
 full: true
-title: "L"
-em: "QR"
+title: "LQR"
+em: ""
 summary: "Say what you care about as a cost, and let a short calculation choose the gains."
 minutes: 40
 parts:
@@ -15,8 +15,8 @@ remember:
   - "The gain comes from stepping the Riccati equation backwards until it stops changing."
   - "Optimal for the model and cost you wrote is not the same as good on the robot."
 recap:
-  - { head: "The problem", points: ["Model x next = Ad x + Bd u", "Cost: sum of x'Qx + u'Ru", "Start with 1 / (largest acceptable value)²"] }
-  - { head: "The solution", points: ["K = (R + Bd'PBd)⁻¹ Bd'PAd", "P = Q + Ad'P(Ad − Bd K)", "Repeat until K is steady"] }
+  - { head: "The problem", points: ["Model x next = Ad x + Bd u", "Cost: sum of xᵀQx + uᵀRu", "Start with 1 / (largest acceptable value)²"] }
+  - { head: "The solution", points: ["K = (R + BdᵀPBd)⁻¹ BdᵀPAd", "P = Q + AdᵀP(Ad − Bd K)", "Repeat until K is steady"] }
   - { head: "Limits", points: ["No torque limit", "No gravity unless modelled", "Gain tied to the loop period"] }
 glossary:
   - { term: "Cost", def: "One number that scores a whole run; lower is better." }
@@ -27,7 +27,7 @@ glossary:
   - { term: "Linear quadratic regulator", def: "The controller that minimises a quadratic cost for a linear system." }
 tryIt:
   need: ["Python 3 with numpy and scipy", "The five programs shown on this page"]
-  look: ["Change the acceptable speed in 04_weights.py and predict the effect on the second gain", "Find the loop period at which the designed gain stops settling"]
+  look: ["In 04_weights.py, pass max_speed=1.0 to lqr.weights and predict the effect on the second gain", "Find the loop period at which the designed gain stops settling"]
 watch:
   - { title: "What Is Linear Quadratic Regulator (LQR) Optimal Control? | State Space, Part 4", url: "https://www.youtube.com/watch?v=E_RDCFOlJx4", by: "MATLAB", note: "The idea of trading performance against effort." }
   - { title: "Linear Quadratic Regulator (LQR) Control for the Inverted Pendulum on a Cart [Control Bootcamp]", url: "https://www.youtube.com/watch?v=1_UobILf3cc", by: "Steve Brunton", note: "The same tool on a harder, unstable system." }
@@ -47,7 +47,7 @@ The **linear quadratic regulator**, LQR, turns the question round. You do not ch
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Our joint is the one from the earlier control lessons: a 0.5 kg weight 0.2 m out, inertia J = 0.02 kg·m², friction b = 0.05. It moves flat on a table for now, so gravity does not act on it. The state has two entries, the angle error e (measured angle minus target) and the speed. The command u is torque in N·m.
+Our joint is the one from the earlier control lessons: a 0.5 kg weight 0.2 m out, inertia J = 0.02 kg·m², friction b = 0.05. It moves flat on a table for now, so gravity does not act on it. The state has two entries, the angle error e (measured angle minus target, the opposite sign to the error in the PID lessons, which is why u = −Kx) and the speed. The command u is torque in N·m.
 
 A computer acts in steps, so we use the discrete model from the state space lesson, with a period of 10 ms:
 
@@ -73,7 +73,7 @@ q = 1 / (largest acceptable value)²
 
 Each term then equals 1 when its quantity is at your limit, so radians, radians per second and newton metres can be added fairly.
 
-<Example k="1.1" title="Weights from plain statements" problem="You accept about 0.1 rad of error, 2 rad/s of speed and 1 N·m of torque. Find Q and r, then the cost rate when e = 0.05 rad, speed = 1 rad/s and u = 0.5 N·m." steps={[{ do: 'Weight the angle error', math: 'q1 = 1 / 0.1² = 100' }, { do: 'Weight the speed', math: 'q2 = 1 / 2² = 0.25' }, { do: 'Weight the torque', math: 'r = 1 / 1² = 1' }, { do: 'Price each part of this instant', math: '100 × 0.05² = 0.25,  0.25 × 1² = 0.25,  1 × 0.5² = 0.25', why: 'Each quantity is at half its limit, so each costs a quarter.' }, { do: 'Add them', math: '0.25 + 0.25 + 0.25 = 0.75' }]} answer="Q = diagonal(100, 0.25), r = 1, and this instant costs 0.75." />
+<Example k="1.1" title="Weights from plain statements" problem="You accept about 0.1 rad of error, 2 rad/s of speed and 1 N·m of torque. Find Q and r, then the cost of one step when e = 0.05 rad, speed = 1 rad/s and u = 0.5 N·m." steps={[{ do: 'Weight the angle error', math: 'q1 = 1 / 0.1² = 100' }, { do: 'Weight the speed', math: 'q2 = 1 / 2² = 0.25' }, { do: 'Weight the torque', math: 'r = 1 / 1² = 1' }, { do: 'Price each part of this instant', math: '100 × 0.05² = 0.25,  0.25 × 1² = 0.25,  1 × 0.5² = 0.25', why: 'Each quantity is at half its limit, so each costs a quarter.' }, { do: 'Add them', math: '0.25 + 0.25 + 0.25 = 0.75' }]} answer="Q = diagonal(100, 0.25), r = 1, and this instant costs 0.75." />
 
 <Predict q="A colleague multiplies every weight by 7, both Q and r, because the numbers looked small. What happens to the controller?">
 
@@ -81,7 +81,7 @@ Each term then equals 1 when its quantity is at your limit, so radians, radians 
 
 </Predict>
 
-The "largest acceptable" numbers are only a way to set prices. Here is what three different torque figures do on a step of 0.5 rad.
+The "largest acceptable" numbers are only a way to set prices. Here is what three different acceptable torques do on a step of 0.5 rad.
 
 <Figure n={2} src="lqr/weights" alt="Angle against time for three torque weights. Accepting 0.2 newton metres rises slowly; accepting 1 or 5 rises much faster, and the last two are close together." caption="The same arm with three prices for torque. Making torque cheaper helps a great deal at first and much less later." />
 
@@ -133,7 +133,7 @@ P<sub>new</sub> = Q + A<sub>d</sub><sup>T</sup> P (A<sub>d</sub> − B<sub>d</su
 
 The second line is the **Riccati equation** in its step-by-step form. Start with P = Q and repeat until K stops moving. The limit is the gain for a run with no fixed end, which suits a joint that must hold position for as long as it is switched on.
 
-This needs the system to be steerable. If a part of the state is both unstable and out of the motor's reach, its cost grows without end. That is the controllability question from the state space lesson.
+This needs two things. Any part of the state that would not die away by itself must be within the motor’s reach (the system is **stabilisable**, a weaker demand than the controllability of the state space lesson), and the cost must put a price on that part. If the motor cannot reach an unstable part, its cost grows without end.
 
 <Turn id="lqr:t2" />
 
@@ -147,9 +147,9 @@ A<sub>d</sub> = [[1, 0.00988], [0, 0.97531]], B<sub>d</sub> = [0.00248, 0.4938]
 
 and the weights are those of Example 1.1.
 
-<Predict q="The recursion starts knowing only Q. About how many steps back, each 10 ms, before the gain stops changing: a handful, around 65, or tens of thousands?">
+<Predict q="The recursion starts knowing only Q. About how many steps back, each 10 ms, before the gain stops changing: a handful, a few tens, or tens of thousands?">
 
-About **65 steps**, or 0.65 s of future, and it is already close after 20. That is roughly how far ahead matters for this arm: anything later has almost no effect on what to do now.
+About **20 to 30 steps**, a quarter of a second, to be within a fraction of a percent. The program carries on to 65 steps only because it waits until nothing changes in the tenth decimal place. That is roughly how far ahead matters for this arm: anything later has almost no effect on what to do now.
 
 </Predict>
 
@@ -159,7 +159,7 @@ About **65 steps**, or 0.65 s of future, and it is already close after 20. That 
 
 The loop and the library agree to every digit printed. In daily work you would call the library. Writing the loop once shows you there is no magic in it.
 
-<Example k="3.1" title="From P to the gain to a torque" problem="Use P = [[861.05, 20.14], [20.14, 1.66]] and r = 1. Find K, then the torque when the arm is 0.5 rad short and still." steps={[{ do: 'Multiply P by Bd', math: '[861.05 × 0.00248 + 20.14 × 0.4938,  20.14 × 0.00248 + 1.66 × 0.4938] = [12.08, 0.87]' }, { do: 'Form r + Bd^T P Bd', math: '1 + 0.00248 × 12.08 + 0.4938 × 0.87 = 1.46' }, { do: 'Form Bd^T P Ad', math: '[12.08,  0.00988 × 12.08 + 0.97531 × 0.87] = [12.08, 0.97]' }, { do: 'Divide', math: 'K = [12.08, 0.97] / 1.46 = [8.28, 0.66]', why: 'With one motor the inverse is an ordinary division.' }, { do: 'Apply u = −Kx with x = [−0.5, 0]', math: 'u = −(8.28 × −0.5) = 4.14 N·m' }]} answer="K is about [8.28, 0.66] and the first torque is 4.14 N·m towards the target." />
+<Example k="3.1" title="From P to the gain to a torque" problem="Use P = [[861.05, 20.14], [20.14, 1.66]] and r = 1. Find K, then the torque when the arm is 0.5 rad short and still." steps={[{ do: 'Multiply P by Bd', math: '[861.05 × 0.00248 + 20.14 × 0.4938,  20.14 × 0.00248 + 1.66 × 0.4938] = [12.08, 0.87]' }, { do: 'Form r + Bd^T P Bd', math: '1 + 0.00248 × 12.08 + 0.4938 × 0.87 = 1.46' }, { do: 'Form Bd^T P Ad', math: '[12.08,  0.00988 × 12.08 + 0.97531 × 0.87] = [12.08, 0.97]' }, { do: 'Divide', math: 'K = [12.08, 0.97] / 1.4596 = [8.28, 0.66]', why: 'With one motor the inverse is an ordinary division.' }, { do: 'Apply u = −Kx with x = [−0.5, 0]', math: 'u = −(8.28 × −0.5) = 4.14 N·m' }]} answer="K is about [8.28, 0.66] and the first torque is 4.14 N·m towards the target." />
 
 Look at what came out. u = −8.28 × e − 0.66 × speed is a **PD controller** on a joint: 8.28 plays the part of K<sub>p</sub> and 0.66 the part of K<sub>d</sub>. The derivative lesson builds that structure from intuition. LQR does not invent a new kind of controller here; it chooses the numbers.
 
@@ -169,11 +169,11 @@ So how good is a person guessing? This program scores four gains with the same c
 
 In the output, "settles" is the settling time with a band of 2% of the step, and the cost column is the sum multiplied by the 10 ms period, which changes the scale but not the ranking.
 
-<Term name="Settling time">How long it takes for the response to enter a small band around the target and stay there.</Term>
+<Term name="Settling time">The time after which the response stays inside a small band around the target. A curve that crosses the target early and leaves again has not settled.</Term>
 
-<Figure n={5} src="lqr/compare" alt="Three step responses. PD with light damping overshoots and rings, PD with heavy damping creeps in slowly at the end, and LQR reaches the target first without overshoot." caption="Same target, same arm. The hand-tuned pair err on either side of the LQR response." />
+<Figure n={5} src="lqr/compare" alt="Three step responses. PD with light damping overshoots and rings, PD with heavy damping creeps in slowly at the end, and LQR settles on the target soonest, without overshoot." caption="Same target, same arm. One hand-picked pair overshoots, the other arrives more slowly than LQR." />
 
-The heavy-damping guess is not bad: 2.59 against 2.15. A patient person can get close on two gains. The LQR advantage is that it took no patience, and it scales to states where hand tuning cannot.
+The heavy-damping guess is not bad: 2.59 against 2.15. A patient person can get close on two gains. The LQR advantage is that its gains follow from limits you can state in words, and it scales to states where hand tuning cannot.
 
 <Run file="lqr/04_weights.py" title="Changing the price of torque" />
 
@@ -195,9 +195,9 @@ Moving along the curve buys less error with more effort. Changing r moves you al
 
 The word "optimal" is narrow. It means lowest cost for **this model** and **this cost**. The robot reads neither.
 
-<Predict q="The gain was designed for a flat, light arm with a 10 ms loop. Which hurts more: doubling the weight, or running the loop every 100 ms?">
+<Predict q="The gain was designed for a flat, light arm with a 10 ms loop. Which hurts more: doubling the arm’s inertia, or running the loop every 100 ms?">
 
-The slow loop, by far. Doubling the inertia adds a small overshoot and the arm still settles. At 100 ms the arm **never settles**: it keeps swinging far around the target.
+The slow loop, by far. Doubling the inertia adds a small overshoot and the arm still settles. At 100 ms the arm **never settles**. With no torque limit the swings grow without end; this program caps the torque at 6 N·m, and it keeps swinging far around the target.
 
 </Predict>
 
@@ -209,9 +209,9 @@ Work through the lines.
 
 **A wrong inertia.** Twice the inertia gives 9% overshoot. LQR designs are often fairly tolerant of this sort of error, but test it; do not assume it.
 
-**A slow loop.** A<sub>d</sub> and B<sub>d</sub> are built for one period. Run the gain at another and you are using the answer to a different question. Compute K for the period your loop actually achieves. The period also explains why the gain is 8.28 and not higher: recomputed with a 1 ms period and the same weights, it comes to about [9.8, 0.75], because a torque held for less time goes less stale.
+**A slow loop.** A<sub>d</sub> and B<sub>d</sub> are built for one period. Run the gain at another and you are using the answer to a different question. Compute K for the period your loop actually achieves. The period also has a say in why the gain is 8.28 and not higher: recomputed with a 1 ms period and the same weights, it comes to about [9.8, 0.75], because a torque held for less time goes less stale.
 
-**Gravity.** Stand the arm up and ask for level. The model has no gravity term, so at zero error the torque is zero and the weight falls until the error produces enough torque. It rests 6.7 degrees low, the same sag you met with proportional control. Two standard cures: add the known gravity torque to u (the feedforward lesson), or add the accumulated error as a third state so that LQR prices it too (the integral lesson).
+**Gravity.** Mount the arm so that it swings up and down, and ask it to hold level. The model has no gravity term, so at zero error the torque is zero and the weight falls until the error produces enough torque. It rests 6.7 degrees low, the same kind of sag you met with proportional control. Two standard cures: add the known gravity torque to u (the feedforward lesson), or add the accumulated error as a third state so that LQR prices it too (the integral lesson).
 
 <Term name="Model error">Any difference between the equations used to design a controller and the thing it controls: mass, friction, delay, gravity, play in the gears.</Term>
 
@@ -226,6 +226,7 @@ One more gap: LQR assumes you know the whole state. Here that means speed as wel
 Designing the gain is a few lines with a library. This uses the functions from the programs above.
 
 ```python
+import numpy as np
 from scipy.linalg import solve_discrete_are
 
 P = solve_discrete_are(Ad, Bd, Q, R)

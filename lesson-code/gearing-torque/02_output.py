@@ -24,4 +24,4 @@ if __name__ == "__main__":
         w = speed_under(HOLD, n)
         lifting = "cannot" if w is None else f"{w:.2f}"
         print(f"{n:5d}  {stall:9.2f}  {free:10.1f}  {lifting:>13}")
-    print(f"smallest ratio that can hold the arm: {HOLD / (ETA * STALL):.1f}")
+    print(f"smallest ratio that can lift the arm: {HOLD / (ETA * STALL):.1f}")

@@ -4,7 +4,7 @@
 <text class="dim" x="67.0" y="105.0" text-anchor="middle">your script</text>
 <rect class="box" x="170" y="60" width="110" height="56" rx="8"/>
 <text x="225.0" y="88.0" text-anchor="middle">adapter</text>
-<text class="dim" x="225.0" y="105.0" text-anchor="middle">USB to TTL</text>
+<text class="dim" x="225.0" y="105.0" text-anchor="middle">USB to data wire</text>
 <rect class="soft" x="340" y="60" width="110" height="56" rx="8"/>
 <text x="395.0" y="88.0" text-anchor="middle">servo</text>
 <text class="dim" x="395.0" y="105.0" text-anchor="middle">ID 1</text>

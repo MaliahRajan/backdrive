@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 18 of 122 lessons pass · 10 short drafts · 0 failing · 94 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 18 of 123 lessons pass · 9 short drafts · 0 failing · 96 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -10,10 +10,11 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 |---|---|---|---|
 | 1 | Shell and Linux | `shell-linux` | not started |
 | 2 | Python with NumPy | `python-numpy` | not started |
-| 3 | Just enough C++ | `cpp-basics` | not started |
-| 4 | Git | `git-basics` | not started |
-| 5 | Containers | `containers` | not started |
-| 6 | Plotting and logs | `plotting-logs` | not started |
+| 3 | C++ basics | `cpp-basics` | not started |
+| 4 | C++ for robot code | `cpp-robots` | not started |
+| 5 | Git | `git-basics` | not started |
+| 6 | Containers | `containers` | not started |
+| 7 | Plotting and logs | `plotting-logs` | not started |
 
 ## Robot maths
 
@@ -39,8 +40,8 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 4 | GPIO and PWM | `gpio-pwm` | not started |
 | 5 | I2C, SPI and UART | `serial-buses` | not started |
 | 6 | CAN and RS-485 | `can-rs485` | not started |
-| 7 | Design a board | `kicad` | short draft |
-| 8 | Wire the brain | `robot-hat` | short draft |
+| 7 | Board design with KiCad | `kicad` | short draft |
+| 8 | Wiring the robot computer | `robot-hat` | short draft |
 
 ## Motors and actuators
 
@@ -52,14 +53,14 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 4 | Gearing and torque | `gearing-torque` | passes |
 | 5 | Backdrivability | `backdrivability` | passes |
 | 6 | Encoders | `encoders` | passes |
-| 7 | Spin a servo | `dynamixel` | passes |
+| 7 | Smart servos | `dynamixel` | passes |
 | 8 | Choosing a motor | `choosing-motor` | passes |
 
 ## Control
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Feedback | `feedback` | passes |
+| 1 | Feedback control | `feedback` | passes |
 | 2 | Proportional control | `proportional` | passes |
 | 3 | The integral term | `integral` | passes |
 | 4 | The derivative term | `derivative` | passes |
@@ -80,8 +81,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 4 | The robot Jacobian | `jacobians` | not started |
 | 5 | Numerical inverse kinematics | `numerical-ik` | not started |
 | 6 | Singularities | `singularities` | not started |
-| 7 | Trajectories | `trajectories` | not started |
-| 8 | Model your robot | `robot-model` | short draft |
+| 7 | Wheeled robots | `wheeled-robots` | not started |
+| 8 | Trajectories | `trajectories` | not started |
+| 9 | Robot description files | `robot-model` | short draft |
 
 ## Dynamics and balance
 
@@ -116,7 +118,7 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | # | Lesson | Slug | Status |
 |---|---|---|---|
 | 1 | Images as numbers | `images` | not started |
-| 2 | Give it eyes | `opencv` | short draft |
+| 2 | Filtering and colour | `opencv` | short draft |
 | 3 | Edges and features | `edges-features` | not started |
 | 4 | The camera model | `camera-model` | not started |
 | 5 | Calibration | `calibration` | not started |
@@ -165,22 +167,21 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 7 | Launch and parameters | `ros2-launch` | not started |
 | 8 | Recording and replay | `ros2-bags` | not started |
 | 9 | Testing and deployment | `testing-deployment` | not started |
-| 10 | Give it a voice | `voice` | short draft |
 
 ## Simulation and reinforcement learning
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Simulate physics | `mujoco` | short draft |
+| 1 | Simulation and timesteps | `mujoco` | short draft |
 | 2 | Contacts in simulation | `sim-contacts` | not started |
 | 3 | GPU simulation | `gpu-simulation` | not started |
 | 4 | The reinforcement learning loop | `rl-loop` | not started |
 | 5 | Policy gradients | `policy-gradients` | not started |
 | 6 | PPO | `ppo` | not started |
-| 7 | Teach it to walk | `walking` | short draft |
+| 7 | Reward design | `walking` | short draft |
 | 8 | Domain randomisation | `domain-randomisation` | not started |
 | 9 | Sim to real | `sim-to-real` | not started |
-| 10 | Run the brain | `onnx` | short draft |
+| 10 | Running a policy on board | `onnx` | short draft |
 
 ## Robot learning
 
@@ -188,10 +189,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 |---|---|---|---|
 | 1 | Demonstrations and teleoperation | `teleoperation` | not started |
 | 2 | Robot datasets | `datasets` | not started |
-| 3 | Teach it new tricks | `lerobot` | short draft |
+| 3 | Behaviour cloning | `lerobot` | short draft |
 | 4 | Action chunking | `action-chunking` | not started |
 | 5 | Diffusion policies | `diffusion-policies` | not started |
 | 6 | Vision-language-action models | `vla` | not started |
 | 7 | World models | `world-models` | not started |
 | 8 | Evaluating a policy | `policy-evaluation` | not started |
-| 9 | Build the whole robot | `microduck` | short draft |
+| 9 | A whole robot | `microduck` | short draft |

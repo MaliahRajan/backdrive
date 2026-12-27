@@ -1,7 +1,7 @@
 ---
 full: true
-title: "Spin a"
-em: "servo"
+title: "Smart"
+em: "servos"
 summary: "A smart servo is a motor you talk to in bytes. Build the packets, learn the control table, and make a first movement that cannot surprise you."
 minutes: 40
 repo: { name: "DynamixelSDK", url: "https://github.com/ROBOTIS-GIT/DynamixelSDK", license: "Apache-2.0" }
@@ -34,13 +34,13 @@ tryIt:
   need: ["Python 3, no extra packages, for the programs on this page", "Optional: pip install dynamixel-sdk, one X-series servo, a USB adapter and a power supply"]
   look: ["Change the goal in 01_packet.py and watch only the value and CRC bytes change", "In 04_first_move.py, try to change the operating mode while torque is on"]
 watch:
-  - { title: "DYNAMIXEL SDK Walkthrough C++: Introduction to the Dynamixel SDK", url: "https://www.youtube.com/watch?v=F-sXbIAM0jc", by: "ROBOTISAMERICA", note: "Part of the video series linked from the maker's SDK manual. It uses C++, but the addresses and packets are the same." }
-  - { title: "Episode 2: Hardware Setup", url: "https://www.youtube.com/watch?v=RLnpps8eh6U", by: "ROBOTISAMERICA", note: "A hardware setup episode, linked from the same manual page." }
+  - { title: "DYNAMIXEL SDK Walkthrough C++: Introduction to the Dynamixel SDK", url: "https://www.youtube.com/watch?v=F-sXbIAM0jc", by: "ROBOTISAMERICA", note: "Part of the video series linked from the maker's SDK manual. It uses C++. The packet format is the same; check addresses against your own model." }
+  - { title: "Episode 2: Hardware Setup", url: "https://www.youtube.com/watch?v=RLnpps8eh6U", by: "ROBOTISAMERICA", note: "A hardware setup episode, linked from the same manual page. It shows older adapters; the XL330 takes 3.7 to 6 V." }
 links:
   - { title: "DYNAMIXEL Protocol 2.0 (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/protocol/protocol2/", note: "Packet layout, instructions, error numbers and worked byte examples." }
   - { title: "XL330-M288-T (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "Specifications and the full control table used in this lesson." }
   - { title: "CRC calculation (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/protocol/crc/", note: "The maker's table-based version of the check value." }
-  - { title: "U2D2 adapter (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2/", note: "Connectors, and why the adapter does not power the servos." }
+  - { title: "U2D2 adapter (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2/", note: "Connectors, and the need for a separate power supply." }
   - { title: "Python code in DynamixelSDK", url: "https://github.com/ROBOTIS-GIT/DynamixelSDK/tree/main/python", note: "The library and example programs, including read_write.py." }
 ---
 
@@ -70,7 +70,7 @@ The adapter turns your computer's USB port into the half-duplex signal. ROBOTIS 
 
 <Predict q="You buy two new servos and plug them into the same chain. You send 'where are you?' to ID 1. What comes back?">
 
-**Garbage, or nothing.** New servos all leave the factory as ID 1, so both answer at the same moment and their bytes collide on the single wire. Connect them one at a time first, and give each its own ID. Valid IDs are 0 to 252. The number 254 is the **broadcast** ID, which every servo obeys.
+**Garbage, or nothing.** New servos all leave the factory as ID 1, so both answer at the same moment and their bytes collide on the single wire. Connect them one at a time first, and give each its own ID. Valid IDs are 0 to 252. The number 254 is the **broadcast** ID, which addresses every servo at once (for instructions such as write and ping; a plain read is not answered).
 
 </Predict>
 
@@ -80,7 +80,7 @@ How strong is it? At 5 V the manual gives a **stall torque** of 0.52 N·m and a 
 
 Holding near stall heats the motor, and the servo will eventually switch itself off to protect itself. So the movements on this page assume an unloaded horn, the small disc the servo turns. Matching a servo to a joint, with margin, is the job of the next lesson.
 
-Current matters for the supply too. One stalled XL330 draws 1.47 A, so six stalled together could ask for almost 9 A. A supply that sags makes servos reset in the middle of a move.
+Current matters for the supply too. One stalled XL330 draws 1.47 A, so six stalled together could ask for almost 9 A. A supply that sags can make servos reset in the middle of a move.
 
 <Turn id="dynamixel:t1" />
 
@@ -117,7 +117,7 @@ A write is longer. Its parameters are the address to write to, then the value.
 
 <Term name="Little-endian">The low byte of a number comes first. 3072 is 0C00 in hexadecimal and travels as 00 0C.</Term>
 
-<Figure n={3} src="dynamixel/little-endian" alt="The number 3072 equals 12 times 256. Its four bytes are sent as 00, 0C, 00, 00, weighted by 1, 256, 65536 and 16777216." caption="Each later byte is worth 256 times the one before. Reading them in the wrong order turns 3072 into 12." />
+<Figure n={3} src="dynamixel/little-endian" alt="The number 3072 equals 12 times 256. Its four bytes are sent as 00, 0C, 00, 00, weighted by 1, 256, 65536 and 16777216." caption="Each later byte is worth 256 times the one before. Reading the four bytes in the wrong order turns 3072 into 786,432." />
 
 The last two bytes are the **CRC**, short for cyclic redundancy check. The sender computes a 16-bit number from all the earlier bytes. The receiver computes it again, and if the two differ, something was damaged and the packet is not obeyed. A CRC catches accidents such as electrical noise. It is not a secret and gives no protection against someone sending bytes on purpose.
 
@@ -172,17 +172,17 @@ The table is split in two. Addresses below 64 are **EEPROM**, memory that surviv
 
 <Predict q="Torque is on. You write a new operating mode to address 11. What happens?">
 
-The servo **refuses** and replies with an access error, number 7. Turning torque on locks the EEPROM area. Write 0 to address 64, change the mode, then switch torque on again. Note that changing the mode also resets the gains and profile settings, so set the mode first and the speed afterwards.
+The servo **refuses** and replies with an access error, number 7. Turning torque on locks the EEPROM area. Write 0 to address 64, change the mode, then switch torque on again. Note that changing the mode also resets the gains and profile settings, so set the mode first and the speed afterwards. It also puts goal PWM back to its maximum, so set that again too.
 
 </Predict>
 
-The **operating mode** decides which goal the servo follows. Position control (3) moves to an angle within one turn. Velocity control (1) spins at a speed, like a wheel. Extended position control (4) counts many turns. Other modes control current or drive voltage. This lesson stays in mode 3.
+The **operating mode** decides which goal the servo follows. Position control (3) moves to an angle within one turn. Velocity control (1) spins at a speed, like a wheel. Extended position control (4) counts many turns. Other modes control current, position with a current limit, or drive voltage. This lesson stays in mode 3.
 
 The numbers are raw counts, so you must convert them. Position is measured in ticks.
 
 <Term name="Tick">The smallest step of the position value. 4096 ticks make one turn, so one tick is about 0.088 degrees.</Term>
 
-<Figure n={5} src="dynamixel/ticks" alt="A circle showing tick 0 at 0 degrees, 1024 at 90, 2048 at 180 and 3072 at 270, increasing counter-clockwise." caption="Seen from the front of the servo, the value increases counter-clockwise in the normal drive mode." />
+<Figure n={5} src="dynamixel/ticks" alt="A front view of the horn: tick 0 at the bottom, 1024 on the right, 2048 at the top and 3072 on the left, increasing anticlockwise." caption="Seen from the front of the servo, the value increases anticlockwise in the normal drive mode." />
 
 Velocity uses its own unit: one count is 0.229 rpm. That is about 1.37 degrees per second.
 
@@ -230,13 +230,13 @@ The order in step 5 matters. In position mode, turning torque on resets the pres
 
 The program rehearses this against a pretend servo. It is a stand-in written for this page: it understands the packets and the few rules described above, and turns at exactly the speed limit. It is not a model of the motor.
 
-<Run file="dynamixel/04_first_move.py" title="The whole sequence, rehearsed" />
+<Run file="dynamixel/04_first_move.py" title="The first move, rehearsed" />
 
 The last line shows a goal of 5000 being refused. The position limits at addresses 48 and 52 are a guard you can tighten. Set them, with torque off, to the range your joint can physically reach.
 
-What if the servo stops obeying? It can **shut itself down** after an overload, overheating, a bad input voltage or an electrical fault. Torque switches off and the LED blinks. Read Hardware Error Status at address 70 to find out why, fix the cause, then send a **reboot** instruction or cycle the power. Writing 1 to torque enable alone will not recover it.
+What if the servo stops obeying? It can **shut itself down** after an overload, overheating, a bad input voltage or an electrical fault. Torque switches off and the LED blinks. Read Hardware Error Status at address 70 to find out why, fix the cause (after overheating, let it cool first; a loaded joint can drop), then send a **reboot** instruction or cycle the power. Writing 1 to torque enable alone will not recover it.
 
-A second guard is the **bus watchdog** at address 98, off by default. Once set, the servo stops if your program falls silent for longer than the chosen time. That helps when a script crashes while a wheel is spinning.
+A second guard is the **bus watchdog** at address 98, off by default. Once set, the servo stops if your program falls silent (write 0 to address 98 before it accepts goals again) for longer than the chosen time. That helps when a script crashes while a wheel is spinning.
 
 | Symptom | Check first |
 | --- | --- |
@@ -252,7 +252,7 @@ A second guard is the **bus watchdog** at address 98, off by default. Once set, 
 
 <Meet interview="'The servo answers every ping but never moves. Walk me through it.' Say that the ping already proves power, wiring, ID and baud rate. Then check torque enable, the operating mode, the error byte of your writes, the position limits, the hardware error status, and whether the goal equals the present position." job="Label every servo with its ID as you set it. Never plug or unplug a servo cable with the power on, which the manual warns against, and keep a switch within reach that cuts servo power.">
 
-With the official SDK the framing is hidden: you read and write addresses. This is the careful sequence for a real servo with ID 1 at the factory baud rate. **It has not been run on hardware.** Change the port name to yours, and leave the horn empty.
+With the official SDK the framing is hidden: you read and write addresses. This is a shortened version of the sequence (the first read stands in for the ping, and a short wait for watching the move) for a real servo with ID 1 at the factory baud rate. **It has not been run on hardware.** Change the port name to yours, and leave the horn empty.
 
 ```python
 import time
@@ -276,6 +276,7 @@ if not (port.openPort() and port.setBaudRate(57600)):
     raise SystemExit('could not open the port')
 try:
     assert read(11, bus.read1ByteTxRx) == 3           # position mode
+    assert not read(10, bus.read1ByteTxRx) & 4        # velocity-based profile
     check(*bus.write4ByteTxRx(port, 1, 112, 33))      # about 45 deg/s
     check(*bus.write2ByteTxRx(port, 1, 100, 300))     # limited drive
     check(*bus.write1ByteTxRx(port, 1, 64, 1))        # torque on

@@ -55,7 +55,7 @@ p.label(8.2, 3.4, "EC 45 flat, 20:1"); p.label(4.3, 0.68, "XL430", "t-second"); 
 p.save("choosing-motor/lines")
 
 # 5: heat against reflected inertia
-p = Plot((10, 60), (0, 4), "gear ratio N", "value", xticks=5, yticks=4)
+p = Plot((10, 60), (0, 4), "gear ratio N", "watts ÷ 2.5, or ratio", xticks=5, yticks=4)
 p.series([(k, k**2 * ratio.ROTOR / ratio.INERTIA) for k in range(10, 61)], "second")
 p.series([(k, ratio.hold_level(k)[1] / 2.5) for k in range(10, 61)], "accent")
 p.label(47, 2.9, "rotor inertia ÷ load inertia", "t-second", "end"); p.label(14, 2.0, "heat, watts ÷ 2.5")

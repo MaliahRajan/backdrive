@@ -3,7 +3,7 @@ import { speedByCounting } from '../logic/encoders';
 import { plot } from '../plot';
 
 export default function mount(el: HTMLElement) {
-  const $ = html(el, `${slider('es-speed', 'True speed (rad per s)', 0.1, 3, 0.1, 0.5)}${slider('es-window', 'Window (ms)', 1, 50, 1, 1)}
+  const $ = html(el, `${slider('es-speed', 'True speed (rad/s)', 0.1, 3, 0.1, 0.5)}${slider('es-window', 'Window (ms)', 1, 50, 1, 1)}
     <div class="draw" id="es-plot"></div><p class="status" role="status" id="es-status"></p>`);
   const paint = () => {
     const speed = Number($<HTMLInputElement>('#es-speed').value), period = Number($<HTMLInputElement>('#es-window').value) / 1000;

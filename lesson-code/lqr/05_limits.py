@@ -32,7 +32,7 @@ if __name__ == "__main__":
     cases = [("as designed", {}), ("torque limited to 1 N·m", {"limit": 1.0}),
              ("twice the inertia", {"inertia": 2 * lqr.J}),
              ("loop every 50 ms", {"period": 0.05}),
-             ("loop every 100 ms", {"period": 0.1, "limit": 6.0})]
+             ("loop every 100 ms, 6 N·m", {"period": 0.1, "limit": 6.0})]
     for name, extra in cases:
         print(f"{name:24s} {describe(run(K, **extra))}")
     end = run(K, start=0.0, seconds=8.0, gravity=True)[-1][1]

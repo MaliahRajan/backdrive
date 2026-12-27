@@ -1,7 +1,7 @@
 <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
-<rect class="box" x="16" y="104" width="90" height="52" rx="8"/>
-<text x="61.0" y="130.0" text-anchor="middle">plan</text>
-<text class="dim" x="61.0" y="147.0" text-anchor="middle">angle, speed</text>
+<rect class="box" x="8" y="104" width="138" height="52" rx="8"/>
+<text x="77.0" y="130.0" text-anchor="middle">plan</text>
+<text class="dim" x="77.0" y="147.0" text-anchor="middle">angle, speed, accel</text>
 <rect class="soft" x="176" y="24" width="150" height="52" rx="8"/>
 <text x="251.0" y="50.0" text-anchor="middle">model</text>
 <text class="dim" x="251.0" y="67.0" text-anchor="middle">feedforward</text>
@@ -13,10 +13,10 @@
 <rect class="box" x="520" y="104" width="100" height="52" rx="8"/>
 <text x="570.0" y="130.0" text-anchor="middle">joint</text>
 <text class="dim" x="570.0" y="147.0" text-anchor="middle">motor + arm</text>
-<path class="line" d="M61.0 104.0 L61.0 50.0 L176.0 50.0"/>
+<path class="line" d="M77.0 104.0 L77.0 50.0 L176.0 50.0"/>
 <line class="line" x1="160.0" y1="50.0" x2="176.0" y2="50.0"/>
 <path class="line" d="M169.0 53.8 L176.0 50.0 L169.0 46.2"/>
-<path class="line" d="M61.0 156.0 L61.0 190.0 L176.0 190.0"/>
+<path class="line" d="M77.0 156.0 L77.0 190.0 L176.0 190.0"/>
 <line class="line" x1="160.0" y1="190.0" x2="176.0" y2="190.0"/>
 <path class="line" d="M169.0 193.8 L176.0 190.0 L169.0 186.2"/>
 <path class="accent" d="M326.0 50.0 L420.0 50.0 L420.0 112.0"/>

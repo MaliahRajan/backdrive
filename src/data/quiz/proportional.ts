@@ -9,6 +9,6 @@ export default {
   check: [
     { q: "When does a pure proportional controller output zero?", right: "When the measured value equals the target", wrong: ["When the joint stops moving", "When friction equals the load", "After a fixed time"], why: "The output depends only on the error." },
     { q: "Your motor is saturated while moving to a far target. What does raising Kp do during that time?", right: "Nothing: it is already giving all it can", wrong: ["Makes it move faster", "Reduces its speed", "Removes the sag"], why: "Above the limit, every requested value becomes the same actual torque." },
-    { q: "The same arm now carries twice the mass. With the same Kp, what happens when holding level?", right: "It sags roughly twice as far", wrong: ["It sags half as far", "The sag does not change", "It rises above level"], why: "The holding torque doubles, so the error needed to produce it roughly doubles." },
+    { q: "The same arm now carries twice the mass. With the same Kp, and a sag of only a few degrees, what happens when holding level?", right: "It sags roughly twice as far", wrong: ["It sags half as far", "The sag does not change", "It rises above level"], why: "The holding torque doubles, so the error needed to produce it roughly doubles." },
   ],
 } satisfies LessonQuiz;

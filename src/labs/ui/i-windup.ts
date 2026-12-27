@@ -14,7 +14,7 @@ export default function mount(el: HTMLElement) {
     const stored = trace[Math.round(held / 0.0005) - 1]!.iTorque;
     const peak = (Math.max(...trace.map((p) => p.angle)) * 180) / Math.PI;
     const out = $('#iw-status');
-    out.textContent = `I term at release ${stored.toFixed(2)} N·m. Highest point ${peak.toFixed(1)}° above level.`;
+    out.textContent = `I term at release ${stored.toFixed(2)} N·m. ${peak < 0.05 ? 'The arm does not go above level.' : `Highest point ${peak.toFixed(1)}° above level.`}`;
     out.className = `status ${peak > 45 ? 'bad' : peak < 10 ? 'good' : ''}`;
   };
   onSeg($('#iw-mode'), (v) => { mode = v as AntiWindup; paint(); });

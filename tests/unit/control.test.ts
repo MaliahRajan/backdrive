@@ -15,7 +15,7 @@ describe('the control labs agree with the lesson', () => {
   it('sags by the amounts the Python printed', () => {
     for (const kp of [2, 10, 50]) {
       const end = simulate({ kp, target: 0, seconds: 8, gravity: true }).at(-1)!.angle;
-      expect(printed('03_sag.py')).toContain(((end * 180) / Math.PI).toFixed(1));
+      expect(printed('03_sag.py')).toContain(`${((-end * 180) / Math.PI).toFixed(1)} deg below level`);
     }
   });
   it('is stable in a fast loop and grows in a slow one', () => {

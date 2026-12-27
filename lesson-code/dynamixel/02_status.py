@@ -30,7 +30,7 @@ def status(servo_id, error=0, params=b""):
 if __name__ == "__main__":
     ping = bytes.fromhex("FFFFFD000107005500060426655D")
     servo_id, error, p = parse(ping)
-    print(f"ping reply: ID {servo_id}, model {int.from_bytes(p[:2], 'little')}, firmware {p[2]}")
+    print(f"ping reply, XM430 example: ID {servo_id}, model {int.from_bytes(p[:2], 'little')}, firmware {p[2]}")
 
     read = bytes.fromhex("FFFFFD000108005500A60000008CC0")
     servo_id, error, p = parse(read)

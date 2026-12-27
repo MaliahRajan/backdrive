@@ -1,6 +1,6 @@
 gravity torque when level: 0.981 N·m
-Kp  2: settles  -25.4 deg below level
-Kp  5: settles  -11.0 deg below level
-Kp 10: settles   -5.6 deg below level
-Kp 20: settles   -2.8 deg below level
-Kp 50: settles   -1.1 deg below level
+Kp  2: settles   25.4 deg below level
+Kp  5: settles   11.0 deg below level
+Kp 10: settles    5.6 deg below level
+Kp 20: settles    2.8 deg below level
+Kp 50: settles    1.1 deg below level

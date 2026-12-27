@@ -4,7 +4,7 @@ TICKS = 4096                # a 12-bit timer counting across one frame
 
 
 def pulse_for(angle):
-    """Pulse width in microseconds, refusing anything outside the range."""
+    """Pulse width in microseconds, clamping anything outside the range."""
     angle = max(0, min(180, angle))
     return LOW_US + (HIGH_US - LOW_US) * angle / 180
 

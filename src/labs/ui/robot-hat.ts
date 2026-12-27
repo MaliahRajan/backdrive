@@ -25,7 +25,8 @@ export default function mount(el: HTMLElement) {
     if (volts === '7') out.push([false, 'The board is fine, but XL330 servos are rated 3.7 to 6 V. The same connector feeds them, so this pack is too much.']);
     if (volts === '5' || volts === '7') {
       out.push([v('imu') === 'i2c', v('imu') === 'i2c' ? 'IMU answers on the I²C bus.' : 'IMU is silent. On this board it speaks I²C.']);
-      out.push([v('servo') === 'uart', v('servo') === 'uart' ? 'Servos answer: one shared serial bus, each with its own ID.' : v('servo') === 'gpio' ? 'Smart servos ignore plain GPIO pulses. They expect serial packets.' : 'No servo replies. DYNAMIXEL servos talk over a serial bus.']);
+      if (volts === '7' && v('servo') === 'uart') out.push([false, 'Do not switch on with XL330 servos plugged in: 7.4 V is above their 6 V limit and can damage them.']);
+      else out.push([v('servo') === 'uart', v('servo') === 'uart' ? 'Servos answer: one shared serial bus, each with its own ID.' : v('servo') === 'gpio' ? 'Smart servos ignore plain GPIO pulses. They expect serial packets.' : 'No servo replies. DYNAMIXEL servos talk over a serial bus.']);
       out.push([v('i2s') === 'i2s', v('i2s') === 'i2s' ? 'Audio plays: samples travel over I²S.' : 'No sound. I²C can configure the codec, but the samples need I²S.']);
     }
     $('#hat-log').replaceChildren(...out.map(([ok, text]) => {

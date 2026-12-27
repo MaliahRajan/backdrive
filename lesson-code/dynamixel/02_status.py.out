@@ -1,4 +1,4 @@
-ping reply: ID 1, model 1030, firmware 38
+ping reply, XM430 example: ID 1, model 1030, firmware 38
 read reply: ID 1, position 166 ticks = 14.6 degrees
 damaged reply: CRC does not match
 refused write: error 7 = access

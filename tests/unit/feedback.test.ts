@@ -8,7 +8,7 @@ const deg = (a: number) => (a * 180) / Math.PI;
 const cases: [string, Partial<Run>][] = [
   ['as planned', {}],
   ['heavier', { inertia: 0.7 * 0.2 ** 2 }],
-  ['stiffer', { friction: 0.1 }],
+  ['more friction', { friction: 0.1 }],
   ['starts', { start: Math.PI / 18 }],
   ['knocked', { nudge: 0.2 }],
   ['steady tug', { tug: 0.03 }],

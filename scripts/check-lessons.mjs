@@ -11,7 +11,7 @@ const slug = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const src = readFileSync('src/data/curriculum.ts', 'utf8');
 const modules = [...src.matchAll(/\{ id: '([a-z]+)', name: '([^']+)'[^\n]*lessons: \[([\s\S]*?)\] \},/g)]
   .map(([, id, name, body]) => ({ id, name, lessons: [...body.matchAll(/\['([a-z0-9-]+)', '([^']+)'\]/g)].map(([, slug, title]) => ({ slug, title })) }));
-if (modules.reduce((n, m) => n + m.lessons.length, 0) !== 122) throw new Error('could not read the curriculum');
+if (modules.reduce((n, m) => n + m.lessons.length, 0) !== 123) throw new Error('could not read the curriculum');
 
 const python = existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3';
 const words = (s) => (s.match(/[A-Za-z0-9’']+/g) ?? []).length;

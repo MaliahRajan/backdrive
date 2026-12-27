@@ -12,7 +12,6 @@
 <text x="130.0" y="218.0" text-anchor="middle">A low</text>
 <line class="line" x1="130.0" y1="234.0" x2="130.0" y2="260.0"/>
 <line class="accent" x1="130.0" y1="150.0" x2="182.0" y2="150.0"/>
-<path class="accent" d="M175.0 153.8 L182.0 150.0 L175.0 146.2"/>
 <text class="t-accent" x="160.0" y="140.0" text-anchor="middle">A</text>
 <line class="line" x1="270.0" y1="40.0" x2="270.0" y2="66.0"/>
 <rect class="box" x="236" y="66" width="68" height="40" rx="8"/>
@@ -23,7 +22,6 @@
 <text x="270.0" y="218.0" text-anchor="middle">B low</text>
 <line class="line" x1="270.0" y1="234.0" x2="270.0" y2="260.0"/>
 <line class="accent" x1="270.0" y1="150.0" x2="322.0" y2="150.0"/>
-<path class="accent" d="M315.0 153.8 L322.0 150.0 L315.0 146.2"/>
 <text class="t-accent" x="300.0" y="140.0" text-anchor="middle">B</text>
 <line class="line" x1="410.0" y1="40.0" x2="410.0" y2="66.0"/>
 <rect class="box" x="376" y="66" width="68" height="40" rx="8"/>
@@ -34,10 +32,9 @@
 <text x="410.0" y="218.0" text-anchor="middle">C low</text>
 <line class="line" x1="410.0" y1="234.0" x2="410.0" y2="260.0"/>
 <line class="accent" x1="410.0" y1="150.0" x2="462.0" y2="150.0"/>
-<path class="accent" d="M455.0 153.8 L462.0 150.0 L455.0 146.2"/>
 <text class="t-accent" x="440.0" y="140.0" text-anchor="middle">C</text>
 <text x="480.0" y="100.0" text-anchor="start">shaded: on</text>
 <text class="dim" x="480.0" y="124.0" text-anchor="start">state A+ B-</text>
-<text x="480.0" y="166.0" text-anchor="start">arrows: wires</text>
+<text x="480.0" y="166.0" text-anchor="start">lines: wires</text>
 <text class="dim" x="480.0" y="188.0" text-anchor="start">to the motor</text>
 </svg>

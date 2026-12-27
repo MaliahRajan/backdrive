@@ -8,6 +8,6 @@ export default {
   check: [
     { q: "What is teleoperation?", right: "A person controlling the robot directly", wrong: ["A robot controlling itself", "Sending email from a robot", "Simulating a robot"], why: "It is how demonstrations are recorded." },
     { q: "Why do errors snowball in behaviour cloning?", right: "Each mistake leads to states that are less familiar", wrong: ["The battery drains", "The files get larger", "Cameras get slower"], why: "The policy is weakest exactly where its mistakes take it." },
-    { q: "At run time the camera is renamed and moved. What happens?", right: "The policy gets inputs it does not expect", wrong: ["Nothing changes", "It retrains itself", "It ignores all cameras and still works"], why: "Keep cameras identical between recording and running." },
+    { q: "At run time the camera has been moved. What happens?", right: "The policy gets inputs it does not expect", wrong: ["Nothing changes", "It retrains itself", "It ignores all cameras and still works"], why: "Keep cameras identical between recording and running." },
   ],
 } satisfies LessonQuiz;

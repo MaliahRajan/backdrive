@@ -1,6 +1,6 @@
 ---
-title: "Teach it new"
-em: "tricks"
+title: "Behaviour"
+em: "cloning"
 summary: "Instead of scoring behaviour, show it. Record demonstrations and train a policy to copy them."
 minutes: 30
 repo: { name: "LeRobot", url: "https://github.com/huggingface/lerobot", license: "Apache-2.0" }
@@ -12,15 +12,15 @@ remember:
   - "A demonstration is a list of observations paired with actions."
   - "Small errors add up and push the robot into unfamiliar states."
   - "Varied, consistent demonstrations beat many identical ones."
-  - "Use the same cameras and names when recording and when running."
+  - "Keep the same cameras, camera names, resolution and positions when recording and when running."
 recap:
   - { head: "Idea", points: ["Learn from examples, no reward needed", "Good data matters most"] }
   - { head: "Risk", points: ["Drift outside the data", "Show recoveries too"] }
-  - { head: "Tools", points: ["lerobot-teleoperate", "lerobot-record", "lerobot-train"] }
+  - { head: "Tools", points: ["lerobot-record", "lerobot-train", "lerobot-rollout"] }
 glossary:
-  - { term: "Teleoperation", def: "A person driving the robot directly." }
-  - { term: "Leader and follower", def: "You move one arm; the other copies it." }
-  - { term: "Episode", def: "One recorded demonstration." }
+  - { term: "Teleoperation", def: "A person controlling a robot's movements live, for example through a leader arm." }
+  - { term: "Leader and follower", def: "You move the leader arm; the follower arm copies it." }
+  - { term: "Episode", def: "One attempt at a task, from reset to finish. In imitation learning, one recorded demonstration." }
   - { term: "Behaviour cloning", def: "Training a model to predict the demonstrator's action." }
   - { term: "ACT", def: "Action Chunking with Transformers: predicts several actions at once." }
 tryIt:
@@ -41,7 +41,7 @@ Each recorded moment pairs what the robot saw with what you made it do. Training
 | Question | Reinforcement learning | Imitation learning |
 | --- | --- | --- |
 | You provide | A reward | Demonstrations |
-| Practice happens | Mostly in simulation | Often on the real robot |
+| Data comes from | The robot's own trials, mostly in simulation | A person's demonstrations, often on the real robot |
 | Fails when | The reward is wrong | The data doesn't cover the situation |
 
 <Term name="Dataset">
@@ -54,11 +54,11 @@ Many episodes of synchronised camera images, joint positions and actions.
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A cloned policy is never exactly right. A small error puts it somewhere slightly unfamiliar, where its next guess is worse. Draw a few demonstrations, run the policy, then start it off course.
+A cloned policy is never exactly right. A small error puts it somewhere slightly unfamiliar, where its next guess is worse. Draw a few demonstrations and run the policy, then start it off course. It copies the moves it saw, so it stays off course and misses. Now draw a demonstration that starts there and finds its way back.
 
 <Lab id="lerobot" title="Demonstrate a path" note="The 'policy' here copies the action of the nearest recorded point. LeRobot trains neural networks, which generalise better, but they suffer from the same gap in coverage." />
 
-The cure is data that includes mistakes and recoveries: start from different places, and show how to get back.
+One remedy is data that shows recoveries: start from different places, including poor ones, and show how to get back.
 
 <Term name="Distribution shift">
 Meeting inputs unlike the ones the model learned from.
@@ -70,38 +70,54 @@ Meeting inputs unlike the ones the model learned from.
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-With an SO-101 pair you move the **leader** arm and the **follower** copies it. LeRobot records both the cameras and the joints, trains a policy such as **ACT**, and then runs it on the follower.
+With an SO-101 pair you move the **leader** arm and the **follower** copies it. LeRobot records both the cameras and the joints, trains a policy such as **ACT** (Action Chunking with Transformers), and then runs it on the follower.
 
 <Flow n="1" caption="The workflow. Most of the work, and most of the quality, is in the first two boxes." items={[{t:"teleoperate",s:"practise the task"},{t:"record",s:"many episodes",hot:true},{t:"train",s:"ACT or another"},{t:"run",s:"same cameras"}]} />
 
 <Example k="3.1" title="Planning a recording session" problem="Each episode takes 30 s plus 20 s to reset the scene. You want 50 episodes." steps={[{do:"Time per episode",math:"30 + 20 = 50 s"},{do:"Total",math:"50 × 50 = 2,500 s ≈ 42 minutes"}]} answer="About 42 minutes, if nothing goes wrong. Plan for redone takes." />
 
 <Term name="Action chunk">
-A short sequence of future actions predicted together, which makes motion steadier than deciding one instant at a time.
+A short sequence of future actions predicted together, so the policy makes fewer separate decisions and small errors have fewer chances to build up.
 </Term>
 
 <Turn id="lerobot:t3" />
 
 </Part>
 
-<Meet interview="'The policy succeeds only when the object starts in one spot.' The data lacked variety: vary positions, lighting and approach, and test on positions you held out." job="The commands below follow LeRobot's tutorial. Ports and IDs are examples: find yours first.">
+<Meet interview="'The policy succeeds only when the object starts in one spot.' The data lacked variety: vary positions, lighting and approach, and test on positions you held out." job="The commands below follow LeRobot's tutorial and have not been run on hardware for this course. Calibrate both arms first. Ports and IDs are examples: find yours. Before recording, hold the leader in about the same pose as the follower, because the follower moves to match it. Keep hands and breakable things clear, and be ready to cut power.">
+
+Log in to the Hugging Face Hub first, with a token that can write. Recording uploads the dataset, camera video included, unless you add `--dataset.push_to_hub=false`.
 
 ```bash
+hf auth login
+HF_USER=your-hub-username
+
 lerobot-record \
     --robot.type=so101_follower --robot.port=/dev/tty.usbmodemFOLLOWER --robot.id=my_follower \
     --teleop.type=so101_leader --teleop.port=/dev/tty.usbmodemLEADER --teleop.id=my_leader \
     --robot.cameras="{ front: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}" \
     --dataset.repo_id=${HF_USER}/record-test \
     --dataset.num_episodes=50 \
+    --dataset.episode_time_s=30 \
+    --dataset.reset_time_s=20 \
     --dataset.single_task="Grab the black cube"
 ```
 
 ```bash
 # the recorded dataset's name ends with a timestamp: use the full name
+# cuda needs an NVIDIA GPU; use mps on Apple silicon. Expect hours.
 lerobot-train \
     --dataset.repo_id=${HF_USER}/record-test_YYYYMMDD_HHMMSS \
     --policy.type=act --policy.device=cuda \
     --policy.repo_id=${HF_USER}/my_policy
+```
+
+```bash
+# this moves the arm on its own: clear the space first
+lerobot-rollout --strategy.type=base --policy.path=${HF_USER}/my_policy \
+    --robot.type=so101_follower --robot.port=/dev/tty.usbmodemFOLLOWER --robot.id=my_follower \
+    --robot.cameras="{ front: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}" \
+    --task="Grab the black cube" --duration=60
 ```
 
 </Meet>

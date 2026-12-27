@@ -10,7 +10,7 @@ export default function mount(el: HTMLElement) {
         ${slider('lg-hip', 'Hip angle (°)', -90, 90, 1, -25)}
         ${slider('lg-knee', 'Knee command (°)', -90, 150, 1, 50)}
         ${slider('lg-kmin', 'Knee min (°)', -90, 0, 5, -90)}
-        ${slider('lg-kmax', 'Knee max (°)', 0, 150, 5, 90)}
+        ${slider('lg-kmax', 'Knee max (°)', 5, 150, 5, 90)}
       </div>
       <svg class="stage" viewBox="-160 -40 320 300" role="img" aria-label="Side view of a two joint leg">
         <rect x="-50" y="-30" width="100" height="30" rx="8" class="ink" stroke-width="2"/>

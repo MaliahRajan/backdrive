@@ -1,7 +1,7 @@
 ---
 full: true
-title: "Feed"
-em: "forward"
+title: "Feedforward"
+em: ""
 summary: "If you can calculate the torque a motion needs, send it before any error appears. Feedback is then left to correct only what you got wrong."
 minutes: 45
 parts:
@@ -24,14 +24,13 @@ glossary:
   - { term: "Trajectory", def: "A planned angle, speed and acceleration at every moment of a move." }
   - { term: "Look-ahead", def: "Reading the plan slightly into the future to make up for a known delay." }
   - { term: "Tracking error", def: "The gap between the planned angle and the measured angle while moving." }
-  - { term: "Disturbance", def: "Anything that pushes on the system and is not part of the command, such as a knock or an extra load." }
-  - { term: "Open loop", def: "Sending commands without using any measurement to correct them." }
+  - { term: "Disturbance", def: "An outside influence on the system that the controller did not command, such as a knock or an extra load." }
+  - { term: "Open loop", def: "Sending commands without using a measurement of the result to correct them." }
 tryIt:
   need: ["Python 3, no extra packages", "The four programs shown on this page"]
-  look: ["Change the move time to 0.5 s and find which torque term grows most", "Set KP to 20 and see how much the payload error shrinks"]
+  look: ["In 01_torque.py, change move=1.0 to move=0.5 and halve the five sample times. Find which torque term grows most", "Set KP to 20 and see how much the payload error shrinks"]
 watch:
   - { title: "What Is Feedforward Control? | Control Systems in Practice", url: "https://www.youtube.com/watch?v=FW_ay7K4jPE", by: "MATLAB", note: "Why pairing a feedback controller with a feedforward one helps." }
-  - { title: "Modern Robotics, Chapter 11.4: Motion Control with Torque or Force Inputs (Part 1 of 3)", url: "https://www.youtube.com/watch?v=HAVBtupm8zM", by: "Northwestern Robotics", note: "PID and PD control of a single joint driven by torque." }
   - { title: "Modern Robotics, Chapter 11.4: Motion Control with Torque or Force Inputs (Part 3 of 3)", url: "https://www.youtube.com/watch?v=MV-xBPP3H2k", by: "Northwestern Robotics", note: "Computed torque control: the model and feedback combined, for whole arms." }
 links:
   - { title: "Modern Robotics, by Lynch and Park", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "The authors' page with a free PDF. Chapter 11 is robot control." }
@@ -56,7 +55,7 @@ torque = feedforward + feedback
 
 <Term name="Feedforward">The part of the command computed from the goal and a model of the machine, without using the measured error.</Term>
 
-The "what you know about the machine" part is a **model**: equations and numbers that predict how it behaves. For our joint the numbers are a mass of 0.5 kg at 0.2 m from the motor, so an inertia J of 0.02 kg·m², and a friction b of 0.05 N·m for each radian per second of speed.
+The "what you know about the machine" part is a **model**: equations and numbers that predict how it behaves. For our joint the numbers are a mass of 0.5 kg at 0.2 m from the motor, so an inertia J of 0.02 kg·m² (this ignores the rod and the motor; on a geared joint the spinning rotor adds its own inertia multiplied by the gear ratio squared, which can be large), and a friction b of 0.05 N·m for each radian per second of speed.
 
 <Figure n={1} src="feedforward/loop" alt="Block diagram: a plan feeds both a model, giving feedforward torque, and a feedback controller. The two torques are added and sent to the joint, whose measured angle and speed return to the feedback controller only." caption="Two paths to the motor. The lower one is the familiar loop. The upper one never sees a measurement." />
 
@@ -68,7 +67,7 @@ If the motor supplies exactly this torque, gravity is cancelled and feedback has
 
 <Example k="1.1" title="The torque that holds the weight" problem="The arm is to be held 45° below level. What torque should the feedforward add?" steps={[{ do: 'Find the torque with the rod level', math: '0.5 × 9.81 × 0.2 = 0.981 N·m' }, { do: 'Find the leverage left at 45°', math: 'cos 45° = 0.707', why: 'Below or above level by the same amount gives the same cosine.' }, { do: 'Multiply', math: '0.981 × 0.707 = 0.694 N·m' }]} answer="About 0.69 N·m, upwards." />
 
-<Predict q="The controller has Kp = 5 N·m/rad and Kd = 0.5, and now also adds exactly the gravity torque for level. The arm is resting level. How large is the error?">
+<Predict q="The controller has Kp = 5 N·m/rad and Kd = 0.5, and now also adds exactly the gravity torque for level. The target is level. After the arm has come to rest, how far from the target is it?">
 
 **Zero.** At rest and level, the feedforward gives 0.981 N·m, which is exactly what gravity needs. The feedback torque can be zero, so the error can be zero. Without feedforward the same arm rests about 11° low.
 
@@ -76,7 +75,7 @@ If the motor supplies exactly this torque, gravity is cancelled and feedback has
 
 Compare this with the other way of removing that gap, the integral term. An integral term discovers the holding torque by waiting: error builds up until the sum is large enough. Feedforward writes down the answer immediately, but only as well as your model knows it. Many real controllers use both.
 
-Gravity cancellation for a whole arm, where each joint feels the weight of everything beyond it, has its own lesson in the Dynamics module. Here we stay with one joint.
+Gravity cancellation for a whole arm, where each joint feels the weight of everything beyond it, is left to the Dynamics module. Here we stay with one joint.
 
 <Turn id="feedforward:t1" />
 
@@ -86,7 +85,7 @@ Gravity cancellation for a whole arm, where each joint feels the weight of every
 
 Holding still is only part of the job. A robot moves, and moving needs torque too.
 
-Jumping the target from hanging to level in one instant is a bad idea: it asks for a huge torque at once. Instead, plan a smooth path. A **trajectory** says what the angle, speed and acceleration should be at every moment. We use a standard smooth curve, a fifth-degree polynomial, that starts and ends with zero speed and zero acceleration. How to design such curves belongs to the Trajectories lesson. Here you only need to read it.
+Jumping the target from hanging to level in one instant is a bad idea: it asks for a huge torque at once. Instead, plan a smooth path. A **trajectory** says what the angle, speed and acceleration should be at every moment. We use a standard smooth curve, a fifth-degree polynomial, that starts and ends with zero speed and zero acceleration. How to design such curves is a subject of its own. Here you only need to read it.
 
 <Figure n={2} src="feedforward/plan" alt="Planned angle against time, rising smoothly from minus 90 degrees to 0 degrees over one second and then staying level." caption="The planned move: gentle at both ends, fastest in the middle." />
 
@@ -116,7 +115,7 @@ Gravity is largest, at 0.694 N·m. Friction adds 0.147 N·m. The inertia term is
 
 <Figure n={3} src="feedforward/torque" alt="Torque against time. Gravity rises smoothly to 0.98 newton metres, inertia is positive then negative, friction is a small hump, and the total is their sum." caption="Three torques and their sum. Inertia helps start the move and is negative while braking." />
 
-Look at the inertia curve. It is positive while the arm speeds up and negative while it slows down. A feedback controller would only start braking after the arm had run ahead of the plan. The model brakes on schedule.
+Look at the inertia curve. It is positive while the arm speeds up and negative while it slows down. A feedback controller would only start braking after the arm had drifted from the planned angle or speed. The model brakes on schedule.
 
 <Example k="2.1" title="Halfway through the move" problem="At 0.5 s the plan says: angle −45°, speed 2.95 rad/s, acceleration 0. Find the feedforward torque." steps={[{ do: 'Inertia', math: '0.02 × 0 = 0 N·m' }, { do: 'Friction', math: '0.05 × 2.95 = 0.147 N·m' }, { do: 'Gravity', math: '0.981 × cos(−45°) = 0.694 N·m' }, { do: 'Add the three', math: '0 + 0.147 + 0.694 = 0.841 N·m' }]} answer="About 0.84 N·m, which matches the program." />
 
@@ -140,7 +139,7 @@ Every number in a model is a measurement or a guess. The mass includes a cable y
 
 <Predict q="The controller believes the mass is 0.45 kg, but it is really 0.5 kg. You switch feedback off and send only the feedforward torque. The model is 10% wrong. How far from level does the arm end up?">
 
-About **24 degrees** off. With no measurement, nothing notices that the arm is falling behind, so the shortfall keeps acting for the whole move. Sending commands with no correction is called **open loop**.
+About **26 degrees** off. With no measurement, nothing notices that the arm is falling behind, so the shortfall keeps acting for the whole move. Sending commands with no correction is called **open loop**.
 
 </Predict>
 
@@ -150,7 +149,7 @@ Switch feedback back on and the picture changes completely.
 
 <Run file="feedforward/03_model_error.py" title="A model that is wrong" />
 
-With feedback, the same 10% mistake costs about 1.1 degrees instead of 24. Read the last row of the table too: a controller that believes the mass is zero is just the plain feedback controller, 11 degrees off.
+With feedback, the same 10% mistake costs about 1.1 degrees instead of 26. Read the last row of the table too: a controller that believes the mass is zero has lost its gravity and inertia terms and ends where plain feedback does, 11 degrees off.
 
 <Figure n={5} src="feedforward/mass" alt="Final error against the mass the controller believes: zero at the true mass of 0.5 kg, rising in a V shape to about 11 degrees at 0 kg and at 1 kg." caption="Too heavy a guess is as bad as too light: the arm then settles above level instead of below." />
 
@@ -160,17 +159,17 @@ error ≈ missing torque / Kp
 
 The missing torque is the difference between what the joint needs and what the feedforward gave it.
 
-<Example k="3.1" title="The arm picks something up" problem="The arm carries an extra 0.1 kg at the end that the model does not know about. With Kp = 5 N·m/rad, how far below level will it rest?" steps={[{ do: 'Find the extra gravity torque', math: '0.1 × 9.81 × 0.2 = 0.196 N·m', why: 'The arm ends level, where cos(angle) is 1.' }, { do: 'Divide by the gain', math: '0.196 / 5 = 0.039 rad' }, { do: 'Convert to degrees', math: '0.039 × 180 / π = 2.25°' }]} answer="About 2.25° low. The simulation gives 2.24°; the small gap is because the rod is not quite level." />
+<Example k="3.1" title="The arm picks something up" problem="The arm carries an extra 0.1 kg at the end that the model does not know about. With Kp = 5 N·m/rad, how far below level will it rest?" steps={[{ do: 'Find the extra gravity torque', math: '0.1 × 9.81 × 0.2 = 0.196 N·m', why: 'The arm ends level, where cos(angle) is 1.' }, { do: 'Divide by the gain', math: '0.196 / 5 = 0.0392 rad' }, { do: 'Convert to degrees', math: '0.0392 × 180 / π = 2.25°' }]} answer="About 2.25° low. The simulation gives 2.24°; the small gap is because the rod is not quite level." />
 
-So the two parts divide the work. Feedforward handles what is **predictable**. Feedback handles **surprises**: model error, knocks and loads. Such pushes from outside the command are called **disturbances**.
+So the two parts divide the work. Feedforward handles what is **predictable**. Feedback handles what is not: model error, knocks and unexpected loads. Knocks and loads are called **disturbances**.
 
-<Term name="Disturbance">Anything that pushes on the system that is not part of your command, such as a knock or an unknown load.</Term>
+<Term name="Disturbance">An outside influence on the system that the controller did not command, such as a knock or an extra load.</Term>
 
 A better model means less work for feedback, which lets you use gentler gains. A gentler joint gives way more easily when it hits something. To remove the last payload error, you could add an integral term, or tell the model about the new mass when the gripper closes on a known object.
 
 Where friction is concerned, be careful. Our b × speed is a convenient approximation. Real gearboxes also have friction that resists even the smallest movement, and it depends on direction, temperature and load. Do not expect the friction term to be as accurate as the gravity term.
 
-There is one more property worth knowing. A feedforward signal that depends only on the plan does not react to the joint, so it cannot form a loop. It does not make your feedback more or less stable. That changes if you calculate gravity from the **measured** angle: the term is then part of the loop, and a badly wrong model has to be checked like any other gain. That variation, used for whole arms, is called computed torque control when it includes the full dynamics; the third video above covers it.
+There is one more property worth knowing. A feedforward signal that depends only on the plan does not react to the joint, so it cannot form a loop. It does not make your feedback more or less stable. That changes if you calculate gravity from the **measured** angle: the term is then part of the loop, and a badly wrong model has to be checked like any other gain. A related method for whole arms, computed torque control, uses the full model on the measured state and also passes the feedback correction through the model’s inertia; the last video above covers it.
 
 <Turn id="feedforward:t3" />
 
@@ -186,7 +185,7 @@ That matters for feedforward. If you read the plan at the start of a 20 ms perio
 
 <Predict q="The loop runs every 20 ms. You compare reading the plan at the current time with reading it 10 ms ahead. Does such a small shift matter?">
 
-Yes, in proportion. The worst error falls from 0.15 to 0.03 degrees, about five times smaller. At a 1 ms period both are already tiny and the trick is not worth much.
+Yes, in proportion. The worst error falls from 0.15 to 0.03 degrees, about five times smaller. At a 1 ms period both are already tiny and the trick is not worth much (here it is even a hair worse).
 
 </Predict>
 
@@ -200,7 +199,7 @@ The second limit is the motor. A faster move needs more acceleration, and the in
 
 The plan lets you catch this **before** the robot moves. Compute the peak torque, compare it with the limit, and stretch the move time if needed. In the 0.4 s case with a 1.2 N·m limit, the arm falls about 5.6 degrees behind, and no gain can recover torque the motor does not have.
 
-A last practical step: motors rarely accept newton metres. Often you command a current or a PWM duty cycle. For a geared DC motor, a first approximation is that joint torque equals the motor's torque constant × current × gear ratio × gearbox efficiency. Take those values from your motor's datasheet, or measure them by holding a known weight level and reading what it takes.
+A last practical step: motors rarely accept newton metres. Often you command a current or a PWM duty cycle. For a geared DC motor, a first approximation is that joint torque equals the motor's torque constant × current × gear ratio × gearbox efficiency when the motor is driving the load (with PWM you set a voltage, not a torque, so speed matters too). Take those values from your motor's datasheet, or measure them by holding a known weight level and reading what it takes.
 
 <Lab id="ff-track" title="Follow the plan" note="The same model as the programs above. Set the believed mass wrong, then compare the three controllers. No real hardware is involved." />
 
@@ -208,7 +207,7 @@ A last practical step: motors rarely accept newton metres. Often you command a c
 
 </Part>
 
-<Meet interview="“Your arm lags behind its trajectory. Would you just raise the gains?” Say that feedback needs an error to produce torque, so add feedforward from the plan: gravity first, then inertia and friction. Then explain that feedback stays to handle model error, and that you would check the planned peak torque against the motor limit." job="Bring up one term at a time on a supported arm. Start with gravity alone, scaled to half, with a low torque limit. A correct term makes the arm feel lighter. A sign mistake makes it drive the weight the wrong way, so keep a hand on the stop button and nothing within reach of the arm.">
+<Meet interview="“Your arm lags behind its trajectory. Would you just raise the gains?” Say that feedback needs an error to produce torque, so add feedforward from the plan: gravity first, then inertia and friction. Then explain that feedback stays to handle model error, and that you would check the planned peak torque against the motor limit." job="Bring up one term at a time on a supported arm. Start with gravity alone, scaled to half, with a low torque limit. A correct gravity term makes the arm fall more slowly from its support. A sign mistake makes it drive the weight the wrong way, so bring up one term at a time on a supported arm, with a low torque limit, a hand on the stop button and nothing within reach of the arm. Never touch a powered arm to feel whether a term is right.">
 
 In code, the addition is short. The care goes into the numbers behind it.
 

@@ -32,7 +32,7 @@ def soft_gain(R):
 
 
 def compare(title, gain, planner):
-    print(f"{title}\nstep      LQR: top, settled      MPC: top, settled")
+    print(f"{title}\nmove      LQR: top, settled      MPC: top, settled")
     for target in [0.2, 1.0, 2.0]:
         cells = []
         for rows in [loop.run(target=target, gain=gain, seconds=4.0),

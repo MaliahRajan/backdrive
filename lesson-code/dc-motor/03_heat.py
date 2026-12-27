@@ -5,19 +5,27 @@ COPPER = 0.0039    # resistance of copper rises by this fraction per K
 DT = 0.1           # seconds per step
 
 
+def step(rise, amps):
+    """The temperature rise one time step later, with a fixed current flowing."""
+    heat_in = amps**2 * R * (1 + COPPER * rise)
+    return rise + (heat_in - rise / RTH) / CTH * DT
+
+
 def warm(amps, seconds):
-    """Temperature rise (K) of the windings while a fixed current flows."""
+    """Temperature rise (K) of the windings after `seconds` at a fixed current."""
     rise = 0.0
     for _ in range(round(seconds / DT)):
-        heat_in = amps**2 * R * (1 + COPPER * rise)
-        rise += (heat_in - rise / RTH) / CTH * DT
+        rise = step(rise, amps)
     return rise
 
 
 def time_to(amps, limit=80.0, longest=3600):
     """Seconds until the rise passes `limit`, or None if it never does."""
+    rise = 0.0
     for second in range(1, longest + 1):
-        if warm(amps, second) > limit:
+        for _ in range(round(1 / DT)):
+            rise = step(rise, amps)
+        if rise > limit:
             return second
     return None
 

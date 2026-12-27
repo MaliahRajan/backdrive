@@ -1,8 +1,10 @@
-normal               -> run
+power on             -> stopped
+reset held down      -> stopped
+reset let go         -> ready
+start pressed        -> run
 button pushed        -> stopped
 button released      -> stopped
-reset pressed        -> run
 sensor reads nan     -> stopped
-sensor fine again    -> stopped
-reset, button held   -> stopped
-released, reset      -> run
+fine, reset held     -> stopped
+reset let go         -> ready
+start pressed        -> run

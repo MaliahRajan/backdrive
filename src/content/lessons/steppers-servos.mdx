@@ -24,9 +24,9 @@ glossary:
   - { term: "Microstepping", def: "Sharing current between two coils so the shaft can be commanded to positions between full steps." }
   - { term: "Holding torque", def: "The largest steady torque a powered, stationary stepper can resist before it slips." }
   - { term: "Lost step", def: "Commanded movement that the shaft never made." }
-  - { term: "Open loop", def: "Commanding without measuring the result." }
+  - { term: "Open loop", def: "Sending commands without using a measurement of the result to correct them." }
   - { term: "Hobby servo", def: "A small geared motor with its own position sensor and controller, commanded by pulse width." }
-  - { term: "Duty cycle", def: "The share of each period during which a signal is high." }
+  - { term: "Duty cycle", def: "The share of each period during which a switched signal is on." }
 tryIt:
   need: ["Python 3, no extra packages", "The four programs shown on this page"]
   look: ["Raise HOLD to 3.0 and see how the sudden-start limit moves", "Give the servo 500 to 2500 µs limits and recompute the timer counts"]
@@ -49,7 +49,7 @@ They look like two answers to the same question. They fail in very different way
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A DC motor spins because its own contacts switch current from winding to winding as it turns. A stepper has no such contacts. It has coils fixed in the outer shell, usually wired as two groups called **phases**, A and B, and a rotor with permanent magnets and fine teeth. Nothing changes unless your electronics change it.
+A brushed DC motor spins because its own contacts switch current from winding to winding as it turns. A stepper has no such contacts. It has coils fixed in the outer shell, usually wired as two groups called **phases**, A and B, and a rotor with permanent magnets and fine teeth. Nothing changes unless your electronics change it.
 
 Put current through the coils and they make a magnetic field pointing one way. The rotor turns until its teeth line up with that field, and then it stays. Change which way the current flows and the field moves on. The rotor follows and stops again.
 
@@ -61,7 +61,7 @@ One such jump is a **full step**. One cycle of four does not turn the shaft a wh
 
 <Term name="Step angle">The angle the shaft turns for one full step. For a two-phase motor it is 360° divided by four times the number of rotor teeth.</Term>
 
-<Predict q="The driver has moved through states 0, 1, 2, 3 and returns to state 0. The motor has 50 rotor teeth. Where is the shaft: back where it began, or somewhere else?">
+<Predict q="The coils have been switched through states 0, 1, 2 and 3 of Figure 1 and back to state 0. The motor has 50 rotor teeth. Where is the shaft: back where it began, or somewhere else?">
 
 **Somewhere else**: 7.2° further on. The coils are exactly as they were at the start, but the rotor has moved one tooth along, and one tooth looks to the coils just like the next.
 
@@ -93,13 +93,13 @@ current A = I × cos(angle), current B = I × sin(angle)
 
 Here I is the peak current. Moving the electrical angle in small equal pieces is **microstepping**. A driver set to 1/16 divides each full step into 16 microsteps, so our 200-step motor takes 3,200 pulses per turn.
 
-<Figure n={2} src="steppers-servos/currents" alt="Coil A current over four full steps: the full-step version is a square wave, the microstepped version a smooth cosine curve." caption="The same cycle two ways. Coil B does the same thing a quarter of a cycle later." />
+<Figure n={2} src="steppers-servos/currents" alt="Coil A current over four full steps: the full-step version is a square wave, the microstepped version a smooth cosine curve." caption="The same cycle two ways. Coil B does the same thing a quarter of a cycle later. In full step both coils are on at once, so each gets 1.06 A, which makes the same heat as one coil at 1.5 A." />
 
 The sine and cosine have a useful property: cos² + sin² = 1. The heat in a coil is current² × resistance, so the total heat stays the same at every microstep.
 
 <Run file="steppers-servos/02_micro.py" title="Currents, torque and give" />
 
-The motor in this program is an invented example motor: 1.5 N·m of holding torque, 1.5 A peak and 2 Ω per coil. Note the 4.5 W even when nothing is moving. A stepper holding still keeps drawing current and warming up, so drivers limit the current and often lower it when the motor is idle. How heat limits a motor is covered in the DC motor lesson.
+The motor in this program is an invented example motor: 1.5 N·m of holding torque (the most it can resist while standing still), 1.5 A peak and 2 Ω per coil. Note the 4.5 W even when nothing is moving. A stepper holding still keeps drawing current and warming up, so drivers limit the current and often lower it when the motor is idle. How heat limits a motor is covered in the DC motor lesson.
 
 <Term name="Microstepping">Sharing current between the two phases so the field, and with it the shaft, can be aimed between full steps.</Term>
 
@@ -111,9 +111,9 @@ T<sub>h</sub> is the **holding torque**, the peak. The error is the target angle
 
 <Figure n={3} src="steppers-servos/torque-curve" alt="Torque against error in full steps: a sine wave that is zero at rest, peaks one step ahead, returns to zero two steps away and repeats every four steps." caption="Near zero error the motor behaves like a stiff spring. Past two full steps it starts pulling towards a different resting place." />
 
-If you have met proportional control, the middle of this curve will look familiar. A spring that gives a bit under load needs that bit of give to push back.
+If you have met proportional control, the middle of this curve will look familiar. In both, the push grows with the error, so holding a load needs some error to remain.
 
-<Predict q="Our motor has 1.5 N·m of holding torque. The course arm, held level, pulls with 0.981 N·m. You drive it directly in 1/16 microsteps. Does the shaft sit exactly on the commanded microstep?">
+<Predict q="Our motor has 1.5 N·m of holding torque. The course arm, a 0.5 kg weight on a light rod 0.2 m long that later lessons use too, pulls with 0.981 N·m when held level. You drive it directly in 1/16 microsteps. Does the shaft sit exactly on the commanded microstep?">
 
 **No.** It sits about 0.82° back, which is more than seven microsteps of 1/16. The motor holds the arm, but only by being displaced far enough to make 0.981 N·m.
 
@@ -129,7 +129,7 @@ This explains why microstepping is often oversold. One microstep of 1/16 moves t
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Look at the torque curve again. Suppose the field runs ahead of the rotor by more than two full steps. The torque now points **the other way**, towards the next resting place, which is four full steps from the intended one. The rotor settles there, or worse, keeps being passed by the field and twitches in place.
+Look at the torque curve again. Suppose the field runs ahead of the rotor by more than two full steps. The torque now points **backwards**, towards a resting place four full steps behind the commanded one. The rotor settles there, or worse, keeps being passed by the field and twitches in place.
 
 Those are **lost steps**. The driver does not notice. Your program's count says one thing and the shaft says another, and every later movement is off by the same amount.
 
@@ -141,7 +141,7 @@ Three things cause it:
 - **Changing speed too sharply.** Accelerating an inertia needs torque equal to inertia × angular acceleration, on top of the load.
 - **Too much speed.** Coils resist sudden changes of current. At high step rates the current never reaches its target, and a spinning motor also generates a voltage that opposes the supply. Both reduce the torque available as speed rises.
 
-The second one can be simulated in a few lines. The program turns the course arm, lying flat so gravity plays no part, one full turn. The arm has J = 0.02 kg·m² and a friction of 0.1 N·m per rad/s. The model treats the command as perfectly smooth and keeps the peak torque the same at all speeds. A real motor loses torque as it speeds up, so treat these results as optimistic.
+The second one can be simulated in a few lines. The program turns the course arm, lying flat so gravity plays no part, one full turn. The arm has J = 0.02 kg·m² and here it is given a friction of 0.1 N·m per rad/s, twice what the control lessons use. The model treats the command as perfectly smooth and keeps the peak torque the same at all speeds. A real motor loses torque as it speeds up, so treat these results as optimistic.
 
 <Predict q="The command jumps straight from stopped to 2.5 rad/s, less than half a turn per second. The motor is strong enough to hold the arm and move it easily at a steady speed. What happens?">
 
@@ -157,9 +157,9 @@ At 2 rad/s the sudden start works. At 2.5 rad/s it fails completely. There is no
 
 You can estimate the sudden-start limit with energy. Seen from the moving field, the rotor at the start is slipping backwards at the full speed. To stay caught, its energy of motion, ½ × J × speed², must be less than the energy needed to climb to the tipping point, 2 × T<sub>h</sub> / 50.
 
-<Example k="3.1" title="The fastest sudden start" problem="Estimate the highest speed the example motor can jump to with the 0.02 kg·m² arm, ignoring friction." steps={[{ do: 'Set the two energies equal', math: '½ × J × speed² = 2 × T_h / 50' }, { do: 'Solve for speed', math: 'speed = 2 × √(T_h / (J × 50))' }, { do: 'Put in the numbers', math: '2 × √(1.5 / (0.02 × 50)) = 2.45 rad/s' }, { do: 'Convert to full steps per second', math: '2.45 / 0.0314 rad = 78 steps per second', why: 'Surprisingly slow. An unloaded motor can jump to far higher rates, because J is then tiny.' }]} answer="About 2.45 rad/s. The simulation succeeds at 2 and fails at 2.5, which agrees." />
+<Example k="3.1" title="The fastest sudden start" problem="Estimate the highest speed the example motor can jump to with the 0.02 kg·m² arm, ignoring friction." steps={[{ do: 'Set the two energies equal', math: '½ × J × speed² = 2 × T_h / 50' }, { do: 'Solve for speed', math: 'speed = 2 × √(T_h / (J × 50))' }, { do: 'Put in the numbers', math: '2 × √(1.5 / (0.02 × 50)) = 2.45 rad/s' }, { do: 'Convert to full steps per second', math: '2.45 rad/s / 0.0314 rad per step = 78 steps per second', why: 'Surprisingly slow. An unloaded motor can jump to far higher rates, because J is then tiny.' }]} answer="About 2.45 rad/s. The simulation succeeds at 2 and fails at 2.5, which agrees." />
 
-The cure is an **acceleration ramp**: start the pulses slowly, shorten the gap between them steadily, cruise, then lengthen it again to stop. The speed plotted against time has the shape of a trapezium, so it is called a trapezoidal profile. Stopping needs the ramp too, or the arm carries on past the field.
+The cure is an **acceleration ramp**: start the pulses slowly, raise the pulse rate steadily, cruise, then lower it steadily to stop. The speed plotted against time has the shape of a trapezium, so it is called a trapezoidal profile. Stopping needs the ramp too, or the arm carries on past the field.
 
 <Lab id="steppers-servos-ramp" title="Lose some steps on purpose" note="The same model as the program. It is a simulation with a constant peak torque, so a real motor will give up sooner." />
 
@@ -175,7 +175,7 @@ A hobby servo takes the opposite approach. It is a small box holding a DC motor,
 
 <Figure n={5} src="steppers-servos/servo-inside" alt="Block diagram of a servo: pulses enter a control chip that drives a DC motor, gears and output horn, with a potentiometer feeding the actual angle back to the chip." caption="The loop is closed inside the box. Your program sees only the input side." />
 
-The gears trade speed for turning force, which the gearing lesson covers. The loop is the idea from the Proportional lesson, so expect its habit too: under a steady load, many servos rest a little short of the target.
+The gears trade speed for turning force, which the gearing lesson covers. This loop is proportional control, which the Control module covers later. Know its habit now: under a steady load many servos rest a little short of the target: under a steady load, many servos rest a little short of the target.
 
 <Term name="Hobby servo">A geared motor with its own sensor and controller, told where to go by the width of a pulse.</Term>
 
@@ -199,9 +199,9 @@ The last line matters when you make the pulses with a hardware timer. A 12-bit c
 
 <Example k="4.1" title="Calibrating from two measurements" problem="On your servo, 1100 µs gives a measured 10° and 1900 µs gives 160°. What pulse should you send for 90°?" steps={[{ do: 'Find the degrees per microsecond', math: '(160 − 10) / (1900 − 1100) = 0.1875° per µs' }, { do: 'Find how far 90° is from the first point', math: '90 − 10 = 80°' }, { do: 'Convert to microseconds and add', math: '1100 + 80 / 0.1875 = 1527 µs', why: 'This assumes the response is a straight line between the two points. Check a middle angle to see how true that is.' }]} answer="About 1527 µs." />
 
-<Lab id="steppers-servos-pulse" title="Shape the pulse" note="An idealised servo with 1000 µs of range for 180°. Move the second slider to see how a different calibration changes the same pulse." />
+<Lab id="steppers-servos-pulse" title="Shape the pulse" note="An idealised servo whose 180° point stays at 2000 µs. Move the second slider to change the pulse that means 0°, and see what that does to the same command." />
 
-Two more limits catch people out. First, **no report comes back**. A basic servo has three wires and none of them tells you the angle, so your program cannot know whether the horn arrived, stalled or was pushed away. Smart servos on a data bus do report, and you meet one in Spin a servo. Second, **power**. The motor draws its largest current when it starts or is blocked. Feed it from a supply that can deliver that current, not from a microcontroller's logic pin or its small regulator, and connect the two grounds together so the signal has a reference.
+Two more limits catch people out. First, **no report comes back**. A basic servo has three wires and none of them tells you the angle, so your program cannot know whether the horn (the arm that clips on to the output shaft) arrived, stalled or was pushed away. Smart servos on a data bus do report, and you meet one in the Smart servos lesson. Second, **power**. The motor draws its largest current when it starts or is blocked. Feed it from a supply at the voltage on its datasheet that can also deliver that current, not from a microcontroller's logic pin or its small regulator, and connect the two grounds together so the signal has a reference.
 
 Some servos are sold as **continuous rotation**. The pulse then sets speed and direction instead of angle, with 1.5 ms near to stopped. You cannot command a position with one.
 
@@ -217,7 +217,7 @@ Some servos are sold as **continuous rotation**. The pulse then sets speed and d
 
 </Part>
 
-<Meet interview="“Your stepper axis ends up in the wrong place after a fast move. Why, and what would you do?” Say that it is open loop and has lost steps because the move asked for more torque than was available, then list lowering speed or acceleration, ramping, checking the current limit and mechanics, gearing, homing and adding an encoder." job="For a stepper, set the driver's current limit to the motor's rating before running it, using your board's own formula, and never plug or unplug the motor while the driver is powered. For a servo, remove the horn or free the linkage for the first test, command the middle, then creep outwards and stop as soon as it buzzes.">
+<Meet interview="“Your stepper axis ends up in the wrong place after a fast move. Why, and what would you do?” Say that it is open loop, so the likeliest cause is lost steps because the move asked for more torque than was available, then list lowering speed or acceleration, ramping, checking the current limit and mechanics, gearing, homing and adding an encoder." job="For a stepper, set the driver's current limit no higher than the motor's rated current per phase, using your board's own formula. Check what the driver can carry without a heat sink, fit the capacitor its maker asks for across the motor supply, and never plug or unplug the motor while the driver is powered. For a servo, remove the horn or free the linkage for the first test, command the middle, then creep outwards and stop as soon as it buzzes.">
 
 A first servo test on a Raspberry Pi might look like this, using gpiozero. It has not been run on physical hardware.
 
@@ -232,6 +232,6 @@ for value in [0, 0.3, -0.3, 0]:
 servo.detach()            # stop sending pulses
 ```
 
-The pin number is an example. The narrow limits are deliberate: widen them only after you have watched the servo move. Once pulses stop, an analog servo generally stops resisting, so support any load before detaching.
+The pin number is an example: 17 means GPIO17 (header pin 11), not header pin 17. The horn moves to the middle as soon as the Servo object is created. The narrow limits are deliberate: widen them only after you have watched the servo move. Once pulses stop, an analogue servo generally stops resisting, so support any load before detaching.
 
 </Meet>

@@ -14,9 +14,9 @@ done: "You can draw, from memory, how power and each data link reach their parts
 git clone https://github.com/pollen-robotics/elec_RPI_Robot_HAT
 ```
 
-2. On the power sheet, follow the input from the motor connector to each regulator. Note the voltages.
+2. Find the motor connectors on the servo sheet and follow the net `+BATT` to the power sheet. Then find the regulator there and the small one on the audio sheet. Note the input and output voltages.
 3. On the sensor sheet, find the IMU and which I²C lines reach the Pi header.
 4. On the servo sheet, find the chips that switch the direction of the data line.
 5. Write one paragraph per sheet in your own words.
 
-If you have the board and a Pi Zero 2 W, follow the README to bring it up, power first.
+If you have the board and a Pi Zero 2 W: unplug the servos and check the supply voltage (the servo connectors carry it unregulated, and XL330 servos take 3.7 to 6 V). Power the board and check that the Pi starts, then add the sensor, one servo and audio, one at a time, with the power off while you connect. The README covers only the audio setup.

@@ -18,4 +18,4 @@ def settle(kp, seconds=8.0):
 if __name__ == "__main__":
     print(f"gravity torque when level: {MASS * G * LENGTH:.3f} N·m")
     for kp in [2, 5, 10, 20, 50]:
-        print(f"Kp {kp:2d}: settles {math.degrees(settle(kp)):6.1f} deg below level")
+        print(f"Kp {kp:2d}: settles {-math.degrees(settle(kp)):6.1f} deg below level")

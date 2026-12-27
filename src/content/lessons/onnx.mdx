@@ -1,7 +1,7 @@
 ---
-title: "Run the"
-em: "brain"
-summary: "Move a trained network off the training computer and onto the robot, fast enough to matter."
+title: "Running a policy on"
+em: "board"
+summary: "Move a trained network off the training computer and onto the robot, fast enough to control it."
 minutes: 25
 repo: { name: "ONNX Runtime", url: "https://github.com/microsoft/onnxruntime", license: "MIT" }
 parts:
@@ -21,7 +21,7 @@ glossary:
   - { term: "Inference", def: "Using a trained model to get an output." }
   - { term: "Observation contract", def: "The agreed meaning and order of the network's inputs." }
   - { term: "Latency", def: "Time from input to output." }
-  - { term: "Quantisation", def: "Storing numbers with fewer bits." }
+  - { term: "Quantisation", def: "Replacing fine values with a limited set of steps, as in a sensor’s whole counts or a network’s low-bit numbers." }
   - { term: "Calibration data", def: "Sample inputs used to choose scales for static quantisation." }
 tryIt:
   need: ["pip install onnx onnxruntime numpy", "Any exported policy, or a small model of your own"]
@@ -35,9 +35,9 @@ Training used a big computer. The robot carries a small one. **ONNX** is a file 
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-An `.onnx` file holds the network's operations and its learned weights. The training code isn't needed any more. What you do still need is the exact meaning of every input. Microduck's policies share a **61-number observation**, so one can be swapped for another while the robot runs.
+An ONNX model holds the network’s operations and its learned weights. Large or newly exported models may keep the weights in a second file, such as `policy.onnx.data`; copy both. The training code isn't needed any more. What you do still need is the exact meaning of every input. Microduck's policies share a **61-number observation**, so one can be swapped for another while the robot runs.
 
-<Flow n="1" caption="Export once, then run anywhere the runtime runs." items={[{t:"train",s:"large GPU"},{t:"export",s:"policy.onnx",hot:true},{t:"copy",s:"to the robot"},{t:"run",s:"ONNX Runtime"}]} />
+<Flow n="1" caption="Export once, then run on any machine whose runtime supports the model’s operations." items={[{t:"train",s:"large GPU"},{t:"export",s:"policy.onnx",hot:true},{t:"copy",s:"to the robot"},{t:"run",s:"ONNX Runtime"}]} />
 
 <Term name="Observation contract">
 The fixed list of what each input number means, in order. Swap two entries and the network still runs, and behaves wildly.
@@ -63,9 +63,9 @@ The latest time a result is still useful. A correct action that arrives late is 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Networks are usually trained with 32-bit numbers. **Quantisation** stores them in 8 bits using a scale and a zero point: real value = scale × (q − zero point). The file shrinks about four times. ONNX Runtime offers **dynamic** quantisation, which works out activation scales while running, and **static**, which picks them beforehand from sample data.
+Networks are usually trained with 32-bit numbers. **Quantisation** stores them in 8 bits using a scale and a zero point: real value = scale × (q − zero point), where q is the stored whole number. The file shrinks about four times. It may also run faster, but not always: converting to and from 8 bits takes time, so measure. ONNX Runtime offers **dynamic** quantisation, which works out the scales for activations (the numbers passed between layers) while running, and **static**, which picks them beforehand from sample data.
 
-<Lab id="onnx" title="Shrink the numbers, watch the budget" note="The rounding maths is real. The timing is a rough estimate from the number of multiply-adds, and the network sizes are examples. Always measure on your own hardware." />
+<Lab id="onnx" title="Precision, size and the time budget" note="The rounding maths is real. The timing is a rough estimate from the number of multiply-adds, and the network sizes are examples. Changing precision changes size and error only; the time estimate ignores it, because the speed gain depends on the hardware. The curve is a made-up set of values (grey: original, orange: rounded), and the error is for those values, not for the network’s decisions. Always measure on your own hardware." />
 
 A tiny walking policy may already be fast enough, in which case quantising only adds risk.
 

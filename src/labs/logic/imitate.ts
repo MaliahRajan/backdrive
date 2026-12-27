@@ -1,11 +1,11 @@
 /** Nearest-neighbour imitation: at each step copy the action of the closest demonstrated state.
  *  Real LeRobot policies are neural networks; the failure shown here (drift) is the same idea. */
 export interface Pt { x: number; y: number }
-export interface Sample extends Pt { dx: number; dy: number }
+export interface Sample extends Pt { dx: number; dy: number; last?: boolean }
 export function samples(demos: Pt[][]): Sample[] {
   const out: Sample[] = [];
   for (const d of demos) for (let i = 0; i + 1 < d.length; i++)
-    out.push({ x: d[i]!.x, y: d[i]!.y, dx: d[i + 1]!.x - d[i]!.x, dy: d[i + 1]!.y - d[i]!.y });
+    out.push({ x: d[i]!.x, y: d[i]!.y, dx: d[i + 1]!.x - d[i]!.x, dy: d[i + 1]!.y - d[i]!.y, last: i + 2 === d.length });
   return out;
 }
 export function nearest(data: Sample[], p: Pt) {
@@ -16,7 +16,8 @@ export function nearest(data: Sample[], p: Pt) {
   }
   return { sample: best, dist };
 }
-export function rollout(data: Sample[], start: Pt, steps: number): Pt[] {
+/** Stops when a demonstration has been copied to its end, or on arrival within `radius` of the goal. */
+export function rollout(data: Sample[], start: Pt, steps: number, goal?: Pt, radius = 26): Pt[] {
   const path = [start];
   let p = start;
   for (let i = 0; i < steps; i++) {
@@ -24,6 +25,7 @@ export function rollout(data: Sample[], start: Pt, steps: number): Pt[] {
     if (!sample) break;
     p = { x: p.x + sample.dx, y: p.y + sample.dy };
     path.push(p);
+    if (sample.last || (goal && Math.hypot(p.x - goal.x, p.y - goal.y) < radius)) break;
   }
   return path;
 }

@@ -19,15 +19,15 @@ recap:
   - { head: "Screen", points: ["Continuous torque against the hold", "Peak torque with margin", "Needed torque at the needed speed"] }
   - { head: "Then", points: ["Winding temperature", "Reflected inertia and backlash", "Mass carried by the joints below"] }
 glossary:
-  - { term: "Duty cycle", def: "The repeating pattern of work and rest that an actuator goes through." }
+  - { term: "Duty cycle of a motion", def: "The repeating pattern of work and rest that an actuator goes through." }
   - { term: "RMS torque", def: "Square the torque, average over time, take the square root. It tracks heating." }
   - { term: "Continuous torque", def: "The largest torque a motor can give indefinitely without overheating, under the maker's stated conditions." }
-  - { term: "Stall torque", def: "Torque at zero speed with full voltage applied. Safe only briefly." }
+  - { term: "Stall torque", def: "The torque a motor gives at zero speed with full voltage applied. Safe only briefly." }
   - { term: "Margin", def: "The factor by which a part exceeds the calculated need." }
-  - { term: "Reflected inertia", def: "How heavy the motor's rotor feels at the gearbox output: N² times its own inertia." }
+  - { term: "Reflected inertia", def: "The inertia on one side of a gearbox as felt from the other. A rotor felt at the output is multiplied by the gear ratio squared." }
 tryIt:
   need: ["Python 3, no extra packages", "The four programs shown on this page"]
-  look: ["Double the payload in 01_needs.py and see which parts still pass", "Halve the move time and find which requirement grows fastest"]
+  look: ["Double MASS in 01_needs.py, then run 03_screen.py to see which parts still pass", "Halve the move time and find which requirement grows fastest"]
 watch:
   - { title: "DC motor type selection", url: "https://www.youtube.com/watch?v=49JjVxMSsJ0", by: "maxon group", note: "A motor maker on moving from a load to a motor choice." }
   - { title: "maxon motor data 1: The operation range limits", url: "https://www.youtube.com/watch?v=3XcvjC2anM8", by: "maxon group", note: "What the continuous and short-term regions on a catalogue chart mean." }
@@ -36,7 +36,7 @@ links:
   - { title: "Modern Robotics, by Lynch and Park", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Free author copy. Section 8.9 covers actuation, gearing and friction, including apparent rotor inertia." }
   - { title: "XL430-W250 e-manual", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl430-w250/", note: "A servo datasheet that says plainly how stall torque differs from continuous output." }
   - { title: "XL330-M288 e-manual", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "Stall torque and no-load speed at three voltages." }
-  - { title: "CubeMars AK80-9 product page", url: "https://www.cubemars.com/product/ak80-9-kv100-robotic-actuator.html", note: "A geared brushless actuator with rated and peak torque listed separately." }
+  - { title: "CubeMars AK80-9 product page", url: "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html", note: "A geared brushless actuator with rated and peak torque listed separately." }
 ---
 
 You are building one robot joint. It carries **0.5 kg at the end of a light rod 0.2 m long**, and it must lift that weight from hanging straight down to level in 0.8 seconds, then hold it there. A small smart servo on your desk says "0.52 N·m". Another says "1.4 N·m". The weight needs 0.981 N·m to hold level. Is the second one enough, with room to spare?
@@ -56,7 +56,7 @@ A motor choice starts with four questions about the joint, not about motors.
 3. How much **mass** and space may the actuator take?
 4. What **power** supply is there: which voltage, and how much current?
 
-Torque has two parts here. Gravity pulls the weight down with a torque of m × g × L × cos(angle), where the angle is measured from level. It is zero with the rod hanging down and largest, 0.981 N·m, when level. Getting the weight moving takes a second torque, J × α, where J is the moment of inertia (0.02 kg·m²) and α is the angular acceleration.
+Torque has two parts here. Gravity pulls the weight down with a torque of m × g × L × cos(angle) (mass, gravity, rod length), where the angle is measured from level. It is zero with the rod hanging down and largest, 0.981 N·m, when level. Getting the weight moving takes a second torque, J × α, where J is the moment of inertia (0.02 kg·m²) and α is the angular acceleration.
 
 To find α you need to decide how the joint moves. The simplest plan is to speed up steadily for half the time and slow down steadily for the other half. This is a **triangular speed profile**, named for the shape of its speed graph.
 
@@ -64,9 +64,9 @@ To find α you need to decide how the joint moves. The simplest plan is to speed
 
 <Example k="1.1" title="Speed and acceleration of the lift" problem="The rod sweeps 90° (1.571 rad) in 0.8 s, speeding up for 0.4 s and slowing for 0.4 s. Find the peak speed, the acceleration and the torque spent accelerating." steps={[{ do: 'Average speed is angle over time', math: '1.571 / 0.8 = 1.96 rad/s' }, { do: 'A triangle peaks at twice its average', math: 'peak = 3.93 rad/s' }, { do: 'That speed is reached in half the time', math: 'α = 3.93 / 0.4 = 9.82 rad/s²' }, { do: 'Multiply by the inertia', math: '0.02 × 9.82 = 0.196 N·m' }]} answer="3.93 rad/s, 9.82 rad/s² and 0.196 N·m on top of gravity." />
 
-<Predict q="Before looking: at which moment of the lift is the total torque largest? The start, the middle, or the end?">
+<Predict q="Before looking: at which moment of the lift is the total torque largest, while the rod is moving? The start, the middle, or the end?">
 
-Just before the middle, at **0.89 N·m**. At the start gravity has no leverage. After the middle you are slowing down, so gravity does part of the braking and the motor gives **less** than gravity alone. At the end, holding level, the motor gives the full 0.981 N·m.
+Just before the middle, at **0.89 N·m**. (Once stopped level, holding takes 0.981 N·m, more than at any moment of the move.) At the start gravity has no leverage. After the middle you are slowing down, so gravity does part of the braking and the motor gives **less** than gravity alone. At the end, holding level, the motor gives the full 0.981 N·m.
 
 </Predict>
 
@@ -92,7 +92,7 @@ The DC motor lesson showed that torque comes from current, τ = Kt × I, and tha
 
 For work that repeats, one number summarises the heating: the **root mean square**, or RMS, of the torque. Square each value, average over the whole cycle, then take the square root. Squaring is there because heat goes with current squared.
 
-<Term name="Duty cycle">The repeating pattern of effort and rest, such as lift, hold, lower, wait.</Term>
+<Term name="Duty cycle of a motion">The repeating pattern of effort and rest, such as lift, hold, lower, wait.</Term>
 
 <Example k="2.1" title="RMS by hand" problem="Simplify the cycle to: 1.0 N·m for 2 s, then 0 N·m for 2 s. What is the RMS torque?" steps={[{ do: 'Square each value and multiply by its time', math: '1.0² × 2 + 0² × 2 = 2' }, { do: 'Divide by the whole cycle time', math: '2 / 4 = 0.5' }, { do: 'Take the square root', math: '√0.5 = 0.707 N·m' }]} answer="0.71 N·m. The plain average would be 0.5, which understates the heating." />
 
@@ -134,7 +134,7 @@ The speed and torque limits are linked. At a fixed voltage, a brushed motor, and
 
 <Predict q="The XL430 servo lists 1.4 N·m stall and 57 rev/min (5.97 rad/s) no-load at 11.1 V. Roughly what torque does the straight line leave at 3.93 rad/s?">
 
-1.4 × (1 − 3.93 / 5.97) = **0.48 N·m**. Less than half of what the lift needs at that speed, even though 1.4 N·m on the box is more than 0.981.
+1.4 × (1 − 3.93 / 5.97) = **0.48 N·m**. Less than half of the 1.18 N·m worst case we are sizing for, even though 1.4 N·m on the box is more than 0.981.
 
 </Predict>
 
@@ -151,7 +151,7 @@ Here are four real candidates.
 | XL330-M288 at 5 V | 0.52 N·m stall, 103 rev/min, 18 g | ROBOTIS e-manual |
 | XL430-W250 at 11.1 V | 1.4 N·m stall, 57 rev/min, 57.2 g | ROBOTIS e-manual |
 | AK80-9 V3.0 at 48 V, geared 9:1 | 9 N·m rated, 22 N·m peak, 570 rev/min, 490 g | CubeMars product page |
-| EC 45 flat 70 W at 24 V, part 651614 | 0.134 N·m continuous, 1.69 N·m stall, 5600 rev/min, 150.4 g | [maxon catalogue page](https://www.maxongroup.com/medias/sys_master/root/8882563186718/EN-21-299.pdf), March 2021, marked provisional |
+| EC 45 flat 70 W at 24 V, part 651614 | 0.134 N·m continuous, 1.69 N·m stall, 5600 rev/min, 150.4 g | [maxon catalogue page](https://www.maxongroup.com/medias/sys_master/root/8882563186718/EN-21-299.pdf), March 2021, marked provisional, and the maker now lists the part as not recommended for new designs |
 
 The first three include their gearbox. The maxon figures are for the **bare motor**, so the program adds an assumed 20:1 gearbox with 80% efficiency, whose own mass and torque limit you would still have to look up.
 
@@ -159,9 +159,9 @@ The first three include their gearbox. The maxon figures are for the **bare moto
 
 <Run file="choosing-motor/03_screen.py" title="Four parts against three requirements" />
 
-<Figure n={5} src="choosing-motor/bars" alt="Continuous torque of the four candidates as bars: 0.13, 0.35, 9.00 and 2.14 N·m, with the 1.28 N·m requirement as a dashed line that the first two do not reach." caption="Continuous torque is the test that removes the small servos. The first two values rest on the 25% assumption." />
+<Figure n={5} src="choosing-motor/bars" alt="Continuous torque of the four candidates as bars: 0.13, 0.35, 9.00 and 2.14 N·m, with the 1.28 N·m requirement as a dashed line that the first two do not reach." caption="Both small servos fall short on continuous torque. They also fail peak and speed, which do not depend on the 25% assumption. The first two values rest on the 25% assumption." />
 
-Read the passes with care. The 27 N·m peak of the geared maxon is arithmetic from stall torque: your motor driver will limit the current, and the gearbox will break, well before that. The AK80-9 passes everything with a great deal to spare, which is its own warning: you would be carrying 490 g and supplying 48 V for a job needing under 2 N·m.
+Read the passes with care. The 27 N·m peak of the geared maxon is arithmetic from stall torque: your motor driver will limit the current, and the gearbox’s rating stops you, well before that. The AK80-9 passes everything with a great deal to spare, which is its own warning: you would be carrying 490 g and supplying 48 V for a job needing under 2 N·m.
 
 Datasheets also differ in what they leave out. Look for, and write "unknown" beside whatever is missing: continuous torque, the voltage and temperature of each rating, efficiency, backlash, gearbox torque limit, and radial load on the output bearing.
 
@@ -173,15 +173,15 @@ Datasheets also differ in what they leave out. Look for, and write "unknown" bes
 
 With a bare motor you choose the ratio N. The gearing lesson covers the rules: output torque is about N × efficiency × motor torque, and output speed is motor speed divided by N.
 
-Start with heat. To hold the arm, the motor supplies 0.981 / (N × efficiency), so its current is that divided by Kt, which is 0.0404 N·m/A for this motor.
+Start with heat. To hold the arm we allow 0.981 / (N × efficiency), on the cautious side because gear friction helps carry a load at rest, so its current is that divided by Kt, which is 0.0404 N·m/A for this motor.
 
 <Predict q="Suppose you bolt the EC 45 flat straight to the joint with no gearbox. It has 1.69 N·m of stall torque, more than the 0.981 needed. Can it hold the arm?">
 
-For a moment, if the driver can supply about **24 A**. That is over 1600 W of heat in a 150 g motor, so it would be destroyed. Stall torque above the load told you almost nothing.
+For a moment, if the driver can supply about **24 A**. That is about 340 W of heat in a 150 g motor with cold copper, and more as it warms, so it would soon be destroyed. (The very large figure the program prints comes from its temperature cap and means only "far too hot".) Stall torque above the load told you almost nothing.
 
 </Predict>
 
-The temperature estimate uses **thermal resistance**: how many degrees the winding rises for each watt of heat. The sheet gives 6.64 K/W from winding to housing and 2.55 K/W from housing to air. Add them, multiply by the watts, and add the room temperature. Copper's resistance also rises about 0.39% per degree, so the program repeats the calculation until it settles.
+The temperature estimate uses **thermal resistance**: how many degrees the winding rises for each watt of heat. The sheet gives 6.64 K/W (kelvin per watt; a rise of 1 K is 1 °C) from winding to housing and 2.55 K/W from housing to air. Add them, multiply by the watts, and add the room temperature. Copper's resistance also rises about 0.39% per degree, so the program repeats the calculation until it settles.
 
 <Example k="4.1" title="Winding temperature at 20:1" problem="The motor holds 0.981 N·m through a 20:1, 80% gearbox at 25 °C. Estimate the winding temperature. R is 0.573 ohm." steps={[{ do: 'Motor torque', math: '0.981 / (20 × 0.8) = 0.0613 N·m' }, { do: 'Current', math: '0.0613 / 0.0404 = 1.52 A' }, { do: 'Heat with cold copper', math: '1.52² × 0.573 = 1.32 W' }, { do: 'Temperature rise', math: '1.32 × 9.19 = 12 K, so 37 °C' }, { do: 'Correct for warm copper', math: 'resistance up about 5%, giving 38 °C', why: 'A small correction here. Near the limit it becomes large.' }]} answer="About 38 °C, far under the 125 °C maximum." />
 
@@ -191,15 +191,15 @@ This is an estimate for a motor mounted like the maker's test. A motor enclosed 
 
 So why not use 100:1? Because the rotor has inertia too, 181 g·cm² here, and seen from the output it is multiplied by **N²**.
 
-<Term name="Reflected inertia">The motor's rotor as it feels from the gearbox output: N² times its own inertia. It has to be accelerated along with the load.</Term>
+<Term name="Reflected inertia">The inertia on one side of a gearbox as felt from the other side. A rotor of inertia J behind a ratio N feels like N² × J at the joint.</Term>
 
 <Figure n={6} src="choosing-motor/ratio" alt="Two curves against gear ratio from 10 to 60: heat falls steeply, while rotor inertia relative to the load rises with the square of the ratio." caption="The trade. Heat falls quickly and then flattens; inertia keeps climbing." />
 
-At 20:1 the rotor adds 36% to the load's inertia, so accelerating takes a little more than the 0.196 N·m computed earlier: about 0.267 N·m. At 100:1 the rotor feels nine times heavier than the load. A high ratio also multiplies friction, so the joint resists being pushed, as the backdrivability lesson explains. For this joint, somewhere from about 15 to 30 is a reasonable range for this motor. Below about 12 it fails the continuous requirement.
+At 20:1 the rotor adds 36% to the load's inertia, so accelerating takes a little more than the 0.196 N·m computed earlier: about 0.267 N·m. At 100:1 the rotor's reflected inertia is nine times the load's. A high ratio also multiplies friction, so the joint resists being pushed, as the backdrivability lesson explains. For this joint, somewhere from about 15 to 30 is a reasonable range for this motor. Below about 12 it fails the continuous requirement.
 
-The last cost is **mass**. An actuator at the joint adds almost nothing to that joint's own gravity torque, but every joint closer to the base must carry it. A 490 g actuator 0.25 m out from a shoulder costs the shoulder 1.2 N·m before it lifts anything. You can move motors towards the base and drive through belts or links, or change the joint: a shorter rod, a lighter payload, or a spring or counterweight that carries part of gravity.
+The last cost is **mass**. An actuator at the joint adds almost nothing to that joint's own gravity torque, but every joint closer to the base must carry it. A 490 g actuator 0.25 m out from a shoulder costs a level shoulder 1.2 N·m before it lifts anything. You can move motors towards the base and drive through belts or links, or change the joint: a shorter rod, a lighter payload, or a spring or counterweight that carries part of gravity.
 
-<Lab id="choosing-motor-bench" title="Size a geared motor" note="The maxon motor's figures with an assumed 80% gearbox. Solid line: stall-to-no-load limit. Dashed: continuous torque. Dot: what the joint needs. It does not check the driver's current limit or the gearbox rating." />
+<Lab id="choosing-motor-bench" title="Size a geared motor" note="The maxon motor's figures with an assumed 80% gearbox. Solid line: stall-to-no-load limit; lines above the top of the chart are cut off. Pass applies the margins (1.3 × holding, 1.5 × worst case); the dot does not, and leaves out the torque to spin up the rotor. Dashed: continuous torque. Dot: what the joint needs. It does not check the driver's current limit or the gearbox rating." />
 
 How do the families compare? These are tendencies, and a particular part can break them.
 
@@ -215,7 +215,7 @@ How do the families compare? These are tendencies, and a particular part can bre
 
 </Part>
 
-<Meet interview="“Pick a motor for this joint.” Do not name a part first. Ask for payload, reach, speed, how long it holds, supply and mass budget. Then compute gravity plus acceleration torque, state your margins, compare continuous torque with the hold, check torque at speed, and say what you would measure." job="Before committing, buy one and test it: clamp the base, keep clear of the swing, set a current limit, hang the real load and log temperature and current through a long hold. None of this has been run on real hardware for this lesson.">
+<Meet interview="“Pick a motor for this joint.” Do not name a part first. Ask for payload, reach, speed, how long it holds, supply and mass budget. Then compute gravity plus acceleration torque, state your margins, compare continuous torque with the hold, check torque at speed, and say what you would measure." job="Before committing, buy one and test it: clamp the base, keep clear of the swing, set a current limit, hang the real load with a support under it in case power is cut, decide beforehand the temperature at which you stop, and log temperature and current through a long hold. Let the motor cool before touching it. None of this has been run on real hardware for this lesson.">
 
 Keep the decision as a short table in your project: each requirement, the part's figure, where the figure came from, and whether it was measured or assumed. Six months later, when the gripper gets heavier, you change one row and see what breaks. The same table is what a reviewer will ask for, and filling in the "assumed" column tells you what to test first.
 

@@ -65,13 +65,13 @@ export const skills: Record<string, Skill> = {
       `<g class="pulse">${dot(180, 167, 8, O)}</g>` + line('M120 208v26') + box(68, 234, 104, 34, 6) + txt(120, 255, 'policy.onnx') + txt(120, 284, '50 Hz = 20 ms'),
   },
   opencv: {
-    label: 'VISION', tag: 'give it eyes', tint: '#D6E4EA', fold: '#B0CAD6', fold2: '#9DBCCA',
+    label: 'VISION', tag: 'find the colour', tint: '#D6E4EA', fold: '#B0CAD6', fold2: '#9DBCCA',
     art: line('M28 176q92 -100 184 0q-92 100 -184 0z', `fill="${P}"`) + `<circle cx="120" cy="176" r="42" fill="${P}"/><circle cx="120" cy="176" r="20" fill="${I}"/>` + dot(130, 166, 6, P) +
       line('M86 112v-18h20 M154 94h20v18 M86 240v18h20 M154 258h20v-18', `stroke="${O}" stroke-width="2.5"`) +
       `<g class="pulse">${dot(120, 176, 5, O)}</g>` + txt(120, 280, 'x 320  y 240'),
   },
   lerobot: {
-    label: 'IMITATION', tag: 'teach new tricks', tint: '#E8D9DF', fold: '#D3B5C1', fold2: '#C6A4B2',
+    label: 'IMITATION', tag: 'copy a demonstration', tint: '#E8D9DF', fold: '#D3B5C1', fold2: '#C6A4B2',
     art: box(52, 244, 70, 20, 5) + line('M86 244L68 184L132 130L178 170', 'stroke-width="9"') + line('M86 244L68 184L132 130L178 170', `stroke="${P}" stroke-width="5"`) +
       each([[86, 244], [68, 184], [132, 130], [178, 170]], ([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${P}"/>` + dot(x!, y!, 2.5)) +
       line('M178 179l-10 18 M178 179l12 16') + box(166, 224, 28, 28, 4) + line('M42 120q40 -48 100 -24t62 60', `stroke="${O}" stroke-width="2" stroke-dasharray="4 5"`) +

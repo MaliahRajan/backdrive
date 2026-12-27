@@ -17,5 +17,5 @@ for N in [3, 5, 8, 12, 25, 40]:
         over, _, settle = loop.measures(loop.run(p.Planner(N=N, terminal=terminal)))
         cells.append(f"{over:4.1f}% {settle:.2f} s")
     planner = p.Planner(N=N)
-    work = planner.M.size + 2 * planner.C.size
+    work = planner.M.size + 3 * planner.C.size
     print(f"{N:2d}  {N * 0.02:.2f} s    {cells[0]}      {cells[1]}   {work:6d} multiplications")

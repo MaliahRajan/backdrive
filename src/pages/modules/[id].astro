@@ -1,7 +1,6 @@
 ---
 import StudyLayout from '../../layouts/StudyLayout.astro';
 import Folder from '../../components/art/Folder.astro';
-import { coverFor } from '../../components/art/skills';
 import { FREE_LESSONS } from '../../lib/access';
 import { allLessons, fullTitle } from '../../lib/lessons';
 import { curriculum, fieldOf, moduleLabel } from '../../data/curriculum';
@@ -12,30 +11,50 @@ export function getStaticPaths() {
 const { m } = Astro.props;
 const field = fieldOf(m.id);
 const out = (await allLessons()).filter((l) => l.data.module === m.id);
-const coming = m.lessons.filter(([slug]) => !out.some((l) => l.id === slug));
+// Every planned lesson has a row, in order; only published ones are links.
+const rows = m.lessons.map(([slug, title], i) => ({ slug, title, num: String(i + 1).padStart(2, '0'), lesson: out.find((l) => l.id === slug) }));
+const first = rows.find((r) => r.lesson);
+const at = m.name.lastIndexOf(' ');
+const [start, last] = at < 0 ? ['', m.name] : [m.name.slice(0, at), m.name.slice(at + 1)];
 ---
 <StudyLayout title={m.name} description={m.line} page="learn" crumbs={[{ label: 'Learn', href: '/learn' }, { label: field.name, href: `/learn#${field.id}` }, { label: m.name }]}>
-  <header class="card pad">
-    <p class="label">{field.name} · {moduleLabel(m)}</p>
-    <h1 class="h1">{m.name}</h1>
-    <p class="lede">{m.line} {m.lessons.length} lessons{out.length < m.lessons.length && `, ${out.length} published so far`}.</p>
+  <header class="card mhead" style={`--tint:${m.tint}`}>
+    <div>
+      <p class="label">{field.name} · {moduleLabel(m)}</p>
+      <h1 class="h1">{start} <i>{last}</i></h1>
+      <p class="lede">{m.line}</p>
+      {first && <a class="btn dark mhead-go" href={`/lessons/${first.slug}`}>Start with: {fullTitle(first.lesson!.data)}</a>}
+    </div>
+    <span class="mhead-art"><Folder id={m.lessons.at(-1)![0]} module={m.id} /></span>
   </header>
-  {out.length > 0 && <ol class="grid">
-    {out.map((l) => (
-      <li>
-        <a class="card mod" href={`/lessons/${l.id}`} data-card={l.id}>
-          <span class="vis" style={`--tint:${coverFor(l.id).tint}`}><Folder id={l.id} /></span>
-          <span class="mod-body">
-            <span class="label">Lesson {l.data.n}{l.data.repo && ` · ${l.data.repo.name}`} {!FREE_LESSONS.includes(l.id) && <span class="pro-tag">Pro</span>}</span>
-            <h2>{fullTitle(l.data)}</h2>
-            <p>{l.data.summary}</p>
-            <span class="meta"><span>{l.data.minutes} min</span><span data-state>Not started</span></span>
-          </span>
-        </a>
-      </li>
-    ))}
-  </ol>}
-  {coming.length > 0 && <p class="label coming">Coming: {coming.map(([, title]) => title).join(' · ')}</p>}
+  {first && (
+    <section class="card mstart" aria-label="Start here">
+      <p class="label">Start here · Lesson {first.num}</p>
+      <h2>{fullTitle(first.lesson!.data)}</h2>
+      <p>{first.lesson!.data.summary}</p>
+      <a class="btn dark" href={`/lessons/${first.slug}`}>Start lesson</a>
+    </section>
+  )}
+  <section class="card mlist" aria-labelledby="lessons-h">
+    <h2 id="lessons-h">Lessons</h2>
+    <ol>
+      {rows.map(({ slug, title, num, lesson }) => {
+        const free = FREE_LESSONS.includes(slug);
+        const row = (
+          <Fragment>
+            <span class="mrow-num">{num}</span>
+            <span class="mrow-body">
+              <span class="mrow-title">{lesson ? fullTitle(lesson.data) : title}</span>
+              {lesson && <span class="mrow-line">{lesson.data.summary}</span>}
+            </span>
+            {lesson && <span class="mrow-state" data-state></span>}
+            <span class:list={['pill', !lesson ? 'soon' : free ? 'free' : 'pro']}>{!lesson ? 'Coming' : free ? 'Free' : 'Pro'}</span>
+          </Fragment>
+        );
+        return <li>{lesson ? <a class="mrow" href={`/lessons/${slug}`} data-card={slug}>{row}</a> : <div class="mrow">{row}</div>}</li>;
+      })}
+    </ol>
+  </section>
   <script>
     import { load } from '../../lib/progress';
     const p = load();

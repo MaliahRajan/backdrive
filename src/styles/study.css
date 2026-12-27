@@ -288,3 +288,38 @@ main > .label, .open .label { color: var(--ink-2); }
 .tile p.line { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
 .learn-head { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between; }
 :root[data-theme="dark"] .tile { background: color-mix(in srgb, var(--tint) 13%, var(--card)); }
+
+/* Module page: a header card, then one numbered row per lesson */
+.mhead { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; align-items: center; padding: 52px 56px; }
+.mhead .label { margin-bottom: 12px; }
+.mhead-go { margin-top: 24px; max-width: 100%; }
+.mhead-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: 18px; background: color-mix(in srgb, var(--tint) 85%, var(--card)); }
+.mhead-art .folder { width: 66%; }
+.mstart { display: none; }
+.mlist { padding: 48px 56px 24px; }
+.mlist > h2 { margin: 0 0 16px; font: 750 32px/1.15 var(--display); letter-spacing: -.02em; }
+.mlist ol { margin: 0; padding: 0; list-style: none; }
+.mlist li + li { border-top: 1px solid var(--rule); }
+.mrow { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 22px 0; }
+a.mrow:hover .mrow-title { color: var(--orange-ink); }
+.mrow-num { font: 13.5px var(--mono); color: var(--ink-3); }
+.mrow-body { display: grid; gap: 6px; }
+.mrow-title { font-size: 17.5px; font-weight: 500; letter-spacing: -.008em; }
+.mrow-line { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.mrow-state { font-size: 13px; color: var(--ink-2); }
+.pill { grid-column: 4; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--rule-2); color: var(--ink-2); }
+.pill.free { border-color: var(--green); color: var(--ink); }
+.pill.soon { border-style: dashed; }
+@media (max-width: 720px) {
+  .mhead { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 20px; padding: 24px 16px; }
+  .mhead-art { order: -1; width: 180px; }
+  .mhead-go { display: none; }
+  .mstart { display: block; padding: 22px 20px; }
+  .mstart h2 { margin: 0 0 8px; font: 700 22px/1.2 var(--display); }
+  .mstart p:not(.label) { margin: 0 0 16px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+  .mstart .btn { width: 100%; }
+  .mlist { padding: 24px 16px 8px; }
+  .mrow { grid-template-columns: 30px minmax(0, 1fr) auto auto; gap: 10px; padding: 15px 0; }
+  .mrow-line { display: none; }
+  .mrow-title { font-size: 15.5px; }
+}

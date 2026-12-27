@@ -1,0 +1,6 @@
+peak speed        3.93 rad/s = 37.5 rev/min
+acceleration      9.82 rad/s²
+holding torque    0.981 N·m
+accelerating      0.196 N·m
+worst-case torque 1.177 N·m
+power at worst    4.6 W (torque x speed)

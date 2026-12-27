@@ -1,0 +1,9 @@
+full step: 1.8 degrees, 200 steps per turn
+step 0: A +  B +  shaft at  0.0 degrees
+step 1: A -  B +  shaft at  1.8 degrees
+step 2: A -  B -  shaft at  3.6 degrees
+step 3: A +  B -  shaft at  5.4 degrees
+step 4: A +  B +  shaft at  7.2 degrees
+step 5: A -  B +  shaft at  9.0 degrees
+1/1 stepping: 200 pulses per turn, 400 pulses per second for 2 turns per second
+1/16 stepping: 3200 pulses per turn, 6400 pulses per second for 2 turns per second

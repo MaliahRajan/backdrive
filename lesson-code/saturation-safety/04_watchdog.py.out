@@ -1,0 +1,4 @@
+no watchdog   : moved 267.3 deg after the cable came out, speed 1 s later  327 deg/s
+timeout 500 ms: moved 115.0 deg after the cable came out, speed 1 s later    0 deg/s
+timeout 100 ms: moved  17.5 deg after the cable came out, speed 1 s later    0 deg/s
+timeout  40 ms: moved   7.1 deg after the cable came out, speed 1 s later    0 deg/s

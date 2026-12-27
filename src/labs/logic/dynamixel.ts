@@ -32,3 +32,5 @@ export const PING = 0x01, READ = 0x02, WRITE = 0x03;
 export const ADDR = { torqueEnable: 64, goalPosition: 116, presentPosition: 132 } as const;
 export const degToTicks = (deg: number) => Math.round((deg / 360) * 4096) % 4096;
 export const hex = (b: number) => b.toString(16).toUpperCase().padStart(2, '0');
+/** The status packet a servo sends back: instruction 0x55, an error byte, then any data. */
+export const statusPacket = (id: number, params: number[] = [], error = 0) => packet(id, 0x55, [error, ...params]);

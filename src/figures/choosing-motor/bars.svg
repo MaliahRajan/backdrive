@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text x="160.0" y="47.0" text-anchor="end">XL330-M288, 5 V</text>
+<rect class="soft" x="170" y="30" width="5.7" height="24" rx="3"/>
+<text class="dim" x="183.7" y="47.0" text-anchor="start">0.13</text>
+<text x="160.0" y="93.0" text-anchor="end">XL430-W250, 11.1 V</text>
+<rect class="soft" x="170" y="76" width="15.4" height="24" rx="3"/>
+<text class="dim" x="193.4" y="93.0" text-anchor="start">0.35</text>
+<text x="160.0" y="139.0" text-anchor="end">AK80-9 V3.0, 48 V</text>
+<rect class="soft" x="170" y="122" width="396.0" height="24" rx="3"/>
+<text class="dim" x="574.0" y="139.0" text-anchor="start">9.00</text>
+<text x="160.0" y="185.0" text-anchor="end">EC 45 flat + 20:1</text>
+<rect class="soft" x="170" y="168" width="94.3" height="24" rx="3"/>
+<text class="dim" x="272.3" y="185.0" text-anchor="start">2.14</text>
+<line class="second dash" x1="226.1" y1="18.0" x2="226.1" y2="212.0"/>
+<text class="t-second" x="226.1" y="232.0" text-anchor="middle">needed: 1.28 N·m continuous</text>
+</svg>

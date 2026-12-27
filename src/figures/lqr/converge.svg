@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="224.0" x2="624.0" y2="224.0"/>
+<text class="dim" x="48.0" y="228.0" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="172.0" x2="624.0" y2="172.0"/>
+<text class="dim" x="48.0" y="176.0" text-anchor="end">4</text>
+<line class="axis" x1="56.0" y1="120.0" x2="624.0" y2="120.0"/>
+<text class="dim" x="48.0" y="124.0" text-anchor="end">6</text>
+<line class="axis" x1="56.0" y1="68.0" x2="624.0" y2="68.0"/>
+<text class="dim" x="48.0" y="72.0" text-anchor="end">8</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">10</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">20</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">30</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">40</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">steps back from the end</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">gain</text>
+<path class="accent" d="M70.2 269.9 L84.4 253.5 L98.6 230.2 L112.8 203.6 L127.0 176.7 L141.2 151.8 L155.4 130.3 L169.6 112.5 L183.8 98.5 L198.0 87.7 L212.2 79.7 L226.4 73.9 L240.6 69.8 L254.8 66.9 L269.0 64.9 L283.2 63.5 L297.4 62.6 L311.6 61.9 L325.8 61.5 L340.0 61.2 L354.2 61.1 L368.4 61.0 L382.6 60.9 L396.8 60.8 L411.0 60.8 L425.2 60.8 L439.4 60.8 L453.6 60.8 L467.8 60.8 L482.0 60.8 L496.2 60.8 L510.4 60.8 L524.6 60.8 L538.8 60.8 L553.0 60.8 L567.2 60.8 L581.4 60.8 L595.6 60.8 L609.8 60.8 L624.0 60.8"/>
+<path class="second" d="M70.2 245.9 L84.4 219.3 L98.6 196.2 L112.8 176.6 L127.0 160.2 L141.2 146.8 L155.4 136.0 L169.6 127.5 L183.8 121.1 L198.0 116.2 L212.2 112.5 L226.4 109.9 L240.6 108.0 L254.8 106.6 L269.0 105.7 L283.2 105.0 L297.4 104.6 L311.6 104.3 L325.8 104.1 L340.0 103.9 L354.2 103.8 L368.4 103.8 L382.6 103.7 L396.8 103.7 L411.0 103.7 L425.2 103.7 L439.4 103.7 L453.6 103.7 L467.8 103.7 L482.0 103.7 L496.2 103.7 L510.4 103.7 L524.6 103.7 L538.8 103.7 L553.0 103.7 L567.2 103.7 L581.4 103.7 L595.6 103.7 L609.8 103.7 L624.0 103.7"/>
+<text class="t-accent" x="453.6" y="42.0" text-anchor="start">k1 ends at 8.28</text>
+<text class="t-second" x="453.6" y="125.2" text-anchor="middle">10 × k2 ends at 6.63</text>
+</svg>

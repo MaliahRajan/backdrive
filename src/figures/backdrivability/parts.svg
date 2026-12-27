@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="22.0" text-anchor="start">Torque to move the joint at 1 rad/s and 10 rad/s², motor open</text>
+<text x="20.0" y="50.0" text-anchor="start">wide motor, 6:1</text>
+<rect class="soft" x="20" y="60" width="47.0" height="26" rx="0"/>
+<rect class="box" x="67.0" y="60" width="2.3" height="26" rx="0"/>
+<rect class="fill-accent" x="69.3" y="60" width="13.7" height="26" rx="0"/>
+<text class="dim" x="93.0" y="78.0" text-anchor="start">0.21 N·m</text>
+<text x="20.0" y="126.0" text-anchor="start">small motor, 200:1</text>
+<rect class="soft" x="20" y="136" width="135.0" height="26" rx="0"/>
+<rect class="box" x="155.0" y="136" width="42.0" height="26" rx="0"/>
+<rect class="fill-accent" x="197.0" y="136" width="315.0" height="26" rx="0"/>
+<text class="dim" x="522.0" y="154.0" text-anchor="start">1.64 N·m</text>
+<rect class="soft" x="20" y="194" width="16" height="16" rx="2"/>
+<text class="dim" x="44.0" y="206.0" text-anchor="start">friction</text>
+<rect class="box" x="150" y="194" width="16" height="16" rx="2"/>
+<text class="dim" x="174.0" y="206.0" text-anchor="start">damping</text>
+<rect class="fill-accent" x="280" y="194" width="16" height="16" rx="2"/>
+<text class="dim" x="304.0" y="206.0" text-anchor="start">inertia</text>
+</svg>

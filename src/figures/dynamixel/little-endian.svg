@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="30.0" text-anchor="middle">3072 = 12 × 256 + 0</text>
+<text class="dim" x="320.0" y="54.0" text-anchor="middle">as four bytes, written the usual way: 00000C00</text>
+<rect class="box" x="150" y="90" width="70" height="50" rx="8"/>
+<text x="185.0" y="119.0" text-anchor="middle">00</text>
+<text class="dim" x="185.0" y="164.0" text-anchor="middle">× 1</text>
+<rect class="soft" x="240" y="90" width="70" height="50" rx="8"/>
+<text x="275.0" y="119.0" text-anchor="middle">0C</text>
+<text class="dim" x="275.0" y="164.0" text-anchor="middle">× 256</text>
+<rect class="box" x="330" y="90" width="70" height="50" rx="8"/>
+<text x="365.0" y="119.0" text-anchor="middle">00</text>
+<text class="dim" x="365.0" y="164.0" text-anchor="middle">× 65,536</text>
+<rect class="box" x="420" y="90" width="70" height="50" rx="8"/>
+<text x="455.0" y="119.0" text-anchor="middle">00</text>
+<text class="dim" x="455.0" y="164.0" text-anchor="middle">× 16,777,216</text>
+<line class="line" x1="150.0" y1="186.0" x2="490.0" y2="186.0"/>
+<path class="line" d="M483.0 189.8 L490.0 186.0 L483.0 182.2"/>
+<text class="dim" x="500.0" y="190.0" text-anchor="start">sent in this order</text>
+</svg>

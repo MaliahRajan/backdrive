@@ -1,0 +1,5 @@
+need: continuous 1.28 N·m, peak 1.77 N·m, 1.18 N·m at 3.93 rad/s
+XL330-M288, 5 V     cont  0.13  peak  0.52       18 g  fails: continuous, peak, speed
+XL430-W250, 11.1 V  cont  0.35  peak  1.40       57 g  fails: continuous, peak, speed
+AK80-9 V3.0, 48 V   cont  9.00  peak 22.00      490 g  passes
+EC 45 flat + 20:1   cont  2.14  peak 27.04  150+box g  passes

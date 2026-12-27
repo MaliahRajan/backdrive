@@ -1,0 +1,4 @@
+0.5 A:  0.75 W when cold, rise   2 K after 10 s, stays under the 80 K limit
+1.0 A:  3.00 W when cold, rise   9 K after 10 s, stays under the 80 K limit
+1.4 A:  5.88 W when cold, rise  19 K after 10 s, passes 80 K after 51 s
+2.0 A: 12.00 W when cold, rise  40 K after 10 s, passes 80 K after 21 s

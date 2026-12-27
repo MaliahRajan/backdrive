@@ -1,0 +1,10 @@
+wide motor, 6:1
+  creeping                      0.16 N·m =   0.8 N at 0.2 m
+  1 rad/s, motor open           0.16 N·m =   0.8 N at 0.2 m
+  1 rad/s, motor shorted        1.53 N·m =   7.7 N at 0.2 m
+  1 rad/s and 10 rad/s², open   0.21 N·m =   1.0 N at 0.2 m
+small motor, 200:1
+  creeping                      0.45 N·m =   2.2 N at 0.2 m
+  1 rad/s, motor open           0.59 N·m =   3.0 N at 0.2 m
+  1 rad/s, motor shorted        5.84 N·m =  29.2 N at 0.2 m
+  1 rad/s and 10 rad/s², open   1.64 N·m =   8.2 N at 0.2 m

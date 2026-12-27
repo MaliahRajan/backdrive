@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="40.0" x2="60.0" y2="240.0"/>
+<rect class="soft" x="40" y="96" width="20" height="48" rx="3"/>
+<line class="line dash" x1="60.0" y1="120.0" x2="330.0" y2="120.0"/>
+<text class="dim" x="322.0" y="108.0" text-anchor="end">target: level</text>
+<line class="accent" x1="60.0" y1="120.0" x2="275.7" y2="225.2"/>
+<circle class="soft" cx="275.7" cy="225.2" r="20"/>
+<text class="dim" x="275.7" y="265.2" text-anchor="middle">0.5 kg</text>
+<circle class="box" cx="60.0" cy="120.0" r="10"/>
+<line class="second" x1="275.7" y1="203.2" x2="275.7" y2="151.2"/>
+<path class="second" d="M279.5 158.2 L275.7 151.2 L271.9 158.2"/>
+<text class="t-second" x="285.7" y="177.2" text-anchor="start">motor: Kp × error</text>
+<line class="line" x1="241.7" y1="221.2" x2="241.7" y2="279.2"/>
+<path class="line" d="M237.9 272.2 L241.7 279.2 L245.5 272.2"/>
+<text x="231.7" y="265.2" text-anchor="end">gravity</text>
+<path class="line" d="M150.0 120.0 L149.9 123.1 L149.8 126.3 L149.5 129.4 L149.1 132.5 L148.6 135.6 L148.0 138.7 L147.3 141.8 L146.5 144.8 L145.6 147.8 L144.6 150.8 L143.4 153.7 L142.2 156.6 L140.9 159.5"/>
+<text class="dim" x="170.0" y="145.0" text-anchor="start">error</text>
+</svg>

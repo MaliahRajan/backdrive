@@ -1,0 +1,237 @@
+---
+full: true
+title: "Steppers and hobby"
+em: "servos"
+summary: "Two cheap ways to put a shaft where you want it. One counts steps and trusts them; the other measures the angle and corrects itself. Knowing which is which saves a robot from moving blind."
+minutes: 45
+parts:
+  - { title: "Moving in steps", goal: "Turn a step rate into a speed, and say what makes the shaft move." }
+  - { title: "Smaller than a step", goal: "Explain microstepping and calculate how far a load pushes the shaft back." }
+  - { title: "Lost steps", goal: "Predict when a stepper falls behind, and ramp its speed so it does not." }
+  - { title: "The hobby servo", goal: "Turn an angle into a pulse width, and wire and test a servo safely." }
+remember:
+  - "A stepper follows a magnetic field that the driver moves one step at a time. 1.8° per full step means 200 steps per turn."
+  - "Microstepping gives finer commands and smoother motion, not automatically finer accuracy."
+  - "Ask for more torque than the motor has and it slips by four full steps at a time, with no error message."
+  - "A hobby servo is a motor, gears, a sensor and a controller. The pulse width is the target angle."
+  - "A hobby servo does not report its angle back to you."
+recap:
+  - { head: "Stepper", points: ["Two coils, switched in a fixed order", "Speed = step rate × step angle", "Open loop: nobody checks"] }
+  - { head: "Torque", points: ["Comes from the shaft lagging the field", "Holding torque is the most it can give", "Ramp the speed up and down"] }
+  - { head: "Servo", points: ["Pulse about every 20 ms", "About 1 to 2 ms wide, calibrated per servo", "Separate power, shared ground"] }
+glossary:
+  - { term: "Step angle", def: "How far the shaft turns for one full step." }
+  - { term: "Microstepping", def: "Sharing current between two coils so the shaft can be commanded to positions between full steps." }
+  - { term: "Holding torque", def: "The largest steady torque a powered, stationary stepper can resist before it slips." }
+  - { term: "Lost step", def: "Commanded movement that the shaft never made." }
+  - { term: "Open loop", def: "Commanding without measuring the result." }
+  - { term: "Hobby servo", def: "A small geared motor with its own position sensor and controller, commanded by pulse width." }
+  - { term: "Duty cycle", def: "The share of each period during which a signal is high." }
+tryIt:
+  need: ["Python 3, no extra packages", "The four programs shown on this page"]
+  look: ["Raise HOLD to 3.0 and see how the sudden-start limit moves", "Give the servo 500 to 2500 µs limits and recompute the timer counts"]
+watch:
+  - { title: "What is a Stepper Motor and How it Works?", url: "https://www.youtube.com/watch?v=VfqYN1eG9Zk", by: "RealPars", note: "An animated view of the parts inside and the step angle." }
+  - { title: "Servo Motors, how do they work?", url: "https://www.youtube.com/watch?v=1WnGv-DPexc", by: "The Engineering Mindset", note: "What is inside a small servo and how the control signal is read." }
+links:
+  - { title: "A4988 stepper driver carrier, Pololu", url: "https://www.pololu.com/product/1182", note: "STEP and DIR pins, microstep selection, setting the current limit, and the warning about unplugging motors." }
+  - { title: "Microstepping in bipolar stepper motors, Texas Instruments", url: "https://www.ti.com/video/6099147986001", note: "Current waveforms for full, half and microstepping." }
+  - { title: "Microstepping myths, Machine Design", url: "https://www.machinedesign.com/archive/article/21812154/microstepping-myths", note: "Why more microsteps do not give the same gain in accuracy." }
+  - { title: "Servo control interface in detail, Pololu", url: "https://www.pololu.com/blog/17/servo-control-interface-in-detail", note: "Pulse width, pulse period, calibration and the danger at the end stops." }
+  - { title: "gpiozero output devices", url: "https://gpiozero.readthedocs.io/en/stable/api_output.html", note: "The Servo class for Raspberry Pi and its default pulse widths." }
+---
+
+You want a camera on your robot to turn to exactly 90 degrees. With a plain DC motor you can set how hard it pushes, but not where it stops. Switch it on for half a second and the angle depends on the battery, the friction and the weight of the camera.
+
+Two small motors solve this, and you will find them in printers, plotters, pan-and-tilt mounts and cheap robot arms. A **stepper motor** moves in fixed, countable steps, so you can count your way to 90 degrees. A **hobby servo** has a sensor inside and drives itself to the angle you ask for.
+
+They look like two answers to the same question. They fail in very different ways, and that is what you need to know before choosing one.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A DC motor spins because its own contacts switch current from winding to winding as it turns. A stepper has no such contacts. It has coils fixed in the outer shell, usually wired as two groups called **phases**, A and B, and a rotor with permanent magnets and fine teeth. Nothing changes unless your electronics change it.
+
+Put current through the coils and they make a magnetic field pointing one way. The rotor turns until its teeth line up with that field, and then it stays. Change which way the current flows and the field moves on. The rotor follows and stops again.
+
+With two phases there are four ways to choose the two current directions. Going through them in order moves the field round in four equal jumps.
+
+<Figure n={1} src="steppers-servos/sequence" alt="Four states of the two coils, A and B, each plus or minus, with an arrow showing the field direction rotating a quarter of a cycle each time." caption="One electrical cycle. Run the states backwards and the motor turns the other way." />
+
+One such jump is a **full step**. One cycle of four does not turn the shaft a whole revolution, though. The teeth repeat round the rotor, so one cycle only advances it by one tooth. A rotor with 50 teeth needs 50 cycles, which is 200 full steps, to go once round.
+
+<Term name="Step angle">The angle the shaft turns for one full step. For a two-phase motor it is 360° divided by four times the number of rotor teeth.</Term>
+
+<Predict q="The driver has moved through states 0, 1, 2, 3 and returns to state 0. The motor has 50 rotor teeth. Where is the shaft: back where it began, or somewhere else?">
+
+**Somewhere else**: 7.2° further on. The coils are exactly as they were at the start, but the rotor has moved one tooth along, and one tooth looks to the coils just like the next.
+
+</Predict>
+
+<Run file="steppers-servos/01_steps.py" title="Steps, states and pulse rates" />
+
+You rarely switch the coils yourself. A **stepper driver** chip does it and offers two inputs: STEP and DIR. Each pulse on STEP moves the field on by one increment, and DIR chooses which way. Your program only counts pulses. That gives two simple rules:
+
+position = number of pulses × step angle
+
+speed = pulses per second × step angle
+
+<Example k="1.1" title="How fast to pulse" problem="A 1.8° motor on a driver set to full step should turn at 90 rpm. What pulse rate does the STEP pin need?" steps={[{ do: 'Turn rpm into turns per second', math: '90 / 60 = 1.5 turns per second' }, { do: 'Find the steps in one turn', math: '360 / 1.8 = 200 steps' }, { do: 'Multiply', math: '1.5 × 200 = 300 pulses per second' }, { do: 'Find the time between pulses', math: '1 / 300 = 3.33 ms', why: 'Your code or timer has to keep this spacing steady. Uneven pulses make a rough, noisy motor.' }]} answer="300 pulses per second, one every 3.33 ms." />
+
+Notice what is missing from all of this: any measurement. The program knows how many pulses it sent. It does not know where the shaft is. Sending commands without checking the result is called **open loop** control, the opposite of the feedback loop in the control lessons. It is cheap and simple, and it is only right while the motor really does follow.
+
+<Turn id="steppers-servos:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A full step of 1.8° is coarse for some jobs, and the sudden jumps make the motor buzz and ring. But nothing forces the field to jump. If coil A carries more current than coil B, the combined field points somewhere closer to A. By adjusting the two currents together you can aim the field at any angle in between.
+
+The usual recipe makes one current follow a cosine and the other a sine of the **electrical angle**, which goes through a full circle once every four full steps:
+
+current A = I × cos(angle), current B = I × sin(angle)
+
+Here I is the peak current. Moving the electrical angle in small equal pieces is **microstepping**. A driver set to 1/16 divides each full step into 16 microsteps, so our 200-step motor takes 3,200 pulses per turn.
+
+<Figure n={2} src="steppers-servos/currents" alt="Coil A current over four full steps: the full-step version is a square wave, the microstepped version a smooth cosine curve." caption="The same cycle two ways. Coil B does the same thing a quarter of a cycle later." />
+
+The sine and cosine have a useful property: cos² + sin² = 1. The heat in a coil is current² × resistance, so the total heat stays the same at every microstep.
+
+<Run file="steppers-servos/02_micro.py" title="Currents, torque and give" />
+
+The motor in this program is an invented example motor: 1.5 N·m of holding torque, 1.5 A peak and 2 Ω per coil. Note the 4.5 W even when nothing is moving. A stepper holding still keeps drawing current and warming up, so drivers limit the current and often lower it when the motor is idle. How heat limits a motor is covered in the DC motor lesson.
+
+<Term name="Microstepping">Sharing current between the two phases so the field, and with it the shaft, can be aimed between full steps.</Term>
+
+Now the important part. What actually turns the shaft? Torque appears only when the rotor is **out of line** with the field. When the two agree, the torque is zero. The further the field gets ahead, the harder it pulls, up to a peak one full step ahead. An idealised motor follows a sine:
+
+torque = T<sub>h</sub> × sin(50 × error)
+
+T<sub>h</sub> is the **holding torque**, the peak. The error is the target angle minus the shaft angle in radians, and 50 is the number of rotor teeth.
+
+<Figure n={3} src="steppers-servos/torque-curve" alt="Torque against error in full steps: a sine wave that is zero at rest, peaks one step ahead, returns to zero two steps away and repeats every four steps." caption="Near zero error the motor behaves like a stiff spring. Past two full steps it starts pulling towards a different resting place." />
+
+If you have met proportional control, the middle of this curve will look familiar. A spring that gives a bit under load needs that bit of give to push back.
+
+<Predict q="Our motor has 1.5 N·m of holding torque. The course arm, held level, pulls with 0.981 N·m. You drive it directly in 1/16 microsteps. Does the shaft sit exactly on the commanded microstep?">
+
+**No.** It sits about 0.82° back, which is more than seven microsteps of 1/16. The motor holds the arm, but only by being displaced far enough to make 0.981 N·m.
+
+</Predict>
+
+<Example k="2.1" title="How far does it give?" problem="Find the angle the shaft falls back under a 0.981 N·m load, with 1.5 N·m holding torque and 50 teeth." steps={[{ do: 'Set motor torque equal to the load', math: '1.5 × sin(50 × error) = 0.981' }, { do: 'Divide by the holding torque', math: 'sin(50 × error) = 0.654' }, { do: 'Undo the sine', math: '50 × error = 40.8°', why: 'This is the electrical angle. It must be under 90°, the peak of the curve.' }, { do: 'Divide by the number of teeth', math: 'error = 40.8 / 50 = 0.817°' }]} answer="The shaft rests 0.817° behind its command." />
+
+This explains why microstepping is often oversold. One microstep of 1/16 moves the field, but from rest it only changes the torque by 0.147 N·m, about a tenth of the holding torque. If friction in your mechanism is larger than that, the shaft does not move for one pulse. It moves after several, when enough torque has built up. Finer division gives finer **commands** and smoother, quieter motion. It does not promise finer **accuracy**: real motors also have torque curves that are not quite sines, and a ripple called detent torque that is there even with the power off.
+
+<Turn id="steppers-servos:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Look at the torque curve again. Suppose the field runs ahead of the rotor by more than two full steps. The torque now points **the other way**, towards the next resting place, which is four full steps from the intended one. The rotor settles there, or worse, keeps being passed by the field and twitches in place.
+
+Those are **lost steps**. The driver does not notice. Your program's count says one thing and the shaft says another, and every later movement is off by the same amount.
+
+<Term name="Lost step">Movement that was commanded but never happened. A rotor slips by whole electrical cycles, so losses come in fours.</Term>
+
+Three things cause it:
+
+- **Too much load.** The mechanism needs more than the holding torque, for instance after hitting a stop.
+- **Changing speed too sharply.** Accelerating an inertia needs torque equal to inertia × angular acceleration, on top of the load.
+- **Too much speed.** Coils resist sudden changes of current. At high step rates the current never reaches its target, and a spinning motor also generates a voltage that opposes the supply. Both reduce the torque available as speed rises.
+
+The second one can be simulated in a few lines. The program turns the course arm, lying flat so gravity plays no part, one full turn. The arm has J = 0.02 kg·m² and a friction of 0.1 N·m per rad/s. The model treats the command as perfectly smooth and keeps the peak torque the same at all speeds. A real motor loses torque as it speeds up, so treat these results as optimistic.
+
+<Predict q="The command jumps straight from stopped to 2.5 rad/s, less than half a turn per second. The motor is strong enough to hold the arm and move it easily at a steady speed. What happens?">
+
+The arm **barely moves**. It loses 188 of the 200 steps. The field races away before the heavy arm can get going, and once it is more than two steps ahead, its pulls alternate forwards and backwards and cancel.
+
+</Predict>
+
+<Run file="steppers-servos/03_lost.py" title="Sudden starts against a ramp" />
+
+At 2 rad/s the sudden start works. At 2.5 rad/s it fails completely. There is no gentle warning between the two. Yet the same motor reaches 5 rad/s without losing anything when the speed is raised gradually.
+
+<Figure n={4} src="steppers-servos/lost" alt="Angle against time: with a ramp the shaft climbs to one full turn; with a sudden start it stays near zero." caption="Same motor, same arm, same top speed of 5 rad/s. Only the start differs." />
+
+You can estimate the sudden-start limit with energy. Seen from the moving field, the rotor at the start is slipping backwards at the full speed. To stay caught, its energy of motion, ½ × J × speed², must be less than the energy needed to climb to the tipping point, 2 × T<sub>h</sub> / 50.
+
+<Example k="3.1" title="The fastest sudden start" problem="Estimate the highest speed the example motor can jump to with the 0.02 kg·m² arm, ignoring friction." steps={[{ do: 'Set the two energies equal', math: '½ × J × speed² = 2 × T_h / 50' }, { do: 'Solve for speed', math: 'speed = 2 × √(T_h / (J × 50))' }, { do: 'Put in the numbers', math: '2 × √(1.5 / (0.02 × 50)) = 2.45 rad/s' }, { do: 'Convert to full steps per second', math: '2.45 / 0.0314 rad = 78 steps per second', why: 'Surprisingly slow. An unloaded motor can jump to far higher rates, because J is then tiny.' }]} answer="About 2.45 rad/s. The simulation succeeds at 2 and fails at 2.5, which agrees." />
+
+The cure is an **acceleration ramp**: start the pulses slowly, shorten the gap between them steadily, cruise, then lengthen it again to stop. The speed plotted against time has the shape of a trapezium, so it is called a trapezoidal profile. Stopping needs the ramp too, or the arm carries on past the field.
+
+<Lab id="steppers-servos-ramp" title="Lose some steps on purpose" note="The same model as the program. It is a simulation with a constant peak torque, so a real motor will give up sooner." />
+
+A ramp reduces the risk but does not remove the blindness. Robots that use steppers usually add one of two things. A **limit switch** at one end lets the machine drive gently until the switch clicks and call that zero, which is called homing. An **encoder** on the shaft measures the angle, turning the system into a closed loop. Encoders have their own lesson in this module.
+
+<Turn id="steppers-servos:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+A hobby servo takes the opposite approach. It is a small box holding a DC motor, a train of gears, a **potentiometer** (a resistor with a sliding contact whose reading depends on the shaft angle) and a control chip. You tell it a target angle. The chip compares that with the potentiometer and drives the motor until they agree.
+
+<Figure n={5} src="steppers-servos/servo-inside" alt="Block diagram of a servo: pulses enter a control chip that drives a DC motor, gears and output horn, with a potentiometer feeding the actual angle back to the chip." caption="The loop is closed inside the box. Your program sees only the input side." />
+
+The gears trade speed for turning force, which the gearing lesson covers. The loop is the idea from the Proportional lesson, so expect its habit too: under a steady load, many servos rest a little short of the target.
+
+<Term name="Hobby servo">A geared motor with its own sensor and controller, told where to go by the width of a pulse.</Term>
+
+It has three wires: ground, power and signal. Colours differ between makers, so check the datasheet. The signal is a train of pulses, typically one every 20 ms. What matters is how **long** each pulse stays high. A width of 1.5 ms is the usual neutral position, and longer or shorter pulses move it either way.
+
+<Figure n={6} src="steppers-servos/pulses" alt="Three pulse trains with pulses 1.0, 1.5 and 2.0 milliseconds wide, repeating every 20 milliseconds, labelled 0, 90 and 180 degrees." caption="An example servo's mapping. The pulse width carries the angle; the repeat rate does not." />
+
+The share of each period that the signal is high is its **duty cycle**: 7.5% for a 1.5 ms pulse. This is the same kind of signal as PWM, but here the servo reads the width as a number. It is not using it to set a motor voltage.
+
+The mapping from width to angle is **not a standard**. One servo may reach its end at 2.0 ms, another at 2.4 ms, and some turn the opposite way. The gpiozero library for Raspberry Pi starts with a cautious 1 to 2 ms in 20 ms frames. Calibrate each servo, approaching the ends in small steps.
+
+<Predict q="You send a pulse well beyond what the servo can reach, say 2.6 ms to a servo whose stop is at 2.3 ms. Does it ignore it?">
+
+Often it **does not**. It tries to reach an angle that the mechanism blocks, and pushes against the stop with the motor stalled. That means high current, heat and possibly stripped gears. Clamp the command in software, as the program below does.
+
+</Predict>
+
+<Run file="steppers-servos/04_servo.py" title="Angle to pulse to timer count" />
+
+The last line matters when you make the pulses with a hardware timer. A 12-bit counter spanning a whole 20 ms frame can only change the width in ticks of 4.88 µs, which is 0.88° on this example servo. That is the smallest change you can ask for, however precise your angle variable is.
+
+<Example k="4.1" title="Calibrating from two measurements" problem="On your servo, 1100 µs gives a measured 10° and 1900 µs gives 160°. What pulse should you send for 90°?" steps={[{ do: 'Find the degrees per microsecond', math: '(160 − 10) / (1900 − 1100) = 0.1875° per µs' }, { do: 'Find how far 90° is from the first point', math: '90 − 10 = 80°' }, { do: 'Convert to microseconds and add', math: '1100 + 80 / 0.1875 = 1527 µs', why: 'This assumes the response is a straight line between the two points. Check a middle angle to see how true that is.' }]} answer="About 1527 µs." />
+
+<Lab id="steppers-servos-pulse" title="Shape the pulse" note="An idealised servo with 1000 µs of range for 180°. Move the second slider to see how a different calibration changes the same pulse." />
+
+Two more limits catch people out. First, **no report comes back**. A basic servo has three wires and none of them tells you the angle, so your program cannot know whether the horn arrived, stalled or was pushed away. Smart servos on a data bus do report, and you meet one in Spin a servo. Second, **power**. The motor draws its largest current when it starts or is blocked. Feed it from a supply that can deliver that current, not from a microcontroller's logic pin or its small regulator, and connect the two grounds together so the signal has a reference.
+
+Some servos are sold as **continuous rotation**. The pulse then sets speed and direction instead of angle, with 1.5 ms near to stopped. You cannot command a position with one.
+
+| Compared | Stepper with driver | Hobby servo |
+| --- | --- | --- |
+| Command | STEP and DIR pulses | Pulse width |
+| Knows the real angle | No, unless you add a sensor | Yes, inside the box only |
+| Range | Endless turning | Usually limited |
+| Under overload | Slips and loses count | Stalls, then recovers if not damaged |
+| Holding still | Draws its set current | Draws current as needed to hold |
+
+<Turn id="steppers-servos:t4" />
+
+</Part>
+
+<Meet interview="“Your stepper axis ends up in the wrong place after a fast move. Why, and what would you do?” Say that it is open loop and has lost steps because the move asked for more torque than was available, then list lowering speed or acceleration, ramping, checking the current limit and mechanics, gearing, homing and adding an encoder." job="For a stepper, set the driver's current limit to the motor's rating before running it, using your board's own formula, and never plug or unplug the motor while the driver is powered. For a servo, remove the horn or free the linkage for the first test, command the middle, then creep outwards and stop as soon as it buzzes.">
+
+A first servo test on a Raspberry Pi might look like this, using gpiozero. It has not been run on physical hardware.
+
+```python
+from time import sleep
+from gpiozero import Servo
+
+servo = Servo(17, min_pulse_width=1.2/1000, max_pulse_width=1.8/1000)
+for value in [0, 0.3, -0.3, 0]:
+    servo.value = value   # -1 is the shortest pulse, +1 the longest
+    sleep(1)
+servo.detach()            # stop sending pulses
+```
+
+The pin number is an example. The narrow limits are deliberate: widen them only after you have watched the servo move. Once pulses stop, an analog servo generally stops resisting, so support any load before detaching.
+
+</Meet>

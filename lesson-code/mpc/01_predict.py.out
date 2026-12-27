@@ -1,0 +1,5 @@
+A = [[1.0, 0.01951], [0.0, 0.95123]]
+B = [0.00984, 0.97541]
+do nothing        ends -1.00 rad from target at +0.00 rad/s, cost  250.0
+push all the way  ends -0.14 rad from target at +2.85 rad/s, cost  131.1
+push, then brake  ends -0.50 rad from target at +0.35 rad/s, cost  143.8

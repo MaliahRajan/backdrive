@@ -1,0 +1,10 @@
+loop  1 ms   : rise 0.10 s, overshoot 10%, settle 0.98 s, error 0.0 deg
+loop 10 ms   : rise 0.10 s, overshoot 11%, settle 1.14 s, error 0.0 deg
+loop 20 ms   : rise 0.09 s, overshoot 21%, settle 1.37 s, error 0.0 deg
+loop 30 ms   : still swinging after 8 s
+weight x1   : rise 0.10 s, overshoot 10%, settle 0.98 s, error 0.0 deg
+weight x2   : rise 0.67 s, overshoot 1%, settle 1.84 s, error 0.0 deg
+weight x3   : rise 0.94 s, overshoot 1%, settle 2.81 s, error 0.0 deg
+step 10 deg  : rise 0.84 s, overshoot 0%, settle 1.68 s, error 0.0 deg
+step 30 deg  : rise 0.10 s, overshoot 10%, settle 0.98 s, error 0.0 deg
+step 90 deg  : rise 0.13 s, overshoot 25%, settle 0.77 s, error 0.0 deg

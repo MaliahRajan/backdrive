@@ -1,0 +1,14 @@
+1 steps left: gain 0.0000, cost-to-go 1.0000 * x^2
+2 steps left: gain 0.5000, cost-to-go 1.5000 * x^2
+3 steps left: gain 0.6000, cost-to-go 1.6000 * x^2
+4 steps left: gain 0.6154, cost-to-go 1.6154 * x^2
+5 steps left: gain 0.6176, cost-to-go 1.6176 * x^2
+6 steps left: gain 0.6180, cost-to-go 1.6180 * x^2
+7 steps left: gain 0.6180, cost-to-go 1.6180 * x^2
+8 steps left: gain 0.6180, cost-to-go 1.6180 * x^2
+check by trying fixed gains, starting from x = 1:
+  gain 0.300: total cost 2.1373
+  gain 0.500: total cost 1.6667
+  gain 0.618: total cost 1.6180
+  gain 0.800: total cost 1.7083
+  gain 1.000: total cost 2.0000

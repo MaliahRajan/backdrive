@@ -3,18 +3,18 @@ import { FREE_LESSONS } from '../../lib/access';
 import { getCollection } from 'astro:content';
 import StudyLayout from '../../layouts/StudyLayout.astro';
 import Folder from '../../components/art/Folder.astro';
-import { skills } from '../../components/art/skills';
+import { coverFor } from '../../components/art/skills';
 import { allLessons } from '../../lib/lessons';
 const order = new Map((await allLessons()).map((l) => [l.id, l.data.order]));
 const projects = (await getCollection('projects')).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
 ---
-<StudyLayout title="Projects" description="Eleven build guides using the real robotics repositories." page="projects" crumbs={[{ label: 'Projects' }]}>
+<StudyLayout title="Projects" description="Build guides using the real robotics repositories." page="projects" crumbs={[{ label: 'Projects' }]}>
   <header class="card pad"><h1 class="h1">Build it <i>yourself</i></h1><p class="lede">One project per lesson. They run on your own computer; each says if it needs hardware.</p></header>
   <ul class="grid">
     {projects.map((p) => (
       <li>
         <a class="card mod" href={`/projects/${p.id}`}>
-          <span class="vis" style={`--tint:${skills[p.id]!.tint}`}><Folder id={p.id} /></span>
+          <span class="vis" style={`--tint:${coverFor(p.id).tint}`}><Folder id={p.id} /></span>
           <span class="mod-body"><span class="label">Project {order.get(p.id)} · {p.data.time} {!FREE_LESSONS.includes(p.id) && <span class="pro-tag">Pro</span>}</span><h2>{p.data.title}</h2><p>{p.data.summary}</p></span>
         </a>
       </li>

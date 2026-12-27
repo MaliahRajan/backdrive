@@ -1,0 +1,7 @@
+tick 1 at 100 loops a second: total 0.001 rad·s
+tick 2 at 100 loops a second: total 0.002 rad·s
+tick 3 at 100 loops a second: total 0.003 rad·s
+tick 4 at 100 loops a second: total 0.004 rad·s
+tick 5 at 100 loops a second: total 0.005 rad·s
+after 1 s at  1 ms: with period 0.100, without  100.0
+after 1 s at 10 ms: with period 0.100, without   10.0

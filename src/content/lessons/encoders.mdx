@@ -1,0 +1,229 @@
+---
+full: true
+title: "Encoders"
+em: ""
+summary: "A joint cannot be controlled if it does not know where it is. Encoders turn rotation into numbers, and each kind has its own way of getting the answer wrong."
+minutes: 40
+parts:
+  - { title: "Counting marks", goal: "Read direction and distance from two on-off signals." }
+  - { title: "Never miss an edge", goal: "Decode in software and work out how fast you have to look." }
+  - { title: "Resolution and speed", goal: "Calculate the smallest step you can see, and why speed from counts is rough." }
+  - { title: "Knowing at power-on", goal: "Use absolute and magnetic sensors, including the jump at the end of a turn." }
+remember:
+  - "An incremental encoder reports change. An absolute encoder reports where the shaft is."
+  - "Two signals a quarter cycle apart give direction; counting every edge gives four counts per cycle."
+  - "You must look more often than edges arrive, or counts are lost, sometimes silently."
+  - "Speed from counts in a short window is very coarse: one count divided by the window."
+recap:
+  - { head: "Quadrature", points: ["Signals A and B, a quarter cycle apart", "Counts per turn = 4 × pulses per turn", "Both changing at once means a missed step"] }
+  - { head: "Numbers", points: ["Angle = 360° × count / counts per turn", "Speed step = 2π / (counts per turn × window)", "Slow motion: time one count instead"] }
+  - { head: "Absolute", points: ["Right answer at power-on", "Wraps at the end of a turn", "Magnet placement affects accuracy"] }
+glossary:
+  - { term: "Encoder", def: "A sensor that turns the angle or movement of a shaft into digital numbers or signals." }
+  - { term: "Incremental encoder", def: "One that reports steps of movement, so you must count them from a known start." }
+  - { term: "Absolute encoder", def: "One that reports the position itself, with no counting from a start." }
+  - { term: "Quadrature", def: "Two on-off signals offset by a quarter of a cycle, so their order shows direction." }
+  - { term: "CPR", def: "Counts per revolution: the number of distinct steps your decoder counts in one turn." }
+  - { term: "Homing", def: "Moving to a known reference so that a count can be given a real meaning." }
+  - { term: "Wrap-around", def: "The jump from the largest reading back to zero at the end of a turn." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["In the first program, find the slowest look rate that still counts 4000", "Change the speed in the second program to 5 rad/s and compare the windows", "Try readings that move more than half a turn in the third program"]
+watch:
+  - { title: "Incremental Encoder (Shaft Encoder): how it works", url: "https://www.youtube.com/watch?v=zzHcsJDV3_o", by: "learnchannel", note: "The disc and the two signals, animated." }
+  - { title: "Absolute Encoder (Shaft Encoder, Rotary encoder): how it works", url: "https://www.youtube.com/watch?v=yOmYCh_i_JI", by: "learnchannel", note: "Coded discs that give the position directly." }
+links:
+  - { title: "Linux kernel: generic counter interface", url: "https://docs.kernel.org/driver-api/generic-counter.html", note: "Defines the x1, x2 and x4 quadrature counting modes." }
+  - { title: "Raspberry Pi quadrature encoder example", url: "https://github.com/raspberrypi/pico-examples/tree/master/pio/quadrature_encoder", note: "Counting edges in dedicated hardware on a Pico." }
+  - { title: "AS5600 datasheet", url: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-as5600-datasheet-en.pdf", note: "A 12-bit magnetic angle sensor: magnet, gap and outputs." }
+  - { title: "AS5601 datasheet", url: "https://www.infineon.com/assets/row/public/documents/24/49/infineon-as5601-datasheet-en.pdf", note: "A magnetic sensor that also produces quadrature signals." }
+  - { title: "XL330-M288 in ROBOTIS Docs", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "A real servo: its position sensor, its units and when its position value resets." }
+---
+
+You switch on a robot arm that was left bent halfway. The program starts and reads the elbow angle: **0**. It then tries to "return" the arm to 30 degrees, from where it believes it is, and drives the elbow hard into its own end stop.
+
+Nothing was broken. The sensor on that joint only counted **movement**, and the count began at zero when the power came on. To avoid this you need to know what your sensor really tells you. The sensor in question is an **encoder**: a part that turns the rotation of a shaft into numbers. Every closed loop in this course leans on one, and a controller can only be as right as the number it is given.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Picture a thin disc fixed to the shaft, with slots cut round its edge. A small light shines through the slots at a detector on the other side. As the disc turns, the detector sees light, dark, light, dark. Each change is called an **edge**, and counting edges tells you how far the shaft has turned.
+
+An encoder that works like this is **incremental**: it reports steps of movement, not where the shaft is. Optical discs are one way to make one. Magnets and magnetic sensors are another.
+
+<Figure n={1} src="encoders/disc" alt="A slotted disc with two light sensors, A and B, placed a quarter of a slot spacing out of step, each giving its own on or off signal." caption="Two sensors looking at one disc. Their small offset is what makes direction readable." />
+
+One sensor has a serious weakness. It sees the same light, dark, light whether the shaft turns forward or backward. A joint that rocks to and fro by one slot would count steadily upwards while going nowhere.
+
+So a second sensor is added, placed so that its signal is shifted by **a quarter of a cycle** from the first. A cycle is one complete light and dark pattern. The two signals are called A and B.
+
+<Term name="Quadrature">Two on-off signals offset by a quarter of a cycle. Which one changes first tells you which way the shaft is turning.</Term>
+
+<Figure n={2} src="encoders/waves" alt="Two square waves A and B over two cycles, B lagging A by a quarter cycle, with the pairs 00, 10, 11 and 01 written under each quarter." caption="Turning forward, A leads. The pair AB runs 00, 10, 11, 01 and then repeats." />
+
+Write the two signals together as a two-digit number, A then B. Turning one way, the pair runs 00, 10, 11, 01, 00. Turning the other way, it runs through the same four in reverse order.
+
+<Predict q="The pair reads 11. A moment later it reads 10. Which way did the shaft move?">
+
+**Backward.** The forward order is 00, 10, 11, 01, so after 11 comes 01. Going from 11 to 10 is one step back.
+
+</Predict>
+
+Only one signal changes at each step. That gives you a square of four states, with one step along a side for every edge.
+
+<Figure n={3} src="encoders/states" alt="The four states 00, 10, 11 and 01 at the corners of a square. Moving clockwise adds one for each side; a diagonal jump means a step was missed." caption="The whole decoder in one picture. Each side is one count, up or down." />
+
+You may choose how many of the edges to count. The Linux kernel's counter documentation names the choices **x1**, **x2** and **x4**: count one edge of one signal per cycle, both edges of one signal, or every edge of both. With x4 you get four counts from each cycle.
+
+Encoder makers usually quote **pulses per revolution**, or PPR: the number of full cycles of one signal in one turn. What your program sees is **counts per revolution**, or **CPR**, and with x4 decoding CPR = 4 × PPR. Sellers are not always careful with these two words, so check which is meant by turning the shaft exactly once and reading your count.
+
+<Term name="CPR">Counts per revolution: how many steps your decoder counts when the shaft makes one full turn.</Term>
+
+<Example k="1.1" title="From counts to angle" problem="An example encoder has 500 pulses per revolution and is decoded x4. The count has moved from 0 to 300. How far has the shaft turned?" steps={[{ do: 'Find the counts per turn', math: '4 × 500 = 2000' }, { do: 'Find the fraction of a turn', math: '300 / 2000 = 0.15' }, { do: 'Convert to degrees', math: '0.15 × 360° = 54°' }, { do: 'Or to radians', math: '0.15 × 2π = 0.942 rad' }]} answer="54 degrees, or about 0.94 rad, from wherever it was when the count was zero." />
+
+Note the last words of that answer. The count says how far the shaft has moved, and nothing about where it began.
+
+<Turn id="encoders:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Turning the square into code takes a few lines. Keep the previous pair. When you read a new pair, find how many places it moved round the square. One place forward is +1, one place back (the same as three forward) is −1, and no move is 0.
+
+That leaves a move of two places, where **both** signals changed since you last looked. It could be two steps forward or two steps back, and there is no way to tell. A good decoder counts these as errors instead of guessing.
+
+The program below first feeds the decoder a short sequence: six steps forward, then two back. Then it does something more revealing. It spins a simulated shaft at 2 turns per second on a 2000 CPR encoder, which produces 4000 edges per second, and reads the two signals at different rates.
+
+<Predict q="The shaft produces 4000 edges in one second. You read the signals only 3000 times in that second. Roughly what count do you expect: 4000, 3000 or something else?">
+
+**Something else: 2000.** The shaft moves one and a third edges between readings. Two readings in three find a single step and count it. The third finds that the pair has moved two places, which the decoder cannot use, so two edges are lost each time. You get half the true count, and 1000 error flags.
+
+</Predict>
+
+<Run file="encoders/01_decode.py" title="A decoder, and looking too slowly" />
+
+Read the last two lines of the output carefully. At 1600 readings a second the count is **negative**: the shaft turns forward and the decoder says backward. At 1300 readings it is more negative still, and reports **no errors at all**. Between two readings the shaft has moved about three places, which looks exactly like one place back.
+
+This is why the error counter is a warning and not a guarantee. The rule is simple:
+
+**You must read faster than the edges arrive.** If the edge rate is *f*, you need more than *f* readings per second, with a generous margin, because real edges are not evenly spaced. The slots and sensors are never placed perfectly, so some gaps between edges are shorter than average.
+
+<Example k="2.1" title="Can a polling loop keep up?" problem="A 2000 CPR encoder sits on a motor shaft that reaches 3000 revolutions per minute. How many edges per second arrive? Is a 1 kHz control loop enough to read it?" steps={[{ do: 'Convert to turns per second', math: '3000 / 60 = 50 rev/s' }, { do: 'Multiply by counts per turn', math: '50 × 2000 = 100,000 edges per second' }, { do: 'Find the time between edges', math: '1 / 100,000 = 10 µs' }, { do: 'Compare with the loop', math: 'a 1 ms loop sees up to 100 edges between readings', why: 'The square has only four corners, so almost all of them are lost.' }]} answer="No. The edges must be counted by something that is much faster than the control loop." />
+
+On a microcontroller that something is usually dedicated hardware: a timer with an encoder mode, or on the Raspberry Pi Pico a small programmable input block called PIO. Raspberry Pi publishes a quadrature decoder for it, linked below. The hardware keeps the count up to date by itself, and your control loop simply reads the number when it wants it. An interrupt on each edge also works at modest rates, but at 100,000 edges a second it can use up much of a small processor.
+
+Electrical noise matters too. A long signal wire beside motor wires picks up spikes, and a mechanical knob's contacts bounce, making several edges where there was one movement. With x4 decoding, a single signal flickering back and forth adds one and subtracts one, so the count stays honest. Noise on both signals is what causes drift.
+
+<Term name="Edge">One change of a signal, from off to on or from on to off.</Term>
+
+<Lab id="enc-quadrature" title="Turn the shaft by hand" note="Step forward and back and watch A, B and the count. Then take two steps at once and see what the decoder can make of it." />
+
+Many incremental encoders have a third signal, usually called **Z** or index, which pulses once per turn. It gives one known place in each revolution. A robot can turn until it sees the pulse and set the count there. Together with an end stop or a switch to say which turn it is in, this is **homing**: moving to a known reference so the count means something.
+
+<Turn id="encoders:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+**Resolution** is the smallest change the sensor can report. For an encoder it is one count:
+
+resolution = 360° / CPR
+
+With 2000 CPR that is 0.18°. On the course arm, 0.2 m long, the far end moves 0.2 × 2π / 2000 metres for one count, about 0.63 mm.
+
+Where you mount the encoder changes this a great deal. Put it on the motor shaft, before a gearbox of ratio N = 100, and the motor turns 100 times for one turn of the joint. The same encoder now gives 200,000 counts per joint turn.
+
+It is tempting to call that a hundred times better, but it measures the **motor**. Gear teeth have a little free play, called backlash, and shafts twist under load. The joint can move within that slack while the motor encoder reads no change. The gearing lesson covers backlash. Where it matters, designers put a second encoder on the joint itself.
+
+Resolution is also not **accuracy**. A sensor can report very fine steps while every reading is a degree off, in the way a ruler with tiny marks can be printed wrongly.
+
+Now speed. Controllers need it, and the obvious method is to take the counts that arrived during one loop period T and divide:
+
+speed = (new count − old count) × (2π / CPR) / T
+
+Counts are whole numbers. So the smallest speed step this can show is one count in one window:
+
+speed step = 2π / (CPR × T)
+
+<Predict q="The joint turns at a steady 0.5 rad/s with a 2000 CPR encoder, and you work out speed every 1 ms. What numbers will you see?">
+
+Only **0** and **3.14 rad/s**. One count in 1 ms means 3.14 rad/s. At 0.5 rad/s a count arrives only every 6 ms or so, so about five windows in six see nothing, and the sixth sees one count and reports more than six times the true speed.
+
+</Predict>
+
+<Run file="encoders/02_speed.py" title="Speed from counts, three windows" />
+
+The average is right in every case: the counts are not lost. Each single reading, though, is off by up to one step.
+
+<Figure n={4} src="encoders/speed" alt="Speed estimates over 100 ms: with 1 ms windows they spike between 0 and 3.14 rad per second; with 10 ms windows they step between 0.31 and 0.63; the true speed is 0.5." caption="One steady motion, two window lengths. The longer window is smoother, and also older news." />
+
+A longer window gives a finer step, but the answer describes the average over the window, so it is about half a window out of date. Delay is what destabilised the loop in the proportional control lesson. You are trading noise against delay, and the derivative term lesson shows how filtering handles the same trade.
+
+<Example k="3.1" title="Choosing a window" problem="With 4096 counts per turn, what window makes the speed step 0.1 rad/s?" steps={[{ do: 'Start from the formula', math: 'step = 2π / (CPR × T)' }, { do: 'Rearrange for T', math: 'T = 2π / (CPR × step)' }, { do: 'Put the numbers in', math: 'T = 6.283 / (4096 × 0.1) = 0.0153 s' }, { do: 'Note the cost', math: 'delay is about half of that, 7.7 ms', why: 'The reading is an average, centred halfway back through the window.' }]} answer="About 15 ms, with roughly 8 ms of delay." />
+
+For slow motion there is a better method: **time the gap between edges**. A timer ticking a million times a second measures the 6.28 ms between counts very finely, as the last line of the program shows. It has its own limits. At high speed the gaps become short and only a few ticks long. At very low speed no edge arrives at all, so you must decide how long to wait before calling the speed zero. Uneven slot spacing also shows up directly in the timing. Many designs time edges when slow and count them when fast.
+
+<Lab id="enc-speed" title="Window, speed and roughness" note="An ideal encoder with no noise. All the roughness you see comes from counting in whole steps." />
+
+<Turn id="encoders:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+The arm at the start of this lesson needed a sensor that knows the angle the moment power arrives. An **absolute encoder** does: each shaft position has its own reading.
+
+<Term name="Absolute encoder">A sensor whose reading names the shaft's position directly, with no counting from a starting point.</Term>
+
+The classic design is a disc with several rings of dark and clear patches, one detector per ring, giving one binary digit each. Ordinary binary has a flaw here. Between position 3 (011) and position 4 (100) all three digits change. The detectors never switch at exactly the same instant, so for a moment you could read 111 or 000, far from both. A **Gray code** orders the patterns so that neighbouring positions differ in only one digit.
+
+<Figure n={5} src="encoders/gray" alt="The eight positions written in three bits, once in plain binary and once in Gray code. In Gray code only one row changes between neighbouring positions." caption="In Gray code a reading taken on a boundary is wrong by at most one position." />
+
+In small robots the common absolute sensor is **magnetic**. A magnet, magnetised across its face so that one half is north and the other south, sits on the end of the shaft. A chip just beneath it measures the direction of the field. Picture two measurements, one along x and one along y. As the magnet turns they rise and fall like the sine and cosine of the angle, and the two-argument arctangent, atan2, turns them back into the angle. Real chips do this internally with their own arrangement of sensing elements.
+
+The AS5600 is one such chip: it reports a **12-bit** angle, which means 2<sup>12</sup> = 4096 positions per turn, about 0.088° each. Its datasheet gives a typical gap between magnet and chip of 0.5 to 3 mm, depending on the magnet. Its sister part, the AS5601, can also send the result out as quadrature A and B signals, so a magnetic sensor can stand in where a counting input expects an incremental encoder. The ROBOTIS e-manual says the small XL330 servo uses an AS5601, with 4096 steps per turn.
+
+Placement matters. If the magnet is off centre or tilted, or the two internal signals are not matched, the computed angle is wrong by an amount that rises and falls as the shaft turns. The sketch below is a simplified model, not a measurement of any chip: it spoils an ideal sine and cosine pair and computes the error.
+
+<Figure n={6} src="encoders/error" alt="Angle error against true angle: a 2 percent offset in one signal gives a single wave of about 1.15 degrees per turn; a 2 percent size mismatch gives two waves of about 0.57 degrees." caption="Small faults in the two signals become errors that repeat with each turn, about thirteen times one step for the offset case." />
+
+Now the catch in every single-turn absolute sensor. After 4095 comes 0. This is **wrap-around**. A program that simply subtracts readings will believe the shaft leapt almost a whole turn backwards, and a controller will answer that imaginary leap with full power.
+
+<Predict q="A 12-bit sensor reads 4060 and then 20. What happened to the shaft?">
+
+It most likely moved **56 counts forward**, about 5°, passing through zero. The plain difference, 20 − 4060 = −4040, is that same position reached the long way round. Add 4096 and you get 56.
+
+</Predict>
+
+The fix is to take the shortest way round, then keep a running total. This is correct as long as the shaft moves **less than half a turn between readings**. Beyond that, the short way is the wrong way.
+
+<Run file="encoders/03_absolute.py" title="Wrap-around, Gray code and signal faults" />
+
+<Example k="4.1" title="From a raw reading to a joint angle" problem="A 12-bit sensor sits on a joint. When the arm is held exactly level it reads 3900. Later it reads 180. What is the joint angle?" steps={[{ do: 'Subtract the stored zero', math: '180 − 3900 = −3720' }, { do: 'Take the shortest way round', math: '−3720 + 4096 = +376 counts' }, { do: 'Convert to degrees', math: '376 × 360 / 4096 = 33.0°' }, { do: 'Check the direction', math: 'lift the arm by hand and confirm the angle increases', why: 'A sensor can be mounted so that it counts the opposite way, which turns negative feedback into positive.' }]} answer="About 33 degrees from level, in the positive direction." />
+
+The stored 3900 is called the **zero offset**. You measure it once, with the joint in a known pose, and save it.
+
+A single-turn sensor still does not know **which turn** it is in. That is fine for a joint that moves less than a full turn, mounted on the joint itself. It is not enough when the sensor is on a motor shaft behind a gearbox. Then you need a **multi-turn** arrangement: extra gears with their own sensors, a counter kept alive by a battery, or a homing move. Check what your part does after power is removed. The XL330 manual, for instance, says its position value returns to a reading within one turn after a restart or a reboot.
+
+<Turn id="encoders:t4" />
+
+</Part>
+
+<Meet interview="“Your robot uses incremental encoders. What happens at power-on, and how would you fix it?” Say that the count starts at an arbitrary zero, so the pose is unknown. Offer homing against a switch or index pulse with slow, limited torque, or absolute sensors on the joints, and name the cost of each. Then mention wrap-around and missed edges unprompted." job="Before powering the motor, turn each joint by hand with the software printing the angle. Check that the direction is right, that one full turn reads 360 degrees, and that nothing jumps at the wrap point. Only then close the loop, with a low torque limit and the joint free to move.">
+
+A first check for a sensor on a new joint needs no motor power. The sketch below has not been run on a physical robot, and `read_raw` stands for whatever your sensor driver provides.
+
+```python
+total, last = 0, read_raw()
+while True:
+    now = read_raw()
+    total += (now - last + 2048) % 4096 - 2048
+    last = now
+    print(f"{total * 360 / 4096:8.1f} degrees")
+    time.sleep(0.01)
+```
+
+If the printed angle falls when you expected it to rise, flip the sign in software or remount the sensor, and write down which you did.
+
+</Meet>

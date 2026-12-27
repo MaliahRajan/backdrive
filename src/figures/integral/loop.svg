@@ -1,0 +1,44 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8" y="74" width="80" height="52" rx="8"/>
+<text x="48.0" y="100.0" text-anchor="middle">target</text>
+<text class="dim" x="48.0" y="117.0" text-anchor="middle">level</text>
+<circle class="box" cx="126.0" cy="100.0" r="16"/>
+<text x="126.0" y="105.0" text-anchor="middle">−</text>
+<rect class="soft" x="206" y="30" width="130" height="52" rx="8"/>
+<text x="271.0" y="56.0" text-anchor="middle">P</text>
+<text class="dim" x="271.0" y="73.0" text-anchor="middle">Kp × error</text>
+<rect class="soft" x="206" y="118" width="130" height="52" rx="8"/>
+<text x="271.0" y="144.0" text-anchor="middle">I</text>
+<text class="dim" x="271.0" y="161.0" text-anchor="middle">Ki × total</text>
+<circle class="box" cx="384.0" cy="100.0" r="16"/>
+<text x="384.0" y="105.0" text-anchor="middle">+</text>
+<rect class="box" x="430" y="74" width="80" height="52" rx="8"/>
+<text x="470.0" y="100.0" text-anchor="middle">motor</text>
+<text class="dim" x="470.0" y="117.0" text-anchor="middle">torque</text>
+<rect class="box" x="540" y="74" width="92" height="52" rx="8"/>
+<text x="586.0" y="100.0" text-anchor="middle">joint</text>
+<text class="dim" x="586.0" y="117.0" text-anchor="middle">angle</text>
+<line class="line" x1="88.0" y1="100.0" x2="110.0" y2="100.0"/>
+<path class="line" d="M103.0 103.8 L110.0 100.0 L103.0 96.2"/>
+<line class="line" x1="142.0" y1="100.0" x2="174.0" y2="100.0"/>
+<line class="line" x1="174.0" y1="56.0" x2="174.0" y2="144.0"/>
+<line class="line" x1="174.0" y1="56.0" x2="206.0" y2="56.0"/>
+<path class="line" d="M199.0 59.8 L206.0 56.0 L199.0 52.2"/>
+<line class="line" x1="174.0" y1="144.0" x2="206.0" y2="144.0"/>
+<path class="line" d="M199.0 147.8 L206.0 144.0 L199.0 140.2"/>
+<path class="line" d="M336.0 56.0 L384.0 56.0"/>
+<line class="line" x1="384.0" y1="56.0" x2="384.0" y2="84.0"/>
+<path class="line" d="M380.2 77.0 L384.0 84.0 L387.8 77.0"/>
+<path class="line" d="M336.0 144.0 L384.0 144.0"/>
+<line class="line" x1="384.0" y1="144.0" x2="384.0" y2="116.0"/>
+<path class="line" d="M387.8 123.0 L384.0 116.0 L380.2 123.0"/>
+<line class="line" x1="400.0" y1="100.0" x2="430.0" y2="100.0"/>
+<path class="line" d="M423.0 103.8 L430.0 100.0 L423.0 96.2"/>
+<line class="line" x1="510.0" y1="100.0" x2="540.0" y2="100.0"/>
+<path class="line" d="M533.0 103.8 L540.0 100.0 L533.0 96.2"/>
+<path class="line" d="M586.0 126.0 L586.0 208.0 L126.0 208.0"/>
+<line class="line" x1="126.0" y1="208.0" x2="126.0" y2="116.0"/>
+<path class="line" d="M129.8 123.0 L126.0 116.0 L122.2 123.0"/>
+<text class="dim" x="152.0" y="82.0" text-anchor="middle">error</text>
+<text class="dim" x="356.0" y="230.0" text-anchor="middle">measured angle</text>
+</svg>

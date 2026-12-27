@@ -1,0 +1,6 @@
+estimated jump-start limit: 2.45 rad/s
+2.0 rad/s, sudden start: 0 full steps lost (0.0 degrees)
+2.5 rad/s, sudden start: 188 full steps lost (338.4 degrees)
+3.0 rad/s, sudden start: 192 full steps lost (345.6 degrees)
+5.0 rad/s, sudden start: 196 full steps lost (352.8 degrees)
+5.0 rad/s, ramp 20 rad/s²: 0 full steps lost (0.0 degrees)

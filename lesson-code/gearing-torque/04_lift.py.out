@@ -1,0 +1,9 @@
+ratio  30: cannot lift it
+ratio  50: 0.808 s
+ratio  70: 0.425 s
+ratio 100: 0.365 s
+ratio 150: 0.393 s
+ratio 200: 0.457 s
+ratio 300: 0.608 s
+ratio 500: 0.932 s
+fastest to 1 rad: ratio 105, 0.364 s

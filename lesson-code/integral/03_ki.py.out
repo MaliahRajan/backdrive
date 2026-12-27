@@ -1,0 +1,5 @@
+predicted limit: Ki below 12.5
+Ki  1: worst error   8.2 deg at 2-4 s,   1.5 deg at 10-12 s
+Ki  4: worst error   3.8 deg at 2-4 s,   0.0 deg at 10-12 s
+Ki 10: worst error   6.5 deg at 2-4 s,   0.9 deg at 10-12 s
+Ki 15: worst error  27.2 deg at 2-4 s, 177.7 deg at 10-12 s

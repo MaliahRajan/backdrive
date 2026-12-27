@@ -1,0 +1,50 @@
+<svg viewBox="0 0 660 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="10" y="50" width="37" height="40" rx="4"/>
+<text x="28.5" y="75.0" text-anchor="middle">FF</text>
+<rect class="box" x="50" y="50" width="37" height="40" rx="4"/>
+<text x="68.5" y="75.0" text-anchor="middle">FF</text>
+<rect class="box" x="90" y="50" width="37" height="40" rx="4"/>
+<text x="108.5" y="75.0" text-anchor="middle">FD</text>
+<rect class="box" x="130" y="50" width="37" height="40" rx="4"/>
+<text x="148.5" y="75.0" text-anchor="middle">00</text>
+<rect class="box" x="170" y="50" width="37" height="40" rx="4"/>
+<text x="188.5" y="75.0" text-anchor="middle">01</text>
+<rect class="box" x="210" y="50" width="37" height="40" rx="4"/>
+<text x="228.5" y="75.0" text-anchor="middle">09</text>
+<rect class="box" x="250" y="50" width="37" height="40" rx="4"/>
+<text x="268.5" y="75.0" text-anchor="middle">00</text>
+<rect class="soft" x="290" y="50" width="37" height="40" rx="4"/>
+<text x="308.5" y="75.0" text-anchor="middle">03</text>
+<rect class="soft" x="330" y="50" width="37" height="40" rx="4"/>
+<text x="348.5" y="75.0" text-anchor="middle">74</text>
+<rect class="soft" x="370" y="50" width="37" height="40" rx="4"/>
+<text x="388.5" y="75.0" text-anchor="middle">00</text>
+<rect class="soft" x="410" y="50" width="37" height="40" rx="4"/>
+<text x="428.5" y="75.0" text-anchor="middle">00</text>
+<rect class="soft" x="450" y="50" width="37" height="40" rx="4"/>
+<text x="468.5" y="75.0" text-anchor="middle">04</text>
+<rect class="soft" x="490" y="50" width="37" height="40" rx="4"/>
+<text x="508.5" y="75.0" text-anchor="middle">00</text>
+<rect class="soft" x="530" y="50" width="37" height="40" rx="4"/>
+<text x="548.5" y="75.0" text-anchor="middle">00</text>
+<rect class="box" x="570" y="50" width="37" height="40" rx="4"/>
+<text x="588.5" y="75.0" text-anchor="middle">B2</text>
+<rect class="box" x="610" y="50" width="37" height="40" rx="4"/>
+<text x="628.5" y="75.0" text-anchor="middle">89</text>
+<line class="line" x1="10.0" y1="100.0" x2="167.0" y2="100.0"/>
+<text class="dim" x="88.5" y="120.0" text-anchor="middle">header</text>
+<line class="line" x1="170.0" y1="100.0" x2="207.0" y2="100.0"/>
+<text class="dim" x="188.5" y="120.0" text-anchor="middle">ID</text>
+<line class="line" x1="210.0" y1="100.0" x2="287.0" y2="100.0"/>
+<text class="dim" x="248.5" y="120.0" text-anchor="middle">length</text>
+<line class="line" x1="290.0" y1="100.0" x2="327.0" y2="100.0"/>
+<text class="dim" x="308.5" y="120.0" text-anchor="middle">write</text>
+<line class="line" x1="330.0" y1="100.0" x2="407.0" y2="100.0"/>
+<text class="dim" x="368.5" y="120.0" text-anchor="middle">address</text>
+<line class="line" x1="410.0" y1="100.0" x2="567.0" y2="100.0"/>
+<text class="dim" x="488.5" y="120.0" text-anchor="middle">value</text>
+<line class="line" x1="570.0" y1="100.0" x2="647.0" y2="100.0"/>
+<text class="dim" x="608.5" y="120.0" text-anchor="middle">CRC</text>
+<line class="accent" x1="290.0" y1="36.0" x2="647.0" y2="36.0"/>
+<text class="t-accent" x="468.5" y="24.0" text-anchor="middle">length counts these 9 bytes</text>
+</svg>

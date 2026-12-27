@@ -1,0 +1,242 @@
+---
+full: true
+title: "Tuning a PID"
+em: "PID"
+summary: "Three gains, one joint and a way to score the result. Tune by hand, try the classic Ziegler-Nichols rule, see where it fails, and check your answer before you trust it."
+minutes: 45
+parts:
+  - { title: "Keep score first", goal: "Read rise time, overshoot, settling time and final error from a step response." }
+  - { title: "Tuning by hand", goal: "Raise P, D and I in turn, knowing what each one should change." }
+  - { title: "The Ziegler-Nichols rule", goal: "Compute gains from one oscillation test, and say why they are only a starting point." }
+  - { title: "Tuning safely", goal: "Protect the hardware while tuning, and test the result beyond the case you tuned on." }
+remember:
+  - "Decide what a good response is, in numbers, before you touch a gain."
+  - "By hand: P for speed, D to calm the swinging, I to remove the gap that is left."
+  - "Ziegler-Nichols gives a starting point from Ku and Tu, often with far too much overshoot."
+  - "Gains belong to one machine, load and loop period. Change any of them and test again."
+recap:
+  - { head: "The score", points: ["Rise time: 10% to 90%", "Overshoot: peak past the target", "Settling: last entry into the 2% band", "Steady-state error: the gap left"] }
+  - { head: "By hand", points: ["P until it is quick but restless", "D until the overshoot is gone", "I until the gap closes in time"] }
+  - { head: "Ziegler-Nichols", points: ["Raise P alone to steady oscillation", "Read Ku and Tu", "Kp = 0.6 Ku, Ti = Tu/2, Td = Tu/8"] }
+  - { head: "Safety", points: ["Torque limit low", "A stop within reach", "Small steps, one change at a time"] }
+glossary:
+  - { term: "Step response", def: "How the output moves over time after the target jumps to a new value." }
+  - { term: "Rise time", def: "The time taken to get from 10% to 90% of the way to the target." }
+  - { term: "Overshoot", def: "How far the peak goes past the target, as a share of the step." }
+  - { term: "Settling time", def: "The time after which the response stays inside a band round the target, here 2%." }
+  - { term: "Ultimate gain", def: "The proportional gain at which the loop swings steadily, neither dying away nor growing. Written Ku." }
+  - { term: "Ultimate period", def: "The time of one full swing at the ultimate gain. Written Tu." }
+  - { term: "Integral time", def: "Ti = Kp / Ki, another way to write the integral gain." }
+  - { term: "Derivative time", def: "Td = Kd / Kp, another way to write the derivative gain." }
+tryIt:
+  need: ["Python 3, no extra packages", "The five programs shown on this page, saved in one folder"]
+  look: ["Change LAG to 0.01 and see how far the ultimate gain moves", "Find hand gains that meet the target with twice the weight"]
+watch:
+  - { title: "A PID Tuning Guide | Understanding PID Control, Part 4", url: "https://www.youtube.com/watch?v=sFOEsA0Irjs", by: "MATLAB", note: "An overview of the ways to choose gains, including rules like the one used here." }
+  - { title: "Manual and Automatic PID Tuning Methods | Understanding PID Control, Part 6", url: "https://www.youtube.com/watch?v=qj8vTO1eIHo", by: "MATLAB", note: "Goes further, into tuning with a model of the system." }
+links:
+  - { title: "Ziegler-Nichols method", url: "https://en.wikipedia.org/wiki/Ziegler%E2%80%93Nichols_method", note: "The full table of variants and the reference to the 1942 paper." }
+  - { title: "PX4 multicopter PID tuning guide", url: "https://docs.px4.io/main/en/config_mc/pid_tuning_guide_multicopter", note: "A real manual procedure for a flying robot, with warnings and signs of too much gain." }
+  - { title: "ros2_control PID controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/pid_controller/doc/userdoc.html", note: "The gains, output limits and anti-windup settings you will meet in ROS 2." }
+  - { title: "Feedback Systems, by Åström and Murray", url: "https://fbsbook.org/", note: "A free university textbook; see the chapter on PID control." }
+---
+
+Your arm joint has a PID controller with three empty boxes: Kp, Ki and Kd. You type in some numbers and ask for 30°. The arm sags, or creeps, or shakes so hard that the screws loosen. You change two numbers at once, it gets worse, and now you do not know which change did it.
+
+The three terms are not hard to understand one at a time. **Tuning** means choosing all three together for one particular machine. This lesson does that on a simulated joint, with a written target, one change at a time. Every number below comes from a program you can run. None of it has been run on a physical robot.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A PID controller adds three pushes. Each one answers a different question about the error, which is target minus measured angle.
+
+u = K<sub>p</sub> × error + K<sub>i</sub> × (sum of error over time) − K<sub>d</sub> × speed
+
+- **P** looks at the error now. The lesson on proportional control covers it.
+- **I** looks at the error that has built up. It keeps adding torque until the error is gone. The lesson on the integral term covers it and its trap, windup.
+- **D** looks at how fast the joint is moving and pushes against that motion. The lesson on the derivative term explains why it uses the measured speed, not the change in error.
+
+The output u is a torque in newton metres (N·m). Angles inside the formula are in radians. We show them to you in degrees.
+
+The test joint is the one used all through this module: a 0.5 kg weight on a light rod 0.2 m long, with inertia J = 0.02 kg·m² and friction b = 0.05 N·m·s/rad. It stands upright, so gravity pulls on it with 0.981 N·m when level. The motor is given two limits that matter for tuning, and both values are **assumptions** for this exercise. It can produce at most 3 N·m, and it takes a moment to build up torque, with a time constant of 20 ms. A time constant is roughly how long the torque takes to get about two thirds of the way to what was asked.
+
+<Figure n={1} src="pid-tuning/loop" alt="Block diagram: target and measured angle give the error, the PID block produces a command, the motor turns it into torque after a short lag, gravity also acts on the joint, and the angle is fed back." caption="The loop being tuned. Gravity acts on the joint from outside, and the motor's delay sits between the command and the torque." />
+
+The test is always the same. The joint starts at rest and level, at 0°. At time zero the target jumps to 30°. The record of what happens next is the **step response**.
+
+<Predict q="Two sets of gains both end at exactly 30°. One gets there in 0.1 s but swings to 40° first. The other creeps up over 3 s without passing 30°. Which is better?">
+
+It depends on the job. A camera that must point quickly may accept some swing. An arm lowering a cup onto a table must not pass the target at all. **You cannot tune until you say what you want**, and "it looks fine" cannot be compared between two attempts.
+
+</Predict>
+
+Four numbers describe a step response well enough to compare attempts.
+
+- **Rise time**: how long it takes to go from 10% to 90% of the step, here from 3° to 27°.
+- **Overshoot**: how far the highest point goes past the target, as a percentage of the step.
+- **Settling time**: the moment after which the angle stays within 2% of the step, here 0.6° either side of 30°.
+- **Steady-state error**: the gap still there at the end.
+
+<Figure n={2} src="pid-tuning/measures" alt="A step response that rises fast, peaks a third above the 30 degree target and rings before staying inside a narrow band; rise time, peak and settling time are marked." caption="One real run of the simulator with Kp 6, Ki 16 and Kd 0.2, with its measures marked." />
+
+<Term name="Settling time">The last moment the response was outside the band round the target. A curve that crosses the target early and leaves again has not settled.</Term>
+
+<Example k="1.1" title="Scoring the run in Figure 2" problem="The angle passes 3° at 0.058 s and 27° at 0.146 s. The highest point is 39.89°. It leaves the 29.4° to 30.6° band for the last time at 1.79 s. Score it against: overshoot 15% or less, settled within 1 s, no final error." steps={[{ do: 'Rise time', math: '0.146 − 0.058 = 0.088 s', why: 'Only the 10% and 90% points count, so the slow start does not.' }, { do: 'Overshoot', math: '(39.89 − 30) / 30 = 0.33, or 33%' }, { do: 'Settling time', math: '1.79 s', why: 'Measured from the moment the target changed.' }, { do: 'Compare with the target', math: '33% > 15% and 1.79 s > 1 s' }]} answer="Quick to rise, but it fails on overshoot and on settling time." />
+
+That target, **overshoot 15% or less, settled within 1 second, no final error**, is the one we tune to. Here is the simulator and the scoring, run on two sets of gains. The first has no integral term.
+
+<Run file="pid-tuning/01_measures.py" title="The joint and the scoreboard" />
+
+<Turn id="pid-tuning:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The manual method brings the terms in one at a time, in an order that keeps the joint under control: P, then D, then I. After each change, run the same step and read the same four numbers.
+
+### Step 1: P alone
+
+Start with I and D at zero and a small Kp. Then raise it.
+
+<Figure n={3} src="pid-tuning/p-sweep" alt="Three step responses with proportional gain only: Kp 1 sags below level, Kp 2 wobbles around zero degrees, and Kp 4 swings wider and wider." caption="Proportional gain alone. None reaches the target, and Kp 4 is already unstable." />
+
+With Kp = 1 the motor cannot even hold the arm level, so it drops. With Kp = 2 it hovers around 0° and finishes 28° short. With Kp = 4 the swings grow. On this joint the motor delay means there is **no** useful P-only setting. Damping is needed before stiffness can go up.
+
+<Predict q="We now set Kp = 6, which alone would shake violently, and add some D. What will the D term change, and what will it leave unchanged?">
+
+It removes the swinging, because it pushes against speed. It does **not** close the gap, because when the joint is at rest its speed is zero and the D term contributes nothing.
+
+</Predict>
+
+### Step 2: add D
+
+<Figure n={4} src="pid-tuning/d-sweep" alt="Step responses at Kp 6 with Kd 0.1, 0.2 and 0.3: the swinging shrinks as Kd grows and all settle near 21 degrees." caption="Damping calms the motion. Where the joint comes to rest does not move." />
+
+Raise Kd until the overshoot is as small as you want. Here 0.3 removes it. More is not free: D works from a measured speed, so it amplifies sensor noise, and with a delayed motor a very large Kd brings the ringing back.
+
+The joint now rests 8.7° short. That is exactly what gravity and Kp predict. At 21.3° the holding torque is 0.981 × cos 21.3° = 0.914 N·m, and 0.914 / 6 = 0.152 rad, which is 8.7°.
+
+### Step 3: add I
+
+<Figure n={5} src="pid-tuning/i-sweep" alt="Step responses at Kp 6 and Kd 0.3: with Ki 4 the angle creeps toward 30 degrees, with Ki 12 it reaches it quickly, and with Ki 40 it overshoots and rings." caption="Too little I creeps, too much rings. Ki 12 meets the target." />
+
+Raise Ki until the gap closes quickly enough, and stop before the ringing returns.
+
+<Run file="pid-tuning/02_manual.py" title="The three stages, scored" />
+
+Ki = 4 takes 3.54 s to settle: too slow. Ki = 40 overshoots by 50%: too much. **Kp 6, Ki 12, Kd 0.3** overshoots 10%, settles in 0.98 s and leaves no error. It meets the target, though only just on settling time.
+
+<Example k="2.1" title="How much torque is the integral holding?" problem="The tuned joint is at rest at exactly 30°. What are the P, I and D contributions to the torque?" steps={[{ do: 'Error at rest on target', math: '30° − 30° = 0, so P = 6 × 0 = 0' }, { do: 'Speed at rest', math: '0, so D = 0' }, { do: 'The torque needed against gravity', math: '0.981 × cos 30° = 0.850 N·m' }, { do: 'Only one term is left to supply it', math: 'I = 0.850 N·m', why: 'The integral stored this value while the error was still there, and keeps it when the error reaches zero.' }]} answer="P and D give nothing; the integral alone holds the arm with 0.85 N·m." />
+
+Now do it yourself. The lab runs the same joint. Because it shows four seconds and not eight, a slow response may be labelled differently from the program.
+
+<Lab id="pid-tuning-bench" title="Tune the joint" note="Target: overshoot 15% or less and settled within 1 s. Then make the weight heavier and see whether your gains survive. A simulation, not real hardware." />
+
+<Term name="Manual tuning">Changing one gain at a time, repeating the same test, and keeping the change only if the measured response improves.</Term>
+
+<Turn id="pid-tuning:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Manual tuning needs judgement. In 1942, J. G. Ziegler and N. B. Nichols published a recipe that needs only one experiment. It is still widely taught.
+
+1. Set Ki and Kd to zero.
+2. Raise Kp until the output swings steadily, neither dying away nor growing.
+3. Record that gain, the **ultimate gain** Ku, and the time of one swing, the **ultimate period** Tu.
+4. Look the three gains up in a table.
+
+<Term name="Ultimate gain">The proportional gain on the border between stable and unstable. Below it the swings shrink, above it they grow.</Term>
+
+To get a clean test we lay the joint flat, so gravity has no effect. In the upright position gravity would shift where the joint swings and change the answer.
+
+<Figure n={6} src="pid-tuning/ultimate" alt="Three P-only responses on the flat joint: at Kp 2.0 the swings shrink, at about 2.66 they stay the same size, and at 3.2 they grow." caption="Either side of the ultimate gain. The joint is lying flat, with proportional control only." />
+
+The program finds the border by repeatedly halving the range between a gain that dies away and one that grows. It also checks the result against a formula. For a joint with inertia J, friction b and motor time constant τ, and ignoring the short loop period, the border is Ku = b/τ + b²/J and the swing period is Tu = 2π × √(Jτ/b). The two agree within 2%.
+
+<Run file="pid-tuning/03_ultimate.py" title="Finding the ultimate gain" />
+
+On a real machine you often cannot afford this test. It deliberately takes the robot to the edge of instability, and you do not have a safe search like this one.
+
+The table gives Kp as a share of Ku, and two times as shares of Tu. The **integral time** Ti and **derivative time** Td convert to gains by Ki = Kp / Ti and Kd = Kp × Td.
+
+| Rule | Kp | Ti | Td |
+| --- | --- | --- | --- |
+| Classic PID | 0.6 Ku | Tu / 2 | Tu / 8 |
+| Some overshoot | 0.33 Ku | Tu / 2 | Tu / 3 |
+| No overshoot | 0.2 Ku | Tu / 2 | Tu / 3 |
+
+<Example k="3.1" title="Gains from Ku and Tu" problem="The test gave Ku = 2.66 N·m/rad and Tu = 0.558 s. Compute the classic PID gains." steps={[{ do: 'Proportional gain', math: 'Kp = 0.6 × 2.66 = 1.60 N·m/rad' }, { do: 'Integral time and gain', math: 'Ti = 0.558 / 2 = 0.279 s, so Ki = 1.60 / 0.279 = 5.7' }, { do: 'Derivative time and gain', math: 'Td = 0.558 / 8 = 0.070 s, so Kd = 1.60 × 0.070 = 0.11', why: 'The program uses unrounded values, so its Kp reads 1.59.' }]} answer="About Kp 1.6, Ki 5.7, Kd 0.11." />
+
+<Predict q="The third row is called 'no overshoot'. Using these rules on our joint, lying flat and then upright, which row do you expect to behave best upright?">
+
+The names suggest the last row. In the simulation it is the **worst**: upright, its swings are still huge after 8 s. Even lying flat, none of the three comes close to its name.
+
+</Predict>
+
+<Run file="pid-tuning/04_rules.py" title="Three published rules on this joint" />
+
+<Figure n={7} src="pid-tuning/rules" alt="Upright responses: the classic Ziegler-Nichols gains dip below level and then ring widely round 30 degrees for seconds, while the hand-tuned gains settle within about a second." caption="The classic rule against the hand tune, upright. The rule does eventually calm down, far too slowly." />
+
+Why so poor?
+
+- **The rule knows two numbers.** Ku and Tu say nothing about gravity, torque limits or how much overshoot you accept.
+- **It was made for lively response to disturbances**, not gentle moves to a new target. The classic row aims for each swing to be about a quarter of the one before, which still means a lot of ringing.
+- **Our joint is unlike a process that settles by itself.** A motor joint keeps turning if you keep pushing, which adds delay that the integral term makes worse.
+- **Gravity spends your margin.** As the arm rises, gravity's pull gets weaker, which works against the controller's stiffness. At 30° it takes about 0.49 N·m per radian from it. A large Kp hardly notices; a small one, like 0.53, is badly upset.
+
+This does not make the method useless. It gets you gains of roughly the right size from one test, on the right plant. Treat them as a **starting point**, then tune by hand: here you would raise Kd and Kp, and check the score.
+
+<Turn id="pid-tuning:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+A simulator forgives a bad gain. A real joint can strip a gear, overheat a motor or hit your hand. Set up the safety measures **before** the first test.
+
+**Before you start**
+
+- Clamp the robot and clear the space the arm can sweep. Keep hands out of it.
+- Have a way to cut motor power at once, and try it.
+- Set the torque or current limit low, just enough to hold the load.
+- Set angle limits in software, and stop the motors if the angle leaves them.
+- Log target, angle and torque on every loop. You cannot score what you did not record.
+
+**While tuning**
+
+- Change one gain at a time, and write the value down.
+- Start with a small step, such as 5°, before a large one.
+- Raise gains in modest steps. The PX4 drone guide suggests about 20% to 30% at a time, then 5% to 10% to finish.
+- Stop at once for growing swings, buzzing, or a hot motor. Go back to the last good values.
+
+<Predict q="Our gains meet the target in a 1 ms loop with a 0.5 kg weight. Without changing them, what happens with a 30 ms loop, or with 1.5 kg?">
+
+A 30 ms loop never settles: the same gains are now unstable. The heavier weight stays stable but sags far below level first, and takes almost three times as long to settle.
+
+</Predict>
+
+<Run file="pid-tuning/05_checks.py" title="Testing beyond the tuning case" />
+
+<Figure n={8} src="pid-tuning/loads" alt="The same gains with 0.5, 1.0 and 1.5 kg: the heaviest weight drops below level before climbing slowly to the target." caption="One set of gains, three weights. The integral needs time to build up the extra holding torque." />
+
+Read the checks as a list of things the gains depend on.
+
+- **Loop period.** At 10 ms the shape barely changes, but settling slips to 1.14 s, just outside the target. At 20 ms overshoot doubles. At 30 ms it never settles. Measure the period your computer really achieves, including the slow ones.
+- **Load.** A heavier weight means more inertia and more holding torque. Tune with the heaviest load you expect, then check the lightest.
+- **Step size.** A 90° step overshoots 25%, more than the 15% allowed, although the 30° step passed. A 10° step is slow to rise because the arm first droops. A controller is not **linear** here: doubling the step does not simply double the response, because of gravity and the torque limit.
+
+So the honest result is: these gains pass the test they were tuned on, and fail it for a 90° step. To fix that, you could move the target gradually instead of jumping, and add the gravity torque directly, as the feedforward lesson does.
+
+<Term name="Robustness">How well a controller keeps working when the machine differs from the one you tuned it on.</Term>
+
+<Turn id="pid-tuning:t4" />
+
+</Part>
+
+<Meet interview="“How would you tune a PID on a robot joint?” State the requirement in numbers, limit torque and travel, raise P, then D, then a little I, and compare step responses after each change. Mention Ziegler-Nichols as a starting point, and why you would not drive a fragile joint to steady oscillation." job="Keep a tuning log: date, gains, loop period, load and the four measures. When the robot misbehaves next month, the log tells you whether the gains changed or the machine did.">
+
+Frameworks use the same three gains, often with limits and anti-windup alongside. The ros2_control PID controller, for example, names them `p`, `i` and `d`, with clamps on the output and integral. Units differ between products: some servos take gains as scaled whole numbers, so never copy a gain from one device to another. Read the manual, and repeat the test.
+
+</Meet>

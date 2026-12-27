@@ -1,0 +1,8 @@
+  0 degrees = tick 0
+ 90 degrees = tick 1024
+180 degrees = tick 2048
+270 degrees = tick 3072
+45 deg/s = 33 velocity units = 45.3 deg/s
+
+    57600 bps: one read 5.53 ms, six servos 33.2 ms = at most 30 loops per second
+  1000000 bps: one read 0.79 ms, six servos 4.7 ms = at most 211 loops per second

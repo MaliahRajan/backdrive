@@ -1,0 +1,10 @@
+Kp 5, Ki 0
+  t =  1 s  angle  -14.1 deg  P +1.23 N·m  I +0.00 N·m
+  t =  3 s  angle  -11.2 deg  P +0.98 N·m  I +0.00 N·m
+  t =  6 s  angle  -11.0 deg  P +0.96 N·m  I +0.00 N·m
+  t = 10 s  angle  -11.0 deg  P +0.96 N·m  I +0.00 N·m
+Kp 5, Ki 4
+  t =  1 s  angle   -9.6 deg  P +0.84 N·m  I +0.54 N·m
+  t =  3 s  angle   -1.8 deg  P +0.16 N·m  I +0.89 N·m
+  t =  6 s  angle   -0.0 deg  P +0.00 N·m  I +0.97 N·m
+  t = 10 s  angle   -0.0 deg  P +0.00 N·m  I +0.98 N·m

@@ -1,0 +1,12 @@
+---
+/** Ask first, then reveal. Works without JavaScript. */
+const { q } = Astro.props;
+---
+<div class="predict">
+  <p class="eyebrow">Predict first</p>
+  <p class="q">{q}</p>
+  <details>
+    <summary>Show what happens</summary>
+    <div class="reveal"><slot /></div>
+  </details>
+</div>

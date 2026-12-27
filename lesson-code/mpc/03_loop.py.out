@@ -1,0 +1,4 @@
+LQR gain: 7.208 per rad, 0.540 per rad/s
+clipped LQR         overshoot  9.1%  top speed 2.80 rad/s  settled 0.86 s
+MPC                 overshoot  1.7%  top speed 2.73 rad/s  settled 0.60 s
+MPC, 2 rad/s limit  overshoot  0.7%  top speed 2.00 rad/s  settled 0.66 s

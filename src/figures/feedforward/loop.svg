@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="16" y="104" width="90" height="52" rx="8"/>
+<text x="61.0" y="130.0" text-anchor="middle">plan</text>
+<text class="dim" x="61.0" y="147.0" text-anchor="middle">angle, speed</text>
+<rect class="soft" x="176" y="24" width="150" height="52" rx="8"/>
+<text x="251.0" y="50.0" text-anchor="middle">model</text>
+<text class="dim" x="251.0" y="67.0" text-anchor="middle">feedforward</text>
+<rect class="box" x="176" y="164" width="150" height="52" rx="8"/>
+<text x="251.0" y="190.0" text-anchor="middle">controller</text>
+<text class="dim" x="251.0" y="207.0" text-anchor="middle">feedback</text>
+<circle class="box" cx="420.0" cy="130.0" r="18"/>
+<text x="420.0" y="135.0" text-anchor="middle">+</text>
+<rect class="box" x="520" y="104" width="100" height="52" rx="8"/>
+<text x="570.0" y="130.0" text-anchor="middle">joint</text>
+<text class="dim" x="570.0" y="147.0" text-anchor="middle">motor + arm</text>
+<path class="line" d="M61.0 104.0 L61.0 50.0 L176.0 50.0"/>
+<line class="line" x1="160.0" y1="50.0" x2="176.0" y2="50.0"/>
+<path class="line" d="M169.0 53.8 L176.0 50.0 L169.0 46.2"/>
+<path class="line" d="M61.0 156.0 L61.0 190.0 L176.0 190.0"/>
+<line class="line" x1="160.0" y1="190.0" x2="176.0" y2="190.0"/>
+<path class="line" d="M169.0 193.8 L176.0 190.0 L169.0 186.2"/>
+<path class="accent" d="M326.0 50.0 L420.0 50.0 L420.0 112.0"/>
+<line class="accent" x1="420.0" y1="96.0" x2="420.0" y2="112.0"/>
+<path class="accent" d="M416.2 105.0 L420.0 112.0 L423.8 105.0"/>
+<path class="line" d="M326.0 190.0 L420.0 190.0 L420.0 148.0"/>
+<line class="line" x1="420.0" y1="164.0" x2="420.0" y2="148.0"/>
+<path class="line" d="M423.8 155.0 L420.0 148.0 L416.2 155.0"/>
+<line class="line" x1="438.0" y1="130.0" x2="520.0" y2="130.0"/>
+<path class="line" d="M513.0 133.8 L520.0 130.0 L513.0 126.2"/>
+<text class="dim" x="479.0" y="120.0" text-anchor="middle">torque</text>
+<path class="line" d="M570.0 156.0 L570.0 240.0 L250.0 240.0"/>
+<line class="line" x1="250.0" y1="240.0" x2="250.0" y2="216.0"/>
+<path class="line" d="M253.8 223.0 L250.0 216.0 L246.2 223.0"/>
+<text class="dim" x="410.0" y="232.0" text-anchor="middle">measured angle and speed</text>
+</svg>

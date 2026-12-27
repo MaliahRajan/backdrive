@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8" y="72" width="84" height="52" rx="8"/>
+<text x="50.0" y="98.0" text-anchor="middle">target</text>
+<text class="dim" x="50.0" y="115.0" text-anchor="middle">30 deg</text>
+<circle class="box" cx="136.0" cy="98.0" r="18"/>
+<text x="136.0" y="103.0" text-anchor="middle">−</text>
+<rect class="soft" x="202" y="72" width="108" height="52" rx="8"/>
+<text x="256.0" y="98.0" text-anchor="middle">controller</text>
+<text class="dim" x="256.0" y="115.0" text-anchor="middle">correct</text>
+<rect class="box" x="350" y="72" width="96" height="52" rx="8"/>
+<text x="398.0" y="98.0" text-anchor="middle">actuator</text>
+<text class="dim" x="398.0" y="115.0" text-anchor="middle">motor</text>
+<rect class="box" x="488" y="72" width="92" height="52" rx="8"/>
+<text x="534.0" y="98.0" text-anchor="middle">plant</text>
+<text class="dim" x="534.0" y="115.0" text-anchor="middle">joint</text>
+<line class="line" x1="92.0" y1="98.0" x2="118.0" y2="98.0"/>
+<path class="line" d="M111.0 101.8 L118.0 98.0 L111.0 94.2"/>
+<line class="line" x1="154.0" y1="98.0" x2="202.0" y2="98.0"/>
+<path class="line" d="M195.0 101.8 L202.0 98.0 L195.0 94.2"/>
+<line class="line" x1="310.0" y1="98.0" x2="350.0" y2="98.0"/>
+<path class="line" d="M343.0 101.8 L350.0 98.0 L343.0 94.2"/>
+<line class="line" x1="446.0" y1="98.0" x2="488.0" y2="98.0"/>
+<path class="line" d="M481.0 101.8 L488.0 98.0 L481.0 94.2"/>
+<line class="line" x1="534.0" y1="28.0" x2="534.0" y2="72.0"/>
+<path class="line" d="M530.2 65.0 L534.0 72.0 L537.8 65.0"/>
+<text class="dim" x="522.0" y="40.0" text-anchor="end">disturbance</text>
+<line class="line" x1="580.0" y1="98.0" x2="628.0" y2="98.0"/>
+<text class="dim" x="606.0" y="88.0" text-anchor="middle">angle</text>
+<path class="line" d="M628.0 98.0 L628.0 196.0 L382.0 196.0"/>
+<rect class="box" x="270" y="170" width="112" height="52" rx="8"/>
+<text x="326.0" y="196.0" text-anchor="middle">sensor</text>
+<text class="dim" x="326.0" y="213.0" text-anchor="middle">encoder</text>
+<path class="line" d="M270.0 196.0 L136.0 196.0"/>
+<line class="line" x1="136.0" y1="196.0" x2="136.0" y2="116.0"/>
+<path class="line" d="M139.8 123.0 L136.0 116.0 L132.2 123.0"/>
+<text class="dim" x="176.0" y="88.0" text-anchor="middle">error</text>
+<text class="dim" x="330.0" y="88.0" text-anchor="middle">u</text>
+<text class="dim" x="148.0" y="160.0" text-anchor="start">measured</text>
+</svg>

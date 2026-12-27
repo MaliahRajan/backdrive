@@ -1,0 +1,7 @@
+  Kv   no-load rpm   Kt N·m/A    R ohm   amps to hold   heat W
+  50          1200     0.1910    2.000            5.1     52.8
+ 100          2400     0.0955    0.500           10.3     52.8
+ 300          7200     0.0318    0.056           30.8     52.8
+ 900         21600     0.0106    0.006           92.5     52.8
+
+Kv 100 with a 10:1 gear, efficiency 0.9: 1.14 A, 0.65 W, no-load output 240 rpm

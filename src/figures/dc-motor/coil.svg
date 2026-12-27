@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="40" y="70" width="90" height="160" rx="8"/>
+<text x="85.0" y="156.0" text-anchor="middle">N</text>
+<rect class="box" x="510" y="70" width="90" height="160" rx="8"/>
+<text x="555.0" y="156.0" text-anchor="middle">S</text>
+<circle class="box" cx="320.0" cy="150.0" r="90"/>
+<line class="line dash" x1="140.0" y1="100.0" x2="216.0" y2="100.0"/>
+<path class="line dash" d="M209.0 103.8 L216.0 100.0 L209.0 96.2"/>
+<line class="line dash" x1="424.0" y1="100.0" x2="500.0" y2="100.0"/>
+<path class="line dash" d="M493.0 103.8 L500.0 100.0 L493.0 96.2"/>
+<line class="line dash" x1="140.0" y1="200.0" x2="216.0" y2="200.0"/>
+<path class="line dash" d="M209.0 203.8 L216.0 200.0 L209.0 196.2"/>
+<line class="line dash" x1="424.0" y1="200.0" x2="500.0" y2="200.0"/>
+<path class="line dash" d="M493.0 203.8 L500.0 200.0 L493.0 196.2"/>
+<text class="dim" x="178.0" y="88.0" text-anchor="middle">field B</text>
+<circle class="soft" cx="248.0" cy="150.0" r="18"/>
+<circle class="soft" cx="392.0" cy="150.0" r="18"/>
+<circle class="fill-ink" cx="248.0" cy="150.0" r="4"/>
+<line class="line" x1="385.0" y1="143.0" x2="399.0" y2="157.0"/>
+<line class="line" x1="399.0" y1="143.0" x2="385.0" y2="157.0"/>
+<line class="accent" x1="248.0" y1="126.0" x2="248.0" y2="34.0"/>
+<path class="accent" d="M251.8 41.0 L248.0 34.0 L244.2 41.0"/>
+<line class="accent" x1="392.0" y1="174.0" x2="392.0" y2="266.0"/>
+<path class="accent" d="M388.2 259.0 L392.0 266.0 L395.8 259.0"/>
+<text class="t-accent" x="236.0" y="40.0" text-anchor="end">force</text>
+<text class="t-accent" x="404.0" y="264.0" text-anchor="start">force</text>
+<circle class="fill-ink" cx="320.0" cy="150.0" r="7"/>
+<text class="dim" x="320.0" y="180.0" text-anchor="middle">shaft</text>
+<text class="dim" x="20.0" y="288.0" text-anchor="start">dot: current towards you</text>
+<text class="dim" x="620.0" y="288.0" text-anchor="end">cross: current away from you</text>
+</svg>

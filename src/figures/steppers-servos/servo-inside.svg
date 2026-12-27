@@ -1,0 +1,33 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="16" y="40" width="110" height="56" rx="8"/>
+<text x="71.0" y="68.0" text-anchor="middle">signal in</text>
+<text class="dim" x="71.0" y="85.0" text-anchor="middle">pulses</text>
+<rect class="soft" x="166" y="40" width="120" height="56" rx="8"/>
+<text x="226.0" y="68.0" text-anchor="middle">control chip</text>
+<text class="dim" x="226.0" y="85.0" text-anchor="middle">compare</text>
+<rect class="box" x="326" y="40" width="100" height="56" rx="8"/>
+<text x="376.0" y="72.0" text-anchor="middle">DC motor</text>
+<rect class="box" x="466" y="40" width="100" height="56" rx="8"/>
+<text x="516.0" y="68.0" text-anchor="middle">gears</text>
+<text class="dim" x="516.0" y="85.0" text-anchor="middle">slow, strong</text>
+<line class="line" x1="126.0" y1="68.0" x2="166.0" y2="68.0"/>
+<path class="line" d="M159.0 71.8 L166.0 68.0 L159.0 64.2"/>
+<line class="line" x1="286.0" y1="68.0" x2="326.0" y2="68.0"/>
+<path class="line" d="M319.0 71.8 L326.0 68.0 L319.0 64.2"/>
+<line class="line" x1="426.0" y1="68.0" x2="466.0" y2="68.0"/>
+<path class="line" d="M459.0 71.8 L466.0 68.0 L459.0 64.2"/>
+<rect class="box" x="466" y="150" width="100" height="52" rx="8"/>
+<text x="516.0" y="176.0" text-anchor="middle">output</text>
+<text class="dim" x="516.0" y="193.0" text-anchor="middle">horn</text>
+<line class="line" x1="516.0" y1="96.0" x2="516.0" y2="150.0"/>
+<path class="line" d="M512.2 143.0 L516.0 150.0 L519.8 143.0"/>
+<rect class="box" x="266" y="150" width="120" height="52" rx="8"/>
+<text x="326.0" y="176.0" text-anchor="middle">potentiometer</text>
+<text class="dim" x="326.0" y="193.0" text-anchor="middle">measures angle</text>
+<line class="line" x1="466.0" y1="176.0" x2="386.0" y2="176.0"/>
+<path class="line" d="M393.0 172.2 L386.0 176.0 L393.0 179.8"/>
+<path class="line" d="M266.0 176.0 L226.0 176.0 L226.0 96.0"/>
+<line class="line" x1="226.0" y1="110.0" x2="226.0" y2="96.0"/>
+<path class="line" d="M229.8 103.0 L226.0 96.0 L222.2 103.0"/>
+<text class="dim" x="216.0" y="140.0" text-anchor="end">actual angle</text>
+</svg>

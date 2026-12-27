@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="320.0" cy="150.0" r="100"/>
+<circle class="fill-accent" cx="420.0" cy="150.0" r="5"/>
+<text x="436.0" y="154.0" text-anchor="start">0 = 0°</text>
+<circle class="fill-accent" cx="320.0" cy="50.0" r="5"/>
+<text x="320.0" y="32.0" text-anchor="middle">1024 = 90°</text>
+<circle class="fill-accent" cx="220.0" cy="150.0" r="5"/>
+<text x="204.0" y="154.0" text-anchor="end">2048 = 180°</text>
+<circle class="fill-accent" cx="320.0" cy="250.0" r="5"/>
+<text x="320.0" y="276.0" text-anchor="middle">3072 = 270°</text>
+<path class="accent" d="M379.1 139.6 L378.0 134.5 L376.4 129.5 L374.4 124.6 L372.0 120.0 L369.1 115.6 L366.0 111.4 L362.4 107.6 L358.6 104.0 L354.4 100.9 L350.0 98.0 L345.4 95.6 L340.5 93.6"/>
+<line class="accent" x1="340.5" y1="93.6" x2="330.4" y2="90.9"/>
+<path class="accent" d="M338.2 89.0 L330.4 90.9 L336.2 96.4"/>
+<text class="dim" x="320.0" y="155.0" text-anchor="middle">ticks increase</text>
+</svg>

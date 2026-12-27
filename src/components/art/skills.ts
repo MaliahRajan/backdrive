@@ -1,4 +1,6 @@
 /** Folder colour and hand-drawn cover for each skill. Viewbox 240×312; art sits between y=80 and y=290. */
+import { place } from '../../data/curriculum';
+
 export interface Skill { label: string; tag: string; tint: string; fold: string; fold2: string; art: string }
 
 const P = '#FCFBF8', I = '#1D1C1A', O = '#3D3BF3';
@@ -87,3 +89,38 @@ export const skills: Record<string, Skill> = {
       line('M56 132c-12 16-12 36 0 52 M38 118c-22 26-22 54 0 80') + line('M184 132c12 16 12 36 0 52') + `<g class="pulse">${dot(196, 118, 7, O)}</g>` + txt(120, 266, 'tool call'),
   },
 };
+
+/* One cover per module, used by any lesson without a drawing of its own. */
+const circle = (x: number, y: number, r: number, fill = P) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+const hot = (x: number, y: number, r = 6) => `<g class="pulse">${dot(x, y, r, O)}</g>`;
+const covers: Record<string, [label: string, tag: string, tint: string, fold: string, fold2: string, art: string]> = {
+  toolkit: ['TOOLS', 'the basics', '#DDE1E8', '#B9C0CD', '#AAB2C1', box(40, 110, 160, 130, 10) + line('M40 140h160 M62 165l20 18-20 18 M94 204h40') + hot(56, 125, 5)],
+  maths: ['MATHS', 'where and which way', '#DDE5EC', '#B3C2D6', '#A2B3CA', line('M62 232h130 M62 232V102 M62 232l70-80 M132 152l-16 4 M132 152l-3 16') + line('M132 152h46v-46', 'stroke-dasharray="4 5"') + hot(178, 106)],
+  electronics: ['POWER', 'wire it safely', '#DCE5D9', '#B4C9B5', '#A3BBA5', line('M50 130h40 M90 112v36 M104 122v16 M104 130h86v90H50v-90') + line('M108 220l10-16 12 32 12-32 12 32 10-16', 'stroke-width="2.4"') + hot(190, 130)],
+  motors: ['MOTOR', 'make it move', '#F1DAD2', '#D9B3A9', '#CFA498', circle(112, 175, 62) + circle(112, 175, 28) + line('M112 113v-18 M112 237v18 M50 175H32 M174 175h18') + box(174, 165, 34, 20, 4) + hot(112, 175, 8)],
+  control: ['CONTROL', 'hold the target', '#E3DCEA', '#C9BCD6', '#BAABC9', line('M44 238h156 M44 238V100') + line('M44 140h156', 'stroke-dasharray="5 5"') + line('M44 236C70 232 76 112 100 112s22 46 44 46 24-22 56-18', 'stroke-width="2.6"') + hot(200, 140)],
+  kinematics: ['ARM', 'angles to places', '#F0E3C8', '#D9C28E', '#CFB57A', box(48, 224, 60, 22, 4) + line('M78 224L100 160L164 130', 'stroke-width="9"') + circle(78, 224, 10) + circle(100, 160, 10) + circle(164, 130, 8) + line('M164 130l20-18 M164 130l24 10') + hot(194, 108)],
+  dynamics: ['BALANCE', 'forces and falls', '#E8DCD0', '#CDB8A4', '#C2AA93', line('M50 236h140') + circle(92, 218, 18) + circle(150, 218, 18) + line('M92 218h58 M121 218L142 118', 'stroke-width="5"') + circle(142, 118, 22) + line('M142 140v44 M135 174l7 12 7-12', `stroke="${O}" stroke-width="2.5"`)],
+  estimation: ['SENSE', 'truth from noise', '#D8E8E4', '#A9CBC6', '#97BDB7', line('M40 190l12-30 10 44 12-60 10 50 12-22 10 34 12-56 10 40 12-18 10 26 12-44 10 30 14-22', 'stroke-opacity=".35"') + line('M40 192C80 168 120 176 200 160', `stroke="${O}" stroke-width="3"`) + hot(200, 160)],
+  perception: ['VISION', 'pixels to things', '#F4E2CF', '#DBBE9F', '#D1B08D', circle(120, 170, 66) + circle(120, 170, 34) + circle(120, 170, 13, I) + line('M58 104H40v18 M182 104h18v18 M58 236H40v-18 M182 236h18v-18') + hot(136, 156, 7)],
+  planning: ['ROUTE', 'around the obstacles', '#DFE8D4', '#BCD0A6', '#ADC494', box(42, 108, 156, 140, 8) + box(88, 138, 34, 62, 3, I) + box(140, 176, 30, 40, 3, I) + line('M60 228C70 130 110 112 150 134S180 160 182 126', 'stroke-dasharray="6 5" stroke-width="2.4"') + dot(60, 228, 6) + hot(182, 126)],
+  manipulation: ['GRASP', 'pick and place', '#EAD9E0', '#D3B1BF', '#C9A1B1', line('M120 92v34 M90 126h60 M90 126l-12 44 14 30 M150 126l12 44-14 30', 'stroke-width="5"') + box(98, 168, 44, 40, 4) + line('M58 240h124') + hot(120, 188)],
+  software: ['CODE', 'on time, every time', '#D9E2F2', '#B1C1E2', '#A0B2D8', box(38, 108, 60, 40, 6) + box(142, 108, 60, 40, 6) + box(90, 204, 60, 40, 6) + line('M98 128h44 M68 148l40 56 M172 148l-40 56') + hot(120, 128)],
+  simulation: ['SIM', 'practise first', '#E4E9C9', '#CAD39A', '#BEC886', line('M42 96h156 M120 96L170 196 M120 96v120') + circle(170, 196, 17) + line('M120 96L70 204', 'stroke-opacity=".25"') + circle(70, 204, 15) + line('M70 236c30 18 70 18 100 0', 'stroke-dasharray="4 5"') + hot(170, 196)],
+  learning: ['LEARN', 'teach by showing', '#EFE0F0', '#D4B7D8', '#C9A7CE', line('M46 226C70 120 120 236 190 112', 'stroke-opacity=".3" stroke-width="2"') + line('M46 214C74 128 120 220 190 118', 'stroke-opacity=".3" stroke-width="2"') + line('M46 220C72 124 120 228 190 115', 'stroke-width="3"') + dot(46, 220, 7) + hot(190, 115)],
+};
+
+export function moduleCover(module: string): Skill {
+  const c = covers[module];
+  if (!c) throw new Error(`No cover for ${module}`);
+  const [label, tag, tint, fold, fold2, art] = c;
+  return { label, tag, tint, fold, fold2, art };
+}
+
+export function coverFor(slug: string): Skill {
+  const own = skills[slug];
+  if (own) return own;
+  const module = place.get(slug)?.module.id;
+  if (!module) throw new Error(`No cover for ${slug}`);
+  return moduleCover(module);
+}

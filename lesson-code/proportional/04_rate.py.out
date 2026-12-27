@@ -1,0 +1,5 @@
+read every   1 ms: worst error 0.50 rad early, 0.03 rad later, dies away
+read every  10 ms: worst error 0.50 rad early, 0.05 rad later, dies away
+read every  40 ms: worst error 0.50 rad early, 0.27 rad later, dies away
+read every  60 ms: worst error 0.60 rad early, 0.85 rad later, grows
+read every 100 ms: worst error 1.26 rad early, 7.43 rad later, grows

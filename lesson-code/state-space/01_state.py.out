@@ -1,0 +1,6 @@
+A = [[0.0, 1.0], [0.0, -2.5]]
+B = [0.0, 50.0]
+x' at angle 0.2, speed 1.0, torque 0.5: [1.0, 22.5]
+30 deg, +0 rad/s -> after 1 s:  30.0 deg, +0.00 rad/s
+30 deg, +2 rad/s -> after 1 s:  72.1 deg, +0.16 rad/s
+30 deg, -2 rad/s -> after 1 s: -12.1 deg, -0.16 rad/s

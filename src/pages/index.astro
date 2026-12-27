@@ -2,17 +2,18 @@
 import HomeLayout from '../layouts/HomeLayout.astro';
 import Plans from '../components/Plans.astro';
 import Folder from '../components/art/Folder.astro';
-import { skills } from '../components/art/skills';
+import { coverFor } from '../components/art/skills';
+import { curriculum, placed, tracks } from '../data/curriculum';
 import { allLessons } from '../lib/lessons';
-import { modules, site } from '../config';
+import { site } from '../config';
 const lessons = await allLessons();
-const starts = modules.map((m) => ({ ...m, lessons: lessons.filter((l) => l.data.module === m.id) }));
+const starts = tracks.map((t) => ({ ...t, lessons: lessons.filter((l) => (t.modules as readonly string[]).includes(l.data.module)), planned: placed.filter((p) => (t.modules as readonly string[]).includes(p.module.id)).length }));
 const faqs = [
-  ['What is this?', 'Eleven short interactive lessons that follow one path: design a board, wire it, move a servo, simulate, model, train, run, see, imitate, assemble a small walking robot, then talk to it.'],
-  ['Where does the path come from?', 'The first ten steps follow a list of open-source tools shared by @leopardracer on X. The voice lesson builds on OpenAI’s experimental ESP32 SDK. The lessons are written for this site and link to each project’s own documentation.'],
+  ['What is this?', `A robotics course in ${curriculum.length} modules and ${placed.length} lessons: maths, electronics, motors, control, sensing, vision, planning, software, simulation and robot learning. ${lessons.length} lessons are published so far.`],
+  ['Where does the material come from?', 'The lessons are written for this site. Claims are checked against official documentation and standard textbooks, which each lesson links to.'],
   ['What do I need to know first?', 'School algebra and a little Python. Each idea starts in plain words with small numbers.'],
   ['Do I need to buy a robot?', 'No. Every lab runs in your browser. Projects say clearly when hardware is needed, and several run entirely in simulation.'],
-  ['What does it cost?', 'Lessons 1 to 3, the Duck Lab and daily practice are free. The rest is one payment of ₹299, with no subscription.'],
+  ['What does it cost?', 'The first two lessons of every module, the Duck Lab and daily practice are free. Pro, a single payment with no subscription, goes on sale when every module is published.'],
   ['Does it work on a phone?', 'Lessons, labs and practice work on a phone. Projects need a computer.'],
 ];
 const art = (d: string) => `<svg viewBox="0 0 240 200" fill="none" stroke="#1D1C1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -34,20 +35,20 @@ const more = [
       <span class="sr">{site.tagline}</span>
       <span aria-hidden="true">Move <span class="rot" data-words="it,servos,joints,legs">it</span><span class="caret"></span> <br />until you <i>get it</i>.</span>
     </h1>
-    <p class="hero-sub">From a blank circuit board to a walking robot, in eleven interactive lessons built on free, open-source tools.</p>
+    <p class="hero-sub">From a first vector to a walking robot, in interactive lessons with every step shown.</p>
     <div class="hero-cta"><a class="key key-dark" href="/learn">Start learning</a><a class="quiet" href="/lab">Drive the duck</a><a class="quiet" href="#how">See a lesson</a></div>
   </section>
 
   <section class="sec" aria-labelledby="start-title">
-    <div class="sec-head"><h2 class="display" id="start-title">Pick your <i>stage</i>.</h2><p>Three stages of one path. Begin at the start, or jump to what you need.</p></div>
+    <div class="sec-head"><h2 class="display" id="start-title">Pick your <i>stage</i>.</h2><p>Three tracks through one course. Begin at the start, or jump to what you need.</p></div>
     <ul class="trio">
       {starts.map((m) => (
         <li class="subject" style={`--face:${m.tint}`}>
           <div class="field"><Folder id={m.lessons[0]!.id} /></div>
           <div class="paper">
             <h3>{m.name} <i>{m.em}</i></h3>
-            <p>{m.line} Lessons {m.lessons[0]!.data.order} to {m.lessons.at(-1)!.data.order}.</p>
-            <a class="key key-dark" href={`/lessons/${m.lessons[0]!.id}`}>Start with lesson {m.lessons[0]!.data.order}</a>
+            <p>{m.line} {m.lessons.length} of {m.planned} lessons published.</p>
+            <a class="key key-dark" href={`/lessons/${m.lessons[0]!.id}`}>Start this track</a>
           </div>
         </li>
       ))}
@@ -101,7 +102,7 @@ const more = [
   <section class="sec" aria-labelledby="tools-title">
     <div class="sec-head"><h2 class="display" id="tools-title">Built on <i>open</i> tools.</h2><p>Every lesson uses a project you can read, run and change.</p></div>
     <ul class="tools">
-      {lessons.map((l) => <li><a href={l.data.repo.url} rel="noopener" target="_blank" style={`border-bottom:3px solid ${skills[l.id]!.fold}`}>{l.data.repo.name}</a></li>)}
+      {lessons.filter((l) => l.data.repo).map((l) => <li><a href={l.data.repo!.url} rel="noopener" target="_blank" style={`border-bottom:3px solid ${coverFor(l.id).fold}`}>{l.data.repo!.name}</a></li>)}
     </ul>
   </section>
 

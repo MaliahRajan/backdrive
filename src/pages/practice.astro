@@ -2,10 +2,11 @@
 import StudyLayout from '../layouts/StudyLayout.astro';
 import Quiz from '../components/lesson/Quiz.astro';
 import { allQuestions } from '../data/quiz';
+import { FREE_LESSONS } from '../lib/access';
 import { allLessons, fullTitle } from '../lib/lessons';
 const lessons = await allLessons();
 const order = new Map(lessons.map((l) => [l.id, l.data.order]));
-const questions = allQuestions().sort((a, b) => order.get(a.lesson)! - order.get(b.lesson)!);
+const questions = allQuestions().filter((q) => FREE_LESSONS.includes(q.lesson)).sort((a, b) => order.get(a.lesson)! - order.get(b.lesson)!);
 const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
 ---
 <StudyLayout title="Practice" description="Five robotics questions a day, with missed ones returning." page="practice" crumbs={[{ label: 'Practice' }]}>
@@ -43,7 +44,8 @@ const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
     import { wireQuiz } from '../scripts/quiz';
 
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
-    const pool = new Map([...document.querySelectorAll<HTMLElement>('[data-q]')].map((e) => [e.dataset.q!, e.firstElementChild as HTMLElement]));
+    const entries = (from: ParentNode) => [...from.querySelectorAll<HTMLElement>('[data-q]')].map((e) => [e.dataset.q!, e.firstElementChild as HTMLElement] as const);
+    const pool = new Map(entries(document));
     let set: string[] = [], i = 0, score = 0;
 
     function start() {
@@ -80,7 +82,12 @@ const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
     }
     $('#pr-next').addEventListener('click', () => { i++; if (i < set.length) show(); else finish(); });
     $('#pr-more').addEventListener('click', start);
-    start();
+    // Pro accounts get the paid lessons' questions too; everyone else is refused and keeps the free set.
+    async function addPaid() {
+      const res = await fetch('/lessons/question-bank/').catch(() => null);
+      if (res?.ok) for (const [id, el] of entries(new DOMParser().parseFromString(await res.text(), 'text/html'))) pool.set(id, document.importNode(el, true));
+    }
+    void addPaid().then(start);
 
     import { drill } from '../lib/drills';
     import { update, touchDay } from '../lib/progress';

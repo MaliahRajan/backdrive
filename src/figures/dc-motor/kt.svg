@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<text class="dim" x="48.0" y="260.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="196.0" x2="624.0" y2="196.0"/>
+<text class="dim" x="48.0" y="200.0" text-anchor="end">10</text>
+<line class="axis" x1="56.0" y1="136.0" x2="624.0" y2="136.0"/>
+<text class="dim" x="48.0" y="140.0" text-anchor="end">20</text>
+<line class="axis" x1="56.0" y1="76.0" x2="624.0" y2="76.0"/>
+<text class="dim" x="48.0" y="80.0" text-anchor="end">30</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">40</text>
+<text class="dim" x="56.0" y="274.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="274.0" text-anchor="middle">0.5</text>
+<text class="dim" x="340.0" y="274.0" text-anchor="middle">1</text>
+<text class="dim" x="482.0" y="274.0" text-anchor="middle">1.5</text>
+<text class="dim" x="624.0" y="274.0" text-anchor="middle">2</text>
+<line class="line" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="256.0"/>
+<text class="dim" x="340.0" y="292.0" text-anchor="middle">current (A)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">torque (mN·m)</text>
+<path class="accent" d="M56.0 256.0 L84.4 250.0 L112.8 244.0 L141.2 238.0 L169.6 232.0 L198.0 226.0 L226.4 220.0 L254.8 214.0 L283.2 208.0 L311.6 202.0 L340.0 196.0 L368.4 190.0 L396.8 184.0 L425.2 178.0 L453.6 172.0 L482.0 166.0 L510.4 160.0 L538.8 154.0 L567.2 148.0 L595.6 142.0 L624.0 136.0"/>
+<path class="second" d="M56.0 256.0 L84.4 244.0 L112.8 232.0 L141.2 220.0 L169.6 208.0 L198.0 196.0 L226.4 184.0 L254.8 172.0 L283.2 160.0 L311.6 148.0 L340.0 136.0 L368.4 124.0 L396.8 112.0 L425.2 100.0 L453.6 88.0 L482.0 76.0 L510.4 64.0 L538.8 52.0 L567.2 40.0 L595.6 28.0 L624.0 16.0"/>
+<text class="t-accent" x="467.8" y="199.0" text-anchor="start">Kt = 0.01</text>
+<text class="t-second" x="297.4" y="106.0" text-anchor="start">Kt = 0.02</text>
+</svg>

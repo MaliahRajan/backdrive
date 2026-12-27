@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">150</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">300</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">450</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">600</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">12</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">18</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">24</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">load torque (mN·m)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">speed (rad/s)</text>
+<path class="accent" d="M56.0 16.0 L529.3 276.0"/>
+<circle class="fill-ink" cx="529.3" cy="276.0" r="4.5"/>
+<path class="second" d="M56.0 146.0 L292.7 276.0"/>
+<circle class="fill-ink" cx="292.7" cy="276.0" r="4.5"/>
+<text class="t-accent" x="209.8" y="85.3" text-anchor="start">6 V</text>
+<text class="t-second" x="84.4" y="198.0" text-anchor="start">3 V</text>
+<text class="dim" x="517.5" y="250.0" text-anchor="start">stall</text>
+<text class="dim" x="141.2" y="48.5" text-anchor="start">no load</text>
+</svg>

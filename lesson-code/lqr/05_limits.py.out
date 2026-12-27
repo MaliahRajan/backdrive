@@ -1,0 +1,6 @@
+as designed              overshoot    0%, worst error after 3 s  0.000 rad
+torque limited to 1 N·m  overshoot    0%, worst error after 3 s  0.000 rad
+twice the inertia        overshoot    9%, worst error after 3 s  0.000 rad
+loop every 50 ms         overshoot    1%, worst error after 3 s  0.000 rad
+loop every 100 ms        overshoot  248%, worst error after 3 s  0.555 rad
+holding level against gravity: rests at -6.7 deg

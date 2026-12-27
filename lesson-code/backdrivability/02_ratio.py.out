@@ -1,0 +1,16 @@
+ratio   friction at output   rotor inertia at output
+   1:1        0.001 N·m            0.000002 kg·m²
+   6:1        0.006 N·m            0.000054 kg·m²
+  20:1        0.020 N·m            0.000600 kg·m²
+  50:1        0.050 N·m            0.003750 kg·m²
+ 100:1        0.100 N·m            0.015000 kg·m²
+ 200:1        0.200 N·m            0.060000 kg·m²
+
+forward efficiency   backward efficiency
+           95%                95%
+           90%                89%
+           80%                75%
+           70%                57%
+           60%                33%
+           50%                 0%  cannot be back-driven
+           40%                 0%  cannot be back-driven

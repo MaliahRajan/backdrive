@@ -1,0 +1,6 @@
+  0 deg -> 1000.0 us, duty 5.00%, timer count 205
+ 45 deg -> 1250.0 us, duty 6.25%, timer count 256
+ 90 deg -> 1500.0 us, duty 7.50%, timer count 307
+180 deg -> 2000.0 us, duty 10.00%, timer count 410
+200 deg -> 2000.0 us, duty 10.00%, timer count 410
+one tick is 4.88 us = 0.88 degrees

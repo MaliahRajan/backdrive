@@ -44,7 +44,7 @@ import StudyLayout from '../layouts/StudyLayout.astro';
         await sync();
         if (next !== '/account') { location.replace(next); return; }
         status.textContent = params.has('welcome') && who.pro ? 'Thank you. Pro is unlocked.' : `Signed in as ${who.user.email}`;
-        $('#ac-plan').textContent = who.pro ? 'Plan: Pro. All eleven lessons are open.' : 'Plan: Free.';
+        $('#ac-plan').textContent = who.pro ? 'Plan: Pro. Every lesson is open.' : 'Plan: Free.';
         $('#ac-buy').hidden = who.pro;
         $('#ac-in').hidden = false;
         return;

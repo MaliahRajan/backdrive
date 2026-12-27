@@ -1,0 +1,18 @@
+read 4000 then 4060: change  +60, total 4060
+read 4060 then   20: change  +56, total 4116
+read   20 then   90: change  +70, total 4186
+read   90 then   30: change  -60, total 4126
+read   30 then 4050: change  -76, total 4050
+
+position  binary  gray
+       0  000     000
+       1  001     001
+       2  010     011
+       3  011     010
+       4  100     110
+       5  101     111
+       6  110     101
+       7  111     100
+
+sine offset of 2%:     worst error 1.15 degrees
+sine 2% too large:     worst error 0.57 degrees

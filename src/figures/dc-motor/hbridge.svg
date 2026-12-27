@@ -1,0 +1,59 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<text x="150.0" y="22.0" text-anchor="middle">forward: A and D closed</text>
+<line class="line" x1="70.0" y1="52.0" x2="230.0" y2="52.0"/>
+<text class="dim" x="60.0" y="56.0" text-anchor="end">+V</text>
+<line class="line" x1="70.0" y1="252.0" x2="230.0" y2="252.0"/>
+<text class="dim" x="60.0" y="256.0" text-anchor="end">0 V</text>
+<line class="line" x1="70.0" y1="52.0" x2="70.0" y2="74.0"/>
+<line class="line" x1="70.0" y1="106.0" x2="70.0" y2="152.0"/>
+<rect class="soft" x="54" y="74" width="32" height="32" rx="4"/>
+<text x="70.0" y="95.0" text-anchor="middle">A</text>
+<line class="line" x1="230.0" y1="52.0" x2="230.0" y2="74.0"/>
+<line class="line" x1="230.0" y1="106.0" x2="230.0" y2="152.0"/>
+<rect class="box" x="214" y="74" width="32" height="32" rx="4"/>
+<text x="230.0" y="95.0" text-anchor="middle">B</text>
+<line class="line" x1="70.0" y1="152.0" x2="70.0" y2="198.0"/>
+<line class="line" x1="70.0" y1="230.0" x2="70.0" y2="252.0"/>
+<rect class="box" x="54" y="198" width="32" height="32" rx="4"/>
+<text x="70.0" y="219.0" text-anchor="middle">C</text>
+<line class="line" x1="230.0" y1="152.0" x2="230.0" y2="198.0"/>
+<line class="line" x1="230.0" y1="230.0" x2="230.0" y2="252.0"/>
+<rect class="soft" x="214" y="198" width="32" height="32" rx="4"/>
+<text x="230.0" y="219.0" text-anchor="middle">D</text>
+<line class="line" x1="70.0" y1="152.0" x2="128.0" y2="152.0"/>
+<line class="line" x1="172.0" y1="152.0" x2="230.0" y2="152.0"/>
+<circle class="box" cx="150.0" cy="152.0" r="22"/>
+<text x="150.0" y="157.0" text-anchor="middle">M</text>
+<path class="accent" d="M92.0 70.0 L92.0 138.0 L208.0 138.0"/>
+<line class="accent" x1="208.0" y1="138.0" x2="208.0" y2="232.0"/>
+<path class="accent" d="M204.2 225.0 L208.0 232.0 L211.8 225.0"/>
+<text x="480.0" y="22.0" text-anchor="middle">brake: C and D closed</text>
+<line class="line" x1="400.0" y1="52.0" x2="560.0" y2="52.0"/>
+<text class="dim" x="390.0" y="56.0" text-anchor="end">+V</text>
+<line class="line" x1="400.0" y1="252.0" x2="560.0" y2="252.0"/>
+<text class="dim" x="390.0" y="256.0" text-anchor="end">0 V</text>
+<line class="line" x1="400.0" y1="52.0" x2="400.0" y2="74.0"/>
+<line class="line" x1="400.0" y1="106.0" x2="400.0" y2="152.0"/>
+<rect class="box" x="384" y="74" width="32" height="32" rx="4"/>
+<text x="400.0" y="95.0" text-anchor="middle">A</text>
+<line class="line" x1="560.0" y1="52.0" x2="560.0" y2="74.0"/>
+<line class="line" x1="560.0" y1="106.0" x2="560.0" y2="152.0"/>
+<rect class="box" x="544" y="74" width="32" height="32" rx="4"/>
+<text x="560.0" y="95.0" text-anchor="middle">B</text>
+<line class="line" x1="400.0" y1="152.0" x2="400.0" y2="198.0"/>
+<line class="line" x1="400.0" y1="230.0" x2="400.0" y2="252.0"/>
+<rect class="soft" x="384" y="198" width="32" height="32" rx="4"/>
+<text x="400.0" y="219.0" text-anchor="middle">C</text>
+<line class="line" x1="560.0" y1="152.0" x2="560.0" y2="198.0"/>
+<line class="line" x1="560.0" y1="230.0" x2="560.0" y2="252.0"/>
+<rect class="soft" x="544" y="198" width="32" height="32" rx="4"/>
+<text x="560.0" y="219.0" text-anchor="middle">D</text>
+<line class="line" x1="400.0" y1="152.0" x2="458.0" y2="152.0"/>
+<line class="line" x1="502.0" y1="152.0" x2="560.0" y2="152.0"/>
+<circle class="box" cx="480.0" cy="152.0" r="22"/>
+<text x="480.0" y="157.0" text-anchor="middle">M</text>
+<path class="accent" d="M422.0 138.0 L538.0 138.0 L538.0 238.0 L422.0 238.0"/>
+<line class="accent" x1="422.0" y1="238.0" x2="422.0" y2="170.0"/>
+<path class="accent" d="M425.8 177.0 L422.0 170.0 L418.2 177.0"/>
+<text class="dim" x="320.0" y="288.0" text-anchor="middle">shaded squares are closed switches; the thick line is the current</text>
+</svg>

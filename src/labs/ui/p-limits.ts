@@ -1,0 +1,24 @@
+import { html, slider } from '../dom';
+import { simulate } from '../logic/control';
+import { plot } from '../plot';
+
+export default function mount(el: HTMLElement) {
+  const $ = html(el, `${slider('pl-kp', 'Kp (N·m per rad)', 1, 40, 1, 5)}${slider('pl-t', 'Loop period (ms)', 1, 100, 1, 1)}${slider('pl-max', 'Torque limit (N·m)', 0.5, 6, 0.1, 3)}
+    <div class="draw" id="pl-plot"></div><p class="status" role="status" id="pl-status"></p>`);
+  const paint = () => {
+    const [kp, ms, limit] = ['pl-kp', 'pl-t', 'pl-max'].map((id) => Number($<HTMLInputElement>(`#${id}`).value)) as [number, number, number];
+    const trace = simulate({ kp, target: 0, seconds: 3, gravity: true, period: ms / 1000, limit });
+    $('#pl-plot').innerHTML = plot(trace.filter((_, i) => i % 15 === 0).map((p) => [p.t, (p.angle * 180) / Math.PI]), { x: [0, 3], y: [-90, 30], target: 0, label: 'Arm angle in degrees while trying to stay level' });
+    const tail = trace.slice(-2000).map((p) => (p.angle * 180) / Math.PI);
+    const swing = Math.max(...tail) - Math.min(...tail);
+    const rest = tail.at(-1)!;
+    const out = $('#pl-status');
+    const falls = limit < 0.981;
+    out.textContent = falls ? 'The motor cannot make the 0.98 N·m it needs, so the arm drops.'
+      : swing > 20 ? 'Still swinging hard: too much gain for this loop period.'
+      : `It rests near ${Math.abs(rest).toFixed(1)}° ${rest < 0 ? 'below' : 'above'} level.`;
+    out.className = `status ${falls || swing > 20 ? 'bad' : 'good'}`;
+  };
+  for (const id of ['pl-kp', 'pl-t', 'pl-max']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; paint(); });
+  paint();
+}

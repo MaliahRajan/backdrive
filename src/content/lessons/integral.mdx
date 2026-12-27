@@ -1,0 +1,230 @@
+---
+full: true
+title: "The integral"
+em: "term"
+summary: "Give the controller a memory of how long it has been wrong, and the gap under load closes. The same memory can throw the arm past its target."
+minutes: 45
+parts:
+  - { title: "A controller with a memory", goal: "Explain how adding up the error removes a steady gap." }
+  - { title: "Adding up in code", goal: "Compute the integral term tick by tick, with the loop period in the right place." }
+  - { title: "What the memory costs", goal: "Find the largest Ki this joint can take before it swings out of control." }
+  - { title: "Windup", goal: "Recognise integrator windup and prevent it." }
+remember:
+  - "The integral term is Ki times the running total of error × time."
+  - "At rest on target the P term is zero and the I term carries the load by itself."
+  - "Multiply by the loop period, or the gain changes every time the loop rate does."
+  - "Integral action acts late, so too much of it makes the loop unstable."
+  - "Stop the total growing when the motor cannot act on it."
+recap:
+  - { head: "The law", points: ["total += error × dt", "torque = Kp × error + Ki × total", "Ki is in N·m per radian-second"] }
+  - { head: "Why it helps", points: ["Keeps pushing while any error remains", "Settles on target under a steady load", "Needs no knowledge of the load"] }
+  - { head: "Limits", points: ["Stable only below Ki = Kp·b/J for this joint", "Winds up when saturated or blocked", "Clamp it, freeze it or feed the excess back"] }
+glossary:
+  - { term: "Integral term", def: "The part of a controller's output that is proportional to the accumulated error over time." }
+  - { term: "Accumulator", def: "The variable that stores the running total, carried from one loop to the next." }
+  - { term: "Integral time", def: "Kp divided by Ki, in seconds. A short integral time means strong integral action." }
+  - { term: "Lag", def: "A response that arrives later than the thing that caused it." }
+  - { term: "Windup", def: "Growth of the stored total while the actuator cannot act on it." }
+  - { term: "Anti-windup", def: "Any rule that limits the stored total so windup cannot happen." }
+tryIt:
+  need: ["Python 3, no extra packages", "The four programs shown on this page, in one folder"]
+  look: ["In 04_windup.py, set the clamp to 0.8 N·m and see where the arm settles", "Change HELD to 1.0 and compare the three methods"]
+watch:
+  - { title: "Anti-windup for PID control | Understanding PID Control, Part 2", url: "https://www.youtube.com/watch?v=NVLXCwc8HzM", by: "MATLAB", note: "A video on windup and ways to prevent it." }
+  - { title: "PID Control - A brief introduction", url: "https://www.youtube.com/watch?v=UR0hOmjaHp0", by: "Brian Douglas", note: "Where the integral term sits beside the other two." }
+links:
+  - { title: "ros2_control PID controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/pid_controller/doc/userdoc.html", note: "Lists the anti-windup strategies and integral clamp parameters used in ROS 2." }
+  - { title: "XL330-M288 in ROBOTIS Docs", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "A small servo with a Position I Gain and a fixed anti-windup gain in its controller diagram." }
+  - { title: "Feedback Systems, by Åström and Murray", url: "https://fbsbook.org/", note: "A free university textbook for the theory behind integral action." }
+---
+
+Your arm has been told to hold itself level, and it is holding 11 degrees low. It has stopped moving. The loop is running, the sensor is correct and the motor is pushing. Nothing will ever change, because the controller is content: an 11 degree error, times its gain, is exactly the torque needed to hold the weight there.
+
+A person holding a heavy bag level would not accept that. Seeing the bag still low after a second, they would push a little harder, and then a little harder again, until it was where they wanted it. What they use, and the [proportional controller](/lessons/proportional) lacks, is **memory**: not only how wrong am I now, but how long have I been wrong?
+
+The integral term is that memory. It is the I in PID, it takes two lines of code, and it closes the gap without knowing anything about the weight. It is also the term that most often makes a robot do something violent. This lesson covers both.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The joint here is the same as in the last lesson: a 0.5 kg weight on a light rod 0.2 m long, moving in a vertical plane. Its moment of inertia J is 0.02 kg·m², its friction b is 0.05 N·m·s/rad, and holding it level takes 0.981 N·m.
+
+With a proportional gain K<sub>p</sub> of 5 N·m per radian, it comes to rest about 11° below level. To get rid of that gap we add a second part to the output. Each time round the loop, the controller adds the present error to a running total, weighted by how long it lasted. Then it pushes in proportion to the total as well:
+
+u = K<sub>p</sub> × error + K<sub>i</sub> × total
+
+The variable u is still the torque sent to the motor, and the error is still target minus measured, in radians. **K<sub>i</sub>** is the integral gain. The total is made of radians multiplied by seconds, so its unit is the radian-second (rad·s), and K<sub>i</sub> is in N·m per rad·s.
+
+<Term name="Integral term">The part of the output that is proportional to the error added up over time. "Integral" is the word calculus uses for this kind of running sum.</Term>
+
+<Figure n={1} src="integral/loop" alt="A feedback loop in which the error feeds two boxes, P and I, whose outputs are added to make the motor torque; the measured joint angle is fed back." caption="Two routes from the same error. P looks at it now; I adds it up." />
+
+Think about what the total does. While the arm is below level, the error is positive, so the total rises and the push grows. It cannot stop growing while any positive error remains. If the arm goes above level, the error turns negative and the total comes back down. There is only one way for it to stay still: the error must be zero.
+
+<Predict q="The arm is holding 11° low. You switch on the integral term. Where does it end up: still a little low, or exactly level?">
+
+**Level.** A gain only changes how quickly it gets there. As long as the arm is even slightly low, the total keeps rising, so the arm cannot rest there. This holds for any weight the motor is able to hold.
+
+</Predict>
+
+The program below holds the arm with P alone, then with P and I, and prints where the torque comes from.
+
+<Run file="integral/02_hold.py" title="P against PI on a loaded arm" />
+
+Look at the last line of each block. With P alone, the arm rests 11° low and the P term supplies all the torque. With the integral term, the angle reads 0.0°, the P term is zero and the I term supplies 0.98 N·m: exactly the gravity torque, which the controller was never told.
+
+<Figure n={2} src="integral/hold" alt="Angle against time. The P only curve settles about 11 degrees below level; the curve with integral action swings and climbs to level." caption="The same arm with and without the integral term. Both start level and drop when gravity takes hold." />
+
+<Figure n={3} src="integral/torques" alt="Torque against time. The P torque swings and dies away to zero while the I torque climbs smoothly to 0.98 newton metres." caption="The handover. The P term does the fast work early on; the I term slowly takes over the whole load." />
+
+That handover is the key idea. A proportional term can only push by being wrong. The integral term pushes by **having been** wrong, so it can keep pushing after the error has gone.
+
+<Example k="1.1" title="How big must the total become?" problem="The arm rests level under PI control with Ki = 4 N·m per rad·s. What is the value of the total?" steps={[{ do: 'State the torque needed at rest', math: '0.981 N·m', why: 'The arm is level and not moving, so the motor only has to cancel gravity.' }, { do: 'Remove the P term', math: 'error = 0, so Kp × error = 0' }, { do: 'Let the I term carry it', math: '4 × total = 0.981' }, { do: 'Solve for the total', math: 'total = 0.981 / 4 = 0.245 rad·s' }]} answer="0.245 rad·s, the same as an error of 0.245 rad (14°) lasting one second." />
+
+<Turn id="integral:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A microcontroller cannot watch the error continuously. It reads the angle once per loop, and the time between readings is the **loop period**, often written dt. It treats the error as constant over that slice and adds one thin strip to the total:
+
+total = total + error × dt
+
+This has to survive from one loop to the next, so it lives outside the loop, as a variable that starts at zero.
+
+<Term name="Accumulator">A variable that keeps a running total between loops. Here it holds the sum of error × dt. It is the controller's only memory.</Term>
+
+Drawn on a graph, each strip is a rectangle as tall as the error and as wide as dt. The total is the area they cover, with rectangles below zero counting as negative.
+
+<Figure n={4} src="integral/area" alt="The error curve over two seconds covered by narrow rectangles whose heights follow the curve." caption="Adding strips. They are drawn wide here to be visible; a 1 ms loop makes them far thinner." />
+
+Rectangles are an approximation to the smooth area. When the loop is fast compared with how quickly the error changes, the difference is very small. Some code averages the last two errors before multiplying, called the trapezoidal rule, which follows the curve a little more closely.
+
+<Predict q="Someone writes total = total + error and leaves out dt. With an error of 0.1 rad for one second, what is the total at 100 loops a second, and at 1000?">
+
+**10** and **100**, where the correct answer is 0.1 both times. Every extra loop adds another full copy of the error. The gain you tuned at 100 Hz becomes ten times stronger when a colleague speeds the loop up to 1000 Hz.
+
+</Predict>
+
+<Run file="integral/01_accumulate.py" title="Why dt belongs in the sum" />
+
+Some real code does leave dt out and folds it into the gain: for a loop that never changes speed, K<sub>i</sub> × dt is one constant. That works, but the number then means nothing without the loop rate next to it. It also matters when you copy gains between systems, because different libraries and servos scale them differently.
+
+A common variation is to store the torque itself instead of the raw total:
+
+i_torque = i_torque + K<sub>i</sub> × error × dt
+
+The output is the same while K<sub>i</sub> stays fixed. If you change K<sub>i</sub> while the robot is holding a load, the stored torque does not jump. And any limit you place on it is in N·m, which you can compare directly with the load and the motor.
+
+<Example k="2.1" title="Three ticks by hand" problem="Ki = 4 N·m per rad·s, dt = 0.01 s, and the error stays at 0.2 rad. Find the I term after three loops, and the time it would take to reach 0.981 N·m." steps={[{ do: 'First loop', math: 'total = 0 + 0.2 × 0.01 = 0.002 rad·s' }, { do: 'Second and third loops', math: 'total = 0.004, then 0.006 rad·s' }, { do: 'Multiply by the gain', math: '4 × 0.006 = 0.024 N·m' }, { do: 'Find how fast it grows', math: '4 × 0.2 = 0.8 N·m every second' }, { do: 'Divide the load by that rate', math: '0.981 / 0.8 = 1.23 s', why: 'In the real arm the error shrinks as the torque builds, so it takes longer than this.' }]} answer="0.024 N·m after 30 ms; at least 1.2 s to build the full holding torque." />
+
+The last step shows the character of the integral term. It starts from nothing and builds gradually, so it is no help in the first instant of a disturbance. The P term covers that, and the I term cleans up afterwards.
+
+The gain is often described the other way round, by the **integral time** K<sub>p</sub> / K<sub>i</sub>. With K<sub>p</sub> = 5 and K<sub>i</sub> = 4 it is 1.25 s. If the error were held constant, that is how long the I term would take to grow as large as the P term.
+
+<Term name="Integral time">Kp divided by Ki, in seconds. Shorter means the memory acts more strongly.</Term>
+
+<Turn id="integral:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+If the integral term removes the error, why not make K<sub>i</sub> huge and remove it at once?
+
+Because the total is always out of date. It describes the error over the past, not the error now. Picture the arm swinging around level. It has been low for a while, so the total has been rising. Now it reaches level on its way up. The P term is zero, but the total is at or near its largest, still pushing upward, on an arm that is already moving upward. It only starts to fall once the arm is above level.
+
+<Term name="Lag">An effect that arrives after its cause. In a swinging system, a push that lags feeds the swing instead of calming it.</Term>
+
+For an error that swings back and forth evenly, the total peaks a quarter of a swing after the error does. Friction works the other way, always pushing against the motion, and takes energy out. The loop settles only while friction removes more than the late push puts in.
+
+<Predict q="With Kp = 5, Ki = 4 settles the arm nicely. What happens at Ki = 15?">
+
+The swings **grow**. The arm does not settle a little faster; it swings further every time until something stops it. In the simulation it ends up going far past vertical on both sides.
+
+</Predict>
+
+For this joint the boundary can be worked out. For small movements about level, gravity's torque hardly changes with angle, so it can be treated as a constant load. A standard stability test on the resulting equation, called the Routh test, says the motion dies away only if
+
+K<sub>i</sub> &lt; K<sub>p</sub> × b / J
+
+Read the right-hand side. More friction b buys you more integral gain, so does a larger K<sub>p</sub>, and more inertia J takes it away. This formula belongs to this simple model: torque control, no delay and no torque limit. A real joint has delay from its loop and its sensor, which lowers the limit, so treat the formula as a ceiling and stay well under it.
+
+<Example k="3.1" title="Where is the ceiling?" problem="Find the largest stable Ki for Kp = 5 and for Kp = 2 on this joint." steps={[{ do: 'Work out friction over inertia', math: 'b / J = 0.05 / 0.02 = 2.5 per second' }, { do: 'Multiply for Kp = 5', math: '5 × 2.5 = 12.5' }, { do: 'Multiply for Kp = 2', math: '2 × 2.5 = 5', why: 'A softer spring leaves much less room for integral action.' }]} answer="Below 12.5 with Kp = 5, and below 5 with Kp = 2. A sensible working value is well under half of that." />
+
+<Run file="integral/03_ki.py" title="Four integral gains against the predicted limit" />
+
+The program imports the simulation from 02_hold.py. Notice that Ki = 10, though under the limit, is worse than Ki = 4: it swings longer. And Ki = 1 is very safe but slow, still 1.5° out after ten seconds. Both ends are poor, for opposite reasons.
+
+<Figure n={5} src="integral/ki" alt="Angle against time for three integral gains. With Ki 1 the arm creeps toward level, with Ki 4 it reaches it, and with Ki 15 the swings grow." caption="Too little, about right and too much. Above the limit, each swing is larger than the last." />
+
+<Lab id="i-hold" title="Find the edge" note="The same model as the programs, running in your browser, with no torque limit. Raise Ki past the printed limit and watch the swings grow." />
+
+Even a good value of K<sub>i</sub> leaves this arm ringing for several seconds, because the joint has very little friction. The next lesson, [the derivative term](/lessons/derivative), adds damping, which calms the swings and also raises the room available for K<sub>i</sub>.
+
+<Turn id="integral:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+So far the motor has given whatever torque was asked for, and the arm was free to move. Now suppose it can give at most 2 N·m, twice what it needs to hold level, and something holds the arm 30° below level. A hand, a table edge, a snagged cable.
+
+The controller cannot know this. It sees an error that will not go away, so it does what it was built to do: it adds. The torque request passes 2 N·m and the motor gives no more. The arm does not move. The total goes on rising all the same.
+
+<Predict q="The arm is held for 3 seconds and then let go. Where does it go?">
+
+It flies past level, past vertical and reaches about **104°** above level. The stored push is several times more than the motor can deliver, so the motor stays flat out until the total has been worked back down, and it only comes down while the arm is **above** the target.
+
+</Predict>
+
+This is **windup**.
+
+<Term name="Windup">The stored total growing while the actuator cannot act on it, because it is at its limit or the joint is blocked. The excess must be paid back later as overshoot.</Term>
+
+<Example k="4.1" title="How much was stored?" problem="The arm is held 30° below level for 3 s with Ki = 4. What does the I term ask for when it is released?" steps={[{ do: 'Convert the error', math: '30° = 0.524 rad' }, { do: 'Add it up over the time held', math: '0.524 × 3 = 1.571 rad·s' }, { do: 'Multiply by the gain', math: '4 × 1.571 = 6.28 N·m' }, { do: 'Compare with what is needed and possible', math: 'needed 0.98, motor limit 2', why: 'The stored value is more than six times the load. Hold for longer and it only grows.' }]} answer="6.28 N·m, far beyond the 2 N·m the motor can give." />
+
+The cure is called **anti-windup**: do not let the memory grow when growing is pointless. Three common ways:
+
+| Method | Rule |
+| --- | --- |
+| Clamp | Never let the I term go beyond a fixed size |
+| Freeze (conditional integration) | If the output is at its limit and the error would push it further, do not add |
+| Back-calculation | Subtract from the total a fraction of the amount the output was cut off by |
+
+A clamp is one line. Set it above the largest steady load, or the I term cannot hold that load, and below the motor limit. Freezing adapts by itself: it still allows the total to shrink while saturated. Back-calculation shrinks the excess gradually, at a rate you choose.
+
+<Term name="Anti-windup">Any rule that stops the accumulator from storing more than the motor can usefully deliver.</Term>
+
+<Run file="integral/04_windup.py" title="Held for three seconds, then released" />
+
+<Figure n={6} src="integral/windup" alt="Angle against time. The arm is held at minus 30 degrees for three seconds. Without anti-windup it then swings to 104 degrees; with a clamp to 22 degrees; with freezing only to 4 degrees." caption="The same release with three policies. Only the rule for adding to the total differs." />
+
+<Figure n={7} src="integral/memory" alt="The I term against time. Without anti-windup it climbs past 6 newton metres while held; clamped it stops at 1.2; frozen it stays at zero until release." caption="What each controller remembered. Everything above the motor's limit was useless while held and harmful afterwards." />
+
+In this run freezing does best, because the P term alone already saturated the motor, so nothing was stored. With a smaller error that did not saturate it, the total would still have grown, so many controllers combine freezing with a clamp.
+
+<Lab id="i-windup" title="Hold it, then let go" note="Kp = 5 and Ki = 4. The clamp option limits the I term to 1.2 N·m. Time runs from the moment the arm is first held." />
+
+Two habits prevent related surprises. **Empty the accumulator** when the motor is disabled or the mode changes, so an old total is not applied to a new situation. And consider adding to it only when the error is small, sometimes called an integral zone, so that a large commanded move does not fill it on the way.
+
+Finally, ask whether you need the integral term. If you can calculate the load, you can add that torque directly, without waiting and without windup. That is [feedforward](/lessons/feedforward), and the integral term then only has to cover what the calculation gets wrong.
+
+<Turn id="integral:t4" />
+
+</Part>
+
+<Meet interview="“Your PID joint was blocked for a few seconds and jumped when freed. Explain what happened and how you would fix it.” Say that the integrator kept accumulating while the output could not act, so it released a large stored torque. Then offer a clamp, conditional integration or back-calculation, and add that you would also detect the blocked joint and stop." job="Smart servos and libraries often offer an I gain that starts at zero or is rarely needed. Before raising it, lift the robot so nothing can strike anything, lower the torque limit, and check what anti-windup exists. Raise Ki in small steps, and never hold a powered joint with your fingers in its path: the stored push is released when you let go.">
+
+A PI controller with a clamp is only a few lines more than a P controller:
+
+```python
+error = target - read_angle()
+i_torque = max(-i_max, min(i_max, i_torque + ki * error * dt))
+torque = max(-limit, min(limit, kp * error + i_torque))
+set_torque(torque)
+```
+
+Set `i_torque` to zero before the loop starts. `read_angle` and `set_torque` stand for whatever your hardware provides. These lines and every result on this page come from simulation or arithmetic, and have not been run on a physical robot.
+
+</Meet>

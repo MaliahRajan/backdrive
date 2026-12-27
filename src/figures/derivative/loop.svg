@@ -1,0 +1,45 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="16" y="56" width="84" height="52" rx="8"/>
+<text x="58.0" y="86.0" text-anchor="middle">target</text>
+<circle class="box" cx="142.0" cy="82.0" r="18"/>
+<text x="142.0" y="87.0" text-anchor="middle">−</text>
+<rect class="soft" x="200" y="56" width="92" height="52" rx="8"/>
+<text x="246.0" y="82.0" text-anchor="middle">× Kp</text>
+<text class="dim" x="246.0" y="99.0" text-anchor="middle">spring</text>
+<circle class="box" cx="350.0" cy="82.0" r="18"/>
+<text x="350.0" y="87.0" text-anchor="middle">−</text>
+<rect class="box" x="410" y="56" width="84" height="52" rx="8"/>
+<text x="452.0" y="82.0" text-anchor="middle">motor</text>
+<text class="dim" x="452.0" y="99.0" text-anchor="middle">torque</text>
+<rect class="box" x="536" y="56" width="88" height="52" rx="8"/>
+<text x="580.0" y="82.0" text-anchor="middle">joint</text>
+<text class="dim" x="580.0" y="99.0" text-anchor="middle">angle</text>
+<line class="line" x1="100.0" y1="82.0" x2="124.0" y2="82.0"/>
+<path class="line" d="M117.0 85.8 L124.0 82.0 L117.0 78.2"/>
+<line class="line" x1="160.0" y1="82.0" x2="200.0" y2="82.0"/>
+<path class="line" d="M193.0 85.8 L200.0 82.0 L193.0 78.2"/>
+<line class="line" x1="292.0" y1="82.0" x2="332.0" y2="82.0"/>
+<path class="line" d="M325.0 85.8 L332.0 82.0 L325.0 78.2"/>
+<line class="line" x1="368.0" y1="82.0" x2="410.0" y2="82.0"/>
+<path class="line" d="M403.0 85.8 L410.0 82.0 L403.0 78.2"/>
+<line class="line" x1="494.0" y1="82.0" x2="536.0" y2="82.0"/>
+<path class="line" d="M529.0 85.8 L536.0 82.0 L529.0 78.2"/>
+<path class="line" d="M580.0 108.0 L580.0 208.0 L142.0 208.0"/>
+<line class="line" x1="142.0" y1="208.0" x2="142.0" y2="100.0"/>
+<path class="line" d="M145.8 107.0 L142.0 100.0 L138.2 107.0"/>
+<rect class="box" x="400" y="136" width="108" height="46" rx="8"/>
+<text x="454.0" y="159.0" text-anchor="middle">rate</text>
+<text class="dim" x="454.0" y="176.0" text-anchor="middle">how fast?</text>
+<rect class="soft" x="246" y="136" width="92" height="46" rx="8"/>
+<text x="292.0" y="159.0" text-anchor="middle">× Kd</text>
+<text class="dim" x="292.0" y="176.0" text-anchor="middle">damper</text>
+<line class="second" x1="580.0" y1="159.0" x2="508.0" y2="159.0"/>
+<path class="second" d="M515.0 155.2 L508.0 159.0 L515.0 162.8"/>
+<line class="second" x1="400.0" y1="159.0" x2="338.0" y2="159.0"/>
+<path class="second" d="M345.0 155.2 L338.0 159.0 L345.0 162.8"/>
+<path class="second" d="M292.0 136.0 L292.0 122.0 L350.0 122.0"/>
+<line class="second" x1="350.0" y1="122.0" x2="350.0" y2="100.0"/>
+<path class="second" d="M353.8 107.0 L350.0 100.0 L346.2 107.0"/>
+<text class="dim" x="180.0" y="72.0" text-anchor="middle">error</text>
+<text class="dim" x="361.0" y="228.0" text-anchor="middle">measured angle</text>
+</svg>

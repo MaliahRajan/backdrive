@@ -1,0 +1,49 @@
+---
+import StudyLayout from '../../layouts/StudyLayout.astro';
+import Folder from '../../components/art/Folder.astro';
+import { coverFor } from '../../components/art/skills';
+import { FREE_LESSONS } from '../../lib/access';
+import { allLessons, fullTitle } from '../../lib/lessons';
+import { curriculum, fieldOf, moduleLabel } from '../../data/curriculum';
+
+export function getStaticPaths() {
+  return curriculum.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props;
+const field = fieldOf(m.id);
+const out = (await allLessons()).filter((l) => l.data.module === m.id);
+const coming = m.lessons.filter(([slug]) => !out.some((l) => l.id === slug));
+---
+<StudyLayout title={m.name} description={m.line} page="learn" crumbs={[{ label: 'Learn', href: '/learn' }, { label: field.name, href: `/learn#${field.id}` }, { label: m.name }]}>
+  <header class="card pad">
+    <p class="label">{field.name} · {moduleLabel(m)}</p>
+    <h1 class="h1">{m.name}</h1>
+    <p class="lede">{m.line} {m.lessons.length} lessons{out.length < m.lessons.length && `, ${out.length} published so far`}.</p>
+  </header>
+  {out.length > 0 && <ol class="grid">
+    {out.map((l) => (
+      <li>
+        <a class="card mod" href={`/lessons/${l.id}`} data-card={l.id}>
+          <span class="vis" style={`--tint:${coverFor(l.id).tint}`}><Folder id={l.id} /></span>
+          <span class="mod-body">
+            <span class="label">Lesson {l.data.n}{l.data.repo && ` · ${l.data.repo.name}`} {!FREE_LESSONS.includes(l.id) && <span class="pro-tag">Pro</span>}</span>
+            <h2>{fullTitle(l.data)}</h2>
+            <p>{l.data.summary}</p>
+            <span class="meta"><span>{l.data.minutes} min</span><span data-state>Not started</span></span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>}
+  {coming.length > 0 && <p class="label coming">Coming: {coming.map(([, title]) => title).join(' · ')}</p>}
+  <script>
+    import { load } from '../../lib/progress';
+    const p = load();
+    for (const c of document.querySelectorAll<HTMLElement>('[data-card]')) {
+      const id = c.dataset.card!;
+      const state = c.querySelector('[data-state]')!;
+      if (id in p.done) state.textContent = '✓ Done';
+      else if (p.seen[id]?.length) state.textContent = 'In progress';
+    }
+  </script>
+</StudyLayout>

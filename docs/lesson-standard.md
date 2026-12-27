@@ -1,0 +1,23 @@
+# Lesson standard
+
+`src/content/lessons/proportional.mdx` is the reference. Match it. `node scripts/check-lessons.mjs --module <id> --links` must pass.
+
+## Files for one lesson `<slug>` (slugs and titles: src/data/curriculum.ts)
+- `src/content/lessons/<slug>.mdx` with `full: true`. No `order` or `module` in frontmatter.
+- `src/data/quiz/<slug>.ts`: one "turn" question per part, three "check" questions.
+- `lesson-code/<slug>/NN_name.py` + `NN_name.py.out` (real output, produced by running it). `figures.py` draws the figures using `lesson-code/_lib/svg.py`.
+- `src/figures/<slug>/*.svg`, written by `figures.py`. Never paste numbers into a figure that the code can compute.
+- `src/labs/ui/<lab-id>.ts` (kebab-case, unique) with its maths in `src/labs/logic/<name>.ts`, and `tests/unit/<name>.test.ts` checking the maths against the Python output.
+
+## Content
+- 2,000 to 3,000 words of body text; 3 or 4 parts; simple words; each new term defined where it first appears.
+- Open with a concrete problem, not a definition.
+- Per part: a `Predict` before its main reveal, a `Term`, a `Turn`. In the lesson: at least 5 `Figure`s, 2 `Example`s with every step, 1 `Lab`, 1 `Run`, a `Meet` with an interview question and bench advice.
+- Frontmatter: `watch` (verified video, with channel) and at least 3 `links` to primary sources, each with a note.
+- Say what an approximation is, and label anything not run on real hardware.
+
+## Rules
+- Text, art and code are original. Textbooks are cited, never copied or closely paraphrased.
+- Every number is computed or checked. Every link must load; do not cite a page you have not fetched.
+- Do not invent product specifications, prices or quotes.
+- Labs: use `src/labs/dom.ts` and `src/labs/plot.ts`; keyboard usable; a `role="status"` readout; SVG uses the `draw` classes so both themes work.

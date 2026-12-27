@@ -1,0 +1,8 @@
+ratio  rotor at joint  total J  accel rad/s²
+   50          0.0025   0.0225           5.0
+  100          0.0100   0.0300          40.2
+  200          0.0400   0.0600          56.6
+  300          0.0900   0.1100          50.7
+  400          0.1600   0.1800          43.2
+quickest start off level: ratio 193, 56.6 rad/s²
+with no gravity and no losses: ratio 141

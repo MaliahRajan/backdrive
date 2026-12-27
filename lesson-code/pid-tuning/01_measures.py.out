@@ -1,0 +1,2 @@
+PD : rise 0.13 s, overshoot 0%, settle never, error 8.7 deg
+PID: rise 0.10 s, overshoot 10%, settle 0.98 s, error 0.0 deg

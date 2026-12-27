@@ -1,51 +1,61 @@
 ---
-import { FREE_LESSONS } from '../lib/access';
 import StudyLayout from '../layouts/StudyLayout.astro';
 import Folder from '../components/art/Folder.astro';
-import { skills } from '../components/art/skills';
-import { allLessons, fullTitle } from '../lib/lessons';
-import { modules } from '../config';
+import { allLessons } from '../lib/lessons';
+import { curriculum, fields, moduleLabel, placed } from '../data/curriculum';
+import { FREE_LESSONS } from '../lib/access';
+
 const lessons = await allLessons();
+const first = lessons.find((l) => FREE_LESSONS.includes(l.id))!;
+const italic = (name: string) => { const at = name.lastIndexOf(' '); return at < 0 ? ['', name] : [name.slice(0, at), name.slice(at + 1)]; };
 ---
 <StudyLayout title="Learn" page="learn" crumbs={[{ label: 'Learn' }]}>
-  <header class="card pad">
-    <h1 class="h1">From board to <i>walking robot</i></h1>
-    <p class="lede">Eleven lessons in order. Each builds on the one before, but you can open any of them.</p>
-    <p class="meta"><span class="bar" aria-hidden="true"><i id="total-bar"></i></span><span id="total-text">0 of {lessons.length} done</span></p>
+  <header class="card pad learn-head">
+    <div>
+      <h1 class="h1">Learn <i>robotics</i></h1>
+      <p class="lede">{placed.length} lessons in {curriculum.length} modules across {fields.length} fields. {lessons.length} are published so far.</p>
+      <p class="meta"><span class="bar" aria-hidden="true"><i id="total-bar"></i></span><span id="total-text" data-slugs={lessons.map((l) => l.id).join(' ')}>0 of {lessons.length} done</span></p>
+    </div>
+    <a class="btn dark" href={`/lessons/${first.id}`}>Start with a free lesson</a>
   </header>
-  {modules.map((m) => (
-    <Fragment>
-      <h2 class="sectitle" id={m.id}>{m.name}: {m.line.toLowerCase()}</h2>
-      <ol class="grid">
-        {lessons.filter((l) => l.data.module === m.id).map((l) => (
-          <li>
-            <a class="card mod" href={`/lessons/${l.id}`} data-card={l.id}>
-              <span class="vis" style={`--tint:${skills[l.id]!.tint}`}><Folder id={l.id} /></span>
-              <span class="mod-body">
-                <span class="label">Lesson {l.data.order} · {l.data.repo.name} {!FREE_LESSONS.includes(l.id) && <span class="pro-tag">Pro</span>}</span>
-                <h3>{fullTitle(l.data)}</h3>
-                <p>{l.data.summary}</p>
-                <span class="meta"><span>{l.data.minutes} min</span><span data-state>Not started</span></span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </Fragment>
+  {fields.map((f) => (
+    <section class="shelf" id={f.id} aria-labelledby={`${f.id}-h`}>
+      <header><h2 id={`${f.id}-h`}>{f.name}</h2><p>{f.line}</p></header>
+      <ul class="tiles">
+        {f.modules.map((id) => {
+          const m = curriculum.find((c) => c.id === id)!;
+          const out = lessons.filter((l) => l.data.module === id);
+          const [start, last] = italic(m.name);
+          return (
+            <li>
+              <a class="tile" href={`/modules/${m.id}`} style={`--tint:${m.tint}`} data-module={out.map((l) => l.id).join(' ')}>
+                <Folder id={m.lessons.at(-1)![0]} module={m.id} />
+                <span class="tile-body">
+                  <span class="label">{moduleLabel(m)}</span>
+                  <h3>{start} <i>{last}</i></h3>
+                  <p class="line">{m.line}</p>
+                  <span class="meta"><span data-state>{out.length ? 'Not started' : 'In preparation'}</span></span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   ))}
   <script>
     import { load } from '../lib/progress';
     const p = load();
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
-    let done = 0;
-    for (const c of cards) {
-      const id = c.dataset.card!;
-      const state = c.querySelector('[data-state]')!;
-      if (id in p.done) { done++; state.textContent = '✓ Done'; }
-      else if (p.seen[id]?.length) state.textContent = 'In progress';
+    const total = document.querySelector<HTMLElement>('#total-text')!;
+    const all = total.dataset.slugs!.split(' ');
+    const done = all.filter((s) => s in p.done).length;
+    total.textContent = `${done} of ${all.length} done`;
+    document.querySelector<HTMLElement>('#total-bar')!.style.width = `${(done / all.length) * 100}%`;
+    for (const card of document.querySelectorAll<HTMLElement>('[data-module]')) {
+      const slugs = card.dataset.module!.split(' ').filter(Boolean);
+      const finished = slugs.filter((s) => s in p.done).length;
+      if (finished || slugs.some((s) => p.seen[s]?.length)) card.querySelector('[data-state]')!.textContent = `${finished} of ${slugs.length} done`;
     }
-    document.querySelector('#total-text')!.textContent = `${done} of ${cards.length} done`;
-    document.querySelector<HTMLElement>('#total-bar')!.style.width = `${(done / cards.length) * 100}%`;
   </script>
   <p class="label">Every term from the lessons is in the <a href="/glossary">glossary</a>.</p>
 </StudyLayout>

@@ -1,0 +1,7 @@
+poles (-5, -5): K = [1.481, 0.150], A-BK eigenvalues [-5.0, -5.0], peak torque 0.26 N·m
+poles (-10, -10): K = [2.981, 0.350], A-BK eigenvalues [-10.0, -10.0], peak torque 0.52 N·m
+poles (-20, -20): K = [8.981, 0.750], A-BK eigenvalues [-20.0, -20.0], peak torque 1.57 N·m
+Now with a motor limited to 0.6 N·m, poles (-10, -10):
+  start 10 deg: balanced, ends at 0.00 deg
+  start 30 deg: balanced, ends at 0.00 deg
+  start 45 deg: fell over

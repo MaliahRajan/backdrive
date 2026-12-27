@@ -1,5 +1,7 @@
-/** What is free. The server enforces this; pages only use it for labels. */
-export const FREE_LESSONS = ['kicad', 'robot-hat', 'dynamixel'];
+import { freeSlugs } from '../data/curriculum';
+
+/** What is free: the first lessons of every module. The server enforces this; pages only use it for labels. */
+export const FREE_LESSONS = freeSlugs;
 export const PRICE = { amount: 29900, currency: 'INR', label: '₹299' }; // amount is in paise
 
 export type Gate = 'open' | 'pro' | 'bad';
@@ -12,6 +14,8 @@ export function gate(pathname: string): Gate {
   if (path.includes('%') || path.includes('\\') || /(^|\/)\.\.?(\/|$)/.test(path)) return 'bad';
   const parts = path.toLowerCase().split('/').filter(Boolean);
   const [area, page] = parts;
+  // Lab code that only paid lessons use is built into /_astro/pro/ (see astro.config.mjs).
+  if (area === '_astro') return page === 'pro' ? 'pro' : 'open';
   if (area !== 'lessons' && area !== 'projects') return 'open';
   if (!page || page === 'index.html') return 'open';
   return FREE_LESSONS.includes(page.replace(/\.html$/, '')) ? 'open' : 'pro';

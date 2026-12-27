@@ -1,0 +1,8 @@
+plan: push 0.472 s, brake 0.210 s
+case                     at 0.68 s    at 8 s
+as planned                    30.0      30.0
+heavier: 0.7 kg               25.0      30.0
+stiffer: friction 0.10        18.8      15.0
+starts 10 deg off             40.0      40.0
+knocked at 1 s                30.0      52.9
+steady tug 0.03 N·m           42.2     291.3

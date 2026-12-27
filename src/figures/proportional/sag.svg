@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="189.3" x2="624.0" y2="189.3"/>
+<text class="dim" x="48.0" y="193.3" text-anchor="end">10</text>
+<line class="axis" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<text class="dim" x="48.0" y="106.7" text-anchor="end">20</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">30</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">20</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">30</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">40</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">50</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">Kp (N·m per radian)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">sag (degrees)</text>
+<path class="accent" d="M78.7 57.3 L90.1 122.2 L101.4 157.8 L112.8 180.5 L124.2 196.2 L146.9 215.7 L169.6 227.5 L215.0 241.4 L283.2 252.1 L374.1 258.9 L465.0 262.5 L624.0 266.4"/>
+<circle class="fill-accent" cx="78.7" cy="56.0" r="4.5"/>
+<text class="t-accent" x="90.1" y="45.6" text-anchor="start">25.4°</text>
+<circle class="fill-accent" cx="169.6" cy="227.5" r="4.5"/>
+<text class="t-accent" x="181.0" y="217.1" text-anchor="start">5.6°</text>
+<circle class="fill-accent" cx="624.0" cy="266.3" r="4.5"/>
+<text class="t-accent" x="635.4" y="255.9" text-anchor="start">1.1°</text>
+</svg>

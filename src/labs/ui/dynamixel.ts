@@ -1,5 +1,5 @@
 import { html, onSeg, seg, slider } from '../dom';
-import { ADDR, degToTicks, hex, hi, le32, lo, packet, PING, READ, WRITE } from '../logic/dynamixel';
+import { ADDR, degToTicks, hex, hi, le32, lo, packet, PING, READ, statusPacket, WRITE } from '../logic/dynamixel';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `
@@ -20,6 +20,7 @@ export default function mount(el: HTMLElement) {
       </svg>
     </div>
     <div class="chips" id="dx-bytes" aria-label="Packet bytes"></div>
+    <p id="dx-reply">No reply yet.</p>
     <p class="status" role="status" id="dx-status">Choose an instruction, then send it.</p>`);
   let op = 'goal', torque = false, angle = 0;
 
@@ -52,19 +53,21 @@ export default function mount(el: HTMLElement) {
   $('#dx-send').addEventListener('click', () => {
     const { id, deg } = build();
     const status = $('#dx-status');
-    let ok = true, msg = '';
+    let ok = true, msg = '', data: number[] = [];
     if (id !== 1) { ok = false; msg = `No reply. The servo on this bench has ID 1, so it ignored a packet addressed to ${id}.`; }
-    else if (op === 'ping') msg = 'Status packet received: the servo is there and returns its model number.';
+    else if (op === 'ping') { data = [lo(1200), hi(1200), 0]; msg = 'Status packet received: the servo is there. It returns model number 1200 and a firmware version (shown as 0 here).'; }
     else if (op === 'torque') { torque = true; msg = 'Torque is on. The servo now holds its position and will accept goals.'; }
-    else if (op === 'goal' && !torque) msg = 'The write was accepted, but nothing moved: torque is off. Send "Torque on" first.';
+    else if (op === 'goal' && !torque) { ok = false; msg = 'Nothing moved: torque is off. Send "Torque on" first.'; }
     else if (op === 'goal') { angle = deg; msg = `Goal ${degToTicks(deg)} of 4096 ticks written. The horn turns to ${deg}°.`; }
-    else msg = `Present position: ${degToTicks(angle)} ticks (${angle}°).`;
+    else { data = le32(degToTicks(angle)); msg = `Present position: ${degToTicks(angle)} ticks (${angle}°).`; }
+    // A real servo's reply to a goal written with torque off is not modelled, so none is shown.
+    $('#dx-reply').textContent = id !== 1 || (op === 'goal' && !torque) ? 'No reply shown.' : `Reply: ${statusPacket(id, data).map(hex).join(' ')}`;
     status.className = `status ${ok ? 'good' : 'bad'}`;
     status.textContent = msg;
     const horn = $<SVGGElement>('#dx-horn');
     horn.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1)';
     horn.style.transformOrigin = '110px 95px';
-    horn.style.transform = `rotate(${angle}deg)`;
+    horn.style.transform = `rotate(${-angle}deg)`;
     $('#dx-pos').textContent = torque ? `${degToTicks(angle)} ticks` : 'torque off';
   });
   onSeg($('#dx-op'), (v) => { op = v; paint(); });

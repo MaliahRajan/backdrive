@@ -1,0 +1,225 @@
+---
+full: true
+title: "Proportional"
+em: "control"
+summary: "Push in proportion to how wrong you are. It is the simplest controller that works, and its failures explain every controller that follows."
+minutes: 40
+parts:
+  - { title: "A push in proportion", goal: "Turn an angle error into a motor torque, with units." }
+  - { title: "What happens next", goal: "Predict how the joint moves over time, and why it overshoots." }
+  - { title: "The gap that stays", goal: "Calculate how far a loaded arm sags under proportional control." }
+  - { title: "When it blows up", goal: "Explain why a slow loop or a small motor changes the answer." }
+remember:
+  - "A proportional controller outputs Kp times the error, and nothing else."
+  - "More Kp means a faster response and a smaller sag, but more overshoot."
+  - "Against a steady load it settles short: the error it needs is the load divided by Kp, roughly."
+  - "A gain that is safe in a fast loop can be unstable in a slow one."
+recap:
+  - { head: "The law", points: ["error = target − measured", "torque = Kp × error", "Kp is in N·m per radian"] }
+  - { head: "In motion", points: ["Behaves like a spring pulling to the target", "Friction is what stops the swinging", "Damping ratio b / (2√(Kp·J))"] }
+  - { head: "Limits", points: ["Sags under load", "Motors run out of torque", "Delay between readings can make it unstable"] }
+glossary:
+  - { term: "Setpoint", def: "The value you want the system to reach, also called the target." }
+  - { term: "Error", def: "Target minus measured value." }
+  - { term: "Gain", def: "The number a controller multiplies by. Kp is the proportional gain." }
+  - { term: "Overshoot", def: "How far the response goes past the target, as a share of the step." }
+  - { term: "Steady-state error", def: "The gap that remains after everything has stopped moving." }
+  - { term: "Damping", def: "Anything that takes energy out of motion, such as friction." }
+  - { term: "Saturation", def: "A motor or driver reaching its limit, so asking for more changes nothing." }
+tryIt:
+  need: ["Python 3, no extra packages", "The four programs shown on this page"]
+  look: ["Change FRICTION to 0.2 and compare the overshoot", "Find the loop period at which Kp = 8 starts to grow"]
+watch:
+  - { title: "PID Control: a brief introduction", url: "https://www.youtube.com/watch?v=UR0hOmjaHp0", by: "Brian Douglas", note: "The same loop drawn by hand, and where the other two terms fit." }
+  - { title: "What Is PID Control?", url: "https://www.youtube.com/watch?v=wkfEZmsQqiA", by: "MATLAB", note: "The loop applied to everyday systems." }
+links:
+  - { title: "Feedback Systems, by Åström and Murray", url: "https://fbsbook.org/", note: "A free university textbook; see the chapter on PID control." }
+  - { title: "ros2_control PID controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/pid_controller/doc/userdoc.html", note: "How the same gains appear in ROS 2." }
+  - { title: "XL330-M288 in ROBOTIS Docs", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "A small servo whose control table includes a Position P Gain." }
+---
+
+You tell a robot joint to go to 30 degrees. The sensor says it is at 0. How hard should the motor push?
+
+You could switch the motor fully on until the angle reads 30, then switch it off. The joint would arrive fast, keep going because it is already moving, get switched into reverse, overshoot the other way and chatter around the target. What you want is a push that is **large when you are far away and small when you are close**. The simplest way to write that is to multiply: push = some number × how wrong you are.
+
+That is proportional control, the P in PID. It runs inside smart servos, drone flight controllers and factory arms. It is also not enough on its own, and seeing exactly where it falls short tells you why the other terms exist.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Every feedback controller runs the same loop. Read where you are, compare with where you want to be, act on the difference, and do it again.
+
+<Figure n={1} src="proportional/loop" alt="A feedback loop: the target and the measured angle are subtracted to give the error, which is multiplied by Kp to give motor torque that moves the joint, whose angle is fed back." caption="The loop. Nothing in it needs to know how heavy the arm is: it only ever sees the error." />
+
+The difference between the target and the measurement is the **error**:
+
+error = target − measured
+
+A proportional controller's output is that error multiplied by a constant:
+
+u = K<sub>p</sub> × error
+
+Here u is what you send to the motor. In this lesson it is a **torque**, a turning force measured in newton metres (N·m). Angles in the formula are in **radians**, where 180 degrees is π, about 3.14. So K<sub>p</sub> has units of N·m per radian: how many newton metres of push you get for each radian you are wrong.
+
+<Term name="Gain">The number the controller multiplies by. A high gain reacts strongly to a small error; a low gain reacts gently.</Term>
+
+<Example k="1.1" title="From degrees to torque" problem="The target is 30°, the joint reads 0°, and Kp is 2 N·m/rad. What torque does the controller ask for?" steps={[{ do: 'Find the error', math: '30° − 0° = 30°' }, { do: 'Convert to radians', math: '30 × π / 180 = 0.524 rad', why: 'Kp was given per radian, so the error has to be in radians too.' }, { do: 'Multiply by the gain', math: '2 × 0.524 = 1.047 N·m' }]} answer="About 1.05 N·m, towards the target." />
+
+The sign does the steering. If the joint is past the target, the error is negative, so the torque turns negative and pushes back.
+
+<Predict q="The joint has gone past the target, to 45°. Before reading on: what torque does the same controller ask for?">
+
+The error is 30° − 45° = −15°, or −0.262 rad. Times 2 gives **−0.52 N·m**: half the size of the push from 15° short, in the opposite direction. You never write an "if too far, reverse" rule. The multiplication already does it.
+
+</Predict>
+
+Here is that calculation at five positions. Notice what happens at 30°.
+
+<Run file="proportional/01_push.py" title="Torque at five angles" />
+
+At the target the torque is **zero**. A proportional controller only pushes while it is wrong. Keep that in mind: it causes the problem in Part 3.
+
+Plotted against error, the output is a straight line through zero, and K<sub>p</sub> is its slope.
+
+<Figure n={2} src="proportional/push-line" alt="Two straight lines through the origin showing torque against error; the line for Kp 2 is twice as steep as for Kp 1." caption="Doubling Kp doubles the push at every error. Both lines pass through zero." />
+
+If that line looks familiar, it should. A spring pulls back with a force proportional to how far you stretch it. **A proportional controller is a spring made of software**, stretched between the joint and the target, with K<sub>p</sub> as its stiffness.
+
+<Turn id="proportional:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Knowing the torque at one instant does not tell you how the joint moves. For that you need the thing being moved.
+
+Take a small arm: a 0.5 kg weight on a light rod, 0.2 m from the motor. Turning it is harder the heavier the weight and the further out it sits. That resistance to being spun up is the **moment of inertia**, J, and for a single weight it is mass × distance²: 0.5 × 0.2² = 0.02 kg·m².
+
+Add a little friction that resists motion, b = 0.05 N·m for every radian per second of speed. Newton's law for turning things then reads:
+
+J × acceleration = torque − b × speed
+
+For now the arm moves flat on a table, so gravity does not pull it either way.
+
+A computer can follow this forward in tiny steps. In each step it computes the torque, turns torque into a change of speed, and speed into a change of angle. The step here is half a millisecond.
+
+<Predict q="You give this arm a sudden new target of 0.5 rad with Kp = 2. Will it slide up and stop, or go past? If past, by a little or a lot?">
+
+A lot. It swings to **0.84 rad**, 67% past the target, comes back below it, and keeps swinging with smaller and smaller swings until friction has removed the energy.
+
+</Predict>
+
+<Run file="proportional/02_step.py" title="Three gains, one step" />
+
+<Figure n={3} src="proportional/step" alt="Angle against time for three gains. All overshoot the 0.5 rad target and oscillate; higher gain rises faster, oscillates faster and overshoots more." caption="The same step with three gains. Raising Kp makes the response faster and the overshoot larger." />
+
+Why does it go past? When the arm reaches the target the torque is zero, but the arm is **already moving**. Nothing tells it to stop. It only starts being pushed back once it has crossed over.
+
+Raising K<sub>p</sub> makes the spring stiffer. The arm arrives sooner, but it is travelling faster when it gets there, so it goes further past.
+
+One number predicts how much. The **damping ratio** compares the friction you have with the friction needed to stop without any overshoot:
+
+ζ = b / (2 × √(K<sub>p</sub> × J))
+
+Below 1 the arm overshoots; at 1 or above it does not. Inertia sits under the square root with the gain, so a heavier arm overshoots more too.
+
+<Example k="2.1" title="How damped is it?" problem="J = 0.02, b = 0.05 and Kp = 2. Find the damping ratio. What friction would stop all overshoot?" steps={[{ do: 'Multiply gain and inertia', math: '2 × 0.02 = 0.04' }, { do: 'Take the square root and double it', math: '2 × √0.04 = 0.4' }, { do: 'Divide the friction by that', math: 'ζ = 0.05 / 0.4 = 0.125' }, { do: 'Set ζ to 1 and solve for b', math: 'b = 0.4 N·m·s/rad', why: 'That is eight times the friction the arm really has.' }]} answer="ζ = 0.125, so it swings a lot. It would need b = 0.4 to stop cleanly." />
+
+You cannot add friction to a robot by wishing. But a controller can imitate it, by also pushing against the speed. That is the D term, two lessons from now.
+
+<Term name="Overshoot">How far past the target the first swing goes, as a share of the size of the step.</Term>
+
+<Lab id="p-step" title="Turn up the gain" note="The same model as the program above, running in your browser. There is no gravity in this one." />
+
+<Turn id="proportional:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now stand the arm up so it moves in a vertical plane, and ask it to hold itself **level**. Gravity pulls the weight down with a torque of mass × g × distance: 0.5 × 9.81 × 0.2 = 0.98 N·m.
+
+<Figure n={4} src="proportional/arm" alt="An arm with a weight at its end hanging below the level target line, with the motor torque acting upward and gravity downward." caption="At rest the arm sits below level, where the motor's push exactly balances gravity." />
+
+<Predict q="The controller's goal is level. Where will the arm end up: exactly level, slightly above, or below?">
+
+**Below.** If the arm were exactly level, the error would be zero, so the motor torque would be zero, and gravity would pull the arm down. It can only rest where it is wrong enough to produce the torque that holds the weight.
+
+</Predict>
+
+At rest nothing moves, so friction contributes nothing and the two torques must cancel:
+
+K<sub>p</sub> × error = m × g × L × cos(angle)
+
+The cosine is there because gravity has its full leverage only when the arm is level, and less as it droops.
+
+<Example k="3.1" title="Estimating the sag" problem="Estimate how far below level the arm rests with Kp = 10 N·m/rad." steps={[{ do: 'Assume the sag is small, so cos(angle) is close to 1', math: 'gravity torque ≈ 0.981 N·m' }, { do: 'Find the error that makes that torque', math: 'error = 0.981 / 10 = 0.0981 rad' }, { do: 'Convert to degrees', math: '0.0981 × 180 / π = 5.6°' }, { do: 'Check the assumption', math: 'cos 5.6° = 0.995', why: 'Very close to 1, so the estimate holds.' }]} answer="About 5.6° below level." />
+
+The same shortcut at K<sub>p</sub> = 2 gives 28°, but the cosine is no longer close to 1 there. The program solves it properly by letting the arm settle.
+
+<Run file="proportional/03_sag.py" title="Where the arm comes to rest" />
+
+This leftover gap is the **steady-state error**. It is not a bug in your code or a weak sensor. It follows from the control law itself.
+
+<Figure n={5} src="proportional/sag" alt="Sag in degrees against Kp: 25 degrees at Kp 2, falling to 5.6 at Kp 10 and 1.1 at Kp 50, never reaching zero." caption="More gain shrinks the sag, with diminishing returns. No finite gain removes it." />
+
+Three ways out exist, and you will meet each:
+
+| Fix | Idea | Lesson |
+| --- | --- | --- |
+| Raise K<sub>p</sub> | Smaller error gives the same torque | Limited by Part 4 |
+| Integral term | Keep adding to the output while any error remains | The integral term |
+| Gravity compensation | Calculate the gravity torque and add it | Feedforward |
+
+<Term name="Steady-state error">The difference between target and measurement once the system has stopped changing.</Term>
+
+<Turn id="proportional:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+So far K<sub>p</sub> = 50 looks better than K<sub>p</sub> = 2 in every way but overshoot. Real hardware adds two limits.
+
+**The motor runs out of torque.** A step of 90° with K<sub>p</sub> = 50 asks for 50 × 1.57 = 79 N·m. A small servo produces well under 1 N·m. It simply gives all it has, which is called **saturation**. While saturated, your gain has no effect at all: the motor is flat out whether K<sub>p</sub> is 50 or 500.
+
+<Term name="Saturation">An output stuck at its limit. Asking for more changes nothing until the request drops back inside the limit.</Term>
+
+**The controller is not continuous.** A computer reads the sensor, computes, writes the torque, and then holds that torque until the next reading. The gap between readings is the **loop period**. During the gap the arm keeps moving and the torque goes stale: it may still be pushing forward after the arm has passed the target.
+
+<Predict q="Kp = 2 works well when the angle is read every millisecond. What happens if it is read every 100 ms, ten times a second?">
+
+It gets **worse with every swing** until something hits a stop. Each push arrives late and is too large for where the arm is by then, so it adds energy instead of removing it.
+
+</Predict>
+
+<Run file="proportional/04_rate.py" title="The same gain at five loop periods" />
+
+<Figure n={6} src="proportional/rate" alt="Angle against time: read every 10 ms it oscillates and dies away around the target; read every 100 ms the oscillation grows out of control." caption="One gain, two loop periods. The controller and the arm are identical; only the delay changed." />
+
+A useful rule for this arm comes from comparing the delay with the friction. Holding a torque for a period T delays it by about T/2 on average, which cancels friction of K<sub>p</sub> × T/2. The loop stays stable only while that is less than the real friction:
+
+K<sub>p</sub> × T / 2 &lt; b, so T &lt; 2b / K<sub>p</sub>
+
+For K<sub>p</sub> = 2 and b = 0.05, that is T &lt; 0.05 s. The program agrees: 40 ms dies away, 60 ms grows. It is an approximation that works when T is short compared with one swing, but it shows the trade: **the higher the gain, the faster the loop must run**.
+
+<Example k="4.1" title="How fast must the loop be?" problem="You want Kp = 10 on this arm. What is the longest loop period that stays stable, and what is a sensible choice?" steps={[{ do: 'Apply the bound', math: 'T < 2 × 0.05 / 10 = 0.01 s' }, { do: 'Leave a wide margin', math: 'about a tenth of the limit: 1 ms', why: 'At the limit the swings never die, and real systems have extra delays from sensors and communication.' }]} answer="Below 10 ms to be stable at all; around 1 ms to behave well." />
+
+<Lab id="p-limits" title="Add gravity, delay and a torque limit" note="Lower the torque limit below 0.98 N·m and the motor cannot hold the arm up at any gain." />
+
+<Turn id="proportional:t4" />
+
+</Part>
+
+<Meet interview="“Your arm holds position a few degrees low. Why, and what would you change?” Say that a proportional controller needs an error to produce the holding torque, estimate it as load over gain, then compare raising the gain, adding an integral term and adding gravity compensation." job="Smart servos expose this gain as a register. Before touching it, lift the robot so nothing can strike anything, lower the torque limit, and raise the gain a little at a time while watching for buzzing.">
+
+The whole controller is three lines. The rest of a real one is reading the sensor, keeping the loop on time and refusing unsafe commands.
+
+```python
+error = target - read_angle()
+torque = max(-limit, min(limit, kp * error))
+set_torque(torque)
+```
+
+`read_angle` and `set_torque` stand for whatever your hardware provides. These lines have not been run on a physical robot.
+
+</Meet>

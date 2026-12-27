@@ -1,7 +1,7 @@
 ---
-import { skills } from './skills';
-interface Props { id: string; class?: string }
-const s = skills[Astro.props.id]!;
+import { coverFor, moduleCover } from './skills';
+interface Props { id: string; module?: string; class?: string }
+const s = Astro.props.module ? moduleCover(Astro.props.module) : coverFor(Astro.props.id);
 ---
 <span class:list={['folder', Astro.props.class]} style={`--fold:${s.fold};--fold-2:${s.fold2}`} aria-hidden="true">
   <span class="folder-tab"></span>

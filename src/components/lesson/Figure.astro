@@ -1,0 +1,12 @@
+---
+/** An original drawing from src/figures, themed by the classes in sheets.css. */
+const figures = import.meta.glob<string>('../../figures/**/*.svg', { query: '?raw', import: 'default', eager: true });
+interface Props { n: number | string; src: string; alt: string; caption: string }
+const { n, src, alt, caption } = Astro.props;
+const svg = figures[`../../figures/${src}.svg`];
+if (!svg) throw new Error(`Missing figure ${src}`);
+---
+<figure class="fig">
+  <div class="fig-art draw" role="img" aria-label={alt} set:html={svg} />
+  <figcaption><b>Figure {n}</b>{caption}</figcaption>
+</figure>

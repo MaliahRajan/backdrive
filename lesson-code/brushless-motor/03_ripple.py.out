@@ -1,0 +1,10 @@
+six-step: lowest 0.866, highest 1.000, average 0.955
+ripple, peak to peak: 14% of average
+
+FOC with a shaft sensor that is off, 7 pole pairs:
+   0.00 deg at the shaft =   0.0 electrical: torque 1.000
+   1.00 deg at the shaft =   7.0 electrical: torque 0.993
+   2.00 deg at the shaft =  14.0 electrical: torque 0.970
+   5.00 deg at the shaft =  35.0 electrical: torque 0.819
+  10.00 deg at the shaft =  70.0 electrical: torque 0.342
+  12.86 deg at the shaft =  90.0 electrical: torque 0.000

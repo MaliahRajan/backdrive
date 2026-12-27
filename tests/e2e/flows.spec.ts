@@ -24,7 +24,7 @@ test('marking a lesson done survives a reload and shows on Learn', async ({ page
   await page.reload();
   await expect(page.locator('#done-btn')).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/learn');
-  await expect(page.locator('#total-text')).toHaveText('1 of 11 done');
+  await expect(page.locator('#total-text')).toHaveText(/^1 of [0-9]+ done$/);
 });
 
 test('practice runs a set of five to a score', async ({ page }) => {
@@ -40,7 +40,7 @@ test('practice runs a set of five to a score', async ({ page }) => {
 test('search finds a lesson by keyboard', async ({ page }) => {
   await page.goto('/learn');
   await page.keyboard.press('ControlOrMeta+k');
-  await page.locator('#search-q').fill('quantisation');
+  await page.locator('#search-q').fill('brain quantisation');
   await expect(page.locator('#search-list a').first()).toContainText('Run the brain');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/lessons\/onnx/);
@@ -154,4 +154,26 @@ test('lab microduck: a slow policy is caught at its stage', async ({ page }) => 
   await el.getByRole('button', { name: 'Huge policy' }).click();
   for (let i = 0; i < 3; i++) await el.locator('#md-step').click();
   await expect(el.locator('#md-status')).toContainText('longer than the whole 20 ms');
+});
+
+test('lab p-step and p-limits: friction removes overshoot, a weak motor drops the arm', async ({ page }) => {
+  await page.goto('/lessons/proportional');
+  const step = page.locator('[data-lab="p-step"][data-ready]');
+  await expect(step.locator('#ps-status')).toContainText('Overshoot 67%');
+  await step.getByLabel('Friction').fill('0.8');
+  await expect(step.locator('#ps-status')).toContainText('Overshoot 0%');
+  const limits = page.locator('[data-lab="p-limits"][data-ready]');
+  await limits.getByLabel('Torque limit (N·m)').fill('0.5');
+  await expect(limits.locator('#pl-status')).toContainText('cannot make');
+});
+
+test('learn is grouped into fields, then modules, then lessons', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(page.locator('.shelf h2')).toHaveText(['Robot engineering', 'Motion and navigation', 'Robot AI']);
+  await expect(page.locator('a.tile')).toHaveCount(14);
+  await page.locator('#motion a.tile').first().click();
+  await expect(page).toHaveURL(/modules\/control/);
+  await expect(page.locator('a[data-card]')).toHaveCount(10);
+  await page.locator('a[data-card="proportional"]').click();
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Motion and navigation');
 });

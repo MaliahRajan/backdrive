@@ -13,7 +13,7 @@ const { Content } = await render(project);
 <StudyLayout title={project.data.title} description={project.data.summary} page="projects" crumbs={[{ label: 'Projects', href: '/projects' }, { label: project.data.title }]}>
   <article class="card body">
     <div class="prose">
-      <p class="label">Project · {project.data.time} · <a href={lesson.data.repo.url} rel="noopener" target="_blank">{lesson.data.repo.name}</a></p>
+      <p class="label">Project · {project.data.time} · {lesson.data.repo && <a href={lesson.data.repo.url} rel="noopener" target="_blank">{lesson.data.repo.name}</a>}</p>
       <h1 class="h1">{project.data.title}</h1>
       <p class="sub">{project.data.summary}</p>
       <div class="box" style="margin:28px 0"><h2 class="boxhead">You need</h2><ul>{project.data.needs.map((n) => <li>{n}</li>)}</ul></div>

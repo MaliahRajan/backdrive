@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">0.3</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">0.6</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">0.9</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">1.2</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">0.2</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">0.4</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">0.6</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">0.8</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">time (s)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">angle (rad)</text>
+<line class="line dash" x1="56.0" y1="59.3" x2="624.0" y2="59.3"/>
+<path class="accent" d="M56.0 276.0 L70.2 275.6 L84.4 274.3 L98.6 272.3 L112.8 269.5 L127.0 266.0 L141.2 261.8 L155.4 257.0 L169.6 251.6 L183.8 245.6 L198.0 239.1 L212.2 232.0 L226.4 224.4 L240.6 224.8 L254.8 224.3 L269.0 223.1 L283.2 221.0 L297.4 218.2 L311.6 214.6 L325.8 210.5 L340.0 205.6 L354.2 200.2 L368.4 194.1 L382.6 187.6 L396.8 180.5 L411.0 172.9 L425.2 164.8 L439.4 156.3 L453.6 147.3 L467.8 137.9 L482.0 128.2 L496.2 118.1 L510.4 107.6 L524.6 97.3 L538.8 88.2 L553.0 80.3 L567.2 73.6 L581.4 68.1 L595.6 63.8 L609.8 60.5 L624.0 58.2"/>
+<path class="line dash" d="M56.0 276.0 L70.2 275.6 L84.4 274.3 L98.6 272.3 L112.8 269.5 L127.0 266.0 L141.2 261.8 L155.4 257.0 L169.6 251.6 L183.8 245.6 L198.0 239.1 L212.2 232.0 L226.4 224.4 L240.6 216.4 L254.8 207.9 L269.0 198.9 L283.2 189.6 L297.4 179.8 L311.6 169.7 L325.8 159.3 L340.0 148.5 L354.2 137.4 L368.4 125.9 L382.6 114.2 L396.8 102.3 L411.0 90.6"/>
+<path class="second dash" d="M226.4 224.4 L240.6 224.8 L254.8 224.3 L269.0 223.1 L283.2 221.0 L297.4 218.2 L311.6 214.6 L325.8 210.5 L340.0 205.6 L354.2 200.2 L368.4 194.1 L382.6 187.6 L396.8 180.5 L411.0 172.9 L425.2 164.8 L439.4 156.3 L453.6 147.3 L467.8 137.9 L482.0 128.2 L496.2 118.1 L510.4 107.6 L524.6 97.0 L538.8 87.3 L553.0 78.8 L567.2 71.7 L581.4 65.7"/>
+<line class="line" x1="226.4" y1="271.7" x2="226.4" y2="221.8"/>
+<text class="dim" x="233.5" y="258.7" text-anchor="start">knock</text>
+<text class="dim" x="240.6" y="141.7" text-anchor="start">first plan</text>
+<text class="t-second" x="389.7" y="211.0" text-anchor="start">plan after knock (dashed)</text>
+<text class="t-accent" x="496.2" y="42.0" text-anchor="start">what happened</text>
+</svg>

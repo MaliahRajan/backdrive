@@ -1,0 +1,8 @@
+T = 10 ms, exact  Ad = [[1.0024, 0.0099], [0.4848, 0.9777]] Bd = [0.0025, 0.4942]
+T = 10 ms, Euler  Ad = [[1.0, 0.01], [0.4905, 0.975]] Bd = [0.0, 0.5]
+T =   1 ms: largest |z| = 0.982  stable
+T =  10 ms: largest |z| = 0.849  stable
+T =  40 ms: largest |z| = 0.552  stable
+T =  60 ms: largest |z| = 1.320  UNSTABLE
+T = 100 ms: largest |z| = 3.741  UNSTABLE
+stability is lost at T = 53.7 ms

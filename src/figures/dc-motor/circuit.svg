@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M120.0 98.0 L120.0 50.0 L250.0 50.0"/>
+<rect class="box" x="250" y="32" width="110" height="36" rx="8"/>
+<text x="305.0" y="55.0" text-anchor="middle">R = 3 Ω</text>
+<path class="line" d="M360.0 50.0 L480.0 50.0 L480.0 90.0"/>
+<circle class="soft" cx="480.0" cy="122.0" r="32"/>
+<text x="480.0" y="127.0" text-anchor="middle">E</text>
+<path class="line" d="M480.0 154.0 L480.0 200.0 L120.0 200.0 L120.0 142.0"/>
+<circle class="box" cx="120.0" cy="120.0" r="22"/>
+<text x="120.0" y="125.0" text-anchor="middle">V</text>
+<line class="accent" x1="160.0" y1="36.0" x2="220.0" y2="36.0"/>
+<path class="accent" d="M213.0 39.8 L220.0 36.0 L213.0 32.2"/>
+<text class="t-accent" x="190.0" y="24.0" text-anchor="middle">current I</text>
+<text class="dim" x="305.0" y="92.0" text-anchor="middle">drop: I × R</text>
+<text x="526.0" y="120.0" text-anchor="start">back-EMF</text>
+<text class="dim" x="526.0" y="138.0" text-anchor="start">Ke × ω</text>
+<text class="dim" x="86.0" y="125.0" text-anchor="end">supply</text>
+<text x="305.0" y="232.0" text-anchor="middle">V = I × R + Ke × ω</text>
+</svg>

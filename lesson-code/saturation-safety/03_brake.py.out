@@ -1,0 +1,7 @@
+braking at 100 rad/s²
+from  2.0 rad/s: formula   3.4 deg, simulated   3.2 deg
+from  5.0 rad/s: formula  12.9 deg, simulated  11.6 deg
+from 10.0 rad/s: formula  40.1 deg, simulated  33.6 deg
+ 2 deg from the end stop: at most 1.31 rad/s
+10 deg from the end stop: at most 4.24 rad/s
+45 deg from the end stop: at most 10.69 rad/s

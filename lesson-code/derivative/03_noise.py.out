@@ -1,0 +1,5 @@
+one encoder count = 0.001534 rad = 0.088 degrees
+loop 10 ms: one count flicker gives 0.054 N·m, noisy sensor gives 0.055 N·m rms
+loop  5 ms: one count flicker gives 0.107 N·m, noisy sensor gives 0.108 N·m rms
+loop  2 ms: one count flicker gives 0.268 N·m, noisy sensor gives 0.269 N·m rms
+loop  1 ms: one count flicker gives 0.537 N·m, noisy sensor gives 0.540 N·m rms

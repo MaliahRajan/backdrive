@@ -1,0 +1,4 @@
+LQR                   Kp  8.28 Kd 0.66: cost  2.15, settles 0.21 s, overshoot  0%, peak 4.14 N·m
+P only, Kp 2          Kp  2.00 Kd 0.00: cost  8.46, settles 3.84 s, overshoot 73%, peak 1.00 N·m
+PD by hand, light Kd  Kp 10.00 Kd 0.20: cost  4.49, settles 0.73 s, overshoot 48%, peak 5.00 N·m
+PD by hand, heavy Kd  Kp 10.00 Kd 1.50: cost  2.59, settles 0.56 s, overshoot  0%, peak 5.00 N·m

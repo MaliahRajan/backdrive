@@ -1,0 +1,6 @@
+Kd for no overshoot: 0.35
+Kd 0.00: damping ratio 0.12, overshoot 67%, settled after 2.93 s
+Kd 0.10: damping ratio 0.38, overshoot 28%, settled after 1.06 s
+Kd 0.23: damping ratio 0.70, overshoot  5%, settled after 0.60 s
+Kd 0.35: damping ratio 1.00, overshoot  0%, settled after 0.58 s
+Kd 0.80: damping ratio 2.12, overshoot  0%, settled after 1.59 s

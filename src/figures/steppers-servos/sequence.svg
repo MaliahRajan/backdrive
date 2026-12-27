@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="85.0" cy="100.0" r="48"/>
+<line class="accent" x1="85.0" y1="100.0" x2="111.9" y2="73.1"/>
+<path class="accent" d="M109.6 80.8 L111.9 73.1 L104.2 75.4"/>
+<text x="85.0" y="30.0" text-anchor="middle">state 0</text>
+<text x="85.0" y="178.0" text-anchor="middle">A +   B +</text>
+<circle class="box" cx="242.0" cy="100.0" r="48"/>
+<line class="accent" x1="242.0" y1="100.0" x2="215.1" y2="73.1"/>
+<path class="accent" d="M222.8 75.4 L215.1 73.1 L217.4 80.8"/>
+<text x="242.0" y="30.0" text-anchor="middle">state 1</text>
+<text x="242.0" y="178.0" text-anchor="middle">A −   B +</text>
+<circle class="box" cx="399.0" cy="100.0" r="48"/>
+<line class="accent" x1="399.0" y1="100.0" x2="372.1" y2="126.9"/>
+<path class="accent" d="M374.4 119.2 L372.1 126.9 L379.8 124.6"/>
+<text x="399.0" y="30.0" text-anchor="middle">state 2</text>
+<text x="399.0" y="178.0" text-anchor="middle">A −   B −</text>
+<circle class="box" cx="556.0" cy="100.0" r="48"/>
+<line class="accent" x1="556.0" y1="100.0" x2="582.9" y2="126.9"/>
+<path class="accent" d="M575.2 124.6 L582.9 126.9 L580.6 119.2"/>
+<text x="556.0" y="30.0" text-anchor="middle">state 3</text>
+<text x="556.0" y="178.0" text-anchor="middle">A +   B −</text>
+<text class="dim" x="320.0" y="208.0" text-anchor="middle">arrow: direction of the magnetic field in the electrical cycle</text>
+</svg>

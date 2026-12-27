@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">3</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">6</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">9</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">12</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">1</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">3</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">5</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">output torque (N·m)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">speed (rad/s)</text>
+<line class="line dash" x1="167.4" y1="40.0" x2="167.4" y2="276.0"/>
+<text class="dim" x="176.5" y="50.7" text-anchor="start">holding the arm level</text>
+<path class="line" d="M56.0 16.0 L180.2 276.0"/>
+<path class="accent" d="M56.0 146.0 L304.4 276.0"/>
+<path class="second" d="M56.0 211.0 L552.9 276.0"/>
+<text class="dim" x="107.1" y="89.7" text-anchor="start">50:1</text>
+<text class="t-accent" x="232.1" y="219.7" text-anchor="start">100:1</text>
+<text class="t-second" x="396.8" y="244.6" text-anchor="start">200:1</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="12" y="60" width="110" height="56" rx="8"/>
+<text x="67.0" y="88.0" text-anchor="middle">computer</text>
+<text class="dim" x="67.0" y="105.0" text-anchor="middle">your script</text>
+<rect class="box" x="170" y="60" width="110" height="56" rx="8"/>
+<text x="225.0" y="88.0" text-anchor="middle">adapter</text>
+<text class="dim" x="225.0" y="105.0" text-anchor="middle">USB to TTL</text>
+<rect class="soft" x="340" y="60" width="110" height="56" rx="8"/>
+<text x="395.0" y="88.0" text-anchor="middle">servo</text>
+<text class="dim" x="395.0" y="105.0" text-anchor="middle">ID 1</text>
+<rect class="soft" x="510" y="60" width="110" height="56" rx="8"/>
+<text x="565.0" y="88.0" text-anchor="middle">servo</text>
+<text class="dim" x="565.0" y="105.0" text-anchor="middle">ID 2</text>
+<line class="line" x1="122.0" y1="88.0" x2="170.0" y2="88.0"/>
+<path class="line" d="M163.0 91.8 L170.0 88.0 L163.0 84.2"/>
+<line class="accent" x1="280.0" y1="88.0" x2="340.0" y2="88.0"/>
+<line class="accent" x1="450.0" y1="88.0" x2="510.0" y2="88.0"/>
+<text class="dim" x="310.0" y="76.0" text-anchor="middle">data</text>
+<text class="dim" x="480.0" y="76.0" text-anchor="middle">data</text>
+<rect class="box" x="170" y="160" width="110" height="44" rx="8"/>
+<text x="225.0" y="186.0" text-anchor="middle">power supply</text>
+<path class="second" d="M280.0 182.0 L395.0 182.0 L395.0 116.0"/>
+<path class="second" d="M395.0 182.0 L565.0 182.0 L565.0 116.0"/>
+<text class="dim" x="480.0" y="200.0" text-anchor="middle">power runs down the same cable</text>
+</svg>

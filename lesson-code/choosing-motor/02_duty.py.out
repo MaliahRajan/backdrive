@@ -1,0 +1,4 @@
+hold  0 s: peak 0.889 N·m, RMS 0.415 N·m
+hold  2 s: peak 0.981 N·m, RMS 0.674 N·m
+hold 10 s: peak 0.981 N·m, RMS 0.868 N·m
+hold 60 s: peak 0.981 N·m, RMS 0.958 N·m

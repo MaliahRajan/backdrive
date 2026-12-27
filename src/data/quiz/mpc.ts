@@ -1,0 +1,14 @@
+import type { LessonQuiz } from './index';
+export default {
+  turns: [
+    { q: "A controller plans 40 torques, one for every 10 ms. How far ahead does it look, and how many of those torques does it send before planning again?", right: "0.4 s ahead, sends 1", wrong: ["0.4 s ahead, sends all 40", "40 s ahead, sends 1", "10 ms ahead, sends 40"], why: "The horizon is 40 × 0.01 = 0.4 s. Only the first torque is used; the rest is replaced by the next plan." },
+    { q: "The joint moves at exactly 2 rad/s and the limit is 2 rad/s. Speed after one step is 0.951 × speed + 0.975 × u. What is the largest torque u that obeys the limit?", right: "About 0.10 N·m", wrong: ["0 N·m", "About 0.20 N·m", "About −0.10 N·m"], why: "Friction alone would take the speed to 1.90. The torque may add the remaining 0.10 rad/s: 0.0975 / 0.975 = 0.10 N·m." },
+    { q: "With a horizon of 3 steps and no terminal cost, the joint overshoots more than with 25 steps. Why?", right: "The plan cannot see the arrival in time to brake for it", wrong: ["Short plans break the torque limit", "The model becomes wrong over short times", "The solver stops too early"], why: "Three steps cover 0.06 s. What happens after that costs nothing, so the planner does not prepare for it." },
+    { q: "A steady load of 0.2 N·m, missing from the model, acts on a joint whose controller has an angle gain of 8 N·m/rad near the target. With no load estimate, about where does it settle?", right: "0.025 rad short of the target", wrong: ["Exactly on the target", "0.2 rad short", "1.6 rad short"], why: "At rest the controller must supply 0.2 N·m, which takes an error of 0.2 / 8 = 0.025 rad." },
+  ],
+  check: [
+    { q: "What can MPC do that LQR with a clipped output cannot?", right: "Choose torques knowing that limits are coming", wrong: ["Control a joint without any model", "Read the sensor faster", "Remove the need for hardware limits"], why: "Clipping changes the torque after the decision. MPC makes the decision with the limits inside it." },
+    { q: "No limit is active and the MPC terminal cost is LQR's P matrix, with the same model, Q and R. What torque does MPC send?", right: "The same as LQR", wrong: ["Always zero", "The largest the motor can give", "Half of the LQR torque"], why: "P already sums up the best cost of everything after the horizon, so the finite plan agrees with the infinite one." },
+    { q: "The solver reports that no plan satisfies the limits. What should the robot do?", right: "Run a fallback that was designed and tested beforehand", wrong: ["Send the last torque for ever", "Retry until a plan appears", "Ignore all limits and continue"], why: "The measured state may make the problem impossible. A loop on a deadline needs a defined safe action, or limits that can be softened." },
+  ],
+} satisfies LessonQuiz;

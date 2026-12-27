@@ -12,6 +12,10 @@ export interface Env {
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_KEY_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
+  /** Launch gate: nothing can be bought until this is '1'. Refunds and webhooks still work. */
+  SALES_OPEN?: string;
+  /** How many different paid pages one account may open in a day. */
+  DAILY_PRO_PAGES?: string;
   /** Local testing only; both are ignored unless the request is to localhost. */
   ALLOW_PASSWORD?: string;
   RAZORPAY_API?: string;
@@ -80,13 +84,68 @@ async function webhook(request: Request, env: Env) {
   return json({ ok: true });
 }
 
+/** A reader works through a few lessons a day; a copier wants all of them at once.
+ *  Only today's rows are kept, and reopening a page costs nothing. */
+async function withinDailyLimit(env: Env, userId: string, page: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  const seen = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(page = ?3), 0) AS again FROM reads WHERE user_id = ?1 AND day = ?2')
+    .bind(userId, day, page).first<{ n: number; again: number }>();
+  if (seen!.again) return true;
+  if (seen!.n >= Number(env.DAILY_PRO_PAGES || 60)) return false;
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM reads WHERE user_id = ? AND day < ?').bind(userId, day),
+    env.DB.prepare('INSERT OR IGNORE INTO reads (user_id, day, page) VALUES (?, ?, ?)').bind(userId, day, page),
+  ]);
+  return true;
+}
+
+/** An opaque reference for one account, printed on its paid pages so a leaked copy can be traced.
+ *  `node scripts/trace-ref.mjs` turns it back into a user id. It reveals nothing about the person. */
+export const readerRef = async (secret: string, userId: string) => (await hmac(secret, `reader:${userId}`)).slice(0, 12);
+
+const mark = (res: Response, ref: string) => new HTMLRewriter()
+  .on('head', { element: (e) => { e.append(`<meta name="licence-ref" content="${ref}">`, { html: true }); } })
+  .on('main', { element: (e) => { e.append(`<p class="licence">Licensed to one reader, reference ${ref}. Copying or sharing paid lessons is not allowed.</p>`, { html: true }); } })
+  .transform(res);
+
+function secured(res: Response, url: URL) {
+  const out = new Response(res.body, res);
+  out.headers.set('X-Content-Type-Options', 'nosniff');
+  out.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  out.headers.set('X-Frame-Options', 'DENY');
+  out.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
+  if (url.protocol === 'https:') out.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  return out;
+}
+
+async function page(request: Request, env: Env, url: URL): Promise<Response> {
+  const need = gate(url.pathname);
+  if (need === 'bad') return new Response('Bad request', { status: 400 });
+  if (need === 'open') return env.ASSETS.fetch(request);
+  const user = await currentUser(request, env, url);
+  const allowed = !!user && (await isPro(env, user.id));
+  // Lab scripts do not count: they arrive with a page that already has.
+  const lab = url.pathname.startsWith('/_astro/');
+  if (allowed && !lab && !(await withinDailyLimit(env, user.id, url.pathname.replace(/(index)?\.html$|\/$/g, '').toLowerCase()))) {
+    return new Response('You have opened a great many lessons today. They will open again tomorrow.', { status: 429, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+  // Fetch without the visitor's cache headers, so a paid page is never answered from a cache.
+  const res = await env.ASSETS.fetch(new Request(allowed ? url : new URL('/pro/', url), { method: request.method }));
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'private, no-store');
+  headers.delete('ETag');
+  const out = new Response(res.body, { status: allowed ? res.status : 403, headers });
+  if (!allowed || !res.headers.get('content-type')?.includes('text/html')) return out;
+  return mark(out, await readerRef(env.BETTER_AUTH_SECRET, user.id));
+}
+
 async function api(request: Request, env: Env, url: URL): Promise<Response> {
   const path = url.pathname;
   const method = request.method;
   if (path === '/api/webhook' && method === 'POST') return webhook(request, env);
   if (path.startsWith('/api/auth/')) return auth(env, url).handler(request);
   if (path === '/api/config') {
-    return json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), password: local(url) && env.ALLOW_PASSWORD === '1', payments: paymentsOn(env) });
+    return json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), password: local(url) && env.ALLOW_PASSWORD === '1', payments: paymentsOn(env) && env.SALES_OPEN === '1' });
   }
   // Writes must come from our own pages.
   if (method !== 'GET' && request.headers.get('origin') !== url.origin) return json({ error: 'wrong origin' }, 403);
@@ -114,7 +173,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   }
 
   if (path === '/api/order' && method === 'POST') {
-    if (!paymentsOn(env)) return json({ error: 'checkout is not open yet' }, 503);
+    if (!paymentsOn(env) || env.SALES_OPEN !== '1') return json({ error: 'checkout is not open yet' }, 503);
     if (await isPro(env, user.id)) return json({ error: 'you already have Pro' }, 409);
     const base = (local(url) && env.RAZORPAY_API) || 'https://api.razorpay.com';
     const res = await fetch(`${base}/v1/orders`, {
@@ -144,7 +203,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
 
   if (path === '/api/account' && method === 'DELETE') {
     // Order rows stay: they are the payment records.
-    await env.DB.batch(['DELETE FROM progress WHERE user_id = ?', 'DELETE FROM entitlements WHERE user_id = ?', 'DELETE FROM session WHERE userId = ?', 'DELETE FROM account WHERE userId = ?', 'DELETE FROM user WHERE id = ?']
+    await env.DB.batch(['DELETE FROM progress WHERE user_id = ?', 'DELETE FROM reads WHERE user_id = ?', 'DELETE FROM entitlements WHERE user_id = ?', 'DELETE FROM session WHERE userId = ?', 'DELETE FROM account WHERE userId = ?', 'DELETE FROM user WHERE id = ?']
       .map((sql) => env.DB.prepare(sql).bind(user.id)));
     return json({ ok: true });
   }
@@ -155,18 +214,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     try {
-      if (url.pathname.startsWith('/api/')) return await api(request, env, url);
-      const need = gate(url.pathname);
-      if (need === 'bad') return new Response('Bad request', { status: 400 });
-      if (need === 'open') return env.ASSETS.fetch(request);
-      const user = await currentUser(request, env, url);
-      const allowed = !!user && (await isPro(env, user.id));
-      // Fetch without the visitor's cache headers, so a paid page is never answered from a cache.
-      const res = await env.ASSETS.fetch(new Request(allowed ? url : new URL('/pro/', url), { method: request.method }));
-      const headers = new Headers(res.headers);
-      headers.set('Cache-Control', 'private, no-store');
-      headers.delete('ETag');
-      return new Response(res.body, { status: allowed ? res.status : 403, headers });
+      return secured(url.pathname.startsWith('/api/') ? await api(request, env, url) : await page(request, env, url), url);
     } catch (err) {
       console.error(err);
       return url.pathname.startsWith('/api/') ? json({ error: 'something went wrong' }, 500) : new Response('Something went wrong', { status: 500 });

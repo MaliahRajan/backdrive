@@ -1,6 +1,6 @@
 # backdrive
 
-Eleven interactive lessons from a blank circuit board to a walking robot you can talk to.
+A robotics course of 14 modules and 122 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
 
 ## Run it
 

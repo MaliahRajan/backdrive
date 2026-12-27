@@ -1,0 +1,42 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="170.0" cy="130.0" r="105"/>
+<circle class="box" cx="170.0" cy="130.0" r="9"/>
+<line class="accent" x1="248.0" y1="130.0" x2="268.0" y2="130.0"/>
+<line class="accent" x1="244.2" y1="154.1" x2="263.2" y2="160.3"/>
+<line class="accent" x1="233.1" y1="175.8" x2="249.3" y2="187.6"/>
+<line class="accent" x1="215.8" y1="193.1" x2="227.6" y2="209.3"/>
+<line class="accent" x1="194.1" y1="204.2" x2="200.3" y2="223.2"/>
+<line class="accent" x1="170.0" y1="208.0" x2="170.0" y2="228.0"/>
+<line class="accent" x1="145.9" y1="204.2" x2="139.7" y2="223.2"/>
+<line class="accent" x1="124.2" y1="193.1" x2="112.4" y2="209.3"/>
+<line class="accent" x1="106.9" y1="175.8" x2="90.7" y2="187.6"/>
+<line class="accent" x1="95.8" y1="154.1" x2="76.8" y2="160.3"/>
+<line class="accent" x1="92.0" y1="130.0" x2="72.0" y2="130.0"/>
+<line class="accent" x1="95.8" y1="105.9" x2="76.8" y2="99.7"/>
+<line class="accent" x1="106.9" y1="84.2" x2="90.7" y2="72.4"/>
+<line class="accent" x1="124.2" y1="66.9" x2="112.4" y2="50.7"/>
+<line class="accent" x1="145.9" y1="55.8" x2="139.7" y2="36.8"/>
+<line class="accent" x1="170.0" y1="52.0" x2="170.0" y2="32.0"/>
+<line class="accent" x1="194.1" y1="55.8" x2="200.3" y2="36.8"/>
+<line class="accent" x1="215.8" y1="66.9" x2="227.6" y2="50.7"/>
+<line class="accent" x1="233.1" y1="84.2" x2="249.3" y2="72.4"/>
+<line class="accent" x1="244.2" y1="105.9" x2="263.2" y2="99.7"/>
+<text class="dim" x="170.0" y="160.0" text-anchor="middle">slotted disc</text>
+<circle class="soft" cx="253.7" cy="102.8" r="6"/>
+<line class="line dash" x1="261.7" y1="102.8" x2="360.0" y2="88.0"/>
+<rect class="box" x="360" y="62" width="110" height="52" rx="8"/>
+<text x="415.0" y="88.0" text-anchor="middle">sensor A</text>
+<text class="dim" x="415.0" y="105.0" text-anchor="middle">light: 0 or 1</text>
+<line class="line" x1="470.0" y1="88.0" x2="530.0" y2="88.0"/>
+<path class="line" d="M523.0 91.8 L530.0 88.0 L523.0 84.2"/>
+<circle class="soft" cx="251.3" cy="163.7" r="6"/>
+<line class="line dash" x1="259.3" y1="163.7" x2="360.0" y2="172.0"/>
+<rect class="box" x="360" y="146" width="110" height="52" rx="8"/>
+<text x="415.0" y="172.0" text-anchor="middle">sensor B</text>
+<text class="dim" x="415.0" y="189.0" text-anchor="middle">light: 0 or 1</text>
+<line class="line" x1="470.0" y1="172.0" x2="530.0" y2="172.0"/>
+<path class="line" d="M523.0 175.8 L530.0 172.0 L523.0 168.2"/>
+<text class="dim" x="230.0" y="252.0" text-anchor="middle">B sits a quarter of a slot spacing out of step with A</text>
+<text x="570.0" y="92.0" text-anchor="middle">signal A</text>
+<text x="570.0" y="176.0" text-anchor="middle">signal B</text>
+</svg>

@@ -1,0 +1,8 @@
+flat     eigenvalues: -2.50, +0.00
+hanging  eigenvalues: -1.25-6.89j, -1.25+6.89j
+upright  eigenvalues: -8.36, +5.86
+reaches  2 deg after 0.20 s
+reaches  4 deg after 0.33 s
+reaches  8 deg after 0.45 s
+reaches 16 deg after 0.56 s
+reaches 32 deg after 0.68 s

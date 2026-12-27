@@ -1,0 +1,4 @@
+accept 0.2 N·m: K = [ 1.88, 0.24], settles 0.56 s, overshoot  3%, peak  0.94 N·m
+accept 1.0 N·m: K = [ 8.28, 0.66], settles 0.21 s, overshoot  0%, peak  4.14 N·m
+accept 5.0 N·m: K = [25.59, 1.59], settles 0.20 s, overshoot  0%, peak 12.80 N·m
+Q and R both times 7: K changes by 0.000000

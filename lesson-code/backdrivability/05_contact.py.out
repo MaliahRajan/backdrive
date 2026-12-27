@@ -1,0 +1,2 @@
+wide motor, 6:1: threshold 0.064 N·m; worst case noticed at 0.107 N·m (0.53 N at 0.2 m), 2.1 ms after touching
+small motor, 200:1: threshold 0.135 N·m; worst case noticed at 0.207 N·m (1.03 N at 0.2 m), 4.1 ms after touching

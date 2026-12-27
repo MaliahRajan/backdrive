@@ -1,0 +1,5 @@
+ rpm   electrical Hz   one sector ms   loop updates per electrical turn
+   60               7          23.810         2857
+  600              70           2.381          286
+ 3000             350           0.476           57
+12000            1400           0.119           14

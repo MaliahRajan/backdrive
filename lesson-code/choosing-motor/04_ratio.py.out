@@ -1,0 +1,6 @@
+N =   1: 24.28 A, 1622.5 W, winding over 125 °C, rotor feels like 0.0000 kg·m² (0.00 x load)
+N =   5:  6.07 A,   86.8 W, winding over 125 °C, rotor feels like 0.0005 kg·m² (0.02 x load)
+N =  10:  3.04 A,    6.5 W, winding       85 °C, rotor feels like 0.0018 kg·m² (0.09 x load)
+N =  20:  1.52 A,    1.4 W, winding       38 °C, rotor feels like 0.0072 kg·m² (0.36 x load)
+N =  50:  0.61 A,    0.2 W, winding       27 °C, rotor feels like 0.0452 kg·m² (2.26 x load)
+N = 100:  0.30 A,    0.1 W, winding       25 °C, rotor feels like 0.1810 kg·m² (9.05 x load)

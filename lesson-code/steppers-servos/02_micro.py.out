@@ -1,0 +1,16 @@
+eight microsteps across one full step:
+  microstep 0: A +1.06 A  B +1.06 A  heat 4.5 W
+  microstep 2: A +0.57 A  B +1.39 A  heat 4.5 W
+  microstep 4: A +0.00 A  B +1.50 A  heat 4.5 W
+  microstep 6: A -0.57 A  B +1.39 A  heat 4.5 W
+  microstep 8: A -1.06 A  B +1.06 A  heat 4.5 W
+torque from moving the target by one microstep:
+  1/1 : 1.500 N·m
+  1/2 : 1.061 N·m
+  1/4 : 0.574 N·m
+  1/8 : 0.293 N·m
+  1/16: 0.147 N·m
+  1/32: 0.074 N·m
+load 0.100 N·m: shaft sits 0.076 degrees back (0.7 microsteps of 1/16)
+load 0.500 N·m: shaft sits 0.389 degrees back (3.5 microsteps of 1/16)
+load 0.981 N·m: shaft sits 0.817 degrees back (7.3 microsteps of 1/16)

@@ -28,3 +28,30 @@
   .sheets .ex { padding-left: 44px; padding-right: 16px; }
   .sheets .lead > p, .sheets .lead > ul, .sheets .lead > ol { padding-inline: 8px; }
 }
+
+/* Drawings: ink, accent and soft fills follow the theme. */
+.draw svg { display: block; width: 100%; height: auto; max-width: 640px; margin: 0 auto; color: var(--ink); font-family: var(--mono); }
+.draw text { fill: var(--ink); font-size: 13px; }
+.draw .dim { fill: var(--ink-3); font-size: 11.5px; }
+.draw .line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.draw .axis { fill: none; stroke: var(--rule-2); stroke-width: 1.2; }
+.draw .dash { stroke-dasharray: 5 5; }
+.draw .accent { fill: none; stroke: var(--orange); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.draw .second { fill: none; stroke: #D98200; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.draw .box { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+.draw .soft { fill: color-mix(in srgb, var(--orange) 14%, var(--card)); stroke: var(--ink); stroke-width: 1.5; }
+.draw .fill-ink { fill: var(--ink); stroke: none; }
+.draw .fill-accent { fill: var(--orange); stroke: none; }
+.draw text.t-accent { fill: var(--orange-ink); }
+.draw text.t-second { fill: #9A5B00; }
+:root[data-theme="dark"] .draw text.t-second { fill: #F0A93C; }
+.predict { margin: 28px 0; padding: 20px 22px; border: 1.5px dashed var(--rule-2); border-radius: 14px; }
+.predict .eyebrow { margin: 0 0 6px; font: 700 13px var(--sans); color: var(--orange-ink); }
+.prose .predict .q { margin: 0 0 12px; font-weight: 500; }
+.predict summary { cursor: pointer; font: 600 14.5px var(--sans); color: var(--orange-ink); }
+.predict .reveal { margin-top: 14px; }
+.run { margin: 28px 0; border: 1px solid var(--rule-2); border-radius: 14px; overflow: hidden; }
+.prose .run .run-head { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 16px; font-size: 14px; background: var(--card-2); }
+.run pre, .run .codewrap pre { margin: 0; border-radius: 0; }
+.prose .run .run-label { margin: 0; padding: 8px 16px 0; font: 700 12px var(--sans); color: var(--ink-3); background: var(--card-2); }
+.prose .run .run-out { margin: 0; padding: 8px 16px 14px; border-radius: 0; background: var(--card-2); color: var(--ink); font: 13px/1.6 var(--mono); overflow-x: auto; }

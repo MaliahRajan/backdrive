@@ -1,0 +1,3 @@
+asked    20: naive torque +1.75 N·m | guarded target 20 deg, torque +1.75 N·m
+asked   300: naive torque +2.00 N·m | guarded target 90 deg, torque +2.00 N·m
+asked   nan: naive torque +2.00 N·m | guarded target rejected, torque +0.00 N·m

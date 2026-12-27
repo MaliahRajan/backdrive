@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="16" y="56" width="104" height="52" rx="8"/>
+<text x="68.0" y="82.0" text-anchor="middle">target</text>
+<text class="dim" x="68.0" y="99.0" text-anchor="middle">30 deg</text>
+<rect class="soft" x="168" y="56" width="136" height="52" rx="8"/>
+<text x="236.0" y="82.0" text-anchor="middle">plan</text>
+<text class="dim" x="236.0" y="99.0" text-anchor="middle">uses a model</text>
+<rect class="box" x="360" y="56" width="104" height="52" rx="8"/>
+<text x="412.0" y="82.0" text-anchor="middle">motor</text>
+<text class="dim" x="412.0" y="99.0" text-anchor="middle">torque</text>
+<rect class="box" x="520" y="56" width="104" height="52" rx="8"/>
+<text x="572.0" y="82.0" text-anchor="middle">joint</text>
+<text class="dim" x="572.0" y="99.0" text-anchor="middle">angle</text>
+<line class="line" x1="120.0" y1="82.0" x2="168.0" y2="82.0"/>
+<path class="line" d="M161.0 85.8 L168.0 82.0 L161.0 78.2"/>
+<line class="line" x1="304.0" y1="82.0" x2="360.0" y2="82.0"/>
+<path class="line" d="M353.0 85.8 L360.0 82.0 L353.0 78.2"/>
+<line class="line" x1="464.0" y1="82.0" x2="520.0" y2="82.0"/>
+<path class="line" d="M513.0 85.8 L520.0 82.0 L513.0 78.2"/>
+<line class="line" x1="572.0" y1="20.0" x2="572.0" y2="56.0"/>
+<path class="line" d="M568.2 49.0 L572.0 56.0 L575.8 49.0"/>
+<text class="dim" x="560.0" y="30.0" text-anchor="end">disturbance</text>
+<line class="line" x1="572.0" y1="108.0" x2="572.0" y2="140.0"/>
+<path class="line" d="M568.2 133.0 L572.0 140.0 L575.8 133.0"/>
+<text class="dim" x="572.0" y="160.0" text-anchor="middle">nobody looks</text>
+</svg>

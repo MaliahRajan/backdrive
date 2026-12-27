@@ -1,0 +1,6 @@
+filter   0 ms: jitter 0.540 N·m rms, overshoot  0%, settled after 0.59 s
+filter   5 ms: jitter 0.067 N·m rms, overshoot  0%, settled after 0.61 s
+filter  20 ms: jitter 0.018 N·m rms, overshoot  0%, settled after 0.68 s
+filter 100 ms: jitter 0.004 N·m rms, overshoot  0%, settled after 0.94 s
+filter 200 ms: jitter 0.002 N·m rms, overshoot  6%, settled after 1.49 s
+filter 400 ms: jitter 0.001 N·m rms, overshoot 25%, settled after 2.20 s

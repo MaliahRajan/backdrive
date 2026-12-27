@@ -15,7 +15,7 @@ pip install dynamixel-sdk
 ```
 
 2. Check the servo's datasheet page for voltage, then connect it. Keep fingers clear of the horn.
-3. Save and run this, with your port name. It assumes ID 1 and 57600 baud.
+3. Leave the horn empty, then save and run this with your port name. It assumes ID 1, 57600 baud and position mode. It limits speed and drive **before** switching torque on. It has not been run on hardware.
 
 ```python
 import time
@@ -23,16 +23,30 @@ from dynamixel_sdk import PortHandler, PacketHandler
 
 port = PortHandler('/dev/ttyUSB0')
 bus = PacketHandler(2.0)
-assert port.openPort() and port.setBaudRate(57600)
-bus.write1ByteTxRx(port, 1, 64, 1)
+
+def check(result, error):
+    if result != 0:
+        raise RuntimeError(bus.getTxRxResult(result))
+    if error != 0:
+        raise RuntimeError(bus.getRxPacketError(error))
+
+if not (port.openPort() and port.setBaudRate(57600)):
+    raise SystemExit('could not open the port')
 try:
-    for goal in [1024, 3072] * 3:
-        bus.write4ByteTxRx(port, 1, 116, goal)
-        time.sleep(1.5)
+    mode, result, error = bus.read1ByteTxRx(port, 1, 11)
+    check(result, error)
+    assert mode == 3, 'set position control mode first'
+    check(*bus.write4ByteTxRx(port, 1, 112, 33))    # about 45 deg/s
+    check(*bus.write2ByteTxRx(port, 1, 100, 300))   # limited drive
+    check(*bus.write1ByteTxRx(port, 1, 64, 1))      # torque on
+    for goal in [1024, 3072] * 3:                   # 90 and 270 degrees
+        check(*bus.write4ByteTxRx(port, 1, 116, goal))
+        time.sleep(5)                               # 180 degrees takes about 4 s
         pos, result, error = bus.read4ByteTxRx(port, 1, 132)
-        print(goal, pos, result, error)
+        check(result, error)
+        print(goal, pos)
 finally:
-    bus.write1ByteTxRx(port, 1, 64, 0)
+    bus.write1ByteTxRx(port, 1, 64, 0)              # torque off
     port.closePort()
 ```
 

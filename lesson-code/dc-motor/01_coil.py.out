@@ -1,0 +1,6 @@
+Kt = 0.0100 N·m per amp
+0.25 A gives  2.5 mN·m
+0.50 A gives  5.0 mN·m
+1.00 A gives 10.0 mN·m
+2.00 A gives 20.0 mN·m
+current to hold 0.981 N·m with no gears: 98 A

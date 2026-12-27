@@ -1,0 +1,12 @@
+Step 1, P only
+  Kp 1 Ki  0 Kd 0.0: rise never, overshoot 0%, settle never, error 52.1 deg
+  Kp 2 Ki  0 Kd 0.0: rise never, overshoot 0%, settle never, error 28.4 deg
+  Kp 4 Ki  0 Kd 0.0: still swinging after 8 s
+Step 2, add D
+  Kp 6 Ki  0 Kd 0.1: rise 0.09 s, overshoot 30%, settle never, error 8.8 deg
+  Kp 6 Ki  0 Kd 0.2: rise 0.10 s, overshoot 8%, settle never, error 8.7 deg
+  Kp 6 Ki  0 Kd 0.3: rise 0.13 s, overshoot 0%, settle never, error 8.7 deg
+Step 3, add I
+  Kp 6 Ki  4 Kd 0.3: rise 0.12 s, overshoot 0%, settle 3.54 s, error 0.0 deg
+  Kp 6 Ki 12 Kd 0.3: rise 0.10 s, overshoot 10%, settle 0.98 s, error 0.0 deg
+  Kp 6 Ki 40 Kd 0.3: rise 0.08 s, overshoot 50%, settle 1.68 s, error 0.0 deg

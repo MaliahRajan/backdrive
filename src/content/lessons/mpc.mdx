@@ -1,0 +1,244 @@
+---
+full: true
+title: "Model predictive"
+em: "control"
+summary: "Plan a short future with a model, respect the motor's limits inside the plan, send only the first step, then plan again."
+minutes: 45
+parts:
+  - { title: "Plan ahead, act once", goal: "Predict what a sequence of torques will do, and put a price on it." }
+  - { title: "Limits inside the plan", goal: "Make a controller brake in time and obey torque and speed limits." }
+  - { title: "Solving it in time", goal: "Turn the plan into a small optimisation problem and choose a horizon." }
+  - { title: "Where it helps and where it breaks", goal: "Compare MPC with LQR fairly, and handle model error and impossible limits." }
+remember:
+  - "MPC plans many torques, sends the first one, and plans again from a fresh measurement."
+  - "Its main advantage over LQR is that limits are part of the decision."
+  - "A terminal cost taken from LQR lets a short horizon behave like a long one."
+  - "The model, the solve time and the case with no valid plan all have to be handled on purpose."
+recap:
+  - { head: "The loop", points: ["Read the state", "Find the cheapest N torques that obey the limits", "Send the first, discard the rest"] }
+  - { head: "The problem", points: ["Model predicts the states", "Q and R price error and effort", "A quadratic programme with bounds"] }
+  - { head: "The cost", points: ["An optimisation every period", "A longer horizon means more work", "Needs a fallback when no plan exists"] }
+glossary:
+  - { term: "Horizon", def: "The number of steps the controller plans ahead, N." }
+  - { term: "Receding horizon", def: "Planning N steps, using the first, then planning N steps again from the new state." }
+  - { term: "Constraint", def: "A limit the plan must obey, such as a largest torque or speed." }
+  - { term: "Quadratic programme", def: "Minimising a squared-term cost subject to straight-line limits." }
+  - { term: "Terminal cost", def: "A price on the last planned state, standing for everything after the horizon." }
+  - { term: "Infeasible", def: "Having no solution that satisfies every constraint." }
+  - { term: "Offset", def: "A lasting gap from the target caused by something the model leaves out." }
+tryIt:
+  need: ["Python 3 with NumPy and SciPy", "The five programs shown on this page"]
+  look: ["Change the torque limit in Planner and in run from 0.2 to 0.1", "Lower the speed limit to 1 rad/s and measure the settling time", "Time one call to solve with time.perf_counter on your own computer"]
+watch:
+  - { title: "Why Use Model Predictive Control? | Understanding MPC, Part 1", url: "https://www.youtube.com/watch?v=8U0xiOkDcmw", by: "MATLAB", note: "The first part of a MathWorks series, on why you would choose MPC." }
+  - { title: "Model Predictive Control", url: "https://www.youtube.com/watch?v=YwodGM2eoy4", by: "Steve Brunton", note: "A second explanation of the whole idea, useful after this lesson." }
+links:
+  - { title: "Model Predictive Control: Theory, Computation, and Design", url: "https://sites.engineering.ucsb.edu/~jbraw/mpc/", note: "The authors' page for the standard textbook by Rawlings, Mayne and Diehl." }
+  - { title: "OSQP: an operator splitting solver for quadratic programs", url: "https://arxiv.org/abs/1711.08013", note: "The method behind a widely used solver; the small ADMM loop here is a simple relative of it." }
+  - { title: "Fast Model Predictive Control Using Online Optimization", url: "https://web.stanford.edu/~boyd/papers/fast_mpc.html", note: "Wang and Boyd on using the structure of the problem to solve it quickly." }
+  - { title: "acados documentation", url: "https://docs.acados.org/", note: "Software for fast and embedded optimal control, including nonlinear models." }
+  - { title: "Underactuated Robotics: trajectory optimisation", url: "https://underactuated.mit.edu/trajopt.html", note: "Free MIT course notes that connect planning, LQR and MPC." }
+---
+
+A robot joint sits at 0 and you ask it to move to 1 radian, about 57 degrees. Its motor gives at most 0.2 N·m. You also promised the person working beside it that it will never turn faster than 2 radians per second.
+
+The controller from the previous lesson, **LQR**, gives a formula: torque = −K × state. It has no line anywhere that mentions 0.2 N·m or 2 rad/s. You can cut its output off at the motor's limit, but the formula still believes it has all the torque it asks for, so it starts braking too late. Speed it cannot cap at all, except by making the whole controller gentle.
+
+What you would do by hand is look ahead: push hard now, start braking there, stay under the speed limit on the way. **Model predictive control**, or MPC, makes the computer do exactly that, many times a second.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The joint is the one from the control lessons: a 0.5 kg weight on a 0.2 m rod, so its inertia J is 0.02 kg·m², with friction b = 0.05 N·m·s/rad. It moves flat on a table, so gravity does not act on the motion.
+
+Its **state** is the two numbers that describe it at one instant. Here they are the angle error e (measured angle minus target, in radians) and the speed ω (radians per second). Write them together as x = [e, ω]. The controller decides every T = 0.02 s and holds the torque u until the next decision. As in the state-space lesson, the state one period later is:
+
+x<sub>next</sub> = A x + B u
+
+These are the discrete-time matrices that the LQR lesson calls A<sub>d</sub> and B<sub>d</sub>; the small d is dropped here. A is a 2 × 2 table of numbers saying how the joint drifts on its own. B is a pair of numbers saying what each newton metre adds. Together they are the **model**.
+
+<Example k="1.1" title="One step into the future" problem="The joint is 1 rad short of the target and at rest, so x = [−1, 0]. With A = [[1, 0.01951], [0, 0.95123]] and B = [0.00984, 0.97541], where is it after one period of 0.2 N·m?" steps={[{ do: 'New error', math: '−1 + 0.01951 × 0 + 0.00984 × 0.2 = −0.998 rad' }, { do: 'New speed', math: '0 + 0.95123 × 0 + 0.97541 × 0.2 = 0.195 rad/s' }, { do: 'Price the result', math: '10 × 0.998² + 0.01 × 0.195² + 0.1 × 0.2² = 9.965', why: 'These weights are explained just below.' }]} answer="2 mrad closer, now moving at 0.195 rad/s, at a cost of 9.965 for this step." />
+
+Apply the model again to that result, and again, and you have predicted a whole future from a list of torques. The list is a **plan**, and the number of steps in it is the **horizon**, N.
+
+<Term name="Horizon">How many steps ahead the controller plans. With 25 steps of 20 ms, it looks half a second ahead.</Term>
+
+To choose between plans you need a score. Use the same kind of cost as LQR: for every planned step, add
+
+10 × e² + 0.01 × ω² + 0.1 × u²
+
+The first term makes being away from the target expensive, the second discourages speed a little, and the third charges for torque. The weights on the first two form the matrix **Q** and the last is **R**. Squares make large mistakes count much more than small ones, and ignore the sign. Lower is better.
+
+<Predict q="Three plans, each half a second long: do nothing; push 0.2 N·m the whole time; or push for 14 steps and then brake. Which is cheapest?">
+
+**Push all the way.** It costs 131.1, against 143.8 for push then brake and 250.0 for doing nothing. The joint is still 0.14 rad short when the half second ends, so braking inside this window would only keep it far from the target for longer.
+
+</Predict>
+
+<Run file="mpc/01_predict.py" title="Three plans and their prices" />
+
+<Figure n={1} src="mpc/plans" alt="Predicted angle error over half a second for three plans. Doing nothing stays at minus 1 radian, push then brake levels off near minus 0.5, and pushing all the way reaches minus 0.14." caption="Each plan gives a different predicted future. The model lets you compare them without moving the robot." />
+
+MPC searches for the cheapest plan of all, not just the best of three. Then comes the part that makes it feedback. It sends **only the first torque**, waits one period, measures the joint again and plans all 25 steps afresh.
+
+<Figure n={2} src="mpc/loop" alt="A loop: read the state, plan N torques using model, cost and limits, send the first torque and drop the rest, wait one period and repeat." caption="The plan is thrown away after one step. Its job was to choose that step well." />
+
+<Term name="Receding horizon">Plan N steps, use one, then plan N steps again from where you now are. The end of the plan moves forward with time.</Term>
+
+Why discard 24 carefully chosen torques? Because the real joint never does exactly what the model said. A person bumps it, the friction differs, a cable drags. Replanning from a measurement absorbs all of that. In the program behind the next figure, a knock at 0.24 s removes 2 rad/s of speed. The first plan is useless from that moment, and the next one simply starts from the new situation.
+
+<Figure n={3} src="mpc/receding" alt="Angle against time. The first plan continues smoothly upward, but the joint is knocked at 0.24 seconds; a new dashed plan made after the knock follows what then happens." caption="The plan made before the knock was never going to happen. The one made after it follows the joint closely." />
+
+<Turn id="mpc:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A limit the plan must obey is called a **constraint**. The motor's is −0.2 ≤ u ≤ 0.2 for every planned torque. The search is only allowed to consider plans that obey it.
+
+<Term name="Constraint">A rule the answer must satisfy, such as a largest torque. A cost says what you prefer; a constraint says what is forbidden.</Term>
+
+Look at how badly the unlimited formula ignores this. For this model and these weights, LQR's gain is 7.208 N·m per radian of error and 0.540 per rad/s of speed.
+
+<Example k="2.1" title="What LQR asks for at the start" problem="The joint is at rest, 1 rad short. What torque does LQR request, and what does it get?" steps={[{ do: 'Apply the gain to the state', math: 'u = −(7.208 × (−1) + 0.540 × 0) = 7.208 N·m' }, { do: 'Clip to the motor limit', math: '7.208 → 0.2 N·m' }, { do: 'Compare', math: '7.208 / 0.2 ≈ 36', why: 'LQR chose its whole braking schedule assuming 36 times more torque than exists.' }]} answer="It asks for 7.208 N·m and receives 0.2." />
+
+Full torque at the start is correct either way. The difference is at the end, when the joint has to stop.
+
+<Predict q="Both controllers use the same model and the same weights. One is LQR with its output clipped, the other is MPC with the torque limit in the plan. Which starts braking first?">
+
+**MPC.** Its predictions use only torques the motor can give, so it sees that stopping takes a long time and starts early. It overshoots 1.7% and has settled by 0.60 s. Clipped LQR overshoots 9.1% and takes 0.86 s.
+
+</Predict>
+
+<Run file="mpc/03_loop.py" title="Clipped LQR against MPC" />
+
+Here "settled" means the angle stays within 0.02 rad of the target from then on. The program imports the planner, which Part 3 builds.
+
+<Figure n={4} src="mpc/angle" alt="Angle against time. Clipped LQR rises past the 1 radian target to about 1.09 before returning; MPC arrives with very little overshoot." caption="The same move, the same motor. The one that knew about the limit arrives cleanly." />
+
+<Figure n={5} src="mpc/torque" alt="Torque against time for both controllers, limited to 0.2 newton metres. MPC switches from full forward to full reverse slightly before clipped LQR and finishes sooner." caption="Both use full torque. MPC changes to braking one step earlier, and it can release the brake sooner." />
+
+One step of 20 ms is a small change in timing with a large effect, because the joint is moving at nearly 3 rad/s. In that time it travels about 3 degrees.
+
+Now add the promise about speed. The speed at any planned step is something the model can predict from the torques, so |ω| ≤ 2 is one more set of constraints on the plan.
+
+<Example k="2.2" title="A speed limit is a torque limit in disguise" problem="The joint turns at 1.9 rad/s. The next speed is 0.95123 × ω + 0.97541 × u. Which torques keep it at or below 2 rad/s?" steps={[{ do: 'Find the speed with no torque', math: '0.95123 × 1.9 = 1.807 rad/s' }, { do: 'Find the room left', math: '2 − 1.807 = 0.193 rad/s' }, { do: 'Divide by what 1 N·m adds', math: 'u ≤ 0.193 / 0.97541 = 0.198 N·m' }]} answer="Any torque up to 0.198 N·m, slightly less than the motor's 0.2." />
+
+For one step that is easy. MPC handles it for all 25 steps at once, where each speed depends on every torque before it.
+
+<Figure n={6} src="mpc/speed" alt="Speed against time. Without a speed limit the speed peaks near 2.7 radians per second; with the limit it rises to 2, stays flat there, and then falls." caption="With the limit in the plan, the speed climbs to 2 rad/s, rides along it and then brakes. No separate mode or switch was written." />
+
+The limited move settles at 0.66 s instead of 0.60 s, a small price. These limits hold for the model's predictions. A knock or a wrong model can still push the real speed over, so a robot near people also needs the independent protections in the saturation and safety lesson.
+
+<Turn id="mpc:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+How does a computer search all possible plans? Put the 25 torques in one list, U. Every predicted state is the drift from the present state plus the added effect of each torque:
+
+X = S<sub>x</sub> x + S<sub>u</sub> U
+
+S<sub>x</sub> and S<sub>u</sub> are fixed tables built from powers of A and from B. Substitute this into the cost and it becomes:
+
+cost = ½ U′H U + f′U + a constant
+
+The mark ′ means transpose: a column of numbers laid on its side so that the multiplication works. H is a fixed 25 × 25 table and f = F x changes with the measured state. In one dimension this is a parabola, a single bowl; here it is a bowl in 25 directions. The torque and speed limits are straight-line bounds on U. Minimising a bowl inside straight walls is a **quadratic programme**, or QP.
+
+<Term name="Quadratic programme">An optimisation with a squared-term cost and straight-line constraints. With a bowl-shaped cost like this one there is a single best answer, and reliable methods find it.</Term>
+
+The program below uses a method called ADMM. It repeats three cheap moves:
+
+1. Find the bottom of the bowl, with a gentle pull towards a second copy of the answer, z.
+2. Clip the copy z so that it obeys every limit.
+3. Record how much the two disagree in y, and use that to pull harder next time.
+
+It stops when the plan and the clipped copy agree to within a millionth and have stopped moving.
+
+<Predict q="The limit is 0.2 N·m and the first plan looks half a second ahead from 1 rad away. How many of its 25 torques do you expect to be braking torques?">
+
+Only **one**, the last: −0.082 N·m. The others are flat out at +0.2. The brake belongs mostly beyond this window. As the joint gets closer, later plans contain more of it.
+
+</Predict>
+
+<Run file="mpc/02_plan.py" title="The first plan, checked against SciPy" />
+
+The last lines are a check worth copying: the same problem goes to SciPy's general optimiser, and the two answers agree. Never trust a solver you wrote until something independent agrees with it.
+
+That single negative torque at the end comes from the **terminal cost**. The plan stops after half a second but the joint does not. So the last planned state is priced with LQR's matrix P, from the Riccati iteration in the LQR lesson. P says what it costs, at best, to carry on from that state for ever. A state that is close to the target but rushing past it is priced accordingly.
+
+<Term name="Terminal cost">A price on the final state of the plan that stands in for everything after the horizon.</Term>
+
+P also gives a neat test. When no limit is touched, MPC with this terminal cost chooses exactly the LQR torque, even with a horizon of five steps. The next program confirms it, then shortens and lengthens the horizon.
+
+<Run file="mpc/04_horizon.py" title="How far ahead is far enough?" />
+
+<Figure n={7} src="mpc/horizon" alt="Angle against time with no terminal cost. A horizon of 3 steps overshoots most, 8 steps less, and 25 steps hardly at all." caption="Without a terminal cost, a short horizon sees the target too late to brake for it. A horizon of 25 steps sees the whole arrival." />
+
+Two lessons are in the table. Past 12 steps nothing improves, so more horizon is only more work. And the terminal cost rescues short horizons: at 8 steps it cuts the overshoot from 5.6% to 2.3%. A sensible starting horizon covers the time the system needs to brake from its top speed. Then test.
+
+The right-hand column counts multiplications in one ADMM iteration when the tables are stored in full, which grows with the square of N.
+
+<Example k="3.1" title="Will it fit in the loop?" problem="The first plan with N = 25 took 360 iterations of about 1875 multiplications. Suppose a processor manages 100 million a second (a round number for this sum, not a particular chip). Does it fit in 20 ms?" steps={[{ do: 'Total the multiplications', math: '360 × 1875 = 675,000' }, { do: 'Divide by the rate', math: '675,000 / 100,000,000 = 6.75 ms' }, { do: 'Compare with the period', math: '6.75 ms of 20 ms', why: 'Sensor reading, communication and other tasks need the rest.' }]} answer="It fits in this estimate, using about a third of the period. Measure the worst case on the real target before relying on it." />
+
+Real solvers do much better than this small loop. They start from the previous plan, which is already nearly right, and use the pattern of zeros in the tables. The lab on this page does the first of those. Code generators and libraries such as OSQP and acados exist so that you do not have to write this yourself.
+
+<Lab id="mpc-horizon" title="Plan ahead" note="The same model and solver as the programs, running in your browser. The speed limit starts at 4 rad/s, high enough to have no effect. This is a simulation, not a real motor." />
+
+<Turn id="mpc:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+The comparison in Part 2 flattered MPC. LQR was tuned as if torque were plentiful. A careful engineer would charge more for torque, raising R until the gain is gentle enough to live within the limit.
+
+<Predict q="Raise LQR's R from 0.1 to 1, which makes it much gentler. On the 1 rad move with only a torque limit, how far behind MPC is it?">
+
+**Not behind at all.** It settles in 0.60 s, the same as MPC, with 1.6% overshoot against 1.7%. On one joint with one limit and one typical move, a well-tuned LQR is very hard to beat.
+
+</Predict>
+
+<Run file="mpc/05_reality.py" title="Three honest tests" />
+
+The difference shows when the job changes. With the torque limit alone the two stay close at every step size. Add the speed limit and they separate. LQR can only slow down by being gentle everywhere. Made gentle enough to keep the 1 rad move under 2 rad/s, it takes 0.60 s for a tiny 0.2 rad move that MPC finishes in 0.24 s, and it still reaches 2.98 rad/s on the 2 rad move. MPC is quick on small moves and holds the limit on large ones, with one set of weights.
+
+The second test adds a steady load of −0.1 N·m that the model does not contain, as from a dragging cable. MPC settles at 0.986 rad, short of the target: an **offset**. Planning does not cure a wrong model. At the target the plan believes zero torque will hold the joint.
+
+The cure is to estimate the missing torque. Compare the speed the joint reached with the speed the model expected, turn the surprise into a torque d, and include d in the model. The program learns the value −0.100 and reaches the target.
+
+<Figure n={8} src="mpc/load" alt="Angle near the target from 0.8 to 2 seconds. Without a load estimate the joint stays at 0.986 radians; with the estimate it reaches 1.000." caption="Feedback alone leaves a gap. Telling the model about the load removes it." />
+
+<Term name="Offset">A gap that remains at rest because something real is missing from the model.</Term>
+
+The third test is the one that surprises people. A knock leaves the joint at 3 rad/s. The limit says 2. Even full braking only reaches 2.66 rad/s in one step, so **no plan satisfies the constraints**. The problem is **infeasible**, and a solver has nothing to return.
+
+Decide what happens then before it happens. Common choices are to make state limits **soft**, meaning a large extra cost for exceeding them instead of a ban, and to have a tested fallback controller for a failed or late solve. Torque limits stay hard, because the motor enforces them anyway. The programs here simply raise an error, which is acceptable in a simulation and not on a robot.
+
+Gravity raises another issue. Stand this arm upright and the gravity torque depends on the cosine of the angle, so the model is no longer of the form A x + B u. You can compute the gravity torque and add it separately, as in the feedforward lesson, shrinking the torque left for the plan. You can linearise the model around the present state at every step. Or you can solve the curved problem directly, which is **nonlinear MPC**: more faithful, more expensive, and with no guarantee that the solver finds the best plan.
+
+| Choose | When |
+| --- | --- |
+| PID | One joint, no good model, limits rarely reached |
+| LQR | A good linear model, several states, limits rarely active, very little computing |
+| MPC | Limits matter often, a known future target can be used, and you can afford a solve every period |
+
+MPC also uses a future you already know. If the target will change in 0.3 s, put the changing targets into the plan and it begins moving early. PID and LQR, fed only the present target, cannot.
+
+<Turn id="mpc:t4" />
+
+</Part>
+
+<Meet interview="“Your LQR overshoots on large moves but is fine on small ones. Why, and what would you do?” Say that the motor saturates, so the applied torque is not what the gain assumed. Offer a gentler gain or a planned reference first, then MPC if limits are active often. Mention the horizon, the terminal cost, solve time and infeasibility." job="Before closing an MPC loop on hardware, log how long each solve takes and look at the worst one, not the average. Keep the drive's own current and speed limits on, give the joint a fallback for a missed deadline, and test with a low torque limit and nothing in reach.">
+
+The control loop around the planner is short. The work is in the model, the solver and everything that happens when they fail.
+
+```python
+plan, _ = planner.solve(read_state() - target_state)
+set_torque(float(np.clip(plan[0], -limit, limit)))
+```
+
+`read_state` and `set_torque` stand for whatever your hardware provides, and `target_state` is [target angle, 0]. These lines have not been run on a physical robot. Every result in this lesson comes from simulating the same simple model the controller uses, apart from the knock and the added load, so real hardware will do worse.
+
+</Meet>

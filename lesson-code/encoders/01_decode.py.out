@@ -1,0 +1,16 @@
+00 -> 10  step +1  count 1
+10 -> 11  step +1  count 2
+11 -> 01  step +1  count 3
+01 -> 00  step +1  count 4
+00 -> 10  step +1  count 5
+10 -> 11  step +1  count 6
+11 -> 10  step -1  count 5
+10 -> 00  step -1  count 4
+
+2 turns per second, 2000 counts per turn: 4000 true counts in one second
+looked 20000 times: count   4000, impossible jumps 0
+looked  5000 times: count   4000, impossible jumps 0
+looked  3000 times: count   2000, impossible jumps 1000
+looked  2000 times: count      0, impossible jumps 2000
+looked  1600 times: count   -800, impossible jumps 800
+looked  1300 times: count  -1200, impossible jumps 0

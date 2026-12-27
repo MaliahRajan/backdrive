@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="250.0" cy="180.0" r="110"/>
+<line class="axis" x1="70.0" y1="180.0" x2="430.0" y2="180.0"/>
+<line class="axis" x1="250.0" y1="20.0" x2="250.0" y2="340.0"/>
+<text class="dim" x="258.0" y="62.0" text-anchor="start">size 1</text>
+<text class="dim" x="306.0" y="250.0" text-anchor="middle">inside: stable</text>
+<circle class="box" cx="343.4" cy="180.0" r="5"/>
+<circle class="box" cx="331.2" cy="180.0" r="5"/>
+<circle class="fill-accent" cx="310.7" cy="180.0" r="6"/>
+<circle class="fill-accent" cx="209.5" cy="180.0" r="6"/>
+<circle class="soft" cx="295.7" cy="180.0" r="8"/>
+<circle class="soft" cx="104.8" cy="180.0" r="8"/>
+<circle class="box" cx="470.0" cy="100.0" r="5"/>
+<text x="486.0" y="104.0" text-anchor="start">T = 10 ms</text>
+<circle class="fill-accent" cx="470.0" cy="130.0" r="6"/>
+<text x="486.0" y="134.0" text-anchor="start">T = 40 ms</text>
+<circle class="soft" cx="470.0" cy="160.0" r="8"/>
+<text x="486.0" y="164.0" text-anchor="start">T = 60 ms</text>
+</svg>

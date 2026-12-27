@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<path class="accent" d="M110.0 70.0 L132.0 70.0 L132.0 36.0 L154.0 36.0 L154.0 70.0 L572.0 70.0 L572.0 36.0 L594.0 36.0 L594.0 70.0 L616.0 70.0"/>
+<text x="96.0" y="60.0" text-anchor="end">1.0 ms</text>
+<text class="dim" x="352.0" y="60.0" text-anchor="middle">0 degrees</text>
+<path class="accent" d="M110.0 145.0 L132.0 145.0 L132.0 111.0 L165.0 111.0 L165.0 145.0 L572.0 145.0 L572.0 111.0 L605.0 111.0 L605.0 145.0 L616.0 145.0"/>
+<text x="96.0" y="135.0" text-anchor="end">1.5 ms</text>
+<text class="dim" x="352.0" y="135.0" text-anchor="middle">90 degrees</text>
+<path class="accent" d="M110.0 220.0 L132.0 220.0 L132.0 186.0 L176.0 186.0 L176.0 220.0 L572.0 220.0 L572.0 186.0 L616.0 186.0 L616.0 220.0 L616.0 220.0"/>
+<text x="96.0" y="210.0" text-anchor="end">2.0 ms</text>
+<text class="dim" x="352.0" y="210.0" text-anchor="middle">180 degrees</text>
+<line class="line" x1="132.0" y1="242.0" x2="572.0" y2="242.0"/>
+<path class="line" d="M565.0 245.8 L572.0 242.0 L565.0 238.2"/>
+<line class="line" x1="572.0" y1="242.0" x2="132.0" y2="242.0"/>
+<path class="line" d="M139.0 238.2 L132.0 242.0 L139.0 245.8"/>
+<text class="dim" x="352.0" y="262.0" text-anchor="middle">20 ms from one pulse to the next</text>
+</svg>

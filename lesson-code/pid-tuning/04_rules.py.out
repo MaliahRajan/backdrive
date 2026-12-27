@@ -1,0 +1,9 @@
+classic: Kp 1.59, Ki 5.71, Kd 0.111
+  lying flat: rise 0.13 s, overshoot 79%, settle 3.13 s, error 0.0 deg
+  upright   : still swinging after 8 s
+some overshoot: Kp 0.88, Ki 3.14, Kd 0.163
+  lying flat: rise 0.20 s, overshoot 57%, settle 2.78 s, error 0.0 deg
+  upright   : still swinging after 8 s
+no overshoot: Kp 0.53, Ki 1.90, Kd 0.099
+  lying flat: rise 0.23 s, overshoot 72%, settle 4.76 s, error 0.0 deg
+  upright   : still swinging after 8 s

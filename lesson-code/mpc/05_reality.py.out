@@ -1,0 +1,13 @@
+Torque limit only (LQR with R = 1):
+step      LQR: top, settled      MPC: top, settled
+0.2 rad   1.01 rad/s 0.28 s     1.29 rad/s 0.24 s
+1.0 rad   2.67 rad/s 0.60 s     2.73 rad/s 0.60 s
+2.0 rad   3.37 rad/s 1.14 s     3.37 rad/s 1.06 s
+Also a 2 rad/s limit (LQR with R = 50, gentle enough for 1 rad):
+step      LQR: top, settled      MPC: top, settled
+0.2 rad   0.41 rad/s 0.60 s     1.29 rad/s 0.24 s
+1.0 rad   1.93 rad/s 1.26 s     2.00 rad/s 0.66 s
+2.0 rad   2.98 rad/s 1.66 s     2.00 rad/s 1.16 s
+load, estimate off: ends at 0.986 rad, believes the load is +0.000 N·m
+load, estimate on : ends at 1.000 rad, believes the load is -0.100 N·m
+full braking for one step: 3.00 -> 2.66 rad/s, so no plan obeys a 2 rad/s limit

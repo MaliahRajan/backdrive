@@ -1,0 +1,6 @@
+no torque limit
+  on error      : first request  176.0 N·m, next -1.32 N·m, highest angle 0.537 rad
+  on measurement: first request    1.0 N·m, next  0.99 N·m, highest angle 0.500 rad
+torque limited to 0.6 N·m
+  on error      : first request  176.0 N·m, next  0.99 N·m, highest angle 0.500 rad
+  on measurement: first request    1.0 N·m, next  0.99 N·m, highest angle 0.500 rad

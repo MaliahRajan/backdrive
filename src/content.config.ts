@@ -2,19 +2,21 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const link = z.object({ title: z.string(), url: z.url() });
+const link = z.object({ title: z.string(), url: z.url(), note: z.string().optional() });
 
 const lessons = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/lessons' }),
   schema: z.object({
-    order: z.number().int(),
-    module: z.enum(['build', 'simulate', 'ship']),
+    /** Module and position come from src/data/curriculum.ts. */
+    /** Set once the lesson is written to the full standard; scripts/check-lessons.mjs then enforces it. */
+    full: z.boolean().default(false),
     /** The heading is `title` followed by `em` in italic. */
     title: z.string(),
     em: z.string(),
     summary: z.string(),
     minutes: z.number(),
-    repo: z.object({ name: z.string(), url: z.url(), license: z.string() }),
+    repo: z.object({ name: z.string(), url: z.url(), license: z.string() }).optional(),
+    watch: z.array(z.object({ title: z.string(), url: z.url(), by: z.string(), note: z.string() })).default([]),
     parts: z.array(z.object({ title: z.string(), goal: z.string() })).min(3).max(4),
     remember: z.array(z.string()).min(3),
     recap: z.array(z.object({ head: z.string(), points: z.array(z.string()) })),

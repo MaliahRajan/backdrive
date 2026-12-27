@@ -1,0 +1,5 @@
+true speed 0.5 rad/s
+period     1 ms: one count = 3.142 rad/s, readings from 0.000 to 3.142, mean 0.500
+period    10 ms: one count = 0.314 rad/s, readings from 0.314 to 0.628, mean 0.500
+period   100 ms: one count = 0.031 rad/s, readings from 0.471 to 0.503, mean 0.500
+timing one count: 6283 microseconds, speed 0.5000 rad/s

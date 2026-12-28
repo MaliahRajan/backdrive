@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="180" y="200" width="120" height="26" rx="8"/>
+<circle class="box" cx="204.0" cy="234.0" r="9"/>
+<circle class="box" cx="276.0" cy="234.0" r="9"/>
+<line class="accent" x1="240.0" y1="200.0" x2="240.0" y2="62.7"/>
+<path class="accent" d="M243.8 69.7 L240.0 62.7 L236.2 69.7"/>
+<text class="dim" x="226.0" y="130.0" text-anchor="end">9.81</text>
+<text x="320.0" y="254.0" text-anchor="middle">Standing still: only the push that holds it up.</text>
+</svg>

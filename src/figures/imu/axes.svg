@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="160.3" y1="216.5" x2="359.7" y2="123.5"/>
+<circle class="fill-ink" cx="260.0" cy="170.0" r="6"/>
+<line class="second" x1="260.0" y1="170.0" x2="301.3" y2="150.7"/>
+<path class="second" d="M296.6 157.2 L301.3 150.7 L293.3 150.2"/>
+<line class="second" x1="260.0" y1="170.0" x2="218.7" y2="81.4"/>
+<path class="second" d="M225.1 86.1 L218.7 81.4 L218.2 89.3"/>
+<line class="accent" x1="260.0" y1="170.0" x2="260.0" y2="62.1"/>
+<path class="accent" d="M263.8 69.1 L260.0 62.1 L256.2 69.1"/>
+<text class="t-accent" x="272.0" y="56.0" text-anchor="start">push holding it up, 9.81</text>
+<text class="t-second" x="198.0" y="72.0" text-anchor="end">az</text>
+<text class="t-second" x="322.0" y="158.0" text-anchor="start">ax</text>
+<text x="260.0" y="262.0" text-anchor="middle">nose up by 25°: tilt = atan2(ax, az)</text>
+</svg>

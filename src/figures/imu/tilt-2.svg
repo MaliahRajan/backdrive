@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="185.0" y1="187.5" x2="315.0" y2="112.5"/>
+<circle class="fill-ink" cx="250.0" cy="150.0" r="6"/>
+<line class="second" x1="250.0" y1="150.0" x2="288.2" y2="127.9"/>
+<path class="second" d="M284.1 134.8 L288.2 127.9 L280.2 128.1"/>
+<line class="second" x1="250.0" y1="150.0" x2="211.8" y2="83.8"/>
+<path class="second" d="M218.6 87.9 L211.8 83.8 L212.0 91.8"/>
+<line class="accent" x1="250.0" y1="150.0" x2="250.0" y2="61.7"/>
+<path class="accent" d="M253.8 68.7 L250.0 61.7 L246.2 68.7"/>
+<text class="t-second" x="440.0" y="100.0" text-anchor="start">forward (ax): 4.90</text>
+<text class="t-second" x="440.0" y="122.0" text-anchor="start">upward (az): 8.50</text>
+<text class="dim" x="440.0" y="144.0" text-anchor="start">m/s²</text>
+<text x="320.0" y="250.0" text-anchor="middle">Tilted 30°: it is shared between the two axes.</text>
+</svg>

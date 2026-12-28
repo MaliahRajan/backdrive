@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 86 of 173 lessons pass · 5 short drafts · 0 failing · 82 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 90 of 173 lessons pass · 5 short drafts · 0 failing · 78 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -159,10 +159,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Noise | `sensor-noise` | not started |
-| 2 | The IMU | `imu` | not started |
-| 3 | Distance sensors and lidar | `range-sensors` | not started |
-| 4 | Force and touch sensing | `force-touch` | not started |
+| 1 | Noise | `sensor-noise` | passes |
+| 2 | The IMU | `imu` | passes |
+| 3 | Distance sensors and lidar | `range-sensors` | passes |
+| 4 | Force and touch sensing | `force-touch` | passes |
 | 5 | Wheel and leg odometry | `odometry` | not started |
 | 6 | The complementary filter | `complementary-filter` | not started |
 | 7 | Probability and Bayes | `bayes` | not started |

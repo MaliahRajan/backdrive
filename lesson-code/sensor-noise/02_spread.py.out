@@ -1,0 +1,9 @@
+mean 50.044 cm   standard deviation 1.033 cm
+the library agrees: 50.044 and 1.033
+34 of 50 readings are within one standard deviation of the mean
+
+readings averaged   spread of the averages
+                1   0.971 cm   (1 / square root of n = 1.000)
+                4   0.496 cm   (1 / square root of n = 0.500)
+               16   0.254 cm   (1 / square root of n = 0.250)
+               64   0.124 cm   (1 / square root of n = 0.125)

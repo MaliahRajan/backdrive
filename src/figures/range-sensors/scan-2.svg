@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="306" y="242" width="28" height="26" rx="8"/>
+<line class="line" x1="510.0" y1="250.0" x2="510.0" y2="190.0"/>
+<path class="line" d="M513.8 197.0 L510.0 190.0 L506.2 197.0"/>
+<text class="dim" x="510.0" y="182.0" text-anchor="middle">x, ahead</text>
+<line class="line" x1="510.0" y1="250.0" x2="450.0" y2="250.0"/>
+<path class="line" d="M457.0 246.2 L450.0 250.0 L457.0 253.8"/>
+<text class="dim" x="480.0" y="268.0" text-anchor="middle">y, left</text>
+<line class="axis" x1="320.0" y1="250.0" x2="420.0" y2="250.0"/>
+<circle class="fill-accent" cx="420.0" cy="250.0" r="6"/>
+<line class="axis" x1="320.0" y1="250.0" x2="419.6" y2="192.5"/>
+<circle class="fill-accent" cx="419.6" cy="192.5" r="6"/>
+<line class="axis" x1="320.0" y1="250.0" x2="420.0" y2="76.8"/>
+<circle class="fill-accent" cx="420.0" cy="76.8" r="6"/>
+<line class="axis" x1="320.0" y1="250.0" x2="320.0" y2="100.0"/>
+<circle class="fill-accent" cx="320.0" cy="100.0" r="6"/>
+<text x="20.0" y="24.0" text-anchor="start">beams measured: 4 of 7</text>
+<text class="dim" x="20.0" y="44.0" text-anchor="start">dashed: no echo</text>
+</svg>

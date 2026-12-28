@@ -1,0 +1,33 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="50" y="189" width="40" height="11" rx="2"/>
+<text class="dim" x="70.0" y="218.0" text-anchor="middle">48</text>
+<rect class="soft" x="96" y="145" width="40" height="55" rx="2"/>
+<text class="dim" x="116.0" y="218.0" text-anchor="middle">48.5</text>
+<rect class="soft" x="142" y="123" width="40" height="77" rx="2"/>
+<text class="dim" x="162.0" y="218.0" text-anchor="middle">49</text>
+<rect class="soft" x="188" y="134" width="40" height="66" rx="2"/>
+<text class="dim" x="208.0" y="218.0" text-anchor="middle">49.5</text>
+<rect class="soft" x="234" y="68" width="40" height="132" rx="2"/>
+<text class="dim" x="254.0" y="218.0" text-anchor="middle">50</text>
+<rect class="soft" x="280" y="90" width="40" height="110" rx="2"/>
+<text class="dim" x="300.0" y="218.0" text-anchor="middle">50.5</text>
+<rect class="soft" x="326" y="145" width="40" height="55" rx="2"/>
+<text class="dim" x="346.0" y="218.0" text-anchor="middle">51</text>
+<rect class="soft" x="372" y="189" width="40" height="11" rx="2"/>
+<text class="dim" x="392.0" y="218.0" text-anchor="middle">51.5</text>
+<rect class="soft" x="418" y="189" width="40" height="11" rx="2"/>
+<text class="dim" x="438.0" y="218.0" text-anchor="middle">52</text>
+<rect class="soft" x="464" y="189" width="40" height="11" rx="2"/>
+<text class="dim" x="484.0" y="218.0" text-anchor="middle">52.5</text>
+<text class="dim" x="530.0" y="218.0" text-anchor="middle">53</text>
+<rect class="soft" x="556" y="189" width="40" height="11" rx="2"/>
+<text class="dim" x="576.0" y="218.0" text-anchor="middle">53.5</text>
+<line class="line" x1="40.0" y1="200.0" x2="610.0" y2="200.0"/>
+<text class="dim" x="325.0" y="238.0" text-anchor="middle">reading, cm (each bar is 0.5 cm wide)</text>
+<line class="accent" x1="258.0" y1="34.0" x2="258.0" y2="200.0"/>
+<line class="second dash" x1="163.0" y1="34.0" x2="163.0" y2="200.0"/>
+<line class="second dash" x1="353.1" y1="34.0" x2="353.1" y2="200.0"/>
+<text class="t-accent" x="258.0" y="24.0" text-anchor="middle">mean 50.04</text>
+<text class="t-second" x="359.1" y="48.0" text-anchor="start">+ 1.03</text>
+<text class="t-second" x="157.0" y="48.0" text-anchor="end">- 1.03</text>
+</svg>

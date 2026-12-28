@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="80" width="40" height="60" rx="8"/>
+<text class="dim" x="60.0" y="160.0" text-anchor="middle">sensor</text>
+<path class="axis" d="M80.0 110.0 L480.0 3.0 L480.0 217.0 L80.0 110.0"/>
+<line class="line" x1="500.0" y1="30.0" x2="500.0" y2="180.0"/>
+<text class="dim" x="500.0" y="200.0" text-anchor="middle">wall</text>
+<rect class="soft" x="270" y="66" width="36" height="36" rx="8"/>
+<text class="dim" x="288.0" y="52.0" text-anchor="middle">box</text>
+<line class="accent" x1="80.0" y1="106.0" x2="266.0" y2="88.0"/>
+<path class="accent" d="M259.4 92.5 L266.0 88.0 L258.6 84.9"/>
+<line class="second" x1="266.0" y1="96.0" x2="84.0" y2="116.0"/>
+<path class="second" d="M90.6 111.4 L84.0 116.0 L91.4 119.0"/>
+<text class="dim" x="320.0" y="238.0" text-anchor="middle">The beam is a cone. The nearest thing inside it answers: the box.</text>
+</svg>

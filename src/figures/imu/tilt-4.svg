@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="179.5" y1="175.7" x2="320.5" y2="124.3"/>
+<circle class="fill-ink" cx="250.0" cy="150.0" r="6"/>
+<line class="line dash" x1="250.0" y1="165.0" x2="250.0" y2="225.0"/>
+<path class="line dash" d="M246.2 218.0 L250.0 225.0 L253.8 218.0"/>
+<text class="dim" x="262.0" y="215.0" text-anchor="start">falling</text>
+<text class="t-second" x="440.0" y="100.0" text-anchor="start">forward (ax): 0.00</text>
+<text class="t-second" x="440.0" y="122.0" text-anchor="start">upward (az): 0.00</text>
+<text class="dim" x="440.0" y="144.0" text-anchor="start">m/s²</text>
+<text x="320.0" y="250.0" text-anchor="middle">Falling freely: nothing holds it, so it reads zero.</text>
+</svg>

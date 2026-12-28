@@ -1,0 +1,179 @@
+---
+full: true
+title: "Distance sensors"
+em: "and lidar"
+summary: "Send out a pulse, time its echo, and you have a distance. Then learn the ways the echo can mislead you."
+minutes: 35
+parts:
+  - { title: "Time an echo", goal: "Turn an echo time into a distance, allowing for the air temperature." }
+  - { title: "When the echo lies", goal: "Name the ways an ultrasonic reading goes wrong and handle readings that are not distances." }
+  - { title: "Light and lidar", goal: "Explain how a lidar builds a scan and turn a scan into points." }
+remember:
+  - "An echo goes there and back, so the distance is speed × time ÷ 2."
+  - "Sound travels faster in warm air: about 343 m/s at 20 °C."
+  - "An ultrasonic sensor hears a wide cone and can lose a smooth wall that is turned away."
+  - "No echo is not the same as a large distance, and infinity must not go into a mean."
+recap:
+  - { head: "Timing", points: ["distance = speed × time / 2", "Sound: about 343 m/s at 20 °C", "Light: about 300 000 km/s"] }
+  - { head: "Trouble", points: ["Wide beam", "Angled smooth surfaces", "Minimum and maximum range", "Temperature"] }
+  - { head: "Lidar", points: ["Narrow beam swept round", "Ranges at known angles", "x = r cos θ, y = r sin θ"] }
+glossary:
+  - { term: "Time of flight", def: "The time a pulse takes to travel to a target and back, used to work out the distance." }
+  - { term: "Ultrasound", def: "Sound too high for people to hear." }
+  - { term: "Field of view", def: "The range of directions from which a sensor can pick something up." }
+  - { term: "Lidar", def: "A sensor that measures distance with laser light, usually in many directions." }
+  - { term: "Scan", def: "A list of distances taken at known angles, one sweep of a scanning sensor." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["Change echo_us in the first program to 11660 and predict the three distances", "Add a beam of 0.01 m to the list in the third program and decide what the program should do with it"]
+watch:
+  - { title: "How HC-SR04 Ultrasonic sensor works - Arduino Tutorial", url: "https://www.youtube.com/watch?v=_i13CL7LLPc", by: "Maker Tutor", note: "A common hobby module and its timing." }
+  - { title: "What Is LiDAR? Time‑of‑Flight, 2D vs 3D Explained (with Real Outdoor Tests)", url: "https://www.youtube.com/watch?v=ySMe-FEYtxI", by: "SICK Sensor Intelligence", note: "A sensor maker on lidar and time of flight." }
+links:
+  - { title: "University Physics: speed of sound", url: "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound", note: "Where the temperature formula comes from." }
+  - { title: "Arduino Ping example sketch", url: "https://raw.githubusercontent.com/arduino/arduino-examples/main/examples/06.Sensors/Ping/Ping.ino", note: "A real program that triggers an ultrasonic sensor and times the echo." }
+  - { title: "REP 117: informational distance measurements", url: "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0117.rst", note: "The ROS convention for too close, out of range and faulty readings." }
+  - { title: "ROS 2 sensor_msgs Range message", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/sensor_msgs/msg/Range.msg", note: "One reading from a single ranger, with its field of view and limits." }
+  - { title: "ROS 2 sensor_msgs LaserScan message", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/sensor_msgs/msg/LaserScan.msg", note: "How a lidar scan is stored: angles and a list of ranges." }
+---
+
+The wall robot has to know how far away the wall is, and it cannot use a ruler. A bat in the dark has the same problem and solves it by calling out and listening for the echo. So do many robots.
+
+The method is simple enough to write in one line, and it works well until the day it reports 60 cm when the wall is 2 m away, or nothing at all with a wall right in front. Try to make both happen. The sensors in this lab are simplified models, not copies of any real product.
+
+<Lab id="sen-range" title="Try it first: ping the wall" note="Simplified models: the ultrasonic sensor hears a cone 15 degrees either side and loses a wall turned more than 15 degrees; the lidar is one narrow beam that loses it beyond 75 degrees. Real sensors vary." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The most common low-cost distance sensor for small robots uses **ultrasound**, sound pitched too high for people to hear. It sends a short burst, then waits.
+
+<Term name="Ultrasound">Sound too high for people to hear.</Term>
+
+Step through one measurement of a wall 1 m away.
+
+<Walk n={1} src="range-sensors/echo" caption="One measurement. The clock runs from the burst until the echo returns." steps={[
+  { say: 'The burst leaves and the clock starts.', alt: 'Sound waves leaving a sensor, with a wall to the right; the clock reads 0.' },
+  { say: 'About 2.9 milliseconds later it meets the wall.', alt: 'The waves at the wall; the clock reads about 2915 microseconds.' },
+  { say: 'Part of the sound bounces back towards the sensor.', alt: 'Returning waves halfway between wall and sensor.' },
+  { say: 'The echo arrives after about 5.8 milliseconds in all.', alt: 'Waves back at the sensor; the clock reads about 5830 microseconds.' },
+]} />
+
+The measured time is the **time of flight**. It covers the journey there and the journey back, so the distance to the wall is half of what the sound covered:
+
+distance = speed of sound × time / 2
+
+<Term name="Time of flight">The time a pulse takes to travel to a target and back, used to work out the distance.</Term>
+
+<Predict q="The echo takes 2 milliseconds. Sound travels about 343 m each second. Is the wall about 69 cm, 34 cm or 17 cm away?">
+
+**34 cm.** In 0.002 s sound covers 343 × 0.002 = 0.686 m, there and back. Half of that is 0.343 m. The answer 69 cm is the usual mistake of forgetting the return journey.
+
+</Predict>
+
+Some modules leave the timing to you. In Arduino's example for one such sensor, the program sends a short pulse to say "go", and the sensor answers with a pulse whose length is the time to the echo. The program times that pulse and converts it. Many hobby modules use one pin for "go", called trigger, and another for the answer, called echo; the sensor in the example shares one pin for both. Read your module's own datasheet.
+
+<Figure n={2} src="range-sensors/pulses" alt="Two signal traces: a short trigger pulse from the computer, then a longer echo pulse whose length equals the time there and back." caption="The answer is carried in the length of a pulse, not in its height." />
+
+One warning before you wire anything. If a module runs on 5 V, its echo output may be 5 V too, which can damage a computer pin built for 3.3 V, such as a Raspberry Pi's. Check the datasheet, and lower the voltage if needed. For a separate echo pin, a voltage divider does it: connect echo through a 1 kΩ resistor to the computer pin, and a 2 kΩ resistor from that pin to ground, which turns 5 V into about 3.3 V. Join the two grounds and wire with the power off. A single pin shared by trigger and echo cannot use this divider; it needs a level shifter suited to it. This advice is general and has not been checked against a particular module.
+
+The speed of sound is not fixed. It rises with temperature. A physics textbook gives, for air, speed = 331 × √(1 + T/273) metres per second, with T in °C.
+
+<Example k="1.1" title="A cold morning" problem="A program assumes 20 °C, but the air is at 0 °C. The wall is really 200 cm away. What does the robot report?" steps={[{ do: 'Real speed at 0 °C', math: '331 m/s' }, { do: 'Assumed speed at 20 °C', math: '331 × √(1 + 20/273) = 342.9 m/s' }, { do: 'The echo time matches the real, slower speed, but is converted with the faster one', math: '200 × 342.9 / 331 = 207.2 cm' }]} answer="About 207 cm: too far by 7 cm." />
+
+The program below turns one echo time into a distance at three temperatures. Save it as <code>01_echo.py</code> and run <code>python3 01_echo.py</code> in that folder (on Windows, <code>py 01_echo.py</code>).
+
+<Run file="range-sensors/01_echo.py" title="The same echo time in cold and warm air" />
+
+<Figure n={3} src="range-sensors/temperature" alt="Reported distance for a 100 centimetre wall falling from about 105.5 centimetres at minus 10 degrees to about 96.7 at 40 degrees, crossing 100 at 20 degrees." caption="An uncorrected sensor reads long in cold air and short in hot air." />
+
+<Turn id="range-sensors:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Sound does not leave the sensor as a thin line. It spreads in a cone, and the sensor cannot tell from which direction inside the cone an echo came. It reports the first one to arrive, which belongs to the nearest thing.
+
+<Term name="Field of view">The range of directions from which a sensor can pick something up.</Term>
+
+<Predict q="The wall is 2 m ahead. A chair leg stands 60 cm away, a little to one side but inside the cone. What does the sensor report?">
+
+**About 60 cm.** The leg's echo arrives first. The sensor is right that something is 60 cm away and wrong about where you assumed it was.
+
+</Predict>
+
+<Walk n={4} src="range-sensors/lies" caption="Three ways an ultrasonic reading misleads." steps={[
+  { say: 'Something off to one side, inside the cone, answers first.', alt: 'A cone from the sensor with a box inside it, nearer than the wall; the echo comes from the box.' },
+  { say: 'A smooth surface at an angle reflects the sound away, like light off a mirror.', alt: 'A slanted wall with the returning arrow going up and away from the sensor.' },
+  { say: 'A target very close can be missed, because the sensor is still busy sending.', alt: 'A wall right in front of the sensor.' },
+]} />
+
+Soft things such as curtains and cushions soak up much of the sound and may return too faint an echo. And two ultrasonic sensors working at once can hear each other's bursts, so robots with several usually fire them one at a time, with a pause for late echoes to die out.
+
+Because of the pause, there is a limit to how often you can measure. An echo from 4 m takes about 23 ms to return.
+
+<Example k="2.1" title="How many readings each second?" problem="A robot has four ultrasonic sensors, fired one after another. Each is given 25 ms to hear its echo. How often is each direction measured?" steps={[{ do: 'Time for one round', math: '4 × 25 ms = 100 ms' }, { do: 'Rounds each second', math: '1 / 0.1 s = 10' }, { do: 'Distance moved between readings at 0.5 m/s', math: '0.5 × 0.1 = 0.05 m', why: 'The reading is up to 5 cm old before you even use it.' }]} answer="Ten times a second, during which the robot moves 5 cm." />
+
+What should the sensor report when there is no sensible distance? A tempting answer is 0, or the largest number it can give. Both invite mistakes: 0 looks like a collision, and the maximum looks like a wall. ROS, the robot software you met in the ROS 2 lessons, has a written convention, REP 117, which uses three special values that ordinary decimal numbers can hold.
+
+<Figure n={5} src="range-sensors/special" alt="Four boxes: minus infinity means too close, a number is a distance, plus infinity means nothing in range, and nan means a faulty reading." caption="Say why there is no distance, instead of inventing one." />
+
+In Python they are <code>-math.inf</code>, <code>math.inf</code> and <code>math.nan</code>. The last one, "not a number", is unusual: it is not equal to anything, not even itself, so test it with <code>math.isnan</code>. In the program, the <code>!s</code> inside the braces prints a value as plain text, and <code>:&gt;5</code> pads it to line up.
+
+<Run file="range-sensors/02_special.py" title="Sorting readings that are not distances" />
+
+Look at the two means. One infinite value turns the whole average into infinity. A single nan would turn it into nan. Filter first, then average, and keep a count of what you removed: if only one reading in ten survives, the mean of the survivors deserves little trust.
+
+<Turn id="range-sensors:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A narrower beam would tell you where the thing is. Light can be focused into a very narrow beam. A **lidar** sends out laser light and measures the distance to whatever it hits.
+
+<Term name="Lidar">A sensor that measures distance with laser light, usually in many directions.</Term>
+
+Light is far faster than sound, about 300 000 km each second. That changes the timing problem completely.
+
+<Predict q="For a wall 1 m away, light goes there and back. Is the time nearer 7 milliseconds, 7 microseconds or 7 nanoseconds?">
+
+**About 7 nanoseconds**, billionths of a second: 2 m divided by 300 000 000 m/s is 6.7 × 10⁻⁹ s. To resolve 1 cm you must tell apart times about 67 picoseconds, million-millionths of a second, different. That is why the timing is done by special electronics inside the sensor, never by your program.
+
+</Predict>
+
+Some sensors time a pulse directly. Others send a beam that flickers at a known rate and compare how far behind the returning flicker is. Either way your program receives a distance.
+
+Point a lidar in one direction and you have a single range. Turn it, or steer the beam, and take a reading every small step of angle, and you have a **scan**: a list of distances at known angles. A flat, spinning lidar sweeps one level slice of the room.
+
+<Term name="Scan">A list of distances taken at known angles, one sweep of a scanning sensor.</Term>
+
+<Walk n={6} src="range-sensors/scan" caption="A coarse scan of seven beams, 30 degrees apart, seen from above. Real lidars use many more." steps={[
+  { say: 'The first beam points to the right and finds something 1 m away.', alt: 'A robot seen from above with one point to its right.' },
+  { say: 'The beam swings round through the front.', alt: 'Four points, from the right round to straight ahead.' },
+  { say: 'All seven. One beam got no echo, so there is no point there.', alt: 'Six points around the front of the robot and one dashed beam with no point.' },
+]} />
+
+ROS stores a scan as a message holding the angle of the first beam, the step between beams, and the list of ranges, with the smallest and largest range the sensor can be trusted for. Angles are measured anticlockwise from straight ahead, so negative angles are on the right.
+
+A range r at angle θ (the Greek letter theta) is turned into a point with the trigonometry you know: x = r × cos θ ahead, and y = r × sin θ to the left.
+
+<Example k="3.1" title="One beam to one point" problem="A beam at −30° returns 2.00 m. Where is the point?" steps={[{ do: 'Ahead', math: '2.00 × cos(-30°) = 1.73 m' }, { do: 'To the left', math: '2.00 × sin(-30°) = -1.00 m', why: 'Negative left means 1 m to the right.' }]} answer="1.73 m ahead and 1.00 m to the right." />
+
+<Run file="range-sensors/03_scan.py" title="From a scan to points on the floor" />
+
+Lidar has its own failures. Glass can let the beam pass through, a mirror sends it off to report something that is not there, and very dark or shiny surfaces return little light. Strong sunlight can swamp the return. A flat scan sees nothing above or below its slice, so a table top can be invisible while its legs show clearly. While the robot moves, the beams of one scan are taken at slightly different times from slightly different places.
+
+None of these is rare indoors. Walk through the rooms where your robot will work and look for them: glass doors, mirrors, black furniture, table tops, stairs going down.
+
+So robots often carry more than one kind of sensor. An ultrasonic sensor hears glass that light passes through; a lidar finds the edge that sound would blur into a wide cone.
+
+<Turn id="range-sensors:t3" />
+
+</Part>
+
+<Meet interview="“Your robot drove into a glass door although it has a lidar. Why, and what would you do?” Say that light can pass through glass or reflect away, so the scan showed free space; suggest a second sensor type such as ultrasonic, a bumper, and marking the glass in the map." job="Before relying on a distance sensor, mount it where the robot will carry it and check readings against a tape measure at near, middle and far distances, on the surfaces the robot will meet. Watch for the floor or the robot's own body showing up in the beam. For any laser sensor, read the maker's safety information and the laser class on its label, do not open it and do not stare into it; this is general advice, not checked against a particular product.">
+
+None of the programs or lab models here has been run against a real sensor. Treat the numbers in the lab, such as the cone angle, as a way to see the effects, and take real limits from the datasheet of the part you buy.
+
+</Meet>

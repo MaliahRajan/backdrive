@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="70.0" y="218.0" text-anchor="middle">48</text>
+<rect class="soft" x="96" y="188" width="40" height="12" rx="2"/>
+<text class="dim" x="116.0" y="182.0" text-anchor="middle">1</text>
+<text class="dim" x="116.0" y="218.0" text-anchor="middle">48.5</text>
+<rect class="soft" x="142" y="188" width="40" height="12" rx="2"/>
+<text class="dim" x="162.0" y="182.0" text-anchor="middle">1</text>
+<text class="dim" x="162.0" y="218.0" text-anchor="middle">49</text>
+<rect class="soft" x="188" y="188" width="40" height="12" rx="2"/>
+<text class="dim" x="208.0" y="182.0" text-anchor="middle">1</text>
+<text class="dim" x="208.0" y="218.0" text-anchor="middle">49.5</text>
+<text class="dim" x="254.0" y="218.0" text-anchor="middle">50</text>
+<rect class="soft" x="280" y="188" width="40" height="12" rx="2"/>
+<text class="dim" x="300.0" y="182.0" text-anchor="middle">1</text>
+<text class="dim" x="300.0" y="218.0" text-anchor="middle">50.5</text>
+<rect class="soft" x="326" y="188" width="40" height="12" rx="2"/>
+<text class="dim" x="346.0" y="182.0" text-anchor="middle">1</text>
+<text class="dim" x="346.0" y="218.0" text-anchor="middle">51</text>
+<text class="dim" x="392.0" y="218.0" text-anchor="middle">51.5</text>
+<text class="dim" x="438.0" y="218.0" text-anchor="middle">52</text>
+<text class="dim" x="484.0" y="218.0" text-anchor="middle">52.5</text>
+<text class="dim" x="530.0" y="218.0" text-anchor="middle">53</text>
+<text class="dim" x="576.0" y="218.0" text-anchor="middle">53.5</text>
+<line class="line" x1="40.0" y1="200.0" x2="610.0" y2="200.0"/>
+<text class="dim" x="325.0" y="238.0" text-anchor="middle">reading, cm (each bar is 0.5 cm wide)</text>
+<text x="50.0" y="20.0" text-anchor="start">first 5 readings</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<circle class="fill-ink" cx="114.0" cy="44.0" r="6"/>
+<text class="dim" x="114.0" y="33.0" text-anchor="middle">48.8</text>
+<circle class="fill-ink" cx="402.0" cy="82.0" r="6"/>
+<text class="dim" x="402.0" y="71.0" text-anchor="middle">50.4</text>
+<circle class="fill-ink" cx="510.0" cy="120.0" r="6"/>
+<text class="dim" x="510.0" y="109.0" text-anchor="middle">51.0</text>
+<circle class="fill-ink" cx="240.0" cy="158.0" r="6"/>
+<text class="dim" x="240.0" y="147.0" text-anchor="middle">49.5</text>
+<line class="accent" x1="316.5" y1="24.0" x2="316.5" y2="176.0"/>
+<text class="t-accent" x="316.5" y="194.0" text-anchor="middle">mean 49.925 cm</text>
+<text x="320.0" y="232.0" text-anchor="middle">Four readings and their mean.</text>
+</svg>

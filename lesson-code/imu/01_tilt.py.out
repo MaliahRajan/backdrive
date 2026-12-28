@@ -1,0 +1,4 @@
+flat on the table  ax  0.00  az 9.81   tilt   0.0 deg   size 9.81
+nose up a little   ax  1.70  az 9.66   tilt  10.0 deg   size 9.81
+nose up steeply    ax  8.50  az 4.91   tilt  60.0 deg   size 9.82
+nose down          ax -3.36  az 9.22   tilt -20.0 deg   size 9.81

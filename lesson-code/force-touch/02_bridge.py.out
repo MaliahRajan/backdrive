@@ -1,0 +1,4 @@
+strain     resistance of a 350 ohm gauge   bridge output
+0.0001    350.070 ohm                    0.165 mV
+0.0005    350.350 ohm                    0.825 mV
+0.0010    350.700 ohm                    1.648 mV

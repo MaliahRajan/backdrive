@@ -1,0 +1,6 @@
+threshold   readings averaged   result
+   0.5 N            1          false alarm at 0.30 s
+   1.2 N            1          noticed after 60 ms
+   0.6 N            5          noticed after 60 ms
+   1.2 N           25          noticed after 200 ms
+   2.5 N            1          missed the touch

@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="224.0" x2="624.0" y2="224.0"/>
+<text class="dim" x="48.0" y="228.0" text-anchor="end">0.2</text>
+<line class="axis" x1="56.0" y1="172.0" x2="624.0" y2="172.0"/>
+<text class="dim" x="48.0" y="176.0" text-anchor="end">0.4</text>
+<line class="axis" x1="56.0" y1="120.0" x2="624.0" y2="120.0"/>
+<text class="dim" x="48.0" y="124.0" text-anchor="end">0.6</text>
+<line class="axis" x1="56.0" y1="68.0" x2="624.0" y2="68.0"/>
+<text class="dim" x="48.0" y="72.0" text-anchor="end">0.8</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">1</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">0.2</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">0.4</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">0.6</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">0.8</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">1</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">seconds</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">degrees</text>
+<path class="accent" d="M56.0 276.0 L61.7 274.5 L67.4 272.7 L73.0 272.5 L78.7 270.6 L84.4 268.8 L90.1 268.7 L95.8 267.7 L101.4 266.7 L107.1 265.8 L112.8 264.2 L118.5 263.9 L124.2 262.8 L129.8 261.3 L135.5 259.4 L141.2 258.1 L146.9 257.0 L152.6 255.1 L158.2 255.4 L163.9 253.4 L169.6 252.3 L175.3 252.0 L181.0 251.0 L186.6 251.1 L192.3 251.4 L198.0 250.4 L203.7 249.7 L209.4 247.8 L215.0 247.2 L220.7 246.9 L226.4 246.4 L232.1 243.7 L237.8 242.4 L243.4 241.6 L249.1 241.1 L254.8 240.6 L260.5 239.4 L266.2 237.8 L271.8 235.6 L277.5 233.4 L283.2 231.9 L288.9 231.1 L294.6 230.5 L300.2 231.0 L305.9 230.5 L311.6 228.9 L317.3 227.8 L323.0 226.2 L328.6 226.0 L334.3 224.0 L340.0 222.5 L345.7 221.1 L351.4 219.5 L357.0 220.0 L362.7 219.1 L368.4 218.5 L374.1 215.8 L379.8 214.6 L385.4 213.7 L391.1 211.8 L396.8 211.3 L402.5 208.9 L408.2 208.1 L413.8 206.9 L419.5 206.3 L425.2 204.3 L430.9 204.7 L436.6 202.9 L442.2 202.2 L447.9 200.9 L453.6 200.5 L459.3 199.0 L465.0 197.6 L470.6 195.8 L476.3 194.3 L482.0 192.5 L487.7 190.4 L493.4 189.4 L499.0 189.0 L504.7 188.7 L510.4 186.9 L516.1 185.9 L521.8 183.8 L527.4 182.4 L533.1 181.9 L538.8 179.9 L544.5 177.1 L550.2 175.9 L555.8 175.4 L561.5 174.7 L567.2 172.7 L572.9 171.9 L578.6 170.9 L584.2 169.1 L589.9 167.8 L595.6 166.4 L601.3 165.5 L607.0 164.7 L612.6 163.3 L618.3 161.9 L624.0 160.1"/>
+<text class="t-accent" x="254.8" y="55.0" text-anchor="start">after 1 s: about 0.5° out</text>
+</svg>

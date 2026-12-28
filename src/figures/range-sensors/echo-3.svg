@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="60" width="40" height="60" rx="8"/>
+<text class="dim" x="60.0" y="140.0" text-anchor="middle">sensor</text>
+<line class="line" x1="560.0" y1="30.0" x2="560.0" y2="150.0"/>
+<text class="dim" x="560.0" y="170.0" text-anchor="middle">wall</text>
+<path class="second" d="M328.0 62.0 L320.0 76.0 L318.0 90.0 L320.0 104.0 L328.0 118.0"/>
+<path class="second" d="M342.0 62.0 L334.0 76.0 L332.0 90.0 L334.0 104.0 L342.0 118.0"/>
+<path class="second" d="M356.0 62.0 L348.0 76.0 L346.0 90.0 L348.0 104.0 L356.0 118.0"/>
+<text x="320.0" y="30.0" text-anchor="middle">clock: still counting</text>
+<text class="dim" x="320.0" y="196.0" text-anchor="middle">The echo travels back.</text>
+</svg>

@@ -1,0 +1,8 @@
+ 0.83  a distance
+  inf  nothing seen in range
+ -inf  something too close to measure
+  nan  faulty reading
+  5.2  outside the range: discard
+
+mean of everything: inf
+mean of real distances: 0.81 m from 3 of 4

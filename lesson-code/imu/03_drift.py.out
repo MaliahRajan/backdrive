@@ -1,0 +1,7 @@
+bias measured while still: 0.483 deg/s
+
+ time    added up raw    bias taken off
+   1 s       0.45 deg        -0.04 deg
+  10 s       5.00 deg         0.17 deg
+  30 s      15.10 deg         0.62 deg
+  60 s      30.19 deg         1.23 deg

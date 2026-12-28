@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="20" y="60" width="132" height="70" rx="8"/>
+<text x="86.0" y="95.0" text-anchor="middle">-inf</text>
+<text class="dim" x="86.0" y="112.0" text-anchor="middle">too close</text>
+<rect class="box" x="176" y="60" width="132" height="70" rx="8"/>
+<text x="242.0" y="95.0" text-anchor="middle">a number</text>
+<text class="dim" x="242.0" y="112.0" text-anchor="middle">a distance</text>
+<rect class="soft" x="332" y="60" width="132" height="70" rx="8"/>
+<text x="398.0" y="95.0" text-anchor="middle">+inf</text>
+<text class="dim" x="398.0" y="112.0" text-anchor="middle">nothing in range</text>
+<rect class="box" x="488" y="60" width="132" height="70" rx="8"/>
+<text x="554.0" y="95.0" text-anchor="middle">nan</text>
+<text class="dim" x="554.0" y="112.0" text-anchor="middle">faulty reading</text>
+<text x="320.0" y="30.0" text-anchor="middle">Four things a range reading can say (ROS convention REP 117)</text>
+<text class="dim" x="320.0" y="170.0" text-anchor="middle">Only the number may be used as a distance, and only inside the sensor's limits.</text>
+</svg>

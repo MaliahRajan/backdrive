@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="250.0" y1="225.0" x2="250.0" y2="75.0"/>
+<circle class="fill-ink" cx="250.0" cy="150.0" r="6"/>
+<line class="second" x1="250.0" y1="150.0" x2="250.0" y2="61.7"/>
+<path class="second" d="M253.8 68.7 L250.0 61.7 L246.2 68.7"/>
+<line class="accent" x1="250.0" y1="150.0" x2="250.0" y2="61.7"/>
+<path class="accent" d="M253.8 68.7 L250.0 61.7 L246.2 68.7"/>
+<text class="t-second" x="440.0" y="100.0" text-anchor="start">forward (ax): 9.81</text>
+<text class="t-second" x="440.0" y="122.0" text-anchor="start">upward (az): 0.00</text>
+<text class="dim" x="440.0" y="144.0" text-anchor="start">m/s²</text>
+<text x="320.0" y="250.0" text-anchor="middle">Standing on end: all of it is on the forward axis.</text>
+</svg>

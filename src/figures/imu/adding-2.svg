@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="224.0" x2="624.0" y2="224.0"/>
+<text class="dim" x="48.0" y="228.0" text-anchor="end">1.2</text>
+<line class="axis" x1="56.0" y1="172.0" x2="624.0" y2="172.0"/>
+<text class="dim" x="48.0" y="176.0" text-anchor="end">2.4</text>
+<line class="axis" x1="56.0" y1="120.0" x2="624.0" y2="120.0"/>
+<text class="dim" x="48.0" y="124.0" text-anchor="end">3.6</text>
+<line class="axis" x1="56.0" y1="68.0" x2="624.0" y2="68.0"/>
+<text class="dim" x="48.0" y="72.0" text-anchor="end">4.8</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">6</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">8</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">10</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">seconds</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">degrees</text>
+<path class="accent" d="M56.0 276.0 L67.4 272.0 L78.7 268.7 L90.1 265.2 L101.4 261.1 L112.8 256.7 L124.2 251.8 L135.5 248.2 L146.9 243.2 L158.2 239.1 L169.6 235.3 L181.0 229.8 L192.3 225.2 L203.7 221.3 L215.0 216.9 L226.4 212.1 L237.8 207.5 L249.1 202.7 L260.5 198.0 L271.8 195.4 L283.2 191.7 L294.6 187.2 L305.9 182.2 L317.3 176.5 L328.6 171.7 L340.0 167.8 L351.4 163.4 L362.7 158.5 L374.1 154.4 L385.4 150.8 L396.8 147.0 L408.2 143.2 L419.5 138.8 L430.9 134.1 L442.2 128.8 L453.6 125.0 L465.0 121.0 L476.3 117.0 L487.7 112.1 L499.0 107.6 L510.4 103.1 L521.8 99.2 L533.1 94.9 L544.5 91.0 L555.8 86.8 L567.2 83.1 L578.6 77.8 L589.9 72.6 L601.3 68.1 L612.6 63.7 L624.0 59.4"/>
+<text class="t-accent" x="254.8" y="55.0" text-anchor="start">after 10 s: about 5° out</text>
+</svg>

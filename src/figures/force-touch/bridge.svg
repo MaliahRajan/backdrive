@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="320.0" y1="40.0" x2="200.0" y2="130.0"/>
+<text class="dim" x="250.0" y="74.0" text-anchor="end">fixed R1</text>
+<line class="second" x1="200.0" y1="130.0" x2="320.0" y2="220.0"/>
+<text class="t-second" x="250.0" y="194.0" text-anchor="end">gauge</text>
+<line class="line" x1="320.0" y1="40.0" x2="440.0" y2="130.0"/>
+<text class="dim" x="390.0" y="74.0" text-anchor="start">fixed R2</text>
+<line class="line" x1="440.0" y1="130.0" x2="320.0" y2="220.0"/>
+<text class="dim" x="390.0" y="194.0" text-anchor="start">fixed R3</text>
+<circle class="fill-ink" cx="320.0" cy="40.0" r="5"/>
+<circle class="fill-ink" cx="200.0" cy="130.0" r="5"/>
+<circle class="fill-ink" cx="440.0" cy="130.0" r="5"/>
+<circle class="fill-ink" cx="320.0" cy="220.0" r="5"/>
+<line class="accent" x1="200.0" y1="130.0" x2="280.0" y2="130.0"/>
+<line class="accent" x1="360.0" y1="130.0" x2="440.0" y2="130.0"/>
+<text class="t-accent" x="320.0" y="135.0" text-anchor="middle">output</text>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">supply +</text>
+<text class="dim" x="320.0" y="244.0" text-anchor="middle">supply 0 V</text>
+<text class="dim" x="320.0" y="270.0" text-anchor="middle">Balanced, the two middle points have the same voltage.</text>
+</svg>

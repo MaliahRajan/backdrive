@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="60" width="40" height="60" rx="8"/>
+<text class="dim" x="60.0" y="140.0" text-anchor="middle">sensor</text>
+<line class="line" x1="560.0" y1="30.0" x2="560.0" y2="150.0"/>
+<text class="dim" x="560.0" y="170.0" text-anchor="middle">wall</text>
+<path class="accent" d="M532.0 62.0 L540.0 76.0 L542.0 90.0 L540.0 104.0 L532.0 118.0"/>
+<path class="accent" d="M518.0 62.0 L526.0 76.0 L528.0 90.0 L526.0 104.0 L518.0 118.0"/>
+<path class="accent" d="M504.0 62.0 L512.0 76.0 L514.0 90.0 L512.0 104.0 L504.0 118.0"/>
+<text x="320.0" y="30.0" text-anchor="middle">clock: about 2915 µs</text>
+<text class="dim" x="320.0" y="196.0" text-anchor="middle">The sound reaches a wall 1 m away.</text>
+</svg>

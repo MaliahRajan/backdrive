@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="14" width="600" height="40" rx="6"/>
+<text x="36.0" y="39.0" text-anchor="start">Read the current: 0.50 A above free motion</text>
+<text class="t-accent" x="604.0" y="39.0" text-anchor="end">0.50 A</text>
+<rect class="box" x="20" y="64" width="600" height="40" rx="6"/>
+<text x="36.0" y="89.0" text-anchor="start">Multiply by the torque constant: 0.36 N·m per amp</text>
+<text class="t-accent" x="604.0" y="89.0" text-anchor="end">0.180 N·m</text>
+<rect class="soft" x="20" y="114" width="600" height="40" rx="6"/>
+<text x="36.0" y="139.0" text-anchor="start">Divide by the lever arm: 0.10 m</text>
+<text class="t-accent" x="604.0" y="139.0" text-anchor="end">1.80 N</text>
+</svg>

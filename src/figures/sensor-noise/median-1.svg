@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="24" y="50" width="74" height="42" rx="8"/>
+<text x="61.0" y="76.0" text-anchor="middle">50.3</text>
+<rect class="box" x="110" y="50" width="74" height="42" rx="8"/>
+<text x="147.0" y="76.0" text-anchor="middle">49.6</text>
+<rect class="box" x="196" y="50" width="74" height="42" rx="8"/>
+<text x="233.0" y="76.0" text-anchor="middle">50.1</text>
+<rect class="box" x="282" y="50" width="74" height="42" rx="8"/>
+<text x="319.0" y="76.0" text-anchor="middle">20.0</text>
+<rect class="box" x="368" y="50" width="74" height="42" rx="8"/>
+<text x="405.0" y="76.0" text-anchor="middle">49.8</text>
+<rect class="box" x="454" y="50" width="74" height="42" rx="8"/>
+<text x="491.0" y="76.0" text-anchor="middle">50.4</text>
+<rect class="box" x="540" y="50" width="74" height="42" rx="8"/>
+<text x="577.0" y="76.0" text-anchor="middle">49.9</text>
+<text x="320.0" y="140.0" text-anchor="middle">As they arrived, in cm.</text>
+</svg>

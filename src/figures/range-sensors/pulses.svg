@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="52.0" text-anchor="start">trigger</text>
+<text x="20.0" y="122.0" text-anchor="start">echo</text>
+<path class="line" d="M100.0 60.0 L120.0 60.0 L120.0 30.0 L140.0 30.0 L140.0 60.0 L600.0 60.0"/>
+<path class="accent" d="M100.0 130.0 L200.0 130.0 L200.0 100.0 L480.0 100.0 L480.0 130.0 L600.0 130.0"/>
+<line class="line dash" x1="200.0" y1="150.0" x2="480.0" y2="150.0"/>
+<text class="dim" x="340.0" y="172.0" text-anchor="middle">length of this pulse = time there and back</text>
+<text class="dim" x="152.0" y="34.0" text-anchor="start">a short “go” pulse from the computer</text>
+</svg>

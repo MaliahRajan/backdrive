@@ -1,0 +1,4 @@
+sorted: [20.0, 49.6, 49.8, 49.9, 50.1, 50.3, 50.4]
+mean of everything     45.73 cm
+median                 49.90 cm
+mean after rejecting   50.02 cm  (1 thrown out)

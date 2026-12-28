@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="80" width="40" height="60" rx="8"/>
+<text class="dim" x="60.0" y="160.0" text-anchor="middle">sensor</text>
+<line class="line" x1="104.0" y1="50.0" x2="104.0" y2="170.0"/>
+<text class="dim" x="104.0" y="190.0" text-anchor="middle">wall</text>
+<text class="dim" x="320.0" y="238.0" text-anchor="middle">Too close: the echo is back before the sensor is ready to listen.</text>
+</svg>

@@ -1,0 +1,8 @@
+beam  angle      range      x (ahead)   y (left)
+   0   -90 deg   1.00 m     0.00 m    -1.00 m
+   1   -60 deg   1.15 m     0.57 m    -1.00 m
+   2   -30 deg   2.00 m     1.73 m    -1.00 m
+   3     0 deg   1.50 m     1.50 m     0.00 m
+   4    30 deg   no echo
+   5    60 deg   1.20 m     0.60 m     1.04 m
+   6    90 deg   0.80 m     0.00 m     0.80 m

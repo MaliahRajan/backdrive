@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="30" y="60" width="180" height="60" rx="8"/>
+<text x="120.0" y="90.0" text-anchor="middle">/distance</text>
+<text class="dim" x="120.0" y="107.0" text-anchor="middle">sensor: input</text>
+<rect class="box" x="235" y="60" width="180" height="60" rx="8"/>
+<text x="325.0" y="90.0" text-anchor="middle">/tf</text>
+<text class="dim" x="325.0" y="107.0" text-anchor="middle">frames: input</text>
+<rect class="soft" x="440" y="60" width="180" height="60" rx="8"/>
+<text x="530.0" y="90.0" text-anchor="middle">/cmd_vel</text>
+<text class="dim" x="530.0" y="107.0" text-anchor="middle">driver: output</text>
+<text class="dim" x="320.0" y="170.0" text-anchor="middle">outputs alone cannot feed your driver</text>
+</svg>

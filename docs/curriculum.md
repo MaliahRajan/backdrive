@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 74 of 173 lessons pass · 7 short drafts · 0 failing · 92 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 78 of 173 lessons pass · 7 short drafts · 0 failing · 88 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -100,10 +100,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 3 | Interrupts and timers | `interrupts-timers` | passes |
 | 4 | ROS 2 nodes | `ros2-nodes` | passes |
 | 5 | ROS 2 topics | `ros2-topics` | passes |
-| 6 | Services and actions | `ros2-services-actions` | not started |
-| 7 | Transforms in ROS 2 | `ros2-transforms` | not started |
-| 8 | Launch and parameters | `ros2-launch` | not started |
-| 9 | Recording and replay | `ros2-bags` | not started |
+| 6 | Services and actions | `ros2-services-actions` | passes |
+| 7 | Transforms in ROS 2 | `ros2-transforms` | passes |
+| 8 | Launch and parameters | `ros2-launch` | passes |
+| 9 | Recording and replay | `ros2-bags` | passes |
 | 10 | Testing and deployment | `testing-deployment` | passes |
 
 ## Control

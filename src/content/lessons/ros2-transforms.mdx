@@ -1,0 +1,250 @@
+---
+full: true
+title: "Transforms in"
+em: "ROS 2"
+summary: "Let ROS keep the robot's frame tree up to date, and ask where one frame is as seen from another at the moment that matters."
+minutes: 45
+parts:
+  - { title: "A shared frame tree", goal: "Say who publishes each link of the tree and who reads it." }
+  - { title: "Broadcasting and listening", goal: "Publish a static and a moving transform and look one up." }
+  - { title: "Asking about the right moment", goal: "Choose the time of a lookup, and recognise the errors that follow from choosing badly." }
+remember:
+  - "Each link of the tree is published by whoever knows it. Any node can listen and combine them."
+  - "A fixed link is broadcast once as static. A moving link is broadcast again and again with the time it was true."
+  - "Ask for the transform at the time the data was measured, not simply the newest one."
+  - "A lookup refuses to guess beyond the data it holds, so handle the error."
+recap:
+  - { head: "Publish", points: ["Static broadcaster for bolted parts", "Broadcaster for moving parts", "Parent, child and time in every message"] }
+  - { head: "Read", points: ["A buffer stores history", "A listener fills it", "lookup_transform(target, source, time)"] }
+  - { head: "Time", points: ["Latest is not the same as then", "About 10 s of history", "No guessing into the future"] }
+glossary:
+  - { term: "Broadcaster", def: "The part of a node that publishes transforms so that other nodes can use them." }
+  - { term: "Transform buffer", def: "A store of recent transforms, with their times, that can answer where one frame was as seen from another." }
+  - { term: "Timestamp", def: "The time attached to a piece of data, saying when it was true or measured." }
+tryIt:
+  need: ["Python 3 for the two model programs", "Optional: a computer with ROS 2 Lyrical or Jazzy installed"]
+  look: ["In 01_chain.py turn the robot to 0 degrees and predict the answer before running", "In 02_time.py set SPEED to 0 and see which errors remain"]
+watch:
+  - { title: "The ROS Transform System (TF) | Getting Ready to Build Robots with ROS #6", url: "https://www.youtube.com/watch?v=QyvHhY4Y_Y8", by: "Articulated Robotics", note: "The ideas and tools on screen. Check which ROS 2 release it uses." }
+links:
+  - { title: "ROS 2 documentation source: About tf2", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/interfaces/Working-with-interfaces/About-Tf2/About-Tf2.rst", note: "What tf2 is for, broadcasting, listening and static transforms." }
+  - { title: "ROS 2 documentation source: writing a static broadcaster (Python)", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/client-libraries/Working-with-Client-Libraries/Tf2/Writing-A-Tf2-Static-Broadcaster-Py.rst", note: "Includes the static_transform_publisher command." }
+  - { title: "ROS 2 documentation source: writing a listener (Python)", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/client-libraries/Working-with-Client-Libraries/Tf2/Writing-A-Tf2-Listener-Py.rst", note: "The buffer, the listener and lookup_transform." }
+  - { title: "ROS 2 documentation source: debugging tf2", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Developer-Tools/Debugging/Debugging-Tf2-Problems/Debugging-Tf2-Problems.rst", note: "tf2_echo, view_frames and the extrapolation errors." }
+  - { title: "tf2 source: the time cache (Lyrical)", url: "https://raw.githubusercontent.com/ros2/geometry2/lyrical/tf2/src/cache.cpp", note: "How a lookup between two samples is filled in, and when it refuses." }
+---
+
+Your robot's camera sees a cup two metres ahead. By the time your program has finished looking at the picture, the robot has turned a little. You combine the camera's report with where the robot is now, and the program puts the cup more than half a metre to one side of where it really is. No error appears. The sums are right; they use two different moments.
+
+[Frame trees](/lessons/frame-trees) gave you the arithmetic for combining viewpoints. A running robot adds two problems. The knowledge is spread over several nodes, and it changes all the time. ROS 2's answer is a library called **tf2**, short for the second version of the transform library. The lab models one question you ask it. Choose the moment, then press the button.
+
+<Lab id="ros-s-tf" title="Try it first: where is the cup?" note="A flat model in your browser, not tf2. Positions are measured in a frame fixed to the floor. The newest transform is taken to be 0.03 s old." />
+
+The robot's movement makes some choices wrong by a lot, and one is refused altogether. The rest of the lesson says why.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **transform** says where one frame is, and which way it faces, as seen from another: the pose you stored on each edge of the tree. On a small mobile robot three frames are enough to start with. `base_link` is fixed to the robot's body. `camera` is fixed to the camera. `odom`, from the word **odometry**, meaning position worked out by adding up the wheels' movement, is fixed to the floor where the robot started. These names are common in ROS.
+
+<Figure n={1} src="ros2-transforms/tree" alt="A tree of three frames: odom, then base_link, then camera. The first link changes as the robot drives, the second is static." caption="The smallest useful tree for a robot with a camera." />
+
+No single node knows the whole tree. The node that reads the wheels knows where `base_link` is in `odom`. The person who bolted the camera on knows where it is on the body. A node that publishes a link of the tree is called a **broadcaster**.
+
+<Term name="Broadcaster">The part of a node that publishes transforms so that other nodes can use them.</Term>
+
+Transforms travel on ordinary topics. Moving ones go on `/tf`. Fixed ones go on `/tf_static`, sent once, and kept for latecomers by the transient local setting you met in [ROS 2 topics](/lessons/ros2-topics). A node that wants answers has a **listener**, which subscribes to both and puts what arrives into a store.
+
+<Walk n={2} src="ros2-transforms/parts" caption="Who publishes what, and who puts it together." steps={[
+  { say: 'The odometry node broadcasts where the body is on the floor, many times a second.', alt: 'An arrow from the wheel odometry node to the link between odom and base_link.' },
+  { say: 'A static broadcaster says once where the camera is bolted.', alt: 'An arrow from the static broadcaster to the link between base_link and camera.' },
+  { say: 'Your node listens to both and can now ask for the camera as seen from odom.', alt: 'A listener box; odom and camera are highlighted.' },
+]} />
+
+The answer is the product of the matrices along the path, as before. This program does it by hand for one instant. The robot is at (1.00, 0.50), turned 90 degrees, the camera is 0.10 m ahead of its centre, and the camera reports a cup 2 m straight ahead.
+
+<Run file="ros2-transforms/01_chain.py" title="Two links and a measurement, not ROS" />
+
+<Predict q="The camera is moved to the back of the robot, 0.10 m behind the centre instead of ahead. Which broadcaster must change, and does the node that asks for the cup need new code?">
+
+**Only the static broadcaster.** The listener's code asks the same question, by the same frame names, and receives a different answer. That is the reason for keeping the tree in one place: a hardware change is one edit.
+
+</Predict>
+
+Each frame has exactly one parent. If two nodes both broadcast a parent for `base_link`, or the same link with different values, the answers jump about. When you add a node from somebody else, check which links it already publishes.
+
+<Example k="1.1" title="Static or moving?" problem="Sort these links: a lidar screwed to the chassis, a gripper on a moving arm, the robot's body on the floor." steps={[{ do: 'Ask whether the link can change while the program runs' }, { do: 'Lidar on the chassis', math: 'no: static' }, { do: 'Gripper and body', math: 'yes: broadcast repeatedly' }]} answer="Only the lidar is static. The other two must be sent again each time they are measured." />
+
+<Turn id="ros2-transforms:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+For a fixed link you need not write any code. The `tf2_ros` package comes with a program that broadcasts one. The position is in metres and the angles in radians. These commands assume a sourced Ubuntu terminal, and nothing in this Part was **run here**.
+
+```bash
+ros2 run tf2_ros static_transform_publisher --x 0.10 --z 0.15 --frame-id base_link --child-frame-id camera
+```
+
+`--frame-id` is the parent and `--child-frame-id` is the child. Anything you leave out is zero.
+
+A moving link needs a node. Each message is a `TransformStamped`: a transform with a **header** that carries the parent's name and a time, plus the child's name.
+
+<Term name="Timestamp">The time attached to a piece of data, saying when it was true or measured.</Term>
+
+The rotation is stored as a [quaternion](/lessons/quaternions). For a robot on a flat floor, turning only about the vertical axis by an angle θ, only two of its four numbers are not zero: z = sin(θ/2) and w = cos(θ/2). This node stands in for real odometry. It pretends the robot drives straight ahead at 0.5 m/s, so no wheels are needed.
+
+```python
+# fake_odom.py
+import rclpy
+from geometry_msgs.msg import TransformStamped
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from tf2_ros import TransformBroadcaster
+
+
+class FakeOdom(Node):
+    def __init__(self):
+        super().__init__('fake_odom')
+        self.broadcaster = TransformBroadcaster(self)
+        self.x = 0.0
+        self.create_timer(0.1, self.tick)
+
+    def tick(self):
+        self.x += 0.05                                   # 0.5 m/s for 0.1 s
+        t = TransformStamped()
+        t.header.stamp = self.get_clock().now().to_msg()
+        t.header.frame_id = 'odom'
+        t.child_frame_id = 'base_link'
+        t.transform.translation.x = self.x
+        t.transform.rotation.w = 1.0                     # no turn
+        self.broadcaster.sendTransform(t)
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(FakeOdom())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+```
+
+On the listening side there are two objects. A **transform buffer** keeps recent history. A `TransformListener` fills it from the two topics.
+
+<Term name="Transform buffer">A store of recent transforms, with their times, that can answer where one frame was as seen from another.</Term>
+
+```python
+# where_camera.py
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from tf2_ros import TransformException
+from tf2_ros.buffer import Buffer
+from tf2_ros.transform_listener import TransformListener
+
+
+class WhereCamera(Node):
+    def __init__(self):
+        super().__init__('where_camera')
+        self.buffer = Buffer()
+        self.listener = TransformListener(self.buffer, self)
+        self.create_timer(1.0, self.tick)
+
+    def tick(self):
+        try:
+            t = self.buffer.lookup_transform('odom', 'camera', rclpy.time.Time())
+        except TransformException as error:
+            self.get_logger().info(str(error))
+            return
+        p = t.transform.translation
+        self.get_logger().info(f'camera in odom: {p.x:.2f} {p.y:.2f} {p.z:.2f}')
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(WhereCamera())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+```
+
+The first name in `lookup_transform` is the **target**, the frame you want the answer expressed in. The second is the **source**, the frame you are asking about. So `('odom', 'camera', ...)` means: the camera, as seen from odom. `rclpy.time.Time()`, time zero, means the latest available. The `try` block matters, because in the first moments nothing has arrived and the lookup raises an error.
+
+To run these, put both files in `~/ros2_ws/src/wall_bot/wall_bot/`, add `'fake_odom = wall_bot.fake_odom:main',` and `'where_camera = wall_bot.where_camera:main',` to `console_scripts` in `setup.py`, and add `<exec_depend>tf2_ros_py</exec_depend>` and `<exec_depend>geometry_msgs</exec_depend>` to `package.xml`. Build, then run the static publisher, `fake_odom` and `where_camera` in three sourced terminals.
+
+<Walk n={3} src="ros2-transforms/listen" caption="What the listener holds in its first moments." steps={[
+  { say: 'When the node starts it knows nothing. The first lookup raises an error.', alt: 'An empty buffer and a lookup that answers with an error.' },
+  { say: 'The static link arrives. The path from odom is still missing.', alt: 'The buffer holds the link from base_link to camera; the lookup still fails.' },
+  { say: 'Samples of the moving link arrive. Now there is a path and the lookup answers.', alt: 'The buffer holds both links and the lookup returns a position.' },
+]} />
+
+A short run of error messages at start-up is therefore normal. The same message repeating for ever is not. It means a broadcaster is not running, a name is wrong, or the two parts of the tree never join. Log it, carry on, and never let the node drive on a position it could not look up: a robot that does not know where the cup is should not move towards it.
+
+<Predict q="With all three running, x printed by where_camera rises by about how much each second?">
+
+**About 0.5 m.** The fake odometry adds 0.05 m ten times a second. The camera rides 0.10 m ahead of the body and 0.15 m up, so y stays 0.00 and z stays 0.15.
+
+</Predict>
+
+You can inspect the tree without writing anything:
+
+```bash
+ros2 run tf2_ros tf2_echo odom camera
+ros2 run tf2_tools view_frames
+```
+
+The first prints the camera as seen from `odom` again and again. The second listens for a few seconds and writes a drawing of the tree to a file named like `frames_2026-05-30_14.05.12.pdf`, in the folder you run it from. If the `tf2_tools` package is missing, install it with `sudo apt install ros-lyrical-tf2-tools` (or with `jazzy` in the name). If `camera` hangs on its own, the link to `base_link` is missing or one name is misspelt.
+
+<Example k="2.1" title="A frame name one letter out" problem="The static publisher was started with --frame-id base_lnk. What does lookup_transform('odom', 'camera', ...) do?" steps={[{ do: 'Draw the trees that now exist', math: 'odom to base_link, and base_lnk to camera' }, { do: 'Look for a path from odom to camera', math: 'there is none' }, { do: 'Say what the code does', why: 'The lookup raises an error, which the except branch logs.' }]} answer="It fails every time, saying the frames are not connected. view_frames shows two separate trees." />
+
+<Turn id="ros2-transforms:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Everything so far has asked for the latest transform. That is fine for a camera bolted to a robot that stands still, and it is what the two commands above do. The interesting questions are about other moments. The buffer holds, for each moving link, a row of samples with their timestamps. It can therefore answer about the past. A lookup for a moment between two samples is worked out from the samples on either side, taken as changing steadily between them. By default about **10 seconds** of history are kept.
+
+<Walk n={4} src="ros2-transforms/buffer" caption="One moving link stored as samples in time." steps={[
+  { say: 'The broadcaster sends ten samples a second. The buffer keeps each with its time.', alt: 'A time line with a dot every tenth of a second.' },
+  { say: 'A lookup between two samples is filled in from its neighbours.', alt: 'An arrow points between the dots at 19.6 and 19.7.' },
+  { say: 'A lookup for this instant is later than every sample, and is refused.', alt: 'An arrow points at now, beyond the last dot.' },
+]} />
+
+That last frame surprises people. A transform takes a moment to travel from the broadcaster to your buffer, so the newest one you have is always slightly old. Ask for now and you get an **extrapolation** error: extrapolation means guessing beyond the data, and tf2 will not do it.
+
+<Predict q="A picture is stamped 0.3 s ago. The robot is driving at 0.5 m/s. You place what it shows using the latest transform. Roughly how far out is the result?">
+
+**About 15 cm**, the distance driven since the picture was taken. The model below gets 13.5 cm, because its newest transform is itself 0.03 s old.
+
+</Predict>
+
+<Figure n={5} src="ros2-transforms/stamp" alt="A picture is taken at 19.7 seconds and the code runs at 20.0 seconds; in that time the robot moves 15 centimetres." caption="Two different moments. The measurement belongs to the first." />
+
+Sensor messages carry a header with a timestamp for this reason. Pass that time to the lookup:
+
+```python
+t = self.buffer.lookup_transform('odom', msg.header.frame_id, rclpy.time.Time.from_msg(msg.header.stamp))
+```
+
+Here `msg` is a message from a sensor, and its `frame_id` names the sensor's frame. The line was not run here. It can still fail if the picture is so new that no transform that late has arrived yet. `lookup_transform` accepts a `timeout` to wait, but be careful: in a simple node with one thread, waiting inside a callback also stops the node from receiving the very transform it waits for. The usual beginner's cure is to keep the newest message, and try it on the next timer tick.
+
+<Run file="ros2-transforms/02_time.py" title="What the choice of time costs, in a model" />
+
+<Figure n={6} src="ros2-transforms/error" alt="Error against the age of the picture. A line for turning climbs far more steeply than the line for driving." caption="The error from using the latest transform. Turning hurts far more, because a small angle swings a distant point a long way." />
+
+Turning at 1 rad/s with a picture 0.3 s old, the model puts a cup 2.1 m from the body more than half a metre away from its true place. While standing still, every choice gives the same answer, which is why this fault hides on the bench and appears on the floor.
+
+Timestamps only mean something if everybody reads the same clock. If the camera runs on a second computer whose clock is wrong by a second, its stamps are wrong by a second. Computers on a robot are normally kept in step over the network; check this before blaming your code.
+
+<Example k="3.1" title="Read the error" problem="Your node prints: Lookup would require extrapolation into the past. What should you check?" steps={[{ do: 'Read what it says', math: 'the requested time is older than the oldest stored sample' }, { do: 'List the causes', why: 'Data older than the buffer, a node that has only just started, or two computers with clocks that disagree.' }, { do: 'Compare the message stamp with the current time', why: 'A gap of many seconds points at the sender. A stamp of zero gives no error at all, because tf2 reads it as the latest: a quiet fault of its own.' }]} answer="The age of the stamp. If it is seconds old, find out why the processing is so late or whether the clocks agree." />
+
+<Turn id="ros2-transforms:t3" />
+
+</Part>
+
+<Meet interview="“Why does a tf2 lookup at the current time often fail?” The newest transform in the buffer is always a little older than now, and tf2 does not extrapolate. Ask for the time the data was stamped, waiting if necessary, or for the latest when a small delay does not matter." job="Before trusting a new sensor's frame, stand the robot still, put an object in a known place and check its position in odom. Then turn the robot on the spot at a low speed, with clear space all round, nothing it can fall from and a way to cut motor power within reach, and check that the object's position stays put. If it swings, suspect the timing or the frame's offset. The code on this page was not run on a robot.">
+
+Mapping and navigation software is built on this tree. Each program broadcasts the links it knows and looks up the ones it needs, so the parts need agree only on frame names and on time.
+
+</Meet>

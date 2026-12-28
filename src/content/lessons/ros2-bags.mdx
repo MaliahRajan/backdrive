@@ -1,0 +1,196 @@
+---
+full: true
+title: "Recording and"
+em: "replay"
+summary: "Save what the robot sensed to a file, and play it back to test your code without the robot."
+minutes: 40
+parts:
+  - { title: "Record a run and look inside", goal: "Record chosen topics and read what a recording holds." }
+  - { title: "Replay into your code", goal: "Feed a recording to a node and keep other sources out of the way." }
+  - { title: "Time, settings and size", goal: "Handle timestamps and delivery settings, and keep recordings small enough." }
+remember:
+  - "A bag holds messages with the times they arrived, and replaying it publishes them again."
+  - "Record what your code takes in, not only what it puts out."
+  - "Stop live publishers of the same topics before replaying, and never replay motor commands into a robot that can move."
+  - "Old messages keep their old timestamps; play with a clock and tell nodes to use it."
+recap:
+  - { head: "Record", points: ["ros2 bag record --topics", "-o names the folder", "Ctrl+C to finish"] }
+  - { head: "Check", points: ["ros2 bag info", "Topics and counts", "Count of zero means trouble"] }
+  - { head: "Replay", points: ["ros2 bag play", "--rate and --loop", "--clock with use_sim_time"] }
+glossary:
+  - { term: "Bag", def: "A recording of messages from topics, with their times, saved so that it can be inspected and played back." }
+  - { term: "Replay", def: "Publishing the messages of a recording again, in their original order and spacing." }
+  - { term: "Simulated time", def: "A time that nodes read from the /clock topic in place of the computer's own clock." }
+tryIt:
+  need: ["Python 3 for the two model programs", "Optional: a Linux computer or WSL with ROS 2 Lyrical or Jazzy and the wall_bot package"]
+  look: ["In 01_replay.py add a stop distance of 0.25 to the list and see when it stops", "In 02_size.py lower the camera to 10 pictures a second"]
+watch:
+  - { title: "ROS2 - Create and Replay a ROS2 Bag", url: "https://www.youtube.com/watch?v=a-O1qM9_S7k", by: "Robotics Back-End", note: "Recording and replaying a topic. It may show an older release with different file names." }
+links:
+  - { title: "ROS 2 documentation source: recording and playing back data", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/interfaces/Working-with-interfaces/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.rst", note: "record, info, play, splitting and the MCAP format." }
+  - { title: "rosbag2 README (Lyrical)", url: "https://raw.githubusercontent.com/ros2/rosbag2/lyrical/README.md", note: "Simulated time, compression and playback options." }
+  - { title: "rosbag2 source: the play command (Lyrical)", url: "https://raw.githubusercontent.com/ros2/rosbag2/lyrical/ros2bag/ros2bag/verb/play.py", note: "The exact names of --rate, --loop, --clock and --start-offset." }
+  - { title: "rosbag2 source: matching delivery settings (Lyrical)", url: "https://raw.githubusercontent.com/ros2/rosbag2/lyrical/rosbag2_storage/src/rosbag2_storage/qos.cpp", note: "How the recorder chooses what to request from the publishers." }
+---
+
+Your robot drove into a chair leg at five o'clock on Friday. It has not done it since. You have changed the driver twice, and you cannot tell whether either change would have helped, because you cannot make the chair leg happen again. Putting the robot back on the floor and hoping is slow, and each run is a little different.
+
+What you want is to have kept what the robot sensed, so that you can show it to the new code as many times as you like. ROS 2 can do that. The lab is a model: a run was recorded while the robot approached a wall, and you replay it into a driver whose stop distance you choose. Some choices give nonsense. Find out which.
+
+<Lab id="ros-s-bag" title="Try it first: replay a run" note="A simplified model in your browser, not ROS. The recorded distance falls from 1.00 m to 0.20 m in 1.6 seconds. A live sensor, if left running, reads 1.20 m." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **bag** is a recording of the messages on chosen topics, each stored with the time it was received. The recorder is just another subscriber: it listens, and writes what it hears.
+
+<Term name="Bag">A recording of messages from topics, with their times, saved so that it can be inspected and played back.</Term>
+
+<Walk n={1} src="ros2-bags/replay" caption="One run recorded, then used again without the sensor." steps={[
+  { say: 'The robot runs as usual. The recorder subscribes beside the driver.', alt: 'The distance node publishes to a topic read by the driver and by a recorder.' },
+  { say: 'The run ends. The recording is a folder on disk.', alt: 'A single box, the bag.' },
+  { say: 'Later the player publishes the same messages on the same topic.', alt: 'A bag player publishes to the distance topic.' },
+  { say: 'The driver receives them and behaves as it would have.', alt: 'The driver box is highlighted.' },
+]} />
+
+The commands in this lesson assume a sourced Ubuntu terminal (on Windows, use WSL, as [Shell and Linux](/lessons/shell-linux) explains). None were **run here**. The recorder writes a new folder into whatever folder you are standing in, so go somewhere sensible first:
+
+```bash
+mkdir -p ~/bags
+cd ~/bags
+ros2 bag record -o friday --topics /distance /cmd_vel
+```
+
+`-o` names the folder. Without it the name is made from the date and time. Press Ctrl+C to stop. The folder holds a file of messages, in a format called MCAP, and a `metadata.yaml` describing it.
+
+Then look before you trust it:
+
+```bash
+ros2 bag info friday
+```
+
+This lists how long the recording lasts and, for each topic, its message type and count. A count of zero, or a topic that is missing, means you recorded nothing useful from it: a misspelt name, or a node that was not running.
+
+<Predict q="The distance node publishes 10 times a second and you recorded for one minute. What count do you expect for /distance?">
+
+**About 600.** A little more or less is normal, depending on when you started and stopped. A count of 60 would suggest the node runs at a tenth of the rate you intended, which is worth knowing by itself.
+
+</Predict>
+
+Two habits make recordings far more useful a month later. Give the folder a name that says what happened, such as `chair_leg` rather than the default date. And write down, beside it, the version of your code that was running: the Git commit, as in [Git](/lessons/git-basics). A bag without that note shows what the robot sensed and leaves you guessing which program reacted to it.
+
+The recorder can only store what reaches it. It is a subscriber like any other, so a poor wireless link between the robot and a laptop that is recording can lose messages, and the bag will not say which ones it never heard. Where you can, record on the robot itself and copy the folder afterwards. Start the recorder a few seconds before the action and stop it a few seconds after, so that the moment you care about is not cut off at either end.
+
+What should you record? The things your code **takes in**: sensor readings, the transforms on `/tf` and `/tf_static`, and anything else it subscribes to. Its outputs are useful for comparison, but they cannot feed it. There is an option, `--all-topics`, that records every topic. It is easy and safe for small robots, and it becomes expensive with cameras.
+
+<Walk n={2} src="ros2-bags/pick" caption="Choosing what to record for testing the driver." steps={[
+  { say: 'Some topics are what a node senses, others what it decides.', alt: 'Three topics, distance, tf and cmd_vel.' },
+  { say: 'To replay into the driver later, keep its inputs.', alt: 'distance and tf are highlighted.' },
+  { say: 'A recording of speed commands alone gives the driver nothing to react to.', alt: 'Only cmd_vel is highlighted.' },
+]} />
+
+<Example k="1.1" title="Check a recording" problem="ros2 bag info shows Duration 30 s, /distance count 300 and /cmd_vel count 0. What happened?" steps={[{ do: 'Check the input', math: '300 / 30 = 10 messages a second, as designed' }, { do: 'Look at the output', math: '0 commands' }, { do: 'Think of what publishes cmd_vel', why: 'The driver: it was not running, or it publishes under another name.' }]} answer="The sensor was fine; the driver sent nothing on /cmd_vel. The bag can still be replayed into a driver." />
+
+<Turn id="ros2-bags:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+**Replay** means publishing the recorded messages again, with the same spacing in time.
+
+<Term name="Replay">Publishing the messages of a recording again, in their original order and spacing.</Term>
+
+**Even when you play only sensor topics, a running driver answers them with real speed commands. Before any replay, stop the motors node or cut motor power, or put the robot on a stand with its wheels off the ground.**
+
+```bash
+ros2 bag play friday --topics /distance
+ros2 bag play friday --topics /distance --rate 0.5
+ros2 bag play friday --topics /distance --loop
+```
+
+The first plays once at the recorded speed. `--rate 0.5` plays at half speed, so you can watch. `--loop` starts again at the end, until Ctrl+C. While it plays, the space bar pauses and resumes. `--topics` limits what is played, and here it matters.
+
+<Predict q="You replay a bag that contains /cmd_vel, while the motors node is running on the real robot. What happens?">
+
+**The robot moves.** A replayed speed command is an ordinary message, and the motors node has no way to know it is old. It will repeat Friday's driving, into wherever the robot is now. Play only the input topics. That is still not enough, because your driver turns those inputs into new commands: stop the motors node, cut motor power or lift the wheels.
+
+</Predict>
+
+The player is one more publisher. It does not replace the others. If the real distance node is still running, the driver gets old readings and new ones interleaved, and may switch between driving and stopping many times a second.
+
+<Walk n={3} src="ros2-bags/mixed" caption="A live node left running during a replay." steps={[
+  { say: 'Only the player publishes distance. The test is clean.', alt: 'Bag player, topic, driver in a row.' },
+  { say: 'The live sensor node is still running and publishes on the same topic.', alt: 'A second publisher, the distance node, joins the topic.' },
+  { say: 'The driver receives both streams and cannot tell them apart.', alt: 'Both publishers feed the driver.' },
+]} />
+
+Check with `ros2 topic info /distance` before you play: the publisher count should be zero.
+
+A replay is also a good place to look for faults slowly. Play at a quarter speed with `--rate 0.25`, while `ros2 topic echo /cmd_vel` in another terminal shows what the driver decides. To jump past a long, dull start, `--start-offset` followed by a number of seconds begins partway through the bag. `--start-paused` waits until you press the space bar, which gives your other tools time to start, so that they do not miss the first messages.
+
+Now you can compare versions of your code. Replay the same bag into the old driver and into the new one, and watch `/cmd_vel` with `ros2 topic echo`. The inputs are identical, so a difference in the outputs comes from the code. The model below does that with a list in place of a bag.
+
+<Run file="ros2-bags/01_replay.py" title="Two drivers, one recording" />
+
+<Figure n={4} src="ros2-bags/readings" alt="Distance falling steadily from 1 metre to 0.2 metres over 1.6 seconds, with lines at 0.5 and 0.3 metres." caption="The recorded readings. A driver with the higher stop distance reacts earlier on the same data." />
+
+A replay has one limit that no option removes. The recording was made while the robot behaved in one particular way. If the new code would have braked earlier, the readings in the bag do not change to match: the recorded robot drives on. Replay tests what a node **decides** given certain inputs. It does not test what would happen next. For that you need the robot, or a simulator.
+
+<Example k="2.1" title="What the replay can tell you" problem="The new driver, replaying Friday's bag, commands stop at 1.0 s where the old one commanded stop at 1.4 s. What may you conclude?" steps={[{ do: 'State what was shown', math: 'on the same readings, it stops 0.4 s earlier' }, { do: 'State what was not', why: 'The real robot might slide, or brake slowly, and the sensor would then see something else.' }, { do: 'Plan the next test', why: 'A short drive at low speed with something soft ahead.' }]} answer="The decision changed as intended. Whether the robot now stops in time still needs a test on the robot." />
+
+<Turn id="ros2-bags:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A recorded message keeps whatever is inside it, including the timestamp in its header, if it has one. Replayed next week, the message still says Friday. Code that compares that stamp with the computer's clock will think the data is a week old.
+
+<Figure n={5} src="ros2-bags/times" alt="Two times for one message: the header stamp saying when it was measured, and the bag's own time saying when the recorder received it." caption="Two times travel with a recorded message." />
+
+The cure is to give the system a Friday clock. A node can be told to take the time from the `/clock` topic instead of from the computer, with a parameter called `use_sim_time`, and the player can publish that topic.
+
+<Term name="Simulated time">A time that nodes read from the /clock topic in place of the computer's own clock.</Term>
+
+The driver will publish speed commands during this replay too, so the motors must be off or the wheels off the ground.
+
+```bash
+ros2 run wall_bot driver --ros-args -p use_sim_time:=true
+ros2 bag play friday --topics /distance --clock
+```
+
+Set the parameter on **every** node in the test. One node on the computer's clock and another on the bag's will disagree about what "now" means, and [transform lookups](/lessons/ros2-transforms) are the first thing to fail.
+
+<Walk n={6} src="ros2-bags/clock" caption="How old does a replayed message look?" steps={[
+  { say: 'The node reads the computer clock. A Friday message looks a week old.', alt: 'A message stamped Friday compared with a clock showing next week.' },
+  { say: 'The player publishes its clock and the node uses it. The message looks fresh.', alt: 'The node time now comes from the clock topic and matches the stamp.' },
+  { say: 'Any node left on the computer clock still sees old data.', alt: 'A node without simulated time still shows an age of seven days.' },
+]} />
+
+<Predict q="With --loop, the replay reaches the end and begins again. What happens to the time on /clock?">
+
+**It jumps backwards.** Time that goes backwards can confuse a node that keeps history, such as a transform buffer or a controller that measures the time since its last step. If something odd happens at the loop point, play once instead.
+
+</Predict>
+
+Static transforms deserve a check of their own. They are sent once and kept for latecomers, which you met as transient local durability. Because the recorder asks for what the publisher offers, a recorder started after the static broadcaster can still receive them. Look at the count for `/tf_static` in `ros2 bag info`: if it is missing, the replay has moving frames with a fixed link absent, and lookups through that link fail.
+
+Delivery settings are the next trap. The recorder looks at what the publishers of a topic offer and asks for something that fits all of them. If some publishers offer reliable and some only best effort, it asks for best effort, and logs a warning that messages may be dropped. It does the same for durability. You can set the values yourself with a file and `--qos-profile-overrides-path`. After a surprising replay, compare both ends with `ros2 topic info /distance --verbose`, as in [ROS 2 topics](/lessons/ros2-topics).
+
+The last trap is size. The model counts data alone.
+
+<Run file="ros2-bags/02_size.py" title="How fast a disk fills" />
+
+A distance reading costs a few kilobytes a minute. An uncompressed colour camera costs more than a gigabyte and a half a minute. A robot computer with a small memory card can fill up during one test, and a full disk can upset other programs too. Record only what you need. You can split a long recording with `-d` and a number of seconds, so that damage to one file does not lose everything.
+
+<Example k="3.1" title="Will it fit?" problem="The card has 8 GB free. You want to record the camera and the two small topics for ten minutes." steps={[{ do: 'Rate of the three together', math: 'about 1.66 GB a minute' }, { do: 'For ten minutes', math: '16.6 GB' }, { do: 'Time until full', math: '8 / 1.66 = 4.8 minutes' }]} answer="No. Record less time, fewer pictures a second, smaller pictures, or leave the camera out." />
+
+<Turn id="ros2-bags:t3" />
+
+</Part>
+
+<Meet interview="“How would you reproduce a fault you saw once on the robot?” Record the inputs of the suspect node in a bag, replay them into it with the live publishers stopped, on simulated time, and compare the outputs of the old and new code." job="Start the recorder before the test, not after the fault, and write one line about what happened next to the folder name. Before any replay on a real robot, cut motor power or lift the wheels: your node will send speed commands even though the bag plays none. None of the commands here were run on a robot.">
+
+Bags are also how people share robot data. Somebody with no copy of your hardware can replay your recording and see what your robot saw.
+
+</Meet>

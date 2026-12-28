@@ -1,0 +1,5 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="20" y="80" width="150" height="56" rx="8"/>
+<text x="95.0" y="112.0" text-anchor="middle">ros2 launch</text>
+<text class="dim" x="320.0" y="205.0" text-anchor="middle">one terminal, one command</text>
+</svg>

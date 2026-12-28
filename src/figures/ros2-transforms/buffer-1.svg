@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="80.0" x2="600.0" y2="80.0"/>
+<circle class="soft" cx="40.0" cy="80.0" r="5"/>
+<text class="dim" x="40.0" y="104.0" text-anchor="middle">19.0</text>
+<circle class="soft" cx="96.0" cy="80.0" r="5"/>
+<text class="dim" x="96.0" y="104.0" text-anchor="middle">19.1</text>
+<circle class="soft" cx="152.0" cy="80.0" r="5"/>
+<text class="dim" x="152.0" y="104.0" text-anchor="middle">19.2</text>
+<circle class="soft" cx="208.0" cy="80.0" r="5"/>
+<text class="dim" x="208.0" y="104.0" text-anchor="middle">19.3</text>
+<circle class="soft" cx="264.0" cy="80.0" r="5"/>
+<text class="dim" x="264.0" y="104.0" text-anchor="middle">19.4</text>
+<circle class="soft" cx="320.0" cy="80.0" r="5"/>
+<text class="dim" x="320.0" y="104.0" text-anchor="middle">19.5</text>
+<circle class="soft" cx="376.0" cy="80.0" r="5"/>
+<text class="dim" x="376.0" y="104.0" text-anchor="middle">19.6</text>
+<circle class="soft" cx="432.0" cy="80.0" r="5"/>
+<text class="dim" x="432.0" y="104.0" text-anchor="middle">19.7</text>
+<circle class="soft" cx="488.0" cy="80.0" r="5"/>
+<text class="dim" x="488.0" y="104.0" text-anchor="middle">19.8</text>
+<circle class="soft" cx="544.0" cy="80.0" r="5"/>
+<text class="dim" x="544.0" y="104.0" text-anchor="middle">19.9</text>
+<text class="dim" x="600.0" y="104.0" text-anchor="middle">20.0</text>
+<text class="dim" x="600.0" y="56.0" text-anchor="middle">now</text>
+<line class="line dash" x1="600.0" y1="64.0" x2="600.0" y2="96.0"/>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">time, in seconds</text>
+<text class="dim" x="320.0" y="195.0" text-anchor="middle">each dot is one stored sample of odom to base_link</text>
+</svg>

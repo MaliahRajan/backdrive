@@ -1,0 +1,19 @@
+accepts cancel, can hear while busy
+  t=2 s: feedback, 1.50 m remaining
+  t=3 s: client asks to stop
+  result: CANCELED at t=3 s, 0.75 m
+refuses cancel (the rclpy default)
+  t=2 s: feedback, 1.50 m remaining
+  t=3 s: client asks to stop
+  t=3 s: server refuses
+  t=4 s: feedback, 1.00 m remaining
+  t=6 s: feedback, 0.50 m remaining
+  t=8 s: feedback, 0.00 m remaining
+  result: SUCCEEDED at t=8 s, 2.00 m
+accepts cancel, but one thread that is busy
+  t=2 s: feedback, 1.50 m remaining
+  t=3 s: client asks to stop
+  t=4 s: feedback, 1.00 m remaining
+  t=6 s: feedback, 0.50 m remaining
+  t=8 s: feedback, 0.00 m remaining
+  result: SUCCEEDED at t=8 s, 2.00 m

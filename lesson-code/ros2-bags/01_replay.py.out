@@ -1,0 +1,6 @@
+17 messages over 1.6 s
+stop_distance 0.30: stops at t = 1.4 s, reading 0.30 m
+stop_distance 0.50: stops at t = 1.0 s, reading 0.50 m
+at rate 0.5: replay takes 3.2 s
+at rate 1.0: replay takes 1.6 s
+at rate 2.0: replay takes 0.8 s

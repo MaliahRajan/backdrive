@@ -1,0 +1,4 @@
+/distance          0.002 MB per minute
+/cmd_vel           0.029 MB per minute
+/camera/image   1658.880 MB per minute
+ten minutes of all three: 16.6 GB

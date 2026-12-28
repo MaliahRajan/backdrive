@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="80" width="150" height="56" rx="8"/>
+<text x="95.0" y="112.0" text-anchor="middle">ros2 launch</text>
+<rect class="soft" x="230" y="80" width="170" height="56" rx="8"/>
+<text x="315.0" y="112.0" text-anchor="middle">wall_launch.py</text>
+<line class="accent" x1="172.0" y1="108.0" x2="228.0" y2="108.0"/>
+<path class="accent" d="M221.0 111.8 L228.0 108.0 L221.0 104.2"/>
+<text class="dim" x="320.0" y="205.0" text-anchor="middle">the launch system reads the file</text>
+</svg>

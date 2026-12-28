@@ -1,0 +1,5 @@
+nothing given           {'stop_distance': 0.3, 'speed': 0.2}
+file sets stop_distance {'stop_distance': 0.5, 'speed': 0.2}
+name misspelt           {'stop_distance': 0.3, 'speed': 0.2}
+number written as text  node fails to start: stop_distance should be float, got str
+whole number            node fails to start: stop_distance should be float, got int

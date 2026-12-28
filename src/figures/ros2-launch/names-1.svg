@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="320.0" y="22.0" text-anchor="middle">one robot</text>
+<rect class="box" x="60" y="44" width="190" height="46" rx="8"/>
+<text x="155.0" y="71.0" text-anchor="middle">/distance</text>
+<rect class="box" x="390" y="44" width="190" height="46" rx="8"/>
+<text x="485.0" y="71.0" text-anchor="middle">/driver</text>
+<line class="accent" x1="252.0" y1="67.0" x2="388.0" y2="67.0"/>
+<path class="accent" d="M381.0 70.8 L388.0 67.0 L381.0 63.2"/>
+<text class="dim" x="320.0" y="59.0" text-anchor="middle">/distance</text>
+</svg>

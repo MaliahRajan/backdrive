@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="320.0" y="24.0" text-anchor="middle">several threads: cancel is heard while driving</text>
+<text class="dim" x="20.0" y="75.0" text-anchor="start">thread 1</text>
+<rect class="box" x="110" y="50" width="186" height="40" rx="8"/>
+<text x="203.0" y="74.0" text-anchor="middle">driving</text>
+<rect class="box" x="296" y="50" width="62" height="40" rx="8"/>
+<text x="327.0" y="74.0" text-anchor="middle">stops</text>
+<text class="dim" x="20.0" y="131.0" text-anchor="start">thread 2</text>
+<rect class="soft" x="296" y="106" width="124" height="40" rx="8"/>
+<text x="358.0" y="130.0" text-anchor="middle">cancel read</text>
+<line class="second dash" x1="296.0" y1="44.0" x2="296.0" y2="150.0"/>
+<text class="dim" x="296.0" y="168.0" text-anchor="middle">cancel arrives</text>
+</svg>

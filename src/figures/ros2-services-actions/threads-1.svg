@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="320.0" y="24.0" text-anchor="middle">one thread: everything waits its turn</text>
+<text class="dim" x="20.0" y="75.0" text-anchor="start">thread</text>
+<rect class="box" x="110" y="50" width="372" height="40" rx="8"/>
+<text x="389.0" y="74.0" text-anchor="middle">driving</text>
+<rect class="soft" x="482" y="50" width="124" height="40" rx="8"/>
+<text x="544.0" y="74.0" text-anchor="middle">cancel read</text>
+<line class="second dash" x1="296.0" y1="44.0" x2="296.0" y2="150.0"/>
+<text class="dim" x="296.0" y="168.0" text-anchor="middle">cancel arrives</text>
+</svg>

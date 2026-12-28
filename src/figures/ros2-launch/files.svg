@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="80" width="150" height="46" rx="8"/>
+<text x="95.0" y="107.0" text-anchor="middle">wall_bot</text>
+<rect class="soft" x="240" y="16" width="240" height="46" rx="8"/>
+<text x="360.0" y="43.0" text-anchor="middle">launch/wall_launch.py</text>
+<line class="line" x1="172.0" y1="103.0" x2="238.0" y2="39.0"/>
+<path class="line" d="M235.6 46.6 L238.0 39.0 L230.3 41.1"/>
+<text class="dim" x="505.0" y="44.0" text-anchor="start">what to start</text>
+<rect class="soft" x="240" y="84" width="240" height="46" rx="8"/>
+<text x="360.0" y="111.0" text-anchor="middle">config/wall.yaml</text>
+<line class="line" x1="172.0" y1="103.0" x2="238.0" y2="107.0"/>
+<path class="line" d="M230.8 110.4 L238.0 107.0 L231.2 102.7"/>
+<text class="dim" x="505.0" y="112.0" text-anchor="start">the settings</text>
+<rect class="box" x="240" y="152" width="240" height="46" rx="8"/>
+<text x="360.0" y="179.0" text-anchor="middle">setup.py</text>
+<line class="line" x1="172.0" y1="103.0" x2="238.0" y2="175.0"/>
+<path class="line" d="M230.4 172.4 L238.0 175.0 L236.1 167.2"/>
+<text class="dim" x="505.0" y="180.0" text-anchor="start">installs both</text>
+</svg>

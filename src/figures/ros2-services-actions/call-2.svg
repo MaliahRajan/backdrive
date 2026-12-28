@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="60" width="170" height="60" rx="8"/>
+<text x="105.0" y="90.0" text-anchor="middle">client</text>
+<text class="dim" x="105.0" y="107.0" text-anchor="middle">asks</text>
+<rect class="soft" x="450" y="60" width="170" height="60" rx="8"/>
+<text x="535.0" y="90.0" text-anchor="middle">server</text>
+<text class="dim" x="535.0" y="107.0" text-anchor="middle">answers</text>
+<text class="dim" x="320.0" y="170.0" text-anchor="middle">the server runs its callback</text>
+</svg>

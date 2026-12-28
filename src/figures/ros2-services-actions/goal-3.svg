@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="70" width="150" height="70" rx="8"/>
+<text x="95.0" y="109.0" text-anchor="middle">action client</text>
+<rect class="box" x="470" y="70" width="150" height="70" rx="8"/>
+<text x="545.0" y="109.0" text-anchor="middle">action server</text>
+<line class="line dash" x1="178.0" y1="64.0" x2="462.0" y2="64.0"/>
+<path class="line dash" d="M455.0 67.8 L462.0 64.0 L455.0 60.2"/>
+<text x="320.0" y="57.0" text-anchor="middle">goal</text>
+<line class="line dash" x1="462.0" y1="98.0" x2="178.0" y2="98.0"/>
+<path class="line dash" d="M185.0 94.2 L178.0 98.0 L185.0 101.8"/>
+<text x="320.0" y="91.0" text-anchor="middle">feedback</text>
+<line class="accent" x1="178.0" y1="132.0" x2="462.0" y2="132.0"/>
+<path class="accent" d="M455.0 135.8 L462.0 132.0 L455.0 128.2"/>
+<text x="320.0" y="125.0" text-anchor="middle">cancel?</text>
+<text class="dim" x="320.0" y="205.0" text-anchor="middle">the client may ask to cancel</text>
+</svg>

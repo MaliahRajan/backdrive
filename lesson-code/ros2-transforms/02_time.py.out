@@ -1,0 +1,8 @@
+drive picture 0.1 s old: latest   3.5 cm out, picture time 0.0 cm out
+drive picture 0.3 s old: latest  13.5 cm out, picture time 0.0 cm out
+drive picture 1.0 s old: latest  48.5 cm out, picture time 0.0 cm out
+turn  picture 0.1 s old: latest  14.7 cm out, picture time 0.0 cm out
+turn  picture 0.3 s old: latest  56.5 cm out, picture time 0.0 cm out
+turn  picture 1.0 s old: latest 195.8 cm out, picture time 0.0 cm out
+asking for now: would extrapolate into the future
+asking for a picture 12 s old: would extrapolate into the past

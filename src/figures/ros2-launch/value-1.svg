@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="20" y="50" width="180" height="60" rx="8"/>
+<text x="110.0" y="80.0" text-anchor="middle">default in code</text>
+<text class="dim" x="110.0" y="97.0" text-anchor="middle">0.30</text>
+<text class="t-accent" x="320.0" y="150.0" text-anchor="middle">the node uses 0.30 m</text>
+<text class="dim" x="320.0" y="185.0" text-anchor="middle">the node declares a name and a default</text>
+</svg>

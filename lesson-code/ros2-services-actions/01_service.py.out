@@ -1,0 +1,4 @@
+before the server starts: no server called enable: a real client would wait
+enable True:  success=True, message='driving'
+enable False: success=True, message='stopped'
+a misspelt name: no server called enabel: a real client would wait

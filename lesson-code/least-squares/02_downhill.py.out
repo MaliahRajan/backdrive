@@ -1,0 +1,10 @@
+step size 0.02: start cost 3.4415
+  step 1: a = 0.821  c = 2.642  cost = 1.9465
+  step 2: a = 0.894  c = 2.756  cost = 1.1543
+  step 4: a = 0.964  c = 2.919  cost = 0.4412
+  step 8: a = 0.998  c = 3.091  cost = 0.0741
+step size 0.11: start cost 3.4415
+  step 1: a = 1.367  c = 3.281  cost = 1.3502
+  step 2: a = 0.567  c = 3.203  cost = 1.9069
+  step 4: a = 0.375  c = 3.210  cost = 3.9505
+  step 8: a = -0.300  c = 3.210  cost = 16.9769

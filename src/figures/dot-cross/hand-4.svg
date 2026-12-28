@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M220.0 210.0 L372.4 247.2"/>
+<text class="dim" x="390.7" y="255.7" text-anchor="middle">x</text>
+<path class="axis" d="M220.0 210.0 L308.0 145.6"/>
+<text class="dim" x="318.6" y="141.9" text-anchor="middle">y</text>
+<path class="axis" d="M220.0 210.0 L220.0 50.5"/>
+<text class="dim" x="220.0" y="35.3" text-anchor="middle">z</text>
+<line class="accent" x1="220.0" y1="210.0" x2="334.3" y2="237.9"/>
+<path class="accent" d="M326.6 240.0 L334.3 237.9 L328.4 232.5"/>
+<text class="t-accent" x="348.6" y="245.4" text-anchor="middle">a</text>
+<line class="second" x1="220.0" y1="210.0" x2="322.6" y2="181.4"/>
+<path class="second" d="M316.9 186.9 L322.6 181.4 L314.8 179.6"/>
+<text class="t-second" x="339.1" y="180.8" text-anchor="middle">b</text>
+<path class="line" d="M262.9 220.5 L264.5 219.2 L265.9 217.8 L267.1 216.5 L268.0 215.1 L268.7 213.6 L269.2 212.2 L269.5 210.7 L269.5 209.3 L269.2 207.8 L268.7 206.4 L268.0 204.9 L267.1 203.5 L265.9 202.2 L264.5 200.8 L262.9 199.5"/>
+<line class="line" x1="220.0" y1="210.0" x2="220.0" y2="90.4"/>
+<path class="line" d="M223.8 97.4 L220.0 90.4 L216.2 97.4"/>
+<text x="220.0" y="76.4" text-anchor="middle">a x b</text>
+<line class="line dash" x1="220.0" y1="210.0" x2="220.0" y2="289.8"/>
+<path class="line dash" d="M216.2 282.7 L220.0 289.8 L223.8 282.7"/>
+<text x="248.6" y="300.7" text-anchor="middle">b x a</text>
+<text class="dim" x="410.0" y="40.0" text-anchor="start">a and b lie flat on the table</text>
+<text x="410.0" y="64.0" text-anchor="start">curl from a towards b</text>
+<text x="410.0" y="88.0" text-anchor="start">thumb: straight up</text>
+<text x="410.0" y="112.0" text-anchor="start">swap the order: straight down</text>
+</svg>

@@ -1,0 +1,4 @@
+cup on the table: [0.15 0.22 0.05]
+back in the camera: [ 0.05 -0.02  0.45]
+same as np.linalg.inv: True
+with just -t: [ 0.05 -0.42 -0.55]

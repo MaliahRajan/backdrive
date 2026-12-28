@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="140.0" y="24.0" text-anchor="middle">inside main</text>
+<text class="dim" x="470.0" y="24.0" text-anchor="middle">inside the function</text>
+<rect class="box" x="60" y="44" width="160" height="56" rx="8"/>
+<text x="140.0" y="76.0" text-anchor="middle">gap_cm: 100</text>
+<rect class="soft" x="390" y="44" width="160" height="56" rx="8"/>
+<text x="470.0" y="76.0" text-anchor="middle">copy: 90</text>
+<text x="320.0" y="150.0" text-anchor="middle">the copy changes and is then thrown away</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="108.0" y="24.0" text-anchor="middle">int</text>
+<rect class="soft" x="20" y="36" width="176" height="56" rx="8"/>
+<text x="108.0" y="69.0" text-anchor="middle">100</text>
+<text class="dim" x="108.0" y="116.0" text-anchor="middle">a whole number</text>
+<text class="t-accent" x="320.0" y="24.0" text-anchor="middle">double</text>
+<rect class="soft" x="232" y="36" width="176" height="56" rx="8"/>
+<text x="320.0" y="69.0" text-anchor="middle">20.0</text>
+<text class="dim" x="320.0" y="116.0" text-anchor="middle">may have a fraction</text>
+<text class="t-accent" x="532.0" y="24.0" text-anchor="middle">bool</text>
+<rect class="soft" x="444" y="36" width="176" height="56" rx="8"/>
+<text x="532.0" y="69.0" text-anchor="middle">true</text>
+<text class="dim" x="532.0" y="116.0" text-anchor="middle">true or false</text>
+<text class="dim" x="320.0" y="148.0" text-anchor="middle">the two divisions print: 7 / 2 = 3  and  7.0 / 2 = 3.5</text>
+</svg>

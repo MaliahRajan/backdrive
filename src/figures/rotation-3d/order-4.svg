@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M130.3 213.6 L190.3 169.6"/>
+<path class="axis" d="M130.3 213.6 L130.3 145.6"/>
+<path class="axis" d="M130.3 213.6 L149.7 218.3"/>
+<path class="axis" d="M190.3 169.6 L190.3 101.7"/>
+<path class="axis" d="M190.3 169.6 L209.7 174.4"/>
+<path class="axis" d="M130.3 145.6 L190.3 101.7"/>
+<path class="axis" d="M130.3 145.6 L149.7 150.4"/>
+<path class="axis" d="M190.3 101.7 L209.7 106.4"/>
+<path class="axis" d="M149.7 218.3 L209.7 174.4"/>
+<path class="axis" d="M149.7 218.3 L149.7 150.4"/>
+<path class="axis" d="M209.7 174.4 L209.7 106.4"/>
+<path class="axis" d="M149.7 150.4 L209.7 106.4"/>
+<line class="accent" x1="170.0" y1="160.0" x2="218.8" y2="124.3"/>
+<path class="accent" d="M215.4 131.6 L218.8 124.3 L210.8 125.4"/>
+<text class="t-accent" x="228.5" y="121.2" text-anchor="middle">x</text>
+<line class="second" x1="170.0" y1="160.0" x2="170.0" y2="85.2"/>
+<path class="second" d="M173.8 92.3 L170.0 85.2 L166.2 92.3"/>
+<text class="t-second" x="170.0" y="74.3" text-anchor="middle">y</text>
+<line class="line" x1="170.0" y1="160.0" x2="235.0" y2="175.8"/>
+<path class="line" d="M227.2 177.9 L235.0 175.8 L229.0 170.5"/>
+<text x="247.9" y="183.0" text-anchor="middle">z</text>
+<path class="axis" d="M508.1 218.2 L508.1 109.4"/>
+<path class="axis" d="M508.1 218.2 L443.1 202.3"/>
+<path class="axis" d="M508.1 218.2 L496.9 226.4"/>
+<path class="axis" d="M508.1 109.4 L443.1 93.6"/>
+<path class="axis" d="M508.1 109.4 L496.9 117.7"/>
+<path class="axis" d="M443.1 202.3 L443.1 93.6"/>
+<path class="axis" d="M443.1 202.3 L431.9 210.6"/>
+<path class="axis" d="M443.1 93.6 L431.9 101.8"/>
+<path class="axis" d="M496.9 226.4 L496.9 117.7"/>
+<path class="axis" d="M496.9 226.4 L431.9 210.6"/>
+<path class="axis" d="M496.9 117.7 L431.9 101.8"/>
+<path class="axis" d="M431.9 210.6 L431.9 101.8"/>
+<line class="accent" x1="470.0" y1="160.0" x2="470.0" y2="71.6"/>
+<path class="accent" d="M473.8 78.7 L470.0 71.6 L466.2 78.7"/>
+<text class="t-accent" x="470.0" y="58.0" text-anchor="middle">x</text>
+<line class="second" x1="470.0" y1="160.0" x2="398.6" y2="142.6"/>
+<path class="second" d="M406.3 140.5 L398.6 142.6 L404.5 148.0"/>
+<text class="t-second" x="384.3" y="143.1" text-anchor="middle">y</text>
+<line class="line" x1="470.0" y1="160.0" x2="432.5" y2="187.4"/>
+<path class="line" d="M435.9 180.2 L432.5 187.4 L440.4 186.4"/>
+<text x="425.0" y="196.9" text-anchor="middle">z</text>
+<text class="dim" x="170.0" y="290.0" text-anchor="middle">x first, then z</text>
+<text class="dim" x="470.0" y="290.0" text-anchor="middle">z first, then x</text>
+<text x="320.0" y="24.0" text-anchor="middle">not the same pose</text>
+<text class="t-accent" x="170.0" y="310.0" text-anchor="middle">x arrow ends along table y</text>
+<text class="t-accent" x="470.0" y="310.0" text-anchor="middle">x arrow ends along table z</text>
+</svg>

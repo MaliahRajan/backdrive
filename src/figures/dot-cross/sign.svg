@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="110.0" y1="140.0" x2="190.0" y2="140.0"/>
+<path class="line" d="M183.0 143.8 L190.0 140.0 L183.0 136.2"/>
+<line class="accent" x1="110.0" y1="140.0" x2="171.3" y2="88.6"/>
+<path class="accent" d="M168.4 96.0 L171.3 88.6 L163.4 90.2"/>
+<text x="125.0" y="172.0" text-anchor="middle">less than 90 deg</text>
+<text class="dim" x="125.0" y="192.0" text-anchor="middle">dot product positive</text>
+<line class="line" x1="320.0" y1="140.0" x2="400.0" y2="140.0"/>
+<path class="line" d="M393.0 143.8 L400.0 140.0 L393.0 136.2"/>
+<line class="accent" x1="320.0" y1="140.0" x2="320.0" y2="60.0"/>
+<path class="accent" d="M323.8 67.0 L320.0 60.0 L316.2 67.0"/>
+<text x="335.0" y="172.0" text-anchor="middle">exactly 90 deg</text>
+<text class="dim" x="335.0" y="192.0" text-anchor="middle">dot product zero</text>
+<line class="line" x1="500.0" y1="140.0" x2="580.0" y2="140.0"/>
+<path class="line" d="M573.0 143.8 L580.0 140.0 L573.0 136.2"/>
+<line class="accent" x1="500.0" y1="140.0" x2="438.7" y2="88.6"/>
+<path class="accent" d="M446.6 90.2 L438.7 88.6 L441.6 96.0"/>
+<text x="515.0" y="172.0" text-anchor="middle">more than 90 deg</text>
+<text class="dim" x="515.0" y="192.0" text-anchor="middle">dot product negative</text>
+</svg>

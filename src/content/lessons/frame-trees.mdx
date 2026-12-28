@@ -1,0 +1,240 @@
+---
+full: true
+title: "Frame"
+em: "trees"
+summary: "Give every part its own point of view, record each one against a neighbour, and let the program multiply along the path between any two."
+minutes: 40
+parts:
+  - { title: "Every frame has one parent", goal: "Describe a robot and its surroundings as a tree of frames." }
+  - { title: "Walking the tree", goal: "Find the pose of any frame as seen from any other." }
+  - { title: "When the tree is wrong", goal: "Recognise an old reading, a missing link, a loop and a mixed up chain." }
+remember:
+  - "Each frame stores its pose as seen from one parent, so each fact is written down once."
+  - "Going down an edge uses the stored matrix; going up uses its inverse."
+  - "In a correct chain the neighbouring frame names always match."
+  - "A transform is only as fresh as the last time somebody updated it."
+recap:
+  - { head: "The tree", points: ["One root", "One parent for every other frame", "Each edge holds a transform"] }
+  - { head: "Looking up", points: ["Multiply up to the root", "T_ab = inverse of root-to-a, times root-to-b", "Names must join"] }
+  - { head: "Faults", points: ["Old values", "Frames not connected", "Loops", "Factors in the wrong order"] }
+glossary:
+  - { term: "Frame tree", def: "A set of coordinate frames in which every frame except one, the root, records its pose as seen from a single parent." }
+  - { term: "Root", def: "The one frame in a tree that has no parent; all the others can be traced back to it." }
+  - { term: "Static transform", def: "A transform that never changes while the robot runs, such as that of a camera bolted to a table." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _tree.py and the three programs shown on this page, in one folder"]
+  look: ["Add a frame for a second cup under the camera and look it up from the forearm", "Change the elbow angle and see which lookups change"]
+watch:
+  - { title: "The ROS Transform System (TF) | Getting Ready to Build Robots with ROS #6", url: "https://www.youtube.com/watch?v=QyvHhY4Y_Y8", by: "Articulated Robotics", note: "How one widely used robot system keeps a frame tree while the robot runs." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Sections 3.2 and 3.3 cover naming frames, cancelling subscripts and inverting transforms." }
+  - { title: "MuJoCo documentation: overview", url: "https://mujoco.readthedocs.io/en/stable/overview.html", note: "How a physics simulator arranges the bodies of a robot in kinematic trees." }
+  - { title: "Python: dictionary types", url: "https://docs.python.org/3/library/stdtypes.html", note: "The dictionary that holds the tree in the programs." }
+---
+
+On the table are your two link arm, a camera on a stand and a cup. The camera knows where the cup is relative to itself. You know where the camera stands on the table, and the arm's joint sensors tell you its angles. The question the arm needs answered is: where is the cup as seen from my forearm?
+
+Nobody has measured that. It has to be worked out from the facts you do have, each of which links two neighbours. With homogeneous transforms you can already multiply such facts together. What is left is bookkeeping: which matrices, in which order, and which of them upside down. Try it by hand first.
+
+<Lab id="tf-tree" title="Try it first: build the chain" note="Eight matrices for the arm, camera and cup on the table. Frames: table, upper (first link), fore (second link), camera, cup. Choose them in order, then multiply." />
+
+If you found a product that works, you followed a path. This lesson turns that path into a rule a program can follow.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **coordinate frame**, as before, is an origin with a set of axes. Give one to everything whose point of view matters. Here there are five: `table`, fixed at the shoulder; `upper`, which turns with the first link and has its origin at the shoulder; `fore`, at the elbow, turning with the second link; `camera`; and `cup`.
+
+<Walk n={1} src="frame-trees/frames" caption="The frames on the table seen from above. Blue is each frame's x axis and orange its y." steps={[
+  { say: 'The table frame stays still. Everything else is measured from it, directly or through others.', alt: 'A two link arm with axes at the shoulder.' },
+  { say: 'The upper and fore frames ride on the two links and move when the joints move.', alt: 'Further axes at the shoulder and at the elbow.' },
+  { say: 'The camera frame is where the camera stands, facing the way it faces.', alt: 'A pair of axes added near the top, away from the arm.' },
+  { say: 'The cup frame is what the camera reports: the cup as seen from the camera.', alt: 'A last pair of axes, joined to the camera by a dashed line.' },
+]} />
+
+For each frame except `table`, write down one thing: its pose as seen from one other frame, its **parent**. The forearm's parent is the upper arm, because the elbow angle and the 0.20 m link length tell you exactly where one is relative to the other. The camera's parent is the table. The cup's parent is the camera, because the camera is what measured it.
+
+The result is a **frame tree**. The one frame without a parent is the **root**. Each child hangs from its parent by one transform, T<sub>parent child</sub>.
+
+<Figure n={2} src="frame-trees/tree" alt="A tree: table at the top, with children upper and camera; fore hangs under upper and cup under camera." caption="The same five frames as a tree." />
+
+<Term name="Frame tree">A set of coordinate frames in which every frame except one, the root, records its pose as seen from a single parent.</Term>
+
+The tree is a good shape because each fact is stored exactly once. When the elbow turns, one matrix changes: the one on the edge from `upper` to `fore`. Everything hanging below the forearm moves with it without being touched. Had you stored every frame relative to the table, a turn of the shoulder would force you to rewrite every frame on the arm.
+
+It also means there is exactly one path between any two frames, if you go up and down the edges. One path means one answer. Simulators use the same shape: MuJoCo's documentation describes the bodies of a model as organised into kinematic trees under a top level world body.
+
+In Python, a dictionary holds a tree neatly. The key is the child's name, and the value is a pair: the parent's name and the matrix. The lesson's shared file `_tree.py` does that, with a function `pose(deg, x, y)` that builds a 3 by 3 transform:
+
+```python
+TREE = {
+    "upper": ("table", pose(30, 0.0, 0.0)),
+    "fore": ("upper", pose(60, 0.20, 0.0)),
+    "camera": ("table", pose(-90, 0.10, 0.40)),
+    "cup": ("camera", pose(20, 0.12, 0.05)),
+}
+```
+
+`table` is not a key, which is how the program knows it is the root.
+
+<Term name="Root">The one frame in a tree that has no parent; all the others can be traced back to it.</Term>
+
+<Predict q="The camera is moved to a new spot on the table. The cup has not moved. Which entries of the tree must change?">
+
+**Two of them.** The camera's pose against the table changes, and so does the cup's pose against the camera, since the camera now sees it from somewhere else. The arm's entries stay as they were. If you update the first and not the second, the program will believe the cup moved with the camera.
+
+</Predict>
+
+<Example k="1.1" title="Choose the parent" problem="You glue a small distance sensor to the second link, 0.10 m along it and 0.02 m to its left, facing the way the link faces. What goes in the tree?" steps={[{ do: 'Choose the parent', math: 'fore', why: 'The sensor rides on that link, so this pose never changes.' }, { do: 'Write the turn', math: '0 degrees' }, { do: 'Write the shift', math: '(0.10, 0.02)' }]} answer="sensor: (fore, pose(0, 0.10, 0.02)). Had you chosen the table as parent, you would have to recompute it every time a joint moved." />
+
+<Turn id="frame-trees:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Start with the easy question: where is a frame as seen from the root? Begin at the frame and climb, multiplying each parent matrix on the **left** of what you have so far. For the forearm:
+
+T<sub>table fore</sub> = T<sub>table upper</sub> T<sub>upper fore</sub>
+
+For two frames on different branches, go up from one and down to the other. Going down an edge, use the stored matrix. Going up, you are converting the other way, so use its **inverse**.
+
+<Walk n={3} src="frame-trees/path" caption="Finding the cup as seen from the forearm. The product is written left to right in the order of the path." steps={[
+  { say: 'We want the cup as seen from fore. Start at fore and head for cup.', alt: 'The tree with nothing highlighted.' },
+  { say: 'Climb from fore to upper. The stored matrix goes the other way, so invert it.', alt: 'The edge from upper to fore is highlighted.' },
+  { say: 'Climb from upper to table, inverting again.', alt: 'Two edges on the left branch are highlighted.' },
+  { say: 'Go down to camera and then to cup, using both matrices as stored.', alt: 'The whole path from fore to cup is highlighted.' },
+]} />
+
+So the answer is a product of four matrices:
+
+T<sub>fore cup</sub> = (T<sub>upper fore</sub>)⁻¹ (T<sub>table upper</sub>)⁻¹ T<sub>table camera</sub> T<sub>camera cup</sub>
+
+The small ⁻¹ means "the inverse of". Notice that the order of the two inverses is the reverse of the order you would use going down. Undoing always runs backwards.
+
+Read each factor as "to, from". The inverse of T<sub>upper fore</sub> is T<sub>fore upper</sub>: its names swap. Now the product reads fore upper, upper table, table camera, camera cup, and each neighbouring pair matches.
+
+<Figure n={4} src="frame-trees/names" alt="Four boxes in a row, fore upper, upper table, table camera, camera cup, with the word match between each pair." caption="Matching names cancel, leaving only the first and the last." />
+
+<Run file="frame-trees/02_chain.py" title="The chain, written out" />
+
+The second line shows what two swapped factors do. Nothing crashes. The program prints a tidy position, about 10 cm from the right one. Matrix multiplication has no idea what the frames are called, so the names are your only guard.
+
+<Predict q="The cup is at (0.180, 0.023) as seen from the forearm. Is the forearm's origin therefore at (−0.180, −0.023) as seen from the cup?">
+
+**No.** That would be true only if the two frames faced the same way. The cup frame is turned differently from the forearm, so the same separation has different components in it. You must invert the whole transform, as the next program does.
+
+</Predict>
+
+Writing chains by hand does not scale, so let the computer climb. `to_root` follows parents until there are none, and `lookup` combines two such climbs:
+
+T<sub>ab</sub> = (T<sub>root a</sub>)⁻¹ T<sub>root b</sub>
+
+This goes all the way up even when the two frames share a nearer ancestor. The extra matrices cancel with their own inverses, so the answer is the same, apart from tiny rounding.
+
+
+All three programs of this lesson share one file. To run them, save it as `_tree.py` in the same folder as the program, then type `python3 01_lookup.py`, or the name of another program, in a terminal. You need NumPy.
+
+```python
+"""The little frame tree shared by this lesson's programs. Lengths in metres, angles in degrees."""
+import numpy as np
+
+
+def pose(deg, x, y):
+    c, s = np.cos(np.radians(deg)), np.sin(np.radians(deg))
+    return np.array([[c, -s, x], [s, c, y], [0.0, 0.0, 1.0]])
+
+
+# child: (parent, pose of the child as seen from the parent)
+TREE = {
+    "upper": ("table", pose(30, 0.0, 0.0)),
+    "fore": ("upper", pose(60, 0.20, 0.0)),
+    "camera": ("table", pose(-90, 0.10, 0.40)),
+    "cup": ("camera", pose(20, 0.12, 0.05)),
+}
+
+
+def to_root(tree, frame):
+    """Multiply up the tree. Returns the pose of `frame` as seen from the root."""
+    T = np.eye(3)
+    steps = 0
+    while frame in tree:
+        parent, T_parent_frame = tree[frame]
+        T = T_parent_frame @ T
+        frame = parent
+        steps = steps + 1
+        if steps > len(tree):
+            raise ValueError("the frames form a loop")
+    return T
+
+
+def root_of(tree, frame):
+    while frame in tree:
+        frame = tree[frame][0]
+    return frame
+
+
+def lookup(tree, a, b):
+    """The pose of frame b as seen from frame a."""
+    T_a, T_b = to_root(tree, a), to_root(tree, b)    # this also catches loops
+    if root_of(tree, a) != root_of(tree, b):
+        raise ValueError(f"{a} and {b} are not connected")
+    return np.linalg.inv(T_a) @ T_b
+```
+
+In that file, `while frame in tree` means "as long as this name is a key". The file also has two checks, for reasons Part 3 explains: it stops with an error if a climb takes more steps than there are frames, or if the two climbs end at different roots.
+
+<Run file="frame-trees/01_lookup.py" title="Any frame from any other" />
+
+<Example k="2.1" title="A lookup by hand" problem="From the table, the camera is at (0.10, 0.40) and turned −90 degrees. The cup is at (0.12, 0.05) from the camera. Where is the cup from the table?" steps={[{ do: 'Turn the cup position by −90 degrees', math: '(x, y) becomes (y, −x): (0.05, −0.12)' }, { do: 'Add the camera position', math: '(0.10 + 0.05, 0.40 − 0.12)' }]} answer="(0.15, 0.28), which is what the program prints for the cup from the table." />
+
+<Turn id="frame-trees:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A frame tree fails quietly more often than loudly. Here are the usual ways.
+
+**Old values.** Some edges never change: a sensor glued to a link, a camera bolted to the table. Each of these is a **static transform**, written once. Others, such as the elbow edge, are only true at the moment the joint was read. If the program reads the camera now and uses the elbow angle from half a second ago, it combines two different moments.
+
+<Term name="Static transform">A transform that never changes while the robot runs, such as that of a camera bolted to a table.</Term>
+
+**A missing link.** If nobody ever says where the camera is, the cup hangs from a camera that hangs from nothing. There is no path from the forearm to the cup. A `lookup` that only multiplied would not notice: it would treat `camera` as if it were the table and return a wrong position. The one in `_tree.py` compares the two roots and refuses.
+
+**A loop.** If someone also records the table as a child of the forearm, there is no root. A program that climbs parents would climb for ever.
+
+**Two parents.** Suppose the arm's sensors place the cup (it is held in the gripper) and the camera also places it. A tree allows one parent. The dictionary enforces this in a blunt way: storing a second entry under the same key silently replaces the first. Choose which source to believe, or give the two measurements different names, such as `cup_seen` and `cup_held`, and compare them.
+
+<Walk n={5} src="frame-trees/faults" caption="Three faults. The first gives a wrong number, the other two give no answer at all." steps={[
+  { say: 'The elbow moved, but the edge from upper to fore still holds the old angle.', alt: 'The elbow edge and the fore frame are highlighted.' },
+  { say: 'The edge from table to camera was never added, so camera and cup form a separate tree.', alt: 'The camera and cup are highlighted, with no arrow from the table.' },
+  { say: 'An edge from fore back to table closes a ring.', alt: 'An extra arrow runs from the fore frame back up to the table.' },
+]} />
+
+<Predict q="Which of these is the most dangerous on a real robot: the loop, the missing link or the old value?">
+
+**Usually the old value.** The other two stop the program or raise an error that you notice. An old value produces a believable position, and the arm moves to it.
+
+</Predict>
+
+<Run file="frame-trees/03_faults.py" title="Three faults, on purpose" />
+
+In the program, `dict(TREE)` makes a copy of the dictionary so that the original stays clean, `del` removes an entry, and `try` and `except` catch the error instead of letting it end the program. The loop check in `to_root` matters: without it, the third test would never return. If you remove that check and run the program, it will hang, and you stop it with Ctrl+C.
+
+A 30° error at the elbow moved the cup, as seen from the forearm, by 9.4 cm. That is more than the width of many cups.
+
+Real robot software adds time to the tree. Each changing transform is stored with the moment it was measured, and a lookup asks for the frames as they were at a chosen moment, usually the moment the camera took its picture. The idea is the one you have here, with a short history on each edge instead of a single matrix. These programs have no clock and have not been connected to a robot.
+
+<Example k="3.1" title="Diagnose a wrong position" problem="The arm reaches for the cup and always misses to one side. The miss turns with the shoulder and grows as the arm stretches further out. What would you check?" steps={[{ do: 'Ask what the miss behaves like', math: 'a small turn about the shoulder', why: 'Its direction follows the shoulder, and its size grows with distance from the shoulder.' }, { do: 'Compare the stored shoulder angle with the real joint', why: 'A zero position set wrongly gives a constant angle error.' }, { do: 'Test one pose you can measure', math: 'arm straight along x', why: 'Every frame position is then easy to check with a ruler.' }]} answer="A wrong offset on the shoulder edge: the joint's zero is not where the program thinks it is." />
+
+A habit that finds most tree faults early: print the pose of every frame from the root, and compare each with what you can see. It takes a minute and needs no motion.
+
+<Turn id="frame-trees:t3" />
+
+</Part>
+
+<Meet interview="“How would you find the position of an object seen by a camera in the gripper frame?” Describe the frames as a tree, go up from the gripper to the common ancestor using inverses, then down to the object, and say that the transforms must all belong to the moment of the picture." job="When a new sensor is mounted, add its frame and then check it with the motors off: hold an object clearly on one side of the sensor and confirm that the printed position, in the table frame, is on that side.">
+
+A robot description file lists links and joints as exactly this kind of tree. The lesson on forward kinematics does the climb for one branch, from the base to the hand.
+
+</Meet>

@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M117.0 251.4 L197.0 192.9"/>
+<path class="axis" d="M117.0 251.4 L117.0 160.8"/>
+<path class="axis" d="M117.0 251.4 L143.0 257.8"/>
+<path class="axis" d="M197.0 192.9 L197.0 102.2"/>
+<path class="axis" d="M197.0 192.9 L223.0 199.2"/>
+<path class="axis" d="M117.0 160.8 L197.0 102.2"/>
+<path class="axis" d="M117.0 160.8 L143.0 167.1"/>
+<path class="axis" d="M197.0 102.2 L223.0 108.6"/>
+<path class="axis" d="M143.0 257.8 L223.0 199.2"/>
+<path class="axis" d="M143.0 257.8 L143.0 167.1"/>
+<path class="axis" d="M223.0 199.2 L223.0 108.6"/>
+<path class="axis" d="M143.0 167.1 L223.0 108.6"/>
+<line class="accent" x1="170.0" y1="180.0" x2="235.0" y2="132.4"/>
+<path class="accent" d="M231.6 139.7 L235.0 132.4 L227.1 133.5"/>
+<text class="t-accent" x="248.0" y="126.9" text-anchor="middle">x</text>
+<line class="second" x1="170.0" y1="180.0" x2="170.0" y2="80.3"/>
+<path class="second" d="M173.8 87.3 L170.0 80.3 L166.2 87.3"/>
+<text class="t-second" x="170.0" y="64.4" text-anchor="middle">y</text>
+<line class="line" x1="170.0" y1="180.0" x2="256.6" y2="201.1"/>
+<path class="line" d="M248.9 203.2 L256.6 201.1 L250.7 195.7"/>
+<text x="273.9" y="209.4" text-anchor="middle">z</text>
+<text class="t-accent" x="390.0" y="80.0" text-anchor="middle">x arrow</text>
+<text class="t-accent" x="390.0" y="120.0" text-anchor="middle">0</text>
+<text class="t-accent" x="390.0" y="148.0" text-anchor="middle">1</text>
+<text class="t-accent" x="390.0" y="176.0" text-anchor="middle">0</text>
+<text class="t-second" x="470.0" y="80.0" text-anchor="middle">y arrow</text>
+<text class="t-second" x="470.0" y="120.0" text-anchor="middle">0</text>
+<text class="t-second" x="470.0" y="148.0" text-anchor="middle">0</text>
+<text class="t-second" x="470.0" y="176.0" text-anchor="middle">1</text>
+<text x="550.0" y="80.0" text-anchor="middle">z arrow</text>
+<text x="550.0" y="120.0" text-anchor="middle">1</text>
+<text x="550.0" y="148.0" text-anchor="middle">0</text>
+<text x="550.0" y="176.0" text-anchor="middle">0</text>
+<text class="dim" x="470.0" y="220.0" text-anchor="middle">each column is one of the part's arrows,</text>
+<text class="dim" x="470.0" y="240.0" text-anchor="middle">written in table coordinates</text>
+</svg>

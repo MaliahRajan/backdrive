@@ -1,0 +1,206 @@
+---
+full: true
+title: "Orientation with"
+em: "quaternions"
+summary: "Three angles can jam. Four numbers, made from one axis and one angle, do not, and most robot software speaks them."
+minutes: 45
+parts:
+  - { title: "Why three angles get stuck", goal: "Cause gimbal lock and say what has been lost." }
+  - { title: "One axis, one angle", goal: "Write any orientation as four numbers made from an axis and an angle." }
+  - { title: "Combining and turning points", goal: "Multiply two quaternions and rotate a point with one." }
+  - { title: "Using them safely", goal: "Normalise, compare and convert quaternions without the usual mistakes." }
+remember:
+  - "A unit quaternion is (cos half the angle, sin half the angle times the unit axis)."
+  - "q and −q are the same orientation."
+  - "Combining turns is multiplying quaternions, and the order matters."
+  - "Libraries disagree on whether w comes first or last. Check every time."
+recap:
+  - { head: "Making one", points: ["w = cos(θ/2)", "(x, y, z) = sin(θ/2) n", "No turn is w = 1, the rest 0"] }
+  - { head: "Using it", points: ["w = w1 w2 − v1 · v2", "v = w1 v2 + w2 v1 + v1 × v2", "Turn p with q p q*"] }
+  - { head: "Care", points: ["Keep the length 1", "Compare with |q1 · q2|", "MuJoCo: w first. ROS messages: w last"] }
+glossary:
+  - { term: "Gimbal lock", def: "The pose in three-angle descriptions where two of the angles turn about the same line, so one direction of change is lost." }
+  - { term: "Quaternion", def: "A set of four numbers, written w, x, y, z, which at length 1 describes an orientation." }
+  - { term: "Conjugate", def: "A quaternion with the signs of x, y and z flipped; at length 1 it undoes the turn." }
+  - { term: "Normalise", def: "To divide a list of numbers by its length so that the length becomes 1." }
+tryIt:
+  need: ["Python 3 with NumPy", "The four programs shown on this page"]
+  look: ["Try pitch −90 in the first program with yaw −30 and roll 30", "Swap qx and qz in the third program and predict where the nose goes"]
+watch:
+  - { title: "Quaternions and 3d rotation, explained interactively", url: "https://www.youtube.com/watch?v=zjMuIxRvygQ", by: "3Blue1Brown", note: "How four numbers turn an object, with things to drag." }
+  - { title: "Visualizing the 4d numbers Quaternions", url: "https://www.youtube.com/watch?v=d4EgbgTm0Bg", by: "3Blue1Brown", note: "Where the four numbers come from, for the curious." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Appendix B: Euler angles and unit quaternions." }
+  - { title: "ROS 2: quaternion fundamentals", url: "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Quaternion-Fundamentals.html", note: "The order x, y, z, w and the need for unit length." }
+  - { title: "ROS 2: geometry_msgs Quaternion", url: "https://docs.ros.org/en/rolling/p/geometry_msgs/msg/Quaternion.html", note: "The message definition." }
+  - { title: "MuJoCo: modelling, frame orientations", url: "https://mujoco.readthedocs.io/en/stable/modeling.html", note: "MuJoCo writes w first." }
+---
+
+A walking robot reports which way its body is tilted. A program turns that into roll, pitch and yaw, and for hours the numbers look sensible. Then the robot topples forwards, the pitch nears 90°, and the other two numbers start leaping about although the body is moving smoothly.
+
+Nothing is wrong with the sensor. The trouble is in the three angles themselves. Robot software mostly avoids it by storing orientation as four numbers, called a quaternion. Make the trouble happen first.
+
+<Lab id="m3-quat" title="Try it first: jam the three angles" note="Each press turns the part and shows it beside the pose from your previous press, with the four numbers for both. The second mode describes a turn by an axis and an angle." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Recall roll, pitch and yaw: turn about x, then y, then z, all about the fixed axes. Now set the pitch to 90°. The part's x arrow, its front, points straight down.
+
+Look at what the other two angles do in that pose. Roll happens first, while the front still lies along x, and the pitch then tips that axis to point downwards. So roll ends up spinning the part about its own front, a vertical line. Yaw, which comes last, spins the part about the table's vertical axis. Those are the **same line**. Two of your three controls now do the same job.
+
+<Walk n={1} src="quaternions/lock" caption="At pitch 90, roll and yaw turn the part about one and the same line." steps={[
+  { say: 'The part, flat.', alt: 'A flat box with its front to the right.' },
+  { say: 'Pitch it by 90 degrees. Its front now points straight down.', alt: 'The box standing on end with the front arrow pointing down.' },
+  { say: 'Add 30 degrees of roll. The part spins about its front, which is vertical.', alt: 'The standing box spun about the vertical.' },
+  { say: 'Take the roll away and add −30 degrees of yaw instead. You get exactly the same pose.', alt: 'The same picture as the step before.' },
+]} />
+
+This is **gimbal lock**. The name comes from gimbals, sets of rings on pivots, which can line up in the same way. The difficulty belongs to the description, not to the part, which can still be turned any way you like.
+
+<Term name="Gimbal lock">The pose in three-angle descriptions where two of the angles turn about the same line, so one direction of change is lost.</Term>
+
+In this pose only the difference yaw − roll matters. (At −90° it is the sum.) A program asked to work the angles out from the pose has no way to choose between the endless pairs that fit. Close to 90° there is one answer, but a very small movement of the part can change it a great deal, which is why the robot's numbers leapt.
+
+<Predict q="At pitch 90 degrees, the pose has roll 0 and yaw 40. Name another pair of roll and yaw that gives the same pose.">
+
+**Any pair with yaw minus roll equal to 40**, such as roll 10 with yaw 50, or roll −40 with yaw 0.
+
+</Predict>
+
+The program below checks it with matrices. To run one yourself, save it to a file and type `python` and the file name, with NumPy installed as in Python with NumPy.
+
+<Run file="quaternions/01_lock.py" title="Two sets of angles, one pose" />
+
+Changing the order of the three turns does not cure this. It only moves the jam to a different pose. Modern Robotics explains that any three-number description of orientation has places like this. A matrix has no such place, but nine numbers that must stay consistent are clumsy to store and to keep tidy. Four numbers turn out to be enough.
+
+<Example k="1.1" title="Which readings are fragile?" problem="A body reports pitch 3, 45 and 88 degrees at three moments. When should you distrust its roll and yaw?" steps={[{ do: 'Find the jam', math: 'pitch = ±90°' }, { do: 'See how close each reading is', math: '87°, 45° and 2° away' }, { do: 'Judge', why: 'Far from 90 the roll and yaw change gently with the pose. At 2° away, a little noise can move them a lot.' }]} answer="At 88 degrees. Store and compare quaternions there, and convert to angles only to show a person." />
+
+<Turn id="quaternions:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Here is a fact from the last lesson's prediction: any orientation can be reached from the starting one by a **single** turn about a single axis. So to say which way a part faces, name an axis, as a unit vector n, and an angle θ.
+
+<Walk n={2} src="quaternions/axis" caption="One turn of 120 degrees about the corner-to-corner axis." steps={[
+  { say: 'The part, flat, before any turn.', alt: 'A flat box with its three arrows.' },
+  { say: 'Choose an axis. This one points equally along x, y and z.', alt: 'A dashed slanting line through the box.' },
+  { say: 'Turn 60 degrees about that line.', alt: 'The box tipped and swivelled.' },
+  { say: 'At 120 degrees the x arrow lies where y was, y where z was, and z where x was.', alt: 'The box standing on edge, its arrows swapped round.' },
+]} />
+
+A **quaternion** packs the axis and angle into four numbers, named w, x, y and z:
+
+w = cos(θ/2)
+<br />
+(x, y, z) = sin(θ/2) × n
+
+<Term name="Quaternion">A set of four numbers, written w, x, y, z, which at length 1 describes an orientation.</Term>
+
+The x, y, z here are not a position. They point along the axis of the turn, and their size says how much. Built this way, w² + x² + y² + z² is cos² + sin², which is 1, so these are called **unit** quaternions. No turn at all is (1, 0, 0, 0).
+
+Note the **half** angle. It looks odd, and it is needed so that the multiplication rule in the next part comes out right: there, a quaternion is applied twice over, once on each side, and each application supplies half the turn.
+
+<Figure n={3} src="quaternions/half" alt="A table of w and the sine part for turns of 0, 90, 180 and 360 degrees." caption="The two ingredients for four turns." />
+
+<Predict q="What are the four numbers for a half turn (180 degrees) about the z axis?">
+
+The half angle is 90°, so w = cos 90° = 0 and sin 90° = 1. The quaternion is **(0, 0, 0, 1)**. A w of zero always means a half turn.
+
+</Predict>
+
+<Run file="quaternions/02_axis_angle.py" title="From axis and angle to four numbers" />
+
+The program divides the axis by its length before using it. Leave that out with the axis (1, 1, 1) and the "quaternion" has the wrong length and no longer means the turn you asked for.
+
+Going back is easy: θ = 2 arccos w, and n is (x, y, z) divided by its length. For no turn at all, (x, y, z) is zero and there is no axis to report, which is fair, since none was used.
+
+<Example k="2.1" title="Read a quaternion" problem="A sensor reports w = 0.866, x = 0, y = 0.5, z = 0. What orientation is it?" steps={[{ do: 'Check the length', math: '0.866² + 0.5² = 0.75 + 0.25 = 1' }, { do: 'Find the angle', math: 'θ = 2 arccos 0.866 = 2 × 30° = 60°' }, { do: 'Find the axis', math: '(0, 0.5, 0) / 0.5 = (0, 1, 0)' }]} answer="A turn of 60 degrees about y. Taking the part's x arrow as its front, with z up, that is a nose-down pitch of 60 degrees." />
+
+<Turn id="quaternions:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+To do one turn and then another, **multiply** their quaternions. The rule is built from the two products you already know. Split each quaternion into its number w and its vector v = (x, y, z). Then for q1 q2:
+
+w = w1 w2 − v1 · v2
+<br />
+v = w1 v2 + w2 v1 + v1 × v2
+
+As with matrices about fixed axes, the one on the right acts first. The cross product is what makes the order matter: swap q1 and q2 and v1 × v2 changes sign, while every other term stays the same.
+
+<Walk n={4} src="quaternions/multiply" caption="Two quarter turns multiplied into one." steps={[
+  { say: 'No turn: (1, 0, 0, 0).', alt: 'A flat box.' },
+  { say: 'A quarter turn about x.', alt: 'The box standing on edge.' },
+  { say: 'Then a quarter turn about z. The product is (0.5, 0.5, 0.5, 0.5).', alt: 'The box swivelled while standing.' },
+  { say: 'That is a single turn of 120 degrees about the corner-to-corner axis, giving the same pose.', alt: 'The same box with a dashed slanting axis.' },
+]} />
+
+To turn a **point** p, make it into a quaternion with w = 0, then work out q p q*, and read off the vector part. The q* is the **conjugate**: the same four numbers with x, y and z negated. For a unit quaternion it is the turn run backwards.
+
+<Term name="Conjugate">A quaternion with the signs of x, y and z flipped; at length 1 it undoes the turn.</Term>
+
+<Predict q="What do you get if you multiply a unit quaternion q by its own conjugate?">
+
+**(1, 0, 0, 0), no turn.** The w part is w² + x² + y² + z² = 1, and in the vector part everything cancels. Doing a turn and then undoing it leaves you where you began.
+
+</Predict>
+
+<Run file="quaternions/03_multiply.py" title="Multiply, then turn a point" />
+
+The result matches the lesson on 3D rotation: a quarter turn about x and then about z leaves the front pointing along y, and the other order gives different numbers. Only the sign of y differs between the two printed quaternions, which is the cross product showing through.
+
+Why bother, when matrices can do all of this? A quaternion is four numbers instead of nine, multiplying two takes less arithmetic, and tidying one up after rounding errors is a single division.
+
+<Example k="3.1" title="Multiply by hand" problem="Apply a half turn about x, then a half turn about z. What single turn is that?" steps={[{ do: 'Write them down', math: 'qx = (0, 1, 0, 0), qz = (0, 0, 0, 1)' }, { do: 'w of qz qx', math: '0 × 0 − (0, 0, 1) · (1, 0, 0) = 0' }, { do: 'Vector part', why: 'Both w are zero, so only the cross product is left.', math: '(0, 0, 1) × (1, 0, 0) = (0, 1, 0)' }]} answer="(0, 0, 1, 0): a half turn about y." />
+
+<Turn id="quaternions:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Three habits prevent most quaternion faults.
+
+**Keep the length at 1.** Sensors, rounding and repeated multiplication let it drift. To **normalise** means to divide all four numbers by their length. The documentation of ROS 2, a widely used set of robot software taught later in the course, says the magnitude should always be one, and that ROS 2 prints warnings when it is not.
+
+<Term name="Normalise">To divide a list of numbers by its length so that the length becomes 1.</Term>
+
+**Do not compare the numbers directly.** Negate all four and you have the same orientation: −q means "turn 360° minus θ about the opposite axis", which lands in the same place.
+
+<Figure n={5} src="quaternions/twin" alt="Two identical boxes, labelled 90 degrees about z and minus 270 degrees about z, with four numbers of opposite signs." caption="Opposite signs, identical pose." />
+
+Compare with the four-number dot product instead, w1 w2 + x1 x2 + y1 y2 + z1 z2. Its size, ignoring the sign, is 1 for the same orientation. In fact the angle of the single turn between two orientations is 2 arccos of that size. A controller that subtracts quaternions without checking the sign can command a turn the long way round.
+
+<Predict q="Two readings are (1, 0, 0, 0) and (−1, 0, 0, 0). A program subtracts them and sees a difference of length 2. How far has the robot turned?">
+
+**Not at all.** They are q and −q. The dot product is −1, its size is 1, and 2 arccos 1 is zero.
+
+</Predict>
+
+**Check the order.** MuJoCo, a physics simulator that has its own lesson later, writes w first: (w, x, y, z). ROS 2 messages list x, y, z and then w. The `Rotation` class in SciPy, a Python library for scientific work,, unless told otherwise, also puts w last. The same four numbers in the wrong slots are still a valid unit quaternion, so nothing complains.
+
+<Walk n={6} src="quaternions/order" caption="A ROS-style 'no turn' handed to code that expects w first." steps={[
+  { say: 'The intention: no turn, written x, y, z, w as (0, 0, 0, 1).', alt: 'A flat box.' },
+  { say: 'Read in the order it was written, the part stays put.', alt: 'The same flat box.' },
+  { say: 'Read with w first, w is 0 and z is 1. That is a half turn: the part now faces backwards.', alt: 'The box with its front arrow pointing the opposite way.' },
+]} />
+
+<Run file="quaternions/04_care.py" title="Normalise, compare, reorder" />
+
+In the program, a step typed with three decimals is slightly too short, and after a thousand multiplications the length has fallen to 0.969. One division repairs the length. It does not repair the angle that was rounded, so keep full precision in real code. These programs use made-up numbers and have not been run with a sensor.
+
+<Example k="4.1" title="How far apart are two orientations?" problem="Compare (1, 0, 0, 0) with (0.940, 0, 0, 0.342)." steps={[{ do: 'Four-number dot product', math: '1 × 0.940 + 0 + 0 + 0 = 0.940' }, { do: 'Take its size and use arccos', math: 'arccos 0.940 = 19.9°' }, { do: 'Double it', math: '39.9°' }]} answer="About 40 degrees. The small difference from 40 comes from rounding to three decimals." />
+
+<Turn id="quaternions:t4" />
+
+</Part>
+
+<Meet interview="“Why use quaternions instead of Euler angles?” No gimbal lock, cheap to combine and easy to normalise. Then volunteer the two catches: q and −q are the same orientation, and libraries disagree about where w goes." job="When joining two pieces of software, rotate the real sensor or part by a quarter turn about one known axis, with motors off, and read the four numbers. Starting from a reading of no turn, w and one of x, y or z should both read about 0.7 in size. That single test settles the order, the axis and the sign.">
+
+Orientation in MuJoCo and in ROS 2 is written as a quaternion, so you will meet these four numbers in simulation and on real robots. People usually think in angles, so convert at the edges, for display and for typing in, and keep quaternions in between.
+
+</Meet>

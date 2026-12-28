@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="40" width="132" height="44" rx="8"/>
+<text x="86.0" y="66.0" text-anchor="middle">fore  upper</text>
+<rect class="box" x="176" y="40" width="132" height="44" rx="8"/>
+<text x="242.0" y="66.0" text-anchor="middle">upper  table</text>
+<text class="t-accent" x="164.0" y="110.0" text-anchor="middle">match</text>
+<line class="accent" x1="164.0" y1="88.0" x2="164.0" y2="94.0"/>
+<rect class="box" x="332" y="40" width="132" height="44" rx="8"/>
+<text x="398.0" y="66.0" text-anchor="middle">table  camera</text>
+<text class="t-accent" x="320.0" y="110.0" text-anchor="middle">match</text>
+<line class="accent" x1="320.0" y1="88.0" x2="320.0" y2="94.0"/>
+<rect class="box" x="488" y="40" width="132" height="44" rx="8"/>
+<text x="554.0" y="66.0" text-anchor="middle">camera  cup</text>
+<text class="t-accent" x="476.0" y="110.0" text-anchor="middle">match</text>
+<line class="accent" x1="476.0" y1="88.0" x2="476.0" y2="94.0"/>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">T to-from, written left to right</text>
+<text x="320.0" y="160.0" text-anchor="middle">neighbouring names cancel, leaving: fore  cup</text>
+</svg>

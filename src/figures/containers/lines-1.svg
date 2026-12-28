@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="130" y="10" width="380" height="34" rx="5"/>
+<text x="320.0" y="32.0" text-anchor="middle">FROM python:3.13-slim</text>
+<rect class="box" x="130" y="52" width="380" height="34" rx="5"/>
+<text x="320.0" y="74.0" text-anchor="middle">WORKDIR /app</text>
+<rect class="box" x="130" y="94" width="380" height="34" rx="5"/>
+<text x="320.0" y="116.0" text-anchor="middle">ENV LOG_DIR=/app</text>
+<rect class="box" x="130" y="136" width="380" height="34" rx="5"/>
+<text x="320.0" y="158.0" text-anchor="middle">COPY wall.py .</text>
+<rect class="box" x="130" y="178" width="380" height="34" rx="5"/>
+<text x="320.0" y="200.0" text-anchor="middle">CMD ["python3", "wall.py"]</text>
+<text class="dim" x="320.0" y="240.0" text-anchor="middle">start from an image that already has Python</text>
+</svg>

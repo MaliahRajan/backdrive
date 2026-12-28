@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="119.0" y1="310.0" x2="425.0" y2="310.0"/>
+<line class="axis" x1="170.0" y1="335.5" x2="170.0" y2="21.0"/>
+<text class="dim" x="437.0" y="314.0" text-anchor="middle">x</text>
+<text class="dim" x="158.0" y="29.0" text-anchor="middle">y</text>
+<line class="line" x1="170.0" y1="310.0" x2="317.2" y2="225.0"/>
+<line class="line" x1="317.2" y1="225.0" x2="317.2" y2="97.5"/>
+<circle class="box" cx="170.0" cy="310.0" r="6"/>
+<circle class="box" cx="317.2" cy="225.0" r="5"/>
+<circle class="fill-ink" cx="317.2" cy="97.5" r="5"/>
+<line class="accent" x1="170.0" y1="310.0" x2="317.2" y2="97.5"/>
+<path class="accent" d="M316.4 105.5 L317.2 97.5 L310.1 101.1"/>
+<line class="second" x1="317.2" y1="97.5" x2="228.0" y2="38.0"/>
+<path class="second" d="M235.9 38.7 L228.0 38.0 L231.7 45.1"/>
+<path class="line" d="M229.5 310.0 L229.4 307.4 L229.3 304.8 L229.0 302.2 L228.6 299.7 L228.1 297.1 L227.5 294.6 L226.7 292.1 L225.9 289.6 L225.0 287.2 L223.9 284.9 L222.8 282.5 L221.5 280.2 L220.2 278.0 L218.7 275.9 L217.2 273.8 L215.6 271.8 L213.9 269.8 L212.1 267.9 L210.2 266.1 L208.2 264.4 L206.2 262.8 L204.1 261.3 L202.0 259.8 L199.8 258.5 L197.5 257.2 L195.1 256.1 L192.8 255.0 L190.4 254.1 L187.9 253.3 L185.4 252.5 L182.9 251.9 L180.3 251.4 L177.8 251.0 L175.2 250.7 L172.6 250.6 L170.0 250.5 L167.4 250.6 L164.8 250.7 L162.2 251.0 L159.7 251.4"/>
+<line class="line" x1="163.8" y1="250.8" x2="157.6" y2="251.8"/>
+<path class="line" d="M164.0 246.9 L157.6 251.8 L165.2 254.5"/>
+<text class="t-accent" x="380.0" y="40.0" text-anchor="start">r: shoulder to hand</text>
+<text class="t-second" x="380.0" y="64.0" text-anchor="start">F = (-3, 2) N</text>
+<text x="380.0" y="88.0" text-anchor="start">rx Fy = 0.173 x 2 = 0.346</text>
+<text x="380.0" y="112.0" text-anchor="start">ry Fx = 0.250 x -3 = -0.750</text>
+<text x="380.0" y="136.0" text-anchor="start">torque = 1.096 N m, anticlockwise</text>
+</svg>

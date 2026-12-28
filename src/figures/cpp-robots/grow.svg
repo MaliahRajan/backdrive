@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="24.0" text-anchor="start">vector, before: room for 2, full</text>
+<rect class="box" x="20" y="34" width="60" height="36" rx="0"/>
+<text x="50.0" y="57.0" text-anchor="middle">100</text>
+<rect class="box" x="80" y="34" width="60" height="36" rx="0"/>
+<text x="110.0" y="57.0" text-anchor="middle">90</text>
+<line class="accent" x1="80.0" y1="76.0" x2="80.0" y2="120.0"/>
+<path class="accent" d="M76.2 113.0 L80.0 120.0 L83.8 113.0"/>
+<text class="dim" x="100.0" y="102.0" text-anchor="start">ask for more room, copy, give the old back</text>
+<rect class="box" x="20" y="128" width="60" height="36" rx="0"/>
+<text x="50.0" y="151.0" text-anchor="middle">100</text>
+<rect class="box" x="80" y="128" width="60" height="36" rx="0"/>
+<text x="110.0" y="151.0" text-anchor="middle">90</text>
+<rect class="soft" x="140" y="128" width="60" height="36" rx="0"/>
+<text x="170.0" y="151.0" text-anchor="middle">80</text>
+<rect class="box" x="200" y="128" width="60" height="36" rx="0"/>
+<text x="230.0" y="151.0" text-anchor="middle"></text>
+<text class="dim" x="20.0" y="194.0" text-anchor="start">vector, after adding a third: a new, larger block</text>
+</svg>

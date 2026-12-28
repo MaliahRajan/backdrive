@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M115.7 180.0 L254.3 213.8"/>
+<path class="axis" d="M115.7 180.0 L165.7 143.4"/>
+<path class="axis" d="M115.7 180.0 L115.7 152.8"/>
+<path class="axis" d="M254.3 213.8 L304.3 177.2"/>
+<path class="axis" d="M254.3 213.8 L254.3 186.6"/>
+<path class="axis" d="M165.7 143.4 L304.3 177.2"/>
+<path class="axis" d="M165.7 143.4 L165.7 116.2"/>
+<path class="axis" d="M304.3 177.2 L304.3 150.0"/>
+<path class="axis" d="M115.7 152.8 L254.3 186.6"/>
+<path class="axis" d="M115.7 152.8 L165.7 116.2"/>
+<path class="axis" d="M254.3 186.6 L304.3 150.0"/>
+<path class="axis" d="M165.7 116.2 L304.3 150.0"/>
+<line class="accent" x1="210.0" y1="165.0" x2="322.6" y2="192.5"/>
+<path class="accent" d="M314.9 194.5 L322.6 192.5 L316.7 187.1"/>
+<text class="t-accent" x="345.1" y="202.0" text-anchor="middle">x</text>
+<line class="second" x1="210.0" y1="165.0" x2="265.0" y2="124.7"/>
+<path class="second" d="M261.6 132.0 L265.0 124.7 L257.1 125.8"/>
+<text class="t-second" x="276.0" y="120.7" text-anchor="middle">y</text>
+<line class="line" x1="210.0" y1="165.0" x2="210.0" y2="74.4"/>
+<path class="line" d="M213.8 81.4 L210.0 74.4 L206.2 81.4"/>
+<text x="210.0" y="60.2" text-anchor="middle">z</text>
+<text x="410.0" y="40.0" text-anchor="start">before turning</text>
+<text class="dim" x="410.0" y="64.0" text-anchor="start">x, y, z line up with the table</text>
+</svg>

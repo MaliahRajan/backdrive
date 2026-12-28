@@ -1,0 +1,5 @@
+clock now reads 4
+difference as int:      -65526
+difference as uint16_t: 10
+32-bit microseconds wrap after 71 minutes
+32-bit milliseconds wrap after 49 days

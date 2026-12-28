@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M220.0 210.0 L372.4 247.2"/>
+<text class="dim" x="390.7" y="255.7" text-anchor="middle">x</text>
+<path class="axis" d="M220.0 210.0 L308.0 145.6"/>
+<text class="dim" x="318.6" y="141.9" text-anchor="middle">y</text>
+<path class="axis" d="M220.0 210.0 L220.0 50.5"/>
+<text class="dim" x="220.0" y="35.3" text-anchor="middle">z</text>
+<line class="accent" x1="220.0" y1="210.0" x2="334.3" y2="237.9"/>
+<path class="accent" d="M326.6 240.0 L334.3 237.9 L328.4 232.5"/>
+<text class="t-accent" x="348.6" y="245.4" text-anchor="middle">a</text>
+<line class="second" x1="220.0" y1="210.0" x2="322.6" y2="181.4"/>
+<path class="second" d="M316.9 186.9 L322.6 181.4 L314.8 179.6"/>
+<text class="t-second" x="339.1" y="180.8" text-anchor="middle">b</text>
+<text class="dim" x="410.0" y="40.0" text-anchor="start">a and b lie flat on the table</text>
+</svg>

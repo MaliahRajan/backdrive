@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="165.0" y="24.0" text-anchor="middle">virtual machines</text>
+<rect class="soft" x="20" y="40" width="278" height="38" rx="6"/>
+<text x="165.0" y="64.0" text-anchor="middle">app + own operating system</text>
+<rect class="soft" x="26" y="86" width="278" height="38" rx="6"/>
+<text x="165.0" y="110.0" text-anchor="middle">app + own operating system</text>
+<text class="t-accent" x="475.0" y="24.0" text-anchor="middle">containers</text>
+<rect class="soft" x="330" y="40" width="278" height="38" rx="6"/>
+<text x="475.0" y="64.0" text-anchor="middle">app + its files</text>
+<rect class="soft" x="336" y="86" width="278" height="38" rx="6"/>
+<text x="475.0" y="110.0" text-anchor="middle">app + its files</text>
+<rect class="box" x="20" y="140" width="290" height="38" rx="8"/>
+<text x="165.0" y="164.0" text-anchor="middle">virtual hardware</text>
+<rect class="box" x="330" y="140" width="290" height="38" rx="8"/>
+<text x="475.0" y="164.0" text-anchor="middle">one shared kernel</text>
+<rect class="box" x="20" y="184" width="600" height="34" rx="8"/>
+<text class="dim" x="320.0" y="206.0" text-anchor="middle">the real computer and its own system</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="30" width="160" height="50" rx="8"/>
+<text x="120.0" y="59.0" text-anchor="middle">IDLE</text>
+<rect class="box" x="440" y="30" width="160" height="50" rx="8"/>
+<text x="520.0" y="59.0" text-anchor="middle">DRIVING</text>
+<rect class="box" x="440" y="190" width="160" height="50" rx="8"/>
+<text x="520.0" y="219.0" text-anchor="middle">ARRIVED</text>
+<rect class="soft" x="40" y="190" width="160" height="50" rx="8"/>
+<text x="120.0" y="219.0" text-anchor="middle">FAULT</text>
+<line class="line" x1="200.0" y1="44.0" x2="440.0" y2="44.0"/>
+<path class="line" d="M433.0 47.8 L440.0 44.0 L433.0 40.2"/>
+<text class="dim" x="320.0" y="36.0" text-anchor="middle">start</text>
+<line class="line" x1="440.0" y1="68.0" x2="200.0" y2="68.0"/>
+<path class="line" d="M207.0 64.2 L200.0 68.0 L207.0 71.8"/>
+<text class="dim" x="320.0" y="86.0" text-anchor="middle">stop</text>
+<line class="line" x1="520.0" y1="80.0" x2="520.0" y2="190.0"/>
+<path class="line" d="M516.2 183.0 L520.0 190.0 L523.8 183.0"/>
+<text class="dim" x="548.0" y="139.0" text-anchor="middle">near</text>
+<line class="line" x1="440.0" y1="80.0" x2="200.0" y2="190.0"/>
+<path class="line" d="M204.8 183.6 L200.0 190.0 L208.0 190.6"/>
+<text class="dim" x="392.0" y="138.0" text-anchor="middle">timeout</text>
+<path class="line" d="M520.0 240.0 L520.0 258.0 L16.0 258.0 L16.0 55.0 L40.0 55.0"/>
+<path class="line" d="M30.0 49.0 L40.0 55.0 L30.0 61.0"/>
+<text class="dim" x="320.0" y="250.0" text-anchor="middle">reset</text>
+<line class="second" x1="130.0" y1="190.0" x2="440.0" y2="66.0"/>
+<path class="second" d="M434.9 72.2 L440.0 66.0 L432.1 65.0"/>
+<text class="t-second" x="180.0" y="140.0" text-anchor="middle">careless reset</text>
+</svg>

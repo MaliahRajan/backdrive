@@ -1,0 +1,7 @@
+R from roll 10, pitch 20, yaw 30:
+[[ 0.814 -0.441  0.379]
+ [ 0.47   0.883  0.018]
+ [-0.342  0.163  0.925]]
+10 cm ahead, on the table: [ 0.081  0.047 -0.034]
+R.T @ R is the identity: True
+x cross y is z:          True

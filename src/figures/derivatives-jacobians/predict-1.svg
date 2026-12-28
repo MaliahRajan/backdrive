@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="60.0" y1="300.0" x2="484.0" y2="300.0"/>
+<line class="axis" x1="220.0" y1="316.0" x2="220.0" y2="36.0"/>
+<line class="line" x1="220.0" y1="300.0" x2="358.6" y2="220.0"/>
+<line class="line" x1="358.6" y1="220.0" x2="358.6" y2="100.0"/>
+<circle class="box" cx="220.0" cy="300.0" r="6"/>
+<circle class="box" cx="358.6" cy="220.0" r="5"/>
+<circle class="fill-ink" cx="358.6" cy="100.0" r="5"/>
+<text class="dim" x="440.0" y="60.0" text-anchor="start">both joints +25 deg</text>
+</svg>

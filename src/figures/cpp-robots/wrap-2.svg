@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="70.0" x2="600.0" y2="70.0"/>
+<line class="line" x1="40.0" y1="62.0" x2="40.0" y2="78.0"/>
+<text class="dim" x="40.0" y="100.0" text-anchor="middle">0</text>
+<line class="line" x1="600.0" y1="62.0" x2="600.0" y2="78.0"/>
+<text class="dim" x="600.0" y="100.0" text-anchor="middle">65535</text>
+<circle class="fill-accent" cx="600.0" cy="70.0" r="8"/>
+<text class="t-accent" x="550.0" y="40.0" text-anchor="middle">clock_ms = 65535</text>
+<text x="320.0" y="136.0" text-anchor="middle">the largest value 16 bits can hold</text>
+</svg>

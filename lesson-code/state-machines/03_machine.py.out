@@ -1,0 +1,8 @@
+  IDLE -> DRIVING on start, speed 20
+  DRIVING -> FAULT on timeout, speed 0
+  start ignored in FAULT
+  near ignored in FAULT
+  FAULT -> IDLE on reset, speed 0
+  IDLE -> DRIVING on start, speed 20
+  DRIVING -> ARRIVED on near, speed 0
+finished in ARRIVED

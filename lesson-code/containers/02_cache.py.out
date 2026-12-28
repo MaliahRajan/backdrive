@@ -1,0 +1,6 @@
+copy everything first
+  edit wall.py: 2 rebuilt: COPY everything, RUN install libraries
+  edit needs.txt: 2 rebuilt: COPY everything, RUN install libraries
+copy the list first
+  edit wall.py: 1 rebuilt: COPY wall.py
+  edit needs.txt: 3 rebuilt: COPY needs.txt, RUN install libraries, COPY wall.py

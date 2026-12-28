@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 41 of 173 lessons pass · 7 short drafts · 0 failing · 125 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 57 of 173 lessons pass · 7 short drafts · 0 failing · 109 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -21,13 +21,13 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 1 | Python from zero | `python-basics` | passes |
 | 2 | Functions and data in Python | `python-functions` | passes |
 | 3 | Python with NumPy | `python-numpy` | passes |
-| 4 | Plotting and logs | `plotting-logs` | not started |
-| 5 | State machines | `state-machines` | not started |
-| 6 | Shell and Linux | `shell-linux` | not started |
-| 7 | Git | `git-basics` | not started |
-| 8 | C++ basics | `cpp-basics` | not started |
-| 9 | C++ for robot code | `cpp-robots` | not started |
-| 10 | Containers | `containers` | not started |
+| 4 | Plotting and logs | `plotting-logs` | passes |
+| 5 | State machines | `state-machines` | passes |
+| 6 | Shell and Linux | `shell-linux` | passes |
+| 7 | Git | `git-basics` | passes |
+| 8 | C++ basics | `cpp-basics` | passes |
+| 9 | C++ for robot code | `cpp-robots` | passes |
+| 10 | Containers | `containers` | passes |
 
 ## Robot maths
 
@@ -35,16 +35,16 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 |---|---|---|---|
 | 1 | Trigonometry for robots | `trigonometry` | passes |
 | 2 | Vectors | `vectors` | passes |
-| 3 | Dot and cross products | `dot-cross` | not started |
-| 4 | Matrices | `matrices` | not started |
+| 3 | Dot and cross products | `dot-cross` | passes |
+| 4 | Matrices | `matrices` | passes |
 | 5 | Rotation in 2D | `rotation-2d` | passes |
-| 6 | Rotation in 3D | `rotation-3d` | not started |
-| 7 | Quaternions | `quaternions` | not started |
-| 8 | Homogeneous transforms | `transforms` | not started |
-| 9 | Frame trees | `frame-trees` | not started |
-| 10 | Rates and sums: the calculus you need | `rates-sums` | not started |
-| 11 | Derivatives and Jacobians | `derivatives-jacobians` | not started |
-| 12 | Least squares and optimisation | `least-squares` | not started |
+| 6 | Rotation in 3D | `rotation-3d` | passes |
+| 7 | Quaternions | `quaternions` | passes |
+| 8 | Homogeneous transforms | `transforms` | passes |
+| 9 | Frame trees | `frame-trees` | passes |
+| 10 | Rates and sums: the calculus you need | `rates-sums` | passes |
+| 11 | Derivatives and Jacobians | `derivatives-jacobians` | passes |
+| 12 | Least squares and optimisation | `least-squares` | passes |
 
 ## Electronics and power
 

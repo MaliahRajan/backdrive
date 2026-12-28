@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="40.0" y1="90.0" x2="600.0" y2="90.0"/>
+<circle class="fill-accent" cx="60.0" cy="90.0" r="9"/>
+<text class="dim" x="60.0" y="122.0" text-anchor="middle">0.0 s</text>
+<circle class="fill-accent" cx="160.0" cy="90.0" r="9"/>
+<text class="dim" x="160.0" y="122.0" text-anchor="middle">0.2 s</text>
+<circle class="fill-accent" cx="260.0" cy="90.0" r="9"/>
+<text class="dim" x="260.0" y="122.0" text-anchor="middle">0.4 s</text>
+<text class="dim" x="320.0" y="150.0" text-anchor="middle">readings arrive every 0.2 s</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="16" width="142.5" height="56" rx="8"/>
+<text x="79.2" y="44.0" text-anchor="middle">readings</text>
+<text class="dim" x="79.2" y="61.0" text-anchor="middle">20 cm, 45 cm</text>
+<rect class="soft" x="168.5" y="16" width="142.5" height="56" rx="8"/>
+<text x="239.8" y="44.0" text-anchor="middle">change</text>
+<text class="dim" x="239.8" y="61.0" text-anchor="middle">25 cm</text>
+<line class="line" x1="152.5" y1="44.0" x2="166.5" y2="44.0"/>
+<path class="line" d="M162.1 46.4 L166.5 44.0 L162.1 41.6"/>
+<rect class="box" x="329.0" y="16" width="142.5" height="56" rx="8"/>
+<text x="400.2" y="48.0" text-anchor="middle">?</text>
+<line class="line" x1="313.0" y1="44.0" x2="327.0" y2="44.0"/>
+<path class="line" d="M322.6 46.4 L327.0 44.0 L322.6 41.6"/>
+<rect class="box" x="489.5" y="16" width="142.5" height="56" rx="8"/>
+<text x="560.8" y="48.0" text-anchor="middle">?</text>
+<line class="line" x1="473.5" y1="44.0" x2="487.5" y2="44.0"/>
+<path class="line" d="M483.1 46.4 L487.5 44.0 L483.1 41.6"/>
+<text class="dim" x="320.0" y="108.0" text-anchor="middle">subtract: later minus earlier</text>
+</svg>

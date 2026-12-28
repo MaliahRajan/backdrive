@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<text x="90.0" y="40.0" text-anchor="middle">turn 0 deg</text>
+<text class="t-accent" x="90.0" y="100.0" text-anchor="middle">w = 1.000</text>
+<text class="t-second" x="90.0" y="130.0" text-anchor="middle">sine part = 0.000</text>
+<text class="dim" x="90.0" y="170.0" text-anchor="middle">half angle 0</text>
+<text x="243.0" y="40.0" text-anchor="middle">turn 90 deg</text>
+<text class="t-accent" x="243.0" y="100.0" text-anchor="middle">w = 0.707</text>
+<text class="t-second" x="243.0" y="130.0" text-anchor="middle">sine part = 0.707</text>
+<text class="dim" x="243.0" y="170.0" text-anchor="middle">half angle 45</text>
+<text x="396.0" y="40.0" text-anchor="middle">turn 180 deg</text>
+<text class="t-accent" x="396.0" y="100.0" text-anchor="middle">w = 0.000</text>
+<text class="t-second" x="396.0" y="130.0" text-anchor="middle">sine part = 1.000</text>
+<text class="dim" x="396.0" y="170.0" text-anchor="middle">half angle 90</text>
+<text x="549.0" y="40.0" text-anchor="middle">turn 360 deg</text>
+<text class="t-accent" x="549.0" y="100.0" text-anchor="middle">w = -1.000</text>
+<text class="t-second" x="549.0" y="130.0" text-anchor="middle">sine part = 0.000</text>
+<text class="dim" x="549.0" y="170.0" text-anchor="middle">half angle 180</text>
+<text class="dim" x="320.0" y="215.0" text-anchor="middle">a full turn brings the part back, but w has become -1</text>
+</svg>

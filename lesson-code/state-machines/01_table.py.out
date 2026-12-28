@@ -1,0 +1,7 @@
+IDLE     near   -> IDLE
+IDLE     start  -> DRIVING
+DRIVING  far    -> DRIVING
+DRIVING  start  -> DRIVING
+DRIVING  near   -> ARRIVED
+ARRIVED  start  -> ARRIVED
+ARRIVED  reset  -> IDLE

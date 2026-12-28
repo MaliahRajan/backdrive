@@ -1,0 +1,220 @@
+---
+full: true
+title: "Rates and sums:"
+em: "the calculus you need"
+summary: "A rate is change per second, and a sum of small changes gives the total back. Measure a speed from positions, rebuild the distance from speeds and see how each one goes wrong."
+minutes: 40
+parts:
+  - { title: "Change per second", goal: "Work out an average rate from two readings, with its sign and units." }
+  - { title: "Shorter and shorter", goal: "Say what a derivative is and estimate one from two close readings." }
+  - { title: "Adding it back up", goal: "Rebuild a distance from speeds by adding speed times time." }
+  - { title: "When the data is imperfect", goal: "Explain why differences magnify noise and why sums collect bias." }
+remember:
+  - "A rate is a change divided by the time it took."
+  - "The derivative is what the average rate settles towards as the time shrinks."
+  - "Speed times a short time is a short distance. Add the short distances to get the total."
+  - "Short intervals magnify reading errors; long sums collect steady errors."
+recap:
+  - { head: "Rate", points: ["(later − earlier) / time", "Units: thing per second", "Negative means falling"] }
+  - { head: "Sum", points: ["total ≈ Σ rate × Δt", "Smaller Δt, closer answer", "Add the starting value"] }
+  - { head: "Errors", points: ["Differencing magnifies noise", "Summing builds up bias", "Choose the interval on purpose"] }
+glossary:
+  - { term: "Rate of change", def: "How much a quantity changes for each unit of time." }
+  - { term: "Derivative", def: "The rate at which a value is changing, such as radians per second for an angle." }
+  - { term: "Integral", def: "The running total built by adding up a rate times short stretches of time." }
+  - { term: "Bias", def: "An error that stays on the same side, reading after reading." }
+tryIt:
+  need: ["Python 3, no extra packages", "The four programs on this page"]
+  look: ["In 03_sum.py, try dt = 0.001 and predict both sums first", "In 04_noise.py, find the h that gives the closest speed at 1 s"]
+watch:
+  - { title: "Integration and the fundamental theorem of calculus | Chapter 8, Essence of calculus", url: "https://www.youtube.com/watch?v=rfG8ce4nNh0", by: "3Blue1Brown", note: "An animated view of why adding up and taking rates undo each other." }
+links:
+  - { title: "OpenStax University Physics: instantaneous velocity and speed", url: "https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed", note: "Average velocity, instantaneous velocity and the slope of a position graph." }
+  - { title: "OpenStax Calculus: defining the derivative", url: "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative", note: "The difference quotient and its limit." }
+  - { title: "OpenStax Calculus: approximating areas", url: "https://openstax.org/books/calculus-volume-1/pages/5-1-approximating-areas", note: "Sums of rectangles, taken at the left or right of each step." }
+---
+
+A robot's distance sensor says how far it has gone, but you want to know how fast it is going. Another sensor says how fast a wheel is turning, but you want to know how far you have travelled. Both questions come up constantly, and both are answered by what is usually called calculus.
+
+You need less of it than you may fear: subtracting, dividing, multiplying and adding, done on short stretches of time. Start by measuring. The lab has a robot that is speeding up. Pick an interval, take the two position readings at its ends and see what speed they give.
+
+<Lab id="rate-slope" title="Try it first: how fast is it going now?" note="The robot's position is 5 t² cm after t seconds. The readings are calculated in your browser." />
+
+Short intervals gave good answers, until whole-centimetre readings made a short one give nonsense. The four parts below explain both.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Suppose a robot's position, measured along a straight line, is read once a second:
+
+| Time (s) | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| Position (cm) | 0 | 5 | 20 | 45 | 80 |
+
+Each reading taken at one moment is called a **sample**. In the first second the robot covered 5 cm, in the fourth 35 cm. It is speeding up.
+
+<Figure n={1} src="rates-sums/position" alt="A rising curve of position against time, with five dots at the one-second readings, climbing more steeply to the right." caption="Position against time. Steeper means faster." />
+
+To say how fast, divide the change in position by the time it took.
+
+<Term name="Rate of change">How much a quantity changes for each unit of time.</Term>
+
+average rate = (later value − earlier value) / (later time − earlier time)
+
+The Greek letter Δ, "delta", is a short way of writing "change in". So the rate is Δx / Δt, where x is position and t is time. The units divide too: centimetres over seconds gives cm/s. For a position, the rate is the speed, or more exactly the velocity, which has a sign to show direction.
+
+<Walk n={2} src="rates-sums/rate" caption="From two readings to a rate." steps={[
+  { say: 'Take two readings: 20 cm at 2 s and 45 cm at 3 s.', alt: 'The readings box is lit.' },
+  { say: 'The change is 45 minus 20, which is 25 cm.', alt: 'The change box is lit.' },
+  { say: 'The time taken is 3 minus 2, which is 1 s.', alt: 'The time box is lit.' },
+  { say: '25 cm in 1 s is 25 cm/s.', alt: 'The rate box is lit.' },
+]} />
+
+This is an **average** over the interval. It does not say the robot moved at 25 cm/s throughout, only that a steady 25 cm/s would have covered the same ground in the same time.
+
+<Run file="rates-sums/01_rates.py" title="Average speed, second by second" />
+
+The same arithmetic works for anything that changes: an angle in radians (rad, a unit of angle; a full turn is about 6.28 rad) gives radians per second, a battery's voltage gives volts per hour, and a speed gives a rate of its own, the **acceleration**, in cm/s per second, written cm/s².
+
+<Predict q="The gap to a wall is 80 cm at 1 s and 50 cm at 3 s. What is the rate of change of the gap, with its sign?">
+
+**−15 cm/s.** (50 − 80) / (3 − 1) = −30 / 2. The minus sign says the gap is shrinking. The robot's speed towards the wall is 15 cm/s.
+
+</Predict>
+
+<Example k="1.1" title="An arm joint" problem="A joint reads 0.20 rad at 4.0 s and 0.50 rad at 4.5 s. What is its average speed?" steps={[{ do: 'Change in angle', math: '0.50 − 0.20 = 0.30 rad' }, { do: 'Time taken', math: '4.5 − 4.0 = 0.5 s' }, { do: 'Divide', math: '0.30 / 0.5 = 0.6 rad/s' }]} answer="0.6 rad/s, in the positive direction." />
+
+<Turn id="rates-sums:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+How fast is the robot going **at** 2 s, not over a whole second? At a single instant no time passes and nothing moves, so there is nothing to divide. The way round is to measure over an interval that starts at 2 s, and make it shorter and shorter.
+
+Call the length of the interval h. The average speed is (x(2 + h) − x(2)) / h, where x(t) means "the position at time t". Our robot's position is x(t) = 5t².
+
+<Run file="rates-sums/02_shrink.py" title="The speed at 2 s, over shrinking intervals" />
+
+The answers head towards 20. They never need h to be zero: they just get as close to 20 as you like. That target is the derivative.
+
+<Term name="Derivative">The rate at which a value is changing, such as radians per second for an angle.</Term>
+
+"At which it is changing" means at one instant: the value that the average rate settles towards as the interval shrinks. It is written dx/dt, read "d x by d t". The **slope** of a line is how far it rises for each step to the right. On a graph of position against time, the average speed is the slope of a straight line through two points of the curve. As the points come together, that line becomes the **tangent**, the line that just follows the curve at one point.
+
+<Walk n={3} src="rates-sums/shrink" caption="The line through two readings tips towards the tangent as the second reading moves closer." steps={[
+  { say: 'With h = 2 s the line joins 2 s and 4 s. Its slope is 30 cm/s.', alt: 'A steep line through two distant points of the curve.' },
+  { say: 'With h = 1 s the slope is 25 cm/s.', alt: 'The second point has moved closer and the line is less steep.' },
+  { say: 'With h = 0.5 s it is 22.5 cm/s.', alt: 'The points are closer still.' },
+  { say: 'In the limit the line touches the curve at 2 s with slope 20 cm/s.', alt: 'A tangent line at 2 seconds.' },
+]} />
+
+For this curve you can see why with a little algebra. x(2 + h) = 5(2 + h)² = 20 + 20h + 5h². Subtract x(2) = 20 and divide by h: you get 20 + 5h. The smaller h is, the closer this is to 20. Doing the same at any time t gives 10t + 5h, so the derivative of 5t² is 10t. There are rules that give such answers for many curves, but a robot usually has only readings, so it subtracts and divides.
+
+<Predict q="Using the pattern 10t + 5h, what average speed do you get from 3 s to 3.1 s, and what is the true speed at 3 s?">
+
+**30.5 cm/s and 30 cm/s.** 10 × 3 + 5 × 0.1 = 30.5. The estimate is 0.5 cm/s high because the robot was still speeding up during the interval.
+
+</Predict>
+
+<Example k="2.1" title="Estimate a derivative from a table" problem="A position reads 31.0 cm at 5.00 s and 31.6 cm at 5.02 s. Estimate the speed at 5 s." steps={[{ do: 'Change in position', math: '31.6 − 31.0 = 0.6 cm' }, { do: 'Change in time', math: '5.02 − 5.00 = 0.02 s' }, { do: 'Divide', math: '0.6 / 0.02 = 30 cm/s' }]} answer="About 30 cm/s. It is an estimate: the readings have their own error." />
+
+<Turn id="rates-sums:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now go the other way. You know the speed at every moment and want the distance.
+
+If the speed is steady, it is easy: distance = speed × time. When the speed changes, cut the time into short steps of length Δt. Within one step the speed hardly changes, so pretend it is constant there. Each step covers about speed × Δt, and you add the steps up.
+
+total ≈ v₀ Δt + v₁ Δt + v₂ Δt + …
+
+where v₀, v₁ and so on are the speeds used for each step. The sign Σ, "sigma", means "add all of these". The sign ≈ means "approximately equals".
+
+<Term name="Integral">The running total built by adding up a rate times short stretches of time.</Term>
+
+Strictly, the integral is what these sums settle towards as Δt shrinks, just as the derivative is what the average rates settle towards. On a graph of speed against time, each speed × Δt is the area of a thin rectangle, so the integral is the area under the line.
+
+<Figure n={4} src="rates-sums/speed" alt="A straight line of speed rising from 0 to 40 cm/s over 4 seconds; the area under it is the distance." caption="Our robot's speed, 10t. The triangle under it has area 4 × 40 / 2 = 80." />
+
+<Walk n={5} src="rates-sums/sum" caption="Rectangles that take the speed at the start of each step. Thinner ones leave less of the triangle uncovered." steps={[
+  { say: 'Steps of 1 s add to 60 cm. Much of the triangle is missed.', alt: 'A few wide rectangles under the line.' },
+  { say: 'Steps of 0.5 s add to 70 cm.', alt: 'Eight rectangles.' },
+  { say: 'Steps of 0.25 s add to 75 cm.', alt: 'Sixteen rectangles.' },
+  { say: 'Steps of 0.1 s add to 78 cm, closing on 80.', alt: 'Forty thin rectangles almost fill the triangle.' },
+]} />
+
+Try it yourself. Each rectangle can take the speed at the start of its step or at its end, and the sensor can be given a steady error.
+
+<Lab id="rate-sum" title="Add up the distance" note="The true speed is 10t cm/s for 4 s. The sum is calculated in your browser." />
+
+In a program this is a loop with a running total. `+=` adds the right-hand side to the name on the left.
+
+<Run file="rates-sums/03_sum.py" title="Summing speed times time" />
+
+Because the speed is rising, taking it at the start of each step always falls short, and taking it at the end always overshoots. The true value lies between, and the two close in as Δt shrinks.
+
+A sum only tells you how much something **changed**. To get the position, add the change to where you started: x = x₀ + the sum. This is why a robot that counts its wheel turns must know its starting point.
+
+The two operations undo each other. Add up the speeds and you recover the change in position; take the rate of change of that position and you recover the speed.
+
+<Predict q="A robot starts 100 cm from a wall and drives towards it at 20 cm/s for 1 s and then 10 cm/s for 2 s. Where is it?">
+
+**60 cm from the wall.** The distance covered is 20 × 1 + 10 × 2 = 40 cm, and 100 − 40 = 60.
+
+</Predict>
+
+<Example k="3.1" title="Sum a few readings" problem="A speed sensor reads 0.2, 0.4 and 0.3 m/s, each held for 0.1 s. How far did the robot move?" steps={[{ do: 'Multiply each by its step', math: '0.02, 0.04, 0.03 m' }, { do: 'Add them', math: '0.02 + 0.04 + 0.03 = 0.09 m' }]} answer="About 0.09 m, or 9 cm." />
+
+<Turn id="rates-sums:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+So far the readings were perfect. Real sensors round, jitter and lean to one side.
+
+Start with rounding. Suppose the position sensor reports whole centimetres only. Between 2 s and 2.01 s the robot really moves 0.2 cm, which is too little to change the reading. The estimate is then 0 cm/s for a robot doing 20.
+
+<Walk n={6} src="rates-sums/steps" caption="The smooth black curve is where the robot is. The blue staircase is what the sensor says." steps={[
+  { say: 'The readings stay flat and then jump a whole centimetre.', alt: 'A smooth curve with a staircase of readings around it.' },
+  { say: 'Two readings 0.01 s apart on the same stair give 0 cm/s.', alt: 'Two dots on the flat step both read 20 cm.' },
+  { say: 'Two readings 0.01 s apart across a jump give 100 cm/s. The true speed is about 20.', alt: 'Two dots, one on each side of a step, read 20 and 21 cm.' },
+]} />
+
+An error of up to half a centimetre in each reading means up to 1 cm in their difference. Divide that by a small h and it becomes large: at h = 0.01 s it could be 100 cm/s. **Differencing magnifies noise**, where noise means small errors that differ from reading to reading. A long interval hides the noise but blurs the changes, and tells you about a while ago. The right h lies in between and depends on the sensor and the robot.
+
+<Run file="rates-sums/04_noise.py" title="Rounded readings and a biased sensor" />
+
+At h = 0.1 the answer is exactly 20.0. That is partly luck in where the rounding fell, so do not read it as the best h for every time.
+
+<Predict q="You read the whole-centimetre sensor ten times as often and keep differencing neighbouring readings. Does the speed estimate get steadier or jumpier?">
+
+**Jumpier.** The rounding error stays the same size while the time between readings is ten times smaller, so the same 1 cm slip in a difference is worth ten times more speed.
+
+</Predict>
+
+Sums behave the other way. A jitter that is sometimes high and sometimes low partly cancels when added. An error that is always on the same side does not.
+
+<Term name="Bias">An error that stays on the same side, reading after reading.</Term>
+
+A speed sensor that reads 0.5 cm/s high adds 0.5 cm to the total every second, for as long as you keep adding. The slowly growing error is called **drift**.
+
+<Figure n={7} src="rates-sums/drift" alt="A straight line showing the distance error growing from 0 to 30 cm over 60 seconds." caption="A small steady error, added up for a minute." />
+
+So a distance built from speeds is good over short times and poor over long ones. Robots correct it now and then with a measurement that does not drift, such as the distance to a known wall.
+
+A sum can also be right for the wrong reason. In the lab, a step that falls 2 cm short and a sensor that adds 2 cm can give exactly 80. Change either and the agreement vanishes. Test with more than one case.
+
+<Example k="4.1" title="How long until the drift matters?" problem="A speed sensor has a bias of 0.01 m/s. You can accept a position error of 0.3 m. How long can you rely on the sum alone?" steps={[{ do: 'Error grows as bias × time', math: '0.01 × t metres' }, { do: 'Set it to the limit', math: '0.01 × t = 0.3' }, { do: 'Solve', math: 't = 30 s' }]} answer="About 30 s, if the bias stays at that value and there is no other error." />
+
+<Turn id="rates-sums:t4" />
+
+</Part>
+
+<Meet interview="“How do you get velocity from an encoder, and position from a velocity sensor?” Say that you difference positions over a chosen interval and sum speed times time, then name the weakness of each: noise for the first and drift for the second." job="Before using a speed computed from readings to drive a motor, plot it with the wheels off the table. Very short intervals can give a spiky value, and a controller will act on the spikes.">
+
+An **encoder**, a sensor that counts how far a shaft has turned, is where you will meet differencing first.
+
+</Meet>

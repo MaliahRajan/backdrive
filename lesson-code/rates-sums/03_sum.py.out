@@ -1,0 +1,5 @@
+dt = 1    s   start 60.00 cm   end 100.00 cm
+dt = 0.5  s   start 70.00 cm   end 90.00 cm
+dt = 0.1  s   start 78.00 cm   end 82.00 cm
+dt = 0.01 s   start 79.80 cm   end 80.20 cm
+true distance 80 cm

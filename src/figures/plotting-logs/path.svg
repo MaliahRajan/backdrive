@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="30" width="142.5" height="56" rx="8"/>
+<text x="79.2" y="58.0" text-anchor="middle">program</text>
+<text class="dim" x="79.2" y="75.0" text-anchor="middle">runs</text>
+<rect class="soft" x="168.5" y="30" width="142.5" height="56" rx="8"/>
+<text x="239.8" y="58.0" text-anchor="middle">CSV file</text>
+<text class="dim" x="239.8" y="75.0" text-anchor="middle">numbers</text>
+<line class="line" x1="152.5" y1="58.0" x2="166.5" y2="58.0"/>
+<path class="line" d="M162.1 60.4 L166.5 58.0 L162.1 55.6"/>
+<rect class="box" x="329.0" y="30" width="142.5" height="56" rx="8"/>
+<text x="400.2" y="58.0" text-anchor="middle">plot</text>
+<text class="dim" x="400.2" y="75.0" text-anchor="middle">shapes</text>
+<line class="line" x1="313.0" y1="58.0" x2="327.0" y2="58.0"/>
+<path class="line" d="M322.6 60.4 L327.0 58.0 L322.6 55.6"/>
+<rect class="box" x="489.5" y="30" width="142.5" height="56" rx="8"/>
+<text x="560.8" y="58.0" text-anchor="middle">you</text>
+<text class="dim" x="560.8" y="75.0" text-anchor="middle">decide</text>
+<line class="line" x1="473.5" y1="58.0" x2="487.5" y2="58.0"/>
+<path class="line" d="M483.1 60.4 L487.5 58.0 L483.1 55.6"/>
+<text class="dim" x="320.0" y="116.0" text-anchor="middle">the robot can be switched off before you look</text>
+</svg>

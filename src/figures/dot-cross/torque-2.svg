@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="119.0" y1="310.0" x2="425.0" y2="310.0"/>
+<line class="axis" x1="170.0" y1="335.5" x2="170.0" y2="21.0"/>
+<text class="dim" x="437.0" y="314.0" text-anchor="middle">x</text>
+<text class="dim" x="158.0" y="29.0" text-anchor="middle">y</text>
+<line class="line" x1="170.0" y1="310.0" x2="317.2" y2="225.0"/>
+<line class="line" x1="317.2" y1="225.0" x2="317.2" y2="97.5"/>
+<circle class="box" cx="170.0" cy="310.0" r="6"/>
+<circle class="box" cx="317.2" cy="225.0" r="5"/>
+<circle class="fill-ink" cx="317.2" cy="97.5" r="5"/>
+<line class="accent" x1="170.0" y1="310.0" x2="317.2" y2="97.5"/>
+<path class="accent" d="M316.4 105.5 L317.2 97.5 L310.1 101.1"/>
+<line class="second" x1="317.2" y1="97.5" x2="228.0" y2="38.0"/>
+<path class="second" d="M235.9 38.7 L228.0 38.0 L231.7 45.1"/>
+<text class="t-accent" x="380.0" y="40.0" text-anchor="start">r: shoulder to hand</text>
+<text class="t-second" x="380.0" y="64.0" text-anchor="start">F = (-3, 2) N</text>
+</svg>

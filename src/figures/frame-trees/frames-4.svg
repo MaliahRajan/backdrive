@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="150.0" y1="310.0" x2="271.2" y2="240.0"/>
+<line class="line" x1="271.2" y1="240.0" x2="271.2" y2="135.0"/>
+<circle class="box" cx="150.0" cy="310.0" r="6"/>
+<circle class="box" cx="271.2" cy="240.0" r="5"/>
+<line class="accent" x1="150.0" y1="310.0" x2="185.0" y2="310.0"/>
+<path class="accent" d="M178.0 313.8 L185.0 310.0 L178.0 306.2"/>
+<line class="second" x1="150.0" y1="310.0" x2="150.0" y2="275.0"/>
+<path class="second" d="M153.8 282.0 L150.0 275.0 L146.2 282.0"/>
+<text class="dim" x="138.0" y="336.0" text-anchor="middle">table, upper</text>
+<line class="accent" x1="150.0" y1="310.0" x2="180.3" y2="292.5"/>
+<path class="accent" d="M176.1 299.3 L180.3 292.5 L172.3 292.7"/>
+<line class="second" x1="150.0" y1="310.0" x2="132.5" y2="279.7"/>
+<path class="second" d="M139.3 283.9 L132.5 279.7 L132.7 287.7"/>
+<line class="accent" x1="271.2" y1="240.0" x2="271.2" y2="205.0"/>
+<path class="accent" d="M275.1 212.0 L271.2 205.0 L267.4 212.0"/>
+<line class="second" x1="271.2" y1="240.0" x2="236.2" y2="240.0"/>
+<path class="second" d="M243.3 236.2 L236.2 240.0 L243.3 243.8"/>
+<text class="dim" x="305.2" y="246.0" text-anchor="middle">fore</text>
+<line class="accent" x1="220.0" y1="30.0" x2="220.0" y2="65.0"/>
+<path class="accent" d="M216.2 58.0 L220.0 65.0 L223.8 58.0"/>
+<line class="second" x1="220.0" y1="30.0" x2="255.0" y2="30.0"/>
+<path class="second" d="M248.0 33.8 L255.0 30.0 L248.0 26.2"/>
+<text class="dim" x="186.0" y="24.0" text-anchor="middle">camera</text>
+<line class="accent" x1="255.0" y1="114.0" x2="264.6" y2="140.3"/>
+<path class="accent" d="M258.6 135.0 L264.6 140.3 L265.8 132.4"/>
+<line class="second" x1="255.0" y1="114.0" x2="281.3" y2="104.4"/>
+<path class="second" d="M276.0 110.4 L281.3 104.4 L273.4 103.2"/>
+<text class="dim" x="229.0" y="118.0" text-anchor="middle">cup</text>
+<line class="line dash" x1="220.0" y1="30.0" x2="255.0" y2="114.0"/>
+<text x="390.0" y="40.0" text-anchor="start">table: the root</text>
+<text x="390.0" y="64.0" text-anchor="start">upper and fore ride on the arm</text>
+<text x="390.0" y="88.0" text-anchor="start">camera is fixed to the table</text>
+<text x="390.0" y="112.0" text-anchor="start">cup: reported by the camera</text>
+</svg>

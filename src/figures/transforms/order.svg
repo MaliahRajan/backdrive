@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="66.0" y1="270.0" x2="546.0" y2="270.0"/>
+<line class="axis" x1="130.0" y1="302.0" x2="130.0" y2="30.0"/>
+<line class="accent" x1="130.0" y1="270.0" x2="407.1" y2="110.0"/>
+<path class="accent" d="M403.0 116.8 L407.1 110.0 L399.1 110.2"/>
+<circle class="fill-accent" cx="407.1" cy="110.0" r="6"/>
+<line class="line dash" x1="130.0" y1="270.0" x2="450.0" y2="270.0"/>
+<circle class="box" cx="450.0" cy="270.0" r="6"/>
+<text class="t-accent" x="407.1" y="96.0" text-anchor="middle">turn yourself, then walk</text>
+<text class="dim" x="450.0" y="294.0" text-anchor="middle">walk, then turn on the spot: stays on x</text>
+</svg>

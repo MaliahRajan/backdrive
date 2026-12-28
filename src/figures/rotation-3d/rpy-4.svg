@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M60.0 280.0 L112.0 292.7"/>
+<text class="dim" x="118.2" y="298.2" text-anchor="middle">x</text>
+<path class="axis" d="M60.0 280.0 L90.0 258.0"/>
+<text class="dim" x="93.6" y="259.4" text-anchor="middle">y</text>
+<path class="axis" d="M60.0 280.0 L60.0 225.6"/>
+<text class="dim" x="60.0" y="223.1" text-anchor="middle">z</text>
+<path class="axis" d="M151.5 205.3 L271.5 248.5"/>
+<path class="axis" d="M151.5 205.3 L129.8 129.1"/>
+<path class="axis" d="M151.5 205.3 L170.2 187.7"/>
+<path class="axis" d="M271.5 248.5 L249.8 172.3"/>
+<path class="axis" d="M271.5 248.5 L290.2 230.9"/>
+<path class="axis" d="M129.8 129.1 L249.8 172.3"/>
+<path class="axis" d="M129.8 129.1 L148.5 111.5"/>
+<path class="axis" d="M249.8 172.3 L268.5 154.7"/>
+<path class="axis" d="M170.2 187.7 L290.2 230.9"/>
+<path class="axis" d="M170.2 187.7 L148.5 111.5"/>
+<path class="axis" d="M290.2 230.9 L268.5 154.7"/>
+<path class="axis" d="M148.5 111.5 L268.5 154.7"/>
+<line class="accent" x1="210.0" y1="180.0" x2="307.5" y2="215.1"/>
+<path class="accent" d="M299.6 216.3 L307.5 215.1 L302.2 209.1"/>
+<text class="t-accent" x="327.0" y="226.1" text-anchor="middle">x</text>
+<line class="second" x1="210.0" y1="180.0" x2="186.2" y2="96.2"/>
+<path class="second" d="M191.8 101.9 L186.2 96.2 L184.4 104.0"/>
+<text class="t-second" x="181.4" y="83.4" text-anchor="middle">y</text>
+<line class="line" x1="210.0" y1="180.0" x2="272.5" y2="121.2"/>
+<path class="line" d="M270.0 128.8 L272.5 121.2 L264.8 123.2"/>
+<text x="285.0" y="113.4" text-anchor="middle">z</text>
+<text x="420.0" y="40.0" text-anchor="start">then yaw 60 deg about z</text>
+<text class="dim" x="420.0" y="64.0" text-anchor="start">small corner: table axes</text>
+</svg>

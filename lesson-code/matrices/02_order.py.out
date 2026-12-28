@@ -1,0 +1,10 @@
+stretch first, then turn:
+[[ 0 -1]
+ [ 2  0]]
+turn first, then stretch:
+[[ 0 -2]
+ [ 1  0]]
+point [3 1] -> [-1  6] or [-2  3]
+item by item, a different thing:
+[[0 0]
+ [0 0]]

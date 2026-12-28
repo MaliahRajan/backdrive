@@ -1,0 +1,199 @@
+---
+full: true
+title: "State"
+em: "machines"
+summary: "Say which mode the robot is in, and what is allowed to change it. Drive a small machine with events and find the rule that makes it unsafe."
+minutes: 35
+parts:
+  - { title: "Name the modes", goal: "Describe a robot as a set of states and the events that move between them." }
+  - { title: "A table of allowed changes", goal: "Write the rules as a table and run them in Python." }
+  - { title: "When nothing happens", goal: "Use a timeout to notice that something has stopped arriving." }
+  - { title: "Fault and recovery", goal: "Add a fault state and check how the motors can ever start." }
+remember:
+  - "The robot is in exactly one state at a time."
+  - "Only the listed changes are allowed; every other event is ignored."
+  - "Silence is information: give each thing you wait for a time limit."
+  - "Recovering from a fault should need a person, and should not start the motors by itself."
+recap:
+  - { head: "Pieces", points: ["States: the named modes", "Events: what happens", "Transitions: allowed changes"] }
+  - { head: "In Python", points: ["A dictionary keyed by (state, event)", "rules.get((state, event), state)", "Set the motors from the state"] }
+  - { head: "Safety", points: ["Timeout on every sensor you rely on", "A fault state with motors off", "Check every way into a moving state"] }
+glossary:
+  - { term: "State machine", def: "A fixed set of named states, and rules saying which event moves the program from one state to another." }
+  - { term: "Transition", def: "One allowed change from a state to another, caused by an event." }
+  - { term: "Timeout", def: "A limit on how long to wait for something before treating its absence as an event." }
+  - { term: "Fault state", def: "A state the machine enters when something is wrong, in which it does nothing risky until deliberately reset." }
+tryIt:
+  need: ["Python 3, no extra packages", "The four programs shown on this page"]
+  look: ["Add a BACKING state that the machine enters from ARRIVED on a new event called back", "Change 02_timeout.py so that the limit is 0.3 s and predict the first FAULT line"]
+watch:
+  - { title: "Computers Without Memory - Computerphile", url: "https://www.youtube.com/watch?v=vhiiia1_hC4", by: "Computerphile", note: "The computer-science idea of a finite state machine, away from robots." }
+links:
+  - { title: "ROS 2 design: managed nodes", url: "https://raw.githubusercontent.com/ros2/design/gh-pages/articles/node_lifecycle.md", note: "A real state machine for the parts of a robot program, with its states and transitions. The source file of the design article." }
+  - { title: "Python: time.monotonic", url: "https://docs.python.org/3/library/time.html#time.monotonic", note: "The clock to use for measuring how long something has taken." }
+  - { title: "Python: dictionaries in the tutorial", url: "https://docs.python.org/3/tutorial/datastructures.html#dictionaries", note: "Keys that are tuples, and looking up with get." }
+---
+
+The wall robot's program asks one question over and over: is the wall close? Now give it a Start button and a Stop button, and make it give up if its sensor goes quiet. Someone presses Start while it is already driving. A reading arrives after it has given up. What should happen?
+
+With a few `if` lines and a few true-or-false variables, the answer is hidden in their order, and some combination you never thought of will surprise you. A better way is to say which mode the robot is in and to list what may change it. Try such a machine. Send it events, then change one rule and see what it costs.
+
+<Lab id="tool-fsm" title="Try it first: a robot with four modes" note="A model in your browser. Each button sends one event to the machine." />
+
+The two settings above the drawing remove a protection each. The lesson shows why each protection is there and how to write the whole thing in a dozen lines.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Our robot can be doing one of four things. It can be waiting to be told to go, which we call `IDLE`. It can be `DRIVING`. It can have `ARRIVED` at the wall. Or something can have gone wrong, a `FAULT`. Each of these is a **state**, and the robot is in exactly one at any moment. It cannot be half driving, or idle and faulty at once.
+
+<Term name="State machine">A fixed set of named states, and rules saying which event moves the program from one state to another.</Term>
+
+An **event** is something that happens: a button press, a reading that says the wall is near, a time limit running out. The machine sits in its state until an event arrives. Then it either moves to another state or stays put.
+
+<Walk n={1} src="state-machines/drive" caption="One successful drive." steps={[
+  { say: 'The machine starts in IDLE with the motors off. Readings arrive but change nothing.', alt: 'Four boxes named IDLE, DRIVING, ARRIVED and FAULT, with IDLE lit.' },
+  { say: 'The event start moves it to DRIVING. Now the motors are on.', alt: 'An arrow labelled start goes from IDLE to DRIVING, which is lit.' },
+  { say: 'The event near moves it to ARRIVED, and the motors go off. The arrow for stop is the other way out of DRIVING.', alt: 'An arrow labelled near goes from DRIVING to ARRIVED, which is lit.' },
+]} />
+
+<Term name="Transition">One allowed change from a state to another, caused by an event.</Term>
+
+Drawn as boxes and arrows, the whole behaviour fits in one picture. Each arrow is a transition, labelled with the event that causes it. What is not drawn is just as important: there is no arrow out of `IDLE` for `near`, so a near reading while idle does nothing.
+
+<Figure n={2} src="state-machines/diagram" alt="A diagram of four states: start and stop between IDLE and DRIVING, near to ARRIVED, timeout to FAULT, and reset from ARRIVED and FAULT back to IDLE." caption="Every transition of the wall robot." />
+
+Notice that the outputs hang on the state. The motors are on in `DRIVING` and off in the other three. You never have to work out from several variables whether the robot should be moving.
+
+Compare that with flags, meaning variables that are only `True` or `False`. With `driving`, `arrived` and `faulty` there are eight combinations, though only four make sense. A bug can produce "driving and faulty", and nothing stops it. One variable holding one state name cannot.
+
+<Predict q="The machine is in DRIVING and someone presses Start again. There is no arrow for start out of DRIVING. What happens?">
+
+**Nothing.** The machine stays in `DRIVING`. An event with no rule for the current state is ignored, so a nervous double press cannot restart or confuse the robot. In some designs you would also log it.
+
+</Predict>
+
+<Example k="1.1" title="Following the events" problem="Start in IDLE. The events are: near, start, start, near, stop. Where does the machine end up?" steps={[{ do: 'near in IDLE', math: 'no rule, stay IDLE' }, { do: 'start in IDLE', math: 'IDLE → DRIVING' }, { do: 'start in DRIVING', math: 'no rule, stay DRIVING' }, { do: 'near in DRIVING', math: 'DRIVING → ARRIVED' }, { do: 'stop in ARRIVED', math: 'no rule, stay ARRIVED' }]} answer="ARRIVED. Only two of the five events changed anything." />
+
+<Turn id="state-machines:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The diagram can be written as a table. Put the states down the side and the events along the top. Each cell says where that event leads from that state.
+
+<Walk n={3} src="state-machines/ways" caption="A question you can ask a table: which rules lead into DRIVING?" steps={[
+  { say: 'In the careful rules there is one: start, from IDLE.', alt: 'One arrow labelled start leads from IDLE to DRIVING.' },
+  { say: 'With a careless reset rule there are two, and the second starts the motors without the Start button.', alt: 'A second, orange arrow labelled reset leads from FAULT to DRIVING.' },
+]} />
+
+<Figure n={4} src="state-machines/table" alt="A table with a row for each state and a column for each event; most cells hold a dash, meaning no change." caption="The same rules as a table. Empty cells are decisions too." />
+
+A table makes you fill in every cell, including the awkward ones. What should `stop` do in `FAULT`? What should `timeout` do in `ARRIVED`? "Nothing" is a fine answer as long as you chose it.
+
+In Python, a dictionary holds the table neatly. Its key is a tuple of the current state and the event, and its value is the new state. Only the cells that change something need listing. The method `get` looks a key up and, if it is missing, returns the second value you give it. So `RULES.get((state, event), state)` means "the new state if there is a rule, else the one we are in".
+
+<Run file="state-machines/01_table.py" title="The table as a dictionary" />
+
+In the f-string, `{state:8}` pads the text to eight characters so that the columns line up. Read the output line by line against the figure.
+
+The whole behaviour now sits in `RULES`. To change what the robot does, you edit one line of data, and the code that runs the machine stays as it was. You can also read the rules to someone who does not program and ask whether they are right.
+
+The names are text, so a spelling slip such as `"DRIVNG"` is not an error to Python: the rule simply never matches. Keep the names in one place and test that each rule can happen.
+
+<Predict q="One rule is typed as (DRIVING, neer) instead of (DRIVING, near). What does the robot do when the wall gets close?">
+
+**It keeps driving.** The event `near` finds no rule in `DRIVING`, so the machine stays where it is, with no error message. A test that sends `near` and checks for `ARRIVED` would catch it before the robot did.
+
+</Predict>
+
+<Example k="2.1" title="Adding a pause" problem="You want a PAUSED state. Pause works while driving, start resumes, and stop returns to IDLE. Which rules do you add?" steps={[{ do: 'Going in', math: '(DRIVING, pause) → PAUSED' }, { do: 'Resuming', math: '(PAUSED, start) → DRIVING' }, { do: 'Giving up', math: '(PAUSED, stop) → IDLE' }, { do: 'Set the motors', why: 'In PAUSED the motors must be off, as in every state except DRIVING.' }]} answer="Three rules and one speed. The code that runs the machine does not change." />
+
+<Turn id="state-machines:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+So far every change was caused by something arriving. The most dangerous case is that something stops arriving. If the sensor's cable falls out, no event says so. The program simply hears nothing, and a robot in `DRIVING` carries on.
+
+<Term name="Timeout">A limit on how long to wait for something before treating its absence as an event.</Term>
+
+The idea is to note the time of the last good reading. On each trip round the loop, take the time now minus that time. If the difference is more than the limit, raise the event `timeout`.
+
+<Walk n={5} src="state-machines/timeout" caption="Readings every 0.2 s, then silence. The limit is 0.5 s." steps={[
+  { say: 'While readings arrive, the time since the last one never passes 0.2 s.', alt: 'Three filled dots at 0.0, 0.2 and 0.4 seconds.' },
+  { say: 'At 0.8 s the silence has lasted 0.4 s. That is within the limit.', alt: 'Two empty circles follow, and a bracket shows 0.4 seconds of silence.' },
+  { say: 'At 1.0 s it has lasted 0.6 s, more than 0.5 s, so the machine goes to FAULT.', alt: 'A third empty circle, and the bracket shows 0.6 seconds of silence.' },
+]} />
+
+The program uses made-up times so that it prints the same thing on every computer.
+
+<Run file="state-machines/02_timeout.py" title="Noticing silence" />
+
+The list holds pairs of a time and a reading, and `None` marks a moment with no reading. `is not None` asks whether there is a value at all. Look at the last line of output: a reading arrives at 1.2 s, and the machine stays in `FAULT`. One late reading does not prove that the sensor is well again.
+
+On a real robot the time comes from `time.monotonic()`, a clock in seconds that cannot be set backwards. Only the difference between two calls means anything. The ordinary wall clock can jump when a computer corrects its time over the network, which would fire a timeout early or delay it.
+
+Choosing the limit is a balance. It must be longer than the normal gap between readings, with some room for a slow trip round the loop, or the robot faults for no reason. It must be short enough that the robot cannot travel far blind.
+
+<Predict q="The robot drives at 20 cm/s with a timeout of 0.5 s. The sensor dies just after a good reading of 35 cm. Roughly how far can the robot travel before the timeout stops it?">
+
+**About 10 cm**, because 20 × 0.5 = 10. It could reach about 25 cm from the wall, a little more if the motors take time to stop or the loop is slow. The limit on time is really a limit on distance travelled blind.
+
+</Predict>
+
+<Example k="3.1" title="Picking a limit" problem="Readings normally arrive every 0.1 s, sometimes 0.15 s late. The robot moves at 20 cm/s and may travel at most 8 cm blind. What limit fits?" steps={[{ do: 'Lowest sensible limit', math: 'more than 0.1 + 0.15 = 0.25 s', why: 'A late but healthy reading must not trip it.' }, { do: 'Highest allowed', math: '8 / 20 = 0.4 s' }, { do: 'Choose between them', math: '0.3 s' }]} answer="0.3 s, which allows 6 cm blind. If the lower figure were above the upper one, you would have to drive slower or get a better sensor." />
+
+A timeout in your program does not help if the program itself hangs, because then nothing checks the clock. For that, a second timer outside the program, a watchdog, is needed, and a later lesson covers it. You also still need a way to cut motor power by hand.
+
+<Turn id="state-machines:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+<Term name="Fault state">A state the machine enters when something is wrong, in which it does nothing risky until deliberately reset.</Term>
+
+`FAULT` is a state like any other, with its own speed, zero, and its own short list of exits. Because it is a state, the robot remembers that something happened even after the cause has gone. A loose cable that reconnects does not send the robot off again.
+
+<Walk n={6} src="state-machines/recover" caption="Stopping is automatic. Starting again takes two deliberate actions." steps={[
+  { say: 'The robot is driving when the readings stop.', alt: 'A chain of four states with the first, DRIVING, lit.' },
+  { say: 'The timeout moves it to FAULT. The motors are off and stay off.', alt: 'FAULT is lit.' },
+  { say: 'A person finds the cause and presses Reset, which leads to IDLE, not to driving.', alt: 'IDLE is lit, motors off.' },
+  { say: 'Only Start moves it again.', alt: 'The second DRIVING box is lit.' },
+]} />
+
+<Run file="state-machines/03_machine.py" title="A fault and a recovery" />
+
+In the output, `start` and `near` are ignored in `FAULT`. The function prints each change as it happens, which gives you a log of the machine's life. When a robot does something odd, that list of transitions is often enough to explain it.
+
+Now suppose a tired programmer makes Reset lead straight back to `DRIVING`, to save a button press.
+
+<Figure n={7} src="state-machines/careless" alt="The state diagram in which reset from FAULT leads to DRIVING, shown in orange, instead of to IDLE." caption="One arrow moved, and Reset now starts the motors." />
+
+Someone kneels by the robot, plugs the cable back in, presses Reset and the wheels spin under their hand. The general rule is to look at **every way into a state where something moves** and ask whether each one is intended. With the rules as data, a program can ask for you.
+
+<Run file="state-machines/04_check.py" title="Which rules start the motors?" />
+
+The function goes through `RULES.items()`, taking each key apart into `state` and `event`. The check prints the careless rule. A test like this is cheap to keep and catches the mistake the day someone makes it.
+
+<Predict q="A robot in FAULT is switched off and on again. The program starts with state = IDLE. What has been lost?">
+
+**The memory of the fault.** A restart forgets it, and if the program started in `DRIVING` it would move at once. Always start in a state with the motors off, and write faults to a log so that they survive.
+
+</Predict>
+
+<Example k="4.1" title="Where should an emergency stop go?" problem="You add an event estop, sent by a button that the program reads. What rules does it need?" steps={[{ do: 'Ask where it should work', why: 'From every state, not only DRIVING.' }, { do: 'Choose the target', math: 'every state → FAULT' }, { do: 'Choose the way out', math: 'FAULT + reset → IDLE' }]} answer="One rule for each state, all leading to FAULT. It is a useful extra, but a safety stop should cut motor power by itself and not depend on your program running." />
+
+The same shape appears in large robot software. In ROS 2, a framework you will meet later, a managed node has four primary states, named Unconfigured, Inactive, Active and Finalized, and an outside supervisor asks it to move between them.
+
+<Turn id="state-machines:t4" />
+
+</Part>
+
+<Meet interview="“How would you structure the behaviour of a robot that drives to a wall?” Draw the states, label the arrows with events, say which states move the motors, then add a timeout and a fault state before anyone asks." job="Before the first run on hardware, lift the wheels off the table and send every event in every state, including the silly ones. Keep a way to cut motor power that does not go through the program.">
+
+Larger robot programs combine many such machines and other structures. They rest on the same habit of naming the modes and listing what may change them.
+
+</Meet>

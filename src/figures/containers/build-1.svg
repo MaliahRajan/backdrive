@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="20" y="60" width="160" height="60" rx="8"/>
+<text x="100.0" y="90.0" text-anchor="middle">Dockerfile</text>
+<text class="dim" x="100.0" y="107.0" text-anchor="middle">a recipe</text>
+<text class="dim" x="320.0" y="188.0" text-anchor="middle">you write the recipe</text>
+</svg>

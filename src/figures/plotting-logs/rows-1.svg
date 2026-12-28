@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="80" y="20" width="150" height="34" rx="8"/>
+<text x="155.0" y="41.0" text-anchor="middle">t_s</text>
+<rect class="soft" x="245" y="20" width="150" height="34" rx="8"/>
+<text x="320.0" y="41.0" text-anchor="middle">reading_cm</text>
+<rect class="soft" x="410" y="20" width="150" height="34" rx="8"/>
+<text x="485.0" y="41.0" text-anchor="middle">speed_cm_s</text>
+<text class="dim" x="320.0" y="202.0" text-anchor="middle">the header names the columns</text>
+</svg>

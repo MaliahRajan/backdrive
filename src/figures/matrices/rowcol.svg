@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="60" width="170" height="80" rx="8"/>
+<rect class="box" x="290" y="60" width="70" height="80" rx="8"/>
+<rect class="box" x="430" y="60" width="70" height="80" rx="8"/>
+<rect class="soft" x="68" y="68" width="154" height="30" rx="8"/>
+<rect class="soft" x="298" y="68" width="54" height="64" rx="8"/>
+<rect class="soft" x="438" y="68" width="54" height="30" rx="8"/>
+<text x="145.0" y="88.0" text-anchor="middle">a      b</text>
+<text x="145.0" y="122.0" text-anchor="middle">c      d</text>
+<text x="325.0" y="88.0" text-anchor="middle">x</text>
+<text x="325.0" y="122.0" text-anchor="middle">y</text>
+<text x="465.0" y="88.0" text-anchor="middle">ax + by</text>
+<text x="465.0" y="122.0" text-anchor="middle">cx + dy</text>
+<text x="260.0" y="105.0" text-anchor="middle">times</text>
+<text x="395.0" y="105.0" text-anchor="middle">=</text>
+<text class="dim" x="145.0" y="165.0" text-anchor="middle">matrix: 2 by 2</text>
+<text class="dim" x="325.0" y="165.0" text-anchor="middle">point: 2 by 1</text>
+<text class="dim" x="465.0" y="165.0" text-anchor="middle">answer: 2 by 1</text>
+<text class="dim" x="320.0" y="200.0" text-anchor="middle">top row of the matrix with the column gives the top number</text>
+</svg>

@@ -1,0 +1,9 @@
+lines in the log:
+5
+warnings:
+WARNING no echo at step 12
+WARNING no echo at step 21
+how many warnings:
+2
+first line of warnings.txt:
+WARNING no echo at step 12

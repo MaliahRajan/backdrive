@@ -1,0 +1,47 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M123.7 177.2 L227.6 202.5"/>
+<path class="axis" d="M123.7 177.2 L123.7 109.2"/>
+<path class="axis" d="M123.7 177.2 L112.4 185.4"/>
+<path class="axis" d="M227.6 202.5 L227.6 134.6"/>
+<path class="axis" d="M227.6 202.5 L216.3 210.8"/>
+<path class="axis" d="M123.7 109.2 L227.6 134.6"/>
+<path class="axis" d="M123.7 109.2 L112.4 117.5"/>
+<path class="axis" d="M227.6 134.6 L216.3 142.8"/>
+<path class="axis" d="M112.4 185.4 L216.3 210.8"/>
+<path class="axis" d="M112.4 185.4 L112.4 117.5"/>
+<path class="axis" d="M216.3 210.8 L216.3 142.8"/>
+<path class="axis" d="M112.4 117.5 L216.3 142.8"/>
+<line class="accent" x1="170.0" y1="160.0" x2="254.4" y2="180.6"/>
+<path class="accent" d="M246.7 182.7 L254.4 180.6 L248.5 175.2"/>
+<text class="t-accent" x="271.3" y="188.7" text-anchor="middle">x</text>
+<line class="second" x1="170.0" y1="160.0" x2="170.0" y2="85.2"/>
+<path class="second" d="M173.8 92.3 L170.0 85.2 L166.2 92.3"/>
+<text class="t-second" x="170.0" y="74.3" text-anchor="middle">y</text>
+<line class="line" x1="170.0" y1="160.0" x2="132.5" y2="187.4"/>
+<path class="line" d="M135.9 180.2 L132.5 187.4 L140.4 186.4"/>
+<text x="125.0" y="196.9" text-anchor="middle">z</text>
+<path class="axis" d="M472.5 200.1 L532.5 156.2"/>
+<path class="axis" d="M472.5 200.1 L407.5 184.2"/>
+<path class="axis" d="M472.5 200.1 L472.5 179.7"/>
+<path class="axis" d="M532.5 156.2 L467.5 140.3"/>
+<path class="axis" d="M532.5 156.2 L532.5 135.8"/>
+<path class="axis" d="M407.5 184.2 L467.5 140.3"/>
+<path class="axis" d="M407.5 184.2 L407.5 163.8"/>
+<path class="axis" d="M467.5 140.3 L467.5 119.9"/>
+<path class="axis" d="M472.5 179.7 L532.5 135.8"/>
+<path class="axis" d="M472.5 179.7 L407.5 163.8"/>
+<path class="axis" d="M532.5 135.8 L467.5 119.9"/>
+<path class="axis" d="M407.5 163.8 L467.5 119.9"/>
+<line class="accent" x1="470.0" y1="160.0" x2="518.8" y2="124.3"/>
+<path class="accent" d="M515.4 131.6 L518.8 124.3 L510.8 125.4"/>
+<text class="t-accent" x="528.5" y="121.2" text-anchor="middle">x</text>
+<line class="second" x1="470.0" y1="160.0" x2="398.6" y2="142.6"/>
+<path class="second" d="M406.3 140.5 L398.6 142.6 L404.5 148.0"/>
+<text class="t-second" x="384.3" y="143.1" text-anchor="middle">y</text>
+<line class="line" x1="470.0" y1="160.0" x2="470.0" y2="92.0"/>
+<path class="line" d="M473.8 99.0 L470.0 92.0 L466.2 99.0"/>
+<text x="470.0" y="82.4" text-anchor="middle">z</text>
+<text class="dim" x="170.0" y="290.0" text-anchor="middle">x first, then z</text>
+<text class="dim" x="470.0" y="290.0" text-anchor="middle">z first, then x</text>
+<text x="320.0" y="24.0" text-anchor="middle">left: x turn. right: z turn</text>
+</svg>

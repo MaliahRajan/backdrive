@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="14" width="290" height="150" rx="8"/>
+<text class="t-accent" x="165.0" y="42.0" text-anchor="middle">before the loop</text>
+<text x="165.0" y="76.0" text-anchor="middle">make arrays</text>
+<text x="165.0" y="106.0" text-anchor="middle">open devices</text>
+<text x="165.0" y="136.0" text-anchor="middle">set constants</text>
+<rect class="soft" x="330" y="14" width="290" height="150" rx="8"/>
+<text class="t-accent" x="475.0" y="42.0" text-anchor="middle">inside the loop</text>
+<text x="475.0" y="76.0" text-anchor="middle">read</text>
+<text x="475.0" y="106.0" text-anchor="middle">decide</text>
+<text x="475.0" y="136.0" text-anchor="middle">command, then wait</text>
+</svg>

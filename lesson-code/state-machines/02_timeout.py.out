@@ -1,0 +1,7 @@
+t=0.0 reading=90 state=DRIVING motor_on=True
+t=0.2 reading=86 state=DRIVING motor_on=True
+t=0.4 reading=82 state=DRIVING motor_on=True
+t=0.6 reading=None state=DRIVING motor_on=True
+t=0.8 reading=None state=DRIVING motor_on=True
+t=1.0 reading=None state=FAULT motor_on=False
+t=1.2 reading=70 state=FAULT motor_on=False

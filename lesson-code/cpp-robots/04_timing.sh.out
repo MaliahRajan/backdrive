@@ -1,0 +1,16 @@
+for   0 0 total 2000 gaps 20 to 20
+for   5 0 total 2500 gaps 25 to 25
+for   15 0 total 3500 gaps 35 to 35
+for   25 0 total 4500 gaps 45 to 45
+until 0 0 total 2000 gaps 20 to 20
+until 5 0 total 2000 gaps 20 to 20
+until 15 0 total 2000 gaps 20 to 20
+until 25 0 total 2500 gaps 25 to 25
+for   0 1 total 2065 gaps 20 to 85
+for   5 1 total 2560 gaps 25 to 85
+for   15 1 total 3550 gaps 35 to 85
+for   25 1 total 4540 gaps 45 to 85
+until 0 1 total 2000 gaps 0 to 65
+until 5 1 total 2000 gaps 5 to 65
+until 15 1 total 2000 gaps 15 to 65
+until 25 1 total 2540 gaps 25 to 65

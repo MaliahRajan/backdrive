@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="90.0" y1="270.0" x2="365.0" y2="270.0"/>
+<line class="second" x1="140.0" y1="270.0" x2="140.0" y2="210.0"/>
+<path class="second" d="M143.8 217.0 L140.0 210.0 L136.2 217.0"/>
+<line class="accent" x1="140.0" y1="270.0" x2="200.0" y2="270.0"/>
+<path class="accent" d="M193.0 273.8 L200.0 270.0 L193.0 266.2"/>
+<rect class="box" x="176.0" y="6.0" width="28" height="28" rx="5"/>
+<line class="accent" x1="190.0" y1="20.0" x2="250.0" y2="20.0"/>
+<path class="accent" d="M243.0 23.8 L250.0 20.0 L243.0 16.2"/>
+<line class="second" x1="190.0" y1="20.0" x2="190.0" y2="80.0"/>
+<path class="second" d="M186.2 73.0 L190.0 80.0 L193.8 73.0"/>
+<circle class="soft" cx="215.0" cy="245.0" r="7"/>
+<line class="line dash" x1="190.0" y1="20.0" x2="215.0" y2="245.0"/>
+<text class="t-accent" x="286.0" y="24.0" text-anchor="middle">camera x</text>
+<text class="t-second" x="138.0" y="84.0" text-anchor="middle">camera z: down</text>
+<text class="t-accent" x="206.0" y="290.0" text-anchor="middle">table x</text>
+<text class="t-second" x="110.0" y="214.0" text-anchor="middle">table z</text>
+<text class="dim" x="239.0" y="249.0" text-anchor="middle">cup</text>
+<text class="dim" x="365.0" y="120.0" text-anchor="middle">camera is 0.50 m up</text>
+</svg>

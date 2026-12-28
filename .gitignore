@@ -10,3 +10,4 @@ playwright-report/
 worker-configuration.d.ts
 .venv/
 __pycache__/
+lesson-code/**/*.png

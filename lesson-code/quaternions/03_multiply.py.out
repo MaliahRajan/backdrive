@@ -1,0 +1,4 @@
+x then z: [0.5 0.5 0.5 0.5]
+z then x: [ 0.5  0.5 -0.5  0.5]
+nose goes to [0. 1. 0.]
+one turn does it: 120 degrees about [0.577 0.577 0.577]

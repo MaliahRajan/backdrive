@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M184.0 257.9 L206.3 191.0"/>
+<path class="axis" d="M184.0 257.9 L184.0 167.3"/>
+<path class="axis" d="M184.0 257.9 L213.7 259.7"/>
+<path class="axis" d="M206.3 191.0 L206.3 100.3"/>
+<path class="axis" d="M206.3 191.0 L236.0 192.7"/>
+<path class="axis" d="M184.0 167.3 L206.3 100.3"/>
+<path class="axis" d="M184.0 167.3 L213.7 169.0"/>
+<path class="axis" d="M206.3 100.3 L236.0 102.1"/>
+<path class="axis" d="M213.7 259.7 L236.0 192.7"/>
+<path class="axis" d="M213.7 259.7 L213.7 169.0"/>
+<path class="axis" d="M236.0 192.7 L236.0 102.1"/>
+<path class="axis" d="M213.7 169.0 L236.0 102.1"/>
+<line class="accent" x1="210.0" y1="180.0" x2="228.1" y2="125.6"/>
+<path class="accent" d="M229.5 133.5 L228.1 125.6 L222.2 131.0"/>
+<text class="t-accent" x="231.7" y="118.7" text-anchor="middle">x</text>
+<line class="second" x1="210.0" y1="180.0" x2="210.0" y2="80.3"/>
+<path class="second" d="M213.8 87.3 L210.0 80.3 L206.2 87.3"/>
+<text class="t-second" x="210.0" y="64.4" text-anchor="middle">y</text>
+<line class="line" x1="210.0" y1="180.0" x2="309.0" y2="185.9"/>
+<path class="line" d="M301.8 189.3 L309.0 185.9 L302.2 181.6"/>
+<text x="328.8" y="191.1" text-anchor="middle">z</text>
+<path class="line dash" d="M210.0 180.0 L334.2 40.7"/>
+<text x="400.0" y="40.0" text-anchor="start">one turn: 120 about (1, 1, 1)</text>
+<text class="dim" x="400.0" y="64.0" text-anchor="start">w, x, y, z =</text>
+<text class="t-accent" x="400.0" y="88.0" text-anchor="start">(0.5, 0.5, 0.5, 0.5)</text>
+</svg>

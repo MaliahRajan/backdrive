@@ -1,0 +1,5 @@
+x cross y        [0 0 1]
+y cross x        [ 0  0 -1]
+x cross x        [0 0 0]
+tray faces       (0.000, -0.243, 0.970)
+tilted by        14.0 degrees

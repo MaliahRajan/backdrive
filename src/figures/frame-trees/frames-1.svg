@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="150.0" y1="310.0" x2="271.2" y2="240.0"/>
+<line class="line" x1="271.2" y1="240.0" x2="271.2" y2="135.0"/>
+<circle class="box" cx="150.0" cy="310.0" r="6"/>
+<circle class="box" cx="271.2" cy="240.0" r="5"/>
+<line class="accent" x1="150.0" y1="310.0" x2="185.0" y2="310.0"/>
+<path class="accent" d="M178.0 313.8 L185.0 310.0 L178.0 306.2"/>
+<line class="second" x1="150.0" y1="310.0" x2="150.0" y2="275.0"/>
+<path class="second" d="M153.8 282.0 L150.0 275.0 L146.2 282.0"/>
+<text class="dim" x="138.0" y="336.0" text-anchor="middle">table, upper</text>
+<text x="390.0" y="40.0" text-anchor="start">table: the root</text>
+</svg>

@@ -1,0 +1,3 @@
+motors can start from ('IDLE', 'start')
+motors can start from ('FAULT', 'reset')
+unexpected: [('FAULT', 'reset')]

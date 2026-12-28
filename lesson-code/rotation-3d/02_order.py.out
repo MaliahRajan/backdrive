@@ -1,0 +1,11 @@
+x first, then z:
+[[0 0 1]
+ [1 0 0]
+ [0 1 0]]
+nose ends along [0 1 0]
+z first, then x:
+[[ 0 -1  0]
+ [ 0  0 -1]
+ [ 1  0  0]]
+nose ends along [0 0 1]
+the two results are 120 degrees apart

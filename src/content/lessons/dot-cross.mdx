@@ -1,0 +1,226 @@
+---
+full: true
+title: "Dot and cross"
+em: "products"
+summary: "Two ways to multiply arrows. One says how much they agree, the other which axis they would turn about."
+minutes: 40
+parts:
+  - { title: "The dot product and the angle", goal: "Multiply two vectors into one number, and get the angle between them from it." }
+  - { title: "How much lies along", goal: "Split a vector into a part along a direction and a part across it." }
+  - { title: "The cross product", goal: "Find the direction at right angles to two vectors, with the right-hand rule." }
+  - { title: "Torque as r × F", goal: "Work out which way, and how hard, a push turns a joint." }
+remember:
+  - "The dot product is one number: positive below 90 degrees, zero at 90, negative above."
+  - "The amount of a along b is the dot product of a with the unit vector of b."
+  - "a × b is a vector at right angles to both, and b × a points the opposite way."
+  - "Torque is r × F, where r runs from the pivot to where the force acts."
+recap:
+  - { head: "Dot", points: ["a · b = ax bx + ay by + az bz", "Also length of a × length of b × cos angle", "Zero means at right angles"] }
+  - { head: "Split", points: ["u = b / length of b", "along = (a · u) u", "across = a − along"] }
+  - { head: "Cross and torque", points: ["Length = |a| |b| sin angle", "Right hand: curl a towards b, thumb shows a × b", "Flat on the table: z = rx Fy − ry Fx"] }
+glossary:
+  - { term: "Dot product", def: "The number found by multiplying two vectors component by component and adding the results." }
+  - { term: "Projection", def: "The part of one vector that lies along the direction of another." }
+  - { term: "Cross product", def: "A vector at right angles to two 3D vectors, whose length grows as they become more at right angles to each other." }
+  - { term: "Torque", def: "A turning push: force multiplied by its lever arm, the distance from the pivot (the point it turns about) measured at right angles to the force. Unit: N·m." }
+tryIt:
+  need: ["Python 3 with NumPy", "The four programs shown on this page"]
+  look: ["Point the second link somewhere else in the first program and predict the sign of the dot product", "Reverse one push in the last program and check the sign of its torque"]
+watch:
+  - { title: "Dot products and duality | Chapter 9, Essence of linear algebra", url: "https://www.youtube.com/watch?v=LyGKycYT2v0", by: "3Blue1Brown", note: "The dot product seen as a shadow, and why the two formulas agree." }
+  - { title: "Cross products | Chapter 10, Essence of linear algebra", url: "https://www.youtube.com/watch?v=eu6i7WJeinw", by: "3Blue1Brown", note: "What the length and direction of a cross product mean." }
+links:
+  - { title: "OpenStax University Physics: products of vectors", url: "https://openstax.org/books/university-physics-volume-1/pages/2-4-products-of-vectors", note: "Both products, their components and the right-hand rule." }
+  - { title: "OpenStax University Physics: torque", url: "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque", note: "Torque as r × F and the lever arm." }
+  - { title: "numpy.dot", url: "https://numpy.org/doc/stable/reference/generated/numpy.dot.html", note: "The dot product in the programs." }
+  - { title: "numpy.cross", url: "https://numpy.org/doc/stable/reference/generated/numpy.cross.html", note: "The cross product in the programs." }
+---
+
+You grab a door near the hinge and it barely moves. You push at the handle and it swings. Push along the face of the door, towards the hinge, and nothing turns at all, however hard you try. A robot arm is a set of doors on hinges, and its program has to know which pushes turn a joint and which are wasted.
+
+This lesson adds two ways of multiplying vectors, which together answer the door question. Start by pushing on a link. The force, measured in newtons (N), is written as a vector with an x part and a y part. The **torque** is the turning push that results, in newton metres (N·m).
+
+<Lab id="m3-dot" title="Try it first: push on a link" note="An ideal rigid link, 20 cm long, hinged at the shoulder. Weight and friction are left out. Set the sliders, then press the button." />
+
+You saw two numbers in the readout. The torque changed with the part of your push that ran across the link. The other number, the dot product, changed with the part that ran along it. The rest of the lesson says how both are found.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Take two vectors, **a** and **b**. Multiply their x components together. Multiply their y components together. Add the two results. That single number is the **dot product**, written **a** · **b** and read "a dot b".
+
+a · b = a<sub>x</sub> b<sub>x</sub> + a<sub>y</sub> b<sub>y</sub>
+
+In three dimensions you add a third term, a<sub>z</sub> b<sub>z</sub>. The answer is a scalar, a plain number with no direction. Try it on the two links of the course arm, in metres: the first runs from shoulder to elbow and the second from elbow to hand.
+
+<Walk n={1} src="dot-cross/dot" caption="The dot product of the two link vectors, then the angle between them." steps={[
+  { say: 'The two link vectors, drawn from one point so that they can be compared.', alt: 'Two arrows from the origin, a up and to the right, b straight up.' },
+  { say: 'Multiply the x parts. The second arrow has no x part, so this gives zero.', alt: 'The same arrows with the product of the x parts written out.' },
+  { say: 'Multiply the y parts, then add the two products. The dot product is 0.0150.', alt: 'The product of the y parts and the sum are written out.' },
+  { say: 'This one number, with the two lengths, fixes the angle between the arrows: 60 degrees.', alt: 'An arc between the two arrows is marked 60 degrees.' },
+]} />
+
+<Term name="Dot product">The number found by multiplying two vectors component by component and adding the results.</Term>
+
+Why should a sum of products say anything about angles? There is a second formula for the same number:
+
+a · b = |a| |b| cos θ
+
+Here |a| is the length of a, and θ is the angle between the two arrows. Check it with two easy cases. If both arrows point along x, the components give a<sub>x</sub> b<sub>x</sub>, which is length times length, and cos 0° is 1. If one points along x and the other along y, each product has a zero in it, so the sum is 0, and cos 90° is 0 too. The OpenStax page on products of vectors, linked below, treats the general case.
+
+So the **sign** alone tells you a lot.
+
+<Figure n={2} src="dot-cross/sign" alt="Three pairs of arrows at less than, exactly and more than 90 degrees, labelled positive, zero and negative." caption="The sign of the dot product says whether two arrows lean the same way." />
+
+To get the angle itself, divide the dot product by both lengths. What is left is cos θ. Then ask which angle has that cosine. The function that answers is called **arccos**, the inverse of the cosine: since cos 60° = 0.5, arccos 0.5 = 60°. NumPy writes it `np.arccos` and returns radians, from 0 to π.
+
+<Predict q="The arrows (3, 4) and (−4, 3) have the same length. Without drawing them, what is the angle between them?">
+
+**90 degrees.** The dot product is 3 × (−4) + 4 × 3 = −12 + 12 = 0. A dot product of zero between two arrows that have some length means they are at right angles. That is one line of arithmetic, with no square roots and no trigonometry.
+
+</Predict>
+
+The programs in this lesson use NumPy. To run one yourself, save it to a file and type `python` and the file name, with NumPy installed as in Python with NumPy.
+
+<Run file="dot-cross/01_dot.py" title="The angle between two arrows" />
+
+The `np.clip` call inside the function is a guard. Rounding can leave the ratio at something like 1.0000000000000002, and arccos of a number above 1 is not a number. Clipping pushes it back into range. A zero-length arrow has no angle at all.
+
+<Example k="1.1" title="How far is the hand from straight ahead?" problem="A camera on the shoulder looks along (0, 1). The cup is at (0.093, 0.310) from the shoulder. How far off the camera's line is it?" steps={[{ do: 'Dot product', math: '0 × 0.093 + 1 × 0.310 = 0.310' }, { do: 'Lengths', math: 'camera: 1. cup: √(0.093² + 0.310²) = 0.3236' }, { do: 'Cosine', math: '0.310 / 0.3236 = 0.958' }, { do: 'arccos', math: 'arccos 0.958 = 16.7°' }]} answer="About 16.7 degrees. The dot product does not say on which side; the sign of x does that." />
+
+<Turn id="dot-cross:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A robot often asks: how much of this goes that way? How far along the link is the cup? How much of my push is along the groove? How fast am I closing on the wall?
+
+Picture a line on the table and a slanting stick above it, with a lamp shining straight down, at right angles to the line. The shadow on the line is the part of the stick that runs along it. The mathematical name for that shadow is the **projection**.
+
+<Term name="Projection">The part of one vector that lies along the direction of another.</Term>
+
+To find it, take a **unit** vector u along the direction you care about, an arrow of length 1. Then the dot product a · u is |a| × 1 × cos θ, which is exactly the length of the shadow. Multiply that number by u to get the shadow as an arrow. Whatever is left, a minus the shadow, runs straight across.
+
+along = (a · u) u
+across = a − along
+
+Watch it with the arrow from the elbow to the cup, and the lower link, which points straight up the table in our usual pose.
+
+<Walk n={3} src="dot-cross/shadow" caption="Splitting elbow-to-cup into a part along the lower link and a part across it." steps={[
+  { say: 'The arm, the cup, and a lower link that points up the table.', alt: 'The two link arm with a cup above and to the left of the hand.' },
+  { say: 'The arrow from the elbow to the cup.', alt: 'An arrow from the elbow to the cup.' },
+  { say: 'Its projection onto the link is 0.210 m long: that far ahead of the elbow.', alt: 'A blue arrow straight up along the link, longer than the link itself.' },
+  { say: 'What is left over runs across: 0.080 m to the left.', alt: 'An orange arrow runs left from the tip of the blue one to the cup.' },
+]} />
+
+<Predict q="The link is 0.15 m long, and the projection of elbow-to-cup onto it is 0.210 m. Is something wrong?">
+
+**Nothing is wrong.** Projection uses only the link's direction, never its length. The cup is further along that line than the hand reaches, by 0.06 m.
+
+</Predict>
+
+The along part can also be negative. A number of −0.05 means 5 cm behind the elbow, on the line of the link carried backwards. And if you project onto a vector b that is not a unit vector, divide it by its length first. Forgetting that step is a common fault: with our link vector (0, 0.150) used as it is, the answer would come out 0.0315 instead of 0.210, too small by a factor of the link's length.
+
+<Run file="dot-cross/02_shadow.py" title="Along and across" />
+
+The last line checks the split: the two parts have a dot product of zero, so they really are at right angles.
+
+<Example k="2.1" title="A push along a drawer" problem="A drawer slides along the direction (0.6, 0.8). The hand pushes with (5, 0) N. How much of the push moves the drawer, and how much is spent against the runners?" steps={[{ do: 'Check the direction is a unit vector', math: '0.6² + 0.8² = 1' }, { do: 'Along', math: '5 × 0.6 + 0 × 0.8 = 3 N, or (1.8, 2.4)' }, { do: 'Across', math: '(5, 0) − (1.8, 2.4) = (3.2, −2.4), which is 4 N long' }]} answer="3 N drives the drawer and 4 N presses it sideways. Note that 3 and 4 do not add to 5: the parts are at right angles, so their squares do." />
+
+<Turn id="dot-cross:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The second product needs three dimensions. Keep x to the right and y away from you across the table, and add z, pointing straight **up** out of the table. Every point now has three numbers, and the same rules for adding and for length apply.
+
+The **cross product** of a and b, written **a × b**, is a vector. It points at right angles to both a and b, so if they lie flat on the table, a × b points straight up or straight down.
+
+<Term name="Cross product">A vector at right angles to two 3D vectors, whose length grows as they become more at right angles to each other.</Term>
+
+Which of up or down? That is settled by the **right-hand rule**. Point the fingers of your right hand along a, so that they can curl towards b through the smaller angle. Your thumb points along a × b.
+
+<Walk n={4} src="dot-cross/hand" caption="The right-hand rule, seen in a slanted view of the table." steps={[
+  { say: 'Two arrows flat on the table, seen from in front and a little above. The z axis points up.', alt: 'Three thin axes with two arrows lying in the flat plane.' },
+  { say: 'Curl the fingers of your right hand from a towards b.', alt: 'A curved arc runs from a to b.' },
+  { say: 'The thumb points up, so a × b points up.', alt: 'A third arrow stands upright, labelled a x b.' },
+  { say: 'Start at b and curl towards a, and your hand must turn over. b × a points down.', alt: 'A dashed arrow points down, labelled b x a.' },
+]} />
+
+The length of a × b is |a| |b| sin θ. Compare this with the dot product. The dot product is largest when the arrows line up and vanishes at 90°. The cross product is largest at 90° and vanishes when the arrows line up, whether they point the same way or opposite ways.
+
+In components:
+
+a × b = (a<sub>y</sub> b<sub>z</sub> − a<sub>z</sub> b<sub>y</sub>, a<sub>z</sub> b<sub>x</sub> − a<sub>x</sub> b<sub>z</sub>, a<sub>x</sub> b<sub>y</sub> − a<sub>y</sub> b<sub>x</sub>)
+
+Read the pattern as a cycle, x then y then z then x again. The x part uses only y and z, the y part uses z and x, and the z part uses x and y.
+
+<Predict q="The x axis arrow crossed with the y axis arrow gives the z axis arrow. What does y crossed with z give?">
+
+**The x arrow.** Follow the cycle: x × y = z, y × z = x, z × x = y. Take any of these in the other order and the sign flips, so z × y is minus x.
+
+</Predict>
+
+A set of axes where x × y = z is called **right-handed**. Robotics software generally assumes it, so a sensor mounted with one axis flipped needs converting before its numbers are used.
+
+The cross product also finds which way a surface faces. Take three points on a flat tray, make two arrows from one of them, and cross them. The result, scaled to length 1, is called the **normal** of the surface: it sticks straight out of it.
+
+<Run file="dot-cross/03_cross.py" title="Axes, and the way a tray faces" />
+
+The tilt is the angle between the normal and the up arrow (0, 0, 1), a dot product followed by arccos.
+
+<Example k="3.1" title="One cross product by hand" problem="Find a × b for a = (2, 0, 0) and b = (1, 3, 0)." steps={[{ do: 'x part', math: '0 × 0 − 0 × 3 = 0' }, { do: 'y part', math: '0 × 1 − 2 × 0 = 0' }, { do: 'z part', math: '2 × 3 − 0 × 1 = 6' }, { do: 'Check with the length formula', why: 'The height of b above the line of a is 3, and a is 2 long, so |a| |b| sin θ = 2 × 3 = 6.' }]} answer="(0, 0, 6): straight up, because b lies anticlockwise from a." />
+
+<Turn id="dot-cross:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+<Term name="Torque">A turning push: force multiplied by its lever arm, the distance from the pivot (the point it turns about) measured at right angles to the force. Unit: N·m.</Term>
+
+Now the door. Let **r** be the arrow from the pivot to the place where you push, and **F** the force. The torque about the pivot is
+
+torque = r × F
+
+You met torque earlier as force times lever arm, where the lever arm is the distance from the pivot measured at right angles to the force. The cross product says the same thing: its length is |r| |F| sin θ, and |r| sin θ is that lever arm. What the vector adds is a direction. It points along the axis that the push would turn things about.
+
+For an arm lying flat on a table, r and F both have z = 0. Two of the three components vanish, and only one number is left:
+
+torque<sub>z</sub> = r<sub>x</sub> F<sub>y</sub> − r<sub>y</sub> F<sub>x</sub>
+
+Positive means anticlockwise seen from above, negative means clockwise.
+
+<Walk n={5} src="dot-cross/torque" caption="The torque about the shoulder from a push on the hand." steps={[
+  { say: 'r runs from the shoulder, the pivot, to the hand, where the push lands.', alt: 'An arrow from the shoulder to the hand of the two link arm.' },
+  { say: 'The force F is 3 N to the left and 2 N up the table.', alt: 'An orange arrow at the hand points up and to the left.' },
+  { say: 'Form the two products, keeping their signs.', alt: 'The two products are written beside the arm.' },
+  { say: 'First minus second: 0.346 − (−0.750) = 1.096 N·m, anticlockwise.', alt: 'A curved arrow about the shoulder shows the anticlockwise turn.' },
+]} />
+
+<Predict q="The hand is pushed with 10 N straight away from the shoulder, along the line of r. What torque does the shoulder feel?">
+
+**None.** r and F point the same way, so sin θ is 0 and the lever arm is 0. The shoulder's bearing is squeezed or stretched, but nothing tries to turn it. The same is not true of the elbow, whose own r points in a different direction.
+
+</Predict>
+
+A torque always belongs to a chosen pivot. To find the torque at the elbow from the same push, start r at the elbow instead.
+
+<Run file="dot-cross/04_torque.py" title="Three pushes on the hand" />
+
+The third push is the strongest and does nothing to the shoulder. The program sets very tiny values to zero before printing, because the computer's rounding can leave a number like 0.0000000000000001 where the true answer is 0. Test such things with a tolerance, never with `== 0`.
+
+For an arm that stands upright, the force that matters most is weight, which pulls straight down, and r × F then gives a torque about a horizontal axis. The arithmetic is the same. All of this describes forces on a body that is being held still or moved gently. A moving arm also needs torque to speed up, which this lesson leaves out. None of these programs has been run against a physical arm.
+
+<Example k="4.1" title="A cup on the end of a level arm" problem="A 0.3 kg cup is held 0.35 m out from the shoulder, on a level arm that moves up and down. What torque does its weight make about the shoulder?" steps={[{ do: 'Weight', math: '0.3 × 9.81 = 2.94 N, straight down' }, { do: 'Set axes in the upright plane', why: 'Let x run out along the arm and y point up, so r = (0.35, 0) and F = (0, −2.94).' }, { do: 'rx Fy − ry Fx', math: '0.35 × (−2.94) − 0 × 0 = −1.03 N·m' }]} answer="1.03 N·m, clockwise in this view, which the motor must match just to hold still. The arm's own weight adds more." />
+
+<Turn id="dot-cross:t4" />
+
+</Part>
+
+<Meet interview="“How do you get the angle between two vectors, and what can go wrong?” Dot product over the product of the lengths, then arccos. Say that rounding can push the ratio outside −1 to 1 so you clip it, that a zero-length vector has no angle, and that arccos cannot tell left from right: the z part of the cross product can." job="Before trusting a torque figure from your code, hang the joint in a pose where you know the answer: a link pointing straight down should give zero torque from its own weight. Measure with the motor power off where you can, and keep your fingers out of the path of the link, because an unpowered joint may drop.">
+
+Quaternions, later in this module, are built from exactly these two products.
+
+</Meet>

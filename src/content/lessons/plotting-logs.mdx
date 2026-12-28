@@ -1,0 +1,222 @@
+---
+full: true
+title: "Plotting"
+em: "and logs"
+summary: "A robot fault you cannot see in numbers is often plain in a graph. Record a drive, draw it and find what went wrong."
+minutes: 40
+parts:
+  - { title: "Write it down", goal: "Record values from a run in a CSV file and read them back." }
+  - { title: "Draw it", goal: "Make a line plot with labelled axes and save it as a picture." }
+  - { title: "Read the shape", goal: "Recognise dropouts, a frozen sensor and noise from the shape of a line." }
+  - { title: "Say what happened", goal: "Write log messages at different levels and choose which ones to see." }
+remember:
+  - "Record what the program saw and what it commanded, each with a time."
+  - "Label every axis with a quantity and a unit."
+  - "A plot that skips samples can hide the very fault you are looking for."
+  - "A log level lets you keep detailed messages in the program and see them only when you need them."
+recap:
+  - { head: "Recording", points: ["One header row, then one row per moment", "csv.writer to write, np.loadtxt to read", "Keep time, reading and command together"] }
+  - { head: "Plotting", points: ["fig, ax = plt.subplots()", "ax.plot(x, y), then set_xlabel and set_ylabel", "fig.savefig(name) or plt.show()"] }
+  - { head: "Logging", points: ["DEBUG, INFO, WARNING, ERROR, CRITICAL", "Messages below the chosen level are dropped", "The default level is WARNING"] }
+glossary:
+  - { term: "CSV", def: "A plain text table with one row on each line and commas between the values." }
+  - { term: "Line plot", def: "A picture that joins measured points with lines, usually with time running from left to right." }
+  - { term: "Log", def: "A record of what a program saw and did, written while it runs." }
+  - { term: "Log level", def: "A label saying how serious a log message is, used to choose which messages are kept." }
+tryIt:
+  need: ["Python 3 with NumPy and Matplotlib (Part 2 says how to install them)", "The five programs shown on this page, saved in one folder"]
+  look: ["Move the second dropout in 01_record.py to step 30, predict what the plot will show, then run 01 and 03 again", "Change the logging level in 04_logging.py to DEBUG and then to WARNING"]
+watch:
+  - { title: "Matplotlib Tutorial (Part 1): Creating and Customizing Our First Plots", url: "https://www.youtube.com/watch?v=UO98lJQ3QGI", by: "Corey Schafer", note: "Watch someone build a first plot and add labels to it. It uses the plt functions, a close relative of the ax style on this page." }
+links:
+  - { title: "Matplotlib quick start guide (source file)", url: "https://raw.githubusercontent.com/matplotlib/matplotlib/main/galleries/users_explain/quick_start.py", note: "Figures, axes, labels and legends, from the makers of Matplotlib." }
+  - { title: "Matplotlib backends (source file)", url: "https://raw.githubusercontent.com/matplotlib/matplotlib/main/galleries/users_explain/figure/backends.rst", note: "Why a window appears on one computer and not another, and saving to a file." }
+  - { title: "Python: the csv module", url: "https://docs.python.org/3/library/csv.html", note: "Writing and reading CSV files, and why to open them with newline set to an empty string." }
+  - { title: "Python: logging HOWTO", url: "https://docs.python.org/3/howto/logging.html", note: "What each level is meant for, and how to set up logging." }
+---
+
+The robot drove at the wall and stopped. It looks as if everything worked. Yet during those few seconds its distance sensor twice reported nonsense, and nobody saw, because it was over too quickly and the program carried on.
+
+You cannot watch numbers go past forty times in four seconds. You can write them down and draw them afterwards. Below are three recorded drives. One is healthy and two are not. Draw them, thin out the samples, read the log and decide which is which.
+
+<Lab id="tool-log-plot" title="Try it first: three recorded drives" note="The recordings are made up and calculated in your browser. Press Check after you change anything." />
+
+Did a fault vanish when you kept fewer samples? That is the trap this lesson is built around: a plot shows only what you gave it. The lesson goes from recording to drawing to reading, and ends with messages the program writes about itself.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A value held in a variable disappears when the program ends. To look at a run afterwards, the program must put the values in a file as it goes, or keep them in a list and save the list at the end.
+
+<Term name="Log">A record of what a program saw and did, written while it runs.</Term>
+
+What belongs in it? For the wall robot, three things at every step: the **time**, what the sensor **read** and what the program **commanded**. Time lets you say when something happened. The reading is what the program believed. The command is what it did about it. With only one of the last two you cannot tell a bad sensor from a bad decision. Names carry units, as before: `t_s` is time in seconds, `reading_cm` a distance and `speed_cm_s` a speed.
+
+The simplest format for this is a table written as text.
+
+<Term name="CSV">A plain text table with one row on each line and commas between the values.</Term>
+
+The letters stand for **comma-separated values**. The first row is normally a **header** that names the columns. Spreadsheet programs open CSV files, so does NumPy, and you can read one in any text editor, which matters when something has gone wrong and you trust nothing.
+
+<Walk n={1} src="plotting-logs/rows" caption="A log grows one row at a time." steps={[
+  { say: 'First write the header, so that a reader knows what each column means.', alt: 'One row naming t_s, reading_cm and speed_cm_s.' },
+  { say: 'At the first moment write one row: time 0.0 s, reading 100.0 cm, command 20 cm/s.', alt: 'The header and one row of numbers.' },
+  { say: 'Each trip round the loop adds one more row below.', alt: 'The header and three rows of numbers.' },
+]} />
+
+Python's `csv` module does the writing. Two new things appear in the program. `open("drive.csv", "w")` opens a file for writing, replacing any file of that name, and `with ... as file:` closes the file for you when the indented block ends. The extra `newline=""` is what the module's documentation asks for, so that rows end correctly on every system. The `writerow` method writes one row from a list, and `writerows` writes many. To check the result, the program ends by reading the file back as a list of lines and printing a few. `round(value, 1)` keeps one digit after the point.
+
+Save this as `01_record.py` and run it with `python 01_record.py`, inside the virtual environment from the NumPy lesson. It pretends to be the robot: the sensor drops out at two chosen steps by reporting 0.
+
+<Run file="plotting-logs/01_record.py" title="Record a drive" />
+
+The new file `drive.csv` appears in the folder you ran it from. Notice the test `0 < reading_cm <= 30`. A chain like this means both comparisons at once. It stops the program from treating a reading of 0 as a wall touching the sensor.
+
+Now read the file back. `np.loadtxt` turns a text table into an array. `delimiter=","` says what separates the values and `skiprows=1` skips the header. The result has 41 rows and 3 columns, and `data[:, 1]` is the whole second column.
+
+<Run file="plotting-logs/02_read.py" title="Read it back" />
+
+<Predict q="The program reads the sensor every 0.1 s and runs for 4 s, counting both the start and the end. How many rows of numbers are in the file?">
+
+**41.** There are 40 gaps of 0.1 s in 4 s, and one more reading than there are gaps: at 0.0, 0.1 and so on up to 4.0. Counting fence posts instead of fence panels is a very common slip.
+
+</Predict>
+
+<Example k="1.1" title="How big will the log get?" problem="A robot records time and six values, 50 times each second, for a 10 minute run. How many rows and how many numbers is that?" steps={[{ do: 'Change the run into seconds', math: '10 × 60 = 600 s' }, { do: 'Multiply by the rows each second', math: '600 × 50 = 30 000 rows' }, { do: 'Multiply by the values in each row', math: '30 000 × 7 = 210 000 numbers', why: 'Time counts as a column too.' }]} answer="30 000 rows and 210 000 numbers. A computer handles that easily; a person needs a plot." />
+
+<Turn id="plotting-logs:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Forty-one rows are already too many to take in by eye. A picture is not.
+
+<Term name="Line plot">A picture that joins measured points with lines, usually with time running from left to right.</Term>
+
+The usual Python tool is **Matplotlib**. It does not come with Python. With your virtual environment active, type `pip install matplotlib numpy`. A program then imports it with `import matplotlib.pyplot as plt`.
+
+Matplotlib has two words you will meet at once. The **figure** is the whole picture. An **axes** is one plotting area inside it, with its own horizontal and vertical scales. A figure can hold several. The line `fig, ax = plt.subplots()` makes a figure with one axes, and you then ask the axes to draw.
+
+<Walk n={2} src="plotting-logs/build" caption="Building up the plot of the drive." steps={[
+  { say: 'plt.subplots() makes an empty plotting area.', alt: 'An empty set of axes.' },
+  { say: 'set_xlabel and set_ylabel name the two directions and their units.', alt: 'Axes with time in seconds along the bottom.' },
+  { say: 'plot(t_s, reading_cm) draws the readings. The two drops to zero stand out at once.', alt: 'A falling line with two sharp spikes down to zero.' },
+  { say: 'A second plot call adds the speed command in another colour.', alt: 'The reading line in blue and a speed line in orange that drops to zero at 3.5 seconds.' },
+]} />
+
+The two arrays given to `plot` must be the same length: one holds the horizontal position of each point and the other the vertical. If they differ, Matplotlib stops with an error that shows both shapes.
+
+Here is the program. It puts the reading and the command in two panels, one above the other. `plt.subplots(2, 1, sharex=True)` asks for two rows and one column whose time axes match, so that a feature in one panel lines up with the same moment in the other. `marker="."` puts a dot at every sample.
+
+<Run file="plotting-logs/03_plot.py" title="Draw the drive" />
+
+Open `drive.png` with any picture viewer. To get a window on your screen instead, add `plt.show()` as the last line. Whether a window can open depends on the computer: a robot computer reached over a cable often has no screen at all, and there saving a file is the way.
+
+<Figure n={3} src="plotting-logs/full" alt="Every sample of the reading plotted against time, with two spikes down to zero at 1.2 and 2.1 seconds." caption="All 41 samples. Both dropouts are visible as spikes." />
+
+A plot is only as honest as its labels and its scales. Give every axis a quantity and a unit: "reading (cm)" and not "value". Look at the numbers along each side before you look at the line. Matplotlib chooses the range from your data, so a wobble of half a centimetre can fill the whole height and look alarming, while the same wobble disappears next to one spike.
+
+When two quantities have different units, such as a distance and a speed, give each its own panel. Figure 2 and the lab above squeeze both onto one scale to save room, and you have to read its key to know which number means what.
+
+<Predict q="One reading in a run is 6000 cm by mistake, while the rest lie between 30 and 100 cm. Matplotlib picks the vertical range from the data. What does the plot look like?">
+
+**A nearly flat line near the bottom with one tall spike.** The range must reach 6000, so the drive's 70 cm of change takes up only about a hundredth of the height. Set the range yourself with `ax.set_ylim(0, 120)` to see the drive, and remember that the spike is now off the picture.
+
+</Predict>
+
+<Example k="2.1" title="Reading a speed from a slope" problem="On the plot, the reading falls from 100 cm at 0 s to 60 cm at 2 s in a straight line. How fast is the robot closing on the wall?" steps={[{ do: 'Find how much the reading changed', math: '60 - 100 = -40 cm' }, { do: 'Find how long that took', math: '2 - 0 = 2 s' }, { do: 'Divide the change by the time', math: '-40 / 2 = -20 cm/s', why: 'The minus sign says the gap is shrinking.' }]} answer="20 cm/s towards the wall, which agrees with the command. If they disagreed, you would have something to investigate." />
+
+<Turn id="plotting-logs:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+With practice you can name a fault from the outline of a line before reading any numbers. Four shapes are worth knowing. They are only clues: each shape has more than one possible cause.
+
+<Walk n={4} src="plotting-logs/shapes" caption="Four shapes a distance log can take while a robot drives at a wall." steps={[
+  { say: 'Healthy: a steady slope, then level once the robot has stopped.', alt: 'A line falling evenly and then flat at 30 cm.' },
+  { say: 'Sharp drops to one fixed value that bounce straight back: often a sensor failing to get a reading, or a loose wire.', alt: 'A falling line with two spikes to zero.' },
+  { say: 'Suddenly and perfectly flat while the robot is still being told to move: the reading has stopped updating, or the robot is stuck.', alt: 'A line that falls and then stays level at 66 cm.' },
+  { say: 'Fuzzy around the true slope: noise. Small noise is normal for a real sensor.', alt: 'A falling line that wobbles up and down.' },
+]} />
+
+The flat line is the dangerous one, because every value on it looks reasonable. The wall robot's rule asks "is it 30 or less?", a frozen 66 always answers no, and the robot drives on. To catch it you need a second fact: the command. A distance that does not change while the wheels are meant to be turning cannot be right.
+
+A program can make that comparison itself. `np.diff` gives the change from each item of an array to the next, so a run of zeros means the value stood still. The loop below counts how many steps in a row the reading stayed the same while the robot was commanded to move. `np.full(shape, 20)` makes an array of that shape filled with 20.
+
+<Run file="plotting-logs/05_stuck.py" title="Find a frozen sensor" />
+
+The limit of five steps is a choice. A real sensor that reports whole centimetres may repeat a value while the robot creeps along, so a limit that is too small raises false alarms and one that is too large reacts late. Choose it from your speed and the smallest step the sensor can report.
+
+Now the trap from the lab. To make a big log quicker to draw, it is tempting to plot every tenth sample, written `reading_cm[::10]`: the number after the second colon is the step of a slice. A spike that lasts one sample is then drawn only if it happens to fall on a kept sample.
+
+<Figure n={5} src="plotting-logs/thinned" alt="The same drive drawn from every fifth sample: a smooth falling line with no spikes." caption="The same run as Figure 3, keeping one sample in five. Both dropouts have gone, and the run looks healthy." />
+
+Averaging does something similar: a single bad value is shared among its neighbours and becomes a small dip that looks like noise. Look at the raw data first, all of it, and tidy it up only afterwards.
+
+<Predict q="A dropout lasts one sample. You plot every tenth sample. Roughly what is the chance that the dropout appears, if it could happen at any step?">
+
+**About one in ten.** It is drawn only when its step number is one that you kept. Nine runs out of ten would look perfectly healthy.
+
+</Predict>
+
+<Example k="3.1" title="Where did it go wrong?" problem="In a log, the command is 20 cm/s throughout. The reading falls normally until 1.7 s and then stays at 66.0 cm. What should you conclude?" steps={[{ do: 'Note when the change happens', math: '1.7 s' }, { do: 'Compare with the command', why: 'The robot is told to move, so the distance should keep changing.' }, { do: 'List what would explain it', why: 'The sensor froze, the program stopped reading it, or the wheels are blocked.' }, { do: 'Choose a test that separates them', why: 'Lift the robot and move your hand in front of the sensor. Watch whether the number follows.' }]} answer="Something is wrong from 1.7 s. The plot narrows the search and the hand test finds the part." />
+
+<Turn id="plotting-logs:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Numbers in columns are good for plots. They do not say why the program did something. For that you write messages, such as "no echo, reading ignored".
+
+You could use `print`. The trouble comes later: the messages you needed while hunting a fault flood the screen afterwards, so you delete them, and next week you type them in again. Python's `logging` module solves this by letting each message say how serious it is.
+
+<Term name="Log level">A label saying how serious a log message is, used to choose which messages are kept.</Term>
+
+| Level | Use it for | On the wall robot |
+| --- | --- | --- |
+| `DEBUG` | Detail for hunting a fault | Every reading |
+| `INFO` | Normal milestones | Run started, stopping at the wall |
+| `WARNING` | Something unexpected, work goes on | No echo, reading ignored |
+| `ERROR` | A task could not be done | Motor did not answer |
+| `CRITICAL` | The program may not be able to continue | Stop control lost |
+
+You choose a **threshold**. Messages at that level and above are shown, and those below are dropped. If you set nothing, the threshold is `WARNING`.
+
+<Walk n={6} src="plotting-logs/levels" caption="The same program, three thresholds." steps={[
+  { say: 'At DEBUG you see everything, including every reading.', alt: 'All four levels are marked as shown.' },
+  { say: 'At INFO the step-by-step detail is gone, and milestones remain.', alt: 'DEBUG is hidden; INFO, WARNING and ERROR are shown.' },
+  { say: 'At WARNING you see only what went wrong or might have.', alt: 'DEBUG and INFO are hidden; WARNING and ERROR are shown.' },
+]} />
+
+`logging.basicConfig` sets things up once, near the top of the program. Here it sends messages to the screen, sets the threshold to `INFO` and prints the level before each message. The `%d` in a message is a slot for a whole number, filled from the values that follow. The logging module fills it only if the message is going to be kept.
+
+<Run file="plotting-logs/04_logging.py" title="Messages with levels" />
+
+The eight `debug` calls are in the program, yet nothing from them appears. Change `level=logging.INFO` to `level=logging.DEBUG` and they will. For a run you want to keep, give `basicConfig` a `filename` in place of `stream`, and add `%(asctime)s` to the format so that each message carries the date and time.
+
+<Predict q="A program never calls basicConfig. It calls logging.info with the message run started, then logging.warning with the message low battery. What appears?">
+
+**Only the warning.** The default threshold is `WARNING`, so the `info` message is below it and is dropped without any notice. A missing message is not proof that the line never ran.
+
+</Predict>
+
+<Example k="4.1" title="Choosing levels" problem="Give a level to each: the value read at every step; the motors were stopped because the wall was reached; three readings in a row were missing; the motor controller did not answer at all." steps={[{ do: 'Routine detail, many times a second', math: 'DEBUG' }, { do: 'The expected end of the task', math: 'INFO' }, { do: 'Odd, but the program copes', math: 'WARNING' }, { do: 'Something could not be done', math: 'ERROR' }]} answer="DEBUG, INFO, WARNING and ERROR. If missing readings force the robot to give up, that moment deserves ERROR." />
+
+A good message says what happened, where and with what value: "step 12: no echo, reading ignored" beats "problem". Log when something changes, such as the first stop, and not on every trip that follows. Writing a great many messages takes time and can slow a fast loop, which is one more reason to keep the threshold high during normal running.
+
+A log and a CSV file work together. The warning tells you which moment to look at, and the plot shows what surrounded it.
+
+<Turn id="plotting-logs:t4" />
+
+</Part>
+
+<Figure n={7} src="plotting-logs/path" alt="A chain: program, CSV file, plot, you." caption="The file sits between the run and your judgement, so you can look as long as you like." />
+
+<Meet interview="“A robot behaves badly now and then. How would you find out why?” Say that you would record time, inputs and outputs, plot them without thinning, look for the moment it changes, and then design a test that separates the possible causes." job="Keep the log of a bad run before you restart anything, and copy it somewhere safe. A restart may overwrite it. A program that opens its log with mode w replaces the old file each time, so put the date in the name of files you care about.">
+
+From here on, when something in this course misbehaves, the first move is the same: record it and look.
+
+</Meet>

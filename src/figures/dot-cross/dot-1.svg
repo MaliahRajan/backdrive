@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="82.0" y1="300.0" x2="394.0" y2="300.0"/>
+<line class="axis" x1="130.0" y1="312.0" x2="130.0" y2="72.0"/>
+<line class="accent" x1="130.0" y1="300.0" x2="337.8" y2="180.0"/>
+<path class="accent" d="M333.7 186.8 L337.8 180.0 L329.8 180.2"/>
+<line class="second" x1="130.0" y1="300.0" x2="130.0" y2="120.0"/>
+<path class="second" d="M133.8 127.0 L130.0 120.0 L126.2 127.0"/>
+<text class="t-accent" x="351.8" y="180.0" text-anchor="middle">a</text>
+<text class="t-second" x="116.0" y="124.0" text-anchor="middle">b</text>
+<text class="t-accent" x="370.0" y="40.0" text-anchor="start">a = (0.173, 0.100)</text>
+<text class="t-second" x="370.0" y="64.0" text-anchor="start">b = (0.000, 0.150)</text>
+</svg>

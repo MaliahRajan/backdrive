@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="150.0" y="34.0" text-anchor="end">file</text>
+<rect class="box" x="170" y="14" width="450" height="30" rx="5"/>
+<text x="184.0" y="34.0" text-anchor="start">04_oops.cpp</text>
+<text class="dim" x="150.0" y="72.0" text-anchor="end">line</text>
+<rect class="soft" x="170" y="52" width="450" height="30" rx="5"/>
+<text x="184.0" y="72.0" text-anchor="start">4</text>
+<text class="dim" x="150.0" y="110.0" text-anchor="end">column</text>
+<rect class="box" x="170" y="90" width="450" height="30" rx="5"/>
+<text x="184.0" y="110.0" text-anchor="start">16</text>
+<text class="dim" x="150.0" y="148.0" text-anchor="end">what is wrong</text>
+<rect class="box" x="170" y="128" width="450" height="30" rx="5"/>
+<text x="184.0" y="148.0" text-anchor="start">assignment of read-only reference 'speed_cm_s'</text>
+<text class="dim" x="320.0" y="182.0" text-anchor="middle">one line of the compiler's report, split at its colons</text>
+</svg>

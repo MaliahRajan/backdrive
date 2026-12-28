@@ -1,0 +1,10 @@
+speed at 2 s from whole-cm readings (true value 20)
+  h = 2    s   30.0 cm/s
+  h = 1    s   25.0 cm/s
+  h = 0.5  s   22.0 cm/s
+  h = 0.1  s   20.0 cm/s
+  h = 0.01 s   0.0 cm/s
+distance when the speed sensor reads 0.5 cm/s high
+  after   4 s the sum is 2 cm too big
+  after  60 s the sum is 30 cm too big
+  after 600 s the sum is 300 cm too big

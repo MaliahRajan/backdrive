@@ -1,0 +1,11 @@
+you are in: robot
+drive.py
+logs
+notes.txt
+--- logs:
+run1.log
+--- after cp and mv:
+drive.py
+drive_backup.py
+logs
+todo.txt

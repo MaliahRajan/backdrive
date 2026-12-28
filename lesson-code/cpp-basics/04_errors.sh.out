@@ -1,0 +1,3 @@
+04_oops.cpp:4:16: error: assignment of read-only reference 'speed_cm_s'
+04_oops.cpp:10:18: error: 'sped_cm_s' was not declared in this scope; did you mean 'speed_cm_s'?
+no program was made

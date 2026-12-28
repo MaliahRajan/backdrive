@@ -1,0 +1,217 @@
+---
+full: true
+title: "C++ for"
+em: "robot code"
+summary: "A control program must be on time, every time. Make a loop fall behind, then learn the habits that keep it steady: fixed sizes, constants, careful numbers and deadlines."
+minutes: 45
+parts:
+  - { title: "Fixed size, no surprises", goal: "Keep readings in an array of fixed size and say why a loop avoids asking for new memory." }
+  - { title: "Constants and units", goal: "Mark values that never change, and put units in names so that mistakes show." }
+  - { title: "Numbers that run out", goal: "Say what happens when a whole number passes its limit, and time an interval safely." }
+  - { title: "Keeping the beat", goal: "Repeat at a steady period with deadlines, and say what happens after a slow trip." }
+remember:
+  - "Set up storage before the loop; inside it, reuse what you have."
+  - "constexpr and const let the compiler stop you changing what should not change."
+  - "A whole number has a fixed size; past the top, an unsigned one starts again at zero."
+  - "Sleeping for a period drifts. Sleeping until a deadline does not."
+recap:
+  - { head: "Memory", points: ["std::array: size fixed when compiled", "std::vector: may ask for more room", "Make storage before the loop"] }
+  - { head: "Numbers", points: ["constexpr: known when compiled", "Units in names", "uint16_t stops at 65535"] }
+  - { head: "Timing", points: ["steady_clock for intervals", "sleep_until a deadline", "Decide what a late trip should do"] }
+glossary:
+  - { term: "Dynamic memory", def: "Memory that a program asks for while it is running, and gives back later." }
+  - { term: "Constant", def: "A named value that the program is not allowed to change." }
+  - { term: "Overflow", def: "What happens when a calculation needs a number outside the range its type can hold." }
+  - { term: "Deadline", def: "The time by which something must have happened." }
+tryIt:
+  need: ["g++ as in the last lesson", "The five programs on this page"]
+  look: ["Change uint16_t to uint32_t in 03_overflow.cpp and predict the four numbers", "In 04_timing.cpp, make the slow trip 200 ms and compare the gaps"]
+watch:
+  - { title: "C++ in the World of Embedded Systems - Vladimir Vishnevskii - CppCon 2022", url: "https://www.youtube.com/watch?v=HFgq6EtVbDM", by: "CppCon", note: "A conference talk about C++ on small devices. It goes well beyond this lesson." }
+links:
+  - { title: "C++ working draft: basic concepts", url: "https://raw.githubusercontent.com/cplusplus/draft/main/source/basic.tex", note: "Search for basic.fundamental: the ranges of whole-number types, and why unsigned ones wrap." }
+  - { title: "C++ working draft: containers", url: "https://raw.githubusercontent.com/cplusplus/draft/main/source/containers.tex", note: "Search for array.overview and for Reallocation to compare array and vector." }
+  - { title: "C++ working draft: time", url: "https://raw.githubusercontent.com/cplusplus/draft/main/source/time.tex", note: "Search for time.clock.steady: the clock that is never adjusted." }
+  - { title: "C++ Core Guidelines", url: "https://raw.githubusercontent.com/isocpp/CppCoreGuidelines/master/CppCoreGuidelines.md", note: "See Per.15, Con.1, Con.5 and ES.103." }
+---
+
+A robot controller is told to read its sensors and correct its motors every 20 milliseconds (ms, thousandths of a second). On the bench it works. After a while the joint starts to twitch. Nothing in the logic is wrong. The loop is simply not happening when the program thinks it is.
+
+Correct answers are not enough in this kind of code: they must arrive on time. Try to make a loop fall behind. Choose how it waits, how much work it does and whether one trip is unusually slow, then run 100 trips.
+
+<Lab id="cpp-timing" title="Try it first: keep a 20 ms beat" note="A model with exact numbers, not a real clock. A real computer adds its own small delays." />
+
+You may have found that "do the work, then sleep 20 ms" falls steadily behind. Part 4 explains why. The first three parts cover other habits that keep surprises out of a robot program.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A robot remembers recent readings: to average them, to spot a jump or to record what happened before a fault. It needs somewhere to put them.
+
+C++ has two common choices. A **vector**, written `std::vector<double>`, is a list that can grow while the program runs. The type in angle brackets says what it holds. `push_back` adds a value to the end. A **std::array**, written `std::array<double, 4>`, holds exactly the number of items you state, here four. That number is fixed when the program is compiled. `{}` after the name fills it with zeros.
+
+Both count positions from 0, so the four slots are numbered 0 to 3, as in a Python list.
+
+<Run file="cpp-robots/01_fixed.cpp" title="A list that grows and a list that does not" />
+
+The first loop adds a thousand readings to a vector. Each `for (int i = 0; i < n; ++i)` line repeats its block with `i` going from 0 up to `n - 1`, and `++moves` adds 1 to `moves`. `capacity()` is the number of items it has room for now, and `auto` asks the compiler to work out the type of `before`. Eleven times the vector ran out of room. How often depends on the library, so your number may differ.
+
+<Figure n={1} src="cpp-robots/grow" alt="A full block of two readings is replaced by a larger block: the program asks for more room, copies the old readings and gives the old block back." caption="What growing costs: a request, a copy and a return." />
+
+Each time, it asked the system for a larger block, moved everything across and gave the old block back. That is **dynamic memory**.
+
+<Term name="Dynamic memory">Memory that a program asks for while it is running, and gives back later.</Term>
+
+For most programs this is excellent. In a loop with a time limit it is a nuisance: the request and the copy take time, usually little and occasionally much more, and you did not choose the moment. The request can also fail. The usual habit is to create all the storage you need **before** the loop starts, and inside the loop only reuse it. The Core Guidelines have a rule named "Do not allocate on a critical branch"; "allocate" means ask for memory.
+
+The second loop keeps only the newest four readings. `i % 4` is the remainder when `i` is divided by 4, so it goes 0, 1, 2, 3, 0, 1 and so on. Each new reading overwrites the oldest. This arrangement is called a **ring buffer**.
+
+<Walk n={2} src="cpp-robots/ring" caption="Ten readings into four slots. After slot 3 the writing goes back to slot 0." steps={[
+  { say: 'The first reading, 100, goes into slot 0. The others still hold zero.', alt: 'Four slots; slot 0 holds 100.' },
+  { say: 'By the fourth reading every slot is filled.', alt: 'Slots hold 100, 90, 80 and 70, slot 3 lit.' },
+  { say: 'The fifth goes back into slot 0 and replaces the oldest value.', alt: 'Slot 0 now holds 60.' },
+  { say: 'After ten readings the slots hold the last four, out of order.', alt: 'Slots hold 20, 10, 40 and 30.' },
+]} />
+
+The line `for (double gap_cm : recent_cm)` means "for each value in the array", like `for gap_cm in recent_cm` in Python.
+
+<Predict q="The loop writes recent_cm[i] instead of recent_cm[i % 4], so i reaches 9. Does C++ stop with an error, as Python would?">
+
+**Not necessarily.** `[ ]` does not check the position. Writing past the end is undefined behaviour, which means the language makes no promise at all: the program may crash, carry on with other data damaged or seem fine today. Do not try it on a robot. `recent_cm.at(i)` does check and reports an error.
+
+</Predict>
+
+<Example k="1.1" title="How big should the buffer be?" problem="The loop runs every 20 ms and you want the last half second of readings. How many slots?" steps={[{ do: 'Work in one unit', math: '0.5 s = 500 ms' }, { do: 'Divide by the period', math: '500 / 20 = 25' }, { do: 'Declare it once, before the loop', math: 'std::array<double, 25> recent_cm{};' }]} answer="25 slots, which never grow." />
+
+<Turn id="cpp-robots:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A robot program is full of numbers that must not change while it runs: the stopping distance, the loop period, a motor's limit. Say so, and the compiler will hold you to it.
+
+<Term name="Constant">A named value that the program is not allowed to change.</Term>
+
+`const` in front of a declaration means "set once, then read only". `constexpr` goes further: the value must be worked out while compiling, so it can be used where the compiler needs a number in advance, such as the size of an array. The guidelines advise making things unchangeable by default and using `constexpr` for values known at compile time.
+
+```cpp
+constexpr int history = 25;
+std::array<double, history> recent_cm{};  // allowed: history is known now
+history = 30;                             // compile error
+```
+
+That last line is refused, which is the point: a stray change to a safety limit becomes a failed build instead of a surprise on the floor.
+
+The second habit costs nothing. A `double` holding 20 does not know whether it means milliseconds, seconds or centimetres. Put the unit at the end of the name: `period_ms`, `dt_s`, `speed_cm_s`. Then a wrong line looks wrong.
+
+<Run file="cpp-robots/02_const.cpp" title="Constants with units in their names" />
+
+`period_ms / 1000.0` divides by 1000.0, not 1000. With two `int` values the answer would be 0, as the last lesson showed. `static_cast<int>(...)` turns a number into an `int` on purpose, cutting off the fraction, and says so to anyone reading.
+
+<Walk n={3} src="cpp-robots/units" caption="Follow the units through the program. Convert once, in one place, then use the converted name." steps={[
+  { say: 'The period is set in milliseconds, and its name says so.', alt: 'The first box, period_ms 20 ms, is lit.' },
+  { say: 'Dividing by 1000.0 gives seconds, under a new name ending in _s.', alt: 'The second box, dt_s 0.02 s, is lit.' },
+  { say: 'The speed is in centimetres per second.', alt: 'The third box, speed_cm_s, is lit.' },
+  { say: 'Centimetres per second times seconds gives centimetres.', alt: 'The fourth box, step_cm 0.4 cm, is lit.' },
+]} />
+
+<Predict q="The last printed line multiplies speed_cm_s by period_ms. The compiler accepts it. By what factor is the answer wrong?">
+
+**1000.** The robot seems to move 400 cm in one loop instead of 0.4 cm. Both are just numbers to the compiler. Only the names show that centimetres per second have been multiplied by milliseconds.
+
+</Predict>
+
+<Example k="2.1" title="Read the units in a line" problem="limit_cm = speed_cm_s * delay_ms. The speed is 50 cm/s and the delay 40 ms. What should the line be, and what is the value?" steps={[{ do: 'Spot the mismatch in the names', math: 'per s, but ms' }, { do: 'Convert the delay', math: 'delay_s = delay_ms / 1000.0 = 0.04' }, { do: 'Multiply', math: '50 × 0.04 = 2' }]} answer="limit_cm = speed_cm_s * (delay_ms / 1000.0), which is 2 cm and not 2000." />
+
+<Turn id="cpp-robots:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A C++ whole number lives in a fixed number of bits. A **bit** is a single 0 or 1. With 16 bits there are 65536 different patterns, and no more. The header `<cstdint>` gives types that name their size: `std::uint16_t` is an **unsigned** 16-bit whole number, meaning it has no negative values and runs from 0 to 65535. `std::int32_t` is signed, with 32 bits.
+
+<Term name="Overflow">What happens when a calculation needs a number outside the range its type can hold.</Term>
+
+For unsigned types the language defines the result: counting continues from zero again, like a car's distance counter. For signed types, going past the limit is undefined behaviour. So never rely on a signed number wrapping, and choose a type large enough for the values you expect.
+
+<Walk n={4} src="cpp-robots/wrap" caption="A 16-bit millisecond clock going past its top. It does this about once every 65 seconds." steps={[
+  { say: 'The clock reads 65530. We remember that as the start time.', alt: 'A marker near the right end of a line from 0 to 65535.' },
+  { say: '65535 is the last value it can hold.', alt: 'The marker at the right end.' },
+  { say: 'The next tick takes it to 0.', alt: 'The marker at the left end.' },
+  { say: 'Ten milliseconds after the start, it reads 4.', alt: 'The marker just past zero, reading 4.' },
+]} />
+
+Now the trap. How long did that take? "Now minus start" is 4 - 65530.
+
+<Run file="cpp-robots/03_overflow.cpp" title="Wrapping, and measuring across the wrap" />
+
+Before doing arithmetic, C++ widens small types such as `uint16_t` to `int`, so the plain difference is -65526. Storing the difference back into a `uint16_t` wraps it round to 10, the true elapsed time. This works as long as the real interval is shorter than one full turn of the counter. The `u` after 4294967295 marks an unsigned number.
+
+A longer counter only moves the problem. A 32-bit count of microseconds (millionths of a second) wraps after about 71 minutes, and many faults that appear "after an hour or so" are of this kind.
+
+<Predict q="The program stops the motors when now_ms > last_message_ms + 100, with both times as uint32_t. What goes wrong near the wrap?">
+
+**The comparison gives wrong answers.** If the last message came just before the top, `last_message_ms + 100` wraps to a small number, so a fresh message looks very old. Compare the difference instead: `now_ms - last_message_ms > 100`, with both as `uint32_t`, stays right across the wrap.
+
+</Predict>
+
+<Example k="3.1" title="Elapsed time across the wrap" problem="A uint16_t clock read 65000 at the start and reads 500 now. How long has passed?" steps={[{ do: 'Count to the top and one step over', math: '65536 - 65000 = 536' }, { do: 'Add what came after zero', math: '536 + 500 = 1036' }]} answer="1036 ms, which is what uint16_t(now - start) gives, if less than 65536 ms really passed." />
+
+<Turn id="cpp-robots:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Back to the lab. A control loop should start every **period**, here 20 ms. The obvious way is: work, then sleep for 20 ms. But each trip then lasts the work *plus* 20 ms. With 5 ms of work, 100 trips take 2.5 s instead of 2 s. The error adds up, which is called **drift**.
+
+The cure is to fix the start times in advance: 0, 20, 40, 60 and so on. Each of these is a **deadline** for the next trip to begin.
+
+<Term name="Deadline">The time by which something must have happened.</Term>
+
+After the work, sleep *until* the next deadline instead of *for* a period. Short work means a long sleep and long work a short one.
+
+<Walk n={5} src="cpp-robots/drift" caption="Sleeping for a whole period after each piece of work. The wanted starts are on top." steps={[
+  { say: 'The second trip starts at 25 ms, not 20: the 5 ms of work pushed it back.', alt: 'Two timelines; the lower second mark is slightly right of the upper.' },
+  { say: 'By the fourth trip the delay is 15 ms.', alt: 'The gap between the timelines has grown.' },
+  { say: 'By the eighth, a whole period and more has been lost.', alt: 'The lower marks run far past the upper ones.' },
+]} />
+
+In C++ the tools are in `<chrono>` and `<thread>`. `std::chrono::steady_clock` is a clock that only moves forwards at an even rate and is never adjusted, which makes it the one for measuring intervals. A clock showing the time of day may be corrected while you are timing.
+
+<Run file="cpp-robots/05_clock.cpp" title="A loop that sleeps until its deadline" />
+
+`milliseconds period{10}` makes a length of time that carries its unit, so it cannot be mistaken for seconds. `using namespace std::chrono` lets you leave out that long prefix inside `main`. `condition ? "yes" : "no"` picks the first text if the condition is true and the second if not. The program checks only that at least 50 ms passed, because the exact time differs from run to run.
+
+A sleep cannot make work shorter. The next program calculates both methods, including one slow trip. Read a line such as `until 5 1` as: sleep until, 5 ms of work, with a slow trip.
+
+<Run file="cpp-robots/04_timing.cpp" title="Both methods, with and without a slow trip" />
+
+With deadlines and 25 ms of work, the schedule cannot be kept: when a deadline is already past, `sleep_until` returns at once, and the trips run back to back. This is an **overrun**. A single 65 ms trip has a subtler effect.
+
+<Figure n={6} src="cpp-robots/burst" alt="After a slow third trip, the next three trips start 5 ms apart until the schedule is caught up." caption="Catching up. The total time is right, but the spacing is not. Here the slow trip is drawn third; in the lab it is the eleventh." />
+
+The next trips rush to catch up, only as far apart as their work. A controller that assumes 20 ms between readings then calculates with the wrong time. Whether to catch up, skip the missed deadlines or stop depends on the robot; a motor controller might skip them, by moving the next deadline forward to now.
+
+An ordinary desktop operating system may also wake your program late, because it is running other programs. These sleeps do not promise exact timing.
+
+<Figure n={7} src="cpp-robots/setup" alt="Two columns: before the loop, make arrays, open devices and set constants; inside the loop, read, decide, command and wait." caption="The shape of a control program." />
+
+<Predict q="The work takes 15 ms of a 20 ms period. A colleague adds a line that prints to the screen, taking up to 10 ms. What changes?">
+
+Some trips now need 25 ms and **overrun**. Printing is a common hidden cost. Put values into a fixed array during the loop and write them out afterwards, or less often.
+
+</Predict>
+
+<Example k="4.1" title="How far behind?" problem="A loop does 3 ms of work and then sleeps for 10 ms, meant to run every 10 ms. After 1000 trips, how late is it?" steps={[{ do: 'Real length of a trip', math: '3 + 10 = 13 ms' }, { do: 'Total', math: '1000 × 13 = 13 000 ms' }, { do: 'Wanted', math: '1000 × 10 = 10 000 ms' }]} answer="3 s late: 3 ms lost on every trip." />
+
+<Turn id="cpp-robots:t4" />
+
+</Part>
+
+<Meet interview="“How do you run a loop at a fixed rate?” Say that you keep the next deadline, sleep until it on a clock that is never adjusted, and add the period to the deadline rather than to the current time. Then say what you do on an overrun." job="Before trusting a loop with motors, record the time of each trip and look at the longest gap, not the average. Do the first runs with the motors unpowered or the wheels off the table, and have a way to cut motor power that does not depend on this program. The advice on bench safety here has not been checked against a written standard.">
+
+These habits matter most on a microcontroller, a tiny computer that runs nothing but your program. The next lesson deals with a different problem: getting a program to run the same way on another computer.
+
+</Meet>

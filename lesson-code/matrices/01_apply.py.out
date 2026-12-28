@@ -1,0 +1,6 @@
+shape of the matrix  (2, 2)
+shape of the corners (2, 3)
+turned corners:
+[[ 0  0 -2]
+ [ 0  4  0]]
+one point [4 2] goes to [-2  4]

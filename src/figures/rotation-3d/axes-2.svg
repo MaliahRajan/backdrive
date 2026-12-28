@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="axis" d="M213.3 218.4 L293.3 159.9"/>
+<path class="axis" d="M213.3 218.4 L126.7 197.3"/>
+<path class="axis" d="M213.3 218.4 L213.3 191.3"/>
+<path class="axis" d="M293.3 159.9 L206.7 138.7"/>
+<path class="axis" d="M293.3 159.9 L293.3 132.7"/>
+<path class="axis" d="M126.7 197.3 L206.7 138.7"/>
+<path class="axis" d="M126.7 197.3 L126.7 170.1"/>
+<path class="axis" d="M206.7 138.7 L206.7 111.6"/>
+<path class="axis" d="M213.3 191.3 L293.3 132.7"/>
+<path class="axis" d="M213.3 191.3 L126.7 170.1"/>
+<path class="axis" d="M293.3 132.7 L206.7 111.6"/>
+<path class="axis" d="M126.7 170.1 L206.7 111.6"/>
+<line class="accent" x1="210.0" y1="165.0" x2="275.0" y2="117.4"/>
+<path class="accent" d="M271.6 124.7 L275.0 117.4 L267.1 118.5"/>
+<text class="t-accent" x="288.0" y="111.9" text-anchor="middle">x</text>
+<line class="second" x1="210.0" y1="165.0" x2="114.7" y2="141.8"/>
+<path class="second" d="M122.5 139.7 L114.7 141.8 L120.6 147.1"/>
+<text class="t-second" x="95.7" y="141.1" text-anchor="middle">y</text>
+<line class="line" x1="210.0" y1="165.0" x2="210.0" y2="74.4"/>
+<path class="line" d="M213.8 81.4 L210.0 74.4 L206.2 81.4"/>
+<text x="210.0" y="60.2" text-anchor="middle">z</text>
+<text x="410.0" y="40.0" text-anchor="start">90 deg about z</text>
+<text class="dim" x="410.0" y="64.0" text-anchor="start">z stays; x goes to y</text>
+</svg>

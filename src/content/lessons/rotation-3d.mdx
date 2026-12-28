@@ -1,0 +1,180 @@
+---
+full: true
+title: "Rotation"
+em: "in 3D"
+summary: "Nine numbers say which way a part is pointing. The catch: two turns made in the other order leave it somewhere else."
+minutes: 40
+parts:
+  - { title: "Three axes, three matrices", goal: "Write the matrix for a turn about x, y or z, and read one from its columns." }
+  - { title: "Order matters", goal: "Combine turns by multiplying, and show that swapping them changes the result." }
+  - { title: "Fixed axes or its own", goal: "Say which axes a turn is about, and use roll, pitch and yaw." }
+remember:
+  - "Each column of a 3D rotation matrix is one of the part's own arrows, written in table coordinates."
+  - "A positive turn follows the right hand: thumb along the axis, fingers curl the positive way."
+  - "In 3D, turning A then B is generally not the same as B then A."
+  - "A new turn about a fixed axis multiplies on the left; about the part's own axis, on the right."
+recap:
+  - { head: "The matrices", points: ["The named axis keeps a 1", "The other two form the 2D pattern", "Inverse = transpose"] }
+  - { head: "Chaining", points: ["Fixed axes: R = R2 R1", "Own axes: R = R1 R2", "Never add the angles of different axes"] }
+  - { head: "Roll, pitch, yaw", points: ["Roll about x, pitch about y, yaw about z", "R = Rz(yaw) Ry(pitch) Rx(roll)", "State the convention with the numbers"] }
+glossary:
+  - { term: "Orientation", def: "Which way an object is turned, as opposed to where it is." }
+  - { term: "Composition", def: "Doing one transformation after another, which for matrices means multiplying them." }
+  - { term: "Roll, pitch and yaw", def: "Three turns, about the x, y and z axes, used together to describe which way something points." }
+tryIt:
+  need: ["Python 3 with NumPy", "The three programs shown on this page"]
+  look: ["In the second program, retype Rx with rows (1, 0, 0), (0, -1, 0), (0, 0, -1) and Rz with rows (-1, 0, 0), (0, -1, 0), (0, 0, 1), the half turns, and see whether the order still matters", "Set only the yaw in the third program and compare R with the 2D rotation matrix"]
+watch:
+  - { title: "Modern Robotics, Chapter 3.2.1: Rotation Matrices (Part 1 of 2)", url: "https://www.youtube.com/watch?v=OZucG1DY_sY", by: "Northwestern Robotics", note: "Rotation matrices in three dimensions and their properties." }
+  - { title: "Euler (gimbal lock) Explained", url: "https://www.youtube.com/watch?v=zc8b2Jo7mno", by: "GuerrillaCG", note: "Three angles in action, and a first look at the snag the next lesson takes up." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 3.2.1 on rotation matrices and Appendix B on roll, pitch and yaw." }
+  - { title: "MuJoCo: modelling, frame orientations", url: "https://mujoco.readthedocs.io/en/stable/modeling.html", note: "The several ways one simulator lets you write an orientation." }
+  - { title: "numpy.matmul", url: "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html", note: "The @ operator used in the programs." }
+---
+
+Your robot arm has picked up a flat part, and the part must go into a slot standing on edge. The gripper can tip it forwards, roll it sideways and swivel it. Which of those, by how much, and in what order?
+
+Where the part is takes three numbers. Which way it faces is a separate matter, called its **orientation**, and it behaves differently: turns do not add up the way distances do. See that for yourself first. The box below has three arrows fixed to it, its own x, y and z.
+
+<Lab id="m3-rot3d" title="Try it first: two turns, in both orders" note="x runs right, y away from you and z up. The right-hand picture always shows the same two turns made in the opposite order. Set them, then press the button." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+<Term name="Orientation">Which way an object is turned, as opposed to where it is.</Term>
+
+A turn in three dimensions happens about an **axis**, a line that stays still while everything else swings round it. A turn on the flat table is a turn about the z axis, the one pointing up: x and y change and z does not.
+
+Which way counts as positive? Point your right thumb along the axis. Your fingers curl in the positive direction.
+
+<Figure n={1} src="rotation-3d/positive" alt="Three axes, each circled by a curved arrow showing the positive direction." caption="The positive direction of turning about each axis." />
+
+The matrix is built the same way as in two dimensions: ask where the three unit arrows go, and write the answers as columns. Now the matrix is 3 by 3. For a turn about z by angle θ, x goes to (cos θ, sin θ, 0), y goes to (−sin θ, cos θ, 0) and z stays at (0, 0, 1). Writing c for cos θ and s for sin θ, and ending each row with a semicolon:
+
+Rz = [c −s 0; s c 0; 0 0 1]
+<br />
+Rx = [1 0 0; 0 c −s; 0 s c]
+<br />
+Ry = [c 0 s; 0 1 0; −s 0 c]
+
+In each, the axis you turn about keeps its 1, and the other four places hold the familiar 2D pattern. Ry looks as if its minus sign is on the wrong side. It is not: the cycle runs x, y, z, x, so for a turn about y the first of the pair is z. A positive turn carries z towards x.
+
+<Walk n={2} src="rotation-3d/axes" caption="A quarter turn about each axis in turn, each starting from flat." steps={[
+  { say: 'The part before turning. Its own arrows line up with the table’s axes.', alt: 'A flat box with arrows to the right, away and up.' },
+  { say: 'A quarter turn about z swivels it flat on the table. x now points away from you.', alt: 'The box, still flat, with its long side pointing away.' },
+  { say: 'A quarter turn about x stands it on its long edge. y now points up.', alt: 'The box standing on edge, with its long side left to right.' },
+  { say: 'A quarter turn about y stands it on end. x now points down.', alt: 'The box upright on its short end.' },
+]} />
+
+<Predict q="After a turn about x, which of the three columns of the matrix is certain to be unchanged from the identity?">
+
+**The first, (1, 0, 0).** Points on the axis of a turn do not move, so the x arrow stays put. The other two arrows swing round it.
+
+</Predict>
+
+The program below builds all three. To run one yourself, save it to a file and type `python` and the file name, with NumPy installed as in Python with NumPy.
+
+<Run file="rotation-3d/01_axes.py" title="Quarter turns about x, y and z" />
+
+So a rotation matrix can always be **read**, however it was made. Column one is where the part's x arrow points, column two its y arrow, column three its z arrow, all measured along the table's axes. And as in 2D, the columns have length 1 and are at right angles, so the inverse is the transpose.
+
+<Figure n={3} src="rotation-3d/columns" alt="A box standing on edge beside three columns of numbers labelled x arrow, y arrow and z arrow." caption="A part and its matrix: one column for each of the part's own arrows." />
+
+<Example k="1.1" title="Read an orientation" problem="A part's matrix has rows (0, 0, 1), (1, 0, 0) and (0, 1, 0). Which way is it facing?" steps={[{ do: 'First column: the part’s x', math: '(0, 1, 0): away from you' }, { do: 'Second column: the part’s y', math: '(0, 0, 1): straight up' }, { do: 'Third column: the part’s z', math: '(1, 0, 0): to the right' }, { do: 'Check the handedness', math: 'x × y = (0, 1, 0) × (0, 0, 1) = (1, 0, 0) = z' }]} answer="Standing on a long edge, its front pointing away and its top face looking right." />
+
+<Turn id="rotation-3d:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Doing one turn and then another is called **composition**, and for matrices it means multiplying. As with any matrices, the one that acts first stands on the right.
+
+<Term name="Composition">Doing one transformation after another, which for matrices means multiplying them.</Term>
+
+On the flat table this caused no trouble. Every turn was about z, so turning 30° then 60° was the same as 60° then 30°: the angles simply added. With more than one axis that is finished. Take a quarter turn about x and a quarter turn about z, both about the table's axes, and try both orders.
+
+<Walk n={4} src="rotation-3d/order" caption="The same two quarter turns in two orders." steps={[
+  { say: 'Two identical parts, lying flat.', alt: 'Two flat boxes side by side.' },
+  { say: 'The left one is turned about x. The right one is turned about z.', alt: 'The left box stands on edge, the right one is swivelled but flat.' },
+  { say: 'Now each gets the turn it has not had yet.', alt: 'The two boxes end up standing differently.' },
+  { say: 'On the left, x points away across the table. On the right, x points straight up.', alt: 'The final boxes labelled with where their x arrows point.' },
+]} />
+
+The reason is that the first turn moves the part into a new place relative to the second axis. In the left case, the x turn leaves the part's x arrow lying along the table's x, and the z turn then swings it to y. In the right case, the z turn moves the arrow to y first, and the x turn then lifts it from y up to z.
+
+<Predict q="Both results are 90-degree turns added to 90-degree turns. Could one single turn take the left result to the right one, and roughly how big?">
+
+**Yes, and it is 120 degrees.** Any two orientations differ by a single turn about some axis. Here it is larger than either of the turns that made them, so the two orders are very far apart, not slightly different.
+
+</Predict>
+
+<Run file="rotation-3d/02_order.py" title="Rz Rx against Rx Rz" />
+
+The last lines of the program measure the gap. It forms the turn from one result to the other, and uses a standard fact: for a turn through angle φ, the three numbers on the diagonal add up to 1 + 2 cos φ. That sum is called the **trace**, `np.trace` in NumPy.
+
+This is why you cannot store an orientation as "turned 90 about x and 90 about z" and leave it at that. Without the order, the two numbers describe two different poses.
+
+Small turns are a half exception. Two turns of 1° each, taken in either order, end only about 0.02° apart. A controller that nudges an orientation in tiny steps can treat the order as nearly unimportant, but the error grows roughly with the product of the two angles.
+
+<Example k="2.1" title="Multiply two quarter turns" problem="Find Rz Rx for two quarter turns, by following the arrows." steps={[{ do: 'x arrow: Rx leaves it, then Rz turns it', math: '(1, 0, 0) → (0, 1, 0)' }, { do: 'y arrow: Rx lifts it to z, and Rz leaves z alone', math: '(0, 1, 0) → (0, 0, 1)' }, { do: 'z arrow: Rx sends it to −y, then Rz turns −y to x', math: '(0, 0, 1) → (1, 0, 0)' }, { do: 'Write the three results as columns', math: 'rows: (0, 0, 1), (1, 0, 0), (0, 1, 0)' }]} answer="The matrix of Example 1.1." />
+
+<Turn id="rotation-3d:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+"Turn it about x" is still not precise enough. **Which** x? The table's x axis stays where it is. The part's own x arrow has moved as soon as the part has been turned.
+
+Both are useful. A turntable turns things about a fixed, upright axis. A wrist motor turns the gripper about an axis that is carried along by the arm, so it is the gripper's own.
+
+The matrices are the same. Only the side you multiply on changes. If R is the part's orientation now and T is the new turn:
+
+- about a **fixed** axis: the new orientation is T R
+- about the part's **own** axis: the new orientation is R T
+
+So "about x then z, fixed axes" is Rz Rx, while "about x then z, own axes" is Rx Rz. The second equals "about z then x, fixed axes": reversing the order swaps between the two readings. In the lab, the two-button choice at the bottom does exactly this.
+
+<Predict q="A part has already been swivelled 90 degrees about z. You now turn it 90 degrees about its own x arrow. Which table axis is it really turning about?">
+
+**The table's y axis.** The swivel carried the part's x arrow round to point along y, and that is the line the part now turns about.
+
+</Predict>
+
+Three turns are enough to reach any orientation. A common choice is **roll, pitch and yaw**: roll about x, then pitch about y, then yaw about z, all about the fixed axes.
+
+<Term name="Roll, pitch and yaw">Three turns, about the x, y and z axes, used together to describe which way something points.</Term>
+
+Roll first, so it stands on the right:
+
+R = Rz(yaw) Ry(pitch) Rx(roll)
+
+<Walk n={5} src="rotation-3d/rpy" caption="Roll 30, then pitch 30, then yaw 60, about the table's axes." steps={[
+  { say: 'Start flat, with the part’s x arrow as its front.', alt: 'A flat box and a small set of table axes.' },
+  { say: 'Roll: turn about x. One long side lifts.', alt: 'The box tilted about its long direction.' },
+  { say: 'Pitch: turn about the table’s y. With z up, a positive pitch dips the front.', alt: 'The front end of the box dips.' },
+  { say: 'Yaw: swivel about the table’s upright z. The tilts travel round with it.', alt: 'The tilted box swivelled round.' },
+]} />
+
+The same product can be read the other way, as yaw, then pitch, then roll about the part's **own** axes. That follows from the rule above, and Appendix B of Modern Robotics shows the two readings side by side.
+
+Pitch often surprises people. So far x has run to your right. Now treat the part's x arrow as its front, as on a vehicle: its y arrow is then its left, and z is still up. Turning positively about y carries z towards x, which tips the front **down**. Aircraft conventions usually point z downwards, and there a positive pitch raises the nose. Neither is wrong, but numbers copied between the two conventions are.
+
+<Run file="rotation-3d/03_own.py" title="Roll, pitch and yaw to a matrix" />
+
+The point 10 cm ahead of a sensor on the part is at (0.081, 0.047, −0.034) from it in table directions: mostly forward, a little to the side and 3.4 cm below, because of the pitch. The last two lines are cheap health checks on any rotation matrix: its transpose undoes it, and its axes are still right-handed. A matrix that fails them is not a rotation, perhaps because a row and a column have been confused or a sign mistyped.
+
+So an orientation needs nine numbers as a matrix, tied together by rules, or three angles plus an agreement about their meaning. Three is shorter, and that shortness has a price. The next lesson shows the price and a four-number way round it.
+
+<Example k="3.1" title="Where does the front point?" problem="A part has pitch 30 degrees and yaw 90 degrees, with no roll. Which way does its x arrow point?" steps={[{ do: 'Pitch acts first on (1, 0, 0)', math: '(cos 30°, 0, −sin 30°) = (0.866, 0, −0.5)' }, { do: 'Then yaw swings x towards y', math: '(0, 0.866, −0.5)' }, { do: 'Check the length', math: '√(0.866² + 0.5²) = 1' }]} answer="Away from you and 30 degrees below level." />
+
+<Turn id="rotation-3d:t3" />
+
+</Part>
+
+<Meet interview="“Do rotations commute?” In the plane, yes, because the angles add. In three dimensions, generally not, except about the same axis and a few special cases such as two half turns about perpendicular axes. Then say which side you multiply on for fixed and for body axes." job="Before commanding a wrist to a new orientation from three numbers, find out the order, the axes and the unit that the software expects. Try one axis alone, by a small angle, slowly, with the arm well clear of you and of the table, and check that the part turns the way your right hand says it should.">
+
+Orientation appears wherever something has a facing: a camera looking at a table, a sensor bolted on at a tilt, the body of a walking robot that must stay upright. Homogeneous transforms, later in this module, put a 3D rotation and a position into one matrix.
+
+</Meet>

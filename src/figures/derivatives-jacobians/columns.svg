@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="60.0" y1="300.0" x2="484.0" y2="300.0"/>
+<line class="axis" x1="220.0" y1="316.0" x2="220.0" y2="36.0"/>
+<line class="line" x1="220.0" y1="300.0" x2="358.6" y2="220.0"/>
+<line class="line" x1="358.6" y1="220.0" x2="358.6" y2="100.0"/>
+<circle class="box" cx="220.0" cy="300.0" r="6"/>
+<circle class="box" cx="358.6" cy="220.0" r="5"/>
+<circle class="fill-ink" cx="358.6" cy="100.0" r="5"/>
+<line class="accent" x1="358.6" y1="100.0" x2="298.6" y2="58.4"/>
+<path class="accent" d="M306.5 59.3 L298.6 58.4 L302.2 65.6"/>
+<line class="second" x1="358.6" y1="100.0" x2="322.6" y2="100.0"/>
+<path class="second" d="M329.6 96.2 L322.6 100.0 L329.6 103.8"/>
+<text class="t-accent" x="460.0" y="60.0" text-anchor="start">column 1: from joint 1</text>
+<text class="t-second" x="460.0" y="84.0" text-anchor="start">column 2: from joint 2</text>
+</svg>

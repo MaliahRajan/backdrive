@@ -1,0 +1,9 @@
+motor travel      [40. 20.]
+check, pen moves  [30. 10.]
+inverse of mix:
+[[ 1.  1.]
+ [ 1. -1.]]
+mix @ inverse:
+[[1. 0.]
+ [0. 1.]]
+no answer: Singular matrix

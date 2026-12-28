@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="40" y="30" width="160" height="50" rx="8"/>
+<text x="120.0" y="59.0" text-anchor="middle">IDLE</text>
+<rect class="box" x="440" y="30" width="160" height="50" rx="8"/>
+<text x="520.0" y="59.0" text-anchor="middle">DRIVING</text>
+<rect class="box" x="440" y="190" width="160" height="50" rx="8"/>
+<text x="520.0" y="219.0" text-anchor="middle">ARRIVED</text>
+<rect class="box" x="40" y="190" width="160" height="50" rx="8"/>
+<text x="120.0" y="219.0" text-anchor="middle">FAULT</text>
+<text class="dim" x="320.0" y="270.0" text-anchor="middle">motors off, waiting</text>
+</svg>

@@ -1,0 +1,3 @@
+turn about x: x arrow -> [1 0 0]  y arrow -> [0 0 1]  z arrow -> [ 0 -1  0]
+turn about y: x arrow -> [ 0  0 -1]  y arrow -> [0 1 0]  z arrow -> [1 0 0]
+turn about z: x arrow -> [0 1 0]  y arrow -> [-1  0  0]  z arrow -> [0 0 1]

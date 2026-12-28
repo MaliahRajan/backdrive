@@ -1,0 +1,2 @@
+pitch 45: (roll 0, yaw 0) equals (roll 30, yaw 30)? False
+pitch 90: (roll 0, yaw 0) equals (roll 30, yaw 30)? True

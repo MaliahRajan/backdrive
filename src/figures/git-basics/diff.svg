@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="30.0" y="40.0" text-anchor="start">commit message</text>
+<rect class="soft" x="190" y="18" width="420" height="36" rx="8"/>
+<text x="400.0" y="40.0" text-anchor="middle">Stop earlier: 30 to 40 cm</text>
+<text class="dim" x="30.0" y="96.0" text-anchor="start">changed line</text>
+<rect class="box" x="190" y="74" width="420" height="36" rx="8"/>
+<text x="400.0" y="96.0" text-anchor="middle">- STOP_AT_CM = 30</text>
+<text class="dim" x="30.0" y="152.0" text-anchor="start">changed line</text>
+<rect class="box" x="190" y="130" width="420" height="36" rx="8"/>
+<text x="400.0" y="152.0" text-anchor="middle">+ STOP_AT_CM = 40</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="100.0" cy="70.0" r="16"/>
+<text x="100.0" y="74.0" text-anchor="middle">A</text>
+<text class="dim" x="100.0" y="106.0" text-anchor="middle">20 cm/s</text>
+<text class="t-accent" x="100.0" y="36.0" text-anchor="middle">main</text>
+</svg>

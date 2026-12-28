@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="165.0" y="20.0" text-anchor="middle">copy everything first</text>
+<rect class="box" x="20" y="30" width="290" height="28" rx="4"/>
+<text x="165.0" y="49.0" text-anchor="middle">FROM: reused</text>
+<rect class="soft" x="20" y="64" width="290" height="28" rx="4"/>
+<text x="165.0" y="83.0" text-anchor="middle">COPY everything: again</text>
+<rect class="soft" x="20" y="98" width="290" height="28" rx="4"/>
+<text x="165.0" y="117.0" text-anchor="middle">RUN install: again</text>
+<text class="t-accent" x="475.0" y="20.0" text-anchor="middle">copy the list first</text>
+<rect class="box" x="330" y="30" width="290" height="28" rx="4"/>
+<text x="475.0" y="49.0" text-anchor="middle">FROM: reused</text>
+<rect class="box" x="330" y="64" width="290" height="28" rx="4"/>
+<text x="475.0" y="83.0" text-anchor="middle">COPY needs.txt: reused</text>
+<rect class="box" x="330" y="98" width="290" height="28" rx="4"/>
+<text x="475.0" y="117.0" text-anchor="middle">RUN install: reused</text>
+<rect class="soft" x="330" y="132" width="290" height="28" rx="4"/>
+<text x="475.0" y="151.0" text-anchor="middle">COPY wall.py: again</text>
+<text class="dim" x="320.0" y="184.0" text-anchor="middle">after editing wall.py</text>
+</svg>

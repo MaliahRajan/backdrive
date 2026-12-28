@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="12" y="40" width="143" height="56" rx="8"/>
+<text x="83.5" y="68.0" text-anchor="middle">DEBUG</text>
+<text class="dim" x="83.5" y="85.0" text-anchor="middle">every reading</text>
+<text class="dim" x="83.0" y="122.0" text-anchor="middle">hidden</text>
+<rect class="soft" x="169" y="40" width="143" height="56" rx="8"/>
+<text x="240.5" y="68.0" text-anchor="middle">INFO</text>
+<text class="dim" x="240.5" y="85.0" text-anchor="middle">started, stopped</text>
+<text class="t-accent" x="240.0" y="122.0" text-anchor="middle">shown</text>
+<rect class="soft" x="326" y="40" width="143" height="56" rx="8"/>
+<text x="397.5" y="68.0" text-anchor="middle">WARNING</text>
+<text class="dim" x="397.5" y="85.0" text-anchor="middle">no echo</text>
+<text class="t-accent" x="397.0" y="122.0" text-anchor="middle">shown</text>
+<rect class="soft" x="483" y="40" width="143" height="56" rx="8"/>
+<text x="554.5" y="68.0" text-anchor="middle">ERROR</text>
+<text class="dim" x="554.5" y="85.0" text-anchor="middle">motor no reply</text>
+<text class="t-accent" x="554.0" y="122.0" text-anchor="middle">shown</text>
+<text class="dim" x="320.0" y="176.0" text-anchor="middle">threshold: INFO</text>
+</svg>

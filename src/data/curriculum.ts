@@ -42,7 +42,7 @@ const modules: Omit<Module, 'lessons'>[] = [
     ['C++ and shipping', [
       ['cpp-basics', 'C++ basics', 'You declare what each value is, and a compiler checks it before anything runs.', 'python-functions shell-linux'],
       ['cpp-robots', 'C++ for robot code', 'Code that must be on time avoids surprises such as new memory in the loop.', 'cpp-basics'],
-      ['containers', 'Containers', 'Package the program with everything it needs, so it runs the same elsewhere.', 'shell-linux'],
+      ['containers', 'Containers', 'Package the program with everything it needs, so it runs the same elsewhere.', 'shell-linux python-functions'],
     ]],
   ] },
   { id: 'maths', name: 'Robot maths', tint: '#DDE5EC', line: 'Where things are, which way they point and how they change.',
@@ -50,18 +50,18 @@ const modules: Omit<Module, 'lessons'>[] = [
     ['Directions', [
       ['trigonometry', 'Trigonometry for robots', 'Sine and cosine turn an angle into how far across and how far up.', 'python-functions'],
       ['vectors', 'Vectors', 'An arrow with a length and a direction, written as numbers.', 'trigonometry python-numpy'],
-      ['dot-cross', 'Dot and cross products', 'One measures how much two arrows agree, the other gives the axis they turn about.', 'vectors'],
+      ['dot-cross', 'Dot and cross products', 'One measures how much two arrows agree, the other gives the axis they turn about.', 'vectors force-speed-torque'],
     ]],
     ['Rotating and placing', [
-      ['matrices', 'Matrices', 'A grid of numbers that moves every point the same way.', 'vectors'],
+      ['matrices', 'Matrices', 'A grid of numbers that moves every point the same way.', 'vectors dot-cross'],
       ['rotation-2d', 'Rotation in 2D', 'Four numbers built from one angle turn any point about the origin.', 'vectors trigonometry'],
-      ['rotation-3d', 'Rotation in 3D', 'In three dimensions the order you turn in changes where you end up.', 'matrices rotation-2d'],
+      ['rotation-3d', 'Rotation in 3D', 'In three dimensions the order you turn in changes where you end up.', 'matrices rotation-2d dot-cross'],
       ['quaternions', 'Quaternions', 'Four numbers that hold a 3D orientation without getting stuck.', 'rotation-3d'],
       ['transforms', 'Homogeneous transforms', 'One matrix that both turns and shifts, so moves can be chained.', 'rotation-3d'],
       ['frame-trees', 'Frame trees', 'Name each part’s point of view and multiply along the chain between them.', 'transforms'],
     ]],
     ['Change and fitting', [
-      ['rates-sums', 'Rates and sums: the calculus you need', 'A rate is change per second, and a sum of small changes gives the total back.'],
+      ['rates-sums', 'Rates and sums: the calculus you need', 'A rate is change per second, and a sum of small changes gives the total back.', 'python-functions'],
       ['derivatives-jacobians', 'Derivatives and Jacobians', 'A table of how much each output moves when each input moves a little.', 'rates-sums matrices'],
       ['least-squares', 'Least squares and optimisation', 'Find the numbers that make the total squared miss as small as possible.', 'derivatives-jacobians'],
     ]],

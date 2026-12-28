@@ -1,0 +1,224 @@
+---
+full: true
+title: "Shell and"
+em: "Linux"
+summary: "Robot computers are driven by typed commands. Find your way round the files, run a program, search a log and stop what you started."
+minutes: 40
+parts:
+  - { title: "Paths and files", goal: "Say where you are, move about and make, copy and remove files." }
+  - { title: "Permissions and sudo", goal: "Read who may do what with a file, and treat administrator rights with care." }
+  - { title: "Pipes", goal: "Join small commands to search and count the lines of a log." }
+  - { title: "Processes and far machines", goal: "Start and stop a program, and reach another computer with ssh." }
+remember:
+  - "A command acts in the current folder unless the path says otherwise."
+  - "rm does not use a bin: what it removes is gone."
+  - "Read a command in full before you put sudo in front of it."
+  - "A pipe sends the output of one command into the next."
+recap:
+  - { head: "Moving about", points: ["pwd, ls, cd", "/ starts an absolute path", ".. is the folder above, ~ is home"] }
+  - { head: "Files", points: ["mkdir, cp, mv, rm", "cat, less, head", "chmod u+x to allow running"] }
+  - { head: "Programs", points: ["command | command", "> writes output to a file", "Ctrl and C, or kill, to stop"] }
+glossary:
+  - { term: "Shell", def: "The program that reads the commands you type and runs them." }
+  - { term: "Path", def: "The written route to a file or folder, with the folder names separated by slashes." }
+  - { term: "Permission", def: "A setting on a file that says who may read it, change it or run it." }
+  - { term: "Pipe", def: "A join, written |, that feeds the output of one command into the next as its input." }
+  - { term: "Process", def: "A program that is running, with its own number." }
+tryIt:
+  need: ["A Linux terminal; on Windows, Ubuntu through WSL (Part 1 says how). macOS behaves almost the same, but the programs here were run on Linux only", "The four scripts shown on this page"]
+  look: ["Add a third WARNING line to the log in 03_pipes.sh and predict the count", "In 02_permissions.sh use u+rw instead of u+x and predict what happens"]
+watch:
+  - { title: "Command Line Crash Course For Beginners | Terminal Commands", url: "https://www.youtube.com/watch?v=uwAqEzhyjtw", by: "Traversy Media", note: "The everyday commands typed out one by one." }
+links:
+  - { title: "Ubuntu: the Linux command line for beginners", url: "https://ubuntu.com/tutorials/command-line-for-beginners", note: "Paths, files, pipes, sudo and hidden files, with exercises in a safe folder." }
+  - { title: "Ubuntu Server: user management", url: "https://ubuntu.com/server/docs/how-to/security/user-management/", note: "What the root account is and what sudo is for." }
+  - { title: "Ubuntu Server: OpenSSH", url: "https://ubuntu.com/server/docs/how-to/security/openssh-server/", note: "Remote control of a computer, and keys in place of passwords." }
+  - { title: "Python: the signal module", url: "https://docs.python.org/3/library/signal.html", note: "What Ctrl and C sends, and which signal cannot be caught." }
+  - { title: "Microsoft: install WSL (source file)", url: "https://raw.githubusercontent.com/MicrosoftDocs/WSL/main/WSL/install.md", note: "Adding Linux to a Windows computer." }
+  - { title: "Python on Unix platforms", url: "https://docs.python.org/3/using/unix.html", note: "Making a script executable with chmod and a shebang line." }
+---
+
+A small robot's computer often has no screen, no mouse and no windows. You reach it from your own machine, and what you get is a line waiting for you to type. To run the robot's program, look at its log or stop it when it misbehaves, you type.
+
+That is less frightening than it looks, because a few commands cover most of the work. Below is a pretend robot computer with a few files on it. Choose a command, choose what it acts on, and press **Run**.
+
+<Lab id="tool-shell" title="Try it first: a pretend robot computer" note="A model in your browser of a few commands. It does not touch your files." />
+
+If you deleted the program, press **Fresh files**. On a real computer there is no such button.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Linux** is the operating system on a great many robot computers. When you open a terminal you are talking to a second program that runs on it.
+
+<Term name="Shell">The program that reads the commands you type and runs them.</Term>
+
+The usual one is called `bash`. It shows a **prompt**, often ending in `$`, and waits. You type a command, then its **arguments**, separated by spaces, and press Enter. When a guide prints a `$` before a command, do not type the `$`. Short options usually start with a hyphen: `ls -l` asks `ls` for a long listing.
+
+Files live in folders, also called directories, arranged as a tree. The top is written `/` and called the root.
+
+<Term name="Path">The written route to a file or folder, with the folder names separated by slashes.</Term>
+
+A path that starts with `/` is **absolute**: it means the same wherever you are. Any other path is **relative**, and starts from the **current folder**, the one you are "in". `..` means the folder above, `.` means this one and `~` is short for your own home folder. Names are case-sensitive, so `Drive.py` and `drive.py` are two different files.
+
+<Walk n={1} src="shell-linux/walk" caption="Moving about the tree with cd." steps={[
+  { say: 'pwd prints the current folder. Here it is your home, /home/pi.', alt: 'A tree of folders with pi lit.' },
+  { say: 'cd robot goes down one level, by a relative path.', alt: 'The folder robot is lit.' },
+  { say: 'cd logs goes down again. The absolute path is now /home/pi/robot/logs.', alt: 'The folder logs is lit.' },
+  { say: 'cd .. goes back up one.', alt: 'The folder robot is lit again.' },
+]} />
+
+| Command | What it does |
+| --- | --- |
+| `pwd` | Print the current folder |
+| `ls` | List what is in a folder (`ls -a` includes hidden names, which start with a dot) |
+| `cd` | Change folder; alone, it takes you home |
+| `mkdir` | Make a folder |
+| `cp a b` | Copy a to b |
+| `mv a b` | Move or rename a to b |
+| `rm` | Remove a file |
+| `cat`, `less` | Show a file (press q to leave `less`) |
+
+These commands are not the ones Windows PowerShell uses. On Windows, open PowerShell in administrator mode, run `wsl --install` and restart the computer. This adds the Windows Subsystem for Linux (WSL) with Ubuntu; do this lesson and the next in the Ubuntu window. To make a script there, type `nano 01_files.sh`, paste the text, press Ctrl and O, Enter, then Ctrl and X. These Windows steps follow Microsoft's instructions and were not tried for this lesson.
+
+The programs on this page are **shell scripts**: commands saved in a file, run in order. Save one as `01_files.sh` and run it with `sh 01_files.sh`. Each first makes a new temporary folder with `mktemp -d` and works inside it. `$(...)` puts the output of a command into a line, and `$work` uses the value saved under the name `work`. `&&` means "and if that worked" and `||` means "if that failed", so the first line stops the script unless it really is inside the new folder. Run the whole file. Do not type its lines one by one into your own project folder.
+
+<Run file="shell-linux/01_files.sh" title="Make, copy and rename" />
+
+Here `echo` prints its arguments, `>` sends that output into a file instead of the screen, replacing anything the file held, without asking, and `touch` makes an empty file. `${PWD##*/}` is the last part of the current folder's path. `export LC_ALL=C` sets a value that the commands started afterwards can see; this one makes `ls` sort the same way on every computer.
+
+`cp` and `mv` will replace an existing file of the target name without asking (`cp -i` and `mv -i` ask first), and `rm` removes for good: there is no bin. The `*` sign stands for any name, so `rm *` removes every file in the current folder that is not hidden. Run `pwd` and `ls` first, or use `rm -i`, which asks about each file. `rm -r` removes a folder and everything inside, so read it twice.
+
+<Predict q="You are in /home/pi/robot/logs. Which folder does the path ../drive.py point into?">
+
+**/home/pi/robot.** `..` steps up from `logs` to `robot`, and then `drive.py` is looked for there.
+
+</Predict>
+
+<Example k="1.1" title="Writing a path two ways" problem="You are in /home/pi. Write the path to run2.log, which is inside robot/logs, both relative and absolute." steps={[{ do: 'Start from where you are', math: 'robot/logs/run2.log' }, { do: 'Start from the root', math: '/home/pi/robot/logs/run2.log' }, { do: 'Use the home sign', math: '~/robot/logs/run2.log', why: 'This works from any folder, for this user.' }]} answer="Relative: robot/logs/run2.log. Absolute: /home/pi/robot/logs/run2.log." />
+
+<Turn id="shell-linux:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Several people and programs may share one computer, so each file records who may do what with it.
+
+<Term name="Permission">A setting on a file that says who may read it, change it or run it.</Term>
+
+`ls -l` shows them as ten characters at the start of a line. The first says what kind of thing it is, `-` for a file and `d` for a folder. Then come three groups of three, for the file's **owner**, for its **group** (a named set of users) and for everyone else. Within a group, `r` means read, `w` means write (change) and `x` means execute (run). A hyphen means "not allowed".
+
+<Walk n={2} src="shell-linux/mode" caption="Reading -rwxr--r-- from left to right." steps={[
+  { say: 'The first character is the kind: a hyphen for an ordinary file.', alt: 'The first of four boxes, a hyphen, is lit.' },
+  { say: 'The owner has rwx: may read, change and run it.', alt: 'The box rwx for the owner is lit.' },
+  { say: 'The group has r--: may only read it.', alt: 'The box r-- for the group is lit.' },
+  { say: 'Everyone else also has r--.', alt: 'The box r-- for others is lit.' },
+]} />
+
+The command `chmod` changes them. `u+x` adds execute for the user who owns the file. To run a script by its own name you write `./start.sh`, where `./` says "the one in this folder". Its first line, starting `#!` and called a **shebang**, names the program that should read it.
+
+<Run file="shell-linux/02_permissions.sh" title="Refused, then allowed" />
+
+`printf` writes text, with `\n` standing for a new line. `chmod 644` sets all the permissions at once using digits, where 6 means read and write and 4 means read only. `cut -c1-10` keeps the first ten characters, and `2>/dev/null` throws error messages away.
+
+Some things, such as installing software, need the **root** user, an account allowed to do anything. On Ubuntu you do not log in as root. Instead `sudo` runs one command with those powers, after asking for your own password. Nothing appears as you type the password.
+
+Treat `sudo` as a loaded tool.
+
+- Never run `sudo rm -r` on a path you have not checked. A stray space can turn one folder into two arguments.
+- Do not paste a command with `sudo` from a web page unless you know what each part does.
+- Do not use it to silence "Permission denied". Find out who owns the file and why.
+- Do not run your own robot program with `sudo` just to reach a device. A mistake in it can then damage the whole system. Give your user the access to that device instead, as its documentation describes.
+
+<Predict q="A file you made with sudo cannot be changed by your editor afterwards. Why?">
+
+**Because root owns it.** The file was created by the root user, and your own user falls under "everyone else", who may usually only read it. Using `sudo` once tends to force you to use it again.
+
+</Predict>
+
+<Example k="2.1" title="Reading a listing" problem="A line from ls -l begins -rw-r--r-- and the file is drive.py. Can the owner run it as ./drive.py?" steps={[{ do: 'Split the ten characters', math: '- | rw- | r-- | r--' }, { do: 'Look at the owner group', math: 'read and write, no execute' }, { do: 'Choose a fix', why: 'chmod u+x and a shebang line, or run python3 drive.py, which only needs to read the file.' }]} answer="No. python3 drive.py works as it is; ./drive.py needs execute permission." />
+
+<Turn id="shell-linux:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Linux tools tend to do one small job each. Their strength is that they can be joined.
+
+<Term name="Pipe">A join, written |, that feeds the output of one command into the next as its input.</Term>
+
+A robot's log may have thousands of lines, and you want the warnings, and how many there were. `grep` prints the lines that contain a given piece of text. `wc -l` counts lines. `head -n 20` keeps the first twenty and `tail -n 20` the last twenty.
+
+<Walk n={3} src="shell-linux/pipe" caption="Three commands in a row: show the file, keep the warnings, count them." steps={[
+  { say: 'cat sends out every line of the log.', alt: 'The first box of a chain, cat run.log, is lit.' },
+  { say: 'grep WARNING lets through only the lines that contain that word.', alt: 'The box grep WARNING is lit.' },
+  { say: 'wc -l counts what reaches it and prints the number.', alt: 'The box wc -l is lit.' },
+]} />
+
+Two other joins matter. `>` writes the output into a file, **replacing** what was there, and `>>` adds to the end of it. `<` feeds a file into a command.
+
+<Run file="shell-linux/03_pipes.sh" title="Searching a log" />
+
+The lines between `<<'END'` and `END` are fed to `cat` as if typed, which is a handy way for a script to make a small file. Note that `grep` needs no pipe to read a file: you can give the file's name as an argument.
+
+`grep` is exact about capitals: `grep warning` finds nothing in this log. Add `-i` to ignore case. To watch a log grow while the robot runs, use `tail -f run.log`, and press Ctrl and C to leave.
+
+Build a long pipeline one step at a time. Run the first command and look, add the next and look again. When the answer is wrong, you then know which join broke it.
+
+<Predict q="A file called run.log holds your only copy of a test. You type grep WARNING run.log > run.log to keep just the warnings. What is in the file afterwards?">
+
+**Nothing.** The shell empties `run.log` to receive the output before `grep` starts to read it. Write to a new name, check it, then rename it if you want to.
+
+</Predict>
+
+<Example k="3.1" title="Counting the dropouts" problem="Which pipeline counts the lines of run.log that mention no echo?" steps={[{ do: 'Select the lines', math: 'grep "no echo" run.log', why: 'Quotes keep the two words together as one argument.' }, { do: 'Count them', math: '| wc -l' }, { do: 'Join the two', math: 'grep "no echo" run.log | wc -l' }]} answer='grep "no echo" run.log | wc -l. On the log in the script it prints 2.' />
+
+<Turn id="shell-linux:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+A file of code does nothing until it is run.
+
+<Term name="Process">A program that is running, with its own number.</Term>
+
+The number is its **PID**, short for process identifier. `ps aux` lists the processes on the computer, and `ps aux | grep drive.py` finds yours.
+
+<Walk n={4} src="shell-linux/process" caption="The life of a process." steps={[
+  { say: 'You type python3 drive.py. The shell starts a process and waits for it.', alt: 'A chain of start, running, signal and ended, with start lit.' },
+  { say: 'While it runs it has a PID, and it may be driving motors.', alt: 'The running box is lit.' },
+  { say: 'Ctrl and C, or the kill command, sends it a signal asking it to stop.', alt: 'The signal box is lit.' },
+  { say: 'When it ends it leaves an exit status: 0 for success, another number for trouble.', alt: 'The ended box is lit.' },
+]} />
+
+A **signal** is a short message from the system to a process. Ctrl and C sends `SIGINT`, which Python turns into a `KeyboardInterrupt`. `kill 1234` sends `SIGTERM`, a request to end. `kill -9 1234` sends `SIGKILL`, which the program cannot catch or ignore. It is therefore also the one that gives your program no chance to switch the motors off. Try the gentler ones first.
+
+<Run file="shell-linux/04_process.sh" title="Start and stop a process" />
+
+In `if ... then ... fi`, the lines between `then` and `fi` run only if the command after `if` succeeds. The `&` starts `sleep` in the background, so the script carries on. `$!` is the PID of what was just started, `kill -0` only checks that it exists, `wait` waits for it to finish and `$?` is the last exit status. Here it is 143, which is 128 plus 15, the number of `SIGTERM`.
+
+To work on the robot's computer from yours, use **ssh**, the secure shell. `ssh pi@robot.local` logs in as the user `pi` on a machine named `robot.local`; yours will have its own names. The connection is encrypted, and after logging in your commands run on the robot. Its sister command `scp` copies files across and, like `cp`, replaces a file of the same name without asking. A pair of **keys**, made with `ssh-keygen`, can replace the password. Never share the private half.
+
+<Figure n={5} src="shell-linux/ssh" alt="Your computer sends what you type to the robot computer, which sends back what it prints." caption="With ssh the keyboard is here and the program runs there." />
+
+A program started in an ssh session is normally tied to it. If the Wi-Fi drops, do not assume either that the program has stopped or that it is still running: the robot needs its own protection against a lost operator.
+
+<Predict q="You press Ctrl and C while your robot program is commanding the motors to turn. Are the motors certainly off?">
+
+**No.** The program stops, but a motor controller may keep obeying the last command it received. A program should send a stop as it exits, the controller should have its own timeout, and you need a way to cut power.
+
+</Predict>
+
+<Example k="4.1" title="Stopping a runaway" problem="A program you started earlier is still driving, and this terminal did not start it. How do you stop it?" steps={[{ do: 'First make the robot safe', why: 'Cut motor power or lift the wheels. Typing takes time.' }, { do: 'Find the process', math: 'ps aux | grep drive.py' }, { do: 'Ask it to end', math: 'kill 1234', why: 'Replace 1234 with the number in the second column of the line showing python3 drive.py. One line listed is the grep command itself; ignore it.' }, { do: 'Check that it has gone', math: 'ps aux | grep drive.py', why: 'The grep line will still be listed. The python3 line should not.' }]} answer="Make it safe, find the PID, kill it and check. Use kill -9 only if it ignores the request." />
+
+<Turn id="shell-linux:t4" />
+
+</Part>
+
+<Meet interview="“A program on the robot will not start and says Permission denied. What do you do?” Say that you would read the permissions with ls -l, check who owns the file, add execute permission if it is missing, and not reach for sudo first." job="Before a long session on a real robot, know two things: the command that stops your program and the switch that cuts motor power. Practise both with the wheels off the ground.">
+
+The next lesson uses the same terminal to keep every working version of your code.
+
+</Meet>

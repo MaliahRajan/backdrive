@@ -1,0 +1,8 @@
+merge stopped: conflict
+<<<<<<< HEAD
+SPEED_CM_S = 10
+=======
+SPEED_CM_S = 35
+>>>>>>> faster
+after abort:
+SPEED_CM_S = 10

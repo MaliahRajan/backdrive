@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="60.0" y1="300.0" x2="484.0" y2="300.0"/>
+<line class="axis" x1="220.0" y1="316.0" x2="220.0" y2="36.0"/>
+<line class="line" x1="220.0" y1="300.0" x2="358.6" y2="220.0"/>
+<line class="line" x1="358.6" y1="220.0" x2="462.5" y2="160.0"/>
+<circle class="box" cx="220.0" cy="300.0" r="6"/>
+<circle class="box" cx="358.6" cy="220.0" r="5"/>
+<circle class="fill-ink" cx="462.5" cy="160.0" r="5"/>
+<line class="accent" x1="462.5" y1="160.0" x2="420.5" y2="87.3"/>
+<path class="accent" d="M427.3 91.4 L420.5 87.3 L420.7 95.3"/>
+<line class="second" x1="462.5" y1="160.0" x2="444.5" y2="128.8"/>
+<path class="second" d="M451.3 133.0 L444.5 128.8 L444.7 136.8"/>
+<text class="t-accent" x="460.0" y="60.0" text-anchor="start">column 1: from joint 1</text>
+<text class="t-second" x="460.0" y="84.0" text-anchor="start">column 2: from joint 2</text>
+<text x="460.0" y="108.0" text-anchor="start">same line: no motion</text>
+<text x="460.0" y="132.0" text-anchor="start">along the arm</text>
+</svg>

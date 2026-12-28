@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="100.0" y1="70.0" x2="250.0" y2="70.0"/>
+<circle class="box" cx="100.0" cy="70.0" r="16"/>
+<text x="100.0" y="74.0" text-anchor="middle">A</text>
+<text class="dim" x="100.0" y="106.0" text-anchor="middle">20 cm/s</text>
+<circle class="soft" cx="250.0" cy="70.0" r="16"/>
+<text x="250.0" y="74.0" text-anchor="middle">B</text>
+<text class="dim" x="250.0" y="106.0" text-anchor="middle">35 cm/s</text>
+<text class="t-accent" x="250.0" y="36.0" text-anchor="middle">main</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">10</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">20</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">30</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">40</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">1</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">3</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">4</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">time (s)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">speed (cm/s)</text>
+<rect class="soft" x="56.0" y="276.0" width="71.0" height="0.0"/>
+<rect class="soft" x="127.0" y="243.5" width="71.0" height="32.5"/>
+<rect class="soft" x="198.0" y="211.0" width="71.0" height="65.0"/>
+<rect class="soft" x="269.0" y="178.5" width="71.0" height="97.5"/>
+<rect class="soft" x="340.0" y="146.0" width="71.0" height="130.0"/>
+<rect class="soft" x="411.0" y="113.5" width="71.0" height="162.5"/>
+<rect class="soft" x="482.0" y="81.0" width="71.0" height="195.0"/>
+<rect class="soft" x="553.0" y="48.5" width="71.0" height="227.5"/>
+<path class="accent" d="M56.0 276.0 L624.0 16.0"/>
+<text class="t-accent" x="98.6" y="81.0" text-anchor="start">dt = 0.5 s: sum 70 cm</text>
+</svg>

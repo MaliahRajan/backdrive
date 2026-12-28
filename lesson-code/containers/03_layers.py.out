@@ -1,0 +1,10 @@
+without a volume
+  container 1 sees 1 line(s)
+  container 2 sees 1 line(s)
+  container 3 sees 1 line(s)
+  left in the volume afterwards: 0
+with a volume
+  container 1 sees 1 line(s)
+  container 2 sees 2 line(s)
+  container 3 sees 3 line(s)
+  left in the volume afterwards: 3

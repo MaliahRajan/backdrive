@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="440" y="60" width="160" height="50" rx="8"/>
+<text x="520.0" y="85.0" text-anchor="middle">DRIVING</text>
+<text class="dim" x="520.0" y="102.0" text-anchor="middle">motors on</text>
+<rect class="box" x="40" y="20" width="160" height="46" rx="8"/>
+<text x="120.0" y="47.0" text-anchor="middle">IDLE</text>
+<line class="line" x1="200.0" y1="43.0" x2="440.0" y2="75.0"/>
+<path class="line" d="M432.5 77.9 L440.0 75.0 L433.5 70.3"/>
+<text class="dim" x="300.0" y="34.0" text-anchor="middle">start</text>
+<rect class="box" x="40" y="110" width="160" height="46" rx="8"/>
+<text x="120.0" y="137.0" text-anchor="middle">FAULT</text>
+<line class="second" x1="200.0" y1="133.0" x2="440.0" y2="95.0"/>
+<path class="second" d="M433.7 99.9 L440.0 95.0 L432.5 92.3"/>
+<text class="dim" x="300.0" y="140.0" text-anchor="middle">reset</text>
+</svg>

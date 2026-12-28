@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<path class="line dash" d="M150.0 230.0 L157.2 229.9 L164.4 229.7 L171.6 229.3 L178.8 228.7 L185.9 228.0 L193.1 227.2 L200.2 226.2 L207.3 225.0 L214.4 223.7 L221.4 222.2 L228.4 220.5 L235.4 218.8 L242.3 216.8 L249.2 214.7 L256.1 212.5 L262.9 210.1 L269.6 207.6 L276.3 204.9 L282.9 202.1 L289.5 199.1 L296.0 196.0 L302.4 192.7 L308.7 189.3 L315.0 185.8 L321.2 182.1 L327.3 178.3 L333.3 174.4 L339.3 170.3 L345.1 166.1 L350.9 161.8 L356.6 157.4 L362.1 152.8 L367.6 148.1 L372.9 143.3 L378.2 138.4 L383.3 133.3 L388.4 128.2 L393.3 122.9 L398.1 117.6 L402.8 112.1"/>
+<circle class="box" cx="150.0" cy="230.0" r="14"/>
+<line class="line" x1="150.0" y1="230.0" x2="205.0" y2="230.0"/>
+<path class="line" d="M198.0 233.8 L205.0 230.0 L198.0 226.2"/>
+<line class="accent" x1="150.0" y1="230.0" x2="322.2" y2="149.7"/>
+<path class="accent" d="M317.5 156.1 L322.2 149.7 L314.2 149.2"/>
+<circle class="box" cx="402.8" cy="112.1" r="14"/>
+<line class="second" x1="402.8" y1="112.1" x2="438.1" y2="70.0"/>
+<path class="second" d="M436.6 77.8 L438.1 70.0 L430.7 72.9"/>
+<text class="t-accent" x="320.0" y="24.0" text-anchor="middle">step ds that way, and finish facing θ + turn</text>
+<text class="dim" x="170.0" y="266.0" text-anchor="start">dashed: the arc the robot really drove</text>
+</svg>

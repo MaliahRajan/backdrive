@@ -1,0 +1,9 @@
+F =
+ [[ 1.      0.     -0.0343]
+ [ 0.      1.      0.0939]
+ [ 0.      0.      1.    ]]
+H =
+ [[-0.6402 -0.7682  0.    ]
+ [ 0.3279 -0.2732 -1.    ]]
+F agrees with nudging: True
+H agrees with nudging: True

@@ -1,0 +1,236 @@
+---
+full: true
+title: "Sensor"
+em: "fusion"
+summary: "Join sensors that are good at different things, tell the filter honestly how much to trust each, and set up the ROS 2 package that does it."
+minutes: 45
+parts:
+  - { title: "Each covers another", goal: "Say what each sensor can and cannot tell, and combine two readings of one quantity." }
+  - { title: "One filter, several rates", goal: "Run a filter that predicts often and corrects when a slow sensor speaks, and recognise bad inputs." }
+  - { title: "robot_localization in ROS 2", goal: "Configure the ROS 2 filter node for wheels and a gyro, and say where a position fix goes." }
+remember:
+  - "Fusion helps when the sensors fail in different ways."
+  - "The filter trusts each input by the variance you claim for it, not by how good it really is."
+  - "An old reading used as if new drags the estimate backwards."
+  - "Do not feed the same measurement in twice under two names."
+recap:
+  - { head: "Sensors", points: ["Wheels: speed, poor turning on slips", "Gyro: turning, slow bias", "Position fix: absolute, rare, may jump"] }
+  - { head: "Filter", points: ["Predict at a fixed rate", "Correct when a reading arrives", "Honest variances", "Timestamps"] }
+  - { head: "ROS 2", points: ["odom0, imu0, pose0 and their true or false lists", "map, odom, base_link", "Covariance in every message"] }
+glossary:
+  - { term: "Sensor fusion", def: "Combining the readings of several sensors into one estimate that is better than any of them alone." }
+  - { term: "Delayed measurement", def: "A reading that describes the world at an earlier moment than the one at which the program receives it." }
+  - { term: "Double counting", def: "Feeding a filter the same information twice, so that it becomes surer than the evidence allows." }
+tryIt:
+  need: ["Python 3 with NumPy", "The three programs shown on this page, saved in one folder", "Optional: Ubuntu with ROS 2 Lyrical or Jazzy"]
+  look: ["In 02_fuse.py, make the gyro bias ten times larger and see which setup suffers", "In 02_fuse.py, send a fix every 5 s instead of every 2 s", "In 03_mistakes.py, claim a wheel turn sd of 0.05"]
+watch:
+  - { title: "Understanding Sensor Fusion and Tracking, Part 1: What Is Sensor Fusion?", url: "https://www.youtube.com/watch?v=6qV3YjFppuc", by: "MATLAB", note: "Why to combine sensors, with several examples." }
+links:
+  - { title: "robot_localization: preparing your sensor data", url: "https://raw.githubusercontent.com/cra-ros-pkg/robot_localization/rolling-devel/doc/preparing_sensor_data.rst", note: "Frames, signs, covariances and common errors." }
+  - { title: "robot_localization: configuring the filter", url: "https://raw.githubusercontent.com/cra-ros-pkg/robot_localization/rolling-devel/doc/configuring_robot_localization.rst", note: "Choosing which values of each sensor to fuse." }
+  - { title: "robot_localization: state estimation nodes", url: "https://raw.githubusercontent.com/cra-ros-pkg/robot_localization/rolling-devel/doc/state_estimation_nodes.rst", note: "Every parameter, including world_frame and the rejection thresholds." }
+  - { title: "REP 105: coordinate frames for mobile platforms", url: "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0105.rst", note: "What the map, odom and base_link frames mean." }
+  - { title: "ROS 2 message source: sensor_msgs/Imu", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/sensor_msgs/msg/Imu.msg", note: "Units and the covariance fields, including the meaning of minus one." }
+---
+
+Your robot has wheel encoders and a gyroscope. It drives a gentle S-shaped path. For a few seconds one wheel spins on a polished patch, and afterwards the wheels swear that the robot turned far more than it did. The gyro noticed nothing of the sort. Who should the program believe?
+
+The answer is not "one of them". Each sensor is good at something and bad at something else. Try letting a filter combine them.
+
+<Lab id="est-fusion" title="Try it first: who do you believe?" note="A simulated 20 s drive with a fixed seed. One wheel slips from 6 s to 9 s. The position fix stands for something like a marker camera. Not run on hardware." />
+
+The gyro cut the heading error enormously, unless the filter was told that the wheels were nearly perfect. A position fix helped, unless it was late. This lesson is about those three facts.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Sensor fusion** means combining several sensors into one estimate. It pays off only when their weaknesses differ.
+
+<Term name="Sensor fusion">Combining the readings of several sensors into one estimate that is better than any of them alone.</Term>
+
+A wheel encoder is good at measuring distance driven, until a wheel slips. From [the IMU](/lessons/imu) you know that a gyroscope measures turning well over short times but has a bias, a small steady error that adds up. Neither says where you are. A position fix, from a camera watching markers for instance, gives position directly, but only now and then, and its reading may arrive late.
+
+You have met a small case already. The [complementary filter](/lessons/complementary-filter) takes quick changes of tilt from the gyro and the long-run level from the accelerometer. That is fusion with fixed shares, chosen by hand. The filter here chooses its shares from the doubt it is told about, and handles several quantities at once.
+
+It helps to ask three questions of every sensor before wiring it in. What quantity does it measure: a position, a speed, a turn rate? How does it go wrong: scatter, a steady bias, sudden jumps? How often does it report, and how old is the report when it arrives? A second sensor that fails at the same moments as the first adds little. Two encoders on the same slipping wheel would agree with each other and both be wrong.
+
+<Walk n={1} src="sensor-fusion/cover" caption="What each sensor can tell. Shaded cells are the strengths." steps={[
+  { say: 'Wheels: a good speed, a turn rate that fails on slips, and nothing about position in the room.', alt: 'One row of a table with speed shaded.' },
+  { say: 'The gyro fills the turning gap. Its bias is small but steady.', alt: 'A second row with turn rate shaded.' },
+  { say: 'A position fix fills the last gap, seldom.', alt: 'A third row with position shaded.' },
+]} />
+
+Two sensors both report turn rate: the wheels, through their difference, and the gyro. You know how to join two estimates of one quantity from [the one-dimensional Kalman filter](/lessons/kalman-1d): weigh each by one over its variance.
+
+value = (a / σa² + b / σb²) / (1 / σa² + 1 / σb²)
+
+where σa and σb are the **claimed** standard deviations.
+
+<Predict q="The wheels say 0.40 rad/s and the gyro says 0.00 rad/s. The filter is told that the wheels have a standard deviation of 0.002 and the gyro 0.02. The truth is 0.00. What is the result?">
+
+**About 0.40**, almost entirely the wheels' wrong answer. The arithmetic knows nothing about the slip. It was told the wheels are ten times better, so their weight is a hundred times larger.
+
+</Predict>
+
+<Run file="sensor-fusion/01_two_rates.py" title="The share each sensor gets" />
+
+Save it as <code>01_two_rates.py</code> and type <code>python3 01_two_rates.py</code> (on Windows, <code>py 01_two_rates.py</code>).
+
+<Figure n={2} src="sensor-fusion/share" alt="The share given to the wheels falls from nearly 1 towards zero as their claimed standard deviation grows, passing a half at 0.02." caption="With the gyro at 0.02, the wheels get half the say when they claim 0.02 too." />
+
+Notice that the slip is **not** ordinary noise. It is large, one-sided and short. A single variance cannot describe both a dry floor and a wet one. A sensible choice is to claim a large doubt for the wheels' turn rate and let the gyro carry the turning.
+
+<Example k="1.1" title="Two turn rates" problem="Wheels 0.30 rad/s with σ = 0.1. Gyro 0.20 rad/s with σ = 0.05. Combine them." steps={[{ do: 'Weights', math: '1 / 0.01 = 100 and 1 / 0.0025 = 400' }, { do: 'Weighted sum', math: '(100 × 0.30 + 400 × 0.20) / 500' }, { do: 'Result', math: '110 / 500 = 0.22 rad/s' }, { do: 'Its standard deviation', math: '√(1 / 500) = 0.045 rad/s' }]} answer="0.22 rad/s, with less doubt than either sensor had." />
+
+<Turn id="sensor-fusion:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The sensors do not speak at the same rate. Here the wheels and gyro report 10 times a second, and a position fix comes once every 2 s. The filter is the [extended Kalman filter](/lessons/extended-kalman): a pose, its covariance P, and two steps. It **predicts** at every tick from the speed and the combined turn rate, and P grows. It **updates** only when a fix arrives, and P shrinks. Between fixes it runs on odometry and gyro, as in the odometry lesson.
+
+The update uses H = [1, 0, 0; 0, 1, 0], because a fix reports x and y and not the heading. Heading is corrected anyway, through the covariance that links heading errors with position errors, the same way a position reading corrected speed in the kalman lesson.
+
+<Run file="sensor-fusion/02_fuse.py" title="Four combinations of the same drive" />
+
+The program imports the first one. `np.linalg.inv` is the matrix inverse, `@` multiplies matrices and `nonlocal` lets the inner function change `state` from the function around it. The `noise` function makes repeatable scatter without any library.
+
+<Walk n={3} src="sensor-fusion/paths" caption="The same 20 seconds, three ways." steps={[
+  { say: 'Wheels alone. The slip bends the estimate and every later step goes the wrong way.', alt: 'The blue path leaves the dashed truth part way along.' },
+  { say: 'Adding the gyro keeps the heading nearly right.', alt: 'The blue path follows the dashed truth closely.' },
+  { say: 'A fix every 2 seconds holds the position on top of it.', alt: 'The two paths almost coincide.' },
+]} />
+
+<Predict q="Position fixes without the gyro: will they still rescue the wheels-only estimate after the slip?">
+
+**Partly.** The table shows about 20 cm, against 4.5 cm with the gyro as well. The fixes pull the position back, but the filter must work out the heading error from how the position keeps going wrong, which takes a few fixes.
+
+</Predict>
+
+Now the two mistakes that the lab showed.
+
+<Run file="sensor-fusion/03_mistakes.py" title="A boastful sensor and a late one" />
+
+A **delayed measurement** is common: a camera needs time to take and process a picture. The fix then says where the robot **was**.
+
+<Term name="Delayed measurement">A reading that describes the world at an earlier moment than the one at which the program receives it.</Term>
+
+<Walk n={4} src="sensor-fusion/late" caption="Why an old reading drags the estimate backwards." steps={[
+  { say: 'The camera takes the picture while the robot is here.', alt: 'A small dot marking the robot on a line.' },
+  { say: 'By the time the answer arrives the robot has moved on.', alt: 'The old dot and the robot further along.' },
+  { say: 'Treated as new, the old position pulls the estimate back.', alt: 'An arrow from the robot back to the old dot.' },
+]} />
+
+Real filters need the time each reading was taken, which ROS messages carry as a timestamp, and either rewind to that moment or correct for it. In robot_localization, rewinding is off unless you set `smooth_lagged_data: true` and a `history_length` in seconds longer than the delay.
+
+A bad reading is another danger: a camera that mistakes a poster for a marker reports a position metres away, and one such fix can throw the whole estimate. The kalman-1d lesson's gate, rejecting a reading whose surprise is far larger than expected, is the usual guard, with the same warning: a gate can lock out the truth once the estimate is already wrong. The ROS package offers it as rejection thresholds for each input, measured in Mahalanobis distance, which is the surprise divided by its expected spread, extended to several numbers at once. The documentation suggests them for data that has such outliers. Each is effectively off unless you set it.
+
+A third mistake is subtler. Suppose the robot's odometry message already contains a heading that it worked out from the gyro, and you also feed the filter the gyro. The same evidence now arrives twice.
+
+<Term name="Double counting">Feeding a filter the same information twice, so that it becomes surer than the evidence allows.</Term>
+
+<Predict q="A wheel odometry message carries both a position and a speed, computed from the same counts. Should you fuse both?">
+
+**No.** They are one measurement written twice. The robot_localization documentation says to use the velocities in that case.
+
+</Predict>
+
+<Example k="2.1" title="How far does a late fix pull?" problem="The robot drives 0.3 m/s straight. A fix is 1 s old when used, and the filter's gain is 0.5. Ignoring noise, how far back is the estimate pulled?" steps={[{ do: 'The fix lags the truth by', math: '0.3 m/s × 1 s = 0.3 m' }, { do: 'A correct estimate is moved by the gain times the surprise', math: '0.5 × (−0.3) = −0.15 m' }]} answer="About 15 cm backwards, from a reading that was accurate when taken." />
+
+<Turn id="sensor-fusion:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+In [ROS 2](/lessons/ros2-topics) you do not write the filter yourself. The `robot_localization` package has a node, `ekf_node`, that runs an extended Kalman filter. You tell it which topics to listen to and, for each, a list of 15 true or false values saying which parts to use:
+
+x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az
+
+Roll, pitch and yaw are the three angles of tilt and heading; yaw is our θ. `vx` is forward speed, `vy` sideways speed, `vyaw` turn rate. A name ending 0, such as `odom0`, is the first input of that kind.
+
+<Walk n={5} src="sensor-fusion/config" caption="Which values are taken from each topic in this lesson's setup." steps={[
+  { say: 'From the wheels take only speeds: forward, sideways (always zero for this robot) and turn rate.', alt: 'A grid of 15 names with vx, vy and vyaw shaded.' },
+  { say: 'From the gyro take only the turn rate.', alt: 'Only vyaw shaded.' },
+  { say: 'The position fix gives x and y, and belongs in a second filter.', alt: 'x and y shaded.' },
+]} />
+
+A robot that cannot move sideways can still report `vy` as zero, and that is real information. The documentation says to fuse it, provided its variance is not inflated.
+
+The following file is the first filter. **None of the ROS material on this page was run**: it follows the package's documentation and example file. Check it on your own system.
+
+```yaml
+# ekf.yaml
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    two_d_mode: true          # a flat floor
+    publish_tf: true
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    odom0: wheel/odometry     # nav_msgs/Odometry
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+
+    imu0: imu/data            # sensor_msgs/Imu
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+```
+
+To try it on Ubuntu with ROS 2 sourced (Windows users can run Ubuntu in WSL), install the package, copy its launch file and edit the copy so that `parameters=` names the full path of your file, then start it:
+
+```bash
+sudo apt install ros-$ROS_DISTRO-robot-localization
+cp /opt/ros/$ROS_DISTRO/share/robot_localization/launch/ekf.launch.py ~/my_ekf.launch.py
+ros2 launch ~/my_ekf.launch.py
+```
+
+The first line installs software and needs your password. Your robot must already publish the two topics with correct frame names. The output is on `odometry/filtered`.
+
+Before trusting the output, check the inputs one at a time, from a terminal. These commands were not run here either.
+
+```bash
+ros2 topic hz /wheel/odometry
+ros2 topic echo --once /imu/data
+ros2 run tf2_ros tf2_echo base_link imu_link
+ros2 topic echo --once /odometry/filtered
+```
+
+The first shows whether readings arrive at the rate you expect. The second shows the frame name, the values and the covariance. The units are not in the message: ROS expects rad/s and m/s². The third asks where the IMU is mounted, assuming its frame is called `imu_link`. The last shows the answer. Then run `ros2 topic echo` without `--once` while you turn the robot by hand, motors disabled, anticlockwise seen from above. The wheel and filtered yaw rates should be positive. The gyro’s `z` is positive if the IMU is mounted the right way up; otherwise check that the static transform describes how it is mounted.
+
+Three rules from the documentation decide whether it works.
+
+- **Covariance matters.** Every message carries tables of variances. For the wheels, put the variance of `vyaw` high enough to admit slips. Set the other two values you fuse as well: `vx` is entry 0 of the twist table and `vy` is entry 7, counting from 0. A variance of zero for a value you fuse is replaced by a tiny one, which makes the filter almost certain of it. An IMU message with −1 first in a covariance table means that it has no estimate of that quantity.
+- **Signs and frames.** Turning anticlockwise must give a positive `vyaw`. The IMU's mounting is read from a static transform.
+- **One broadcaster per link.** If your wheel driver also broadcasts `odom` to `base_link`, turn that off.
+
+<Predict q="A position fix that can jump by 20 cm is fed to the filter whose world frame is odom. What goes wrong?">
+
+**The odom pose jumps.** The `odom` frame is meant to be smooth, so that local control never sees a leap. Give jumping sources to a second filter whose world frame is `map`, which publishes the link from `map` to `odom`.
+
+</Predict>
+
+That second filter is not set up on this page. It takes the wheel and gyro inputs too, plus the fix as `pose0`, a `geometry_msgs/PoseWithCovarianceStamped` message. It sets `map_frame: map` and `world_frame: map`, and needs a node name of its own and a remapped output, so that the two do not both publish `odometry/filtered`.
+
+<Figure n={6} src="sensor-fusion/frames" alt="A chain of three frames: map, odom and base_link." caption="Two filters, two links. REP 105 makes map the parent of odom, and odom the parent of base_link." />
+
+<Example k="3.1" title="Fill in the variances" problem="The wheels' turn rate has σ = 0.2 rad/s and the gyro's 0.02 rad/s. What numbers go in the covariance tables?" steps={[{ do: 'Square each', math: '0.2² = 0.04 and 0.02² = 0.0004' }, { do: 'Wheels', why: 'Twist covariance of nav_msgs/Odometry is 6 by 6; the yaw rate is the last diagonal entry, number 35 counting from 0.' }, { do: 'IMU', why: 'angular_velocity_covariance is 3 by 3; z is the last, number 8.' }]} answer="0.04 in the wheel message and 0.0004 in the IMU message." />
+
+<Turn id="sensor-fusion:t3" />
+
+</Part>
+
+<Meet interview="“Your fused pose is worse than odometry alone. What do you check?” Signs and units, frame names and static transforms, covariances that are too small or zero, the same data fused twice, and old timestamps." job="Change one input at a time, and record a bag, a saved copy of the topics, so you can replay the same drive with new settings. Test with the wheels off the ground first. A wrong filter can send a controller a confident and wrong position, so keep the power switch within reach on the first drive. This is general bench advice, not checked against a safety source.">
+
+The numbers on this page come from a simulation with invented noise. Navigation stacks build on this same output, which is why it is worth getting right first.
+
+</Meet>

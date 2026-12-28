@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="240.0" x2="580.0" y2="240.0"/>
+<line class="accent" x1="274.1" y1="68.8" x2="312.2" y2="150.3"/>
+<line class="accent" x1="312.2" y1="150.3" x2="320.0" y2="240.0"/>
+<rect class="soft" x="229.1203395960478" y="38.77477633844438" width="90" height="30" rx="6"/>
+<circle class="fill-ink" cx="274.1" cy="68.8" r="6"/>
+<circle class="fill-ink" cx="312.2" cy="150.3" r="4"/>
+<circle class="fill-ink" cx="320.0" cy="240.0" r="6"/>
+<text class="dim" x="320.0" y="264.0" text-anchor="middle">planted foot</text>
+<text class="t-accent" x="40.0" y="24.0" text-anchor="start">foot lands ahead of the hip</text>
+</svg>

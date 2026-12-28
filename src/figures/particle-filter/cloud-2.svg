@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="41.0" y="139.0" width="9" height="16.0" rx="1"/>
+<rect class="soft" x="52.2" y="147.0" width="9" height="8.0" rx="1"/>
+<rect class="soft" x="63.4" y="135.0" width="9" height="20.0" rx="1"/>
+<rect class="soft" x="74.6" y="147.0" width="9" height="8.0" rx="1"/>
+<rect class="soft" x="108.2" y="135.0" width="9" height="20.0" rx="1"/>
+<rect class="soft" x="119.4" y="55.0" width="9" height="100.0" rx="1"/>
+<rect class="soft" x="130.6" y="99.0" width="9" height="56.0" rx="1"/>
+<rect class="soft" x="153.0" y="143.0" width="9" height="12.0" rx="1"/>
+<rect class="soft" x="175.4" y="151.0" width="9" height="4.0" rx="1"/>
+<rect class="soft" x="186.6" y="127.0" width="9" height="28.0" rx="1"/>
+<rect class="soft" x="197.8" y="115.0" width="9" height="40.0" rx="1"/>
+<rect class="soft" x="209.0" y="119.0" width="9" height="36.0" rx="1"/>
+<rect class="soft" x="220.2" y="135.0" width="9" height="20.0" rx="1"/>
+<rect class="soft" x="242.6" y="151.0" width="9" height="4.0" rx="1"/>
+<rect class="soft" x="253.8" y="147.0" width="9" height="8.0" rx="1"/>
+<rect class="soft" x="265.0" y="143.0" width="9" height="12.0" rx="1"/>
+<rect class="soft" x="276.2" y="139.0" width="9" height="16.0" rx="1"/>
+<rect class="soft" x="287.4" y="151.0" width="9" height="4.0" rx="1"/>
+<rect class="soft" x="298.6" y="139.0" width="9" height="16.0" rx="1"/>
+<rect class="soft" x="332.2" y="151.0" width="9" height="4.0" rx="1"/>
+<rect class="soft" x="343.4" y="131.0" width="9" height="24.0" rx="1"/>
+<rect class="soft" x="354.6" y="147.0" width="9" height="8.0" rx="1"/>
+<rect class="soft" x="388.2" y="107.0" width="9" height="48.0" rx="1"/>
+<rect class="soft" x="399.4" y="67.0" width="9" height="88.0" rx="1"/>
+<rect class="soft" x="410.6" y="83.0" width="9" height="72.0" rx="1"/>
+<rect class="soft" x="455.4" y="143.0" width="9" height="12.0" rx="1"/>
+<rect class="soft" x="466.6" y="143.0" width="9" height="12.0" rx="1"/>
+<rect class="soft" x="477.8" y="139.0" width="9" height="16.0" rx="1"/>
+<rect class="soft" x="489.0" y="143.0" width="9" height="12.0" rx="1"/>
+<rect class="soft" x="500.2" y="147.0" width="9" height="8.0" rx="1"/>
+<rect class="soft" x="511.4" y="151.0" width="9" height="4.0" rx="1"/>
+<rect class="soft" x="522.6" y="147.0" width="9" height="8.0" rx="1"/>
+<rect class="soft" x="545.0" y="151.0" width="9" height="4.0" rx="1"/>
+<rect class="soft" x="556.2" y="127.0" width="9" height="28.0" rx="1"/>
+<rect class="soft" x="567.4" y="147.0" width="9" height="8.0" rx="1"/>
+<rect class="soft" x="578.6" y="151.0" width="9" height="4.0" rx="1"/>
+<rect class="soft" x="589.8" y="143.0" width="9" height="12.0" rx="1"/>
+<line class="line" x1="40.0" y1="155.0" x2="600.0" y2="155.0"/>
+<line class="accent" x1="82.0" y1="161.0" x2="110.0" y2="161.0"/>
+<text class="t-accent" x="96.0" y="181.0" text-anchor="middle">door</text>
+<line class="accent" x1="166.0" y1="161.0" x2="194.0" y2="161.0"/>
+<text class="t-accent" x="180.0" y="181.0" text-anchor="middle">door</text>
+<line class="accent" x1="362.0" y1="161.0" x2="390.0" y2="161.0"/>
+<text class="t-accent" x="376.0" y="181.0" text-anchor="middle">door</text>
+<circle class="fill-ink" cx="119.2" cy="199.0" r="6"/>
+<text class="t-accent" x="320.0" y="22.0" text-anchor="middle">after 3 steps: several places still fit</text>
+<text class="dim" x="620.0" y="44.0" text-anchor="end">black dot: the robot</text>
+</svg>

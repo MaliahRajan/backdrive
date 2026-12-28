@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 116 of 173 lessons pass · 4 short drafts · 0 failing · 53 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 120 of 173 lessons pass · 4 short drafts · 0 failing · 49 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -163,14 +163,14 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 2 | The IMU | `imu` | passes |
 | 3 | Distance sensors and lidar | `range-sensors` | passes |
 | 4 | Force and touch sensing | `force-touch` | passes |
-| 5 | Wheel and leg odometry | `odometry` | not started |
+| 5 | Wheel and leg odometry | `odometry` | passes |
 | 6 | The complementary filter | `complementary-filter` | passes |
 | 7 | Probability and Bayes | `bayes` | passes |
 | 8 | Kalman filter in one dimension | `kalman-1d` | passes |
 | 9 | The Kalman filter | `kalman` | passes |
-| 10 | The extended Kalman filter | `extended-kalman` | not started |
-| 11 | The particle filter | `particle-filter` | not started |
-| 12 | Sensor fusion | `sensor-fusion` | not started |
+| 10 | The extended Kalman filter | `extended-kalman` | passes |
+| 11 | The particle filter | `particle-filter` | passes |
+| 12 | Sensor fusion | `sensor-fusion` | passes |
 
 ## Planning and navigation
 

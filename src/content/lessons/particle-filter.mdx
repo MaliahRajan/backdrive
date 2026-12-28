@@ -1,0 +1,188 @@
+---
+full: true
+title: "The particle"
+em: "filter"
+summary: "Hold many guesses at once, keep the ones that explain the sensor, and let the rest die out."
+minutes: 40
+parts:
+  - { title: "A cloud of guesses", goal: "Describe a belief with particles and give each a weight from a reading." }
+  - { title: "Weigh, resample, move", goal: "Run the three steps of the filter and say what each does to the cloud." }
+  - { title: "How the cloud goes wrong", goal: "Recognise too few particles and a lost robot, and use fresh particles to recover." }
+  - { title: "A pose in a room", goal: "Use particles for position and heading, and see what each extra landmark adds." }
+remember:
+  - "Each particle is one complete guess. Where they crowd, the belief is high."
+  - "A weight says how well a particle explains the reading."
+  - "Resampling copies good particles and drops poor ones; motion noise spreads the copies apart again."
+  - "A filter with no particle near the truth cannot find it by resampling."
+recap:
+  - { head: "Loop", points: ["Move every particle, with noise", "Weigh by the likelihood", "Resample in proportion to weight"] }
+  - { head: "Choose", points: ["Enough particles", "Realistic motion noise", "A sensor model that allows mistakes"] }
+  - { head: "Recover", points: ["Add a few random particles", "They cost some sharpness"] }
+glossary:
+  - { term: "Particle", def: "One guess of the complete state, held with many others to stand for a belief." }
+  - { term: "Weight of a particle", def: "A number saying how well that guess explains the latest reading." }
+  - { term: "Resampling", def: "Making a new set of particles by copying old ones in proportion to their weights." }
+  - { term: "Kidnapped robot", def: "A robot moved without its program being told, so that its belief is confidently wrong." }
+tryIt:
+  need: ["Python 3, no extra packages", "The four programs shown on this page, saved in one folder"]
+  look: ["In 02_filter.py, use 10 particles and several seeds", "In 03_kidnap.py, try 1 per cent and 20 per cent fresh particles", "In 04_room.py, make RANGE_SD 0.5 and compare the table"]
+watch:
+  - { title: "Understanding the Particle Filter | Autonomous Navigation, Part 2", url: "https://www.youtube.com/watch?v=NrzmH_yerBU", by: "MATLAB", note: "The same loop shown for a robot in a building." }
+links:
+  - { title: "Kalman and Bayesian Filters in Python: particle filters", url: "https://raw.githubusercontent.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python/master/12-Particle-Filters.ipynb", note: "Roger Labbe's free book, raw notebook file: weights, resampling methods and running out of diversity." }
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Section 13.4 names particle filters as one way to correct odometry." }
+  - { title: "ROS 2 message source: nav_msgs/Odometry", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/nav_msgs/msg/Odometry.msg", note: "The pose estimate a robot's odometry hands to a filter such as this." }
+---
+
+A robot is put down somewhere in a looped corridor 10 m long. It knows where the three doors are. It can drive, with [odometry](/lessons/odometry) that is slightly off, and it has a sensor that says "door" or "no door" and is sometimes wrong. Where is it?
+
+The [Bayes](/lessons/bayes) lesson solved a version of this with one probability for each of ten places. A real floor has positions, and headings, without end. A Kalman filter holds one smooth bump, but the honest answer early on is "one of several places". The particle filter handles that by keeping a crowd of guesses. Watch it work first.
+
+<Lab id="est-particle" title="Try it first: a crowd of guesses" note="A simulated corridor with a fixed random seed. The program is not told where the black dot is. Not run on hardware." />
+
+With ten guesses it failed. With a hundred, the bars gathered around the robot. Move that robot by hand with no fresh particles and the crowd tends to stay in the wrong place. All three are explained below.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **particle** is one complete guess of the state. Here the state is a single number, the position along the corridor, so a particle is a number from 0 to 10. A filter holds hundreds or thousands of them.
+
+<Term name="Particle">One guess of the complete state, held with many others to stand for a belief.</Term>
+
+Where the particles are thick, the filter believes the robot is likely to be. Where there are none, it believes it is not. No bell shape and no grid is assumed. A crowd can have two or five peaks at once, which is its advantage over the Kalman filter.
+
+<Walk n={1} src="particle-filter/cloud" caption="200 particles in the corridor, drawn as bars: taller means more particles." steps={[
+  { say: 'At the start nothing is known, so the particles are spread at random.', alt: 'Low bars all along the corridor.' },
+  { say: 'After 3 steps the particles that disagree with the readings have mostly gone. Several clusters remain.', alt: 'A few clusters of taller bars.' },
+  { say: 'After 12 steps one cluster holds most of them.', alt: 'One tall group of bars near the robot, with a few small ones.' },
+  { say: 'After 27 steps only one tight cluster is left.', alt: 'A narrow group of bars over the robot.' },
+]} />
+
+How does the program decide which guesses are good? It asks the question the Bayes lesson asked: **how probable is this reading if the robot were here?** That is the likelihood, and it becomes the particle's **weight**.
+
+<Term name="Weight of a particle">A number saying how well that guess explains the latest reading.</Term>
+
+<Predict q="The sensor says “door” and reads correctly 9 times in 10. What weight should a particle at a door get, and one at a wall?">
+
+**0.9 at a door and 0.1 at a wall**, before any rescaling. A wall particle is not given zero, because the sensor can be wrong.
+
+</Predict>
+
+<Run file="particle-filter/01_weights.py" title="Eight particles and one reading" />
+
+Save it as <code>01_weights.py</code> and type <code>python3 01_weights.py</code> (on Windows, <code>py 01_weights.py</code>). `any(...)` is True when at least one door is close enough. Weights are shown divided by their total, so they add to 1.
+
+<Figure n={2} src="particle-filter/weights" alt="Eight bars along the corridor, three tall ones at the doors with 0.28 and five short ones with 0.03." caption="The three particles at doors now carry 84% of the weight between them." />
+
+<Example k="1.1" title="Weights by hand" problem="Four particles: two at doors and two at walls. The sensor says “no door”, with the same 9-in-10 accuracy. Find the weights after rescaling." steps={[{ do: 'Likelihood at a door of hearing “no door”', math: '0.1' }, { do: 'At a wall', math: '0.9' }, { do: 'Total', math: '0.1 + 0.1 + 0.9 + 0.9 = 2.0' }, { do: 'Divide', math: 'doors 0.05 each, walls 0.45 each' }]} answer="0.05, 0.05, 0.45, 0.45." />
+
+<Turn id="particle-filter:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Weights alone only mark the particles. The filter needs to act on them, and it does this by **resampling**: making a new set of the same size by copying old particles, each with a chance equal to its share of the weight. A heavy particle may be copied several times; a light one usually vanishes.
+
+<Term name="Resampling">Making a new set of particles by copying old ones in proportion to their weights.</Term>
+
+One tidy way to do it is called systematic resampling. Lay the weights end to end along a line. Put as many evenly spaced marks on the line as there are particles, all shifted by one random amount. Each mark copies the particle whose piece it lands in.
+
+<Walk n={3} src="particle-filter/resample" caption="Resampling the eight particles above." steps={[
+  { say: 'Each particle gets a piece of the line as long as its share of the weight. The shaded pieces are the particles at doors.', alt: 'A bar split into eight pieces, three of them long.' },
+  { say: 'Eight marks, evenly spaced, with a single random starting point.', alt: 'Eight arrows above the bar.' },
+  { say: 'Marks in long pieces copy their particle more than once. All eight copies are door particles.', alt: 'A list of copies: three of 1.1, two of 2.4, three of 5.9.' },
+]} />
+
+Copies are identical, which would soon leave only a few distinct guesses. The motion step repairs this. When the robot drives, every particle is moved by the commanded distance **plus its own random error**, the size of the odometry's doubt. Twin particles then drift apart.
+
+So each step has three parts: move every particle with noise, weigh it by the reading, resample. This is the Bayes filter again. Moving is prediction, weighing is multiplying by the likelihood, and resampling is a way of rescaling.
+
+<Predict q="The robot's odometry is good to about 5 cm a step, but the program adds no noise when moving particles. What happens after many steps?">
+
+**The cloud collapses onto a few identical points.** Resampling keeps copying, and nothing separates the copies. If none of those points is exactly where the robot is, the filter cannot drift back to it. Its motion noise must be at least as large as the real motion error.
+
+</Predict>
+
+<Run file="particle-filter/02_filter.py" title="200 particles, 30 steps" />
+
+The program imports the first one. `%` is the remainder, used to bring a position past 10 m back to the start of the loop, and `near` measures the share of particles within half a metre of the truth, going round the loop either way. A real filter has no access to the truth; we use it only to score.
+
+<Figure n={4} src="particle-filter/loop" alt="A loop of three boxes: move with noise, weigh by the reading, resample." caption="One step of the filter. The new set goes round again." />
+
+The answer a filter gives a controller is usually a single pose: the average of the particles, or the centre of the largest cluster. The average is a bad choice while there are two clusters, since it falls between them, where the robot is not.
+
+<Example k="2.1" title="Copies from weights" problem="Five particles have weights 0.5, 0.2, 0.2, 0.1, 0. With five evenly spaced marks, about how many copies does each get?" steps={[{ do: 'Expected copies are number × weight', math: '5 × 0.5 = 2.5, 1, 1, 0.5, 0' }, { do: 'With evenly spaced marks, each gets the whole number below or above', math: '2 or 3, 1, 1, 0 or 1, 0' }, { do: 'The total is always 5' }]} answer="Two or three of the first, one each of the next two, sometimes one of the fourth, none of the fifth." />
+
+<Turn id="particle-filter:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Two faults are common. The first is **too few particles**. If none happens to start near the truth, resampling cannot create one there. The lab's ten particles collapse onto a few places that fitted the first few readings, which need not include the right one. Labbe's book calls the loss of variety **sample impoverishment**.
+
+The second is being **moved by hand**, or slipping badly. The odometry says one thing, the world another, and the filter's particles are all in the old place.
+
+<Term name="Kidnapped robot">A robot moved without its program being told, so that its belief is confidently wrong.</Term>
+
+<Predict q="A robot with a tight cluster of 1000 particles is carried 4 m away. Will the filter find it again?">
+
+**Sometimes, but not reliably.** No particle is at the new place. Weighting cannot create one there; only motion noise slowly spreads the cloud, and the readings can push it towards a matching pattern by luck.
+
+</Predict>
+
+The cure is cheap. After resampling, replace a small share of particles with **random ones**, spread over the whole corridor. Almost all are wrong and die at once. Occasionally one lands near the truth, survives, and is copied.
+
+<Walk n={5} src="particle-filter/kidnap" caption="The share of 1000 particles near the robot. The dashed line is the moment it is moved." steps={[
+  { say: 'Without fresh particles the share falls and stays low for a long time. In this run it climbs again only near the end, by chance.', alt: 'A blue line high before the move and low after it, rising late.' },
+  { say: 'With 5% fresh particles it recovers sooner, and drops again at times.', alt: 'An orange line that recovers some steps after the move.' },
+  { say: 'Together. Fresh particles buy recovery, at the price of a less certain answer in quiet times.', alt: 'Both lines overlaid.' },
+]} />
+
+The third program repeats the experiment 100 times for each setting, so that one lucky run does not decide.
+
+<Run file="particle-filter/03_kidnap.py" title="Found before and after a kidnap, 100 runs each" />
+
+Read the columns. “Found” means that more than half the particles are within 0.5 m. With 1000 particles and no fresh ones, the robot was found 95 times of 100 before the move and only 31 times after. With 5% fresh, the second figure rose to 76 while the first fell to 58. The fresh ones take 5% directly, and some of them land in other places that also fit the door readings, get copied and grow into rival clusters. There is no free setting. A filter can also add fresh particles only when the readings stop fitting.
+
+The sensor model matters too. A model that says the sensor is never wrong gives a weight of zero to every particle that disagrees with one bad reading. If all of them disagree, the total is zero and there is nothing to resample from. This is the same trap as in the Bayes lesson.
+
+<Example k="3.1" title="Is the cloud starving?" problem="After weighting, one particle out of 100 holds 90% of the weight. What happens at resampling?" steps={[{ do: 'Expected copies of the heavy one', math: '100 × 0.9 = 90' }, { do: 'The other 99 share', math: '10 copies' }, { do: 'Read it', why: 'Ninety identical guesses: almost all the variety has gone.' }]} answer="About 90 copies of one particle. A common sign to watch is a small effective number of particles, 1 divided by the sum of squared rescaled weights." />
+
+<Turn id="particle-filter:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+For a robot on a floor the state is x, y and heading, so each particle is a triple. Nothing else in the method changes. Move each with the odometry step plus noise; weigh by the reading; resample.
+
+The fourth program puts a robot in a 4 m by 3 m room with up to three posts at known positions, and a sensor that reports the distance to each. A small error in distance gets a high weight and a large one a low weight, following a bell-shaped curve. `math.exp` raises the number e to a power, which gives that bell shape. With several posts the likelihoods are multiplied together. `rng.choices` draws particles according to the weights, a simpler cousin of systematic resampling.
+
+<Predict q="There is only one post, and the sensor gives distance but no direction. What shape will the particles make?">
+
+**A long arc, part of a ring round the post.** Every place at the right distance explains the reading, as long as the guessed heading turns with it. Driving does not remove this: with one post and no direction, the filter can learn the distance to the post but not which side of it the robot is on.
+
+</Predict>
+
+<Run file="particle-filter/04_room.py" title="One, two and three posts" />
+
+<Walk n={6} src="particle-filter/room" caption="Particle positions after 20 steps. The ring is the robot." steps={[
+  { say: 'One post. The particles smear along an arc of equal distance.', alt: 'Dots strung along a curve through the robot.' },
+  { say: 'Two posts. The two rings cross in two places. Here one is outside the room, so the particles gather at the other.', alt: 'A tight clump of dots near the robot.' },
+  { say: 'Three posts pin it down further.', alt: 'A still tighter clump on the robot.' },
+]} />
+
+The price is computing time. Every particle is moved and weighed every step, so the work grows in proportion to the number of particles. The number needed grows quickly with the number of state variables: covering a line with particles a few centimetres apart takes a few hundred, but covering positions and headings takes far more. Particle filters suit low-dimensional problems such as finding a robot's pose on a map. For a smooth, well-known start, an extended Kalman filter does the job at a fraction of the cost.
+
+<Example k="4.1" title="Counting the work" problem="1000 particles, 3 posts, 20 steps a second. How many likelihoods are computed each second?" steps={[{ do: 'Per step', math: '1000 × 3 = 3000' }, { do: 'Per second', math: '3000 × 20 = 60,000' }]} answer="60,000 a second. Plain Python may manage this, but more particles or a full laser scan quickly need compiled code or array operations." />
+
+<Turn id="particle-filter:t4" />
+
+</Part>
+
+<Meet interview="“When would you use a particle filter instead of a Kalman filter?” When the belief may have several peaks or the start is unknown, or the models are strongly curved. Explain predict, weigh, resample, and name the failures: too few particles, impoverishment and the kidnapped robot." job="Before a localisation filter steers a robot, check how it behaves after you lift the robot and put it down elsewhere. Cut motor power while you lift and carry it. Set it down, step clear, then restore power and drive slowly on a clear floor with the switch in reach, watching whether the estimate recovers. Treat a sharp-looking answer with suspicion until it has been checked against the world.">
+
+Finding a robot on a full map uses the same loop. The programs and lab here are simulations with invented numbers.
+
+</Meet>

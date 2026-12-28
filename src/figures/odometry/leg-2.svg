@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="240.0" x2="580.0" y2="240.0"/>
+<line class="accent" x1="320.0" y1="62.7" x2="335.6" y2="151.4"/>
+<line class="accent" x1="335.6" y1="151.4" x2="320.0" y2="240.0"/>
+<rect class="soft" x="275.0" y="32.73460445780256" width="90" height="30" rx="6"/>
+<circle class="fill-ink" cx="320.0" cy="62.7" r="6"/>
+<circle class="fill-ink" cx="335.6" cy="151.4" r="4"/>
+<circle class="fill-ink" cx="320.0" cy="240.0" r="6"/>
+<text class="dim" x="320.0" y="264.0" text-anchor="middle">planted foot</text>
+<text class="t-accent" x="40.0" y="24.0" text-anchor="start">the joints turn; the foot has not moved</text>
+</svg>

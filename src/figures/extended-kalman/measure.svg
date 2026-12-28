@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="180.0" y1="220.0" x2="440.0" y2="70.0"/>
+<line class="accent" x1="180.0" y1="220.0" x2="327.7" y2="194.0"/>
+<path class="accent" d="M321.5 198.9 L327.7 194.0 L320.1 191.4"/>
+<circle class="box" cx="180.0" cy="220.0" r="18"/>
+<circle class="soft" cx="440.0" cy="70.0" r="12"/>
+<path class="second" d="M248.9 207.8 L248.7 206.6 L248.5 205.4 L248.2 204.3 L247.9 203.1 L247.6 201.9 L247.3 200.7 L246.9 199.5 L246.6 198.4 L246.2 197.2 L245.8 196.1 L245.4 194.9 L244.9 193.8 L244.4 192.7 L244.0 191.5 L243.4 190.4 L242.9 189.3 L242.4 188.2 L241.8 187.2 L241.2 186.1 L240.6 185.0"/>
+<text x="460.0" y="74.0" text-anchor="start">post, position known</text>
+<text x="155.0" y="260.0" text-anchor="start">robot at (x, y)</text>
+<text class="dim" x="330.0" y="130.0" text-anchor="end">range r</text>
+<text class="t-second" x="262.0" y="180.0" text-anchor="start">bearing b</text>
+<text class="t-accent" x="335.0" y="200.0" text-anchor="start">heading</text>
+</svg>

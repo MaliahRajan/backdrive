@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<path class="line dash" d="M195.0 295.0 L445.0 295.0 L445.0 45.0 L195.0 45.0 L195.0 295.0"/>
+<path class="accent" d="M195.0 295.0 L445.5 291.9 L445.5 291.9 L441.5 41.4 L441.5 41.4 L191.1 46.2 L191.0 46.3 L196.8 296.7 L196.8 296.7"/>
+<circle class="fill-ink" cx="195.0" cy="295.0" r="5"/>
+<circle class="box" cx="196.8" cy="296.7" r="6"/>
+<text class="t-accent" x="320.0" y="18.0" text-anchor="middle">ruler numbers, turning left: nearly closes</text>
+<text x="462.0" y="150.0" text-anchor="start">misses the start by 1.0 cm</text>
+<text class="dim" x="462.0" y="176.0" text-anchor="start">dashed: what the</text>
+<text class="dim" x="462.0" y="194.0" text-anchor="start">robot believes</text>
+<text class="dim" x="462.0" y="212.0" text-anchor="start">dot: the start</text>
+</svg>

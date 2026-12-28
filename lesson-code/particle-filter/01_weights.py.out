@@ -1,0 +1,10 @@
+particle  at door  weight
+     0.4  False    0.031
+     1.1  True     0.281
+     2.4  True     0.281
+     3.3  False    0.031
+     4.8  False    0.031
+     5.9  True     0.281
+     7.7  False    0.031
+     9.2  False    0.031
+after resampling: [1.1, 1.1, 1.1, 2.4, 2.4, 5.9, 5.9, 5.9]

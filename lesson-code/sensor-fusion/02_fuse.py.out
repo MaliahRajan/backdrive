@@ -1,0 +1,5 @@
+setup                          position cm   heading error deg
+wheels only                           162.3                71.9
+wheels and gyro                        10.8                 2.8
+wheels, gyro and position fixes         4.5                 1.1
+wheels and position fixes              19.5                -1.2

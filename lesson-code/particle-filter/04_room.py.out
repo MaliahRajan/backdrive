@@ -1,0 +1,6 @@
+typical distance of the particles from the robot, m
+step  one post  two posts  three posts
+   1      0.65       0.18         0.15
+   5      0.99       0.17         0.04
+  10      1.07       0.09         0.08
+  20      1.21       0.08         0.06

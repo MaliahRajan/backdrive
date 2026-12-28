@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="255.0" y="30.0" text-anchor="middle">speed</text>
+<text class="t-accent" x="395.0" y="30.0" text-anchor="middle">turn rate</text>
+<text class="t-accent" x="535.0" y="30.0" text-anchor="middle">position</text>
+<text x="16.0" y="82.0" text-anchor="start">wheel encoders</text>
+<rect class="soft" x="190" y="50" width="132" height="48" rx="8"/>
+<text x="256.0" y="78.0" text-anchor="middle">good</text>
+<rect class="box" x="330" y="50" width="132" height="48" rx="8"/>
+<text x="396.0" y="78.0" text-anchor="middle">poor when slipping</text>
+<rect class="box" x="470" y="50" width="132" height="48" rx="8"/>
+<text x="536.0" y="78.0" text-anchor="middle">none</text>
+<text x="16.0" y="144.0" text-anchor="start">gyroscope</text>
+<rect class="box" x="190" y="112" width="132" height="48" rx="8"/>
+<text x="256.0" y="140.0" text-anchor="middle">none</text>
+<rect class="soft" x="330" y="112" width="132" height="48" rx="8"/>
+<text x="396.0" y="140.0" text-anchor="middle">good, small bias</text>
+<rect class="box" x="470" y="112" width="132" height="48" rx="8"/>
+<text x="536.0" y="140.0" text-anchor="middle">none</text>
+<text x="16.0" y="206.0" text-anchor="start">position fix</text>
+<rect class="box" x="190" y="174" width="132" height="48" rx="8"/>
+<text x="256.0" y="202.0" text-anchor="middle">none</text>
+<rect class="box" x="330" y="174" width="132" height="48" rx="8"/>
+<text x="396.0" y="202.0" text-anchor="middle">only over time</text>
+<rect class="soft" x="470" y="174" width="132" height="48" rx="8"/>
+<text x="536.0" y="202.0" text-anchor="middle">good, but rare</text>
+</svg>

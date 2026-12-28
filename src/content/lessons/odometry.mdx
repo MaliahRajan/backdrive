@@ -1,0 +1,219 @@
+---
+full: true
+title: "Wheel and leg"
+em: "odometry"
+summary: "Add up your own steps to know where you are, find out why the sum drifts, and shrink the part of the drift you can."
+minutes: 40
+parts:
+  - { title: "From counts to distance", goal: "Turn two encoder counts into a distance driven and an angle turned." }
+  - { title: "Adding up the pose", goal: "Update position and heading from each small step, reading after reading." }
+  - { title: "Where the drift comes from", goal: "Separate steady errors from random ones, and calibrate away the steady ones." }
+  - { title: "Odometry on legs", goal: "Use a planted foot to work out how far the body has moved." }
+remember:
+  - "Odometry adds up measured movement. It never looks at the room."
+  - "Each reading gives a distance for the middle of the robot and a turn."
+  - "A heading error bends everything that comes after it."
+  - "Calibration shrinks steady errors. Slip is different every time and stays."
+recap:
+  - { head: "One reading", points: ["left, right = counts × distance per count", "ds = (left + right) / 2", "turn = (right − left) / W"] }
+  - { head: "Pose", points: ["Move ds along heading + turn / 2", "Then add turn to the heading", "Read often"] }
+  - { head: "Errors", points: ["Steady: wheel size, wheel spacing", "Random: slip, bumps", "Test turning both ways"] }
+  - { head: "Legs", points: ["The planted foot is the fixed point", "Body motion = change of foot position, reversed", "A sliding foot breaks it"] }
+glossary:
+  - { term: "Odometry", def: "Working out the robot’s pose by adding up its measured movement, such as the turning of its wheels." }
+  - { term: "Drift", def: "An error that builds up for as long as you go on adding up measurements." }
+  - { term: "Systematic error", def: "An error with a steady cause, which comes out the same way each time the same move is made." }
+  - { term: "Stance foot", def: "A foot that is on the ground and carrying weight, as opposed to one swinging forwards." }
+tryIt:
+  need: ["Python 3, no extra packages", "The four programs shown on this page, saved in one folder"]
+  look: ["In 02_square.py, set RIGHT_BIGGER to 0 and see which row of the table now closes", "In 03_slip.py, add a typical slip of 0.02 to the list [0.002, 0.01, 0.03] and see where its typical miss falls", "In 04_legs.py, let the foot slip in two steps instead of one"]
+watch:
+  - { title: "Modern Robotics, Chapter 13.4: Odometry", url: "https://www.youtube.com/watch?v=eQ9E0Zvp9jw", by: "Northwestern Robotics", note: "The same pose update written with matrices, for several kinds of wheeled robot." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Section 13.4 derives odometry and says why it should be combined with other sensors." }
+  - { title: "ros2_controllers: wheeled mobile robot kinematics", url: "https://control.ros.org/rolling/doc/ros2_controllers/doc/mobile_robot_kinematics.html", note: "The odometry formulas used by ROS 2 drive controllers." }
+  - { title: "ROS 2 message source: nav_msgs/Odometry", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/nav_msgs/msg/Odometry.msg", note: "How ROS 2 passes on a pose and speed estimate, each with its doubt." }
+  - { title: "Hartley and others: contact-aided filtering for legged robots", url: "https://arxiv.org/abs/1805.10410", note: "A research paper that treats the foot on the ground as still, apart from random slip. Heavy going, but it shows the idea in real use." }
+---
+
+You send a small robot round a square on the kitchen floor: one metre forwards, a quarter turn left, and the same three more times. Its program watches the wheel [encoders](/lessons/encoders) and stops each move at exactly the right count. When it finishes, it reports that it is back where it started, to a fraction of a millimetre.
+
+It is not. It is several centimetres away, sometimes more, facing slightly the wrong way. The program did nothing wrong with the numbers it had. The trouble is in what the numbers can and cannot say. Try it.
+
+<Lab id="est-odometry" title="Try it first: drive the square" note="A simulated robot whose wheels are not quite the sizes the program believes. The square is 1 m on each side. Not run on hardware." />
+
+Turning one way, the robot almost closed the square. Turning the other way with the same program, it missed badly. By the end of this lesson you will know why, and how the second run exposes what the first one hides.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+[Wheeled robots](/lessons/wheeled-robots) showed where a pair of wheel speeds takes a robot. Now we run that backwards. The wheels report how far they have turned, and the program works out where the robot must have gone. This is **odometry**.
+
+<Term name="Odometry">Working out the robot’s pose by adding up its measured movement, such as the turning of its wheels.</Term>
+
+The word **pose**, from the transforms lesson, means position and heading together. On a flat floor that is three numbers: x, y and θ. Odometry is the wheeled robot's usual form of dead reckoning.
+
+Start with one wheel. Its encoder gives a count that goes up as the wheel turns forwards and down as it turns backwards. If one turn of the wheel is N counts and the wheel has radius r, then the wheel rolls its own circumference, 2πr, in N counts:
+
+distance per count = 2πr / N
+
+Our robot has wheels of radius 3 cm and 2000 counts per turn, so one count is 2π × 30 mm / 2000 = 0.094 mm. Multiply the **change** in a count since the last reading by this figure and you have the distance that wheel rolled.
+
+Note the word change. The encoder holds a running total, and the program keeps the previous total so it can subtract. A small counter that rolls over needs care, as in the encoders lesson.
+
+Two wheels give two distances, `d_left` and `d_right`. From them come two more useful numbers:
+
+ds = (d_left + d_right) / 2<br />
+turn = (d_right − d_left) / W
+
+Here `ds` is how far the point midway between the wheels moved, `turn` is how much the robot rotated in radians (anticlockwise positive), and W is the distance between the wheels. These are the speed and turn-rate formulas from wheeled robots, with distances in place of speeds.
+
+<Predict q="The left encoder moved by 500 counts and the right by minus 500. What are ds and turn?">
+
+**ds is zero and turn is not.** The wheels rolled equal distances in opposite directions, so the middle stayed put while the robot spun on the spot. The left wheel went forwards and the right backwards, so the turn is negative, which is clockwise.
+
+</Predict>
+
+<Walk n={1} src="odometry/wheels" caption="From two counts to one step." steps={[
+  { say: 'Since the last reading the left count rose by 849 and the right by 1273.', alt: 'Two lines, the right one longer than the left, labelled with counts.' },
+  { say: 'Multiplied by the distance per count, these are 80 mm and 120 mm.', alt: 'The same two lines labelled 80 and 120 millimetres.' },
+  { say: 'The middle went 100 mm. The 40 mm difference over the 160 mm spacing is a turn of 0.25 rad.', alt: 'The two lines with the distance and turn written below.' },
+]} />
+
+<Example k="1.1" title="From counts to a step" problem="Since the last reading the left count rose by 849 and the right count by 1273. One count is 0.09425 mm and W = 160 mm. Find ds and turn." steps={[{ do: 'Left distance', math: '849 × 0.09425 = 80.0 mm' }, { do: 'Right distance', math: '1273 × 0.09425 = 120.0 mm' }, { do: 'Distance of the middle', math: '(80 + 120) / 2 = 100 mm' }, { do: 'Turn', math: '(120 − 80) / 160 = 0.25 rad, about 14.3°' }]} answer="The robot went 100 mm and turned 14.3° to the left." />
+
+<Turn id="odometry:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Now keep a pose and add each step to it. The robot faced θ at the start of the step and θ + turn at the end. A good single direction for the straight step is the one half way between:
+
+middle = θ + turn / 2<br />
+x = x + ds × cos(middle)<br />
+y = y + ds × sin(middle)<br />
+θ = θ + turn
+
+The order matters. Work out `middle` from the old heading, move, and only then change the heading.
+
+This is an approximation. The true path between two readings is an arc, and the straight line joining its ends is a little shorter than the arc itself. The wheeled-robots lesson gave the exact arc formula. For the short steps of a robot read many times a second the difference is far smaller than the other errors on this page. When `turn` is large because readings are rare, the difference grows, so read the encoders often and at a regular rate.
+
+<Walk n={2} src="odometry/step" caption="One reading's worth of movement." steps={[
+  { say: 'The pose before: a position and a heading θ. The robot really moves along a short arc.', alt: 'A robot with a heading arrow at the start of a dashed arc.' },
+  { say: 'Odometry treats the move as a straight step of length ds, pointed half way between the old heading and the new one.', alt: 'A long blue arrow from the start towards the end of the arc.' },
+  { say: 'At the end the robot faces the old heading plus the whole turn.', alt: 'The robot at the far end of the arc with a new heading arrow.' },
+]} />
+
+<Run file="odometry/01_counts.py" title="Counts in, pose out" />
+
+Save the program as <code>01_counts.py</code> and type <code>python3 01_counts.py</code> (on Windows, <code>py 01_counts.py</code>). Follow the third line of its table. The heading was 14.3° and the step turned another 14.3°, so the program moved 0.1 m at 21.5°.
+
+<Predict q="At the third reading the program's heading is wrong by 2 degrees, and every later reading is perfect. Is the position error after that fixed, or does it keep growing?">
+
+**It keeps growing.** Every later step is laid down 2° off. After 1 m of further driving that is about 1 m × 0.035 rad = 3.5 cm sideways, and after 10 m it is 35 cm. An error in distance stays the size it was made. An error in heading is carried forwards.
+
+</Predict>
+
+The pose is a running sum, so nothing in it ever pulls a wrong value back. An error that builds up like this is called **drift**. You met it in the IMU lesson, where a gyroscope's bias was added up into a growing angle.
+
+<Term name="Drift">An error that builds up for as long as you go on adding up measurements.</Term>
+
+<Figure n={3} src="odometry/chain" alt="A chain of four boxes: counts, metres, distance and turn, pose." caption="Odometry is a one-way chain. No box in it receives anything from the room." />
+
+In ROS 2 the result is usually passed on as a `nav_msgs/Odometry` message. It holds the pose and speeds, each with a table saying how much to doubt it. ROS calls the fixed frame in which odometry reports the pose `odom`, as in the ROS 2 transforms lesson. Poses in that frame change smoothly but may be a long way from the truth after a long drive.
+
+<Example k="2.1" title="Update by hand" problem="The pose is x = 1.000 m, y = 0.500 m, θ = 90°. The next step has ds = 0.200 m and turn = 10°. Find the new pose." steps={[{ do: 'Heading half way', math: '90 + 10 / 2 = 95°' }, { do: 'Change in x', math: '0.200 × cos 95° = −0.017 m' }, { do: 'Change in y', math: '0.200 × sin 95° = 0.199 m' }, { do: 'New heading', math: '90 + 10 = 100°' }]} answer="About x = 0.983 m, y = 0.699 m, facing 100°." />
+
+<Turn id="odometry:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Why did the lab's robot miss? Its program assumed two things that were slightly false: that both wheels had the same radius, and that W was the 16.00 cm that a ruler shows. In the simulation the right wheel is 0.4% bigger and the effective spacing is 16.25 cm. Soft tyres touch over some width, so they seldom turn about the ruler's point.
+
+Errors like these are the same on every run.
+
+<Term name="Systematic error">An error with a steady cause, which comes out the same way each time the same move is made.</Term>
+
+The two faults do different damage. A wrong W spoils every **turn**: here each "90 degrees" is really about 88.6 degrees, whichever way you turn. Unequal wheels spoil every **straight line**: it curves gently towards the smaller wheel, always the same way. Turning left round the square, the two nearly cancel. Turning right, they add.
+
+<Predict q="You test your robot by driving squares only to the left, and it comes back within 1 cm. Is the odometry good?">
+
+**You cannot tell.** Two wrong numbers can hide each other in one direction. Run the same square to the right before believing it.
+
+</Predict>
+
+<Walk n={4} src="odometry/square" caption="The same robot and floor. Only the direction and the program's two numbers change." steps={[
+  { say: 'Ruler numbers, turning left. The errors cancel and the square nearly closes.', alt: 'A dashed square and a blue path that almost matches it, ending near the start.' },
+  { say: 'Ruler numbers, turning right. The same errors add up.', alt: 'A blue path that leans away from the dashed square and ends well away from the start.' },
+  { say: 'Calibrated numbers, turning right. The path lies on the square.', alt: 'A blue path lying on the dashed square.' },
+]} />
+
+The program below tries four pairs of numbers. Each move follows the exact arc and ends when the count the **program** expects is reached. The line `if __name__ == "__main__":` means "do this only when the file is run directly", so the next program can borrow its functions quietly.
+
+<Run file="odometry/02_square.py" title="Four pairs of numbers, both directions" />
+
+In the middle rows, fixing only one number helps one direction and hurts the other. **Calibration** means measuring the real robot and putting the measured values into the program. The wheeled-robots lesson gave a method: fix the wheel radius with a straight run and a tape, then fix W with spins. That method does not find a difference between the wheels. For that, command a long straight run and measure how far sideways it ends. If it ends to the left, the right wheel is bigger than the program thinks: raise its radius a little until the run is straight, then set W again. Finish with the square, both ways.
+
+Calibration cannot touch other errors, which differ each time: a wheel slipping on dust, or one side travelling further over a cable.
+
+<Predict q="The robot is perfectly calibrated and the floor makes each wheel lose between nothing and a few per cent at random. Does driving the square twice give the same miss?">
+
+**No.** Each run draws different slips, so it ends somewhere different. Only a typical size of miss can be given.
+
+</Predict>
+
+The third program drives the calibrated square 1000 times with random slip. `random.Random(seed)` makes a random number generator that gives the same series every time for the same seed, and `rng.gauss` draws from a bell-shaped spread. `importlib.import_module` loads the second program, whose name begins with a digit and so cannot be written after a plain `import`.
+
+<Run file="odometry/03_slip.py" title="A thousand squares on a slippery floor" />
+
+<Figure n={5} src="odometry/spread" alt="A scatter of 300 end points spread around the start, mostly within 20 centimetres." caption="Each dot is where one run of the calibrated square ended, with slip of about 1%. The robot believed every time that it was at the centre." />
+
+A typical slip of 1% gave a typical miss of nearly 10 cm over 4 m with four turns, and the worst run about three times that. Odometry is good over short distances, not long ones. So correct it now and then with something that looks outwards, such as a camera.
+
+<Example k="3.1" title="Which fault is it?" problem="A robot is told to drive 2 m straight. It arrives at the right distance but 8 cm to the left of the line. Then, told to spin once, it turns the right amount. What do you suspect?" steps={[{ do: 'Distance is right, so the average wheel radius is about right' }, { do: 'It curves left, so the right wheel travels further than the left' }, { do: 'The spin is right, so W is about right' }, { do: 'Check', math: 'repeat the run twice more: the same drift means a steady cause', why: 'Slip would vary; a wheel size would not.' }]} answer="Unequal wheels: the right one is effectively bigger, or the left tyre is worn or soft." />
+
+<Turn id="odometry:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+A walking robot has no wheels to count. It does have joint encoders, and it has feet that stay put while they carry weight. A foot in that state is the **stance foot**.
+
+<Term name="Stance foot">A foot that is on the ground and carrying weight, as opposed to one swinging forwards.</Term>
+
+From the joint angles and the link lengths you can work out where the foot is **relative to the body**, using [forward kinematics](/lessons/forward-kinematics). If the foot has not moved on the floor, then any change in that relative position must be the body moving, the opposite way.
+
+<Walk n={6} src="odometry/leg" caption="One step, seen from the side. The foot is the fixed point." steps={[
+  { say: 'The foot lands ahead of the hip.', alt: 'A two-link leg reaching forwards to a foot on the ground.' },
+  { say: 'The joints turn. The foot stays, so the hip travels forwards over it.', alt: 'The leg nearly upright above the same foot.' },
+  { say: 'Just before lifting, the foot is behind the hip.', alt: 'The leg reaching backwards to the same foot, with the hip further forwards.' },
+]} />
+
+Add up the moves of each stance in turn. When the other foot lands, start measuring from it. This is leg odometry, and it has the same shape as wheel odometry: small measured moves added into a running pose.
+
+<Predict q="A foot slides 2 cm backwards on a tile during one step. What does the program think happened?">
+
+**That the body moved 2 cm further than it did.** The program sees the foot move back relative to the hip and credits all of it to the body. Nothing in the joint angles says the foot slid.
+
+</Predict>
+
+The fourth program uses a leg with two 10 cm links. The hip angle is measured from straight down, positive forwards, and the knee angle is measured from the thigh. In the third step the planted foot slides.
+
+<Run file="odometry/04_legs.py" title="Four steps and one slide" />
+
+From step 3 onwards the guess stays 2 cm ahead of the truth, and it will stay wrong for ever. A real walking robot also has to decide **which** foot is down, from touch switches or motor current. A wrong decision treats a swinging foot as fixed and can be very wrong. Its body also tips and turns, so the calculation is done in three dimensions, with an IMU giving the body's tilt. The research paper linked below treats the contact point as still, apart from some random slip, and blends that with the IMU in a filter. 
+
+<Example k="4.1" title="One stance" problem="At landing, the foot is 4.2 cm ahead of the hip. Just before lifting, it is 6.0 cm behind. How far did the body move?" steps={[{ do: 'Positions relative to the hip', math: 'landing +4.2 cm, lifting −6.0 cm' }, { do: 'Change', math: '−6.0 − 4.2 = −10.2 cm' }, { do: 'Reverse it', why: 'The foot stayed still, so the body did the moving.' }]} answer="10.2 cm forwards." />
+
+<Turn id="odometry:t4" />
+
+</Part>
+
+<Meet interview="“Your robot’s odometry drifts. How do you find out why, and what do you do?” Separate steady errors from random ones by repeating a run. Calibrate wheel radius and spacing, test both turning directions, and say that slip cannot be calibrated, so long drives need an outside reference." job="Do calibration runs on clear floor at low speed, with the power switch within reach and nothing the robot can fall from. Log the raw counts as well as the pose, so that you can replay a run with different numbers without driving again. The programs and lab on this page are simulations and were not run on a robot.">
+
+The next lessons deal with combining odometry with sensors that look at the world. Odometry tells you how you moved, and a sensor tells you something about where you are. Each covers a weakness of the other.
+
+</Meet>

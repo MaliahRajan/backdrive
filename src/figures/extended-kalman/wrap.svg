@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="80.0" y1="110.0" x2="560.0" y2="110.0"/>
+<line class="line" x1="80.0" y1="104.0" x2="80.0" y2="116.0"/>
+<text class="dim" x="80.0" y="138.0" text-anchor="middle">-180</text>
+<line class="line" x1="200.0" y1="104.0" x2="200.0" y2="116.0"/>
+<text class="dim" x="200.0" y="138.0" text-anchor="middle">-90</text>
+<line class="line" x1="320.0" y1="104.0" x2="320.0" y2="116.0"/>
+<text class="dim" x="320.0" y="138.0" text-anchor="middle">0</text>
+<line class="line" x1="440.0" y1="104.0" x2="440.0" y2="116.0"/>
+<text class="dim" x="440.0" y="138.0" text-anchor="middle">90</text>
+<line class="line" x1="560.0" y1="104.0" x2="560.0" y2="116.0"/>
+<text class="dim" x="560.0" y="138.0" text-anchor="middle">180</text>
+<circle class="fill-ink" cx="557.3" cy="110.0" r="6"/>
+<text class="t-accent" x="557.3" y="80.0" text-anchor="middle">reading +178</text>
+<circle class="fill-ink" cx="81.3" cy="110.0" r="6"/>
+<text class="t-second" x="81.3" y="60.0" text-anchor="middle">expected -179</text>
+<text x="320.0" y="180.0" text-anchor="middle">straight subtraction: +357 degrees. The true difference: -3 degrees.</text>
+<text class="dim" x="320.0" y="205.0" text-anchor="middle">-180 and +180 are the same direction, straight behind</text>
+</svg>

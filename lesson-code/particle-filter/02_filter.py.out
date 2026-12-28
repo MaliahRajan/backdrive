@@ -1,0 +1,11 @@
+step  truth  reads     share within 0.5 m
+   3   1.41  no door     0.22
+   6   2.90  no door     0.65
+   9   4.41  no door     0.75
+  12   5.98  door        0.84
+  15   7.53  no door     0.94
+  18   9.13  no door     0.91
+  21   0.55  no door     0.94
+  24   2.07  no door     0.97
+  27   3.53  no door     0.99
+  30   5.11  no door     0.99

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="209.0" y="153.1" width="9" height="1.9" rx="1"/>
+<rect class="soft" x="220.2" y="115.2" width="9" height="39.8" rx="1"/>
+<rect class="soft" x="231.4" y="55.0" width="9" height="100.0" rx="1"/>
+<rect class="soft" x="242.6" y="104.5" width="9" height="50.5" rx="1"/>
+<rect class="soft" x="253.8" y="154.0" width="9" height="1.0" rx="1"/>
+<rect class="soft" x="511.4" y="154.0" width="9" height="1.0" rx="1"/>
+<line class="line" x1="40.0" y1="155.0" x2="600.0" y2="155.0"/>
+<line class="accent" x1="82.0" y1="161.0" x2="110.0" y2="161.0"/>
+<text class="t-accent" x="96.0" y="181.0" text-anchor="middle">door</text>
+<line class="accent" x1="166.0" y1="161.0" x2="194.0" y2="161.0"/>
+<text class="t-accent" x="180.0" y="181.0" text-anchor="middle">door</text>
+<line class="accent" x1="362.0" y1="161.0" x2="390.0" y2="161.0"/>
+<text class="t-accent" x="376.0" y="181.0" text-anchor="middle">door</text>
+<circle class="fill-ink" cx="237.5" cy="199.0" r="6"/>
+<text class="t-accent" x="320.0" y="22.0" text-anchor="middle">after 27 steps: one tight cluster</text>
+<text class="dim" x="620.0" y="44.0" text-anchor="end">black dot: the robot</text>
+</svg>

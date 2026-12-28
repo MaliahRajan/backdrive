@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="24" width="196.0" height="56" rx="8"/>
+<text x="106.0" y="52.0" text-anchor="middle">move</text>
+<text class="dim" x="106.0" y="69.0" text-anchor="middle">each particle, with noise</text>
+<rect class="box" x="222.0" y="24" width="196.0" height="56" rx="8"/>
+<text x="320.0" y="52.0" text-anchor="middle">weigh</text>
+<text class="dim" x="320.0" y="69.0" text-anchor="middle">likelihood of the reading</text>
+<line class="line" x1="206.0" y1="52.0" x2="220.0" y2="52.0"/>
+<path class="line" d="M215.6 54.4 L220.0 52.0 L215.6 49.6"/>
+<rect class="soft" x="436.0" y="24" width="196.0" height="56" rx="8"/>
+<text x="534.0" y="52.0" text-anchor="middle">resample</text>
+<text class="dim" x="534.0" y="69.0" text-anchor="middle">copy in proportion</text>
+<line class="line" x1="420.0" y1="52.0" x2="434.0" y2="52.0"/>
+<path class="line" d="M429.6 54.4 L434.0 52.0 L429.6 49.6"/>
+<line class="line dash" x1="540.0" y1="90.0" x2="100.0" y2="90.0"/>
+<path class="line dash" d="M107.0 86.2 L100.0 90.0 L107.0 93.8"/>
+<text class="dim" x="320.0" y="122.0" text-anchor="middle">the new set goes round again</text>
+</svg>

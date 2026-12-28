@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="120.0" x2="580.0" y2="120.0"/>
+<text class="t-accent" x="320.0" y="24.0" text-anchor="middle">used as if new, it pulls the estimate back</text>
+<circle class="soft" cx="200.0" cy="120.0" r="7"/>
+<text class="dim" x="200.0" y="150.0" text-anchor="middle">fix: robot was here</text>
+<circle class="box" cx="380.0" cy="120.0" r="10"/>
+<text class="dim" x="380.0" y="150.0" text-anchor="middle">robot is here now</text>
+<line class="second" x1="370.0" y1="90.0" x2="230.0" y2="90.0"/>
+<path class="second" d="M237.0 86.2 L230.0 90.0 L237.0 93.8"/>
+<text class="t-second" x="300.0" y="76.0" text-anchor="middle">wrong correction</text>
+<text class="dim" x="580.0" y="176.0" text-anchor="end">driving to the right</text>
+</svg>

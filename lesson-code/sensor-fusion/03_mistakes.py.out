@@ -1,0 +1,5 @@
+setup                                   position cm   heading error deg
+honest: wheel turn sd 0.2                        4.5                 1.1
+too sure: wheel turn sd 0.002                   89.1                58.7
+fixes 1 s old, treated as new                   14.9                 5.5
+fixes 2 s old, treated as new                   34.7                 8.3

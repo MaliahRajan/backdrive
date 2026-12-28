@@ -1,0 +1,6 @@
+p = 3.296 x + 0.5310 v
+kv / kx = 0.1611 s      1 / omega = 0.1683 s
+push 0.2 m/s (capture point 3.4 cm): ends at  0.0 cm, largest p  7.0 cm
+push 0.4 m/s (capture point 6.7 cm): ends at  0.0 cm, largest p  7.0 cm
+push 0.5 m/s (capture point 8.4 cm): falls
+push 0.5 m/s with no foot limit: ends at  0.0 cm, largest p 26.5 cm

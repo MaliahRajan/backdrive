@@ -1,0 +1,17 @@
+Push: 0.3 m/s from standing. Capture point 5.05 cm ahead of the ankle.
+p short of it, 3 cm
+  t = 0.0 s   x =   0.00 cm   speed =   30.0 cm/s
+  t = 0.2 s   x =   5.14 cm   speed =   27.3 cm/s
+  t = 0.4 s   x =  13.66 cm   speed =   67.8 cm/s
+  t = 0.8 s   x = 121.72 cm   speed =  705.7 cm/s
+p exactly on it
+  t = 0.0 s   x =   0.00 cm   speed =   30.0 cm/s
+  t = 0.2 s   x =   3.51 cm   speed =    9.1 cm/s
+  t = 0.4 s   x =   4.58 cm   speed =    2.8 cm/s
+  t = 0.8 s   x =   5.01 cm   speed =    0.3 cm/s
+p past it, 7 cm
+  t = 0.0 s   x =   0.00 cm   speed =   30.0 cm/s
+  t = 0.2 s   x =   1.97 cm   speed =   -8.1 cm/s
+  t = 0.4 s   x =  -4.05 cm   speed =  -59.0 cm/s
+  t = 0.8 s   x = -105.99 cm   speed = -670.6 cm/s
+Largest speed the foot can stop: 0.416 m/s, a push of 2.29 N·s

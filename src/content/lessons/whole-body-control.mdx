@@ -1,0 +1,231 @@
+---
+full: true
+title: "Whole-body"
+em: "control"
+summary: "One body has to balance, reach and hold itself up at once. Give every joint to all the jobs, and decide in advance which job wins."
+minutes: 45
+parts:
+  - { title: "Spare freedom", goal: "Find the joint motions that leave one quantity unchanged." }
+  - { title: "Which job comes first", goal: "Stack tasks by priority and compare that with a weighted sum." }
+  - { title: "Limits and the floor", goal: "Add joint limits, and check that the floor can give the forces a motion needs." }
+remember:
+  - "A task is something the robot should make true, written as a quantity and the value wanted for it."
+  - "The null space holds the joint motions that leave a task unchanged."
+  - "With strict priority, a lower task can only use what higher tasks leave free."
+  - "A plan is possible only if the floor can push, without pulling or slipping, to produce it."
+recap:
+  - { head: "Tasks", points: ["Each has a Jacobian", "N = I − J⁺J", "Spare freedom goes to the next task"] }
+  - { head: "Sharing", points: ["Weighted sum: everything compromises", "Priority: the top task is kept", "Order is a design decision"] }
+  - { head: "Reality", points: ["Joint limits as bounds in a QP", "Floor pushes only", "Friction and the foot limit acceleration"] }
+glossary:
+  - { term: "Task", def: "Something the robot should make true, given as a quantity computed from its state and the value wanted for that quantity." }
+  - { term: "Null space", def: "All the joint motions that, to first order, leave a given task's quantity unchanged." }
+  - { term: "Task priority", def: "A ranking of tasks in which a lower one may only use the freedom that higher ones leave over." }
+  - { term: "Whole-body control", def: "Choosing the motion or forces of all a robot's joints together so that several tasks and limits are handled at once." }
+tryIt:
+  need: ["A clear patch of wall, and a light, unbreakable cup on the floor", "Python 3 with NumPy and SciPy", "The shared file _body.py and the four programs on this page, in one folder"]
+  look: ["Clear the space in front, stand with your heels and back against a wall and reach slowly towards the cup, ready to step; skip this if you are unsteady on your feet", "Change the weight in 02_priority.py and watch which error moves"]
+watch:
+  - { title: "Null Space Optimization for Humanoid/Collaborative Robots-II, Lecture-16", url: "https://www.youtube.com/watch?v=vPyzOHhfhDg", by: "Prof. G.C Nandi", note: "A university lecture on using the null space. It goes further than this lesson." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapters 5 and 6 describe redundant robots and their internal motions." }
+  - { title: "Recursive Hierarchical Projection for Whole-Body Control with Task Priority Transition", url: "https://arxiv.org/abs/2109.07236", note: "Sets out weights, null space projectors and quadratic programmes as the ways of ranking tasks." }
+  - { title: "Underactuated Robotics: humanoids", url: "https://underactuated.csail.mit.edu/humanoids.html", note: "What forces a floor can give, including friction and the centre of pressure." }
+---
+
+The robot has learned to stand, to take a step and to walk. Now you ask it to hand you a cup from the far side of the table. You solve the inverse kinematics of the arm, as in the lesson on numerical inverse kinematics, and it reaches beautifully. Then it falls over, because its arm, trunk and body moved forwards together and nobody told them about the feet.
+
+The reach and the balance are not separate problems for separate motors. Every joint affects both. Try to get the hand to a target and keep the robot upright at the same time.
+
+<Lab id="bal-wbc" title="Try it first: reach without falling" note="A side view of a 5.5 kg robot with four joints and no joint limits, solved as positions only. Nothing moves in time, and no real robot was used." />
+
+One method reaches any of these targets and may fall on its face. One gives up a bit of everything. One keeps its balance and lets the hand miss. The difference between them is the subject of **whole-body control**.
+
+<Term name="Whole-body control">Choosing the motion or forces of all a robot's joints together so that several tasks and limits are handled at once.</Term>
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Our robot is seen from the side and has four joints: ankle, knee, hip and shoulder. The links are a shank and thigh of 15 cm, a trunk and an arm of 20 cm, with masses of 1, 1, 3 and 0.5 kg. The foot, resting flat on the floor and not fastened to it, reaches 7 cm each way from the ankle, as before. Each joint is one degree of freedom, so there are four numbers to choose.
+
+<Figure n={1} src="whole-body-control/body" alt="A side view of a robot made of four lines from a foot: ankle, knee, hip, shoulder and hand, with a dashed vertical line under its centre of mass." caption="Four joints, and the two things we care about: the hand and the line under the centre of mass." />
+
+A **task** is something we want to be true, written as a quantity and its wanted value.
+
+<Term name="Task">Something the robot should make true, given as a quantity computed from its state and the value wanted for that quantity.</Term>
+
+We have two. **Balance**: the centre of mass should be 0 cm ahead of the ankle. That is one number. **Hand**: the hand should be at a target ahead and up. That is two numbers. Together they ask for three, and we have four joints to give. There is one to spare.
+
+Each task has its own Jacobian, the table from the Jacobian lesson of how the quantity changes when each joint turns. For balance it is a single row of four numbers. The programs compute it by nudging each joint a little each way, the central difference of the derivatives lesson.
+
+Now the key idea. Among all the ways of moving four joints, some leave the centre of mass exactly where it is: the hips go back a little while the arm goes forward, say. These motions form the **null space** of the balance task.
+
+<Term name="Null space">All the joint motions that, to first order, leave a given task's quantity unchanged.</Term>
+
+To first order means for small motions, since a Jacobian is a straight-line approximation. A matrix finds these motions. With J⁺ the pseudoinverse from the numerical inverse kinematics lesson,
+
+N = I − J⁺ J
+
+where I is the identity matrix. Give N any wished-for joint change and it returns the part that does not disturb the task. It is called a projector. Check it: J N = J − J J⁺ J = J − J = 0.
+
+<Predict q="The robot wants to bend its hip and arm by 10 degrees each. Passed through the balance projector N, which joints will move?">
+
+**All four.** The projector keeps as much of the wish as it can, 9.7 and 10 degrees, and turns the ankle by 1.4 degrees and the knee by 0.8, which carries the legs forwards to cancel the shift of mass. In this side view a positive angle turns anticlockwise, so a positive change at the hip tips the trunk back, and these two negative changes lean the legs forwards.
+
+</Predict>
+
+The programs share one file. Save it as `_body.py`, save each program beside it and run them with `python3 01_nullspace.py` (`python` on Windows), with NumPy and SciPy installed as for the last two lessons.
+
+```python
+"""A robot seen from the side: shank, thigh, trunk and arm, with the ankle at (0, 0).
+
+x is forwards and z is up, in metres. q holds four joint angles in radians:
+ankle, knee, hip and shoulder. The first is measured from the floor ahead,
+each of the others from the link before it.
+"""
+import numpy as np
+
+LENGTHS = np.array([0.15, 0.15, 0.20, 0.20])
+MASSES = np.array([1.0, 1.0, 3.0, 0.5])        # each at the middle of its link
+FOOT = 0.07                                    # the foot reaches this far each way
+START = np.radians([80.0, 20.0, -15.0, -145.0])
+
+
+def joints(q):
+    """Ankle, knee, hip, shoulder and hand positions, one per row."""
+    a = np.cumsum(q)
+    steps = np.column_stack((LENGTHS * np.cos(a), LENGTHS * np.sin(a)))
+    return np.vstack(([0.0, 0.0], np.cumsum(steps, axis=0)))
+
+
+def hand(q):
+    return joints(q)[-1]
+
+
+def com_x(q):
+    p = joints(q)
+    return MASSES @ ((p[:-1, 0] + p[1:, 0]) / 2) / MASSES.sum()
+
+
+def jac(f, q, h=1e-6):
+    """Jacobian of f at q by central differences, one column per joint."""
+    cols = [(np.atleast_1d(f(q + d)) - np.atleast_1d(f(q - d))) / (2 * h) for d in np.eye(4) * h]
+    return np.column_stack(cols)
+
+
+def pinv(J, damping=0.0):
+    """Damped least squares: Jt (J Jt + lambda^2 I)^-1."""
+    return J.T @ np.linalg.inv(J @ J.T + damping**2 * np.eye(len(J)))
+```
+
+<Run file="whole-body-control/01_nullspace.py" title="The same wish, with and without the projector" />
+
+Without the projector, the centre of mass moves 1 cm. With it, 0.3 mm, the small error of treating a curve as a straight line, and the hand has moved just as far.
+
+<Walk n={2} src="whole-body-control/null" caption="A wished-for bend of 25 degrees at hip and shoulder." steps={[
+  { say: 'The starting pose, with its centre of mass 1.6 cm ahead of the ankle.', alt: 'A robot standing almost upright with its arm down and forward.' },
+  { say: 'Obeying the wish as it stands moves the centre of mass back by 2.7 cm.', alt: 'The trunk tips back and the arm swings out.' },
+  { say: 'Through N, the ankle and knee help out and the centre of mass hardly moves.', alt: 'The same arm movement with the legs shifted to compensate.' },
+]} />
+
+<Example k="1.1" title="A projector for two joints" problem="A task's Jacobian is the single row J = (1, 1): the quantity changes by the sum of the two joint changes. Find N and apply it to the wish (0.2, 0)." steps={[{ do: 'Pseudoinverse of one row', math: 'J⁺ = J′ / (J J′) = (0.5, 0.5)′', why: 'The mark ′ is the transpose.' }, { do: 'N = I − J⁺ J', math: 'rows (0.5, −0.5) and (−0.5, 0.5)' }, { do: 'Apply it', math: 'N (0.2, 0)′ = (0.1, −0.1)′' }]} answer="(0.1, −0.1): one joint forward, the other back, so the sum does not change. Half the wish survives." />
+
+<Turn id="whole-body-control:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+There are two ways to make one set of joint changes serve two tasks.
+
+**Weighted sum.** Stack the balance row, multiplied by a weight, on top of the two hand rows, and solve all three together by damped least squares. Every task counts, the heavier ones more. When they cannot all be met, the error is shared out.
+
+**Strict priority.** Solve balance alone. Then solve the hand, but only with motions from the balance null space:
+
+Δq₁ = J_c⁺ e_c
+
+Δq = Δq₁ + (J_h N)⁺ (e_h − J_h Δq₁)
+
+Here J_c and e_c are the Jacobian and error of the centre of mass, J_h and e_h those of the hand. The second line asks what the hand still needs after the first step has had its effect, and finds it using J_h N, which is the hand's Jacobian restricted to motions that leave balance alone.
+
+<Term name="Task priority">A ranking of tasks in which a lower one may only use the freedom that higher ones leave over.</Term>
+
+As in numerical inverse kinematics, this is one step, and the program repeats it, limiting each step so that no joint turns more than 0.05 rad. The hand part is damped, so that a target out of reach does not produce a wild step.
+
+<Predict q="The hand target is 45 cm ahead, farther than a balanced robot can reach. With weight 1 on each task, what does the weighted sum do?">
+
+It **compromises on both**. The hand misses by 5 cm, and the centre of mass is 6 cm ahead: still just on the foot, with 1 cm to spare. Strict priority keeps the centre of mass at 0 and misses by 12.7 cm.
+
+</Predict>
+
+<Run file="whole-body-control/02_priority.py" title="Three ways to reach" />
+
+<Walk n={3} src="whole-body-control/priority" caption="The same target, 45 cm ahead and 20 cm up, three ways." steps={[
+  { say: 'Hand only: perfect reach, with the centre of mass 22 cm ahead of the ankle. It falls.', alt: 'The robot leans far forward and its hand is on the ring.' },
+  { say: 'Weighted: hips back, a small miss, the centre of mass near the toe.', alt: 'The knees bend backwards and the hand stops just short of the ring.' },
+  { say: 'Balance first: the centre of mass stays over the ankle and the hand stops well short.', alt: 'A deeper bend and a larger gap to the ring.' },
+]} />
+
+Look at the poses. The robot sticks its hips back as its arm goes forwards, as you do when reaching across a table. Nobody wrote a rule for that. It fell out of asking for balance and reach together.
+
+<Figure n={4} src="whole-body-control/weights" alt="Hand miss and centre of mass position against the balance weight. As the weight grows the centre of mass falls towards zero and the hand miss rises towards about 12.7 centimetres. Below a weight of about 0.8 the centre of mass is beyond the toe." caption="A heavier weight behaves more and more like priority. A lighter one lets the robot fall." />
+
+The figure shows the trouble with weights. Below about 0.8 the robot tips, and the safe value depends on the target. A weight has no unit that means "never fall". Priority does say never, at the price of a hand that misses although a weighted answer at 1 would have been upright and closer.
+
+A third task, lowest of all, can be added the same way, using what the first two leave: here just one freedom. It is usually a **posture** task, a gentle pull towards a comfortable pose, so that the spare joint does not wander.
+
+<Figure n={5} src="whole-body-control/stack" alt="Three boxes in a row: balance uses one freedom, hand uses two of the three left, and posture gets the last one." caption="A task stack. Each level works with what the levels above leave free." />
+
+<Example k="2.1" title="Counting freedoms" problem="A humanoid has 20 joints. It must keep its centre of mass over a point on the floor (2 numbers), hold one hand in a position and orientation (6) and keep its trunk upright (2). How much is left for posture?" steps={[{ do: 'Add up what the tasks ask', math: '2 + 6 + 2 = 10' }, { do: 'Subtract from the joints', math: '20 − 10 = 10' }]} answer="Ten freedoms, provided the tasks are independent. At a straight elbow or knee some tasks become impossible or repeat each other, and the count breaks down, which is the singularity of the arm lessons." />
+
+Which task wins is your choice, and it should reflect what failure costs. Balance, joint limits and collisions usually outrank the hand. Gaze and posture come last. A robot that drops a cup is annoying; one that falls on somebody to save the cup is dangerous.
+
+<Turn id="whole-body-control:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The poses above have a flaw you may have noticed. The method knows nothing about **joint limits**, and it bends joints to angles that real hardware could not reach: the knee can fold either way, the shank can lie flat.
+
+A null space cannot express "no farther than 130 degrees", because that is not an equation. It is an inequality, and you have met the tool for those in the model predictive control lesson: a quadratic programme. At each step, ask for the joint change that makes a weighted sum of squared task errors small, **subject to** bounds on the change. The bounds are whatever range is left before each joint hits its stop.
+
+Knee and hip angles are measured from the link before, anticlockwise positive, and 0 is straight.
+
+<Predict q="The same far target, now with knee limited to 0 to 130 degrees and hip to −110 to 20. Will the hand miss by more or less than the 12.7 cm of plain priority?">
+
+**More: 15.9 cm.** A limit takes freedom away. The knee ends up straight, at its limit, and the hip hard against its own.
+
+</Predict>
+
+The program below uses `lsq_linear` from SciPy, which solves a least-squares problem with a lower and an upper bound on each unknown, a small quadratic programme. Balance is given a weight of 30, high enough to act like a priority in this example, and a tiny weight on the change itself does the damping.
+
+<Run file="whole-body-control/03_limits.py" title="Joint limits as bounds" />
+
+Full controllers often use a chain of quadratic programmes, one for each priority level, which gives strict ranking and inequalities together. Others use a single programme with large and small weights, which is simpler and faster to write.
+
+So far we chose positions. A moving robot also has to choose **accelerations and forces**, and there the floor has a vote. For a body moving at constant height, seen from the side, the floor must supply an upward force of m g and a forward force of m a. It can only push, and friction limits the sideways part to μ times the upward part, as in the friction lesson. Put a contact at the heel and one at the toe and share the load between them.
+
+The point where the push acts follows from the same equation as the pendulum: p = x − h a / g. If that leaves the foot, one contact would have to pull.
+
+<Run file="whole-body-control/04_floor.py" title="What the floor would have to do" />
+
+<Walk n={6} src="whole-body-control/floor" caption="Upward forces at heel and toe for a robot of 5.5 kg with its centre of mass 28 cm up." steps={[
+  { say: 'Standing with the mass over the ankle, the weight splits evenly.', alt: 'Two equal arrows at heel and toe.' },
+  { say: 'With the mass 4 cm forward, the toe carries most of it.', alt: 'A long arrow at the toe and a short one at the heel.' },
+  { say: 'Speeding up forwards at 1 metre per second squared loads the heel.', alt: 'A long arrow at the heel and a shorter one at the toe.' },
+  { say: 'At 3 metres per second squared the toe would have to pull downwards. It cannot, so this motion cannot happen.', alt: 'The toe arrow points downwards, coloured differently.' },
+]} />
+
+<Example k="3.1" title="Which limit comes first?" problem="The centre of mass is 0.28 m up and over the ankle, the foot reaches 7 cm back and the friction coefficient is 0.5. What is the largest forward acceleration?" steps={[{ do: 'Heel limit: p may not go behind −7 cm', math: 'a ≤ 9.81 × 0.07 / 0.28 = 2.45 m/s²' }, { do: 'Friction limit: m a ≤ μ m g', math: 'a ≤ 0.5 × 9.81 = 4.9 m/s²' }, { do: 'Take the smaller', math: '2.45 m/s²' }]} answer="About 2.45 m/s². The foot length runs out long before the grip does. On a very slippery floor, with μ below 0.25, friction would be the limit instead." />
+
+A full whole-body controller puts all of this into one programme, solved every few milliseconds: unknown accelerations, motor torques and contact forces; the equations of motion as equalities; friction cones, joint and torque limits as inequalities; the tasks as the cost. The walking pattern from the previous lesson sits above it, saying which feet are down and where the body should go. It depends on a good model and a good estimate of the robot's own state, and it can fail when the programme has no solution, so it needs a fallback.
+
+<Turn id="whole-body-control:t3" />
+
+</Part>
+
+<Meet interview="“Your humanoid must reach for an object without falling. How would you set that up?” Name the tasks and their order, with balance and limits above the hand. Explain the null space projection, then say that inequalities such as joint limits and contact forces push you to quadratic programmes. Mention the check that the floor can supply the forces." job="Before running a new task stack on a robot, run it in simulation with targets that are deliberately out of reach, and log the centre of pressure and joint angles against their limits. On hardware, keep the robot on a tether, limit torques and speeds, and keep the emergency stop in your hand. These are sensible habits, not rules from a safety standard, and nothing on this page was tried on a robot.">
+
+The words differ between libraries: tasks may be called costs or objectives, and the floor conditions contact constraints.
+
+</Meet>

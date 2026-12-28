@@ -1,0 +1,6 @@
+target [25. 30.] cm
+  angles [106   0 -70 -68] deg
+  hand misses by 0.0 cm, centre of mass at 0.0 cm
+target [45. 20.] cm
+  angles [ 109    0 -110  -13] deg
+  hand misses by 15.9 cm, centre of mass at 0.0 cm

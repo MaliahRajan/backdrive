@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="238.0" x2="330.0" y2="238.0"/>
+<rect class="soft" x="87.6" y="230" width="44.800000000000004" height="8" rx="2"/>
+<path class="accent" d="M110.0 230.0 L118.3 182.7 L110.0 135.5 L115.6 71.7 L147.6 127.1"/>
+<circle class="box" cx="110.0" cy="230.0" r="4"/>
+<circle class="box" cx="118.3" cy="182.7" r="4"/>
+<circle class="box" cx="110.0" cy="135.5" r="4"/>
+<circle class="box" cx="115.6" cy="71.7" r="4"/>
+<circle class="fill-ink" cx="147.6" cy="127.1" r="6"/>
+<line class="second dash" x1="115.0" y1="110.0" x2="115.0" y2="250.0"/>
+<text class="t-accent" x="360.0" y="60.0" text-anchor="start">the starting pose</text>
+<text x="360.0" y="84.0" text-anchor="start">centre of mass 1.6 cm</text>
+<text class="dim" x="360.0" y="108.0" text-anchor="start">dashed outline: where it began</text>
+</svg>

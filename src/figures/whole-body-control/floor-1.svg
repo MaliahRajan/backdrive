@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="95.99999999999999" y="190" width="168.00000000000003" height="10" rx="2"/>
+<circle class="box" cx="180.0" cy="50.0" r="12"/>
+<text class="dim" x="180.0" y="28.0" text-anchor="middle">centre of mass</text>
+<line class="accent" x1="96.0" y1="190.0" x2="96.0" y2="146.8"/>
+<path class="accent" d="M99.8 153.9 L96.0 146.8 L92.2 153.9"/>
+<text x="96.0" y="250.0" text-anchor="middle">heel 27 N</text>
+<line class="accent" x1="264.0" y1="190.0" x2="264.0" y2="146.8"/>
+<path class="accent" d="M267.8 153.9 L264.0 146.8 L260.2 153.9"/>
+<text x="264.0" y="250.0" text-anchor="middle">toe 27 N</text>
+<text class="t-accent" x="350.0" y="60.0" text-anchor="start">standing still, mass over the ankle</text>
+<text x="350.0" y="84.0" text-anchor="start">push must act at 0.0 cm</text>
+<text x="350.0" y="108.0" text-anchor="start">possible</text>
+<text class="dim" x="350.0" y="132.0" text-anchor="start">arrows: upward force of the floor</text>
+</svg>

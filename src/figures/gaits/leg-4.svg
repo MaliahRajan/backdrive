@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="40.0" y1="190.0" x2="320.0" y2="190.0"/>
+<rect class="box" x="120" y="25" width="100" height="20" rx="4"/>
+<line class="line" x1="170.0" y1="45.0" x2="140.0" y2="96.5"/>
+<line class="line" x1="140.0" y1="96.5" x2="170.0" y2="148.0"/>
+<circle class="fill-accent" cx="170.0" cy="148.0" r="7"/>
+<line class="second" x1="100.0" y1="120.0" x2="150.0" y2="120.0"/>
+<path class="second" d="M143.0 123.8 L150.0 120.0 L143.0 116.2"/>
+<text class="t-accent" x="390.0" y="60.0" text-anchor="start">mid swing</text>
+<text x="390.0" y="84.0" text-anchor="start">the foot returns, raised</text>
+<text class="dim" x="390.0" y="108.0" text-anchor="start">phase 0.9</text>
+</svg>

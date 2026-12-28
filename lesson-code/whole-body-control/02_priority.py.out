@@ -1,0 +1,9 @@
+start: hand at [11.7 32.1] cm, centre of mass at 1.56 cm
+target [25. 30.] cm
+  hand only  hand misses by   0.0 cm, centre of mass at  10.0 cm  TIPS
+  weighted   hand misses by   0.0 cm, centre of mass at   0.0 cm  stands
+  priority   hand misses by   0.0 cm, centre of mass at  -0.0 cm  stands
+target [45. 20.] cm
+  hand only  hand misses by   0.0 cm, centre of mass at  22.2 cm  TIPS
+  weighted   hand misses by   5.0 cm, centre of mass at   6.0 cm  stands
+  priority   hand misses by  12.7 cm, centre of mass at   0.0 cm  stands

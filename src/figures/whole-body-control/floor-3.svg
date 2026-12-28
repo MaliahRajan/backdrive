@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="95.99999999999999" y="190" width="168.00000000000003" height="10" rx="2"/>
+<circle class="box" cx="180.0" cy="50.0" r="12"/>
+<text class="dim" x="180.0" y="28.0" text-anchor="middle">centre of mass</text>
+<line class="accent" x1="96.0" y1="190.0" x2="96.0" y2="129.2"/>
+<path class="accent" d="M99.8 136.3 L96.0 129.2 L92.2 136.3"/>
+<text x="96.0" y="250.0" text-anchor="middle">heel 38 N</text>
+<line class="accent" x1="264.0" y1="190.0" x2="264.0" y2="164.4"/>
+<path class="accent" d="M267.8 171.5 L264.0 164.4 L260.2 171.5"/>
+<text x="264.0" y="250.0" text-anchor="middle">toe 16 N</text>
+<line class="second" x1="196.0" y1="50.0" x2="218.0" y2="50.0"/>
+<path class="second" d="M211.0 53.8 L218.0 50.0 L211.0 46.2"/>
+<text class="t-accent" x="350.0" y="60.0" text-anchor="start">speeding up forwards at 1 m/s²</text>
+<text x="350.0" y="84.0" text-anchor="start">push must act at -2.9 cm</text>
+<text x="350.0" y="108.0" text-anchor="start">possible</text>
+<text class="dim" x="350.0" y="132.0" text-anchor="start">arrows: upward force of the floor</text>
+</svg>

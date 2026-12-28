@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 100" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="8.0" y="20" width="196.0" height="56" rx="8"/>
+<text x="106.0" y="48.0" text-anchor="middle">1. balance</text>
+<text class="dim" x="106.0" y="65.0" text-anchor="middle">uses 1 freedom</text>
+<rect class="box" x="222.0" y="20" width="196.0" height="56" rx="8"/>
+<text x="320.0" y="48.0" text-anchor="middle">2. hand</text>
+<text class="dim" x="320.0" y="65.0" text-anchor="middle">uses 2 of 3 left</text>
+<line class="line" x1="206.0" y1="48.0" x2="220.0" y2="48.0"/>
+<path class="line" d="M215.6 50.4 L220.0 48.0 L215.6 45.6"/>
+<rect class="box" x="436.0" y="20" width="196.0" height="56" rx="8"/>
+<text x="534.0" y="48.0" text-anchor="middle">3. posture</text>
+<text class="dim" x="534.0" y="65.0" text-anchor="middle">gets the last 1</text>
+<line class="line" x1="420.0" y1="48.0" x2="434.0" y2="48.0"/>
+<path class="line" d="M429.6 50.4 L434.0 48.0 L429.6 45.6"/>
+</svg>

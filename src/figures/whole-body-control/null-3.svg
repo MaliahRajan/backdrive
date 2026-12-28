@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="238.0" x2="330.0" y2="238.0"/>
+<rect class="soft" x="87.6" y="230" width="44.800000000000004" height="8" rx="2"/>
+<path class="line dash" d="M110.0 230.0 L118.3 182.7 L110.0 135.5 L115.6 71.7 L147.6 127.1"/>
+<circle class="box" cx="110.0" cy="230.0" r="4"/>
+<circle class="box" cx="118.3" cy="182.7" r="4"/>
+<circle class="box" cx="110.0" cy="135.5" r="4"/>
+<circle class="box" cx="115.6" cy="71.7" r="4"/>
+<circle class="fill-ink" cx="147.6" cy="127.1" r="6"/>
+<rect class="soft" x="87.6" y="230" width="44.800000000000004" height="8" rx="2"/>
+<path class="accent" d="M110.0 230.0 L121.1 183.3 L117.2 135.5 L101.8 73.4 L163.3 90.9"/>
+<circle class="box" cx="110.0" cy="230.0" r="4"/>
+<circle class="box" cx="121.1" cy="183.3" r="4"/>
+<circle class="box" cx="117.2" cy="135.5" r="4"/>
+<circle class="box" cx="101.8" cy="73.4" r="4"/>
+<circle class="fill-ink" cx="163.3" cy="90.9" r="6"/>
+<line class="second dash" x1="114.4" y1="110.0" x2="114.4" y2="250.0"/>
+<text class="t-accent" x="360.0" y="60.0" text-anchor="start">the same wish through N</text>
+<text x="360.0" y="84.0" text-anchor="start">centre of mass 1.4 cm</text>
+<text class="dim" x="360.0" y="108.0" text-anchor="start">dashed outline: where it began</text>
+</svg>

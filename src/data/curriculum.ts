@@ -177,9 +177,9 @@ const modules: Omit<Module, 'lessons'>[] = [
       ['trajectories', 'Trajectories', 'Say where to be at every moment, with no sudden jumps.', 'inverse-geometry rates-sums'],
     ]],
     ['Into ROS 2', [
-      ['robot-model', 'Robot description files', 'One file lists the links, joints, shapes and masses.', 'forward-kinematics'],
-      ['gazebo', 'Simulating in Gazebo', 'Give ROS 2 a world to drive in before you risk hardware.', 'robot-model ros2-topics'],
-      ['ros2-control', 'Controllers in ROS 2', 'One standard plug between controllers and hardware.', 'gazebo ros2-launch pid-tuning'],
+      ['robot-model', 'Robot description files', 'One file lists the links, joints, shapes and masses.', 'forward-kinematics python-functions frame-trees ros2-transforms ros2-launch proportional'],
+      ['gazebo', 'Simulating in Gazebo', 'Give ROS 2 a world to drive in before you risk hardware.', 'robot-model ros2-topics ros2-launch shell-linux'],
+      ['ros2-control', 'Controllers in ROS 2', 'One standard plug between controllers and hardware.', 'gazebo ros2-launch pid-tuning robot-model ros2-services-actions'],
     ]],
   ] },
   { id: 'dynamics', name: 'Dynamics and balance', tint: '#E8DCD0', line: 'Why it moves, tips and falls.',

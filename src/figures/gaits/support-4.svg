@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M97.1 190.0 L324.6 190.0 L289.6 50.0 L97.1 190.0"/>
+<rect class="box" x="116" y="78" width="168" height="84" rx="10"/>
+<path class="accent" d="M97.1 190.0 L324.6 190.0 L289.6 50.0 L97.1 190.0"/>
+<circle class="fill-accent" cx="289.6" cy="50.0" r="8"/>
+<text class="dim" x="289.6" y="34.0" text-anchor="middle">LF</text>
+<circle class="fill-accent" cx="324.6" cy="190.0" r="8"/>
+<text class="dim" x="324.6" y="216.0" text-anchor="middle">RF</text>
+<circle class="box" cx="86.6" cy="50.0" r="8"/>
+<text class="dim" x="86.6" y="34.0" text-anchor="middle">LH</text>
+<circle class="fill-accent" cx="97.1" cy="190.0" r="8"/>
+<text class="dim" x="97.1" y="216.0" text-anchor="middle">RH</text>
+<circle class="fill-ink" cx="200.0" cy="120.0" r="5"/>
+<text x="390.0" y="60.0" text-anchor="start">cycle 0.87: LH in the air</text>
+<text class="t-accent" x="390.0" y="84.0" text-anchor="start">margin 0.56 cm</text>
+<text class="dim" x="390.0" y="108.0" text-anchor="start">black dot: centre of mass</text>
+<text class="dim" x="390.0" y="132.0" text-anchor="start">open circle: foot in the air</text>
+<text class="dim" x="390.0" y="156.0" text-anchor="start">forwards is to the right</text>
+</svg>

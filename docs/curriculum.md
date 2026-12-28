@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 110 of 173 lessons pass · 5 short drafts · 0 failing · 58 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 113 of 173 lessons pass · 5 short drafts · 0 failing · 55 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -151,9 +151,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 5 | System identification | `system-identification` | passes |
 | 6 | Contact and friction | `contact-friction` | passes |
 | 7 | Centre of mass | `centre-of-mass` | passes |
-| 8 | The inverted pendulum | `inverted-pendulum` | not started |
-| 9 | Gaits | `gaits` | not started |
-| 10 | Whole-body control | `whole-body-control` | not started |
+| 8 | The inverted pendulum | `inverted-pendulum` | passes |
+| 9 | Gaits | `gaits` | passes |
+| 10 | Whole-body control | `whole-body-control` | passes |
 
 ## Sensing and estimation
 

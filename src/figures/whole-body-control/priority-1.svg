@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="238.0" x2="400.0" y2="238.0"/>
+<rect class="soft" x="87.6" y="230" width="44.800000000000004" height="8" rx="2"/>
+<path class="accent" d="M110.0 230.0 L144.5 196.7 L175.1 159.7 L218.6 112.7 L254.0 166.0"/>
+<circle class="box" cx="110.0" cy="230.0" r="4"/>
+<circle class="box" cx="144.5" cy="196.7" r="4"/>
+<circle class="box" cx="175.1" cy="159.7" r="4"/>
+<circle class="box" cx="218.6" cy="112.7" r="4"/>
+<circle class="fill-ink" cx="254.0" cy="166.0" r="6"/>
+<line class="second dash" x1="181.1" y1="110.0" x2="181.1" y2="250.0"/>
+<circle class="line" cx="254.0" cy="166.0" r="11"/>
+<text class="t-accent" x="420.0" y="60.0" text-anchor="start">hand only</text>
+<text x="420.0" y="84.0" text-anchor="start">hand misses by 0.0 cm</text>
+<text x="420.0" y="108.0" text-anchor="start">centre of mass 22.2 cm</text>
+<text x="420.0" y="132.0" text-anchor="start">tips forward</text>
+<text class="dim" x="420.0" y="156.0" text-anchor="start">ring: target</text>
+</svg>

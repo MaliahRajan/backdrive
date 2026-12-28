@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="215.0" x2="340.0" y2="215.0"/>
+<rect class="soft" x="118.0" y="208" width="84.0" height="7" rx="2"/>
+<line class="line" x1="160.0" y1="211.0" x2="170.8" y2="48.2"/>
+<circle class="fill-ink" cx="160.0" cy="211.0" r="4"/>
+<circle class="box" cx="170.8" cy="48.2" r="12"/>
+<line class="axis" x1="170.8" y1="62.2" x2="170.8" y2="225.0"/>
+<line class="accent" x1="160.0" y1="245.0" x2="160.0" y2="221.0"/>
+<path class="accent" d="M163.8 228.0 L160.0 221.0 L156.2 228.0"/>
+<text x="370.0" y="60.0" text-anchor="start">t = 0.2 s</text>
+<text class="t-accent" x="370.0" y="84.0" text-anchor="start">mass 1.8 cm ahead</text>
+<text x="370.0" y="108.0" text-anchor="start">moving at 8.8 cm/s</text>
+<text class="dim" x="370.0" y="132.0" text-anchor="start">arrow: where the floor pushes</text>
+</svg>

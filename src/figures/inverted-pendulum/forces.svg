@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="215.0" x2="340.0" y2="215.0"/>
+<rect class="soft" x="108.0" y="208" width="84.0" height="7" rx="2"/>
+<line class="line" x1="150.0" y1="211.0" x2="204.0" y2="48.2"/>
+<circle class="fill-ink" cx="150.0" cy="211.0" r="4"/>
+<circle class="box" cx="204.0" cy="48.2" r="12"/>
+<line class="axis" x1="204.0" y1="62.2" x2="204.0" y2="225.0"/>
+<circle class="fill-accent" cx="168.0" cy="215.0" r="5"/>
+<line class="accent" x1="168.0" y1="215.0" x2="193.2" y2="98.2"/>
+<path class="accent" d="M195.5 105.9 L193.2 98.2 L188.0 104.3"/>
+<line class="second" x1="234.0" y1="48.2" x2="234.0" y2="108.2"/>
+<path class="second" d="M230.2 101.2 L234.0 108.2 L237.8 101.2"/>
+<text class="t-accent" x="168.0" y="245.0" text-anchor="middle">p</text>
+<text x="204.0" y="245.0" text-anchor="middle">x</text>
+<text x="370.0" y="60.0" text-anchor="start">orange: weight, m g</text>
+<text class="t-accent" x="370.0" y="84.0" text-anchor="start">blue: push of the floor,</text>
+<text class="t-accent" x="370.0" y="108.0" text-anchor="start">from p towards the mass</text>
+<text x="370.0" y="132.0" text-anchor="start">p stays inside the foot</text>
+<text x="370.0" y="156.0" text-anchor="start">x − p drives the fall</text>
+</svg>

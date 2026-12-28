@@ -1,0 +1,6 @@
+x =  0.0 cm, ax =  0.0: push acts at   0.0 cm, heel  27.0 N, toe  27.0 N, sideways   0.0 N  possible
+x =  4.0 cm, ax =  0.0: push acts at   4.0 cm, heel  11.6 N, toe  42.4 N, sideways   0.0 N  possible
+x =  0.0 cm, ax =  1.0: push acts at  -2.9 cm, heel  38.0 N, toe  16.0 N, sideways   5.5 N  possible
+x =  0.0 cm, ax =  3.0: push acts at  -8.6 cm, heel  60.0 N, toe  -6.0 N, sideways  16.5 N  the floor would have to pull
+x =  6.0 cm, ax = -1.0: push acts at   8.9 cm, heel  -7.1 N, toe  61.1 N, sideways  -5.5 N  the floor would have to pull
+largest forward acceleration from x = 0: 2.45 m/s² before the toe lets go

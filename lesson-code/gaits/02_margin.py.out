@@ -1,0 +1,12 @@
+gait                duty  fewest feet  smallest margin
+walk                0.75        3           0.01 cm
+walk                0.80        3           0.15 cm
+walk                0.90        3           0.40 cm
+round the body      0.80        3          -0.62 cm
+trot                0.60        2          -1.47 cm
+
+duty  period  speed     swing foot, relative to the body
+0.80   2.0 s    5.0 cm/s   20.0 cm/s
+0.80   1.0 s   10.0 cm/s   40.0 cm/s
+0.50   0.5 s   32.0 cm/s   32.0 cm/s
+0.35   0.4 s   57.1 cm/s   30.8 cm/s

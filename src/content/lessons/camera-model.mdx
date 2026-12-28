@@ -1,0 +1,197 @@
+---
+full: true
+title: "The camera"
+em: "model"
+summary: "Divide by depth, scale and shift: the rule that says which pixel a point in the room will land on, and what it cannot tell you."
+minutes: 40
+parts:
+  - { title: "Divide by the distance", goal: "Work out where a point lands on the screen of a pinhole camera." }
+  - { title: "From metres to pixels", goal: "Write the camera matrix, and turn a focal length into a field of view." }
+  - { title: "Out into the room and back", goal: "Project a point given in the room, and follow a pixel back to the floor." }
+remember:
+  - "u = f X / Z + cx and v = f Y / Z + cy, with X right, Y down and Z forward."
+  - "Twice as far looks half as big."
+  - "A pixel is a whole line of sight. One picture does not give distance."
+  - "The formula also accepts points behind the camera, so check that Z is positive."
+recap:
+  - { head: "Pinhole", points: ["Similar triangles", "Divide by Z", "Focal length in pixels"] }
+  - { head: "Camera matrix", points: ["fx, fy, cx, cy", "Belongs to the camera and lens", "Scales with the picture size"] }
+  - { head: "Room", points: ["First move the point into the camera frame", "Back-project: a ray", "Something else must fix the distance"] }
+glossary:
+  - { term: "Pinhole camera", def: "An idealised camera in which every ray of light passes through one point before reaching the picture." }
+  - { term: "Focal length", def: "The distance from the pinhole to the picture; measured in pixels, it says how many pixels a point moves for each unit of X divided by Z." }
+  - { term: "Principal point", def: "The pixel where the line straight out of the camera meets the picture, usually near its centre." }
+  - { term: "Camera matrix", def: "The 3 by 3 grid holding the focal lengths and the principal point of a camera." }
+  - { term: "Extrinsic parameters", def: "The turn and shift that express a point of the room in the camera's own frame." }
+tryIt:
+  need: ["Python 3 with NumPy and opencv-python", "The three programs shown on this page"]
+  look: ["Change the tilt in the third program and predict whether v goes up or down", "Halve the focal length and the image centre, as for a 320 by 240 picture, and compare the pixels"]
+watch:
+  - { title: "Linear Camera Model | Camera Calibration", url: "https://www.youtube.com/watch?v=qByYk6JggQU", by: "First Principles of Computer Vision", note: "A lecture on the same model." }
+links:
+  - { title: "OpenCV source: camera calibration and 3D reconstruction (documentation in the header)", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/modules/calib3d/include/opencv2/calib3d.hpp", note: "The pinhole model, the camera matrix and the frames OpenCV assumes." }
+  - { title: "OpenCV tutorial source: camera calibration", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown", note: "What the intrinsic and extrinsic parameters are." }
+  - { title: "REP 103: ROS units and coordinate conventions", url: "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0103.rst", note: "The body frame with x forward, and the camera optical frame with z forward." }
+---
+
+The robot's camera shows an orange ball at column 420 of a 640 pixel wide picture, 35 pixels across. Where is the ball in the room? Turn the question round first, because that way is easier: if you knew where the ball was, which pixels would it cover?
+
+Play with that in the lab. You choose a ball, place it, pick a lens and take the picture. The dashed circle shows where one particular ball appears, and it is worth asking how many other arrangements give the very same circle.
+
+<Lab id="vis-pinhole" title="Try it first: place a ball, take a picture" note="An ideal camera with no lens distortion. The ball is drawn as a circle of width f × diameter / Z, a good approximation for a small ball near the middle of the view. The camera looks along Z; X is to its right." />
+
+Several very different balls made the same picture, and one that no camera could see got a pixel anyway. Both follow from one short rule.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The simplest camera is a closed box with a tiny hole in one face. Light from each point of the scene travels in a straight line, goes through the hole and marks the opposite face, upside down. A **pinhole camera** is this idea taken as exact: every ray passes through one point.
+
+<Term name="Pinhole camera">An idealised camera in which every ray of light passes through one point before reaching the picture.</Term>
+
+The upside down picture is a nuisance in drawings, so we picture the screen the same distance **in front** of the hole instead. The geometry is identical and nothing is inverted.
+
+To give a point an address, attach a frame to the camera. This lesson uses OpenCV's choice: **X** to the right, **Y** down the picture, and **Z** straight forward, out of the lens. Z is often called the **depth**. Y points down because rows are counted from the top.
+
+The distance from the pinhole to the screen is the **focal length**, f.
+
+<Term name="Focal length">The distance from the pinhole to the picture; measured in pixels, it says how many pixels a point moves for each unit of X divided by Z.</Term>
+
+<Walk n={1} src="camera-model/pinhole" caption="Seen from the side: a point, the pinhole and the screen." steps={[
+  { say: 'One ray goes from the point to the pinhole.', alt: 'A line from a small circle to a dot.' },
+  { say: 'The ray crosses the screen, which stands at distance f.', alt: 'A vertical screen cuts the ray.' },
+  { say: 'The height x on the screen and f form a small triangle with the same shape as the large one, X and Z.', alt: 'The two heights, x on the screen and X at the point, are marked.' },
+  { say: 'Move the point twice as far out and its mark drops to half the height.', alt: 'A second, farther point whose ray crosses the screen lower.' },
+]} />
+
+The two triangles have the same angles, so their sides are in the same proportion: x / f = X / Z. Rearranged,
+
+x = f × X / Z
+
+and in the same way y = f × Y / Z. That is the whole of perspective. Divide by the distance, then scale.
+
+<Predict q="A 7 cm ball is 1 m away. A 14 cm ball is 2 m away, in the same direction. Can the camera tell them apart?">
+
+**No.** Both have the same X / Z and the same size divided by Z, so they cover exactly the same pixels. Everything about distance is lost in the division. A single picture cannot tell a small near thing from a large far one.
+
+</Predict>
+
+<Figure n={2} src="camera-model/size" alt="A curve falling steeply then slowly: the width of a ball in pixels against its distance." caption="Width of a 7 cm ball with f = 500 pixels. Halving the distance doubles the width." />
+
+If you do know the true size, the rule runs backwards: a ball of known diameter that appears w pixels wide is at Z = f × diameter / w. It is a rough but useful distance estimate, and it fails at once if the ball is partly hidden or is not the size you assumed.
+
+<Example k="1.1" title="How far is the ball?" problem="The focal length is 500 pixels. A ball known to be 7 cm across appears 25 pixels wide. How far is it, and what if the mask had missed 5 pixels of its width?" steps={[{ do: 'Rearrange w = f × D / Z', math: 'Z = 500 × 0.07 / 25 = 1.4 m' }, { do: 'Width read as 20 instead', math: '500 × 0.07 / 20 = 1.75 m' }, { do: 'Compare', why: 'A 20% error in width moved the estimate by 25%.' }]} answer="1.4 m. A few lost pixels push it to 1.75 m." />
+
+<Turn id="camera-model:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A picture is measured in pixels counted from its top left corner, not in metres from its middle. Two changes fix that.
+
+First, give f in **pixels**. The fraction X / Z has no unit, metres over metres, so f × X / Z comes out in whatever unit f is in. A focal length of 500 pixels means: a point one metre to the right at one metre forward lands 500 pixels right of the middle.
+
+Second, add the position of the middle. The line straight out of the camera, along Z, meets the picture at the **principal point**, (cx, cy). It is usually close to the centre of the picture, though in a real camera rarely exactly there.
+
+<Term name="Principal point">The pixel where the line straight out of the camera meets the picture, usually near its centre.</Term>
+
+So the pixel (u, v), with u counted across and v down, is
+
+u = fx × X / Z + cx<br />
+v = fy × Y / Z + cy
+
+There are two focal lengths, fx and fy, to allow for a unit of length covering a different number of pixels across than down. They are usually nearly equal.
+
+<Walk n={3} src="camera-model/steps" caption="One point followed to its pixel, with f = 500 and principal point (320, 240)." steps={[
+  { say: 'A point 0.2 m right, 0.1 m down and 2 m forward.', alt: 'An empty picture frame with its centre marked, and the point written beside it.' },
+  { say: 'Divide X and Y by Z: 0.10 and 0.05.', alt: 'The same frame with the two quotients.' },
+  { say: 'Multiply by 500: 50 pixels right and 25 down from the centre.', alt: 'Two short arrows from the centre, right then down.' },
+  { say: 'Add the principal point: column 370, row 265.', alt: 'The pixel marked at the end of the arrows.' },
+]} />
+
+The four numbers are usually written as a 3 by 3 grid, the **camera matrix**, often called K:
+
+K = [ fx &nbsp; 0 &nbsp; cx ]<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0 &nbsp;&nbsp; fy &nbsp; cy ]<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0 &nbsp;&nbsp; 0 &nbsp;&nbsp; 1 ]
+
+<Term name="Camera matrix">The 3 by 3 grid holding the focal lengths and the principal point of a camera.</Term>
+
+Multiply K by (X, Y, Z) and the result is (fx X + cx Z, fy Y + cy Z, Z). That is not yet a pixel. Divide all three by the last one and you get (u, v, 1). The matrix does the scaling and shifting; the division you must still do yourself. The numbers in K are called the **intrinsic** parameters, because they belong to the camera and lens and not to where the camera is. A zoom changes them. So does shrinking the picture: at half the width and height, all four are halved.
+
+<Run file="camera-model/01_project.py" title="The formula, the matrix and OpenCV" />
+
+The three methods agree. In the program, `cv.projectPoints` is given zeros for the camera's turn and shift, because the points are already in the camera frame, and `None` for lens distortion, which the next lesson deals with. The first and last rows show the lesson of Part 1 again: doubling X, Y and Z together leaves the pixel where it was.
+
+The focal length also decides how much the camera can see. The **field of view** is the angle between the lines of sight at the left and right edges of the picture. Half the picture, W / 2 pixels, sits at distance f, so
+
+field of view = 2 × atan((W / 2) / f)
+
+<Figure n={4} src="camera-model/fov" alt="Two lines spreading from the camera through the ends of a screen at distance f." caption="Seen from above. A shorter focal length spreads the lines wider." />
+
+<Predict q="Two cameras have 640 pixel wide pictures. One has f = 320, the other f = 1000. Which sees more of the room, and which gives more pixels on a distant ball?">
+
+**The one with f = 320 sees more**, a 90 degree view. **The one with f = 1000 puts more pixels on the ball**, about three times as many across. With a fixed number of pixels you choose between a wide view and fine detail.
+
+</Predict>
+
+<Example k="2.1" title="Field of view" problem="Find the field of view for a 640 pixel wide picture with f = 500, and the width of the strip visible 2 m away." steps={[{ do: 'Half angle', math: 'atan(320 / 500) = 32.6°' }, { do: 'Full angle', math: '65.2°' }, { do: 'Width at 2 m', math: '2 × 2 × 320 / 500 = 2.56 m' }]} answer="About 65 degrees, covering 2.56 m at a distance of 2 m." />
+
+The second program prints these figures, and then does something a camera cannot.
+
+<Run file="camera-model/02_view.py" title="Field of view, ball sizes and a point behind" />
+
+<Figure n={5} src="camera-model/behind" alt="A straight line through the pinhole with a point in front and a point behind, both meeting the screen at one spot." caption="Flip the signs of X and Z together and the quotient does not change." />
+
+A point behind the camera at (−0.2, ·, −1.0) gives the same u as one in front at (0.2, ·, 1.0). The formula describes a line through the pinhole, in both directions. Code that projects a map or a planned path into the picture must first drop every point whose Z is not safely above zero.
+
+<Turn id="camera-model:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The robot does not know a ball's position in the camera frame. It knows, or wants, positions in the room. In the lesson on homogeneous transforms you moved points between frames with one matrix, and this is that job again: first express the point in the camera frame, then project it.
+
+The turn and shift that take room coordinates to camera coordinates are the **extrinsic parameters** of the camera. Calibration lessons and libraries write them R and t: P in the camera = R × P in the room + t. The program below builds the turn the other way, camera to room, and calls it `R_world_camera` (its "world" is our room). It is the transpose of this R.
+
+<Term name="Extrinsic parameters">The turn and shift that express a point of the room in the camera's own frame.</Term>
+
+Our room frame has x forward along the floor, y to the left and z up, the body convention that ROS writes down in REP 103. The same document gives camera frames ending in "_optical" the axes used here for the camera: z forward, x right, y down. The camera sits 30 cm above the origin and looks forward, tipped down by 20 degrees. It is easiest to write the pose of the camera in the room: its columns are the directions of the camera's right, down and forward, in room numbers, followed by its position. The transform we need is the inverse of that.
+
+<Walk n={6} src="camera-model/floor" caption="From the room to the picture and back, seen from the side." steps={[
+  { say: 'The room frame sits on the floor under the camera.', alt: 'A floor line, a camera above it and a point on the floor further along.' },
+  { say: 'The camera has its own axes: z along its view, tipped down, and y down the picture.', alt: 'Two arrows at the camera, one tipped down and forward, one down and back.' },
+  { say: 'Forwards: move the point into the camera frame, divide and scale, and you have a pixel.', alt: 'A line from the floor point to the camera.' },
+  { say: 'Backwards: start at the camera, go along the line of sight of the pixel until you reach height zero.', alt: 'A line from the camera down to the floor.' },
+]} />
+
+Going backwards, a pixel does not give a point. From u = f X / Z + cx you can only get the ratios X / Z = (u − cx) / f and Y / Z = (v − cy) / f. Those fix a direction, the **ray** (X / Z, Y / Z, 1), and every point along it lands on that pixel.
+
+To pick one point you need a second fact. A common one for a robot on flat ground is that the thing is **on the floor**. Turn the ray into room coordinates with the camera's rotation, then walk along it until its height reaches zero.
+
+Check the direction first. A ray that is level or points upwards never meets the floor, and solving for height zero anyway gives a point behind the robot with no error message. A ray only just below level lands very far away, where a tiny error moves it a long way. So report "no floor point" unless the ray points clearly downwards, and reject answers beyond the distance you can believe before anything steers by them.
+
+<Predict q="The ball's centre is 3.5 cm above the floor, but your code assumes the pixel of its centre shows a point on the floor. Will it place the ball too near or too far?">
+
+**Too far.** The line of sight carries on past the real ball until it hits the floor behind it. With the camera only 30 cm up, the line is shallow, so a few centimetres of height become more than ten centimetres of distance.
+
+</Predict>
+
+<Run file="camera-model/03_floor.py" title="Room to pixel and back to the floor" />
+
+The forward calculation puts the floor point at column 224, left of centre as it should be, since positive y is to the robot's left. The way back recovers the point exactly, because the assumption is true. The next line shows the error when it is not: 13 cm too far. The last asks about a pixel that looks above the horizon, and gets `None`. Use the lowest point of the ball, where it touches the floor, and the answer improves.
+
+<Example k="3.1" title="The floor by hand" problem="A camera 0.30 m up looks exactly level, f = 500, cy = 240. A point where an object touches the floor appears at v = 390. How far ahead is it?" steps={[{ do: 'Ratio below the axis', math: 'Y / Z = (390 − 240) / 500 = 0.30' }, { do: 'On the floor, Y is the camera height', math: 'Y = 0.30 m', why: 'Y points down, from the camera to the floor.' }, { do: 'Solve for Z', math: 'Z = 0.30 / 0.30 = 1.0 m' }]} answer="1.0 m ahead. A level camera could never place a floor point at or above row 240." />
+
+The answer is only as good as the camera's measured pose. A tilt that is wrong by a degree or two moves far points a long way, and a robot that pitches as it brakes changes the tilt while it drives. The programs here have made-up poses and have not been checked against a real camera.
+
+<Turn id="camera-model:t3" />
+
+</Part>
+
+<Meet interview="“Given a pixel, where is the object?” Say that a pixel only fixes a ray through the camera centre. To get a point you need the depth from a second source: a known object size, a known surface such as the floor, a second camera or a depth sensor." job="After mounting a camera, put a marker on the floor at a distance you measure with a tape, find its pixel, and run your floor calculation. If the answer is off, check which way your axes point and the sign of the tilt before blaming the lens.">
+
+Real lenses bend straight lines, especially near the edges, and nobody hands you fx, fy, cx and cy. The lesson on calibration measures all of them from photographs of a printed pattern.
+
+</Meet>

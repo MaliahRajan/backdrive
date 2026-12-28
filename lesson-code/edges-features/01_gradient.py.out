@@ -1,0 +1,5 @@
+one row of the image: [ 40  40  40 200 200 200]
+change across:        [  0   0 640 640   0   0]
+change down:          [0 0 0 0 0 0]
+flipped step:         [   0    0 -640 -640    0    0]
+flipped, 8-bit:       [0 0 0 0 0 0]

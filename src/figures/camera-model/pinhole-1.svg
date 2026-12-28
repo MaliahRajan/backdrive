@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="40.0" y1="150.0" x2="610.0" y2="150.0"/>
+<circle class="fill-ink" cx="110.0" cy="150.0" r="5"/>
+<text class="dim" x="110.0" y="176.0" text-anchor="middle">pinhole</text>
+<circle class="soft" cx="390.0" cy="70.0" r="10"/>
+<text class="dim" x="390.0" y="48.0" text-anchor="middle">point: X off the axis, Z away</text>
+<line class="accent" x1="110.0" y1="150.0" x2="390.0" y2="70.0"/>
+<text class="t-accent" x="320.0" y="292.0" text-anchor="middle">light from the ball passes through one small hole</text>
+</svg>

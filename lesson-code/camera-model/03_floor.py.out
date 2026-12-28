@@ -1,0 +1,5 @@
+in the camera frame: X = -0.200, Y = -0.060, Z = 1.042
+pixel: u = 224.1, v = 211.2
+floor point: x = 1.000, y = 0.200, z = 0.000
+ball centre, taken as floor: x = 1.132 instead of 1.000
+a pixel near the top of the picture: None

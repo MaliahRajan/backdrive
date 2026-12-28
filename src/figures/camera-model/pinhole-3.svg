@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="40.0" y1="150.0" x2="610.0" y2="150.0"/>
+<circle class="fill-ink" cx="110.0" cy="150.0" r="5"/>
+<text class="dim" x="110.0" y="176.0" text-anchor="middle">pinhole</text>
+<circle class="soft" cx="390.0" cy="70.0" r="10"/>
+<text class="dim" x="390.0" y="48.0" text-anchor="middle">point: X off the axis, Z away</text>
+<line class="accent" x1="110.0" y1="150.0" x2="390.0" y2="70.0"/>
+<line class="line" x1="200.0" y1="40.0" x2="200.0" y2="250.0"/>
+<text class="dim" x="200.0" y="268.0" text-anchor="middle">screen at f</text>
+<circle class="fill-accent" cx="200.0" cy="124.3" r="4"/>
+<line class="line dash" x1="390.0" y1="80.0" x2="390.0" y2="150.0"/>
+<text class="t-accent" x="398.0" y="118.0" text-anchor="start">X</text>
+<line class="second" x1="200.0" y1="150.0" x2="200.0" y2="124.3"/>
+<text class="t-second" x="208.0" y="143.0" text-anchor="start">x</text>
+<text class="t-accent" x="320.0" y="292.0" text-anchor="middle">the small and large triangles have the same shape</text>
+</svg>

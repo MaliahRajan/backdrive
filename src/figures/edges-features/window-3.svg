@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path style="fill:rgb(48,48,48)" d="M40 10h270v9h-270zM40 19h270v9h-270zM40 28h270v9h-270zM40 37h270v9h-270zM40 46h270v9h-270zM40 55h270v9h-270zM40 64h270v9h-270zM40 73h270v9h-270zM40 82h270v9h-270zM40 91h270v9h-270zM40 100h90v9h-90zM238 100h72v9h-72zM40 109h90v9h-90zM238 109h72v9h-72zM40 118h90v9h-90zM238 118h72v9h-72zM40 127h90v9h-90zM238 127h72v9h-72zM40 136h90v9h-90zM238 136h72v9h-72zM40 145h90v9h-90zM238 145h72v9h-72zM40 154h90v9h-90zM238 154h72v9h-72zM40 163h90v9h-90zM238 163h72v9h-72zM40 172h90v9h-90zM238 172h72v9h-72zM40 181h90v9h-90zM238 181h72v9h-72zM40 190h90v9h-90zM238 190h72v9h-72zM40 199h90v9h-90zM238 199h72v9h-72zM40 208h270v9h-270zM40 217h270v9h-270zM40 226h270v9h-270zM40 235h270v9h-270zM40 244h270v9h-270zM40 253h270v9h-270zM40 262h270v9h-270zM40 271h270v9h-270z"/>
+<path style="fill:rgb(208,208,208)" d="M130 100h108v9h-108zM130 109h108v9h-108zM130 118h108v9h-108zM130 127h108v9h-108zM130 136h108v9h-108zM130 145h108v9h-108zM130 154h108v9h-108zM130 163h108v9h-108zM130 172h108v9h-108zM130 181h108v9h-108zM130 190h108v9h-108zM130 199h108v9h-108z"/>
+<rect class="accent" x="112.0" y="82.0" width="40.5" height="40.5" style="fill:none;stroke-width:3"/>
+<text x="350.0" y="70.0" text-anchor="start">the corner window, moved 2 pixels:</text>
+<text class="t-accent" x="350.0" y="108.0" text-anchor="start">right</text>
+<text class="t-accent" x="530.0" y="108.0" text-anchor="end">225000</text>
+<text class="t-accent" x="350.0" y="136.0" text-anchor="start">down</text>
+<text class="t-accent" x="530.0" y="136.0" text-anchor="end">225000</text>
+<text class="t-accent" x="350.0" y="164.0" text-anchor="start">diagonally</text>
+<text class="t-accent" x="530.0" y="164.0" text-anchor="end">540000</text>
+<text class="dim" x="320.0" y="308.0" text-anchor="middle">corner: every move changes something</text>
+</svg>

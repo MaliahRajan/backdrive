@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 124 of 173 lessons pass · 4 short drafts · 0 failing · 45 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 128 of 173 lessons pass · 4 short drafts · 0 failing · 41 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -196,10 +196,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 |---|---|---|---|
 | 1 | Images as numbers | `images` | passes |
 | 2 | Filtering and colour | `opencv` | passes |
-| 3 | Edges and features | `edges-features` | not started |
-| 4 | The camera model | `camera-model` | not started |
-| 5 | Calibration | `calibration` | not started |
-| 6 | Stereo and depth | `stereo-depth` | not started |
+| 3 | Edges and features | `edges-features` | passes |
+| 4 | The camera model | `camera-model` | passes |
+| 5 | Calibration | `calibration` | passes |
+| 6 | Stereo and depth | `stereo-depth` | passes |
 | 7 | Point clouds | `point-clouds` | not started |
 | 8 | Fiducial markers | `fiducial-markers` | not started |
 | 9 | Visual odometry | `visual-odometry` | not started |

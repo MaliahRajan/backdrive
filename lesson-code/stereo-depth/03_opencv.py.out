@@ -1,0 +1,4 @@
+box (0.75 m)           100.0% right   median  40.0 px  ->  0.75 m
+wall (1.50 m)          100.0% right   median  20.0 px  ->  1.50 m
+wall left of the box     4.2% right   median  26.2 px  ->  1.14 m
+left border              0.0% right   no answer anywhere

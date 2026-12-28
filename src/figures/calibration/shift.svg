@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-40</text>
+<line class="axis" x1="56.0" y1="224.0" x2="624.0" y2="224.0"/>
+<text class="dim" x="48.0" y="228.0" text-anchor="end">-30</text>
+<line class="axis" x1="56.0" y1="172.0" x2="624.0" y2="172.0"/>
+<text class="dim" x="48.0" y="176.0" text-anchor="end">-20</text>
+<line class="axis" x1="56.0" y1="120.0" x2="624.0" y2="120.0"/>
+<text class="dim" x="48.0" y="124.0" text-anchor="end">-10</text>
+<line class="axis" x1="56.0" y1="68.0" x2="624.0" y2="68.0"/>
+<text class="dim" x="48.0" y="72.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">10</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">80</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">160</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">240</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">320</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">distance from the centre (pixels)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">shift (pixels), k1 = -0.3, k2 = 0.08</text>
+<path class="accent" d="M56.0 68.0 L63.2 68.0 L70.4 68.0 L77.6 68.0 L84.8 68.0 L91.9 68.1 L99.1 68.1 L106.3 68.1 L113.5 68.2 L120.7 68.3 L127.9 68.4 L135.1 68.6 L142.3 68.7 L149.5 68.9 L156.7 69.1 L163.8 69.4 L171.0 69.7 L178.2 70.0 L185.4 70.4 L192.6 70.8 L199.8 71.3 L207.0 71.8 L214.2 72.4 L221.4 73.0 L228.6 73.7 L235.7 74.4 L242.9 75.2 L250.1 76.1 L257.3 77.0 L264.5 78.0 L271.7 79.0 L278.9 80.1 L286.1 81.3 L293.3 82.6 L300.5 84.0 L307.6 85.4 L314.8 86.9 L322.0 88.5 L329.2 90.2 L336.4 91.9 L343.6 93.8 L350.8 95.7 L358.0 97.8 L365.2 99.9 L372.4 102.1 L379.5 104.5 L386.7 106.9 L393.9 109.4 L401.1 112.0 L408.3 114.7 L415.5 117.6 L422.7 120.5 L429.9 123.6 L437.1 126.7 L444.3 130.0 L451.4 133.3 L458.6 136.8 L465.8 140.4 L473.0 144.2 L480.2 148.0 L487.4 151.9 L494.6 156.0 L501.8 160.2 L509.0 164.5 L516.2 168.9 L523.3 173.5 L530.5 178.1 L537.7 182.9 L544.9 187.8 L552.1 192.9 L559.3 198.0 L566.5 203.3 L573.7 208.7 L580.9 214.3 L588.1 219.9 L595.2 225.7 L602.4 231.6 L609.6 237.7 L616.8 243.8 L624.0 250.1"/>
+<circle class="fill-accent" cx="624.0" cy="250.0" r="4"/>
+<text class="t-accent" x="455.4" y="244.8" text-anchor="start">35 px at the edge</text>
+</svg>

@@ -1,0 +1,209 @@
+---
+full: true
+title: "Edges"
+em: "and features"
+summary: "Find where brightness changes, pick out corners, and find the same corner again in a second picture."
+minutes: 40
+parts:
+  - { title: "Where brightness changes", goal: "Measure how fast brightness changes at a pixel, across and down." }
+  - { title: "Thin, clean edges", goal: "Say what each stage of the Canny detector does and choose its two thresholds." }
+  - { title: "Corners can be found again", goal: "Tell flat, edge and corner windows apart by moving them." }
+  - { title: "The same point in two pictures", goal: "Match features between two pictures and recognise when the matches cannot be trusted." }
+remember:
+  - "An image edge is a place where brightness changes quickly over a few pixels."
+  - "Blur first: differences between neighbours make noise larger."
+  - "A corner changes whichever way you move the window; an edge does not change when moved along itself."
+  - "A match is a guess. Repeated patterns make confident wrong ones."
+recap:
+  - { head: "Change", points: ["Sobel: across and down", "Strength is the size of the two together", "Keep negative values"] }
+  - { head: "Edges", points: ["Blur, measure, thin", "High threshold starts an edge", "Low threshold carries it on"] }
+  - { head: "Features", points: ["Corners are easy to find again", "A descriptor records the surroundings", "Check matches before trusting them"] }
+glossary:
+  - { term: "Image gradient", def: "How fast the brightness changes at a pixel, across and down the picture." }
+  - { term: "Image edge", def: "A line in a picture where brightness changes sharply from one side to the other." }
+  - { term: "Non-maximum suppression", def: "Keeping a value only where it is at least as large as its neighbours on either side, so that a thick band becomes a thin line." }
+  - { term: "Corner", def: "A point in a picture where brightness changes in more than one direction, so a small window around it looks different after any small move." }
+  - { term: "Feature descriptor", def: "A short list of numbers recording what a picture looks like around one point, so that the point can be compared with others." }
+tryIt:
+  need: ["pip install opencv-python numpy", "The four programs shown on this page"]
+  look: ["Raise the noise in the second program from 8 to 20 and watch the edge counts", "Change the turn in the fourth program from 10 to 60 degrees and count the good matches"]
+watch:
+  - { title: "Finding the Edges (Sobel Operator) - Computerphile", url: "https://www.youtube.com/watch?v=uihBwtPIBxM", by: "Computerphile", note: "A video on the Sobel filter." }
+  - { title: "Canny Edge Detector - Computerphile", url: "https://www.youtube.com/watch?v=sRFM5IEqR2w", by: "Computerphile", note: "A video on the Canny detector." }
+links:
+  - { title: "OpenCV tutorial source: image gradients", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_imgproc/py_gradients/py_gradients.markdown", note: "Sobel filters and why an 8-bit result loses half the edges." }
+  - { title: "OpenCV tutorial source: Canny edge detection", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_imgproc/py_canny/py_canny.markdown", note: "The four stages and the two thresholds." }
+  - { title: "OpenCV tutorial source: Harris corner detection", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_feature2d/py_features_harris/py_features_harris.markdown", note: "The score that separates flat, edge and corner." }
+  - { title: "OpenCV tutorial source: ORB", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_feature2d/py_orb/py_orb.markdown", note: "How ORB finds points and describes them." }
+  - { title: "OpenCV tutorial source: feature matching", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_feature2d/py_matcher/py_matcher.markdown", note: "Brute-force matching, cross checking and the ratio test." }
+---
+
+Your robot takes a picture, moves a little, and takes another. To judge how it moved, it has to find the same spot in both. But almost any single number in a picture appears thousands of times. Which spots could you ever hope to find again?
+
+Try it by hand. The lab shows a small drawn scene and a square window of 7 by 7 pixels. Put the window somewhere, say what you expect, and test it. The test moves the window two pixels in eight directions and measures how different the contents become. A window that changes a lot for every move is one you could pin down exactly.
+
+<Lab id="vis-corners" title="Try it first: which window could you find again?" note="A drawn scene with no noise, so that identical patches are exactly identical. Real pictures never match exactly, and a detector looks for the closest, not the equal." />
+
+This lesson explains what you saw, starting from how much a pixel differs from its neighbours.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Look along one row of a picture where a dark floor meets a bright wall: 40, 40, 40, 200, 200, 200. Nothing happens, then everything changes in one step. To measure the change at a pixel, subtract the value on its left from the value on its right. In the flat parts that gives 0. Beside the step it gives 200 − 40 = 160.
+
+Do the same from top to bottom, the value below minus the value above, and you have two numbers for every pixel. Together they are the **image gradient**: how fast the brightness changes across, and how fast down.
+
+<Term name="Image gradient">How fast the brightness changes at a pixel, across and down the picture.</Term>
+
+A single difference is jumpy when the picture is noisy, so OpenCV's usual tool, the **Sobel** filter, looks at a 3 by 3 window. It works like the blur kernel you met in the lesson on filtering, but with negative weights. The left column is weighted −1, −2, −1, the middle column 0, and the right column 1, 2, 1. Multiply each pixel by its weight and add up all nine.
+
+<Walk n={1} src="edges-features/sobel" caption="The window of weights moving across a step from 40 to 200." steps={[
+  { say: 'Inside the dark part the left and right columns are equal, so they cancel: 0.', alt: 'A grid of numbers with a window over nine values of 40.' },
+  { say: 'On the step, the right column holds 200 and the left holds 40. The answer is large.', alt: 'The window straddles the step from 40 to 200.' },
+  { say: 'Inside the bright part everything cancels again: 0.', alt: 'The window lies over nine values of 200.' },
+]} />
+
+The same grid turned a quarter turn measures change downwards. Call the two answers Gx and Gy. The **strength** of the change is the length of the arrow they make, √(Gx² + Gy²), and the arrow points from the dark side towards the bright side.
+
+<Predict q="The step is reversed: bright on the left, dark on the right. What sign does Gx have at the step, and what happens if it is stored as a whole number from 0 to 255?">
+
+**It is negative, and it becomes 0.** Right minus left is now below zero. An 8-bit unsigned number cannot hold a minus sign, so the edge vanishes without any error message. Half of all the edges in a picture go from bright to dark.
+
+</Predict>
+
+The program computes both directions and then makes that mistake on purpose. `cv.CV_64F` asks for decimal numbers that can be negative, `cv.CV_8U` for 8-bit unsigned ones, and `image[:, ::-1]` is the picture mirrored left to right. Install the libraries with `pip install opencv-python numpy`, save each program on this page under the name shown, and run it with `python3` and that name (on Windows, `py`).
+
+<Run file="edges-features/01_gradient.py" title="Differences across and down" />
+
+The answer is 640, not 160, because the weights in the right column add up to 4: 4 × 160 = 640. A threshold chosen for one filter size therefore does not carry over to another.
+
+<Example k="1.1" title="One Sobel value by hand" problem="A 3 by 3 window has a left column of 50, 50, 50, a middle column of 90, 90, 90 and a right column of 130, 130, 130. Find Gx and Gy." steps={[{ do: 'Weigh the right column', math: '130 + 2 × 130 + 130 = 520' }, { do: 'Weigh the left column', math: '50 + 2 × 50 + 50 = 200' }, { do: 'Subtract', math: 'Gx = 520 − 200 = 320' }, { do: 'Compare the top and bottom rows', math: 'both are 50 + 180 + 130 = 360, so Gy = 0', why: 'Nothing changes from top to bottom.' }]} answer="Gx = 320, Gy = 0: brightness rises to the right only." />
+
+<Figure n={2} src="edges-features/strength" alt="On the left a grey picture of a box and a ball. On the right a black picture where only their outlines are bright." caption="The strength of the change at every pixel. Flat areas go black, outlines light up." />
+
+<Turn id="edges-features:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The strength picture shows the outlines as thick, soft bands. A robot usually wants a line one pixel wide where the brightness really jumps. Such a line is an **image edge**.
+
+<Term name="Image edge">A line in a picture where brightness changes sharply from one side to the other.</Term>
+
+The best known recipe was published by John Canny in 1986. It has four stages, and `cv.Canny` performs the last three.
+
+1. **Smooth** the picture with a Gaussian blur, which you met in the lesson on filtering. Differences between neighbours exaggerate noise, so noise has to go first. `cv.Canny` does not do this stage for you in the version used here, so blur before calling it.
+2. **Measure** the strength and direction of the change with Sobel filters.
+3. **Thin** the bands. Walk across each band, in the direction of the change, and keep only the pixel where the strength peaks. This is **non-maximum suppression**.
+4. **Decide** which of the thin lines to keep, using two thresholds.
+
+<Term name="Non-maximum suppression">Keeping a value only where it is at least as large as its neighbours on either side, so that a thick band becomes a thin line.</Term>
+
+<Walk n={3} src="edges-features/canny" caption="A noisy picture of a box and a ball, followed through the stages." steps={[
+  { say: 'The camera picture: every pixel jitters.', alt: 'A speckled grey picture with a box and a ball.' },
+  { say: 'After the blur the jitter is mostly gone, and the outlines are a little softer.', alt: 'The same picture, smoother.' },
+  { say: 'The strength of change is high in bands several pixels wide.', alt: 'A black picture with thick bright outlines.' },
+  { say: 'Thinning and the two thresholds leave lines one pixel wide.', alt: 'A black picture with thin white outlines of the box and ball.' },
+]} />
+
+The two thresholds are the clever part. A pixel whose strength is above the **high** one is certainly an edge. A pixel below the **low** one is certainly not. One in between is kept only if it is joined, through other such pixels, to a certain one. This lets a line carry on through its weaker parts. It is the hysteresis you met for a touch sensor.
+
+<Figure n={4} src="edges-features/two-thresholds" alt="A graph of strength along a line in the picture. A run that rises above the upper dashed line is kept; a lower bump that never reaches it is dropped." caption="Two thresholds. Being joined to something strong is what saves a weak pixel." />
+
+<Predict q="You run the detector on the noisy picture without any blur, with the same thresholds. Will you get a few extra edge pixels, or many times more?">
+
+**Many times more.** In the program below the count rises from a few hundred to a few thousand. Noise differences between neighbours easily pass a low threshold, and there are thousands of places for that to happen.
+
+</Predict>
+
+The program draws a floor, a box and a ball, adds noise of typical size 8 grey levels from a random number generator with a fixed seed (so you get the same picture every time), and counts white pixels. `np.mgrid` supplies the row and column of every pixel.
+
+<Run file="edges-features/02_canny.py" title="Blur and thresholds, counted" />
+
+Two lines of the output are equal. Between 30 and 60 and between 80 and 160 the clean outlines all survive and nothing else does, which is what you hope for: a wide range of settings that give the same answer. At 250 and 400 every edge is lost, and the program reports zero without complaint. By default `cv.Canny` adds the sizes of Gx and Gy, ignoring their signs, in place of the square root.
+
+<Example k="2.1" title="Keep or drop?" problem="The thresholds are 80 and 160. A thin line has strengths 90, 100, 175, 120, 85, 70, 90 from one end to the other. Which pixels are kept?" steps={[{ do: 'Find the certain ones', math: '175 is above 160' }, { do: 'Spread outwards through values of at least 80', math: '90, 100 on one side; 120, 85 on the other' }, { do: 'Stop at the gap', math: '70 is below 80, so it is dropped', why: 'The last 90 is cut off from any strong pixel.' }]} answer="The first five are kept. The 70 and the 90 after it are not." />
+
+<Turn id="edges-features:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+An edge is poor at telling you where along itself you are: a window slid along it looks the same everywhere.
+
+Go back to the test in the lab. Take a window, move it, and add up the squared differences between the old pixels and the new ones. Squaring stops positive and negative differences from cancelling, as in least squares.
+
+<Walk n={5} src="edges-features/window" caption="Three windows on a bright square, each moved 2 pixels three ways." steps={[
+  { say: 'Flat: no move changes anything. This place cannot be found again.', alt: 'A window on the plain background; all three changes are zero.' },
+  { say: 'Edge: moving down the edge changes nothing, so the height is unknown.', alt: 'A window on the left side of the square; moving down gives zero.' },
+  { say: 'Corner: every move changes it. Both coordinates are pinned.', alt: 'A window on the top left corner of the square; all changes are large.' },
+]} />
+
+A **corner**, then, is a place where even the least harmful move changes a lot. Note that this is wider than the everyday meaning. A spot of paint or the end of a line also qualifies.
+
+<Term name="Corner">A point in a picture where brightness changes in more than one direction, so a small window around it looks different after any small move.</Term>
+
+Testing every move at every pixel would be slow. Detectors work out the answer from the values of Gx and Gy inside the window. The **Harris** detector (Chris Harris and Mike Stephens, 1988) folds this into one score that is large for corners, negative for edges and near zero for flat areas. Shi and Tomasi later proposed a simpler score: the change in the weakest direction. `cv.goodFeaturesToTrack` uses theirs unless you ask for Harris.
+
+<Predict q="A thin black cable crosses a white table in a straight line. Along its middle, is there a corner?">
+
+**No.** However high the contrast, moving a window along the cable changes nothing. The ends of the cable, or a kink or a label on it, would do.
+
+</Predict>
+
+The program uses a 9 by 9 window, a little larger than the 7 by 7 one in the lab.
+
+<Run file="edges-features/03_corners.py" title="Scores for three windows, and a corner finder" />
+
+The finder reports four corners, at the four corners of the square. Its three settings are the most corners to return, the weakest score accepted as a fraction of the best one, and the closest two answers may be. The last setting stops one physical corner being reported several times.
+
+<Example k="3.1" title="Classify a window" problem="Moving a window 2 pixels changes it by at least 0 and at most 90,000. Another changes by at least 40,000 and at most 70,000. Which is which, and which would you track?" steps={[{ do: 'First window', math: 'least change 0', why: 'Some direction leaves it unchanged, but others do not: an edge.' }, { do: 'Second window', math: 'least change 40,000', why: 'Every direction changes it: a corner.' }, { do: 'Compare the weakest directions', math: '40,000 beats 0, although 90,000 beats 70,000' }]} answer="Track the second. Rank windows by their weakest direction, not their strongest." />
+
+<Turn id="edges-features:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Now find the corners of one picture again in another. The points a detector chooses are often called **keypoints**. For each one we need something to compare, because a single pixel value says too little. A **feature descriptor** records the surroundings of the point as a short list of numbers.
+
+<Term name="Feature descriptor">A short list of numbers recording what a picture looks like around one point, so that the point can be compared with others.</Term>
+
+This lesson uses **ORB**, a free method built into OpenCV. It finds corners quickly, keeps the strongest, and notes which way the patch around each one is turned. Then it makes many yes or no comparisons of the form "is this spot near the point brighter than that one?", turned to match the patch. The answers make a descriptor of 32 bytes, that is 256 bits. Such comparisons survive a change of overall brightness, and turning them with the patch lets the point survive a rotation.
+
+To compare two descriptors, count the bits that differ. That count is the **Hamming distance**. The simplest matcher tries every descriptor of the first picture against every one of the second and takes the closest. With `crossCheck=True` it keeps a pair only if each is the other's closest, which removes many bad ones.
+
+<Walk n={6} src="edges-features/match" caption="Two drawn pictures of a poster, the second turned and shifted." steps={[
+  { say: 'The same poster seen twice. The second view is turned 10 degrees and moved.', alt: 'Two grey pictures of overlapping rectangles, side by side.' },
+  { say: 'ORB marks its keypoints, mostly at rectangle corners.', alt: 'Small circles on corners in both pictures.' },
+  { say: 'Every sixth match is drawn. Blue lines land where the point really went; orange ones do not.', alt: 'Lines join points across the two pictures, mostly blue with a few orange.' },
+]} />
+
+Because the program makes the second picture itself, with `cv.warpAffine`, it knows where every point really went, and can mark each match as right or wrong. The matrix `M` is a turn and a shift, and `M @ (x, y, 1)` applies it to a point. In a real scene nobody hands you this answer.
+
+<Predict q="The second test uses a floor of identical tiles. ORB finds plenty of strong corners there. Will the matches be mostly right?">
+
+**No, they are hopeless.** Every tile corner looks like every other, so the closest descriptor is usually a different corner. Strong corners and unique corners are not the same thing. The two identical small squares in the lab were the same problem.
+
+</Predict>
+
+<Run file="edges-features/04_match.py" title="Matching, checked against the truth" />
+
+On the poster most matches are right, and a handful are wrong although they passed the cross check. On the tiles not one match lands within 4 pixels of the truth, yet the matcher returns 47 of them with no warning.
+
+<Figure n={7} src="edges-features/tiles" alt="Two pictures of a tiled floor, the second turned. Orange lines join unrelated tile corners." caption="Confident and wrong. A repeated pattern defeats matching by appearance alone." />
+
+Two further defences help. The **ratio test** asks for the two closest candidates (`knnMatch` with `k=2`, on a matcher without cross checking) and keeps a match only if the best is clearly better than the runner-up, here less than 0.75 of its distance. The program's second line for each scene shows that it removes many doubtful matches and is no guarantee: on the tiles, plenty still pass and nearly all are wrong. The second defence is geometry. All the points of a rigid scene must move in a way that one camera movement could explain, so matches that disagree with the majority can be thrown out. Neither defence makes up information: a bare wall or a perfect grid gives nothing to hold on to.
+
+<Example k="4.1" title="Apply the ratio test" problem="A feature's two closest candidates are at Hamming distances 30 and 70. Another's are at 48 and 52. With a ratio of 0.75, which match do you keep?" steps={[{ do: 'First feature', math: '30 / 70 = 0.43, below 0.75', why: 'The best candidate stands out.' }, { do: 'Second feature', math: '48 / 52 = 0.92, above 0.75', why: 'Two places look almost equally alike.' }]} answer="Keep the first and drop the second. Passing the test still does not prove a match is right." />
+
+<Turn id="edges-features:t4" />
+
+</Part>
+
+<Meet interview="“Why do trackers prefer corners to edges?” Say that a window on an edge looks the same when slid along it, so one direction of motion cannot be measured, while a corner changes for every move. Add that a corner must also be unlike other corners for matching to work." job="When a vision system loses its place, look at the pictures. Blank walls, repeated shelving, glossy floors and motion blur all starve or mislead a feature matcher. Draw the matches on screen before trusting a number built from them. The programs here use drawn pictures and have not been run on a camera.">
+
+Features are used to stitch pictures, to recognise a place seen before and to estimate how a robot has moved.
+
+</Meet>

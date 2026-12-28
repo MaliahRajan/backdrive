@@ -1,0 +1,5 @@
+rectangles 108 matches,  98 within 4 pixels of the truth
+  ratio test keeps  94,  91 of them right
+tiles       47 matches,   0 within 4 pixels of the truth
+  ratio test keeps  42,   3 of them right
+descriptor size: 32 bytes

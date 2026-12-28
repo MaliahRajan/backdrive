@@ -235,8 +235,8 @@ const modules: Omit<Module, 'lessons'>[] = [
     ['Maps and navigation', [
       ['occupancy-maps', 'Occupancy maps', 'A grid where each cell holds the chance that something is there.', 'bayes range-sensors'],
       ['localisation', 'Localisation', 'Find yourself in a map you already have.', 'particle-filter occupancy-maps'],
-      ['slam', 'SLAM', 'Build the map and find yourself in it at the same time.', 'localisation least-squares'],
-      ['behaviour-trees', 'Behaviour trees', 'Compose a robot’s decisions from small blocks that succeed or fail.', 'state-machines'],
+      ['slam', 'SLAM', 'Build the map and find yourself in it at the same time.', 'localisation least-squares python-numpy'],
+      ['behaviour-trees', 'Behaviour trees', 'Compose a robot’s decisions from small blocks that succeed or fail.', 'state-machines ros2-nodes ros2-services-actions'],
       ['nav2', 'Navigation with Nav2', 'The ROS 2 stack that joins mapping, planning and driving.', 'slam a-star local-avoidance behaviour-trees sensor-fusion gazebo ros2-launch'],
     ]],
   ] },
@@ -245,7 +245,7 @@ const modules: Omit<Module, 'lessons'>[] = [
     ['Images', [
       ['images', 'Images as numbers', 'A picture is a grid of brightness values.', 'python-numpy'],
       ['opencv', 'Filtering and colour', 'Blur away noise, then pick out a colour.', 'images'],
-      ['edges-features', 'Edges and features', 'Corners can be found again in the next picture.', 'opencv'],
+      ['edges-features', 'Edges and features', 'Corners can be found again in the next picture.', 'opencv matrices'],
     ]],
     ['Seeing in 3D', [
       ['camera-model', 'The camera model', 'Divide by depth, and the 3D world lands on a flat image.', 'images transforms'],
@@ -256,8 +256,8 @@ const modules: Omit<Module, 'lessons'>[] = [
       ['visual-odometry', 'Visual odometry', 'Work out how the camera moved from how the scene moved.', 'camera-model edges-features'],
     ]],
     ['Learned vision', [
-      ['neural-networks', 'Neural networks', 'Layers of weighted sums with a bend between them.', 'python-numpy matrices'],
-      ['training-networks', 'Training a network in PyTorch', 'Nudge every weight downhill on the error.', 'neural-networks derivatives-jacobians'],
+      ['neural-networks', 'Neural networks', 'Layers of weighted sums with a bend between them.', 'python-numpy matrices least-squares'],
+      ['training-networks', 'Training a network in PyTorch', 'Nudge every weight downhill on the error.', 'neural-networks derivatives-jacobians least-squares'],
       ['learned-detection', 'Learned detection', 'A network draws boxes around what it was taught.', 'training-networks images'],
       ['object-pose', 'Object pose', 'Find not just where an object is but which way it faces.', 'learned-detection point-clouds'],
       ['transformers', 'Attention and transformers', 'Let each piece of the input choose which other pieces to listen to.', 'training-networks'],

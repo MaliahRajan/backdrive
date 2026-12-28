@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<circle class="fill-ink" cx="260.0" cy="250.0" r="5"/>
+<line class="line" x1="215.0" y1="200.0" x2="305.0" y2="200.0"/>
+<line class="axis" x1="260.0" y1="250.0" x2="260.0" y2="190.0"/>
+<circle class="fill-ink" cx="380.0" cy="250.0" r="5"/>
+<line class="line" x1="335.0" y1="200.0" x2="425.0" y2="200.0"/>
+<line class="axis" x1="380.0" y1="250.0" x2="380.0" y2="190.0"/>
+<text class="dim" x="210.0" y="254.0" text-anchor="end">left camera</text>
+<text class="dim" x="430.0" y="254.0" text-anchor="start">right camera</text>
+<circle class="soft" cx="320.0" cy="60.0" r="8"/>
+<text class="dim" x="320.0" y="40.0" text-anchor="middle">a point</text>
+<line class="accent" x1="260.0" y1="250.0" x2="320.0" y2="60.0"/>
+<circle class="fill-accent" cx="275.8" cy="200.0" r="5"/>
+<text class="t-accent" x="320.0" y="302.0" text-anchor="middle">the left camera sees the point right of its centre</text>
+</svg>

@@ -1,0 +1,7 @@
+horizontal field of view: 65.2 degrees
+ball at 0.25 m covers 140.0 pixels
+ball at 0.50 m covers  70.0 pixels
+ball at 1.00 m covers  35.0 pixels
+ball at 2.00 m covers  17.5 pixels
+X = +0.2, Z = +1.0  ->  u = 420
+X = -0.2, Z = -1.0  ->  u = 420

@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="160" y="16" width="320" height="240" rx="0"/>
+<path class="accent" d="M190.2 49.4 L195.5 48.7 L201.1 47.9 L206.8 47.2 L212.6 46.5 L218.6 45.8 L224.6 45.2 L230.9 44.6 L237.2 44.0 L243.7 43.5 L250.2 43.0 L256.9 42.6 L263.7 42.1 L270.5 41.8 L277.5 41.5 L284.5 41.2 L291.5 41.0 L298.6 40.8 L305.7 40.7 L312.8 40.6 L320.0 40.6 L327.2 40.6 L334.3 40.7 L341.4 40.8 L348.5 41.0 L355.5 41.2 L362.5 41.5 L369.5 41.8 L376.3 42.1 L383.1 42.6 L389.8 43.0 L396.3 43.5 L402.8 44.0 L409.1 44.6 L415.4 45.2 L421.4 45.8 L427.4 46.5 L433.2 47.2 L438.9 47.9 L444.5 48.7 L449.8 49.4"/>
+<circle class="fill-ink" cx="320.0" cy="136.0" r="3"/>
+<text class="dim" x="320.0" y="156.0" text-anchor="middle">centre</text>
+<text class="t-accent" x="320.0" y="290.0" text-anchor="middle">a straight edge as the lens recorded it</text>
+</svg>

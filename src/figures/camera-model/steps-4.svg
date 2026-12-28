@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="30" width="320" height="240" rx="0"/>
+<text class="dim" x="40.0" y="22.0" text-anchor="start">(0, 0)</text>
+<text class="dim" x="360.0" y="22.0" text-anchor="end">640 x 480</text>
+<circle class="fill-ink" cx="200.0" cy="150.0" r="3"/>
+<text class="dim" x="200.0" y="172.0" text-anchor="middle">(320, 240)</text>
+<line class="second" x1="200.0" y1="150.0" x2="225.0" y2="150.0"/>
+<path class="second" d="M218.0 153.8 L225.0 150.0 L218.0 146.2"/>
+<line class="second" x1="225.0" y1="150.0" x2="225.0" y2="162.5"/>
+<path class="second" d="M221.2 155.5 L225.0 162.5 L228.8 155.5"/>
+<circle class="fill-accent" cx="225.0" cy="162.5" r="5"/>
+<text class="t-accent" x="240.0" y="167.0" text-anchor="start">(370, 265)</text>
+<text x="380.0" y="110.0" text-anchor="start">add (cx, cy)</text>
+<text class="t-accent" x="380.0" y="140.0" text-anchor="start">(370, 265)</text>
+<text class="dim" x="380.0" y="170.0" text-anchor="start">from the top left corner</text>
+</svg>

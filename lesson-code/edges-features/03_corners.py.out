@@ -1,0 +1,9 @@
+window     right      down  diagonal
+flat           0         0         0
+edge      405000         0    405000
+corner    225000    225000    540000
+corners found: 4
+  x = 20, y = 20
+  x = 20, y = 44
+  x = 44, y = 20
+  x = 44, y = 44

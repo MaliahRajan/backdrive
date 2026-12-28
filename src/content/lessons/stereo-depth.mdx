@@ -1,0 +1,187 @@
+---
+full: true
+title: "Stereo"
+em: "and depth"
+summary: "Two cameras side by side see near things shift more than far ones. Measure the shift and you have the distance."
+minutes: 40
+parts:
+  - { title: "The shift gives the distance", goal: "Turn a disparity into a depth with the focal length and the baseline." }
+  - { title: "Finding the same spot", goal: "Explain how a window is searched for along a row, and name the places where that fails." }
+  - { title: "How far can you trust it", goal: "Estimate the depth error at a given distance and choose a baseline." }
+remember:
+  - "Depth = focal length × baseline / disparity."
+  - "Rectified pictures put matching points on the same row."
+  - "Plain, repeated and hidden surfaces give wrong answers or none."
+  - "The depth error grows with the square of the distance."
+recap:
+  - { head: "Geometry", points: ["Disparity = left column − right column", "Z = f B / d", "Near means large shift"] }
+  - { head: "Matching", points: ["Compare windows along a row", "Needs texture", "Occluded places have no partner"] }
+  - { head: "Accuracy", points: ["Error about Z² / (f B) per pixel", "Wider baseline: finer far away", "Wider baseline: more hidden, shorter near limit"] }
+glossary:
+  - { term: "Disparity", def: "How far the same point of the scene shifts, in pixels, between the left picture and the right one." }
+  - { term: "Baseline", def: "The distance between the two camera centres of a stereo pair." }
+  - { term: "Rectification", def: "Warping both pictures of a stereo pair so that the same point of the scene lies on the same row in each." }
+  - { term: "Occlusion", def: "One thing hiding another from a viewpoint, so that a place seen by one camera is not seen by the other." }
+  - { term: "Depth map", def: "A picture in which each pixel holds a distance in place of a colour." }
+tryIt:
+  need: ["Python 3 with NumPy and opencv-python", "The three programs shown on this page"]
+  look: ["Make the window in 03_opencv.py smaller, from 15 to 5, and see what happens to the percentages", "Give the box a disparity of 80 while numDisparities stays at 64"]
+watch:
+  - { title: "Simple Stereo | Camera Calibration", url: "https://www.youtube.com/watch?v=hUVyDabn1Mg", by: "First Principles of Computer Vision", note: "A lecture on two cameras side by side." }
+links:
+  - { title: "OpenCV tutorial source: depth map from stereo images", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_calib3d/py_depthmap/py_depthmap.markdown", note: "The depth formula, block matching and its settings, and the scaled results." }
+  - { title: "OpenCV tutorial source: epipolar geometry", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_calib3d/py_epipolar_geometry/py_epipolar_geometry.markdown", note: "Why a point's partner can only lie on one line in the other picture." }
+  - { title: "OpenCV source: stereo rectification documentation", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/modules/calib3d/include/opencv2/calib3d.hpp", note: "stereoCalibrate, stereoRectify and reprojectImageTo3D." }
+---
+
+Hold a finger in front of your face and close one eye, then the other. The finger jumps sideways against the far wall. Hold it further off and it jumps less. That jump carries the distance which a single picture threw away.
+
+A robot can do the same with two cameras fixed side by side. The hard part is not the geometry, which is one line of arithmetic. It is finding, for a spot in the left picture, which spot in the right picture shows the same thing. Try it on one row of pixels: place the window, say what you expect, and search.
+
+<Lab id="vis-stereo" title="Try it first: measure a box with two rows of pixels" note="One made-up row from each camera. Focal length × baseline is 12 pixel metres here, so depth in metres = 12 / shift in pixels. The left row shows a speckled wall, a plain wall, a near box, speckled wall again and a striped wall." />
+
+On the box and the speckled wall the search gave a clean answer. On the plain and striped parts it gave an answer too, which is the problem.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Take two identical cameras facing the same way, their centres a distance B apart along the sideways axis. B is the **baseline**.
+
+<Term name="Baseline">The distance between the two camera centres of a stereo pair.</Term>
+
+A point of the scene lands at column u left in one picture and u right in the other. The **disparity** d is the difference, u left − u right.
+
+<Term name="Disparity">How far the same point of the scene shifts, in pixels, between the left picture and the right one.</Term>
+
+<Walk n={1} src="stereo-depth/two" caption="Two cameras and one point, seen from above." steps={[
+  { say: 'Two cameras with the same focal length, their views parallel.', alt: 'Two camera centres with screens, and a point ahead between them.' },
+  { say: 'In the left picture the point appears to the right of centre.', alt: 'A ray from the left camera crosses its screen right of the middle.' },
+  { say: 'In the right picture it appears to the left of centre.', alt: 'A ray from the right camera crosses its screen left of the middle.' },
+  { say: 'The difference of the two positions is the disparity. It depends on B and on how far the point is.', alt: 'The baseline B is marked between the two cameras.' },
+]} />
+
+The camera model from the earlier lesson gives the rule. Let the point be at (X, Y, Z) in the left camera's frame. The right camera sits B to the right, so in its frame the point is at (X − B, Y, Z). Then
+
+u left = f X / Z + cx<br />
+u right = f (X − B) / Z + cx
+
+Subtract. Everything cancels except
+
+d = f B / Z, &nbsp; so &nbsp; Z = f B / d
+
+X has gone: the disparity depends only on the depth. Since Y and Z are the same for both cameras, the point is on the **same row** in both pictures.
+
+<Predict q="A point is so far away that it is practically at infinity, such as a star. What is its disparity?">
+
+**Zero.** f B divided by a huge Z is nothing. Both cameras see it at the same column. A disparity of zero therefore means "very far", and dividing by it in a program has to be guarded.
+
+</Predict>
+
+<Figure n={2} src="stereo-depth/curve" alt="A curve of depth against disparity, very steep for small disparity and flat for large." caption="Depth against disparity, for f = 500 pixels and a baseline of 6 cm." />
+
+<Example k="1.1" title="Disparity to depth" problem="f = 500 pixels and the baseline is 6 cm. A point is at column 350 in the left picture and 310 in the right. How deep is it?" steps={[{ do: 'Disparity', math: '350 − 310 = 40 pixels' }, { do: 'f times B', math: '500 × 0.06 = 30 pixel metres' }, { do: 'Divide', math: '30 / 40 = 0.75 m' }]} answer="0.75 m from the cameras, measured straight ahead, along Z." />
+
+A picture holding a depth for every pixel is called a **depth map**. With the depth known, the camera model also gives the other two coordinates: X = (u − cx) Z / f and Y = (v − cy) Z / f.
+
+<Term name="Depth map">A picture in which each pixel holds a distance in place of a colour.</Term>
+
+<Turn id="stereo-depth:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Real cameras are never exactly parallel, and their lenses bend lines. So a partner is not exactly on the same row. The geometry still helps: once lens distortion has been removed, a point seen at one pixel on the left must lie on one known line in the right picture, called its **epipolar line**. **Rectification** warps both pictures so that these lines become the rows.
+
+<Term name="Rectification">Warping both pictures of a stereo pair so that the same point of the scene lies on the same row in each.</Term>
+
+For your own cameras that takes a calibration of each, a joint calibration of the pair with `cv.stereoCalibrate` to find how one sits relative to the other, and then `cv.stereoRectify` and a remapping of every frame. The pictures in this lesson are drawn already rectified.
+
+Now the search. A single pixel value matches too many others, so compare a small **window**. Slide it along the same row of the right picture, one pixel at a time, leftwards from the same column. At each shift add up the absolute differences between the two windows, ignoring signs. The shift with the smallest total wins. This is **block matching**, much like the window test for corners, but in one direction only.
+
+<Walk n={3} src="stereo-depth/search" caption="The differences for every shift, at three places on one row. These are the second program's numbers." steps={[
+  { say: 'On a speckled surface there is one deep dip, at the true shift.', alt: 'A graph with a single sharp minimum at shift 8.' },
+  { say: 'On a plain surface nearly every shift scores the same. The smallest is decided by noise.', alt: 'A graph flat near zero from shift 3 onwards.' },
+  { say: 'On stripes the dip repeats every six pixels, and nothing says which is meant.', alt: 'A graph with three equal minima at shifts 2, 8 and 14.' },
+]} />
+
+<Predict q="The window is on a smooth white wall and the two cameras are perfect, with no noise at all. Does the search now work?">
+
+**No.** Without noise every shift that keeps the window on the wall scores exactly zero. The information is not there to be found. Better cameras do not help; something on the wall would.
+
+</Predict>
+
+The program makes one row from three surfaces, shifts it by 8 to make the right row, adds a little noise and searches from three places. `np.argmin` returns the position of the smallest value. Install the libraries with `pip install opencv-python numpy` and run each program with `python3` and its file name (on Windows, `py`).
+
+<Run file="stereo-depth/02_search.py" title="One search on three surfaces" />
+
+Only the window that is mostly speckle finds 8 and nothing else. The other two report a shift with the same confidence, and it is wrong. Good software therefore rejects a result whose best score does not stand out, and leaves a hole in the depth map. A hole is honest. A wrong number steers the robot.
+
+A third failure has nothing to do with texture. Near the edge of a close object, one camera can see a strip of the background that the object hides from the other. This is **occlusion**, and those pixels have no partner at all.
+
+<Term name="Occlusion">One thing hiding another from a viewpoint, so that a place seen by one camera is not seen by the other.</Term>
+
+<Figure n={4} src="stereo-depth/occlusion" alt="Seen from above: a box in front of a wall, with lines from each camera past its edge. A strip of wall between the lines is visible to the left camera only." caption="The strip beside the box appears in one picture only." />
+
+OpenCV has this search built in. `cv.StereoBM_create` takes the number of shifts to try, a multiple of 16, and the window width. The disparities come back multiplied by 16, to keep fractions of a pixel in whole numbers, so divide. Pixels with no answer come back negative. The third program draws a speckled wall and a box in front of it, then marks the results against the truth.
+
+<Run file="stereo-depth/03_opencv.py" title="Block matching on a whole picture" />
+
+<Figure n={5} src="stereo-depth/pair" alt="Two speckled pictures that look like random noise." caption="The left and right pictures. You cannot see a box in either one; it exists only in the difference between them." />
+
+<Figure n={6} src="stereo-depth/map" alt="A grey disparity picture showing a bright square box on a darker wall, with a black band on the left and black patches beside the box." caption="The disparity found. The box stands out, with holes beside its left edge." />
+
+The box and the open wall are right. The strip beside the box is mostly holes, yet about a fifth of it still has a number, and most of those numbers are wrong. A hole cannot be relied upon to mark every bad place. The band down the left has no answer because shifting 64 pixels left would run off the right picture.
+
+<Example k="2.1" title="Is the search range large enough?" problem="f = 500, B = 6 cm, numDisparities = 64 starting from 0. What is the closest depth that can be measured?" steps={[{ do: 'The largest shift tried', math: '63 pixels' }, { do: 'Convert', math: '30 / 63 = 0.48 m' }, { do: 'Consider a nearer object', why: 'Its true shift is not among those tried, so the search returns something else or nothing.' }]} answer="About 48 cm. Anything nearer cannot be measured with these settings." />
+
+One remedy for plain surfaces is to light the scene with a random pattern of dots or speckles, so that both cameras have something to lock on to. Use an ordinary projector or a certified depth camera. Do not build your own laser dot projector, which can damage eyes.
+
+<Turn id="stereo-depth:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Disparity is measured in pixels, so it has a limited fineness. How much does the depth change if d is off by one?
+
+The first program steps d down by one pixel at four depths, for f = 500 and B = 6 cm.
+
+<Predict q="One pixel of error costs 1.2 cm at a depth of 60 cm. Roughly what does it cost at 1.2 m, twice as far: 2.4 cm or 5 cm?">
+
+**About 5 cm, four times as much.** At twice the distance the disparity is half as large, so one pixel is twice as large a fraction of it, and that fraction applies to twice the depth.
+
+</Predict>
+
+<Run file="stereo-depth/01_depth.py" title="The price of one pixel" />
+
+For a small error Δd the change in depth is close to
+
+ΔZ ≈ Z² × Δd / (f B)
+
+where Δ, delta, means "a small change in". The program's last row is a little larger than the formula gives, because one pixel in 12 is no longer a small change.
+
+<Walk n={7} src="stereo-depth/error" caption="Depth change for one pixel of disparity, at three distances." steps={[
+  { say: 'Near: a pixel is worth about a centimetre.', alt: 'A rising curve with a dot near 0.6 m.' },
+  { say: 'Twice as far: about four times as much.', alt: 'The dot at 1.2 m, higher.' },
+  { say: 'Twice as far again: about 21 cm from a single pixel.', alt: 'The dot at 2.5 m, much higher.' },
+]} />
+
+Three things shrink the error. A matcher can estimate fractions of a pixel from how the scores around the best shift fall and rise. A longer focal length, or more pixels, makes each pixel a smaller angle, at the cost of view or computing time. And a wider baseline makes every disparity larger.
+
+<Figure n={8} src="stereo-depth/baseline" alt="Two rising curves of error against depth; the one for a 12 cm baseline is half as high as the one for 6 cm." caption="Doubling the baseline halves the depth change per pixel." />
+
+The wide baseline is not free. The two views differ more, so windows look less alike and more of the scene is hidden from one camera. The disparity of a near object grows too, so the search range must grow or the nearest measurable depth moves further out. Choose the baseline from the distances the robot actually works at.
+
+<Example k="3.1" title="Choose a baseline" problem="With f = 500 you need one pixel to be worth no more than 2 cm at 1 m. What baseline is that, and what disparity does a 0.3 m object then have?" steps={[{ do: 'Rearrange the error formula', math: 'B = Z² × Δd / (f × ΔZ)' }, { do: 'Insert', math: '1 × 1 / (500 × 0.02) = 0.1 m' }, { do: 'Disparity at 0.3 m', math: '500 × 0.1 / 0.3 = 167 pixels', why: 'The search must cover at least this many shifts.' }]} answer="10 cm, with numDisparities of at least 176 (the next multiple of 16) if objects come as close as 30 cm." />
+
+The result also leans on the calibration. If one camera turns a fraction of a degree after calibration, rows stop lining up or disparities shift. A sideways turn of 0.1 degrees moves the picture by about f × 0.0017, under a pixel here, and at 3 m a pixel is worth about 30 cm. Mount both cameras rigidly on one part. The numbers on this page come from drawn pictures and have not been measured with a stereo camera.
+
+<Turn id="stereo-depth:t3" />
+
+</Part>
+
+<Meet interview="“Your stereo camera reads badly on a white wall and at long range. Why are these different problems?” Say that the wall has no texture, so matching fails, while at long range matching may succeed but the disparity is so small that a fraction of a pixel is a large change in depth." job="Before using a depth camera for stopping or grasping, place a textured board at tape-measured distances across the working range and record the reading and its spread. Then try the awkward things: a plain wall, glass, a thin chair leg and an object very close. Never treat a missing reading as free space.">
+
+A depth map gives a point in space for each pixel that was matched. The next lesson in this module, on point clouds, works with those points.
+
+</Meet>

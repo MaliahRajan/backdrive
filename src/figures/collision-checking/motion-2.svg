@@ -1,0 +1,36 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="accent" x1="95.0" y1="107.5" x2="545.0" y2="107.5"/>
+<circle class="box" cx="95.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="110.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="125.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="140.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="155.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="170.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="185.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="200.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="215.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="230.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="245.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="260.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="275.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="290.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="305.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="320.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="335.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="350.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="365.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="380.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="395.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="410.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="425.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="440.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="455.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="470.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="485.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="500.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="515.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="530.0" cy="107.5" r="22.5"/>
+<circle class="box" cx="545.0" cy="107.5" r="22.5"/>
+<circle class="fill-ink" cx="320.0" cy="130.0" r="4.5"/>
+<text class="dim" x="320.0" y="272.0" text-anchor="middle">steps of 10 cm: a tested pose touches it</text>
+</svg>

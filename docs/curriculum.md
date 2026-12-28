@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 106 of 173 lessons pass · 5 short drafts · 0 failing · 62 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 110 of 173 lessons pass · 5 short drafts · 0 failing · 58 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -176,10 +176,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Configuration space | `configuration-space` | not started |
-| 2 | Collision checking | `collision-checking` | not started |
-| 3 | Graph search | `graph-search` | not started |
-| 4 | A* | `a-star` | not started |
+| 1 | Configuration space | `configuration-space` | passes |
+| 2 | Collision checking | `collision-checking` | passes |
+| 3 | Graph search | `graph-search` | passes |
+| 4 | A* | `a-star` | passes |
 | 5 | Sampling planners | `sampling-planners` | not started |
 | 6 | Trajectory optimisation | `trajectory-optimisation` | not started |
 | 7 | Path following | `path-following` | not started |

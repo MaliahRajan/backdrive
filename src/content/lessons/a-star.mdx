@@ -1,0 +1,178 @@
+---
+full: true
+title: "Search with"
+em: "A*"
+summary: "Breadth-first search looks everywhere. Give it a hint about where the goal lies and it looks in the right places first, without losing the shortest route."
+minutes: 40
+parts:
+  - { title: "Cheapest first", goal: "Search a graph whose edges have different costs, using Dijkstra's algorithm and a priority queue." }
+  - { title: "Adding a hint", goal: "Use an estimate of the distance still to go, and say what makes it safe." }
+  - { title: "Bending the hint", goal: "Trade route length for speed, and shape routes with extra costs." }
+remember:
+  - "A* takes the square with the smallest cost so far plus estimated cost to go."
+  - "An estimate that never overstates, and never falls by more than the cost of a move, keeps the route shortest."
+  - "With the estimate set to zero, A* is Dijkstra's algorithm."
+  - "Weighting the estimate can save work, and can lengthen the route."
+recap:
+  - { head: "The sum", points: ["g: cost from the start", "h: estimate to the goal", "Take the smallest g + h"] }
+  - { head: "Estimates", points: ["Four-way grid: Manhattan", "Consistent: shortest route", "Zero: Dijkstra"] }
+  - { head: "Shaping", points: ["Weight above 1: greedier", "Extra costs keep off walls", "Cost and length can differ"] }
+glossary:
+  - { term: "Dijkstra's algorithm", def: "A graph search that always explores next the place that is cheapest to reach from the start." }
+  - { term: "Priority queue", def: "A waiting line that always gives out its smallest item first, whatever order the items arrived in." }
+  - { term: "Heuristic", def: "A quick estimate of the cost still to go from a place to the goal." }
+  - { term: "A*", def: "A graph search that explores next the place with the smallest sum of cost so far and estimated cost to go." }
+  - { term: "Weighted A*", def: "A* with its estimate multiplied by a number above 1, which favours speed over a shortest route." }
+tryIt:
+  need: ["Python 3, no extra packages", "flat.py, astar.py and the three numbered programs, saved in one folder"]
+  look: ["Make manhattan return 0 and check that the counts match Dijkstra's", "Raise the wall charge in 03_near_walls.py and compare the cost and the steps"]
+watch:
+  - { title: "A* (A Star) Search Algorithm - Computerphile", url: "https://www.youtube.com/watch?v=ySN5Wnu88nE", by: "Computerphile", note: "The algorithm worked through by hand on a small map." }
+  - { title: "Dijkstra's Algorithm - Computerphile", url: "https://www.youtube.com/watch?v=GazC3A4OQTE", by: "Computerphile", note: "The search that A* is built on." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 10.2.4 gives A*, Dijkstra, breadth-first search and weighted estimates." }
+  - { title: "Python: heapq", url: "https://docs.python.org/3/library/heapq.html", note: "The priority queue the program uses." }
+  - { title: "Nav2: NavFn planner", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/configuring_navfn/", note: "A robot planner that can run as Dijkstra or as A*." }
+  - { title: "Nav2: Smac 2D planner", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/smac/smac_2d/configuring_smac_2d/", note: "A* that also pays attention to the costs on the map." }
+---
+
+In the last lesson, breadth-first search crossed the flat by looking at almost every free square: 106 of them for one route. You would not do that. Standing in the left room and wanting something in the right, you would not start by examining the far corner behind you.
+
+A program can be given the same common sense with one number per square: a guess at how far is left. See what it changes.
+
+<Lab id="pln-astar" title="Try it first: give the search a hint" note="The same flat and start as before. A weight of 0 ignores the hint; 1 uses it as it is. Calculated in your browser." />
+
+With the hint on, far fewer squares lit up, and the route was no longer. Turn the weight up high and it gets quicker still on some goals, and worse on others. This lesson explains all three.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Start with a problem the last lesson left open. When edges cost different amounts, taking the longest-waiting square is wrong. A route with few edges may be expensive. What should come next instead is the square that is **cheapest to reach** from the start.
+
+<Term name="Dijkstra's algorithm">A graph search that always explores next the place that is cheapest to reach from the start.</Term>
+
+For every node found, keep the cheapest cost found so far. Take the unexplored node with the smallest one. Look at its neighbours: if going through this node reaches one of them more cheaply than before, write down the lower cost and remember that it now comes from here. Step through it on four nodes.
+
+<Walk n={1} src="a-star/dijkstra" caption="Dijkstra's algorithm on a small graph. The numbers on the edges are their costs." steps={[
+  { say: 'From S, A costs 4 and B costs 1. G has not been found.', alt: 'A graph with S lit, cost 4 under A and 1 under B.' },
+  { say: 'B is cheapest, so take it. Through B, A now costs 3 instead of 4, and G costs 7.', alt: 'B is lit; A now shows 3 and G shows 7.' },
+  { say: 'A is next at 3. Through A, G costs 4, which beats 7.', alt: 'A is lit and G now shows 4.' },
+  { say: 'G is the cheapest left, so its cost is final. The route is S, B, A, G.', alt: 'The route from S through B and A to G is highlighted.' },
+]} />
+
+Two details matter. A cost written down may still be improved, as A's was. It becomes **final** only when that node is taken as the cheapest. And the search stops when the goal is *taken*, not when it is first seen: at the second step G was already found, at a cost of 7, and stopping there would have been wrong. All of this relies on no edge having a negative cost.
+
+To take the cheapest each time, a program uses a different kind of waiting line.
+
+<Term name="Priority queue">A waiting line that always gives out its smallest item first, whatever order the items arrived in.</Term>
+
+Python's `heapq` module keeps an ordinary list arranged as a priority queue. `heapq.heappush(heap, item)` adds an item and `heapq.heappop(heap)` removes the smallest. The items here are tuples, and Python compares tuples by their first entries, then by the second if the first are equal, and so on. So putting the cost first makes the cheapest square come out first.
+
+When a cheaper way to a square is found, the program does not hunt through the list for the old entry. It pushes a new one, and when the old one eventually surfaces it is ignored because the square is already done.
+
+<Predict q="On a grid where every move costs 1, in what order does Dijkstra's algorithm explore the squares?">
+
+**In rings, the same as breadth-first search.** The cheapest unexplored square is always one of those with the fewest steps. Ties within a ring may be broken differently, but the rings come in the same order.
+
+</Predict>
+
+<Example k="1.1" title="Cheaper by the long way" problem="An edge from S to G costs 10. Edges S to C and C to G cost 3 and 4. Which cost does Dijkstra's algorithm settle on for G?" steps={[{ do: 'Explore S', math: 'G = 10, C = 3' }, { do: 'Take C, the cheaper', math: 'through C, G = 3 + 4 = 7' }, { do: 'Take G at 7', why: '7 replaced 10 before G was ever taken.' }]} answer="7, by way of C: two edges beat one." />
+
+<Turn id="a-star:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Dijkstra's algorithm knows where it has been and nothing about where it is going. It spreads in every direction. Now give each square a second number: an estimate of the cost from there to the goal.
+
+<Term name="Heuristic">A quick estimate of the cost still to go from a place to the goal.</Term>
+
+On our grid, with moves up, down, left and right only, a natural estimate is the number of moves needed **if nothing were in the way**: the difference in columns plus the difference in rows. It is called the **Manhattan distance**, after a city laid out in blocks.
+
+<Figure n={2} src="a-star/manhattan" alt="Two points on a grid, with two right-angled routes of six moves between them and a shorter diagonal dashed line." caption="Manhattan distance counts moves along the grid, not the straight line." />
+
+Call the cost from the start to a square g, and the estimate from that square to the goal h. The sum g + h is a guess at the length of the whole route **through** that square. Always take the square with the smallest sum.
+
+<Term name="A*">A graph search that explores next the place with the smallest sum of cost so far and estimated cost to go.</Term>
+
+It is pronounced "A star". A square that leads away from the goal has a growing h as well as a growing g, so its sum rises fast and it is left for later.
+
+The whole search fits in one short file. Save it as `astar.py` beside `flat.py` from the earlier lessons. The argument `weight` multiplies the estimate: 1 gives A*, and 0 removes the hint altogether, which leaves Dijkstra's algorithm. So one function does both. `abs` returns a number without its sign, and `_` is the usual name for a value that the program receives and does not use.
+
+<Run file="a-star/flat.py" title="The flat (flat.py)" />
+
+<Run file="a-star/astar.py" title="The search (astar.py)" />
+
+In the next program, `assert` stops it with an error if what follows is not true; here it checks that both searches find the same cost.
+
+Then run the comparison with `python3 01_astar.py` (on Windows, `py 01_astar.py` or `python 01_astar.py`).
+
+<Run file="a-star/01_astar.py" title="Dijkstra against A*" />
+
+Same step counts, much less exploring. The saving is huge for the goal at (8, 9), which lies straight ahead with nothing in the way. It is smallest for (21, 9), behind the desk, where the hint draws the search towards solid furniture and the search has to fill the space in front of it before going round.
+
+<Walk n={3} src="a-star/compare" caption="The same start, goal and route length. Pale squares were explored." steps={[
+  { say: 'Without a hint the search floods nearly everything it can reach.', alt: 'Explored squares cover large parts of both rooms.' },
+  { say: 'With the Manhattan hint, much less of the far side of each room is visited.', alt: 'A smaller explored area leaning towards the goal, with the same route length.' },
+]} />
+
+Why is the route still the shortest? Because this estimate is **optimistic**: it never says more than the true cost. Walls can only make the real route longer. When the goal is taken, its cost g is no more than the sum g + h of anything still waiting, and no waiting route can finish for less than its sum. An estimate with this property is called **admissible**. Being admissible is enough only if the program may reopen a square when it later finds a cheaper way to it. Ours never does: a finished square stays finished. It therefore needs a stronger property, called **consistency**: the estimate never falls by more than the cost of the move just made. The Manhattan distance drops by at most one in a move, and every move costs at least one, so it is consistent.
+
+<Predict q="Suppose the robot could also move diagonally, each diagonal move costing √2, about 1.41. Is the Manhattan distance still safe as the estimate?">
+
+**No.** A square one across and one up is then 1.41 away, and Manhattan says 2. An estimate that is too high can steer the search past a shorter route. With diagonals, the straight-line distance never overstates.
+
+</Predict>
+
+<Example k="2.1" title="Which square next?" problem="The goal is at (6, 2). Square P at (3, 2) was reached at cost 4. Square Q at (5, 5) was reached at cost 3. Which does A* take first?" steps={[{ do: 'Estimate from P', math: '|6 − 3| + |2 − 2| = 3, so sum 4 + 3 = 7' }, { do: 'Estimate from Q', math: '|6 − 5| + |2 − 5| = 4, so sum 3 + 4 = 7' }, { do: 'Break the tie', why: 'Our program prefers the smaller estimate, the square that seems nearer the goal.' }]} answer="Both sum to 7; this program takes P. Dijkstra's algorithm would have taken Q." />
+
+<Turn id="a-star:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+If a hint helps, would a stronger hint help more? Multiply the estimate by a weight larger than 1. The search now cares more about seeming close than about what it has already spent.
+
+<Term name="Weighted A*">A* with its estimate multiplied by a number above 1, which favours speed over a shortest route.</Term>
+
+<Run file="a-star/02_weight.py" title="Turning the weight up" />
+
+For the goal at (21, 9) a heavy weight cuts the work again and the route stays at 26 steps. For (21, 5) the same weights return routes of 24 and 28 steps where 22 was possible. Nothing about the map told you in advance which it would be.
+
+<Walk n={4} src="a-star/weight" caption="One goal, four weights." steps={[
+  { say: 'Weight 0 explores widely and finds 22 steps.', alt: 'A broad explored area and a route.' },
+  { say: 'Weight 1 finds the same length after exploring far less.', alt: 'A narrow explored area with a route of the same length.' },
+  { say: 'Weight 2 explores a little less still, but returns 24 steps.', alt: 'A narrow explored area with a route that bulges upwards on the way.' },
+  { say: 'Weight 5 rushes towards the goal and settles for 28 steps, with a needless loop up and down.', alt: 'A route with an extra detour in the left room.' },
+]} />
+
+So a weight above 1 gives up the promise of a shortest route, in exchange for speed that often appears and is not guaranteed: at weight 5 the search explored 36 squares, more than at weight 2. Planners with a deadline sometimes run a greedy search first to get *a* route, then search again with smaller weights while time remains.
+
+The other lever is the **cost** itself. The shortest route likes to scrape along walls, because cutting a corner close is shorter. A real robot drifts, so you would rather it kept to the middle. Charge extra for squares beside an obstacle and the search will avoid them when the detour is cheap enough.
+
+<Run file="a-star/03_near_walls.py" title="A charge for driving beside a wall" />
+
+<Figure n={5} src="a-star/walls" alt="The left room with two routes of 13 steps to the same goal: one runs along squares beside the furniture, the other through open floor." caption="Same number of steps, far fewer of them beside an obstacle." />
+
+The estimate stays safe here, because every move still costs at least 1. The route is now the cheapest, which is no longer the same thing as the shortest. You chose what "best" means by choosing the costs.
+
+This is how Nav2, the ROS 2 navigation system, treats its costmap. Its NavFn planner can run as Dijkstra's algorithm, its default, or as A*. Its Smac 2D planner is an A* that adds the map's costs, with a setting called `cost_travel_multiplier` to say how strongly to avoid expensive squares. Neither was run for this lesson.
+
+<Predict q="On some map, A* returns a route that runs straight through a wall. The estimate is Manhattan distance. Is the estimate the thing to check?">
+
+**No.** An estimate only changes the order of exploring. Which moves exist is decided by the neighbours. Check that they skip blocked squares, that row and column are not swapped, and that the map was grown.
+
+</Predict>
+
+<Example k="3.1" title="Is the detour worth it?" problem="One route is 10 steps with 6 squares beside a wall; another is 14 steps with none. Each step costs 1 and each square beside a wall costs 2 more. Which is cheaper?" steps={[{ do: 'First route', math: '10 + 6 × 2 = 22' }, { do: 'Second route', math: '14 + 0 = 14' }, { do: 'Find the charge at which they tie', math: '10 + 6c = 14, so c = 2/3' }]} answer="The longer route, 14 against 22. With a charge below two thirds the short one would win." />
+
+<Turn id="a-star:t3" />
+
+</Part>
+
+<Meet interview="“Explain A*.” Say it takes the node with the smallest cost so far plus estimated cost to go, that an estimate which never exceeds the truth keeps the result the cheapest route (if finished squares are never reopened, it must also be consistent: never falling by more than the cost of a move), and that a zero estimate gives Dijkstra's algorithm." job="When a planned route hugs walls on a real robot, do not fix it by shrinking the robot radius or deleting obstacles from the map. Add cost near obstacles, and keep the growth that protects the robot. Try changes at low speed. This advice is general and was not tested for this lesson.">
+
+Searching a grid works well for a robot with two numbers in its configuration. For an arm with six joints the grid is far too large, and planners there throw random poses instead.
+
+</Meet>

@@ -1,0 +1,185 @@
+---
+full: true
+title: "Configuration"
+em: "space"
+summary: "A robot has a size, and that makes planning awkward. Grow the obstacles instead, and the whole robot becomes a single point."
+minutes: 35
+parts:
+  - { title: "A robot as a single point", goal: "Say what configuration space is, and why growing obstacles lets you treat a round robot as a point." }
+  - { title: "Growing obstacles on a grid", goal: "Grow a grid map by a robot's radius and say what the grid can and cannot promise." }
+  - { title: "Arms and other shapes", goal: "Describe the configuration space of a two-joint arm and of a robot that is not round." }
+remember:
+  - "A configuration is one point in configuration space. A collision is that point lying inside an obstacle there."
+  - "For a round robot that drives, grow every obstacle by the radius and plan for a point."
+  - "Too little growth plans crashes. Too much closes doorways that the robot would fit through."
+  - "An arm's obstacles in configuration space rarely look anything like the objects on the table."
+recap:
+  - { head: "The idea", points: ["One point per configuration", "Free space: no collision", "Planning: a line through free space"] }
+  - { head: "Round robot", points: ["Grow by the radius", "On a grid, test each square's centre", "Keep a margin for error"] }
+  - { head: "Other robots", points: ["Arm: one axis per joint", "Long robot: heading matters", "More joints, far more squares"] }
+glossary:
+  - { term: "Configuration space", def: "The space with one point for every configuration of a robot, often shortened to C-space." }
+  - { term: "Free space", def: "The part of configuration space where the robot touches nothing." }
+  - { term: "Configuration obstacle", def: "The set of configurations in which the robot would be in collision with an obstacle." }
+  - { term: "Grid", def: "A map cut into equal squares, each recorded as solid or empty." }
+  - { term: "Circumscribed circle", def: "The smallest circle about the point a robot turns on that covers it at every heading." }
+tryIt:
+  need: ["Python 3, no extra packages", "flat.py and the two programs shown on this page, saved in one folder"]
+  look: ["Change the radius in 01_grow.py to 30 and find where the doorway closes", "Move the post in 02_arm.py and watch the shape of the hits change"]
+watch:
+  - { title: "Modern Robotics, Chapter 10.2:  C-Space Obstacles", url: "https://www.youtube.com/watch?v=s2qrMwqm4D0", by: "Northwestern Robotics", note: "Arm and mobile robot obstacles in configuration space, drawn out." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 10.2.1 covers configuration space obstacles for arms and mobile robots." }
+  - { title: "Nav2: inflation layer", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/inflation/", note: "How a widely used navigation system grows obstacles on its grid." }
+  - { title: "Nav2: costmap", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/", note: "Settings for the robot's footprint or radius." }
+---
+
+The wheeled robot from the first lesson has moved into a small flat with two rooms. There is a doorway between them, a table, a sofa, a bed and a desk. You want the robot to drive from one room to the other without hitting anything.
+
+The trouble is that the robot is not a dot. Its centre can be well clear of a table leg while its edge is already scraping it. Try it: put the robot in different places and compare what a map says with what really happens.
+
+<Lab id="pln-grow" title="Try it first: a disc, or a point on a bigger map" note="The flat is split into squares 20 cm wide. Calculated in your browser; no real robot is involved." />
+
+In the left drawing the robot is a disc among the real walls. In the right drawing it is a single dot, and the walls have been fattened: each shaded square counts as part of them. When the fattening matches the robot, the two drawings agree about every place. That trick is the subject of this lesson.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+To plan a move, a program must answer one question many times over: if the robot were *there*, would it be touching anything? For a disc that means comparing a whole circle with every wall. It would be much easier to ask about a single point.
+
+Here is how to get that. Picture the round robot pushed against a block and slid all the way round it, staying in contact. Its centre traces a line that is everywhere one radius away from the block. The centre can never come inside that line, because the robot's edge would then be inside the block. It can go anywhere outside it.
+
+So fatten the block out to that line, and forget the robot's size. The robot is now a point. Step through it.
+
+<Walk n={1} src="configuration-space/shrink" caption="Grow the obstacle by the robot's radius, and the robot shrinks to its centre." steps={[
+  { say: 'A round robot near a solid block. Judging a collision means comparing two shapes.', alt: 'A circle with a dot at its centre beside a black rectangle.' },
+  { say: 'Fatten the block by one radius all round. The corners come out rounded.', alt: 'A pale rounded shape surrounds the black rectangle and the circle just touches it.' },
+  { say: 'Now take away the robot body and keep only its centre.', alt: 'A single dot beside the grown shape.' },
+  { say: 'The dot may travel anywhere outside the grown shape, and the real robot will not touch the block.', alt: 'A line leads the dot under the grown shape to the other side.' },
+]} />
+
+This works because a round robot looks the same whichever way it faces. Its centre is all you need to know whether it collides.
+
+In the lesson on joints and degrees of freedom you met the word **configuration**: a full description of where every part of a robot is. For our driving robot that is where its centre is, x and y, and which way it faces. Now imagine a space in which every possible configuration is one point.
+
+<Term name="Configuration space">The space with one point for every configuration of a robot, often shortened to C-space.</Term>
+
+For the round robot, the facing direction makes no difference to collisions, so for this purpose its C-space is just a flat map of x and y. It looks like the floor plan, but it means something different. A spot on the floor plan is a place in the room. A point in C-space is a whole robot, standing with its centre there.
+
+The points split into two kinds. Those where the robot overlaps something make up the **configuration obstacles**. All the rest are **free space**.
+
+<Term name="Configuration obstacle">The set of configurations in which the robot would be in collision with an obstacle.</Term>
+
+<Term name="Free space">The part of configuration space where the robot touches nothing.</Term>
+
+Planning a route now has a short description: draw a line through free space from the start point to the goal point. If free space is in two separate pieces, with the start in one and the goal in the other, then no such line exists, and no cleverness in the program will create one. A wider robot gives fatter obstacles, so a doorway that joins two rooms for a small robot may join nothing for a large one.
+
+<Predict q="A doorway is 60 cm wide. A round robot has a radius of 25 cm. After the door frames are grown, how wide is the strip of free space left for its centre?">
+
+**10 cm.** Each side of the doorway grows by 25 cm, and 60 − 25 − 25 = 10. The robot fits, but its centre must pass within 5 cm of the middle. With a radius of 30 cm or more there is nothing left.
+
+</Predict>
+
+<Example k="1.1" title="Will it go through?" problem="A round robot is 36 cm across. A gap between a sofa and a wall is 45 cm. Is there free space in the gap, and how much room does the centre have?" steps={[{ do: 'Find the radius', math: '36 ÷ 2 = 18 cm', why: 'Obstacles grow by the radius, not the width.' }, { do: 'Grow both sides of the gap', math: '45 − 18 − 18' }, { do: 'Read the result', math: '9 cm' }]} answer="Yes. The centre has a strip 9 cm wide, so the robot has 4.5 cm spare on each side if it drives down the middle." />
+
+That answer assumes the robot drives exactly where it is told. A real one drifts, and its map is never perfect. So builders usually grow obstacles by the radius plus a **margin**, a little extra for error. The margin is a choice: each centimetre added makes crashes less likely and narrow places harder to pass.
+
+<Turn id="configuration-space:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A program needs the map in a form it can store. The simplest is to cut the floor into equal squares and record for each one whether it is solid.
+
+<Term name="Grid">A map cut into equal squares, each recorded as solid or empty.</Term>
+
+Our flat is 24 squares across and 16 down, each 20 cm wide, so 4.8 m by 3.2 m including its walls. Squares are named by column, counted from the left, and row, counted from the top, both starting at 0.
+
+The map is written in the program as a list of pieces of text, one per row, with `#` for solid and `.` for empty. Every planning lesson uses this same flat. Make a new folder, save the file below in it as `flat.py`, and save the later programs beside it. Run a program from inside that folder with `python3 01_grow.py` (on Windows, `py 01_grow.py` or `python 01_grow.py`).
+
+<Run file="configuration-space/flat.py" title="The flat, and growing it" />
+
+The function `too_close` does the work. It takes the centre of a square and looks at every solid square. For each one it finds how far across, `dx`, and how far down, `dy`, the nearest solid point lies, using `max` to get 0 when the centre is already level with that square. By Pythagoras the distance squared is `dx * dx + dy * dy`. Comparing that with the radius squared avoids taking a square root, and keeps the arithmetic in whole numbers, so there is no rounding to worry about. A robot that exactly touches counts as blocked.
+
+<Figure n={2} src="configuration-space/distance" alt="A solid square with a neighbour beside it, 10 cm from centre to edge, and a diagonal neighbour, 14.1 cm from centre to corner." caption="Distances from a square's centre to the nearest solid point." />
+
+The function `grow` then writes a new map. A square that is solid stays `#`, a square too close becomes `+`, and the rest stay `.` and are free.
+
+<Predict q="The radius goes up from 15 cm to 25 cm. How many more squares become blocked on this grid?">
+
+**None.** From the centre of an empty square, the possible distances to something solid jump from 10 cm to 14.1 cm and then to 30 cm. No square sits between 15 and 25, so both radii give the same map. The grid cannot see differences smaller than its squares.
+
+</Predict>
+
+<Run file="configuration-space/01_grow.py" title="The flat grown for a small robot" />
+
+Look at the table it prints. The doorway is three squares wide. A radius of 10 cm already blocks the two squares that touch the frame, and at 30 cm the middle one goes too. Step through the pictures.
+
+<Walk n={3} src="configuration-space/grow" caption="The same flat grown by three radii. Black is solid; pale squares are too close for the centre." steps={[
+  { say: 'No growth. This is the map as built, and only a robot of no size could use all of it.', alt: 'A floor plan of two rooms joined by a doorway, with black furniture.' },
+  { say: 'Grown by 15 cm. A pale border surrounds everything, and the doorway is down to one square.', alt: 'The same plan with a one square pale border round every solid shape.' },
+  { say: 'Grown by 30 cm. The doorway is closed: the two rooms are no longer joined.', alt: 'Most squares are pale and the doorway is filled in.' },
+]} />
+
+The grid is an approximation, and you should know where it bends the truth.
+
+- Only the **centre** of each square is tested. A square marked free has a free centre, but a robot standing near the square's edge could still touch something.
+- A move up, down, left or right between two free centres is safe on this grid, because the closest approach to a solid square is always at one end. A diagonal move has no such promise.
+- Solid things are rounded to whole squares when the map is drawn. A chair leg 3 cm thick either fills a 20 cm square or vanishes.
+
+Smaller squares reduce these errors and cost more work: halving the width of a square gives four times as many squares.
+
+Real navigation software does a richer version of the same job. Nav2, the navigation system for ROS 2, keeps a grid called a **costmap**. Its inflation layer marks squares within the robot's inner radius of an obstacle as deadly, and gives squares a little further out a cost that falls away with distance, so routes prefer to stay clear. You tell it the robot's radius, or the corners of its outline. Nav2 was not run for this lesson.
+
+<Example k="2.1" title="One square by hand" problem="A solid square covers x from 40 to 60 cm and y from 40 to 60 cm. Is the square centred at (70, 30) blocked for a robot of radius 15 cm?" steps={[{ do: 'Distance across to the solid square', math: '70 − 60 = 10 cm' }, { do: 'Distance down to it', math: '40 − 30 = 10 cm' }, { do: 'Compare the squares', math: '10² + 10² = 200, and 15² = 225' }]} answer="200 is not more than 225, so it is blocked: the solid corner is 14.1 cm from the centre." />
+
+<Turn id="configuration-space:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The idea reaches further than driving robots. Take the two-link arm from the lesson on forward kinematics, lying flat over the table: links of 20 cm and 15 cm, joint angles θ1 and θ2. Its configuration is the pair of angles. So its C-space has θ1 along one side and θ2 along the other, and **each point is a whole pose of the arm**.
+
+Stand a round post on the table, 5 cm in radius, centred at (15, 15). Which pairs of angles make the arm touch it? There is no simple "grow by a radius" rule here. The straightforward method is to try many poses and test each one. The program below does that for poses 15 degrees apart, checking points every half centimetre along both links. It treats the links as thin lines, which a real arm is not.
+
+<Run file="configuration-space/02_arm.py" title="Which poses hit the post?" />
+
+A round post has become a long, lopsided band. It runs from bottom to top near θ1 = 45 degrees, where the first link points at the post and hits it whatever the elbow does. The bulges are poses where the second link reaches the post while the first misses. Step through four poses, shown on the table and in C-space.
+
+<Walk n={4} src="configuration-space/arm" caption="Left, the arm and the post. Right, every pose as a point; black poses hit." steps={[
+  { say: 'Both angles zero. The arm lies along the x axis, and its dot is in clear space.', alt: 'A straight arm below the post, with a blue dot left of the black band.' },
+  { say: 'Turn the shoulder to 45 degrees. The arm runs through the post and the dot is inside the black band.', alt: 'The arm passes through the post and the dot lies on the black region.' },
+  { say: 'Shoulder at 110 degrees, elbow bent back to minus 60. Clear, on the far side of the band.', alt: 'A bent arm to the left of the post, with the dot right of the band.' },
+  { say: 'Shoulder at minus 20, elbow at 60. Clear, on the near side of the band.', alt: 'A bent arm below and right of the post, with the dot left of the band.' },
+]} />
+
+Notice what planning would mean here. To move from the third pose to the fourth, the dot must get from one side of the band to the other. Opposite edges of the square are the same pose, for θ1 and for θ2 alike, since −180 and 180 degrees are one angle. So on an arm whose joints turn all the way round, the dot may leave one side and come back on the other. Most real joints have end stops, which close that escape.
+
+<Predict q="An arm has seven joints, and you cut each joint's range into 100 steps to make a grid. Roughly how many squares is that?">
+
+**100,000,000,000,000**, a hundred million million: 100 multiplied by itself seven times. Two joints give only 10,000. This is why grids suit robots with two or three numbers in their configuration, and why arms are usually planned by picking sample poses, a method that has its own lesson.
+
+</Predict>
+
+A robot that is not round needs its direction too. Take a long, narrow delivery robot. Facing along a corridor it passes easily; turned sideways it is stuck. Its configuration is x, y and the heading, so its C-space has three axes. You can think of it as a stack of flat maps, one for each heading, each grown in its own way.
+
+<Figure n={5} src="configuration-space/turn" alt="The same black block grown twice. For a robot lying along x the grown shape is wide; for a robot standing along y it is tall." caption="The grown shape depends on which way a long robot faces." />
+
+A common shortcut is to pretend such a robot is a circle big enough to hold it in any direction.
+
+<Term name="Circumscribed circle">The smallest circle about the point a robot turns on that covers it at every heading.</Term>
+
+Using that circle is safe and simple, and it throws away routes: the long robot above would no longer fit through places that it can in fact pass lengthways.
+
+<Example k="3.1" title="The circle round a rectangle" problem="A robot is 40 cm long and 30 cm wide, and turns about its middle. What radius of circle covers it at every heading, and how does that compare with half its width?" steps={[{ do: 'Find the distance from the middle to a corner', math: '√(20² + 15²) = 25 cm' }, { do: 'Compare with half the width', math: '15 cm' }, { do: 'Say what is lost', why: 'A gap of 40 cm is wide enough for the robot lengthways (30 cm) but not for the circle (50 cm).' }]} answer="A radius of 25 cm, against a half width of 15 cm." />
+
+<Turn id="configuration-space:t3" />
+
+</Part>
+
+<Meet interview="“What is configuration space?” Say that each point is one whole configuration, that obstacles become the set of colliding configurations, and give both examples: growing walls for a round robot, and the odd shapes an arm gets." job="Before trusting a planner on a real robot, measure the robot yourself, including anything that sticks out, such as cables, a camera or a cargo, and set the radius from the furthest point plus a margin. Run the first tests slowly, with a way to cut motor power within reach. This is general good practice and was not tested for this lesson.">
+
+Every planner in this module works in configuration space, whether it says so or not. The next lesson looks closely at the test that decides which side of the line a point falls on: whether two shapes touch.
+
+</Meet>

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="160.0" cy="105.0" r="103.1"/>
+<rect class="box" x="60" y="80" width="200" height="50" rx="0"/>
+<text class="dim" x="160.0" y="225.0" text-anchor="middle">one circle</text>
+<circle class="soft" cx="413.3" cy="105.0" r="41.6"/>
+<circle class="soft" cx="480.0" cy="105.0" r="41.6"/>
+<circle class="soft" cx="546.7" cy="105.0" r="41.6"/>
+<rect class="box" x="380" y="80" width="200" height="50" rx="0"/>
+<text class="dim" x="480.0" y="225.0" text-anchor="middle">three circles</text>
+</svg>

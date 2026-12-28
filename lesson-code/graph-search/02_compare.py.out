@@ -1,0 +1,6 @@
+goal        oldest first          newest first
+(8, 9)      5 steps, 25 seen    13 steps, 92 seen
+(3, 2)      9 steps, 46 seen     9 steps, 102 seen
+(21, 9)    26 steps, 106 seen    36 steps, 64 seen
+(16, 9)    15 steps, 74 seen    23 steps, 87 seen
+door shut: route None, after exploring 64 squares

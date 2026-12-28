@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="120.0" y1="120.0" x2="520.0" y2="120.0"/>
+<circle class="line dash" cx="120.0" cy="120.0" r="100"/>
+<circle class="box" cx="120.0" cy="120.0" r="60"/>
+<circle class="fill-ink" cx="120.0" cy="120.0" r="4"/>
+<circle class="line dash" cx="520.0" cy="120.0" r="100"/>
+<circle class="box" cx="520.0" cy="120.0" r="60"/>
+<circle class="fill-ink" cx="520.0" cy="120.0" r="4"/>
+<circle class="soft" cx="320.0" cy="120.0" r="60"/>
+<circle class="fill-accent" cx="320.0" cy="120.0" r="4"/>
+<text class="dim" x="120.0" y="205.0" text-anchor="middle">tested</text>
+<text class="dim" x="520.0" y="205.0" text-anchor="middle">tested</text>
+<text class="dim" x="320.0" y="205.0" text-anchor="middle">halfway between</text>
+<text class="dim" x="320.0" y="242.0" text-anchor="middle">dashed circles are padded by half the step</text>
+</svg>

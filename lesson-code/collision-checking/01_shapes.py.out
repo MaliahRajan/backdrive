@@ -1,0 +1,6 @@
+robot at (65, 65), 21.2 cm from the table's corner
+  box around robot touches the table: True
+  the robot's circle touches it     : False
+robot at (70, 72), 12.8 cm from the table's corner
+  box around robot touches the table: True
+  the robot's circle touches it     : True

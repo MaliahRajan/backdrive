@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<line class="accent" x1="100.0" y1="232.0" x2="260.0" y2="232.0"/>
+<line class="second" x1="360.0" y1="244.0" x2="500.0" y2="244.0"/>
+<line class="accent" x1="40.0" y1="40.0" x2="40.0" y2="130.0"/>
+<line class="second" x1="52.0" y1="160.0" x2="52.0" y2="210.0"/>
+<rect class="soft" x="100" y="40" width="160" height="90" rx="0"/>
+<rect class="box" x="360" y="160" width="140" height="50" rx="0"/>
+<text class="dim" x="320.0" y="280.0" text-anchor="middle">apart on x and on y: no contact</text>
+</svg>

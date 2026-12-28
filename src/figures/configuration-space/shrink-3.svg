@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="220" y="40" width="180" height="150" rx="30"/>
+<rect class="fill-ink" x="250" y="70" width="120" height="90" rx="0"/>
+<circle class="fill-accent" cx="190.0" cy="115.0" r="5"/>
+<text class="dim" x="320.0" y="252.0" text-anchor="middle">now shrink the robot to its centre point</text>
+</svg>

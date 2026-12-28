@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="180" y="16" width="56" height="56" rx="0"/>
+<rect class="box" x="236" y="16" width="56" height="56" rx="0"/>
+<rect class="box" x="292" y="16" width="56" height="56" rx="0"/>
+<rect class="box" x="348" y="16" width="56" height="56" rx="0"/>
+<rect class="box" x="404" y="16" width="56" height="56" rx="0"/>
+<rect class="box" x="180" y="72" width="56" height="56" rx="0"/>
+<rect class="fill-ink" x="236" y="72" width="56" height="56" rx="0"/>
+<rect class="fill-ink" x="292" y="72" width="56" height="56" rx="0"/>
+<rect class="box" x="348" y="72" width="56" height="56" rx="0"/>
+<rect class="box" x="404" y="72" width="56" height="56" rx="0"/>
+<rect class="box" x="180" y="128" width="56" height="56" rx="0"/>
+<rect class="box" x="236" y="128" width="56" height="56" rx="0"/>
+<rect class="box" x="292" y="128" width="56" height="56" rx="0"/>
+<rect class="fill-ink" x="348" y="128" width="56" height="56" rx="0"/>
+<rect class="box" x="404" y="128" width="56" height="56" rx="0"/>
+<rect class="box" x="180" y="184" width="56" height="56" rx="0"/>
+<rect class="fill-ink" x="236" y="184" width="56" height="56" rx="0"/>
+<rect class="box" x="292" y="184" width="56" height="56" rx="0"/>
+<rect class="box" x="348" y="184" width="56" height="56" rx="0"/>
+<rect class="soft" x="404" y="184" width="56" height="56" rx="0"/>
+<text x="208.0" y="49.0" text-anchor="middle">0</text>
+<text x="264.0" y="49.0" text-anchor="middle">1</text>
+<text x="208.0" y="105.0" text-anchor="middle">1</text>
+<text x="320.0" y="49.0" text-anchor="middle">2</text>
+<text x="208.0" y="161.0" text-anchor="middle">2</text>
+<text x="376.0" y="49.0" text-anchor="middle">3</text>
+<text x="264.0" y="161.0" text-anchor="middle">3</text>
+<text x="208.0" y="217.0" text-anchor="middle">3</text>
+<text x="432.0" y="49.0" text-anchor="middle">4</text>
+<text x="376.0" y="105.0" text-anchor="middle">4</text>
+<text x="320.0" y="161.0" text-anchor="middle">4</text>
+<text x="432.0" y="105.0" text-anchor="middle">5</text>
+<text x="320.0" y="217.0" text-anchor="middle">5</text>
+<text x="432.0" y="161.0" text-anchor="middle">6</text>
+<text x="376.0" y="217.0" text-anchor="middle">6</text>
+<text x="432.0" y="217.0" text-anchor="middle">7</text>
+<text class="dim" x="320.0" y="262.0" text-anchor="middle">all squares within 7 steps of the top left corner</text>
+</svg>

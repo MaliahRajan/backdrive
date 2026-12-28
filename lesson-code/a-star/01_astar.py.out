@@ -1,0 +1,5 @@
+goal      steps   explored by Dijkstra   explored by A*
+(8, 9)        5                     25                6
+(17, 9)      16                     78               17
+(16, 2)      20                     93               41
+(21, 9)      26                    106               68

@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="160.0" y1="30.0" x2="160.0" y2="230.0"/>
+<line class="axis" x1="210.0" y1="30.0" x2="210.0" y2="230.0"/>
+<line class="axis" x1="260.0" y1="30.0" x2="260.0" y2="230.0"/>
+<line class="axis" x1="310.0" y1="30.0" x2="310.0" y2="230.0"/>
+<line class="axis" x1="360.0" y1="30.0" x2="360.0" y2="230.0"/>
+<line class="axis" x1="410.0" y1="30.0" x2="410.0" y2="230.0"/>
+<line class="axis" x1="460.0" y1="30.0" x2="460.0" y2="230.0"/>
+<line class="axis" x1="160.0" y1="30.0" x2="460.0" y2="30.0"/>
+<line class="axis" x1="160.0" y1="80.0" x2="460.0" y2="80.0"/>
+<line class="axis" x1="160.0" y1="130.0" x2="460.0" y2="130.0"/>
+<line class="axis" x1="160.0" y1="180.0" x2="460.0" y2="180.0"/>
+<line class="axis" x1="160.0" y1="230.0" x2="460.0" y2="230.0"/>
+<path class="accent" d="M210.0 180.0 L410.0 180.0 L410.0 80.0"/>
+<path class="second" d="M210.0 180.0 L210.0 130.0 L260.0 130.0 L260.0 80.0 L410.0 80.0"/>
+<line class="line dash" x1="210.0" y1="180.0" x2="410.0" y2="80.0"/>
+<circle class="box" cx="210.0" cy="180.0" r="9"/>
+<circle class="box" cx="410.0" cy="80.0" r="9"/>
+<text class="dim" x="188.0" y="200.0" text-anchor="middle">here</text>
+<text class="dim" x="435.0" y="72.0" text-anchor="middle">goal</text>
+<text class="dim" x="320.0" y="244.0" text-anchor="middle">6 moves by either coloured way: 4 across and 2 up</text>
+<text class="dim" x="320.0" y="258.0" text-anchor="middle">the dashed line is shorter but is not an allowed move</text>
+</svg>

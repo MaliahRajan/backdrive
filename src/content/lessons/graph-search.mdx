@@ -1,0 +1,193 @@
+---
+full: true
+title: "Graph"
+em: "search"
+summary: "Turn a map into dots and links, then spread outwards from the start until you touch the goal. The order you look in decides what you find."
+minutes: 35
+parts:
+  - { title: "A map as a graph", goal: "Describe a grid as nodes and edges, and list the neighbours of a square in code." }
+  - { title: "Spreading outwards", goal: "Run a breadth-first search by hand and in Python, and recover the route." }
+  - { title: "What the order promises", goal: "Say when a search gives the shortest route, and when it gives up." }
+remember:
+  - "A graph is a set of nodes joined by edges. A grid map is one."
+  - "Breadth-first search takes the longest-waiting square next, so it finds a route with the fewest steps."
+  - "Remember who found each square, then walk back from the goal to read the route."
+  - "If the waiting list empties before the goal comes out, there is no route."
+recap:
+  - { head: "Words", points: ["Node: a place", "Edge: a move between places", "Neighbour: one edge away"] }
+  - { head: "The search", points: ["Take a square from the queue", "Add neighbours not yet found", "Note where each came from"] }
+  - { head: "Limits", points: ["Fewest steps, not always fewest metres", "Newest first can wander", "An empty queue means no route"] }
+glossary:
+  - { term: "Graph", def: "A set of points called nodes, some of them joined by links called edges." }
+  - { term: "Neighbour", def: "In a graph, a node joined to the present one by a single edge." }
+  - { term: "Queue", def: "A waiting line in which the item added first is taken out first." }
+  - { term: "Breadth-first search", def: "A search that explores places in order of how few steps they are from the start." }
+  - { term: "Stack", def: "A waiting list in which the item added last is taken out first." }
+tryIt:
+  need: ["Python 3, no extra packages", "flat.py and the two programs shown on this page, saved in one folder"]
+  look: ["Change GOAL in 01_bfs.py to a square inside the furniture and read the result", "Let neighbours include the four diagonals and compare the step counts"]
+watch:
+  - { title: "Breadth-first search in 4 minutes", url: "https://www.youtube.com/watch?v=HZ5YTanv5QE", by: "Michael Sambol", note: "The queue at work on a small graph." }
+  - { title: "Modern Robotics, Chapter 10.4:  Grid Methods for Motion Planning", url: "https://www.youtube.com/watch?v=kCZAgL3jdxk", by: "Northwestern Robotics", note: "Searching a grid in configuration space." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Sections 10.2.3, 10.2.4 and 10.4 cover graphs, graph search and grids." }
+  - { title: "Python: collections.deque", url: "https://docs.python.org/3/library/collections.html#collections.deque", note: "A list-like container that is quick to take from either end." }
+  - { title: "Python tutorial: data structures", url: "https://docs.python.org/3/tutorial/datastructures.html", note: "Using a list as a stack and a deque as a queue." }
+---
+
+The robot is in the left-hand room of the flat. You want it in the right-hand room, behind the desk. You can see the way at a glance: through the door, round the desk. A program cannot glance. It can only look at one square of the map, then another.
+
+In what order should it look? Try two orders and watch what each one does.
+
+<Lab id="pln-bfs" title="Try it first: search the flat" note="S is the start. Dots mark squares too close to something for the robot's centre. Calculated in your browser." />
+
+One order spread evenly, like water. The other shot off in one direction and doubled back. This lesson explains both, and why the first one finds a shortest route.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The map has already been prepared as the lesson on configuration space explains: every square too close to a wall or piece of furniture for a robot of radius 15 cm is marked as blocked, so the robot can be treated as a point. The free squares are the places it can be.
+
+From each free square the robot may move one square up, right, down or left, if that square is free too. Forget for a moment that these are squares. What matters is which places there are, and which can be reached from which in one move. Such a structure has a name.
+
+<Term name="Graph">A set of points called nodes, some of them joined by links called edges.</Term>
+
+Here each free square is a **node**, and each permitted move between two squares is an **edge**. Step through the change on a small map.
+
+<Walk n={1} src="graph-search/graph" caption="A small grid turned into a graph." steps={[
+  { say: 'A map of five squares by four. Black squares are blocked.', alt: 'A grid with four black squares.' },
+  { say: 'Put one node in each free square.', alt: 'A dot appears in every white square.' },
+  { say: 'Join two nodes by an edge when their squares share a side. This is the graph.', alt: 'Blue lines join neighbouring dots.' },
+]} />
+
+<Term name="Neighbour">In a graph, a node joined to the present one by a single edge.</Term>
+
+The same idea fits much more than floor plans. The junctions of a road network are nodes and the roads are edges. The poses of an arm can be nodes, with an edge where the arm can move safely from one to the next. A search written for graphs works on all of them.
+
+We do not need to store the edges of a grid. A square's neighbours can be worked out whenever they are wanted. The function below takes a square as a tuple `(col, row)`, tries the four places beside it, and keeps the free ones. The flat is walled all round, so it never looks off the edge of the map.
+
+```python
+def neighbours(grid, square):
+    col, row = square
+    found = []
+    for c, r in ((col, row - 1), (col + 1, row), (col, row + 1), (col - 1, row)):
+        if grid[r][c] == ".":
+            found.append((c, r))
+    return found
+```
+
+Note the order of the two indexes. `grid[r]` picks a row, which is a piece of text, and `[c]` picks a character in it. So the row comes first in the brackets although the column comes first in the tuple. Swapping them is the most common bug in grid code, and on a map that is wider than it is tall it shows up as an `IndexError` or as walls in strange places.
+
+<Predict q="A square in the middle of an empty part of the map has four neighbours. What is the smallest and largest number a free square can have on this kind of grid?">
+
+**From 0 to 4.** A free square boxed in on all four sides has none: no route enters or leaves it. A square at a dead end has one.
+
+</Predict>
+
+<Example k="1.1" title="Neighbours by hand" problem="In the small map, rows are '.....', '.##..', '...#.' and '.#...'. What are the neighbours of the square in column 2, row 2?" steps={[{ do: 'Up: column 2, row 1', math: "'#', blocked" }, { do: 'Right: column 3, row 2', math: "'#', blocked" }, { do: 'Down and left', math: '(2, 3) is free and (1, 2) is free' }]} answer="Two neighbours: (2, 3) below and (1, 2) to the left." />
+
+<Turn id="graph-search:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Start at the start square. Look at all its neighbours: they are one step away. Then look at all *their* unvisited neighbours: two steps away. Carry on, ring after ring, until the goal turns up. Watch the rings spread from the top left corner.
+
+<Walk n={2} src="graph-search/wave" caption="Each square is numbered with the fewest steps needed to reach it." steps={[
+  { say: 'The start is zero steps away from itself.', alt: 'A grid with 0 in the top left square.' },
+  { say: 'Its two free neighbours are one step away.', alt: 'Two squares numbered 1 are lit.' },
+  { say: 'The neighbours of those, not yet numbered, are two steps away.', alt: 'Two squares numbered 2 are lit.' },
+  { say: 'Two rings further on: the ring at three, then the three squares at four.', alt: 'The squares numbered 4 are lit.' },
+  { say: 'The last square is seven steps away. Every free square now has its number.', alt: 'All free squares are numbered, with 7 in the bottom right corner.' },
+]} />
+
+To get this ring-by-ring order, a program keeps the squares it has found but not yet explored in a waiting line.
+
+<Term name="Queue">A waiting line in which the item added first is taken out first.</Term>
+
+Take the square at the front, look at its neighbours, and add any new ones to the back. Because squares join in order of distance, they leave in order of distance. This method is called breadth-first search: it covers the whole breadth of one ring before going deeper.
+
+<Term name="Breadth-first search">A search that explores places in order of how few steps they are from the start.</Term>
+
+In Python the queue can be a `deque` (say "deck"), a kind of list from the `collections` module. `append` adds to the back as with a list, and `popleft` removes and returns the front item. A plain list can do it with `pop(0)`, but then every remaining item must shuffle down one place, which is slow when the line is long. The line `while queue:` repeats as long as the queue still holds something, because an empty one counts as false.
+
+The search needs one more thing: it must not add a square twice, and at the end it must say *how* to get there. A dictionary does both. `came_from` has a key for every square found so far, and its value is the square it was found from. The start came from nowhere, so its value is `None`. When the goal comes out of the queue, follow the values backwards until `None`, then reverse the list.
+
+<Walk n={3} src="graph-search/back" caption="Reading the route backwards from the goal." steps={[
+  { say: 'The goal is bottom right. It was found from the square above it.', alt: 'The goal square and the one above it are lit.' },
+  { say: 'That square was found from the one above, and so on.', alt: 'Four squares in the right hand column are lit.' },
+  { say: 'At the start there is nothing further back. Reversed, the lit squares are the route.', alt: 'A lit chain runs from the top left, along the top and down the right side.' },
+]} />
+
+Save `flat.py` from the lesson on configuration space, shown again here so that you have it, in the same folder as the two programs below. Run them with `python3 01_bfs.py` (on Windows, `py 01_bfs.py` or `python 01_bfs.py`).
+
+<Run file="graph-search/flat.py" title="The flat (flat.py)" />
+
+<Run file="graph-search/01_bfs.py" title="Breadth-first search across the flat" />
+
+The `o` marks show the route. It takes 26 steps of 20 cm, so 5.2 m, and the search explored 106 squares to find it. It goes through the single free square of the doorway, then over the top of the desk and down behind it. Notice the right angles: the route only ever moves up, down, left or right, because those are the only edges in the graph. A robot following it would turn sharply at each corner unless something smoothed it afterwards.
+
+<Predict q="The program stops as soon as the goal is taken from the queue. Could a shorter route to the goal still be waiting to be discovered?">
+
+**No.** Squares leave the queue in order of their step count. Anything still waiting is at least as many steps from the start as the goal is, so a route through it cannot be shorter.
+
+</Predict>
+
+<Example k="2.1" title="Running the queue by hand" problem="On the small map, start at (0, 0) with neighbours taken in the order up, right, down, left. What is in the queue after exploring the first two squares?" steps={[{ do: 'Explore (0, 0): add its free neighbours', math: 'queue: (1, 0), (0, 1)' }, { do: 'Take (1, 0) from the front', why: 'It joined first.' }, { do: 'Add its new neighbours to the back', math: 'queue: (0, 1), (2, 0)' }]} answer="(0, 1) then (2, 0). The square (0, 0) is a neighbour of (1, 0) too, but it has been found already." />
+
+<Turn id="graph-search:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Change one thing: take the **newest** square from the waiting list instead of the oldest. A list used like this has a name.
+
+<Term name="Stack">A waiting list in which the item added last is taken out first.</Term>
+
+With a Python list, `pop()` with no number removes the last item. The search now runs on ahead from whatever it found last, and only comes back when it reaches a dead end. This is a close relative of what textbooks call depth-first search. Watch it on the small map.
+
+<Walk n={4} src="graph-search/stack" caption="Newest first on the small map, from the top left to the bottom right." steps={[
+  { say: 'From the start, two squares were added. The one added last, below the start, is taken first.', alt: 'Squares numbered 1 and 2 go down the left side.' },
+  { say: 'It keeps following the newest find, down to the bottom left, which is a dead end.', alt: 'Squares numbered up to 4 reach the bottom of the left column.' },
+  { say: 'It backs up to the most recent square still waiting and carries on from there.', alt: 'Squares 5 and 6 turn right along the third row.' },
+  { say: 'The goal comes out ninth. The square to the right of the start was never explored.', alt: 'Numbered squares reach the bottom right corner, leaving the top row unexplored.' },
+]} />
+
+<Run file="graph-search/02_compare.py" title="Two orders, side by side" />
+
+For the goal at (8, 9), just five squares to the right of the start, oldest first walks straight there. Newest first takes a tour and returns a route of 13 steps.
+
+<Figure n={5} src="graph-search/order-1" alt="The flat with a small diamond of explored squares round the start and a short straight route to the goal." caption="Oldest first: the explored area grows evenly round the start." />
+
+<Figure n={6} src="graph-search/order-2" alt="The same flat with long trails of explored squares through both rooms and a winding route to the nearby goal." caption="Newest first: the same nearby goal, found the long way round." />
+
+Newest first is not useless. It sometimes reaches a far goal after fewer squares, as the row for (21, 9) shows. It just makes no promise about the length of what it finds.
+
+Breadth-first search does make a promise: **the fewest edges**. That is the shortest route only if every edge costs the same. Where edges have different lengths, or a carpet is slower than bare floor, the fewest moves can be the worse choice.
+
+<Figure n={7} src="graph-search/unequal" alt="Two routes from start to goal: two long edges of 5 metres each, or four short edges totalling 6 metres." caption="Fewest edges is not the same as least distance." />
+
+Breadth-first search would take the upper route here. Handling unequal costs means taking the cheapest square next instead of the oldest, a change made in the next lesson.
+
+The last line of the program shows the other thing a search can tell you. With the doorway filled in, the queue runs empty after 64 squares without ever producing the goal. That is a definite answer: on this map, with moves like these, **there is no route**. A robot program must expect it and do something sensible, such as stopping and saying so. A program that assumes a route always exists will crash on the returned `None`, or worse, follow the last route it had.
+
+<Predict q="The search says there is no route, yet you can see a gap in the real room that the robot would fit through. Name two things to suspect.">
+
+**The map.** The obstacles may have been grown by too much, or the squares may be so large that a narrow gap has been filled in. A third suspect is the moves: a gap that only opens diagonally is closed to a search with four directions.
+
+</Predict>
+
+How much work is a search? Each free square enters the queue at most once and has four neighbours to check, so the work grows in step with the number of squares. That is comfortable for a flat. Halve the width of the squares and there are four times as many. Add a third number to the configuration, such as heading, and there are many more again.
+
+<Example k="3.1" title="Counting the work" problem="A warehouse floor of 100 m by 50 m is mapped with squares 10 cm wide. At most how many squares and neighbour checks can one search involve?" steps={[{ do: 'Squares across and down', math: '1000 and 500' }, { do: 'Squares in all', math: '1000 × 500 = 500,000' }, { do: 'Four checks for each', math: '4 × 500,000 = 2,000,000' }]} answer="Up to half a million squares and two million checks. A search that could skip most of them would be welcome." />
+
+<Turn id="graph-search:t3" />
+
+</Part>
+
+<Meet interview="“When does breadth-first search give the shortest path?” When all edges cost the same. Mention that it explores in order of step count, and that unequal costs need the cheapest node to be taken first." job="When a planner returns nothing, the robot should stop and report it. Before running planning code on a machine that moves, give it an impossible goal on purpose and check what it does.">
+
+The search here looks everywhere, with no idea where the goal lies. The next lesson gives it a hint, so that it looks first where the goal probably is.
+
+</Meet>

@@ -1,0 +1,9 @@
+drive at y = 45: the robot really does clip the leg
+step   no padding   padding of half a step
+  10   HIT          HIT
+  40   clear        HIT
+  80   clear        HIT
+drive at y = 90: the robot really misses the leg by 12 cm
+  10   clear        clear
+  40   clear        HIT
+  80   clear        HIT

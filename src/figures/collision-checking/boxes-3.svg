@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<line class="accent" x1="100.0" y1="232.0" x2="260.0" y2="232.0"/>
+<line class="second" x1="200.0" y1="244.0" x2="340.0" y2="244.0"/>
+<line class="accent" x1="40.0" y1="40.0" x2="40.0" y2="130.0"/>
+<line class="second" x1="52.0" y1="100.0" x2="52.0" y2="180.0"/>
+<rect class="soft" x="100" y="40" width="160" height="90" rx="0"/>
+<rect class="box" x="200" y="100" width="140" height="80" rx="0"/>
+<text class="dim" x="320.0" y="280.0" text-anchor="middle">overlap on x and on y: contact</text>
+</svg>

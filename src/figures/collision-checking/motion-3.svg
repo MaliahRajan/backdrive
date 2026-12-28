@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="accent" x1="95.0" y1="107.5" x2="545.0" y2="107.5"/>
+<circle class="box" cx="95.0" cy="107.5" r="22.5"/>
+<circle class="line dash" cx="95.0" cy="107.5" r="82.5"/>
+<circle class="box" cx="215.0" cy="107.5" r="22.5"/>
+<circle class="line dash" cx="215.0" cy="107.5" r="82.5"/>
+<circle class="box" cx="335.0" cy="107.5" r="22.5"/>
+<circle class="line dash" cx="335.0" cy="107.5" r="82.5"/>
+<circle class="box" cx="455.0" cy="107.5" r="22.5"/>
+<circle class="line dash" cx="455.0" cy="107.5" r="82.5"/>
+<circle class="box" cx="545.0" cy="107.5" r="22.5"/>
+<circle class="line dash" cx="545.0" cy="107.5" r="82.5"/>
+<circle class="fill-ink" cx="320.0" cy="130.0" r="4.5"/>
+<text class="dim" x="320.0" y="272.0" text-anchor="middle">steps of 80 cm, padded by 40 cm: reported</text>
+</svg>

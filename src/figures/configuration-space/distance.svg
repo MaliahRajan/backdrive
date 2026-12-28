@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="fill-ink" x="200" y="30" width="60" height="60" rx="0"/>
+<rect class="soft" x="260" y="30" width="60" height="60" rx="0"/>
+<rect class="box" x="260" y="90" width="60" height="60" rx="0"/>
+<rect class="soft" x="200" y="90" width="60" height="60" rx="0"/>
+<circle class="fill-accent" cx="290.0" cy="60.0" r="4"/>
+<line class="accent" x1="260.0" y1="60.0" x2="290.0" y2="60.0"/>
+<circle class="fill-accent" cx="290.0" cy="120.0" r="4"/>
+<line class="accent" x1="260.0" y1="90.0" x2="290.0" y2="120.0"/>
+<text x="345.0" y="64.0" text-anchor="start">beside it: 10 cm away</text>
+<text x="345.0" y="124.0" text-anchor="start">corner to corner: 14.1 cm away</text>
+<text class="dim" x="230.0" y="22.0" text-anchor="middle">solid</text>
+<text class="dim" x="320.0" y="200.0" text-anchor="middle">squares are 20 cm wide; the distance runs from a centre to the nearest solid point</text>
+<text class="dim" x="320.0" y="222.0" text-anchor="middle">so a robot of radius 12 cm is blocked beside the solid square but not at its corner</text>
+</svg>

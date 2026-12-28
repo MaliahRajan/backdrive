@@ -1,0 +1,245 @@
+---
+full: true
+title: "Equations of"
+em: "motion"
+summary: "One rule, with a part for inertia, a part for speed and a part for weight, says which torques make which motion."
+minutes: 50
+parts:
+  - { title: "One link, one equation", goal: "Write the torque for a single joint and use it in both directions." }
+  - { title: "Two links and the mass matrix", goal: "Build the table that says how much torque each acceleration costs at each joint." }
+  - { title: "Speed and weight", goal: "Add the torques that speed and gravity ask for, and check the whole equation." }
+remember:
+  - "Torque = mass matrix × acceleration + velocity torques + gravity torques, plus friction on a real arm."
+  - "The mass matrix changes with the pose, and its off-diagonal entries couple the joints."
+  - "Turning joints need torque even at steady speed, and these torques grow with the square of the speed."
+  - "Inverse dynamics goes from motion to torque; forward dynamics goes from torque to motion."
+recap:
+  - { head: "One link", points: ["τ = J·q̈ + b·q̇ + m·g·L·cos q", "Forward: solve for q̈", "Course joint: 0.981 N·m when level"] }
+  - { head: "Mass matrix", points: ["Column j: torques to accelerate joint j alone", "Symmetric", "Depends on the elbow, not the shoulder"] }
+  - { head: "The rest", points: ["Velocity torques: speeds squared or multiplied", "Gravity: depends on both angles", "τ = M(q)q̈ + c(q, q̇) + g(q)"] }
+glossary:
+  - { term: "Equations of motion", def: "The equations that link the torques on a machine's joints to how the joints speed up, for every pose and speed." }
+  - { term: "Mass matrix", def: "The table that multiplies the joint accelerations to give the torques needed for them. It changes with the pose." }
+  - { term: "Coriolis and centripetal torques", def: "Torques a moving arm needs because of its joint speeds alone, even when no joint is speeding up." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _arm2.py and the four programs shown on this page, in one folder"]
+  look: ["In 03_two_link.py, halve both speeds and see what happens to the velocity row", "Find a pose where the shortcut is nearly right, and say why"]
+watch:
+  - { title: "Modern Robotics, Chapter 8.1.3:  Understanding the Mass Matrix", url: "https://www.youtube.com/watch?v=7PFQou5l9do", by: "Northwestern Robotics", note: "What the mass matrix of a two-link arm looks like and means." }
+  - { title: "Modern Robotics, Chapter 8.1:  Lagrangian Formulation of Dynamics (Part 2 of 2)", url: "https://www.youtube.com/watch?v=BjD-pL819LA", by: "Northwestern Robotics", note: "The velocity torques, seen from another derivation." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapter 8: the two-link arm, mass matrix and velocity torques. Its links are point masses." }
+  - { title: "Underactuated Robotics: multi-body dynamics, by Russ Tedrake", url: "https://underactuated.csail.mit.edu/multibody.html", note: "The general form of the equations. It puts gravity on the other side, with the opposite sign." }
+  - { title: "MuJoCo computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "How a simulator writes and solves the same equations." }
+  - { title: "University Physics: uniform circular motion", url: "https://openstax.org/books/university-physics-volume-1/pages/4-4-uniform-circular-motion", note: "The inward acceleration of a point going round a circle." }
+---
+
+You have a motor at the shoulder and another at the elbow, and a move you want the arm to make. How much torque must each motor give? Guess from what you know about one joint: inertia times acceleration, plus what gravity asks. Now try it on two joints and something odd happens. Speed up only the elbow, and the shoulder has to push as well. Turn both at a steady speed, with nothing speeding up, and the motors still have work to do.
+
+<Lab id="eom-torques" title="Try it first: what do the motors have to send?" note="An ideal two-link arm with links of 0.20 m and 0.15 m, no friction and no torque limit. Set a pose, speeds and wanted accelerations, then send. The arm drawing shows the pose only; nothing moves." />
+
+The table in the lab splits each torque into three parts. This lesson builds those parts one at a time, using only forces, torques and inertia.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Start with the course joint: a 0.5 kg weight on a light rod, 0.2 m from the motor, moving in an upright plane. In this lesson the angle is called q, the usual letter for a joint angle, and is measured up from level. A dot over a letter means "rate of change": q̇ (say "q dot") is the joint speed in rad/s, and q̈ ("q double dot") is the acceleration in rad/s².
+
+Three things take torque. Speeding the weight up takes J × q̈, where J = 0.02 kg·m² is the moment of inertia. Friction takes b × q̇, with b = 0.05 N·m·s/rad. Holding the weight up takes m × g × L × cos q, which is 0.981 N·m when level. The motor has to supply the sum:
+
+τ = J q̈ + b q̇ + m g L cos q
+
+The Greek letter τ (tau) stands for torque. You met this sum in the feedforward lesson. Here we give it its proper name and then make it work for a whole arm.
+
+<Term name="Equations of motion">The equations that link the torques on a machine's joints to how the joints speed up, for every pose and speed.</Term>
+
+<Walk n={1} src="equations-of-motion/onelink" caption="The course joint held level, then moving, then speeding up." steps={[
+  { say: 'Held still and level. Only gravity needs to be matched: 0.981 N·m.', alt: 'A level arm with a weight arrow downwards and a torque arrow at the joint.' },
+  { say: 'Passing level at a steady 2 rad/s. Friction adds 0.10 N·m.', alt: 'The same arm with the friction amount listed.' },
+  { say: 'Passing level at 2 rad/s and speeding up at 10 rad/s². Inertia adds another 0.20 N·m.', alt: 'The same arm with friction and inertia amounts listed, totalling 1.28.' },
+]} />
+
+The equation can be read two ways. From a motion to the torque that produces it is called **inverse dynamics**, and it is what a controller needs. From a torque to the motion it produces is called **forward dynamics**, and it is what a simulator does. For one joint, forward dynamics only takes a rearrangement:
+
+q̈ = (τ − b q̇ − m g L cos q) / J
+
+<Predict q="The arm is at rest and level, and the motor gives 0.5 N·m upwards. Which way does it start to move?">
+
+**Downwards**, at 24 rad/s². The motor gives less than the 0.981 N·m that gravity takes, so what is left over, 0.481 N·m downwards, accelerates the arm down. A positive torque does not promise a positive motion.
+
+</Predict>
+
+<Run file="equations-of-motion/01_one_link.py" title="One joint, both directions" />
+
+To run it, save the file and type `python 01_one_link.py` in a terminal (`python3` on some computers). It needs NumPy, installed with `pip install numpy`.
+
+<Example k="1.1" title="Braking near the top" problem="The arm is at 60° above level, rising at 2 rad/s, and you want it to slow at 10 rad/s². What torque should the motor give?" steps={[{ do: 'Inertia', math: '0.02 × (−10) = −0.20 N·m' }, { do: 'Friction', math: '0.05 × 2 = 0.10 N·m' }, { do: 'Gravity', math: '0.981 × cos 60° = 0.4905 N·m' }, { do: 'Add', math: '−0.20 + 0.10 + 0.4905 = 0.39 N·m' }]} answer="About 0.39 N·m, still upwards. The motor brakes by holding up less than gravity pulls." />
+
+The numbers for J, b and m g L are an ideal weight on an ideal rod. A real joint adds rotor and gear inertia and a messier friction, which the system identification lesson measures.
+
+<Turn id="equations-of-motion:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Now add a forearm. The arm is the one from the inertia and Jacobian lessons: an upper link of 0.20 m and 0.3 kg, a forearm of 0.15 m and 0.2 kg, both uniform rods. The shoulder angle q1 is measured from level, and the elbow bend q2 from the line of the upper link.
+
+<Figure n={2} src="equations-of-motion/arm" alt="A two-link arm with the shoulder angle q1 marked from level and the elbow angle q2 marked from the line of the first link." caption="The two angles." />
+
+There are now two torques and two accelerations. Put each pair in a list, and the link between them, when the arm is at rest and gravity is switched off, is a table:
+
+τ1 = M11 q̈1 + M12 q̈2<br />
+τ2 = M21 q̈1 + M22 q̈2
+
+The table M is the **mass matrix**. It plays the part that J played for one joint.
+
+<Term name="Mass matrix">The table that multiplies the joint accelerations to give the torques needed for them. It changes with the pose.</Term>
+
+To fill it, ask a simple question of each column. Speed up one joint at 1 rad/s², keep the other from accelerating, and read off the two torques. The first column is the shoulder alone. With the elbow held, the arm is one stiff body, so M11 is just its inertia about the shoulder, which you computed in the inertia lesson: 0.0195 kg·m² straight and 0.0135 bent to 90°.
+
+The second column is the elbow alone. The forearm then turns about a still elbow, so the elbow torque is the inertia of a rod about its end: M22 = 0.2 × 0.15² / 3 = 0.0015 kg·m². But why should the shoulder care? Think of the whole arm as one body. To swing the forearm, something outside it has to push the forearm's middle along its new path, and only the shoulder joint connects the arm to the world. The torque that push needs, measured about the shoulder, is not zero in most poses. The shoulder motor must supply it to stop the upper link being shoved the other way.
+
+<Predict q="The elbow is bent 90° and only the elbow speeds up. Does the shoulder motor need torque?">
+
+**Yes: 0.015 N·m at 10 rad/s².** Keeping the shoulder still is not the same as doing nothing with it. The forearm's reaction would turn the upper link, and the motor has to hold against that.
+
+</Predict>
+
+<Walk n={3} src="equations-of-motion/column" caption="The columns of the mass matrix at an elbow bend of 90 degrees, with the arm at rest and no gravity." steps={[
+  { say: 'Shoulder alone at 10 rad/s². The shoulder needs 0.135 N·m, and the elbow needs 0.015 N·m just to stay at 90 degrees.', alt: 'The bent arm with a turning arrow at the shoulder.' },
+  { say: 'Elbow alone at 10 rad/s². Both motors need 0.015 N·m.', alt: 'The bent arm with a turning arrow at the elbow.' },
+  { say: 'Both together: the torques simply add.', alt: 'The bent arm with turning arrows at both joints.' },
+]} />
+
+You can work out the formulas yourself. Start with the elbow alone, at 1 rad/s². The middle of the forearm, 0.075 m from the elbow, speeds up at 0.075 m/s² at right angles to the forearm, so it needs a force of 0.2 × 0.075 = 0.015 N in that direction. Turning the rod about its own middle takes a further 0.000375 N·m (its m L² / 12).
+
+- About the elbow the force has a lever arm of 0.075 m: M22 = 0.000375 + 0.015 × 0.075 = 0.0015.
+- About the shoulder the lever arm is longer or shorter by the part of the upper link that lies along the forearm, 0.20 cos q2: M12 = 0.000375 + 0.015 × (0.075 + 0.20 cos q2) = 0.0015 + 0.003 cos q2.
+
+For M11, lock the elbow and add inertias about the shoulder, as in the inertia lesson. The upper link gives 0.3 × 0.2² / 3 = 0.004. The forearm gives 0.000375 + 0.2 × d², where the law of cosines gives the squared distance to its middle as d² = 0.045625 + 0.03 cos q2. Altogether:
+
+M11 = 0.0135 + 0.006 cos q2<br />
+M12 = M21 = 0.0015 + 0.003 cos q2<br />
+M22 = 0.0015
+
+These numbers belong to this arm only. Three features are general. The matrix is **symmetric**: the elbow torque caused by the shoulder equals the shoulder torque caused by the elbow. It depends on the elbow bend and not on q1, because turning the whole arm changes nothing about its shape. And the entries off the diagonal **couple** the joints, so that neither can be planned alone.
+
+<Figure n={4} src="equations-of-motion/entries" alt="M11 falls from 0.0195 to 0.0075 as the elbow bends from 0 to 180 degrees, M12 falls from 0.0045 to below zero, and M22 is flat at 0.0015." caption="The mass matrix against elbow bend." />
+
+Save the next file as `_arm2.py`. Keep it and the three programs that use it in one new folder, and run each there. It contains the whole equation; the velocity and gravity functions are explained in Part 3.
+
+```python
+"""The two-link arm: links of 0.20 m and 0.15 m, uniform rods of 0.3 kg and 0.2 kg.
+Angles in radians. q1 is the shoulder from level, q2 the elbow from the first link."""
+import numpy as np
+
+L1, L2 = 0.20, 0.15
+M1, M2 = 0.3, 0.2
+C1, C2 = L1 / 2, L2 / 2                          # joint to the middle of each link
+I1, I2 = M1 * L1**2 / 12, M2 * L2**2 / 12       # about each link's own middle
+G = 9.81
+
+
+def mass_matrix(q2):
+    c = np.cos(q2)
+    m11 = I1 + M1 * C1**2 + I2 + M2 * (L1**2 + C2**2 + 2 * L1 * C2 * c)
+    m12 = I2 + M2 * (C2**2 + L1 * C2 * c)
+    m22 = I2 + M2 * C2**2
+    return np.array([[m11, m12], [m12, m22]])
+
+
+def velocity_torque(q2, w1, w2):
+    """The centripetal and Coriolis torques."""
+    h = M2 * L1 * C2 * np.sin(q2)
+    return np.array([-h * (2 * w1 * w2 + w2**2), h * w1**2])
+
+
+def gravity_torque(q1, q2):
+    elbow = M2 * G * C2 * np.cos(q1 + q2)
+    return np.array([(M1 * C1 + M2 * L1) * G * np.cos(q1) + elbow, elbow])
+
+
+def torques(q, w, a):
+    """Inverse dynamics: the motor torques for this pose, speed and acceleration."""
+    return mass_matrix(q[1]) @ a + velocity_torque(q[1], *w) + gravity_torque(*q)
+
+
+def accelerations(q, w, tau):
+    """Forward dynamics: what these torques do."""
+    rest = tau - velocity_torque(q[1], *w) - gravity_torque(*q)
+    return np.linalg.solve(mass_matrix(q[1]), rest)
+```
+
+<Run file="equations-of-motion/02_mass_matrix.py" title="The matrix at four elbow bends" />
+
+<Example k="2.1" title="Torques from the matrix" problem="With the arm straight, at rest and flat on a table, both joints are to speed up at 10 rad/s². Find the torques." steps={[{ do: 'Entries at q2 = 0', math: 'M11 = 0.0195, M12 = 0.0045, M22 = 0.0015' }, { do: 'Shoulder', math: '0.0195 × 10 + 0.0045 × 10 = 0.24 N·m' }, { do: 'Elbow', math: '0.0045 × 10 + 0.0015 × 10 = 0.06 N·m' }]} answer="0.24 N·m at the shoulder and 0.06 N·m at the elbow." />
+
+<Turn id="equations-of-motion:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The mass matrix covers accelerations. Now let the joints be moving already.
+
+A point going round a circle at a steady turning speed ω (omega) is still accelerating, because its direction keeps changing. The acceleration points to the centre and has size ω² × r, where r is the radius. It is called **centripetal**, "centre seeking", and something must supply the force for it.
+
+<Walk n={5} src="equations-of-motion/spin" caption="The shoulder turns at a steady 6 rad/s with the elbow locked at 90 degrees." steps={[
+  { say: 'Nothing is speeding up: both joint accelerations are zero.', alt: 'The bent arm with a dashed arc showing the path of the middle of the forearm.' },
+  { say: 'The middle of the forearm still needs a pull towards the shoulder, to bend its path.', alt: 'An arrow from the middle of the forearm towards the shoulder.' },
+  { say: 'That pull passes to one side of the elbow. So it has a lever arm there, and the elbow motor must hold 0.108 N·m.', alt: 'A turning arrow is added at the elbow.' },
+]} />
+
+The pull points straight at the shoulder, so the shoulder needs no torque for it. About the elbow it has a lever arm. The force is 0.2 × ω² × r, where r is the distance from the shoulder to the forearm's middle. Its lever arm about the elbow is 0.20 × 0.075 ÷ r. The r cancels: 0.2 × 36 × 0.20 × 0.075 = 0.108 N·m. At any other bend the lever arm gains a factor sin q2, giving 0.003 × sin q2 × ω².
+
+When both joints turn at once there is one more effect. As the elbow folds, the forearm's mass travels in towards the shoulder, and the inertia felt there drops while the shoulder is still turning. Changing that needs torque too, much as a spinning skater must cope with pulling in her arms. This part is named after Coriolis. Together they are the **velocity torques**:
+
+<Term name="Coriolis and centripetal torques">Torques a moving arm needs because of its joint speeds alone, even when no joint is speeding up.</Term>
+
+For our arm, with h = 0.003 × sin q2 (the number you just found):
+
+shoulder: −h (2 q̇1 q̇2 + q̇2²)<br />
+elbow: h q̇1²
+
+You have derived the elbow's term. The shoulder's q̇2² comes from the same argument with the pull towards the elbow. The mixed term 2 q̇1 q̇2 is Coriolis's part; it is given here without working. Every term multiplies two speeds. Double the speed of a move and these torques grow four times.
+
+<Predict q="A move that takes one second is repeated in half a second along the same path. What happens to the velocity torques at each point of the path?">
+
+**They become four times as large.** The speeds double, and each term is a product of two speeds. The mass matrix torques also grow four times, while gravity stays the same.
+
+</Predict>
+
+Gravity is the last part, and it depends on both angles. Each link's weight acts at its middle, and each motor must cover weight × sideways distance for all the mass beyond it. The elbow carries 0.2 × 9.81 × 0.075 cos(q1 + q2). The shoulder carries that too, plus (0.3 × 0.10 + 0.2 × 0.20) × 9.81 cos q1:
+
+shoulder: 0.687 cos q1 + 0.147 cos(q1 + q2)<br />
+elbow: 0.147 cos(q1 + q2)
+
+Put everything together:
+
+τ = M(q) q̈ + c(q, q̇) + g(q)
+
+Here q, q̇ and q̈ are now lists with one entry per joint, M(q) is the mass matrix at that pose, c holds the velocity torques and g the gravity torques. Robots with six joints obey an equation of exactly this shape, with bigger tables that nobody writes out by hand: software builds them from the masses and lengths.
+
+In the next program np.diag(M) picks out the entries on the diagonal of M: the inertia each joint has on its own.
+
+<Run file="equations-of-motion/03_two_link.py" title="One instant of a fast move" />
+
+Look at the velocity row: at the shoulder it is larger than the mass matrix row. Then look at the shortcut, which treats each joint as a lone inertia. It asks for accelerations of 8 and −4 and gets 33.5 and −98.7. The elbow's inertia is so small that a modest error in torque throws it far off.
+
+Should you believe the equation? Test it a different way. The next program never uses M or the velocity formulas. It finds where each link's middle is just before and just after an instant, works out its acceleration from that, and finds the force each link needs: mass × acceleration, plus what holds it against gravity. Each force times its lever arm gives a torque. To that it adds the torque that turns each link about its own middle (its inertia there times its turning acceleration). The shoulder carries both links, and the elbow only the forearm.
+
+<Run file="equations-of-motion/04_check.py" title="The same torques from forces" />
+
+The two lines agree. That checks the algebra, not the real world: friction, gear inertia, play and bending are all left out, and nothing here was measured on hardware.
+
+<Example k="3.1" title="Gravity torques at a pose" problem="The upper link is level and the forearm points straight up (q1 = 0°, q2 = 90°). Find the gravity torques." steps={[{ do: 'Cosines', math: 'cos 0° = 1, cos 90° = 0' }, { do: 'Shoulder', math: '0.687 × 1 + 0.147 × 0 = 0.687 N·m' }, { do: 'Elbow', math: '0.147 × 0 = 0 N·m', why: 'The forearm balances straight above the elbow.' }]} answer="0.687 N·m at the shoulder and none at the elbow." />
+
+<Turn id="equations-of-motion:t3" />
+
+</Part>
+
+<Meet interview="“What are the terms in the manipulator equation?” Say: mass matrix times acceleration, then Coriolis and centripetal torques, then gravity, equal to the joint torques, with friction on a real arm. Add that the matrix is symmetric and depends on pose." job="When a model's torques are about to drive a real arm, compare them first with the motor limits and try the motion slowly with the arm supported. This is general caution, not checked against a safety standard.">
+
+A simulator runs this equation forwards thousands of times a second. A controller runs it backwards. The next lesson uses just one of its three parts, the gravity term, and gets a surprising amount from it.
+
+</Meet>

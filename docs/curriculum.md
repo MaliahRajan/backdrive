@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 102 of 173 lessons pass · 5 short drafts · 0 failing · 66 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 106 of 173 lessons pass · 5 short drafts · 0 failing · 62 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -120,7 +120,7 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 8 | State space | `state-space` | passes |
 | 9 | LQR | `lqr` | passes |
 | 10 | Model predictive control | `mpc` | passes |
-| 11 | Stability and Lyapunov | `stability` | not started |
+| 11 | Stability and Lyapunov | `stability` | passes |
 
 ## Kinematics
 
@@ -146,9 +146,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 |---|---|---|---|
 | 1 | Force and torque | `force-torque` | passes |
 | 2 | Inertia | `inertia` | passes |
-| 3 | Equations of motion | `equations-of-motion` | not started |
-| 4 | Gravity compensation | `gravity-compensation` | not started |
-| 5 | System identification | `system-identification` | not started |
+| 3 | Equations of motion | `equations-of-motion` | passes |
+| 4 | Gravity compensation | `gravity-compensation` | passes |
+| 5 | System identification | `system-identification` | passes |
 | 6 | Contact and friction | `contact-friction` | passes |
 | 7 | Centre of mass | `centre-of-mass` | passes |
 | 8 | The inverted pendulum | `inverted-pendulum` | not started |

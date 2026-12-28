@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="90.0" y1="150.0" x2="260.0" y2="150.0"/>
+<circle class="box" cx="90.0" cy="150.0" r="10"/>
+<circle class="soft" cx="260.0" cy="150.0" r="15"/>
+<line class="second" x1="260.0" y1="167.0" x2="260.0" y2="235.0"/>
+<path class="second" d="M256.2 228.0 L260.0 235.0 L263.8 228.0"/>
+<text x="370.0" y="40.0" text-anchor="start">no motor torque:</text>
+<text class="t-second" x="370.0" y="62.0" text-anchor="start">gravity turns the arm down</text>
+</svg>

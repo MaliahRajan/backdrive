@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="150.0" y1="120.0" x2="280.0" y2="120.0"/>
+<circle class="box" cx="150.0" cy="120.0" r="8"/>
+<circle class="box" cx="280.0" cy="120.0" r="14"/>
+<line class="line" x1="150.0" y1="120.0" x2="212.3" y2="234.1"/>
+<circle class="box" cx="150.0" cy="120.0" r="8"/>
+<circle class="soft" cx="212.3" cy="234.1" r="14"/>
+<text class="t-accent" x="390.0" y="60.0" text-anchor="start">target: level</text>
+<text x="390.0" y="82.0" text-anchor="start">gravity torque is cancelled</text>
+<text x="390.0" y="104.0" text-anchor="start">by the motor</text>
+</svg>

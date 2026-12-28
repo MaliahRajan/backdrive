@@ -1,0 +1,229 @@
+---
+full: true
+title: "Stability and"
+em: "Lyapunov"
+summary: "Find a quantity like stored energy that can only fall, and you know the arm settles, without solving how it moves."
+minutes: 45
+parts:
+  - { title: "Where it can rest", goal: "Find the equilibrium points of a joint and say which are stable." }
+  - { title: "Energy only falls", goal: "Show that a damped arm settles by following its energy." }
+  - { title: "Proving a controller", goal: "Build a Lyapunov function for PD with gravity compensation, and know what it assumes." }
+remember:
+  - "An equilibrium is a state that, left alone, does not change."
+  - "A Lyapunov function is lowest at the target and never rises as the system runs."
+  - "For a damped arm, energy falls at the rate friction takes it: b × speed²."
+  - "A proof holds for the equations it was made for; delay and wrong models are outside it."
+recap:
+  - { head: "Equilibrium", points: ["Speed zero and torques balanced", "Stable: stays near", "Asymptotically stable: also returns"] }
+  - { head: "Method", points: ["V is zero at the target, positive elsewhere", "V never rises", "Check it cannot stall elsewhere"] }
+  - { head: "Controller", points: ["V = ½Jω² + ½Kp e²", "Rate = −(b + Kd)ω²", "Assumes continuous time and exact gravity"] }
+glossary:
+  - { term: "Equilibrium", def: "A state in which nothing changes: a system put there, and left alone, stays." }
+  - { term: "Lyapunov function", def: "A number computed from the state that is lowest at the target and never rises as the system moves." }
+  - { term: "Asymptotically stable", def: "Small disturbances stay small and die away, so the system returns to the equilibrium." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _sim.py and the three programs shown on this page, in one folder"]
+  look: ["Set b to 0 in 02_energy.py and explain what the energy column does, allowing for the error of small time steps", "Find the longest loop period at which Kp = 2 and Kd = 0.2 still settles"]
+watch:
+  - { title: "A Visual Explanation of Lyapunov Stability", url: "https://www.youtube.com/watch?v=W8YpgG0KuOo", by: "Prof Gio | Giordano Scarciotti", note: "Pictures of what the kinds of stability mean." }
+  - { title: "A Visual Explanation of Lyapunov Functions", url: "https://www.youtube.com/watch?v=dpZnYiGWLT0", by: "Prof Gio | Giordano Scarciotti", note: "The function as a landscape the state can only go down." }
+links:
+  - { title: "Underactuated Robotics: Lyapunov analysis, by Russ Tedrake", url: "https://underactuated.csail.mit.edu/lyapunov.html", note: "The conditions, the damped pendulum and LaSalle's principle." }
+  - { title: "University Physics: conservation of energy", url: "https://openstax.org/books/university-physics-volume-1/pages/8-3-conservation-of-energy", note: "Energy of motion and of height, and what friction does to their sum." }
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 11.4 uses an error energy to prove that PD with gravity compensation settles, for a whole arm." }
+---
+
+In the state space lesson you proved a loop stable by finding eigenvalues. The catch was in the small print: you had first replaced the sine of gravity with a straight line, so the answer was only good near the target. Swing the arm up from hanging, a quarter turn away, and the promise does not reach that far.
+
+Is there a way to know that it will arrive, without simulating every possible start? Try breaking such a guarantee.
+
+<Lab id="eom-lyapunov" title="Try it first: release the arm and watch V" note="The course joint, simulated, released from hanging with a level target. V is a score made from the speed and the angle error, explained below. There is no torque limit." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Measure the angle φ (phi) from hanging straight down, and call the speed ω (omega). With no motor:
+
+J ω̇ = −b ω − m g L sin φ
+
+where ω̇ is the rate of change of speed, J = 0.02 kg·m², b = 0.05 and m g L = 0.981 N·m.
+
+Where can this arm stay for ever? The speed must be zero and must not change, so gravity's torque must vanish: sin φ = 0. That happens hanging (φ = 0) and upright (φ = 180°). Each is an **equilibrium**.
+
+<Term name="Equilibrium">A state in which nothing changes: a system put there, and left alone, stays.</Term>
+
+The two behave very differently. Nudge the hanging arm and it swings a little and comes back. Nudge the upright one and it leaves. An equilibrium is **stable** if starting close enough keeps the state close for all time. If the state also returns to it, it is more than that.
+
+<Term name="Asymptotically stable">Small disturbances stay small and die away, so the system returns to the equilibrium.</Term>
+
+<Walk n={1} src="stability/points" caption="Two places of no gravity torque." steps={[
+  { say: 'Hanging. A small nudge dies away: asymptotically stable.', alt: 'The arm hanging straight down.' },
+  { say: 'Upright, placed exactly. It is an equilibrium: it stays.', alt: 'The arm standing straight up.' },
+  { say: 'Upright, nudged. It falls away: unstable.', alt: 'The upright arm tipping over.' },
+]} />
+
+<Predict q="The arm is released from rest at 175°, almost upright. Where is it after six seconds?">
+
+**Hanging**, within a fraction of a degree. It leaves the upright position, swings past the bottom a few times and settles. Being close to an equilibrium says nothing about staying there if it is unstable.
+
+</Predict>
+
+<Run file="stability/01_equilibria.py" title="Four starts" />
+
+All three programs here need NumPy. Put them in a new folder with the file `_sim.py`, shown in Part 3, and run `python 01_equilibria.py` and so on.
+
+Notice the start at exactly 180°: the computer keeps it there. A real arm never does, because the smallest disturbance starts it falling.
+
+You can test these two places with the tool from the state space lesson. Near hanging, sin φ is close to φ, and both eigenvalues have negative real parts. Near upright the sign of that term flips and one eigenvalue is positive. The eigenvalue test is quick and tells you how fast things die away or grow. What it cannot tell you is **how close** is close enough, because it looked only at the straight-line copy of the arm.
+
+The set of starting states that do end at a given equilibrium is called its region of attraction. For the upright arm with no motor it is only a thin curve of starts that coast up exactly, which you will never hit in practice. For the hanging arm it is nearly everything. A controller designer wants to know this region, because a robot is rarely found exactly where the drawing put it.
+
+<Example k="1.1" title="Equilibria with a constant torque" problem="The motor gives a fixed 0.4905 N·m. Where can the arm rest?" steps={[{ do: 'At rest the torques balance', math: '0.4905 = 0.981 sin φ' }, { do: 'So', math: 'sin φ = 0.5' }, { do: 'Two angles have this sine', math: 'φ = 30° or 150°' }]} answer="At 30° (stable: gravity pulls it back) and at 150° (unstable)." />
+
+<Turn id="stability:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+To show where the free arm ends up, you could solve its equation, which has no simple solution. Count its energy instead. A turning body has energy of motion ½ J ω². A raised weight has energy of height m × g × height, and here the height above the lowest point is L (1 − cos φ). The reason for the first is that lifting a weight takes work, force × distance = m × g × height, and the weight gives that work back on the way down. Both are in joules (J is also the letter for inertia; the units tell them apart).
+
+V = ½ J ω² + m g L (1 − cos φ)
+
+The idea, due to the Russian mathematician Aleksandr Lyapunov, is to stop asking where the arm is at each moment and ask only whether one number is going down. Picture a marble in a bowl with a little stickiness. You cannot easily say where it will be in two seconds, but you can say that it gets lower overall and must finish at the bottom.
+
+V is zero only hanging at rest, and positive in every other state near it. How fast does it change? Nudge ω by a small h: ω² changes by (ω + h)² − ω² = 2ωh + h², so about 2ω for each unit. And 1 − cos φ changes by sin φ for each radian, from the derivative of cosine. So the rate of V is
+
+J ω ω̇ + m g L sin φ × ω = ω (J ω̇ + m g L sin φ)
+
+The equation of motion says that the bracket equals −b ω. Therefore
+
+rate of V = −b ω²
+
+Check the units: friction torque b × ω is in newton metres, and multiplied by a speed it gives watts, or joules each second. It is exactly the power that friction turns into heat.
+
+A square is never negative, so V **never rises**. Gravity passes energy back and forth between motion and height; only friction removes it.
+
+<Term name="Lyapunov function">A number computed from the state that is lowest at the target and never rises as the system moves.</Term>
+
+<Predict q="At the top of each swing the arm stops for an instant. What is the rate of V then? Could V stop falling for good there?">
+
+**The rate is zero, but only for that instant.** At the top of a swing gravity is still pulling, so the arm moves again and V falls again. It could only stay put where the speed is zero **and** stays zero, which means an equilibrium.
+
+</Predict>
+
+That last step matters and has a name, **LaSalle's principle**. When V only ever stops falling for a moment, ask which states can sit for ever where the rate is zero. Here only the equilibria can. Since an arm starting below the upright's energy can never reach the upright, it must end hanging.
+
+The next program checks the claim numerically. It releases the arm at 60° and adds up, step by step, the energy friction has taken so far. If the reasoning is right, the energy left plus the energy taken should stay equal to the energy at the start.
+
+<Run file="stability/02_energy.py" title="Energy and friction's share add to a constant" />
+
+<Figure n={2} src="stability/energy" alt="Energy against time, falling from 0.49 joules towards zero in steps, with short flat parts." caption="Flat for an instant at each turn, never rising." />
+
+In the state plane, the states with equal V form closed rings around the bottom. A state can cross them inwards only.
+
+<Walk n={3} src="stability/rings" caption="The free arm released at 100 degrees. Dashed rings are states of equal energy." steps={[
+  { say: 'Released on the outer ring.', alt: 'Three rings and a short curve starting on the outer one.' },
+  { say: 'The path crosses each ring inwards, never outwards.', alt: 'A spiral that has crossed the middle ring.' },
+  { say: 'It winds down to rest at the centre.', alt: 'A tight spiral ending at the centre.' },
+]} />
+
+<Example k="2.1" title="How fast is energy going?" problem="The arm passes the bottom at 5 rad/s. What is V, and how fast is it falling?" steps={[{ do: 'Height energy at the bottom', math: 'zero' }, { do: 'Motion energy', math: '½ × 0.02 × 5² = 0.25 J' }, { do: 'Rate', math: '−0.05 × 5² = −1.25 J/s' }]} answer="V = 0.25 J, falling at 1.25 joules each second." />
+
+<Turn id="stability:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now design a motor command so that level becomes the only resting place. Cancel gravity, pull towards the target with a gain Kp, and brake with Kd. With e = φ − target:
+
+u = m g L sin φ − Kp e − Kd ω
+
+Put u on the right of the equation of motion, and gravity disappears:
+
+J ω̇ = −(b + Kd) ω − Kp e
+
+Kp acts like a spring. Its torque grows evenly from 0 to Kp e as it is wound through e, so the work stored is the average torque, ½ Kp e, times e: ½ Kp e². So try
+
+V = ½ J ω² + ½ Kp e²
+
+The same steps as before give rate of V = −(b + Kd) ω². For **any** positive Kp and any Kd with b + Kd above zero, V never rises, and LaSalle's principle leads to e = 0. No straight-line approximation was needed, and the start can be anywhere.
+
+<Walk n={4} src="stability/spring" caption="What the controller turns the arm into." steps={[
+  { say: 'The motor first cancels gravity.', alt: 'The arm hanging with a dashed level target.' },
+  { say: 'Kp is a spring to the target. It stores energy.', alt: 'A spring is drawn between the arm and the target.' },
+  { say: 'Kd and friction are a brake. They only take energy out.', alt: 'Arrows show the brake acting against the motion.' },
+]} />
+
+Notice what the proof does not tell you. It does not say how fast the arm arrives, whether it overshoots, or what torque it asks for on the way. Gains of 0.001 and 1000 both pass. For speed and overshoot you still use the damping ratio, the eigenvalues or a simulation. It does give one useful bound at once: since V never exceeds its starting value, the spring part alone can never exceed it, and the speed can never exceed the value that would put all of V into motion. From hanging with Kp = 2, that is 2.47 = ½ × 0.02 × ω², or about 15.7 rad/s. A simulation will show a much smaller peak, because the brake is working the whole way.
+
+The same idea reaches a whole arm. V becomes the energy of motion of all the links together plus one spring term for each joint, and only the brakes change it. Modern Robotics uses this to prove that PD control with gravity cancelled settles; the Dynamics module builds the equations of an arm that the full proof needs. It is why this simple controller is trusted on arms whose motions nobody could solve by hand.
+
+A proof is about the equations on paper.
+
+<Predict q="The proof holds for any positive Kp and Kd. The loop runs every 100 ms with Kd = 0.6, more braking than before. Is the arm safe?">
+
+**No, it runs away.** The proof assumed that u follows the state at every instant. Held for 100 ms, the brake keeps pushing after the arm has reversed, and becomes an accelerator. More Kd makes this worse.
+
+</Predict>
+
+```python
+"""The course joint moving in a vertical plane. phi is measured from hanging straight down."""
+import numpy as np
+
+J, b, MGL = 0.02, 0.05, 0.981
+TARGET = np.pi / 2                 # level
+H = 0.0005                         # simulation step (s)
+
+
+def run(kp, kd, period=0.001, share=1.0, seconds=4.0):
+    """PD plus a share of the gravity torque, read and held once per loop period.
+    Returns (time, phi, speed, V) every 10 ms, starting at rest, hanging."""
+    phi, w, u = 0.0, 0.0, 0.0
+    hold, keep = round(period / H), round(0.01 / H)
+    out = []
+    for i in range(round(seconds / H) + 1):
+        if i % hold == 0:
+            u = share * MGL * np.sin(phi) - kp * (phi - TARGET) - kd * w
+        if i % keep == 0:
+            V = 0.5 * J * w**2 + 0.5 * kp * (phi - TARGET) ** 2
+            out.append((i * H, phi, w, V))
+        w += (u - b * w - MGL * np.sin(phi)) / J * H
+        phi += w * H
+        if abs(w) > 100:              # it has run away: stop before the numbers overflow
+            break
+    return out
+
+
+def score(rows):
+    """Number of 10 ms steps in which V grew by more than 0.1% of its start,
+    and the final miss in degrees (None if it ran away)."""
+    V = [r[3] for r in rows]
+    rises = sum(1 for a, c in zip(V, V[1:]) if c - a > 0.001 * V[0])
+    ran_away = abs(rows[-1][2]) > 50
+    return rises, None if ran_away else np.degrees(rows[-1][1] - TARGET)
+```
+
+<Run file="stability/03_controller.py" title="The proof, and four ways outside it" />
+
+The count is of 10 ms steps in which V grew by more than 0.1% of its starting value. With Kd = −0.1 the motor pumps energy in. A 200 ms loop, or a 100 ms loop with strong braking, runs away too. A 50 ms loop with Kd = 0.2 happens to work, but the proof did not promise it.
+
+The last row is the quiet failure. With half the gravity torque, V never rose, yet the arm rests 13.7° short. V stopped falling at a place that is not the target, and there the argument ends: the equations now have a different equilibrium, and this V was built for the old one.
+
+<Figure n={5} src="stability/sampled" alt="V against time. With a 1 ms loop it falls smoothly to zero. With a 100 ms loop it climbs steeply off the chart." caption="The same function, inside and outside its assumptions." />
+
+Choosing V is the skilled part. Energy is the first thing to try for anything mechanical. Note also which way the logic runs: finding a V that never rises proves something, while failing to find one proves nothing. The system may be perfectly stable and your guess simply poor. For a linear system a suitable V can always be computed when the system is asymptotically stable; you met a relative of it in the LQR lesson, where the cost-to-go xᵀPx falls along the path that the gain produces.
+
+Two more things are outside this proof: a torque limit, which may stop the motor supplying what gravity needs, and noisy speed readings. When a proof is not available, a plot of V from a log is still a good alarm. If it climbs when nobody is pushing, something in your model of the loop is wrong.
+
+<Example k="3.1" title="The score at release" problem="Kp = 2, the arm hangs at rest and the target is level. Find V." steps={[{ do: 'Error', math: 'e = 0 − 1.571 = −1.571 rad' }, { do: 'Motion part', math: 'zero' }, { do: 'Spring part', math: '½ × 2 × 1.571² = 2.47 J' }]} answer="V = 2.47 J. Since it cannot rise, the error can never grow beyond 1.571 rad." />
+
+<Turn id="stability:t3" />
+
+</Part>
+
+<Meet interview="“How do you show a nonlinear controller is stable?” Say: find a function that is positive except at the target and whose rate along the motion is never positive; for robot arms use kinetic energy plus the spring energy of the P term; mention LaSalle and the assumptions." job="Before trusting gains that a proof says are safe, run them at your real loop period in simulation, with the torque limit, and on hardware start low with the arm supported and a way to cut power. General caution; not checked against a safety standard.">
+
+Eigenvalues give sharp answers near a point. Lyapunov functions give blunter answers over a wide region. Engineers use both, and then test.
+
+</Meet>

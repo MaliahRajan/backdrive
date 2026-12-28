@@ -1,0 +1,7 @@
+elbow     M11      M12      M22
+   0   0.0195   0.0045   0.0015
+  90   0.0135   0.0015   0.0015
+ 120   0.0105   0.0000   0.0015
+ 180   0.0075  -0.0015   0.0015
+Elbow 90, elbow alone speeds up at 10 rad/s2:
+  shoulder torque 0.0150 N m, elbow torque 0.0150 N m

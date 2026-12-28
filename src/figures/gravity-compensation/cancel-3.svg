@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="90.0" y1="150.0" x2="260.0" y2="150.0"/>
+<circle class="box" cx="90.0" cy="150.0" r="10"/>
+<circle class="soft" cx="260.0" cy="150.0" r="15"/>
+<line class="second" x1="260.0" y1="167.0" x2="260.0" y2="235.0"/>
+<path class="second" d="M256.2 228.0 L260.0 235.0 L263.8 228.0"/>
+<path class="accent" d="M126.3 161.2 L127.0 158.6 L127.5 155.9 L127.9 153.1 L128.0 150.4 L127.9 147.6 L127.7 144.9 L127.2 142.2 L126.5 139.5 L125.7 136.9 L124.6 134.4 L123.4 131.9 L122.0 129.5 L120.4 127.3 L118.7 125.1 L116.8 123.1 L114.8 121.2 L112.7 119.5 L110.4 118.0 L108.0 116.6 L105.6 115.3 L103.0 114.3 L100.4 113.5 L97.7 112.8 L95.0 112.3 L92.3 112.1 L89.5 112.0 L86.8 112.1 L84.1 112.5 L81.4 113.0"/>
+<line class="accent" x1="88.9" y1="112.0" x2="79.5" y2="113.5"/>
+<path class="accent" d="M85.9 108.6 L79.5 113.5 L87.1 116.2"/>
+<line class="line" x1="260.0" y1="75.0" x2="260.0" y2="131.0"/>
+<path class="line" d="M256.2 124.0 L260.0 131.0 L263.8 124.0"/>
+<text class="dim" x="270.0" y="95.0" text-anchor="start">push</text>
+<text x="370.0" y="40.0" text-anchor="start">push the weight gently:</text>
+<text x="370.0" y="62.0" text-anchor="start">it moves as if weightless,</text>
+<text x="370.0" y="84.0" text-anchor="start">resisted by inertia</text>
+<text x="370.0" y="106.0" text-anchor="start">and friction</text>
+</svg>

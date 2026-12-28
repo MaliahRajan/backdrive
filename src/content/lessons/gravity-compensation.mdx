@@ -1,0 +1,203 @@
+---
+full: true
+title: "Gravity"
+em: "compensation"
+summary: "Send each motor just enough torque to carry the weight, and the arm can be moved with a fingertip."
+minutes: 45
+parts:
+  - { title: "Cancel the weight", goal: "Calculate the gravity torques and say what an arm feels like once they are supplied." }
+  - { title: "Measure the number", goal: "Find the gravity torque of a real joint, with friction in the way." }
+  - { title: "When the number is wrong", goal: "Predict what too much, too little or a new payload does." }
+remember:
+  - "Gravity compensation sends g(q), worked out from the measured angles."
+  - "What remains is inertia, friction and whatever the model got wrong."
+  - "Creeping both ways and averaging cancels dry friction out of the measurement."
+  - "Friction can hide a small error; a payload is usually too big to hide."
+recap:
+  - { head: "Law", points: ["τ = g(q), from measured angles", "Added to whatever else the controller does", "The arm floats"] }
+  - { head: "Measuring", points: ["Creep up, creep down", "Average the two", "Fit g in τ = g cos q"] }
+  - { head: "Errors", points: ["Too much: rises", "Too little: sinks", "Inside the friction band: stays put"] }
+glossary:
+  - { term: "Gravity compensation", def: "Supplying, from a model, the joint torques that carry the machine's own weight at its present pose." }
+  - { term: "Break-away torque", def: "The torque at which a joint held by dry friction first starts to move." }
+  - { term: "Deadband", def: "A range of an input within which the output does not change at all." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _joint.py and the three programs shown on this page, in one folder"]
+  look: ["Set F to 0.02 in _joint.py and find the new range of estimates for which the arm stays put", "Add two more angles to 02_measure.py and see whether the fit changes"]
+watch:
+  - { title: "Modern Robotics, Chapter 11.4:  Motion Control with Torque or Force Inputs (Part 2 of 3)", url: "https://www.youtube.com/watch?v=992hdsGgVlE", by: "Northwestern Robotics", note: "One joint under gravity, with PD and PID control." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 11.4: PD control with gravity compensation." }
+  - { title: "Underactuated Robotics: multi-body dynamics, by Russ Tedrake", url: "https://underactuated.csail.mit.edu/multibody.html", note: "The gravity term inside the full equations, with the opposite sign convention." }
+  - { title: "MuJoCo computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "Gravity in the simulator's equations, and how it models dry friction." }
+---
+
+Pick up a robot arm with its motors off and it flops under its own weight. Stiffen it with a position controller and you cannot move it: it fights your hand. Sometimes you want neither. You want to take hold of the hand, lead it through a task, and have it stay wherever you let go.
+
+That arm is carrying its own weight and doing nothing else. Before reading how, find the number it needs.
+
+<Lab id="eom-gravity" title="Try it first: find the holding torque, then let go" note="A simulated course joint with made-up dry friction of 0.08 N·m. Creep tests give the torque at which the arm starts to move; the fit uses the readings you have taken. Nothing here is a real motor." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+In the equations of motion, the torques split into an inertia part, a velocity part and a gravity part g(q). Send only the last, worked out from the angles the sensors report right now:
+
+τ = g(q)
+
+<Term name="Gravity compensation">Supplying, from a model, the joint torques that carry the machine's own weight at its present pose.</Term>
+
+The motor's torque and gravity's torque are equal and opposite, so what is left of the equation is M(q) q̈ plus velocity torques and friction. The arm behaves as if it were in space: it has all its inertia and none of its weight.
+
+<Walk n={1} src="gravity-compensation/cancel" caption="One joint with its weight cancelled." steps={[
+  { say: 'With no torque, gravity turns the arm down.', alt: 'A level arm with a downward weight arrow only.' },
+  { say: 'The motor supplies 0.981 N·m upwards. At rest, the arm now stays.', alt: 'A torque arrow is added at the joint.' },
+  { say: 'A light push moves it, and it is resisted only by inertia and friction.', alt: 'A push arrow is added above the weight.' },
+]} />
+
+This differs from feedforward. There you computed torques in advance from a **planned** motion. Here the angle is **measured**, so the arm can be anywhere you push it, and the term is still right. It is also part of the feedback loop, which is why a badly wrong value deserves the same care as a badly wrong gain.
+
+<Predict q="A compensated two-link arm is at rest with the shoulder at 30° and the elbow bent 60°, so the forearm points straight up. You push its hand straight up with 1 N. Does the hand move straight up, like a floating object?">
+
+**No.** The push turns into joint torques through the transpose of the Jacobian, and the mass matrix turns those into accelerations: 16.5 rad/s² at the shoulder and −33 at the elbow. The arm is weightless but not equally heavy in all directions.
+
+</Predict>
+
+<Run file="gravity-compensation/01_arm.py" title="Gravity torques and a push" />
+
+To run the programs here, put them in one new folder with the file `_joint.py` shown in Part 2, then type `python 01_arm.py` (or `python3`). You need NumPy.
+
+The first five lines show how much the gravity torque depends on pose. With both links level the shoulder needs 0.834 N·m. Pointing straight up it needs none. The program's last lines push a compensated arm, to show that taking away its weight leaves its inertia.
+
+<Example k="1.1" title="Two joints at a pose" problem="For the two-link arm, gravity needs 0.687 cos q1 + 0.147 cos(q1 + q2) at the shoulder and 0.147 cos(q1 + q2) at the elbow. Find both at q1 = 45°, q2 = 45°." steps={[{ do: 'The angles', math: 'q1 = 45°, q1 + q2 = 90°' }, { do: 'Cosines', math: 'cos 45° = 0.707, cos 90° = 0' }, { do: 'Shoulder', math: '0.687 × 0.707 = 0.486 N·m' }, { do: 'Elbow', math: '0.147 × 0 = 0 N·m' }]} answer="0.486 N·m at the shoulder, none at the elbow." />
+
+Where is this useful? The clearest case is teaching by hand: a person guides the arm through a job while the program records the joint angles, then plays them back. It also helps a position controller. With the weight already carried, feedback only has to deal with the small errors that are left, so you can use gentler gains, and a gentle arm does less damage when it meets something. And the sag that proportional control showed under load goes away without waiting for an integral term to build up.
+
+Compensation is not free. A motor holding an arm out turns electrical power into heat for as long as it holds, even though nothing moves and no work is done on the arm. Check that the gravity torque in the worst pose is well inside what the motor can give continuously, not merely for a moment.
+
+Gravity compensation needs a motor that can be told a torque, or nearly. A hobby servo that accepts only a position cannot do this. A gearbox with much friction makes the arm feel sticky however good the model is, which is one reason backdrivable joints are prized.
+
+<Turn id="gravity-compensation:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Where does g(q) come from? You can calculate it from masses and distances in the design files. But cables, screws and motors make the real values differ, so measure.
+
+For one joint the model is τ = g cos q, with a single unknown g, the torque needed when level. The obvious method is to hold the arm still at some angle, with a position controller, and read the motor torque. The trouble is friction. A gearbox with dry friction will hold the arm still over a whole range of torques.
+
+<Predict q="The true gravity torque at level is 0.981 N·m and dry friction is 0.08 N·m. A colleague holds the arm level and reads 1.04 N·m. Is something broken?">
+
+**No.** Any torque from about 0.90 to 1.06 N·m leaves the arm at rest, because friction can push either way. A single still reading only tells you that gravity is within 0.08 of it.
+
+</Predict>
+
+So make the friction commit itself. Raise the torque slowly until the arm just starts to creep upwards, and note it. Then lower it until the arm just creeps down. These are the two **break-away torques**.
+
+<Term name="Break-away torque">The torque at which a joint held by dry friction first starts to move.</Term>
+
+**Set up the safety limits before the first creep test, because this test drives the joint until it moves.** Support the arm so that it cannot fall or swing far, and clear the space it can reach. Give the program a torque ceiling a little above the largest torque you expect, and angle limits a few degrees either side of the test angle. If either is reached, or anything looks wrong, the program must remove the motor torque, and you need a stop button in reach that does the same. Remember that removing torque lets an unsupported arm drop, which is why the support comes first. Never leave the creeping torque on: once the angle has moved, the joint may keep speeding up, because friction in motion is often less than the friction that held it. This is general caution and has not been tried on hardware for this course.
+
+In a program this is a short loop. Set the torque a little below what you expect, wait, read the encoder, add a small step, and repeat until the angle has moved by a few counts. Then, at once, record the torque and drop back to a torque that holds the arm, or remove it and let the support take the weight. The step sets the resolution of your answer, and the wait must be long enough for the joint to respond. Repeat each test a few times: real friction is not the same on every try, and the spread tells you how many decimal places to believe. A warm gearbox may give different numbers from a cold one.
+
+Creeping up, the motor beats gravity plus friction. Creeping down, it gives gravity less friction. Add the two and halve, and friction drops out, provided it is the same in both directions.
+
+<Walk n={2} src="gravity-compensation/creep" caption="Creep tests with the arm level." steps={[
+  { say: 'Creeping up starts at 1.061 N·m.', alt: 'A torque scale with a line near the top.' },
+  { say: 'Creeping down starts at 0.901 N·m. Between the two the arm stays put.', alt: 'A second line near the bottom with a shaded band between.' },
+  { say: 'Half way is 0.981 N·m, the gravity torque.', alt: 'A dashed line through the middle of the band.' },
+]} />
+
+Do it at several angles and fit one curve through all the readings by least squares. Save this as `_joint.py`. It stands in for the hardware. The function `let_go` is used in Part 3.
+
+```python
+"""A simulated course joint with dry friction. Angles in radians from level."""
+import numpy as np
+
+J, b = 0.02, 0.05        # inertia (kg m2), viscous friction (N m per rad/s)
+MGL = 0.981              # true holding torque when level (N m)
+F = 0.08                 # made-up dry friction in the gears (N m)
+
+
+def reading(q, direction):
+    """Motor torque at which the arm starts to creep: +1 upwards, -1 downwards.
+    The last term is a made-up unevenness so that no model fits perfectly."""
+    return MGL * np.cos(q) + direction * F + 0.01 * np.sin(3 * q)
+
+
+def let_go(q, motor, extra_mgl=0.0, seconds=1.0, dt=0.0005):
+    """Release the arm at rest. motor(q) is the torque sent; extra_mgl is a payload."""
+    w = 0.0
+    inertia = J + extra_mgl * 0.2 / 9.81          # payload of m kg at 0.2 m adds m * 0.04
+    for _ in range(round(seconds / dt)):
+        push = motor(q) - (MGL + extra_mgl) * np.cos(q) - b * w
+        if w == 0.0 and abs(push) <= F:
+            continue                              # dry friction holds it still
+        friction = F * np.sign(w if w != 0.0 else push)
+        new = w + (push - friction) / inertia * dt
+        if w * new < 0:
+            new = 0.0                             # it stopped on the way
+        w = new
+        q = q + w * dt
+    return q
+```
+
+<Run file="gravity-compensation/02_measure.py" title="Creep, average, fit" />
+
+In the program, np.r_ joins two arrays end to end, and writing [:, None] after an array turns it into a table with one column, the shape that lstsq expects.
+
+Fitting one direction only gives 1.078 or 0.884, about 10% high or low. The two-number fit at the end allows the weight to sit slightly off the line of the rod; its second value is near zero, as it should be here, apart from the small unevenness that was added to the readings.
+
+<Figure n={3} src="gravity-compensation/readings" alt="Readings at seven angles. The upward creep readings lie above a dashed cosine curve and the downward ones an equal distance below it." caption="The true curve runs between the two sets." />
+
+<Example k="2.1" title="Average, then scale to level" problem="At 45° above level the joint creeps up at 0.781 N·m and down at 0.621 N·m. Estimate g." steps={[{ do: 'Average', math: '(0.781 + 0.621) / 2 = 0.701 N·m' }, { do: 'That is g cos 45°', math: 'g = 0.701 / 0.707 = 0.991 N·m', why: 'One angle is enough for one unknown, but several let you see whether the cosine shape fits.' }]} answer="About 0.99 N·m, about 1% above the true 0.981." />
+
+For two joints the same idea gives a table. At each pose, creep both ways and average. That gives one row per joint, with two columns: cos q1 and cos(q1 + q2) for the shoulder, and 0 and cos(q1 + q2) for the elbow. The unknowns are the two combinations of masses and lengths, 0.687 and 0.147 for our arm. You do not need to weigh a single part: least squares finds the two numbers from the rows, because they only multiply known cosines.
+
+On a real servo you would read the motor current and multiply by the torque constant and gear ratio. That is itself approximate: gearbox losses change with direction and load. Avoid angles near straight up or down, where cos q is tiny and the reading says little about g. For a whole arm, measure the outermost joint first, then work inwards, since each joint carries everything beyond it.
+
+<Turn id="gravity-compensation:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now use the number. Set the torque to the estimate times cos q, computed afresh from the measured angle, and release the arm at level. In the simulation that costs nothing. On a real joint a wrong estimate or sign can throw the arm up or drop it, so keep the torque ceiling and angle limits, leave a support just below, keep clear, and have the stop button in reach.
+
+<Predict q="Your estimate is 5% too high. You release the arm. What does it do?">
+
+**Nothing.** The extra torque is about 0.05 N·m and friction can resist 0.08. The error is real but invisible. Only when it is larger than the friction does the arm begin to move.
+
+</Predict>
+
+<Run file="gravity-compensation/03_let_go.py" title="Release and watch" />
+
+<Figure n={4} src="gravity-compensation/deadband" alt="Angle one second after release against the share of the true torque sent. It is flat at zero between about 92 and 108 per cent, and moves away on both sides." caption="Friction makes a flat stretch around the right value." />
+
+That flat stretch is a **deadband**.
+
+<Term name="Deadband">A range of an input within which the output does not change at all.</Term>
+
+It is a mixed blessing. It forgives a model that is a few per cent out. It also means that "the arm stays still" does not prove the model right.
+
+<Walk n={5} src="gravity-compensation/letgo" caption="One second after release at level." steps={[
+  { say: 'The estimate is right. The arm stays.', alt: 'A level arm on its dashed starting line.' },
+  { say: 'The estimate is 120%. The arm rises fast, and comes to rest only near 77°, where the extra torque has shrunk below friction.', alt: 'The arm has swung up to about 68 degrees.' },
+  { say: 'The estimate is right but the hand picks up 100 g. The arm sinks.', alt: 'The arm has dropped to about 65 degrees below level.' },
+]} />
+
+The payload is the commonest error. 100 g at 0.2 m adds 0.196 N·m, far beyond the friction. A gripper that knows what it has picked up should add the object to the model. If it cannot know, keep a position controller running underneath, and let gravity compensation do the bulk of the work. Modern Robotics makes that pairing its practical controller: PD control, plus g(q).
+
+The way the arm misbehaves tells you what is wrong. If it rises at every angle, the estimate is too high; if it sinks at every angle, too low or carrying something. If it holds at level and drifts in opposite senses above and below, suspect the angle sensor's zero. An arm whose zero is off by a few degrees computes the cosine of the wrong angle, and near level the cosine hardly changes, so the fault hides there and shows towards the vertical. If the arm leaps away at once, check the sign of the torque and of the angle before anything else.
+
+<Example k="3.1" title="How big a payload hides in the friction?" problem="Friction is 0.08 N·m and the arm is level with the weight 0.2 m out. How much extra mass at the hand stays unnoticed if the model is exact?" steps={[{ do: 'Extra torque of m kilograms', math: 'm × 9.81 × 0.2 = 1.962 m' }, { do: 'Set it equal to the friction', math: '1.962 m = 0.08' }, { do: 'Solve', math: 'm = 0.041 kg' }]} answer="About 40 g. The program shows that 20 g leaves the arm still and 50 g lets it sink." />
+
+<Turn id="gravity-compensation:t3" />
+
+</Part>
+
+<Meet interview="“How would you make an arm that a person can guide by hand?” Say gravity compensation from the measured angles, with torque controlled joints; then name what limits the feel: friction, inertia, and errors in the model or payload." job="Bring compensation up gently: support the arm, start at half the calculated torque with a low torque limit, and keep hands and faces out of its path. A wrong sign drives the arm with gravity, not against it. This procedure is general caution; it has not been tried on hardware for this course.">
+
+The gravity term needs only masses and distances. The other terms of the equations of motion need more numbers, and the next lesson measures them all at once while the joint moves.
+
+</Meet>

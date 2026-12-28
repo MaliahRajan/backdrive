@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-90</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">-45</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">45</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">90</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">80</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">88</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">96</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">104</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">112</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">120</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">compensation sent (% of the true value)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">degrees after 1 s</text>
+<path class="accent" d="M56.0 244.0 L70.2 238.0 L84.4 231.6 L98.6 224.8 L112.8 217.4 L127.0 209.6 L141.2 201.4 L155.4 192.8 L169.6 183.7 L183.8 174.3 L198.0 164.6 L212.2 154.6 L226.4 146.0 L240.6 146.0 L254.8 146.0 L269.0 146.0 L283.2 146.0 L297.4 146.0 L311.6 146.0 L325.8 146.0 L340.0 146.0 L354.2 146.0 L368.4 146.0 L382.6 146.0 L396.8 146.0 L411.0 146.0 L425.2 146.0 L439.4 146.0 L453.6 146.0 L467.8 137.4 L482.0 127.4 L496.2 117.7 L510.4 108.3 L524.6 99.2 L538.8 90.6 L553.0 82.4 L567.2 74.6 L581.4 67.2 L595.6 60.4 L609.8 54.0 L624.0 48.0"/>
+<text class="dim" x="247.7" y="125.8" text-anchor="start">friction holds it</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="120.0" y1="30.0" x2="120.0" y2="230.0"/>
+<line class="line" x1="115.0" y1="230.0" x2="120.0" y2="230.0"/>
+<text class="dim" x="108.0" y="234.0" text-anchor="end">0.8</text>
+<line class="line" x1="115.0" y1="165.0" x2="120.0" y2="165.0"/>
+<text class="dim" x="108.0" y="169.0" text-anchor="end">0.9</text>
+<line class="line" x1="115.0" y1="100.0" x2="120.0" y2="100.0"/>
+<text class="dim" x="108.0" y="104.0" text-anchor="end">1.0</text>
+<line class="line" x1="115.0" y1="35.0" x2="120.0" y2="35.0"/>
+<text class="dim" x="108.0" y="39.0" text-anchor="end">1.1</text>
+<text class="dim" x="128.0" y="24.0" text-anchor="start">motor torque (N m)</text>
+<rect class="soft" x="140" y="60.35000000000008" width="90" height="103.99999999999994" rx="4"/>
+<text class="dim" x="185.0" y="150.4" text-anchor="middle">stays put</text>
+<line class="accent" x1="130.0" y1="60.4" x2="260.0" y2="60.4"/>
+<text x="370.0" y="70.0" text-anchor="start">raise the torque slowly</text>
+<text x="370.0" y="92.0" text-anchor="start">until the arm creeps up:</text>
+<text class="t-accent" x="370.0" y="114.0" text-anchor="start">1.061 N m</text>
+</svg>

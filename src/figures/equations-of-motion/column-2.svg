@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="90.0" y1="210.0" x2="230.0" y2="210.0"/>
+<line class="line" x1="230.0" y1="210.0" x2="230.0" y2="105.0"/>
+<circle class="box" cx="90.0" cy="210.0" r="8"/>
+<circle class="box" cx="230.0" cy="210.0" r="6"/>
+<circle class="fill-ink" cx="230.0" cy="105.0" r="5"/>
+<path class="accent" d="M201.0 217.7 L202.0 220.7 L203.2 223.6 L204.8 226.3 L206.7 228.9 L208.8 231.2 L211.1 233.3 L213.7 235.2 L216.4 236.7 L219.3 238.0 L222.3 239.0 L225.4 239.6 L228.5 240.0 L231.7 240.0 L234.8 239.6 L237.9 238.9 L240.9 238.0 L243.8 236.7 L246.5 235.1 L249.0 233.2"/>
+<line class="accent" x1="244.1" y1="236.5" x2="251.3" y2="231.2"/>
+<path class="accent" d="M247.9 238.4 L251.3 231.2 L243.3 232.3"/>
+<text class="t-accent" x="370.0" y="40.0" text-anchor="start">elbow alone: 10 rad/s2</text>
+<text x="370.0" y="62.0" text-anchor="start">shoulder torque 0.015 N m</text>
+<text x="370.0" y="84.0" text-anchor="start">elbow torque 0.015 N m</text>
+<text class="dim" x="370.0" y="106.0" text-anchor="start">elbow bent 90 degrees,</text>
+<text class="dim" x="370.0" y="128.0" text-anchor="start">at rest, no gravity</text>
+</svg>

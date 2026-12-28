@@ -1,0 +1,9 @@
+Torque needed (angle from level):
+  q   0 deg, speed 0 rad/s, accel   0 rad/s2:  0.981 N m
+  q   0 deg, speed 0 rad/s, accel  10 rad/s2:  1.181 N m
+  q  60 deg, speed 2 rad/s, accel   0 rad/s2:  0.591 N m
+  q  60 deg, speed 2 rad/s, accel -10 rad/s2:  0.391 N m
+Motion caused by 0.5 N m, starting at rest:
+  q   0 deg:  -24.0 rad/s2
+  q  60 deg:    0.5 rad/s2
+  q  90 deg:   25.0 rad/s2

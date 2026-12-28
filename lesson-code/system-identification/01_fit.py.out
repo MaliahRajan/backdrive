@@ -1,0 +1,9 @@
+1600 rows. First three, as acceleration, speed, sign, cos, torque:
+    0.000    4.326    1.000    0.000     0.250
+   -0.614    4.341    1.000    0.021     0.257
+   -1.841    4.341    1.000    0.044     0.264
+J: true 0.020, found 0.020
+b: true 0.050, found 0.051
+c: true 0.030, found 0.030
+g: true 0.981, found 0.982
+torque miss on a new motion: 0.0100 N m

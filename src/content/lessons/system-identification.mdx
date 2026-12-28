@@ -1,0 +1,233 @@
+---
+full: true
+title: "System"
+em: "identification"
+summary: "Move the joint in a lively way, record what you sent and what it did, and let least squares find the numbers in the model."
+minutes: 45
+parts:
+  - { title: "A table and a fit", goal: "Write the joint's model as one row per instant and solve for its four numbers." }
+  - { title: "Motions that tell", goal: "Choose a motion that lets every number show itself." }
+  - { title: "Noise and proof", goal: "Get speed and acceleration from an encoder, and test the result on new motion." }
+remember:
+  - "If the unknowns only multiply known quantities and add, one least squares solve finds them."
+  - "A motion that does not stir a term cannot measure it."
+  - "Differencing encoder readings over too short a time buries the acceleration in noise."
+  - "A small miss on the data you fitted proves little; test on a motion you did not use."
+recap:
+  - { head: "The table", points: ["Columns: q̈, q̇, sign of q̇, cos q", "One row per instant", "Solve with lstsq"] }
+  - { head: "Excitation", points: ["Large and varied accelerations", "Both directions", "Within the joint's limits"] }
+  - { head: "Trust", points: ["Smooth the differences", "Test on new motion", "Check signs and sizes"] }
+glossary:
+  - { term: "System identification", def: "Measuring a real part and adjusting the model until both behave alike." }
+  - { term: "Regressor", def: "The table whose columns are the known quantities that each unknown number multiplies." }
+  - { term: "Excitation", def: "How thoroughly a motion stirs the separate terms of a model, so that their numbers can be told apart." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _data.py and the three programs shown on this page, in one folder"]
+  look: ["In _data.py, change the encoder to 1024 counts and repeat the third program", "Add a motion of your own with three sine waves and see whether it beats the lively one"]
+watch:
+  - { title: "What Is System Identification? | System Identification, Part 1", url: "https://www.youtube.com/watch?v=Z1QS6FsxrJI", by: "MATLAB", note: "Where data fitting sits beside modelling from physics." }
+links:
+  - { title: "Underactuated Robotics: system identification, by Russ Tedrake", url: "https://underactuated.csail.mit.edu/sysid.html", note: "Linear parameters, exciting trajectories and what cannot be identified." }
+  - { title: "numpy.linalg.lstsq", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html", note: "The solver used for the fit." }
+  - { title: "MuJoCo computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "A simulator's equations, where identified numbers end up." }
+---
+
+Your simulator says the joint will reach the target in a quarter of a second. The real one takes longer and stops short. The equation is probably right in shape. Its numbers are wrong: the inertia you took from a drawing left out the gears, and nobody knows the friction at all.
+
+You cannot put a gearbox on a set of scales and read its friction. You can move the joint and watch. Try fitting four numbers from a recording.
+
+<Lab id="eom-sysid" title="Try it first: record, fit, test" note="A simulated joint that follows each motion exactly. The torque record is exact; the angle is read by an encoder with 4096 counts per turn. No real hardware." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+<Term name="System identification">Measuring a real part and adjusting the model until both behave alike.</Term>
+
+Take the course joint and give its model one more friction term. **Dry friction** resists with about the same size at any speed and flips with the direction:
+
+τ = J q̈ + b q̇ + c sign(q̇) + g cos q
+
+Here sign(q̇) is +1 when moving forwards and −1 backwards. The angle q is measured from level, c is the dry friction (not the velocity torques of the equations of motion lesson, which were also written c), and g is short for m × g × L, the torque needed when level. It is one number, not the acceleration due to gravity.
+
+The unknowns are J, b, c and g. Each one **multiplies** something you can measure, and the products add. That is exactly the shape that least squares solves directly. At each instant write one row holding q̈, q̇, sign(q̇) and cos q, and beside it the torque. A few seconds of recording gives many hundreds of rows. The table of rows is called the **regressor**.
+
+<Term name="Regressor">The table whose columns are the known quantities that each unknown number multiplies.</Term>
+
+Compare this with gradient descent. That would also work, but it needs a starting guess and a step size, and it creeps towards the answer. When the unknowns only multiply and add, NumPy's lstsq reaches the bottom of the valley in one solve, and there is only one valley. A friction model in which an unknown sat inside a sine or an exponent would lose that property.
+
+Record what you will need: the time of each sample, the angle, and the torque. The torque should be what the motor really delivered, as near as you can get it. A commanded value that was clipped at a limit is not what the joint received, so drop recordings that hit a limit or include the clipping in your log.
+
+<Walk n={1} src="system-identification/steps" caption="The procedure from start to finish." steps={[
+  { say: 'Excite: move the joint so that every term does something.', alt: 'Five boxes in a row with the first lit.' },
+  { say: 'Record the torque sent and the angle reached.', alt: 'The second box is lit.' },
+  { say: 'Work out speed and acceleration from the angles.', alt: 'The third box is lit.' },
+  { say: 'Fit the four numbers by least squares.', alt: 'The fourth box is lit.' },
+  { say: 'Test them on a motion that played no part in the fit.', alt: 'The fifth box is lit.' },
+]} />
+
+<Predict q="There are 1600 rows and only 4 unknowns. With measurement noise, can any choice of the four numbers satisfy every row exactly?">
+
+**No.** There are far more equations than unknowns and each carries a little error. Least squares picks the four numbers that make the total squared miss smallest, just as it picked a line through scattered points.
+
+</Predict>
+
+Save this as `_data.py` in a new folder with the three programs, and run them there with `python 01_fit.py` and so on. It makes the recordings.
+
+```python
+"""Recordings from a simulated joint: exact torques, angles read by a 4096-count encoder."""
+import numpy as np
+
+TRUE = np.array([0.02, 0.05, 0.03, 0.981])   # J, viscous b, dry friction c, gravity g
+DT = 0.005                                    # 200 readings a second
+STEP = 2 * np.pi / 4096                       # one encoder count
+
+
+def motion(name, t):
+    """Angle from level, speed and acceleration of each test motion."""
+    if name == "turn":                        # round and round at a steady speed
+        return t.copy(), np.ones_like(t), np.zeros_like(t)
+    hang = -np.pi / 2
+    waves = {"slow": [(1.0, 1.0)], "rich": [(0.8, 2.0), (0.4, 7.0)], "new": [(0.6, 3.0), (0.3, 9.0)]}[name]
+    q = hang + sum(A * np.sin(k * t) for A, k in waves)
+    v = sum(A * k * np.cos(k * t) for A, k in waves)
+    a = -sum(A * k * k * np.sin(k * t) for A, k in waves)
+    return q, v, a
+
+
+def table(q, v, a):
+    """One row per instant; each column is what one unknown number multiplies."""
+    return np.column_stack([a, v, np.sign(v), np.cos(q)])
+
+
+def record(name, seconds=8.0, w=10):
+    """Return the table built from the encoder, and the torques. w is the half-width
+    in samples over which speed and acceleration are worked out."""
+    n = round(seconds / DT)
+    t = np.arange(-w, n + w) * DT
+    q, v, a = motion(name, t)
+    torque = table(q, v, a) @ TRUE
+    counted = np.floor(q / STEP + 0.5) * STEP
+    mid = counted[w:-w]
+    speed = (counted[2 * w:] - counted[:-2 * w]) / (2 * w * DT)
+    accel = (counted[2 * w:] - 2 * mid + counted[:-2 * w]) / (w * DT) ** 2
+    return table(mid, speed, accel), torque[w:-w]
+
+
+def fit(name, w=10):
+    A, torque = record(name, w=w)
+    return np.linalg.lstsq(A, torque, rcond=None)[0]
+
+
+def miss(params, name="new", w=10):
+    """Root mean square torque error of these numbers on a recording."""
+    A, torque = record(name, w=w)
+    return np.sqrt(np.mean((A @ params - torque) ** 2))
+```
+
+In the file, np.column_stack stands lists side by side as the columns of a table, and np.floor rounds down, so adding a half first rounds to the nearest count.
+
+<Run file="system-identification/01_fit.py" title="Four numbers from eight seconds" />
+
+The program prints the first three rows so that you can see what the solver sees. The speed there is about 4.3 rad/s, the sign is 1, and cos q starts at zero because the motion starts with the arm hanging. Then it calls lstsq once. The last line of output is a first taste of the test in Part 3.
+
+The fit lands within a few per cent of the truth. Because this is a simulation we know the truth; with a real joint you never do, which is why Part 3 matters.
+
+<Example k="1.1" title="One row by hand" problem="At one instant q = 0 (level), q̇ = −2 rad/s and q̈ = 5 rad/s². With J = 0.02, b = 0.05, c = 0.03 and g = 0.981, what torque does the row predict?" steps={[{ do: 'Write the row', math: 'q̈ = 5, q̇ = −2, sign = −1, cos q = 1' }, { do: 'Multiply by the four numbers', math: '0.02 × 5 = 0.10, 0.05 × (−2) = −0.10, 0.03 × (−1) = −0.03, 0.981 × 1 = 0.981' }, { do: 'Add', math: '0.10 − 0.10 − 0.03 + 0.981 = 0.951' }]} answer="0.951 N·m." />
+
+This works for a whole arm too. The mass matrix, velocity and gravity terms can all be rearranged into known table × unknown constants, though the constants are then combinations of masses and lengths, and some of those cannot be separated by any motion.
+
+<Turn id="system-identification:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The fit can only learn what the motion shows it. Suppose you turn the joint round and round at a steady 1 rad/s, which is easy to program.
+
+<Predict q="During a perfectly steady turn, what can the data say about the inertia J?">
+
+**Nothing.** The acceleration is zero, so J multiplies zero in every row. Any value of J explains the data equally well. The same motion cannot separate b from c either: the speed and its sign are both constantly 1, so only their sum b + c shows.
+
+</Predict>
+
+How well a motion reveals each term is called its **excitation**.
+
+<Term name="Excitation">How thoroughly a motion stirs the separate terms of a model, so that their numbers can be told apart.</Term>
+
+<Walk n={2} src="system-identification/motions" caption="The acceleration that three motions ask for." steps={[
+  { say: 'Steady turning. The acceleration column is all zeros.', alt: 'A flat line at zero.' },
+  { say: 'One slow swing about hanging. Accelerations reach only 1 rad/s².', alt: 'A very low wave.' },
+  { say: 'A slow and a fast swing added together. Accelerations reach over 20 rad/s² and vary.', alt: 'A tall, uneven wave.' },
+]} />
+
+<Run file="system-identification/02_motions.py" title="Three recordings, one method" />
+
+Each line of the output is one recording: the four fitted numbers, then the typical size of the torque miss (the root mean square, explained in Part 3), first on the recording itself and then on a different motion.
+
+For the steady turn the fit prints J and b as zero and puts all 0.08 into c. Only the sum b + c means anything. The acceleration column is not exactly zero but holds tiny encoder rounding, so the split between b and c, and the value of J, are decided by that rounding. They could as easily have come out negative.
+
+Read the last two columns. The steady turn and the slow swing explain their **own** data almost perfectly, better than the lively motion does. On a new motion they are more than thirty times worse.
+
+The slow swing is the sneakier failure. It swings gently about straight down, and there the acceleration column and the cos q column have almost the same shape, one the mirror of the other. So the fit can lower J and lower g together with hardly any change in the predicted torque. It reports J = 0.001 and g = 0.959. Notice that 0.981 − 0.959 is roughly the missing 0.02.
+
+A good excitation has large and varied accelerations, moves both ways, visits many angles and mixes frequencies. A sum of a few sine waves does all of this. It must also respect the joint's position, speed and torque limits, and begin gently.
+
+**Do not send these simulated motions to a real joint as they are.** They start already moving: the lively one asks for its top speed, 4.4 rad/s, at the very first instant, which from rest is a violent jerk. On hardware, fade the amplitude up from zero over a second or two, set a torque limit, a speed limit and angle limits first, support the arm, keep clear of everywhere it can reach, and have a stop button in your hand. This is general caution and has not been tried on hardware for this course.
+
+Work out the cost of a motion before sending it. The lively one swings up to about 68° either side of hanging, reaches 4.4 rad/s and asks for 23 rad/s². Multiply that acceleration by a rough guess of J and add gravity, and you have the torque the motor must be able to give. If the joint cannot follow, the recording is still usable provided you fit what the joint **did**, measured by the encoder, and not what you asked it to do.
+
+For an arm with several joints, move them all at once, with different frequencies for each. Moving one joint at a time never produces the torques that need two joints moving at once, such as the Coriolis term in q̇1 × q̇2, and it does not test the model in the motions the arm will really make.
+
+<Figure n={3} src="system-identification/predict" alt="Torque against time on the new motion. The prediction from the lively fit lies on the torque sent; the prediction from the slow fit is far off." caption="Both fits looked good on their own recordings." />
+
+<Example k="2.1" title="Two numbers from two rows" problem="Ignore both frictions. One row, taken level, has q̈ = 0 and τ = 0.98. Another, also level, has q̈ = 10 and τ = 1.18. Find g and J." steps={[{ do: 'First row', math: 'J × 0 + g × 1 = 0.98, so g = 0.98' }, { do: 'Second row', math: 'J × 10 + 0.98 = 1.18' }, { do: 'Solve', math: 'J = 0.20 / 10 = 0.02' }]} answer="g = 0.98 N·m and J = 0.02 kg·m². Without the second row, with its acceleration, J could be anything." />
+
+<Turn id="system-identification:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The encoder gives angles only. Speed comes from the difference between two readings, and acceleration from the difference of differences. With readings q before, now and after, each a time d apart:
+
+speed = (after − before) / 2d<br />
+acceleration = (after − 2 × now + before) / d²
+
+The **half-width** d is yours to choose. An encoder with 4096 counts per turn reads in steps of 0.0015 rad. With d = 5 ms, one count of error in an outer reading becomes 0.0015 / 0.005², about 60 rad/s² of false acceleration, and an error in the middle reading counts twice.
+
+<Predict q="The noise is random, sometimes high and sometimes low. Will it simply average out over 1600 rows, leaving J right?">
+
+**No, J comes out far too small.** The noise is in a column of the table, not only in the torque. A column mostly made of noise explains little, so least squares gives it a small number: here J = 0.001 instead of 0.02.
+
+</Predict>
+
+<Walk n={4} src="system-identification/noise" caption="The same motion differenced over three half-widths." steps={[
+  { say: '5 ms. The true acceleration (blue) is lost in steps of 60 rad/s².', alt: 'A noisy spiky trace hiding a smooth wave.' },
+  { say: '10 ms. Better, but still rough.', alt: 'A rough trace around the wave.' },
+  { say: '50 ms. The estimate follows the truth closely.', alt: 'Two nearly identical waves.' },
+]} />
+
+<Run file="system-identification/03_differencing.py" title="Five half-widths" />
+
+<Figure n={5} src="system-identification/width" alt="Fitted g and J as a share of the true values against half-width: both far too low at 5 ms, near 100 per cent from about 35 ms, with J creeping above beyond 50 ms." caption="Too short is noisy; very long starts to blur the motion itself." />
+
+Differencing over a wide span is one way of smoothing. It is an example of a filter: it keeps the slow changes, which are the motion, and weakens the fast jitter, which is noise. Whatever filter you use, choose it by asking how fast your motion really is. Our fastest wave repeats about every 0.9 s, so 50 ms either side follows it well.
+
+Going wider and wider is not free: at 100 ms the fast swing is being smoothed away, and J drifts upwards. Because you work after the recording, you may use readings from both before and after each instant. A running controller cannot.
+
+Last, prove it. The number to report is the root mean square miss: square each row's miss, average them and take the square root, which gives a typical size in newton metres that you can compare with the torques themselves. Predict the torques for a **new** motion and compare. This is the test the lab's second button makes. Check the signs too: a negative inertia or friction is a sure sign of a broken recording. Compare the numbers with what you know from elsewhere as well. A fitted g should be near the mass times 9.81 times the distance that you can weigh and measure roughly, and J should not be smaller than m L² for the load you bolted on. When the fit and the ruler disagree badly, look for a unit mistake first: degrees where radians belong make the inertia and viscous friction wrong by a factor of 57, and motor current mistaken for torque scales all four numbers together.
+
+It also pays to record the same motion twice, on different days if you can. If the numbers move by more than you can tolerate, the joint itself is changing, and no amount of fitting will give you one true value. Keep the recording, the program and the result together, so that you can tell later which hardware the numbers came from.
+
+On real hardware you would also have delays, torque that is only estimated from current, friction that changes with temperature, and terms the model lacks. Expect a worse fit than this page shows.
+
+<Example k="3.1" title="The noise of one count" problem="Readings are 0.005 s apart. How much acceleration does an error of one encoder count, 0.0015 rad, in the middle reading cause?" steps={[{ do: 'The formula weighs the middle reading by 2', math: '2 × 0.0015 = 0.0030 rad' }, { do: 'Divide by d squared', math: '0.0030 / 0.005² = 120 rad/s²' }]} answer="About 120 rad/s², against a true value of about 20. The same error at d = 0.05 s gives 1.2." />
+
+<Turn id="system-identification:t3" />
+
+</Part>
+
+<Meet interview="“How would you find a robot joint's inertia and friction?” Say: write the model so the unknowns multiply measured quantities, excite with a varied motion inside limits, filter before differencing, solve by least squares, then validate on other data." job="The first time you run an excitation motion on hardware, use small amplitudes, a low torque limit, a clear space around the arm and a stop button in your hand. Raise the amplitude only when the recording looks as expected. This is general caution and has not been tried on hardware for this course.">
+
+A simulator with identified numbers behaves more like the robot it stands for, so a controller tried in it has a better chance on the real one.
+
+</Meet>

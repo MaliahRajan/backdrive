@@ -1,0 +1,8 @@
+shoulder  elbow   torque needed to hold still (N m)
+     0      0     0.834   0.147
+     0     90     0.687   0.000
+    45     45     0.486   0.000
+    90      0     0.000   0.000
+   -30    120     0.595   0.000
+push of 1 N gives torques 0.173, 0.000 N m
+and accelerations 16.5, -33.0 rad/s2 from rest

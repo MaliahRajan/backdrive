@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 390" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="90.0" y1="195.0" x2="260.0" y2="195.0"/>
+<line class="line" x1="90.0" y1="195.0" x2="154.1" y2="37.6"/>
+<circle class="box" cx="90.0" cy="195.0" r="10"/>
+<circle class="soft" cx="154.1" cy="37.6" r="15"/>
+<text x="370.0" y="40.0" text-anchor="start">estimate 120%: it rises</text>
+<text class="t-accent" x="370.0" y="62.0" text-anchor="start">after 1 s: 68 degrees</text>
+<text class="dim" x="370.0" y="84.0" text-anchor="start">dashed: where it started</text>
+</svg>

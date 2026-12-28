@@ -1,0 +1,8 @@
+angle    upwards  downwards  average  (N m)
+  -45     0.767     0.607     0.687
+    0     1.061     0.901     0.981
+   45     0.781     0.621     0.701
+fit, upward readings only:   1.078 N m
+fit, downward readings only: 0.884 N m
+fit, both directions:        0.981 N m   (true value 0.981)
+two-number fit: 0.981 along the rod, -0.010 across it

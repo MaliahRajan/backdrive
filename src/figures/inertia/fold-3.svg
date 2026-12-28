@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="110.0" y1="190.0" x2="290.0" y2="190.0"/>
+<line class="line" x1="290.0" y1="178.0" x2="155.0" y2="178.0"/>
+<line class="line" x1="290.0" y1="190.0" x2="290.0" y2="178.0"/>
+<line class="accent dash" x1="110.0" y1="190.0" x2="222.5" y2="178.0"/>
+<circle class="box" cx="110.0" cy="190.0" r="7"/>
+<circle class="box" cx="290.0" cy="190.0" r="5"/>
+<circle class="fill-accent" cx="222.5" cy="178.0" r="5"/>
+<text x="20.0" y="28.0" text-anchor="start">elbow bent 180 degrees</text>
+<text class="t-accent" x="20.0" y="232.0" text-anchor="start">shoulder to middle of lower link: 0.125 m</text>
+<text x="20.0" y="254.0" text-anchor="start">J about the shoulder: 0.00750 kg m^2</text>
+</svg>

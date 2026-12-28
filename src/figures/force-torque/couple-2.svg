@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="200.0" y1="110.0" x2="440.0" y2="110.0"/>
+<line class="second" x1="400.0" y1="110.0" x2="400.0" y2="40.0"/>
+<path class="second" d="M403.8 47.0 L400.0 40.0 L396.2 47.0"/>
+<line class="second" x1="240.0" y1="110.0" x2="240.0" y2="180.0"/>
+<path class="second" d="M236.2 173.0 L240.0 180.0 L243.8 173.0"/>
+<text class="t-second" x="412.0" y="58.0" text-anchor="start">5 N up</text>
+<text class="t-second" x="228.0" y="176.0" text-anchor="end">5 N down</text>
+<text class="dim" x="320.0" y="100.0" text-anchor="middle">0.2 m apart</text>
+<circle class="soft" cx="320.0" cy="110.0" r="7"/>
+<text class="dim" x="320.0" y="134.0" text-anchor="middle">pivot</text>
+<text x="320.0" y="225.0" text-anchor="middle">about the middle: 0.1 x 5  +  0.1 x 5 = 1.00 N m</text>
+</svg>

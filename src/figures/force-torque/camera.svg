@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="30.0" x2="280.0" y2="30.0"/>
+<line class="axis" x1="160.0" y1="110.0" x2="279.5" y2="41.0"/>
+<line class="accent" x1="160.0" y1="110.0" x2="229.3" y2="70.0"/>
+<path class="accent" d="M225.1 76.8 L229.3 70.0 L221.3 70.2"/>
+<line class="axis" x1="160.0" y1="110.0" x2="40.5" y2="41.0"/>
+<line class="accent" x1="160.0" y1="110.0" x2="90.7" y2="70.0"/>
+<path class="accent" d="M98.7 70.2 L90.7 70.0 L94.9 76.8"/>
+<rect class="soft" x="140" y="110" width="40" height="28" rx="4"/>
+<line class="second" x1="160.0" y1="138.0" x2="160.0" y2="218.0"/>
+<path class="second" d="M156.2 211.0 L160.0 218.0 L163.8 211.0"/>
+<text class="t-accent" x="244.0" y="100.0" text-anchor="middle">cord</text>
+<text class="t-accent" x="76.0" y="100.0" text-anchor="middle">cord</text>
+<text class="t-second" x="176.0" y="214.0" text-anchor="start">weight</text>
+<line class="second" x1="450.0" y1="70.0" x2="450.0" y2="170.0"/>
+<path class="second" d="M446.2 163.0 L450.0 170.0 L453.8 163.0"/>
+<line class="accent" x1="450.0" y1="170.0" x2="536.6" y2="120.0"/>
+<path class="accent" d="M532.4 126.8 L536.6 120.0 L528.6 120.2"/>
+<line class="accent" x1="536.6" y1="120.0" x2="450.0" y2="70.0"/>
+<path class="accent" d="M458.0 70.2 L450.0 70.0 L454.2 76.8"/>
+<text class="t-second" x="438.0" y="125.0" text-anchor="end">weight</text>
+<text class="t-accent" x="505.0" y="162.0" text-anchor="start">right cord</text>
+<text class="t-accent" x="505.0" y="78.0" text-anchor="start">left cord</text>
+<text class="dim" x="490.0" y="224.0" text-anchor="middle">head to tail: the loop closes</text>
+</svg>

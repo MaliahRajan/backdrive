@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text x="150.0" y="48.0" text-anchor="end">shoes on ice</text>
+<rect class="soft" x="165" y="30" width="382.262996941896" height="26" rx="3"/>
+<text class="t-accent" x="557.3" y="48.0" text-anchor="start">12.7 cm</text>
+<text x="150.0" y="100.0" text-anchor="end">wood on wood</text>
+<rect class="soft" x="165" y="82" width="76.4525993883792" height="26" rx="3"/>
+<text class="t-accent" x="251.5" y="100.0" text-anchor="start">2.5 cm</text>
+<text x="150.0" y="152.0" text-anchor="end">shoes on wood</text>
+<rect class="soft" x="165" y="134" width="42.473666326877336" height="26" rx="3"/>
+<text class="t-accent" x="217.5" y="152.0" text-anchor="start">1.4 cm</text>
+<text class="dim" x="165.0" y="198.0" text-anchor="start">shortest stop from 0.5 m/s</text>
+</svg>

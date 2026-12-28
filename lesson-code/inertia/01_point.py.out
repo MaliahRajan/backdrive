@@ -1,0 +1,5 @@
+distance      J      acceleration  time for a quarter turn
+ 0.05 m  0.00125 kg m^2   160.0 rad/s^2  0.140 s
+ 0.10 m  0.00500 kg m^2    40.0 rad/s^2  0.280 s
+ 0.20 m  0.02000 kg m^2    10.0 rad/s^2  0.560 s
+ 0.40 m  0.08000 kg m^2     2.5 rad/s^2  1.121 s

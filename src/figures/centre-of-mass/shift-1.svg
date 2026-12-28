@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="60.0" y1="220.0" x2="280.0" y2="220.0"/>
+<line class="line" x1="147.0" y1="82.0" x2="124.0" y2="210.8"/>
+<rect class="soft" x="105.6" y="210.8" width="36.8" height="9.2" rx="2"/>
+<line class="line" x1="193.0" y1="82.0" x2="216.0" y2="210.8"/>
+<rect class="soft" x="197.6" y="210.8" width="36.8" height="9.2" rx="2"/>
+<line class="line" x1="147.0" y1="82.0" x2="193.0" y2="82.0"/>
+<line class="line" x1="170.0" y1="82.0" x2="170.0" y2="36.0"/>
+<circle class="box" cx="170.0" cy="36.0" r="9.928203230275509"/>
+<circle class="box" cx="135.5" cy="146.4" r="7.0"/>
+<circle class="box" cx="204.5" cy="146.4" r="7.0"/>
+<circle class="box" cx="124.0" cy="210.8" r="5.0"/>
+<circle class="box" cx="216.0" cy="210.8" r="5.0"/>
+<line class="accent" x1="197.6" y1="231.5" x2="234.4" y2="231.5"/>
+<line class="second dash" x1="170.0" y1="92.0" x2="170.0" y2="233.8"/>
+<circle class="fill-accent" cx="170.0" cy="92.0" r="6"/>
+<text x="340.0" y="40.0" text-anchor="start">torso moved 0 cm right</text>
+<text class="t-accent" x="340.0" y="64.0" text-anchor="start">centre of mass at 0.00 cm</text>
+<text x="340.0" y="88.0" text-anchor="start">not over the right foot</text>
+<text class="dim" x="340.0" y="112.0" text-anchor="start">blue bar: right foot</text>
+</svg>

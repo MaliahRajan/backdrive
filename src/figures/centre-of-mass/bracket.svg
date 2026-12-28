@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="120" y="40" width="30" height="150" rx="0"/>
+<rect class="box" x="150" y="160" width="120" height="30" rx="0"/>
+<circle class="fill-ink" cx="135.0" cy="115.0" r="5"/>
+<circle class="fill-ink" cx="210.0" cy="175.0" r="5"/>
+<line class="axis" x1="135.0" y1="115.0" x2="210.0" y2="175.0"/>
+<circle class="fill-accent" cx="168.3" cy="141.7" r="7"/>
+<text class="dim" x="330.0" y="80.0" text-anchor="start">black: centre of each bar</text>
+<text class="t-accent" x="330.0" y="104.0" text-anchor="start">blue: centre of the whole</text>
+<text x="330.0" y="128.0" text-anchor="start">it lies in empty space</text>
+</svg>

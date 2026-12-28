@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="200.0" x2="207.4" y2="96.8"/>
+<circle class="box" cx="60.0" cy="200.0" r="7"/>
+<circle class="soft" cx="207.4" cy="96.8" r="12"/>
+<text x="128.0" y="134.0" text-anchor="middle">r</text>
+<text x="231.4" y="101.8" text-anchor="middle">m</text>
+<text class="dim" x="320.0" y="40.0" text-anchor="start">a point mass on a light rod</text>
+</svg>

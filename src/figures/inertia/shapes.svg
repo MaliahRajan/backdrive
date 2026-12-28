@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="90.0" x2="140.0" y2="90.0"/>
+<line class="line dash" x1="90.0" y1="40.0" x2="90.0" y2="140.0"/>
+<text x="90.0" y="172.0" text-anchor="middle">rod, middle</text>
+<text class="t-accent" x="90.0" y="195.0" text-anchor="middle">m L^2 / 12</text>
+<line class="line" x1="200.0" y1="90.0" x2="300.0" y2="90.0"/>
+<line class="line dash" x1="200.0" y1="40.0" x2="200.0" y2="140.0"/>
+<text x="250.0" y="172.0" text-anchor="middle">rod, end</text>
+<text class="t-accent" x="250.0" y="195.0" text-anchor="middle">m L^2 / 3</text>
+<circle class="soft" cx="405.0" cy="90.0" r="46"/>
+<circle class="fill-ink" cx="405.0" cy="90.0" r="4"/>
+<text x="405.0" y="172.0" text-anchor="middle">solid disc</text>
+<text class="t-accent" x="405.0" y="195.0" text-anchor="middle">m R^2 / 2</text>
+<circle class="box" cx="550.0" cy="90.0" r="46"/>
+<circle class="box" cx="550.0" cy="90.0" r="36"/>
+<circle class="fill-ink" cx="550.0" cy="90.0" r="4"/>
+<text x="550.0" y="172.0" text-anchor="middle">thin ring</text>
+<text class="t-accent" x="550.0" y="195.0" text-anchor="middle">m R^2</text>
+</svg>

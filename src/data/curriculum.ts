@@ -185,15 +185,15 @@ const modules: Omit<Module, 'lessons'>[] = [
   { id: 'dynamics', name: 'Dynamics and balance', tint: '#E8DCD0', line: 'Why it moves, tips and falls.',
     outcome: 'You can predict the torque a motion needs and say why a robot stays up.', topics: [
     ['Dynamics', [
-      ['force-torque', 'Force and torque', 'Add up the pushes and twists to know what will happen.', 'force-speed-torque vectors'],
+      ['force-torque', 'Force and torque', 'Add up the pushes and twists to know what will happen.', 'force-speed-torque vectors dot-cross'],
       ['inertia', 'Inertia', 'Mass far from the axis is much harder to spin.', 'force-torque'],
       ['equations-of-motion', 'Equations of motion', 'One equation links torque to acceleration for the whole arm.', 'inertia jacobians'],
       ['gravity-compensation', 'Gravity compensation', 'Cancel the weight, and the arm feels light.', 'equations-of-motion feedforward'],
       ['system-identification', 'System identification', 'Shake the robot gently and fit the model to what it did.', 'equations-of-motion least-squares'],
-      ['contact-friction', 'Contact and friction', 'A foot only grips while the sideways push stays inside the friction limit.', 'force-torque'],
+      ['contact-friction', 'Contact and friction', 'A foot only grips while the sideways push stays inside the friction limit.', 'force-torque trigonometry'],
     ]],
     ['Balance and walking', [
-      ['centre-of-mass', 'Centre of mass', 'Stand still with it over your feet.', 'force-torque'],
+      ['centre-of-mass', 'Centre of mass', 'Stand still with it over your feet.', 'force-torque dot-cross'],
       ['inverted-pendulum', 'The inverted pendulum', 'Balancing is moving the support under the falling mass.', 'centre-of-mass lqr'],
       ['gaits', 'Gaits', 'Walking is a timed pattern of which feet are down.', 'inverted-pendulum'],
       ['whole-body-control', 'Whole-body control', 'Share the work among all the joints, most important task first.', 'gaits numerical-ik mpc'],

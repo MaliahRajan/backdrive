@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="30.0" y1="170.0" x2="610.0" y2="170.0"/>
+<rect class="box" x="250" y="110" width="80" height="60" rx="4"/>
+<text x="290.0" y="145.0" text-anchor="middle">2 kg</text>
+<line class="accent" x1="124.4" y1="130.0" x2="242.0" y2="130.0"/>
+<path class="accent" d="M235.0 133.8 L242.0 130.0 L235.0 126.2"/>
+<text class="t-accent" x="183.2" y="118.0" text-anchor="middle">push 9.8 N</text>
+<line class="second" x1="290.0" y1="184.0" x2="172.4" y2="184.0"/>
+<path class="second" d="M179.4 180.2 L172.4 184.0 L179.4 187.8"/>
+<text class="t-second" x="231.2" y="206.0" text-anchor="middle">friction 9.80 N</text>
+<text x="30.0" y="30.0" text-anchor="start">at rest</text>
+</svg>

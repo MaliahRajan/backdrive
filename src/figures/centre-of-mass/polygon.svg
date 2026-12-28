@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="65.60000000000001" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<rect class="box" x="157.6" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<rect class="soft" x="65.60000000000001" y="87.80000000000001" width="128.79999999999998" height="64.39999999999999" rx="0"/>
+<rect class="line" x="65.60000000000001" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<rect class="line" x="157.6" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<text x="130.0" y="210.0" text-anchor="middle">both feet down</text>
+<circle class="fill-accent" cx="130.0" cy="120.0" r="6"/>
+<text class="t-accent" x="130.0" y="40.0" text-anchor="middle">inside: stands</text>
+<rect class="box" x="315.6" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<rect class="box" x="407.6" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<rect class="soft" x="315.6" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="0"/>
+<rect class="line" x="315.6" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<rect class="line" x="407.6" y="87.80000000000001" width="36.8" height="64.39999999999999" rx="3"/>
+<text x="380.0" y="210.0" text-anchor="middle">left foot only</text>
+<circle class="fill-accent" cx="380.0" cy="120.0" r="6"/>
+<text class="t-accent" x="380.0" y="40.0" text-anchor="middle">outside: tips</text>
+<text class="dim" x="500.0" y="110.0" text-anchor="start">dot: point</text>
+<text class="dim" x="500.0" y="130.0" text-anchor="start">under the</text>
+<text class="dim" x="500.0" y="150.0" text-anchor="start">centre of mass</text>
+<text class="dim" x="255.0" y="236.0" text-anchor="middle">shaded: support polygon</text>
+</svg>

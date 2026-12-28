@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="120" y="80" width="300" height="14" rx="0"/>
+<circle class="fill-ink" cx="270.0" cy="87.0" r="6"/>
+<line class="line dash" x1="270.0" y1="40.0" x2="270.0" y2="140.0"/>
+<line class="line dash" x1="120.0" y1="40.0" x2="120.0" y2="140.0"/>
+<line class="accent" x1="195.0" y1="128.0" x2="122.0" y2="128.0"/>
+<path class="accent" d="M129.0 124.2 L122.0 128.0 L129.0 131.8"/>
+<line class="accent" x1="195.0" y1="128.0" x2="268.0" y2="128.0"/>
+<path class="accent" d="M261.0 131.8 L268.0 128.0 L261.0 124.2"/>
+<text class="t-accent" x="195.0" y="118.0" text-anchor="middle">d = L / 2</text>
+<text class="dim" x="288.0" y="160.0" text-anchor="start">through the centre of mass</text>
+<text class="dim" x="120.0" y="160.0" text-anchor="middle">new axis</text>
+<text x="320.0" y="200.0" text-anchor="middle">J new = J centre + m d^2</text>
+</svg>

@@ -1,0 +1,8 @@
+normal force 19.62 N, grip limit 9.81 N
+push  0.0 N  friction  0.00 N  acceleration 0.00 m/s^2
+push  3.0 N  friction  3.00 N  acceleration 0.00 m/s^2
+push  6.0 N  friction  6.00 N  acceleration 0.00 m/s^2
+push  9.0 N  friction  9.00 N  acceleration 0.00 m/s^2
+push  9.8 N  friction  9.80 N  acceleration 0.00 m/s^2
+push 10.0 N  friction  5.89 N  acceleration 2.06 m/s^2
+push 12.0 N  friction  5.89 N  acceleration 3.06 m/s^2

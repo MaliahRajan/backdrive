@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="150.0" y1="220.0" x2="75.0" y2="60.0"/>
+<line class="line" x1="150.0" y1="220.0" x2="225.0" y2="60.0"/>
+<path class="accent" d="M225.0 60.0 L224.6 62.3 L223.4 64.6 L221.3 66.8 L218.5 68.9 L215.0 71.0 L210.7 72.9 L205.7 74.7 L200.2 76.3 L194.1 77.8 L187.5 79.1 L180.5 80.1 L173.2 80.9 L165.6 81.5 L157.8 81.9 L150.0 82.0 L142.2 81.9 L134.4 81.5 L126.8 80.9 L119.5 80.1 L112.5 79.1 L105.9 77.8 L99.8 76.3 L94.3 74.7 L89.3 72.9 L85.0 71.0 L81.5 68.9 L78.7 66.8 L76.6 64.6 L75.4 62.3 L75.0 60.0 L75.4 57.7 L76.6 55.4 L78.7 53.2 L81.5 51.1 L85.0 49.0 L89.3 47.1 L94.3 45.3 L99.8 43.7 L105.9 42.2 L112.5 40.9 L119.5 39.9 L126.8 39.1 L134.4 38.5 L142.2 38.1 L150.0 38.0 L157.8 38.1 L165.6 38.5 L173.2 39.1 L180.5 39.9 L187.5 40.9 L194.1 42.2 L200.2 43.7 L205.7 45.3 L210.7 47.1 L215.0 49.0 L218.5 51.1 L221.3 53.2 L223.4 55.4 L224.6 57.7 L225.0 60.0"/>
+<line class="second" x1="150.0" y1="220.0" x2="172.0" y2="80.0"/>
+<path class="second" d="M174.7 87.5 L172.0 80.0 L167.1 86.3"/>
+<line class="axis" x1="60.0" y1="220.0" x2="250.0" y2="220.0"/>
+<text x="150.0" y="250.0" text-anchor="middle">the friction cone</text>
+<circle class="soft" cx="470.0" cy="130.0" r="70"/>
+<rect class="line dash" x="400" y="60" width="140" height="140" rx="0"/>
+<circle class="fill-ink" cx="526.0" cy="74.0" r="6"/>
+<text x="542.0" y="60.0" text-anchor="start">slips</text>
+<text x="470.0" y="236.0" text-anchor="middle">slice seen from above:</text>
+<text class="dim" x="470.0" y="254.0" text-anchor="middle">circle (cone) and square (box test)</text>
+</svg>

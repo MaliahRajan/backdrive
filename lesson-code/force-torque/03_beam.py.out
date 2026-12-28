@@ -1,0 +1,6 @@
+ load    at      A        B
+  0 kg 0.50 m   6.54 N  13.08 N
+  2 kg 0.30 m  19.62 N  19.62 N
+  2 kg 0.90 m   0.00 N  39.24 N
+  2 kg 1.00 m  -3.27 N  42.51 N   tips: A cannot pull down
+  4 kg 0.80 m   0.00 N  58.86 N

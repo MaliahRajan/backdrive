@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="line dash" x="34" y="84" width="62" height="72" rx="8"/>
+<line class="line" x1="80.0" y1="120.0" x2="260.0" y2="120.0"/>
+<circle class="box" cx="80.0" cy="120.0" r="6"/>
+<rect class="soft" x="248" y="108" width="24" height="24" rx="3"/>
+<text class="dim" x="170.0" y="108.0" text-anchor="middle">0.2 m</text>
+<line class="second" x1="260.0" y1="134.0" x2="260.0" y2="204.0"/>
+<path class="second" d="M256.2 197.0 L260.0 204.0 L263.8 197.0"/>
+<line class="accent" x1="80.0" y1="112.0" x2="80.0" y2="42.0"/>
+<path class="accent" d="M83.8 49.0 L80.0 42.0 L76.2 49.0"/>
+<path class="accent" d="M46.2 132.3 L47.3 135.0 L48.6 137.6 L50.2 140.1 L51.9 142.5 L53.8 144.7 L55.9 146.8 L58.2 148.6 L60.6 150.3 L63.1 151.8 L65.7 153.1 L68.5 154.1 L71.3 154.9 L74.2 155.5 L77.1 155.9 L80.0 156.0 L82.9 155.9 L85.8 155.5 L88.7 154.9 L91.5 154.1 L94.3 153.1 L96.9 151.8 L99.4 150.3 L101.8 148.6 L104.1 146.8 L106.2 144.7 L108.1 142.5 L109.8 140.1 L111.4 137.6 L112.7 135.0 L113.8 132.3"/>
+<line class="accent" x1="111.4" y1="137.6" x2="113.8" y2="132.3"/>
+<path class="accent" d="M114.3 139.3 L113.8 132.3 L108.2 136.5"/>
+<text class="dim" x="340.0" y="40.0" text-anchor="start">cut the arm free of the motor</text>
+<text class="t-second" x="340.0" y="64.0" text-anchor="start">weight 4.905 N down</text>
+<text class="t-accent" x="340.0" y="88.0" text-anchor="start">joint pushes 4.905 N up</text>
+<text class="t-accent" x="340.0" y="112.0" text-anchor="start">motor turns 0.981 N m, anticlockwise</text>
+</svg>

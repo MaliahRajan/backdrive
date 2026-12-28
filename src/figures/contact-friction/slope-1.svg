@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="220.0" x2="375.1" y2="164.4"/>
+<line class="axis" x1="60.0" y1="220.0" x2="380.0" y2="220.0"/>
+<path class="line" d="M212.6 193.1 L261.9 184.4 L255.6 148.9 L206.4 157.6 L212.6 193.1"/>
+<line class="second" x1="234.1" y1="171.0" x2="234.1" y2="241.0"/>
+<path class="second" d="M230.3 234.0 L234.1 241.0 L238.0 234.0"/>
+<text x="420.0" y="40.0" text-anchor="start">slope 10 degrees</text>
+<text class="t-accent" x="420.0" y="64.0" text-anchor="start">tan of slope = 0.18</text>
+<text class="dim" x="420.0" y="88.0" text-anchor="start">friction coefficient 0.50</text>
+<text x="420.0" y="112.0" text-anchor="start">holds</text>
+</svg>

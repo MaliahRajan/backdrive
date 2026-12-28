@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 94 of 173 lessons pass · 5 short drafts · 0 failing · 74 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 98 of 173 lessons pass · 5 short drafts · 0 failing · 70 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -144,13 +144,13 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Force and torque | `force-torque` | not started |
-| 2 | Inertia | `inertia` | not started |
+| 1 | Force and torque | `force-torque` | passes |
+| 2 | Inertia | `inertia` | passes |
 | 3 | Equations of motion | `equations-of-motion` | not started |
 | 4 | Gravity compensation | `gravity-compensation` | not started |
 | 5 | System identification | `system-identification` | not started |
-| 6 | Contact and friction | `contact-friction` | not started |
-| 7 | Centre of mass | `centre-of-mass` | not started |
+| 6 | Contact and friction | `contact-friction` | passes |
+| 7 | Centre of mass | `centre-of-mass` | passes |
 | 8 | The inverted pendulum | `inverted-pendulum` | not started |
 | 9 | Gaits | `gaits` | not started |
 | 10 | Whole-body control | `whole-body-control` | not started |

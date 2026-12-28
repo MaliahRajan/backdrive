@@ -1,0 +1,8 @@
+both feet: point (0, 0)   inside  margin  +7.0 cm
+both feet: point (-9, 0)  inside  margin  +5.0 cm
+both feet: point (-9, 6)  inside  margin  +1.0 cm
+both feet: point (-16, 0) OUTSIDE margin  -2.0 cm
+left foot: point (0, 0)   OUTSIDE margin  -6.0 cm
+left foot: point (-9, 0)  inside  margin  +3.0 cm
+left foot: point (-9, 6)  inside  margin  +1.0 cm
+left foot: point (-16, 0) OUTSIDE margin  -2.0 cm

@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">0.02</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">0.04</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">0.06</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">0.08</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">0.1</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">0.2</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">0.3</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">0.4</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">distance from the axis (m)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">J (kg m^2)</text>
+<path class="accent" d="M56.0 276.0 L70.2 275.8 L84.4 275.4 L98.6 274.5 L112.8 273.4 L127.0 271.9 L141.2 270.1 L155.4 268.0 L169.6 265.6 L183.8 262.8 L198.0 259.8 L212.2 256.3 L226.4 252.6 L240.6 248.5 L254.8 244.2 L269.0 239.4 L283.2 234.4 L297.4 229.0 L311.6 223.3 L325.8 217.3 L340.0 211.0 L354.2 204.3 L368.4 197.4 L382.6 190.0 L396.8 182.4 L411.0 174.4 L425.2 166.1 L439.4 157.5 L453.6 148.6 L467.8 139.3 L482.0 129.8 L496.2 119.8 L510.4 109.6 L524.6 99.0 L538.8 88.1 L553.0 76.9 L567.2 65.4 L581.4 53.5 L595.6 41.3 L609.8 28.8 L624.0 16.0"/>
+<circle class="fill-ink" cx="198.0" cy="259.8" r="5"/>
+<circle class="fill-ink" cx="340.0" cy="211.0" r="5"/>
+<circle class="fill-ink" cx="624.0" cy="16.0" r="5"/>
+<text class="t-accent" x="183.8" y="237.0" text-anchor="start">0.005</text>
+<text class="t-accent" x="318.7" y="188.2" text-anchor="start">0.020</text>
+<text class="t-accent" x="602.7" y="29.0" text-anchor="end">0.080</text>
+</svg>

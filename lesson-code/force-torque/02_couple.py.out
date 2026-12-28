@@ -1,0 +1,5 @@
+total force: (0.0, 0.0) N
+pivot (0.0, 0.0): torque +1.00 N m
+pivot (0.1, 0.0): torque +1.00 N m
+pivot (-0.5, 0.3): torque +1.00 N m
+pivot (2.0, -1.0): torque +1.00 N m

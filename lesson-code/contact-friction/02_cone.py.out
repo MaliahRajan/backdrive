@@ -1,0 +1,6 @@
+half angle of the cone: 26.6 degrees
+(3, 0, 10)   sideways 3.00 N  cone True   box True
+(6, 0, 10)   sideways 6.00 N  cone False  box False
+(3, 4, 10)   sideways 5.00 N  cone True   box True
+(4, 4, 10)   sideways 5.66 N  cone False  box True
+(0, 0, -1)   sideways 0.00 N  cone False  box False

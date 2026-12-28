@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="40.0" y1="225.0" x2="260.0" y2="225.0"/>
+<line class="line" x1="127.0" y1="87.0" x2="104.0" y2="215.8"/>
+<rect class="soft" x="85.6" y="215.8" width="36.8" height="9.2" rx="2"/>
+<line class="line" x1="173.0" y1="87.0" x2="196.0" y2="215.8"/>
+<rect class="soft" x="177.6" y="215.8" width="36.8" height="9.2" rx="2"/>
+<line class="line" x1="127.0" y1="87.0" x2="173.0" y2="87.0"/>
+<line class="line" x1="150.0" y1="87.0" x2="150.0" y2="41.0"/>
+<circle class="box" cx="150.0" cy="41.0" r="9.928203230275509"/>
+<circle class="box" cx="115.5" cy="151.4" r="7.0"/>
+<circle class="box" cx="184.5" cy="151.4" r="7.0"/>
+<circle class="box" cx="104.0" cy="215.8" r="5.0"/>
+<circle class="box" cx="196.0" cy="215.8" r="5.0"/>
+<text class="dim" x="310.0" y="40.0" text-anchor="start">five point masses</text>
+<text class="dim" x="310.0" y="64.0" text-anchor="start">torso 3 kg, legs 1 kg, feet 0.25 kg</text>
+</svg>

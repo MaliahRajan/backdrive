@@ -1,0 +1,5 @@
+elbow   0 deg: upper 0.00400 + lower 0.01550 = 0.01950 kg m^2
+elbow  60 deg: upper 0.00400 + lower 0.01250 = 0.01650 kg m^2
+elbow  90 deg: upper 0.00400 + lower 0.00950 = 0.01350 kg m^2
+elbow 120 deg: upper 0.00400 + lower 0.00650 = 0.01050 kg m^2
+elbow 180 deg: upper 0.00400 + lower 0.00350 = 0.00750 kg m^2

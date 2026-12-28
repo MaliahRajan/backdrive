@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="100.0" y="100" width="440" height="10" rx="2"/>
+<line class="accent" x1="144.0" y1="170.0" x2="144.0" y2="112.0"/>
+<path class="accent" d="M147.8 119.0 L144.0 112.0 L140.2 119.0"/>
+<text class="t-accent" x="144.0" y="190.0" text-anchor="middle">A at 0.10 m</text>
+<line class="accent" x1="408.0" y1="170.0" x2="408.0" y2="112.0"/>
+<path class="accent" d="M411.8 119.0 L408.0 112.0 L404.2 119.0"/>
+<text class="t-accent" x="408.0" y="190.0" text-anchor="middle">B at 0.70 m</text>
+<line class="second" x1="232.0" y1="40.0" x2="232.0" y2="98.0"/>
+<path class="second" d="M228.2 91.0 L232.0 98.0 L235.8 91.0"/>
+<text class="t-second" x="240.0" y="30.0" text-anchor="end">load 19.62 N</text>
+<line class="second" x1="320.0" y1="40.0" x2="320.0" y2="98.0"/>
+<path class="second" d="M316.2 91.0 L320.0 98.0 L323.8 91.0"/>
+<text class="t-second" x="312.0" y="30.0" text-anchor="start">shelf 19.62 N</text>
+<text class="dim" x="100.0" y="224.0" text-anchor="start">forces on the shelf only: blue hold it up, orange pull it down</text>
+</svg>

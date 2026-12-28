@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="90" width="50" height="60" rx="8"/>
+<text class="dim" x="65.0" y="172.0" text-anchor="middle">motor</text>
+<line class="line" x1="80.0" y1="120.0" x2="260.0" y2="120.0"/>
+<circle class="box" cx="80.0" cy="120.0" r="6"/>
+<rect class="soft" x="248" y="108" width="24" height="24" rx="3"/>
+<text class="dim" x="170.0" y="108.0" text-anchor="middle">0.2 m</text>
+<text class="dim" x="340.0" y="40.0" text-anchor="start">the arm as it sits</text>
+</svg>

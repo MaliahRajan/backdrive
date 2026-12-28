@@ -1,0 +1,6 @@
+torso  0.0  centre of mass  0.00  would tip
+torso  4.0  centre of mass  2.91  would tip
+torso  6.0  centre of mass  4.36  would tip
+torso  7.0  centre of mass  5.09  would tip
+torso 10.0  centre of mass  7.27  can lift
+torso 10.0 with a 1 kg box held 20 cm left: centre of mass  4.62  would tip

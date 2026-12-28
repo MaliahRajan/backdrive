@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="40.0" y="36.0" text-anchor="start">policy takes 2 ms</text>
+<rect class="box" x="40.0" y="46" width="42.0" height="30" rx="2"/>
+<rect class="box" x="82.0" y="46" width="7.0" height="30" rx="2"/>
+<rect class="soft" x="89.0" y="46" width="28.0" height="30" rx="2"/>
+<rect class="box" x="117.0" y="46" width="7.0" height="30" rx="2"/>
+<rect class="box" x="124.0" y="46" width="21.0" height="30" rx="2"/>
+<text class="dim" x="40.0" y="106.0" text-anchor="start">policy takes 30 ms</text>
+<rect class="box" x="40.0" y="116" width="42.0" height="30" rx="2"/>
+<rect class="box" x="82.0" y="116" width="7.0" height="30" rx="2"/>
+<rect class="soft" x="89.0" y="116" width="420.0" height="30" rx="2"/>
+<rect class="box" x="509.0" y="116" width="7.0" height="30" rx="2"/>
+<rect class="box" x="516.0" y="116" width="21.0" height="30" rx="2"/>
+<line class="line dash" x1="320.0" y1="24.0" x2="320.0" y2="156.0"/>
+<text class="dim" x="320.0" y="176.0" text-anchor="middle">20 ms budget</text>
+<text class="dim" x="620.0" y="176.0" text-anchor="end">filled: the policy</text>
+</svg>

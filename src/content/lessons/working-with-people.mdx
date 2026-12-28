@@ -1,0 +1,189 @@
+---
+full: true
+title: "Working next"
+em: "to people"
+summary: "People behave in ways your plan did not include. Work out how early the robot must notice a hand, how hard a knock might be, and how to tell the person what it is doing."
+minutes: 35
+parts:
+  - { title: "What people do", goal: "List the ways a person can break the plan you made for your robot." }
+  - { title: "Stopping in time", goal: "Work out how far away a hand must be noticed for the robot to be still when it arrives." }
+  - { title: "When they touch", goal: "Estimate how hard a knock is, and design signals a person can understand." }
+remember:
+  - "Design for what a person can do, not for what you asked them to do."
+  - "The hand keeps moving while the robot reacts and brakes, so both travel counts."
+  - "Lower robot speed shrinks the distance needed, but a fast hand can still make a hard knock."
+  - "A robot that is waiting can look the same as a robot that is off."
+  - "Nothing here shows that a robot is safe. A qualified engineer has to assess a real machine."
+recap:
+  - { head: "People", points: ["Reach in without looking", "Guess wrongly what it will do", "Get used to it"] }
+  - { head: "Distance", points: ["Reaction time", "Braking time", "Hand travel during both"] }
+  - { head: "Contact", points: ["Energy grows with closing speed squared", "Hard and sharp is worse", "Trapping is worse than a bump"] }
+glossary:
+  - { term: "Protective distance", def: "How far away a person must be noticed for the robot to have stopped before they reach it." }
+  - { term: "Reaction time", def: "The time between something happening and the robot starting to respond to it." }
+  - { term: "Pinch point", def: "A place where two parts close together and can trap a finger or a hand." }
+tryIt:
+  need: ["Python 3, no extra packages", "The two programs shown on this page"]
+  look: ["Halve the robot speed in the first program and see how much the distance falls", "In the second, double the mass and compare that with doubling the speed"]
+watch:
+  - { title: "Collaborative Robot Force & Pressure Testing | Cobot Safety w/ Tom Chaldecott", url: "https://www.youtube.com/watch?v=gp3FN14WP5Y", by: "Knox Thomas", note: "A conversation about measuring what a robot does to a person on contact." }
+links:
+  - { title: "OSHA Technical Manual: industrial robot systems", url: "https://www.osha.gov/otm/section-4-safety-hazards/chapter-4", note: "Hazards, unexpected movement, over-familiarity and risk assessment for industrial robots." }
+  - { title: "OSHA: robotics standards", url: "https://www.osha.gov/robotics/standards", note: "States that OSHA has no robotics-specific standard, and lists consensus standards by title." }
+  - { title: "OSHA 29 CFR 1910.212: machine guarding", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212", note: "A general workplace rule that machines be guarded." }
+---
+
+A small wheeled robot with an arm sits on your desk. Its job is to move a block from one side to the other. You tested it for an hour with the desk empty. Then a friend sits down, sees the block move, and reaches for their coffee across the path of the arm.
+
+Your program did nothing wrong. It was written for a desk with nobody at it.
+
+This lesson is about the gap between the desk you planned and the desk you get. It builds on [saturation and safety](/lessons/saturation-safety) and on [fuses, switches and emergency stops](/lessons/power-safety). Those limit what the robot can do. Here the question is what the person can do.
+
+<Note label="How far to trust this lesson:">
+The models and numbers here are teaching examples that we made up. They are not taken from any safety standard, and using them does not make a robot meet one. Nothing here was tried on hardware. Everything that is not tied to a linked page is **unverified design advice**, and a qualified engineer should check any robot that could hurt someone. The statements on this page that are credited to OSHA were not checked against the full text of the OSHA pages, so read the linked pages yourself and have an engineer check them before relying on them.
+</Note>
+
+<Lab id="who-separation" title="Try it first: a hand arrives" note="A hand and a robot approach each other in a straight line. The hand never stops and the robot brakes at 1 m/s². All numbers are invented. A stationary robot can still be bumped into." />
+
+Press the button with the starting settings. The hand reaches a moving robot. Now see which settings you can change to prevent that, and which of them belong to you. You choose the robot speed and how far it looks. You do not choose how fast your friend reaches.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A plan contains hidden guesses. Yours might be: the person stays on their side, they watch the robot, they know when it is running, and they will not touch it. None of these is something you control.
+
+<Walk n={1} src="working-with-people/unplanned" caption="The desk you planned and three things that happen on a real one." steps={[
+  { say: 'The plan. The hand stays at the far side of the desk while the arm works.', alt: 'A desk seen from above with a robot on the left and a hand far to the right.' },
+  { say: 'A reach for a cup, straight through the space the arm is about to use.', alt: 'The hand has moved towards the arm.' },
+  { say: 'The robot notices and stops. The hand does not know that and carries on.', alt: 'The hand is close to the stopped arm.' },
+  { say: 'The arm is quiet, so the person assumes it is off. It was only waiting.', alt: 'The hand is very close to the arm.' },
+]} />
+
+<Predict q="The arm pauses for two seconds in the middle of its job while it works out its next move. What might a person watching conclude?">
+
+**That it has finished, or is switched off.** A still robot and a stopped robot look alike from outside. If the person then reaches in and the program continues, the arm moves into their hand. The robot knew its state and the person did not.
+
+</Predict>
+
+OSHA's technical manual on industrial robot systems describes the same kind of problem in factories. It says that unexpected movement can come from component malfunctions or program changes. It also describes over-familiarity as a common problem: a worker who is used to the application places themselves in a hazardous position. That is written about industrial robots, but nothing suggests a desk robot's owner is immune. After the hundredth safe run, you stop looking.
+
+So make a list of what a person can do, without asking whether they should.
+
+| What a person does | What you planned | What to design for |
+| --- | --- | --- |
+| Reaches across | Stays to one side | Noticing a hand early, moving slowly |
+| Picks up the block | Robot picks it up | An empty gripper, a failed grasp, no crash |
+| Leans over to look | Sits back | A head within reach of the arm |
+| Pushes the arm away | Never touches it | A motor that does not fight back hard |
+| Presses the stop and releases it | Presses and leaves it | No restart on release |
+| Lets a child or a pet near | Only you use it | Motors disabled, arm resting, when you leave |
+
+Turning power off has its own hazard. A raised arm or a held block can drop when the motors stop holding it, as [fuses and emergency stops](/lessons/power-safety) warns. So rest or support the arm before you switch off.
+
+The last row is worth a thought. You built the robot and know its habits. Your guest does not, and a small child cannot be told. A rule such as "keep your hands away" only protects people who hear it, understand it and remember it.
+
+<Term name="Pinch point">A place where two parts close together and can trap a finger or a hand. The elbow of a small arm and the jaws of a gripper are both examples.</Term>
+
+<Example k="1.1" title="Turn a guess into a question" problem="Your plan says: the person will not touch the arm while it moves. Rewrite it so that it can be designed for." steps={[{ do: 'State the guess', why: 'Nobody touches the moving arm.' }, { do: 'Ask what happens if it is false', math: 'a finger in the elbow, a knock to the hand' }, { do: 'Ask what the robot could do about it', why: 'Move slowly, limit motor torque, cover the elbow gap, stop on unexpected resistance.' }, { do: 'Ask how you would test it', why: 'With a soft object in place of the hand, never with a real one.' }]} answer="If something is in the way, the arm must push only gently and have no gap that closes on a finger." />
+
+<Turn id="working-with-people:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Suppose the robot has a sensor that sees an approaching hand. How early must it see it?
+
+Stopping is not instant. First there is the **reaction time**: the sensor takes a reading, the program decides, and the command reaches the motors. Then there is braking. During both, the hand is still coming, and the robot is still moving towards it.
+
+<Term name="Reaction time">The time between something happening and the robot starting to respond to it.</Term>
+
+<Walk n={2} src="working-with-people/stop" caption="One stop, in order. Distance is used up at every step." steps={[
+  { say: 'The sensor sees the hand. The clock starts.', alt: 'The notice box is lit.' },
+  { say: 'The program decides. Nothing has slowed yet.', alt: 'The decide box is lit.' },
+  { say: 'The motors brake. The robot travels a little further while slowing.', alt: 'The brake box is lit.' },
+  { say: 'The robot is still. We count the hand as having moved all this time.', alt: 'The still box is lit.' },
+]} />
+
+The **protective distance** is how far away the hand must be noticed for the robot to be still when the hand gets there. In our simple model it has two pieces.
+
+- How far the hand moves: its speed times the reaction time plus the braking time.
+- How far the robot moves: its speed times the reaction time, plus its braking distance.
+
+Braking time is speed divided by deceleration. Braking distance is speed squared divided by twice the deceleration, which you met as part of the stopping distance in the saturation lesson. Real systems add a margin for sensor error and for a hand reaching over or round the sensor. We leave that out, so our answers are the bare minimum of a simple model and too small for real use.
+
+<Term name="Protective distance">How far away a person must be noticed for the robot to have stopped before they reach it.</Term>
+
+<Example k="2.1" title="A slow arm and a brisk hand" problem="The robot moves at 0.3 m/s and brakes at 1 m/s². It reacts in 0.1 s. A hand approaches at 1.0 m/s. How far away must the hand be noticed?" steps={[{ do: 'Find the braking time', math: '0.3 / 1 = 0.3 s' }, { do: 'Hand travel while reacting and braking', math: '1.0 × (0.1 + 0.3) = 0.40 m' }, { do: 'Robot travel while reacting', math: '0.3 × 0.1 = 0.03 m' }, { do: 'Robot braking distance', math: '0.3² / (2 × 1) = 0.045 m' }, { do: 'Add them', math: '0.40 + 0.03 + 0.045 = 0.475 m', why: 'Most of it is the hand, not the robot.' }]} answer="About 48 cm, before any margin. That is a lot of desk." />
+
+<Predict q="You keep the robot at 0.3 m/s but the software now takes 0.5 s to react instead of 0.1 s, and the hand moves at 1.6 m/s. Roughly what happens to the distance needed: a little more, about double, or far more?">
+
+**About double: from 0.72 m to 1.48 m.** The extra 0.4 s of reaction lets the fast hand travel another 0.64 m, and the robot another 0.12 m. A slow computer costs you space.
+
+</Predict>
+
+The program below prints five cases. Save it and run it as `python3 01_gap.py`.
+
+<Run file="working-with-people/01_gap.py" title="How early must the hand be seen?" />
+
+<Figure n={3} src="working-with-people/distance" alt="Distance needed against robot speed for three hand speeds. All three lines rise, and the faster the hand, the higher the line, reaching almost two metres." caption="Distance needed with 0.1 s reaction. Black: hand at 0.5 m/s. Blue: 1.0 m/s. Orange: 1.6 m/s." />
+
+Two things stand out. Slowing the robot from 0.3 to 0.05 m/s cuts the distance from 0.72 m to 0.25 m, because braking takes less time. But even a robot that hardly moves needs some distance, since the reaction time remains. On a small desk the honest result is often: go slowly, and be harmless if touched, because there is no room to stop first.
+
+Do not treat 1.6 m/s as a fact about human hands. It is an assumption for the example, we have no source for it, and real hands may well be faster, in which case these distances are too short. A real design uses values from the standard that applies, read by someone qualified to apply it.
+
+<Turn id="working-with-people:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+If the robot cannot always stop first, sometimes it will touch. How bad is that?
+
+Moving things carry energy of motion, called kinetic energy. It equals half the mass times the speed squared, and is measured in joules (J). To stop a moving part, that energy has to be used up over some distance, by squashing skin or padding, or by bending something. The average force, in newtons (N), is the energy divided by that stopping distance. A shorter distance means a larger force.
+
+Which speed? What matters is how fast the two things close on each other. If the arm and the hand move towards each other, their speeds add. We start with the simplest case, a hand that is not moving, so the closing speed is the arm's own speed.
+
+<Note label="A moving hand:">
+The next program, table and figure are for a hand that is **not moving**. If the hand comes towards the arm at 1 m/s, the knock is far harder, however slowly the arm moves. An arm at 0.3 m/s then closes at 1.3 m/s. With the same simple formula and 2 kg, that is 1.69 J in place of 0.090 J, about 19 times as much. The formula treats the hand as something that cannot give way. A real hand can be pushed back, which lowers the figure, but we do not estimate by how much. Do not conclude that a slow arm makes a gentle knock.
+</Note>
+
+<Run file="working-with-people/02_contact.py" title="A 2 kg moving part hits a still hand" />
+
+<Figure n={4} src="working-with-people/force" alt="Average force against speed. The line for stopping within one millimetre rises steeply to 360 newtons; the line for ten millimetres stays below 40." caption="Hand not moving. Orange: stops within 1 mm, as on a hard edge. Blue: within 10 mm, as with padding." />
+
+<Predict q="The hand is still. You double the speed of the arm and change nothing else. What happens to the energy of a knock?">
+
+**It becomes four times as large**, because speed is squared. In the table, 0.3 m/s gives 0.090 J and 0.6 m/s gives 0.360 J.
+
+</Predict>
+
+This estimate is rough. It leaves out the motor, which may still be pushing, and it gives an average where the peak is higher. It also says nothing about what force is acceptable. We give no limit, because we could not read the documents that set them. OSHA's manual notes that when power and force limiting is used, contact is permitted only when forces and pressures are limited, and it points to testing methods that measure them.
+
+Shape matters as well as force. A sharp corner puts the force on a small spot, so the pressure is higher. A trapped hand is worse than a bumped one, because it cannot move away and a motor may keep pushing. Pinch points and clamping against the table deserve their own check. Where you can, remove the gap, round the edges, add padding, lower the speed and limit the torque.
+
+<Example k="3.1" title="Padding against speed" problem="A 2 kg arm end moves at 0.6 m/s towards a hand that is not moving. Compare adding 10 mm of give with halving the speed, for a hit that would otherwise stop within 1 mm." steps={[{ do: 'Start', math: '0.360 J over 1 mm = 360 N' }, { do: 'Add give', math: '0.360 J over 10 mm = 36 N' }, { do: 'Halve the speed instead', math: '0.090 J over 1 mm = 90 N' }, { do: 'Do both', math: '0.090 J over 10 mm = 9 N', why: 'Padding helps only if it really compresses that far at that spot.' }]} answer="Both together give the smallest estimate. None of these numbers says the contact is acceptable, and a hand moving towards the arm makes all of them larger." />
+
+The other half of working next to someone is being understood. The person should be able to tell, without reading your code, whether the robot can move.
+
+<Walk n={5} src="working-with-people/signal" caption="States a person should be able to tell apart." steps={[
+  { say: 'Stopped: the motors will not drive until someone acts. The arm must also be lowered or supported, since an unpowered arm can fall.', alt: 'The stopped box is lit.' },
+  { say: 'Ready: reset on purpose, about to be started.', alt: 'The ready box is lit.' },
+  { say: 'Moving: shown before the motion begins and for as long as it lasts, including pauses in the job.', alt: 'The moving box is lit.' },
+  { say: 'Yielding: someone is close, so it slows or stops and shows that it has noticed.', alt: 'The yield box is lit.' },
+]} />
+
+A light that stays on through every pause answers the question in Part 1. A short sound before motion warns someone who is not looking. Smooth, repeatable paths are easier to predict than clever ones. And nothing should restart just because a person has moved away or let go of a button, unless that behaviour was chosen deliberately and assessed.
+
+None of these signals protects by itself. A light does not stop an arm. Treat signals as help on top of slow speed, low torque, covered pinch points and a real stop.
+
+<Turn id="working-with-people:t3" />
+
+</Part>
+
+<Meet interview="“A robot works beside a person. How do you keep them safe?” Say that you start from what the person might do, lower speed and force, notice people early enough given reaction and braking time, make the state visible, and have the whole application assessed. Do not claim that a sensor alone solves it." job="Test with a soft stand-in such as a foam block, never with a hand. Keep the speed low, keep the power switch within reach, support the arm so it cannot fall when you use it, and have a second person watch the first runs beside people.">
+
+Factory robots that share space with people have names for several approaches, which OSHA's manual describes: speed and separation monitoring, where the robot slows or stops as a worker approaches; power and force limiting; and hand guiding, where the robot moves while a person holds a control. Knowing the names helps you read further. It does not tell you what your robot needs.
+
+The next lesson, [risk assessment and standards](/lessons/risk-standards), turns the lists you made here into an ordered plan.
+
+</Meet>

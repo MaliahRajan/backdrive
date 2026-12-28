@@ -1,0 +1,62 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-2</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">-1</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">2</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">8</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">10</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">step (time 0 to 1)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">action</text>
+<path class="accent" d="M56.0 123.5 L112.8 125.8 L169.6 127.8 L226.4 129.3 L283.2 130.2 L340.0 130.0"/>
+<circle class="fill-ink" cx="340.0" cy="130.0" r="3"/>
+<path class="accent" d="M56.0 92.6 L112.8 97.9 L169.6 102.6 L226.4 106.4 L283.2 108.7 L340.0 108.8"/>
+<circle class="fill-ink" cx="340.0" cy="108.8" r="3"/>
+<path class="accent" d="M56.0 124.5 L112.8 126.7 L169.6 128.6 L226.4 130.0 L283.2 130.9 L340.0 130.7"/>
+<circle class="fill-ink" cx="340.0" cy="130.7" r="3"/>
+<path class="accent" d="M56.0 230.7 L112.8 222.2 L169.6 214.8 L226.4 208.8 L283.2 204.8 L340.0 203.3"/>
+<circle class="fill-ink" cx="340.0" cy="203.3" r="3"/>
+<path class="accent" d="M56.0 87.2 L112.8 93.0 L169.6 98.2 L226.4 102.3 L283.2 104.9 L340.0 105.2"/>
+<circle class="fill-ink" cx="340.0" cy="105.2" r="3"/>
+<path class="accent" d="M56.0 117.0 L112.8 119.9 L169.6 122.4 L226.4 124.5 L283.2 125.7 L340.0 125.4"/>
+<circle class="fill-ink" cx="340.0" cy="125.4" r="3"/>
+<path class="accent" d="M56.0 180.9 L112.8 177.4 L169.6 174.4 L226.4 171.9 L283.2 170.4 L340.0 170.7"/>
+<circle class="fill-ink" cx="340.0" cy="170.7" r="3"/>
+<path class="accent" d="M56.0 108.2 L112.8 112.0 L169.6 115.3 L226.4 118.0 L283.2 119.6 L340.0 119.4"/>
+<circle class="fill-ink" cx="340.0" cy="119.4" r="3"/>
+<path class="accent" d="M56.0 122.3 L112.8 124.7 L169.6 126.7 L226.4 128.4 L283.2 129.4 L340.0 129.2"/>
+<circle class="fill-ink" cx="340.0" cy="129.2" r="3"/>
+<path class="accent" d="M56.0 126.9 L112.8 128.8 L169.6 130.5 L226.4 131.8 L283.2 132.6 L340.0 132.4"/>
+<circle class="fill-ink" cx="340.0" cy="132.4" r="3"/>
+<path class="accent" d="M56.0 144.2 L112.8 144.3 L169.6 144.5 L226.4 144.6 L283.2 144.7 L340.0 144.7"/>
+<circle class="fill-ink" cx="340.0" cy="144.7" r="3"/>
+<path class="accent" d="M56.0 110.5 L112.8 114.0 L169.6 117.1 L226.4 119.6 L283.2 121.1 L340.0 120.9"/>
+<circle class="fill-ink" cx="340.0" cy="120.9" r="3"/>
+<path class="accent" d="M56.0 193.9 L112.8 189.1 L169.6 184.9 L226.4 181.5 L283.2 179.5 L340.0 179.5"/>
+<circle class="fill-ink" cx="340.0" cy="179.5" r="3"/>
+<path class="accent" d="M56.0 156.6 L112.8 155.5 L169.6 154.6 L226.4 153.9 L283.2 153.4 L340.0 153.6"/>
+<circle class="fill-ink" cx="340.0" cy="153.6" r="3"/>
+<path class="accent" d="M56.0 177.3 L112.8 174.2 L169.6 171.5 L226.4 169.3 L283.2 168.0 L340.0 168.2"/>
+<circle class="fill-ink" cx="340.0" cy="168.2" r="3"/>
+<path class="accent" d="M56.0 107.1 L112.8 111.0 L169.6 114.4 L226.4 117.1 L283.2 118.7 L340.0 118.6"/>
+<circle class="fill-ink" cx="340.0" cy="118.6" r="3"/>
+<path class="accent" d="M56.0 143.4 L112.8 143.7 L169.6 143.9 L226.4 144.1 L283.2 144.2 L340.0 144.2"/>
+<circle class="fill-ink" cx="340.0" cy="144.2" r="3"/>
+<path class="accent" d="M56.0 165.0 L112.8 163.1 L169.6 161.4 L226.4 160.1 L283.2 159.3 L340.0 159.5"/>
+<circle class="fill-ink" cx="340.0" cy="159.5" r="3"/>
+<path class="accent" d="M56.0 196.8 L112.8 191.7 L169.6 187.3 L226.4 183.7 L283.2 181.5 L340.0 181.5"/>
+<circle class="fill-ink" cx="340.0" cy="181.5" r="3"/>
+<path class="accent" d="M56.0 162.7 L112.8 161.0 L169.6 159.6 L226.4 158.4 L283.2 157.7 L340.0 157.9"/>
+<circle class="fill-ink" cx="340.0" cy="157.9" r="3"/>
+</svg>

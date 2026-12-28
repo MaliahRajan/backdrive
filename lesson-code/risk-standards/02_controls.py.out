@@ -1,0 +1,7 @@
+damaged wire after the fuse, before: 12
+  warning label:                     8
+  fuse near the battery:             6
+  fuse and a sleeve over the wire:   4
+tool bridges the terminals, before:  12
+  fuse near the battery:             12 (the current misses the fuse)
+  battery out, terminals capped:     4

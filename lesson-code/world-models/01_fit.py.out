@@ -1,0 +1,11 @@
+weights on: push, speed, push beyond +3, push beyond -3
+  gentle data (up to 2)    1.00  -0.50   0.00   0.00
+  hard data (up to 8)      1.00  -0.50  -1.00   1.00
+
+change of speed per second, starting at rest
+ push    real   gentle model   hard model
+    1    1.00         1.00         1.00
+    2    2.00         2.00         2.00
+    3    3.00         3.00         3.00
+    5    3.00         5.00         3.00
+    8    3.00         7.99         2.99

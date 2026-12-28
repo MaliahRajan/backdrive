@@ -1,0 +1,5 @@
+every checkpoint truly succeeds 60% of the time; 10 trials each
+checkpoints tried   chance that the best scores 8 or more   9 or more
+         1                            17%                       5%
+         5                            60%                      21%
+        20                            97%                      61%

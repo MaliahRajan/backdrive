@@ -1,0 +1,5 @@
+servo gain   period (s)   angle term   worst foot miss
+         2          1.0         0.94            7.2 cm
+        10          1.0         1.00            3.5 cm
+        50          1.0         1.00            1.8 cm
+        10          0.5         0.98            6.6 cm

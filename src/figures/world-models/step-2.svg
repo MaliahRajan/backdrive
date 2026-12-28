@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="24" width="196.0" height="56" rx="8"/>
+<text x="106.0" y="52.0" text-anchor="middle">state, action</text>
+<text class="dim" x="106.0" y="69.0" text-anchor="middle">now</text>
+<rect class="soft" x="222.0" y="24" width="196.0" height="56" rx="8"/>
+<text x="320.0" y="52.0" text-anchor="middle">world model</text>
+<text class="dim" x="320.0" y="69.0" text-anchor="middle">learned</text>
+<line class="line" x1="206.0" y1="52.0" x2="220.0" y2="52.0"/>
+<path class="line" d="M215.6 54.4 L220.0 52.0 L215.6 49.6"/>
+<rect class="box" x="436.0" y="24" width="196.0" height="56" rx="8"/>
+<text x="534.0" y="52.0" text-anchor="middle">next state</text>
+<text class="dim" x="534.0" y="69.0" text-anchor="middle">predicted</text>
+<line class="line" x1="420.0" y1="52.0" x2="434.0" y2="52.0"/>
+<path class="line" d="M429.6 54.4 L434.0 52.0 L429.6 49.6"/>
+<text class="t-accent" x="320.0" y="112.0" text-anchor="middle">the model works out the next state</text>
+</svg>

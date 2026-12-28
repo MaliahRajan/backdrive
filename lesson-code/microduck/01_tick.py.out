@@ -1,0 +1,3 @@
+policy  2.0 ms: tick  7.5 ms of 20, in time
+policy 12.0 ms: tick 17.5 ms of 20, in time
+policy 30.0 ms: tick 35.5 ms of 20, too late

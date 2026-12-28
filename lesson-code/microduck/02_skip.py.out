@@ -1,0 +1,5 @@
+started   0 ms, took  8 ms, next slot  20 ms, missed so far 0
+started  20 ms, took  8 ms, next slot  40 ms, missed so far 0
+started  40 ms, took 45 ms, next slot 100 ms, missed so far 2
+started 100 ms, took  8 ms, next slot 120 ms, missed so far 2
+started 120 ms, took  8 ms, next slot 140 ms, missed so far 2

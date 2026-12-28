@@ -1,0 +1,207 @@
+---
+full: true
+title: "Policy"
+em: "gradients"
+summary: "Make actions that scored well a little more likely. Train ten learners to pick a grasp, and find the setting that makes half of them sure of the wrong one."
+minutes: 45
+parts:
+  - { title: "A policy that rolls dice", goal: "Turn scores or a mean into chances, and draw actions from them." }
+  - { title: "Which way to nudge", goal: "Update a policy from one reward, and say why a reward baseline helps." }
+  - { title: "From one choice to a whole episode", goal: "Credit each action with the reward that followed it, and train a balancing policy." }
+remember:
+  - "A policy gradient method adjusts the policy itself; no table of action values is needed."
+  - "Actions that did better than usual become more likely; worse ones less likely."
+  - "A reward baseline does not change the expected direction, but can change how noisy it is."
+  - "A policy that becomes too sure too early stops trying the alternatives."
+recap:
+  - { head: "Policy", points: ["Chances, not one fixed action", "Softmax for a few choices", "Mean and spread for a torque"] }
+  - { head: "Update", points: ["Surprise = reward minus usual", "Nudge along the slope of the log-chance", "Step size matters"] }
+  - { head: "Episodes", points: ["Return from each step onwards", "Average over many episodes", "Seeds differ: run several"] }
+glossary:
+  - { term: "Policy", def: "The function, usually a small neural network, that picks actions." }
+  - { term: "Stochastic policy", def: "A policy that gives each action a chance and draws the action at random from those chances." }
+  - { term: "Policy gradient", def: "The direction in which to change a policy's numbers so that the expected return rises." }
+  - { term: "Reward baseline", def: "A usual score that is subtracted from each score before learning from it." }
+  - { term: "Normal distribution", def: "The bell-shaped spread of chances described by its middle, the mean, and its width, the standard deviation." }
+  - { term: "Advantage", def: "How much better an action did, or is expected to do, than what is usual from the same state." }
+tryIt:
+  need: ["Python 3 for the first three programs", "NumPy for the fourth, installed as in Python with NumPy"]
+  look: ["In 03_grasps.py, change the extra points from 4 to 1 and count the learners that go wrong", "In 04_stick.py, try rate 0.3 with 200 rounds instead of 60"]
+watch:
+  - { title: "Policy Gradient Methods | Reinforcement Learning Part 6", url: "https://www.youtube.com/watch?v=e20EY4tFC_Q", by: "Mutual Information", note: "The same idea with the derivation written out." }
+  - { title: "L3 Policy Gradients and Advantage Estimation (Foundations of Deep RL Series)", url: "https://www.youtube.com/watch?v=AKbX1Zvo7r8", by: "Pieter Abbeel", note: "A university lecturer works through baselines and advantages. More mathematical." }
+links:
+  - { title: "PyTorch example: REINFORCE on a balancing pole", url: "https://raw.githubusercontent.com/pytorch/examples/main/reinforcement_learning/reinforce.py", note: "A complete short program with a network policy, the plainest policy gradient method. Not run for this lesson." }
+  - { title: "Mnih and others: Asynchronous methods for deep reinforcement learning", url: "https://arxiv.org/abs/1602.01783", note: "States the REINFORCE update, what a baseline does to it, and an entropy term that keeps the policy varied." }
+  - { title: "Schulman and others: Generalized advantage estimation", url: "https://arxiv.org/abs/1506.02438", note: "Compares the things an action's probability can be weighted by. The next lesson uses its main idea." }
+---
+
+A robot arm can pick up a cup in three ways: from above, from the side, or tilted. One of them works most of the time and the others do not, and nobody has told the robot which. It can only try, and see whether the cup came up.
+
+Ten separate learners will each try this. You set how they learn.
+
+<Lab id="rl-gradient" title="Try it first: which grasp?" note="Made-up grasps that succeed 3, 5 and 8 times in 10, simulated in your browser. A success scores 1 point and a failure 0, plus any extra points you choose. Learner n always uses the same random numbers, so a setting always gives the same result." />
+
+With some settings all ten find the good grasp. With others, several become completely sure of a bad one and stay there. This lesson explains the difference.
+
+In [value functions and Q-learning](/lessons/value-functions) the robot learned how good each action was and then chose the best. Here it learns something else: **how often to choose each action**. The thing being adjusted is the policy itself.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A policy that always does the same thing in the same situation can only learn about that one thing. So let the policy give every action a chance, and draw one at random. Such a policy is called stochastic, which means involving chance.
+
+<Term name="Stochastic policy">A policy that gives each action a chance and draws the action at random from those chances.</Term>
+
+For our three grasps the policy holds three numbers, one score for each. The [softmax rule](/lessons/neural-networks) turns them into three chances that add up to 1: raise e to each score and divide by the total. Equal scores give equal chances. A higher score gives a larger share, and no chance is ever exactly zero.
+
+<Walk n={1} src="policy-gradients/dice" caption="Scores become chances, and the chances are used to draw a grasp." steps={[
+  { say: 'All three scores are 0, so each grasp has one chance in three.', alt: 'Three equal bars of 0.33.' },
+  { say: 'With scores 0, 1 and 2 the chances are 0.09, 0.24 and 0.67.', alt: 'Three bars rising from left to right.' },
+  { say: 'To act, the robot draws a random number. Most often it lands on the tilted grasp.', alt: 'The third bar is lit.' },
+  { say: 'Sometimes it lands elsewhere, so the other grasps still get tried.', alt: 'The middle bar is lit.' },
+]} />
+
+This builds exploring into the policy. There is no separate epsilon: as long as a chance is above zero, that action will be tried now and then.
+
+In code, drawing works like this. Take a random number between 0 and 1 and lay the chances end to end along that line: 0.09 for the first grasp, then 0.24 for the second, then 0.67 for the third. Whichever piece the number falls in is the grasp.
+
+<Predict q="The three scores are 0, 1 and 2. You add 10 to all of them. What happens to the chances?">
+
+**Nothing.** Softmax depends only on the differences between scores. Adding the same number to each multiplies every e to the power by the same factor, and the division removes it.
+
+</Predict>
+
+The first program draws 1000 times from three policies. It keeps its own small random number recipe, as the programs of the last two lessons did, so your numbers will match. Save it and run it with `python3 01_sample.py` (`python` on Windows).
+
+<Run file="policy-gradients/01_sample.py" title="Draw from a policy" />
+
+The counts wander round the chances without matching them. A thousand draws with a chance of 0.665 gave 645. Any method that learns from random draws has this noise in it, and much of the craft is living with it.
+
+Three scores work for three grasps. A motor torque can be any number in a range, and no list holds them all. The usual answer is to let the policy put out two numbers: the torque it favours, and how widely to scatter around it. The torque is then drawn from a **normal distribution**, the bell shape that sensor readings often follow, as in [the lesson on noise](/lessons/sensor-noise).
+
+<Term name="Normal distribution">The bell-shaped spread of chances described by its middle, the mean, and its width, the standard deviation.</Term>
+
+<Figure n={2} src="policy-gradients/bell" alt="Two bell-shaped curves centred on 0.3. The narrow one with spread 0.2 is tall; the wide one with spread 0.5 is low and broad." caption="The same mean, two spreads. A wide bell explores more. A narrow one is nearly a fixed action." />
+
+The mean can come from a neural network that reads the observation, so that different situations get different torques. The spread is often one more number that is learned alongside. Q-learning would have to search all torques for the best one at every step. A policy of this kind just draws one.
+
+<Example k="1.1" title="Two scores to two chances" problem="The scores are 0 for one action and 1.0986 for another, and e to the power 1.0986 is 3. What are the chances?" steps={[{ do: 'Raise e to each score', math: 'e^0 = 1 and e^1.0986 = 3' }, { do: 'Divide each by the total of 4', math: '1 / 4 = 0.25 and 3 / 4 = 0.75' }]} answer="0.25 and 0.75." />
+
+<Turn id="policy-gradients:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The robot has drawn a grasp and got a reward. What should change?
+
+The plain answer: if it went well, make that action a little more likely; if it went badly, a little less likely. "Well" has to be compared with something. A point is good news to a learner that usually fails and no news to one that usually succeeds. So keep a running average of the rewards seen so far, and take
+
+surprise = reward − average
+
+That average is a **reward baseline**.
+
+<Term name="Reward baseline">A usual score that is subtracted from each score before learning from it.</Term>
+
+Next, how to make an action more likely. [Training](/lessons/training-networks) followed a slope: change each number in the direction that improves a quantity. Here the quantity is the logarithm of the chosen action's chance, written log chance. It rises when the chance rises. For softmax its slope with respect to each score turns out to be very simple:
+
+slope = 1 − chance, for the chosen action
+slope = 0 − chance, for every other action
+
+So the whole update is one line for each score:
+
+score ← score + step × surprise × slope
+
+The chosen action's score moves by step × surprise × (1 − chance), and the others move the opposite way. The second program checks the slope formula by nudging each score a millionth and measuring.
+
+<Run file="policy-gradients/02_slope.py" title="Check the slope by nudging" />
+
+<Walk n={3} src="policy-gradients/nudge" caption="Three updates with a step size of 1. The surprises here are set to plus or minus 0.5 to keep the sums simple." steps={[
+  { say: 'At the start each chance is 0.33.', alt: 'Three equal bars.' },
+  { say: 'The tilted grasp works and the surprise is +0.5. Its chance rises to 0.45 and the others fall.', alt: 'The right bar has grown.' },
+  { say: 'The grasp from above fails, surprise −0.5. Its chance drops and the other two rise.', alt: 'The left bar has shrunk.' },
+  { say: 'The side grasp fails too. The tilted one now has 0.63 without being tried again.', alt: 'The right bar is much the largest.' },
+]} />
+
+The direction built from surprise times slope, averaged over everything the policy might do, is the direction in which the expected reward rises fastest. That is the **policy gradient**. One try gives only a noisy sample of it, which is why steps are small and tries are many.
+
+<Term name="Policy gradient">The direction in which to change a policy's numbers so that the expected return rises.</Term>
+
+This simple method is known as REINFORCE, after a paper by Ronald Williams.
+
+<Predict q="Every reward has 4 added to it: a failure scores 4 and a success 5. Without a baseline, what happens to the grasp the robot happens to try first?">
+
+**It becomes more likely, even if it failed.** Without a baseline the surprise is the reward itself, 4 or 5, so every action tried is pushed up. Whichever gets ahead early is tried more, pushed more and can run away with the whole policy. That is what you can produce in the lab.
+
+</Predict>
+
+<Figure n={4} src="policy-gradients/baseline" alt="Left, rewards of 4, 5 and 5 all drawn upwards. Right, the same rewards minus a baseline of 4.6: the failure points down and the successes point up a little." caption="A baseline turns 'everything is good' back into 'better or worse than usual'." />
+
+Subtracting a baseline does not change the expected direction, so long as the baseline does not depend on the action just taken. It changes how much single samples scatter around that direction. The paper by Mnih and others, linked below, states both halves.
+
+In the lab, try −1 extra points with no baseline. A success then scores 0 and changes nothing, while a failure pushes its action down, which keeps the learner trying the others. This depends on how the rewards happen to be numbered; a baseline removes that dependence.
+
+The third program is the lab, written out. It runs each setting for ten learners. Inside `learn`, the line `nonlocal state` lets the small function `chance` change a variable of the function around it, as `global` did in the loop lesson.
+
+<Run file="policy-gradients/03_grasps.py" title="Ten learners, six settings" />
+
+Read the table from the top. Tiny steps and 100 tries leave every learner undecided. A step of 0.2 and 500 tries gets all ten there, with or without a baseline, because here the plain rewards of 0 and 1 already separate failure from success. Add 4 points and the learner without a baseline splits five against five. With the baseline the added points make no difference at all: they are subtracted straight back out. The last row takes huge steps, and three of ten commit to a worse grasp within 100 tries.
+
+Look closely at how those failures happen. A learner that has become 99% sure of the side grasp hardly ever draws another, so it hardly ever gets evidence against its choice. Nothing is broken in the arithmetic. The policy has stopped exploring. One common remedy is a small bonus for keeping the chances spread out, called an **entropy** bonus. Entropy is a number that is largest when all actions are equally likely and zero when one is certain.
+
+<Example k="2.1" title="One update by hand" problem="Chances are 0.5, 0.3 and 0.2. The third action is drawn and the surprise is +1. The step size is 0.1. How does each score change?" steps={[{ do: 'Slopes', math: '-0.5, -0.3 and 1 - 0.2 = 0.8' }, { do: 'Multiply by step and surprise', math: '-0.05, -0.03 and +0.08' }]} answer="The third score rises by 0.08 and the other two fall, by 0.05 and 0.03." />
+
+<Turn id="policy-gradients:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A grasp is one choice and one reward. Balancing the stick from [the reinforcement learning loop](/lessons/rl-loop) is hundreds of choices, and the fall comes well after the mistake that caused it. Which actions should get the credit?
+
+A simple rule: judge each action by the return that came **after** it. Rewards collected earlier cannot have been caused by it. Work backwards from the end of the episode, adding each reward to the discounted total of what follows.
+
+<Walk n={5} src="policy-gradients/togo" caption="Each step is credited with the discounted reward from that step to the end." steps={[
+  { say: 'The last step ends in a fall and earns 0.', alt: 'Only the fourth return is filled in: 0.' },
+  { say: 'Step 3 earned 1 and was followed by 0.', alt: 'The third return is 1.' },
+  { say: 'Step 2: 1 + 0.9 × 1 = 1.9.', alt: 'The second return is 1.9.' },
+  { say: 'Step 1: 1 + 0.9 × 1.9 = 2.71. Early actions in a long run score highest.', alt: 'All four returns are filled in.' },
+]} />
+
+Then subtract a baseline, as before. What remains says how much better things went after this action than after a usual one. That is the action's **advantage**.
+
+<Term name="Advantage">How much better an action did, or is expected to do, than what is usual from the same state.</Term>
+
+The fourth program uses the crudest baseline, the average return over the whole batch, and then divides by the spread of the returns so that the step size means the same early and late. A better baseline would depend on the state, since some states are doomed whatever is done. That is what the [value function](/lessons/value-functions) estimates, and the next lesson adds one.
+
+For a normal distribution, the slope of the log chance with respect to the mean is (action − mean) ÷ spread². The program writes the action as mean + spread × noise, so the slope is noise ÷ spread, which is what it stores. The mean is the sum of each weight times its observation, so the slope for each weight is that number times the observation. Read it as: if a push to one side of the usual went well, move the usual push that way.
+
+The policy here has only three weights: one for the angle, one for the speed and one constant. The action is a torque as a share of the motor's limit, cut off at plus or minus 1. Each round runs 20 episodes with that fixed policy, then makes a single update. `np.random.default_rng(seed)` gives repeatable random numbers, and `standard_normal()` draws from a normal distribution with mean 0 and spread 1. `reversed` walks a list from its end. The program takes some seconds.
+
+<Run file="policy-gradients/04_stick.py" title="A policy gradient balances the stick" />
+
+The score is measured without noise, from the three starting leans of the random search. Rate 0.3 is too timid for 60 rounds. Rates 1 and 3 with a baseline balance from all three leans, except that nothing guarantees it: look at the last row, where the same rate without a baseline fails for two seeds out of five.
+
+<Predict q="Seed 1 learns perfectly with some setting. Is the setting good?">
+
+**You cannot tell from one seed.** In the last row, seed 1 scores 600 and seed 2 scores 31 with identical settings. Report several seeds, and say how many failed.
+
+</Predict>
+
+<Figure n={6} src="policy-gradients/curves" alt="Steps survived against training round for one seed. With a baseline the curve climbs to 600 within about ten rounds. Without it the curve stays near the bottom." caption="Seed 2 at rate 3, from the program above." />
+
+Two costs remain. First, the data is used once. After an update the policy is different, so the old episodes are no longer a fair sample of what it does, and they are thrown away. Second, one oversized update can spoil a good policy, and a spoiled policy then collects poor data to learn from. In table-based Q-learning a bad step damages one entry. Here it damages the behaviour that produces all future evidence. [PPO](/lessons/ppo) is aimed at both problems: it reuses each batch several times while holding each update close to the policy that collected it.
+
+<Figure n={7} src="policy-gradients/loop" alt="Four boxes in a row: act by rolling the dice, get a reward, compare with the usual, and nudge the scores." caption="The whole method. PPO keeps this loop and changes how the last two boxes are done." />
+
+<Example k="3.1" title="Credit for three steps" problem="The rewards are 0, 0 and 8, the discount is 0.5, and the baseline is 2. What surprise does each action get?" steps={[{ do: 'Return from the third step', math: '8' }, { do: 'Second', math: '0 + 0.5 × 8 = 4' }, { do: 'First', math: '0 + 0.5 × 4 = 2' }, { do: 'Subtract the baseline', math: '0, 2 and 6' }]} answer="0 for the first action, 2 for the second and 6 for the third. The action nearest the prize gets the most." />
+
+<Turn id="policy-gradients:t3" />
+
+</Part>
+
+<Meet interview="“Explain a policy gradient, and why one subtracts a baseline.” Say that actions are drawn from a stochastic policy, that the log chance of each is pushed up or down according to how much better than usual the outcome was, and that a baseline which ignores the action leaves the expected direction alone while usually reducing the noise." job="A stochastic policy tries random actions by design. Do that in simulation. On hardware, run the mean action, keep torque and speed limits in ordinary code outside the policy, and have a way to cut the power. This is general practice and has not been checked against a safety standard. Nothing on this page was run on a robot.">
+
+Value methods learn what things are worth and act on it. Policy methods change the behaviour directly. Much robot learning uses both at once: a policy that acts, and a value estimate that judges.
+
+</Meet>

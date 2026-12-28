@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="330.0" y="20.0" text-anchor="middle">done (filled) and wrong (outline), out of 20</text>
+<text x="190.0" y="55.0" text-anchor="end">first attempt</text>
+<rect class="soft" x="206" y="36" width="17" height="28" rx="3"/>
+<rect class="box" x="223" y="36" width="170" height="28" rx="3"/>
+<text class="dim" x="610.0" y="55.0" text-anchor="end">1 / 10</text>
+<text x="190.0" y="97.0" text-anchor="end">no grasp check</text>
+<rect class="soft" x="206" y="78" width="17" height="28" rx="3"/>
+<rect class="box" x="223" y="78" width="323" height="28" rx="3"/>
+<text class="dim" x="610.0" y="97.0" text-anchor="end">1 / 19</text>
+<text x="190.0" y="139.0" text-anchor="end">retries, width check</text>
+<rect class="soft" x="206" y="120" width="102" height="28" rx="3"/>
+<rect class="box" x="308" y="120" width="187" height="28" rx="3"/>
+<text class="dim" x="610.0" y="139.0" text-anchor="end">6 / 11</text>
+<text x="190.0" y="181.0" text-anchor="end">fussier detector</text>
+<rect class="soft" x="206" y="162" width="85" height="28" rx="3"/>
+<rect class="box" x="291" y="162" width="136" height="28" rx="3"/>
+<text class="dim" x="610.0" y="181.0" text-anchor="end">5 / 8</text>
+<text x="190.0" y="223.0" text-anchor="end">and a home marker</text>
+<rect class="soft" x="206" y="204" width="221" height="28" rx="3"/>
+<rect class="box" x="427" y="204" width="0" height="28" rx="3"/>
+<text class="dim" x="610.0" y="223.0" text-anchor="end">13 / 0</text>
+</svg>

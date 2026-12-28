@@ -1,0 +1,4 @@
+first eight amounts: [71, -50, 0, 0, 0, 0, 0, 0]
+amounts that are not zero: 2 of 50
+worst error after rebuilding: 0.14 cm
+for comparison, 256 bins need 50 tokens, and neighbours differ by at most 4

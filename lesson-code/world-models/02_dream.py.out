@@ -1,0 +1,4 @@
+gentle data  kp=64 kd= 8  in the model: average miss  4.3 cm, farthest 1.10 m
+gentle data  kp=64 kd= 8  on the cart : average miss 22.4 cm, farthest 1.26 m
+hard data    kp=32 kd= 8  in the model: average miss 18.3 cm, farthest 1.01 m
+hard data    kp=32 kd= 8  on the cart : average miss 18.2 cm, farthest 1.01 m

@@ -1,0 +1,225 @@
+---
+full: true
+title: "Evaluating"
+em: "a policy"
+summary: "Count successes honestly: how sure a number of trials makes you, how to compare two policies, and what to write down."
+minutes: 45
+parts:
+  - { title: "A count is not a rate", goal: "Put an interval around a success count and say why more trials narrow it." }
+  - { title: "Which policy is better?", goal: "Compare two policies fairly and say how often a small test picks the wrong one." }
+  - { title: "A test someone else can believe", goal: "Fix the rules beforehand, avoid picking the lucky result and report what happened." }
+remember:
+  - "A success rate from few trials is a rough guess: give the counts and an interval."
+  - "Small tests often rank two policies wrongly."
+  - "Use the same start positions and mix the order."
+  - "Picking the best of many results makes it look better than it is."
+recap:
+  - { head: "One policy", points: ["Successes out of trials", "A 95% interval", "Four times the trials, half the width"] }
+  - { head: "Two policies", points: ["Matched starts", "Mixed, blind order", "Small gaps need many trials"] }
+  - { head: "Report", points: ["Success rule", "Conditions", "Every failure"] }
+glossary:
+  - { term: "Success rate", def: "The share of trials in which the task was completed." }
+  - { term: "Confidence interval", def: "A range worked out from the data, by a method that catches the true value in a stated share of repeated experiments." }
+  - { term: "Paired comparison", def: "A test in which both policies face the same set of starting conditions." }
+  - { term: "Checkpoint", def: "A copy of the network's weights saved during training." }
+tryIt:
+  need: ["Python 3 with NumPy (pip install numpy)", "The programs on this page, with _eval.py saved beside them"]
+  look: ["Work out how many of 20 successes give an interval whose lower end is above 50%", "In 03_paired.py change the 5 to 50 so that there is almost no luck, and explain the new numbers"]
+watch:
+  - { title: "Introduction to Statistics: Confidence Intervals for Proportions", url: "https://www.youtube.com/watch?v=zxy3xhMM980", by: "Wolfram U", note: "By its title, the statistics behind an interval for a share. A general course video, not watched in full for this course." }
+links:
+  - { title: "Robot Learning as an Empirical Science (Kress-Gazit and others)", url: "https://arxiv.org/abs/2409.09491", note: "Recommended practice for testing robot policies, with worked examples." }
+  - { title: "The cost of using exact confidence intervals for a binomial proportion (Thulin)", url: "https://arxiv.org/abs/1303.1288", note: "States the Wilson score interval and compares it with other methods." }
+  - { title: "Diffusion Policy (Chi and others)", url: "https://arxiv.org/abs/2303.04137", note: "Its main table gives both the best checkpoint and the average of the last ten, so you can see the difference." }
+  - { title: "SIMPLER: evaluating real-world policies in simulation (Li and others)", url: "https://arxiv.org/abs/2405.05941", note: "How far simulated tests agreed with real ones, and for which tasks." }
+---
+
+You have watched your new policy put the block in the bin three times in a row, and the video looks wonderful. Your friend's older policy missed twice this morning. Is yours better?
+
+You cannot tell, and this lesson is about how much it takes before you can. Here you can do what no real experimenter can: see the true success rates, and watch how often a test gets them wrong.
+
+<Lab id="pol-eval" title="Try it first: run a test" note="Simulated trials: each succeeds by chance with the policy's true rate. Press the button again for a new set of trials." />
+
+With five or ten trials the scores jump about. Identical policies can look very different, and the worse one can win.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A trial has one of two results, success or failure. The **success rate** is the share of trials that succeeded, a definition you met in [behaviour cloning](/lessons/lerobot).
+
+<Term name="Success rate">The share of trials in which the task was completed.</Term>
+
+There are two rates, and it pays to keep them apart. The **true** rate is the [probability](/lessons/bayes) that a trial succeeds under your conditions. You never see it. What you have is the **measured** share from the trials you ran, which scatters around it by luck.
+
+So report a range as well as a share. A **95% confidence interval** is a range computed from your counts by a method that, over many repeated experiments, contains the true value about 95 times in 100.
+
+<Term name="Confidence interval">A range worked out from the data, by a method that catches the true value in a stated share of repeated experiments.</Term>
+
+It does not mean that there is exactly a 95% chance that the true rate lies in the particular range you got. It is a statement about how reliable the method is. It also covers only luck: it knows nothing about a change of lamp or a loose camera.
+
+There are several methods. The simplest one in introductory courses misbehaves near 0% and 100%, so we use the **Wilson score interval**, which Thulin's paper describes as often recommended for general use. With k successes in n trials and z = 1.96 for 95%:
+
+centre = (k + z²/2) / (n + z²)
+
+half width = z / (n + z²) × sqrt(k × (n − k) / n + z²/4)
+
+```python
+"""Success counts, what they do and do not tell you."""
+from math import comb, sqrt
+
+
+def wilson(k, n, z=1.96):
+    """A 95% Wilson interval for the true success rate, after k successes in n trials."""
+    centre = (k + z * z / 2) / (n + z * z)
+    half = z / (n + z * z) * sqrt(k * (n - k) / n + z * z / 4)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def chance(k, n, p):
+    """The chance of exactly k successes in n trials, when each succeeds with chance p."""
+    return comb(n, k) * p**k * (1 - p) ** (n - k)
+
+
+def who_wins(n, p_a, p_b):
+    """The chances that B scores more than A, the same, and less, with n trials each."""
+    more = same = less = 0.0
+    for a in range(n + 1):
+        for b in range(n + 1):
+            c = chance(a, n, p_a) * chance(b, n, p_b)
+            if b > a:
+                more += c
+            elif b == a:
+                same += c
+            else:
+                less += c
+    return more, same, less
+```
+
+Save it as `_eval.py`. `comb(n, k)` from Python's `math` module counts the ways of choosing which k of the n trials were the successes. The last two functions are used in Part 2. In `chance`, one particular order with k successes and n − k failures has probability p × ... × p × (1 − p) × ... × (1 − p), multiplying as in the [Bayes lesson](/lessons/bayes). `comb(n, k)` counts how many such orders there are, so we multiply by it.
+
+<Run file="policy-evaluation/01_interval.py" title="One share, many meanings" />
+
+<Walk n={1} src="policy-evaluation/intervals" caption="The same 70% with more and more trials." steps={[
+  { say: '7 of 10: anywhere from 40% to 89% would not be surprising.', alt: 'A very wide interval.' },
+  { say: '14 of 20: from 48% to 85%. Still compatible with a coin toss at the low end.', alt: 'A somewhat narrower interval.' },
+  { say: '70 of 100: 60% to 78%.', alt: 'A much narrower interval.' },
+  { say: '700 of 1000: 67% to 73%.', alt: 'A very narrow interval.' },
+]} />
+
+<Predict q="A policy succeeds in 5 trials out of 5. What is the low end of its 95% interval?">
+
+**About 57%.** A policy that fails three times in ten would still pass five in a row about one time in six (0.7 to the power 5 is 0.17). A perfect short run proves little.
+
+</Predict>
+
+<Example k="1.1" title="An interval by hand" problem="8 successes in 10 trials. Use z = 2 to keep the sums easy." steps={[{ do: 'Centre', math: '(8 + 2) / (10 + 4) = 0.714' }, { do: 'Inside the square root', math: '8 × 2 / 10 + 1 = 2.6' }, { do: 'Half width', math: '2 / 14 × sqrt(2.6) = 0.230' }, { do: 'The two ends', math: '0.714 - 0.230 and 0.714 + 0.230' }]} answer="About 48% to 94%." />
+
+The width shrinks slowly. To halve it you need roughly four times as many trials.
+
+It helps to know roughly what a given effort can buy. At a measured 70%, the half width is about 25 points with 10 trials, 19 with 20, 9 with 100 and 3 with 1000. If each trial takes two minutes including putting the scene back, 20 trials are 40 minutes and 1000 are more than 30 hours. That is why real robot tests are usually small, and why their results should be read with their width.
+
+Success or failure is also a thin measure. Break the task into stages, such as reached, grasped, lifted and placed, and record how far each trial got. Note the time taken for successful runs. Two policies with the same success count may then turn out to differ: one fails at the grasp, the other almost finishes. Kress-Gazit and others recommend such extra measures beside the success rate.
+
+<Turn id="policy-evaluation:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Suppose policy B truly succeeds 80% of the time and policy A 70%. You run n trials of each and keep the one with the higher score.
+
+<Predict q="With 20 trials of each, how often does this pick A, the worse one, outright?">
+
+**Nearly one time in five.** A ties with B about another one time in nine. A test that feels thorough on a real robot is weak for a gap of ten points.
+
+</Predict>
+
+<Run file="policy-evaluation/02_compare.py" title="How often the better one wins" />
+
+<Walk n={2} src="policy-evaluation/wins" caption="What a test concludes, with true rates of 70% and 80%." steps={[
+  { say: '10 trials each: B is ahead in only 6 experiments out of 10.', alt: 'Bars of 60, 18 and 22 percent.' },
+  { say: '50 trials each: much better, but still wrong one time in ten.', alt: 'Bars of 85, 5 and 10 percent.' },
+  { say: '200 trials each: now the right answer is nearly certain.', alt: 'Bars of 99, 0.3 and 0.9 percent.' },
+]} />
+
+The numbers are not drawn from random trials: the program adds up the chance of every possible pair of scores.
+
+Some luck can be removed by design. Trials differ in difficulty: a block near the edge of the table is harder than one in the middle. If A happens to get the easy starts, it wins unfairly. So fix a list of start positions beforehand, mark them, and give **both** policies the same list. This is a **paired comparison**.
+
+<Term name="Paired comparison">A test in which both policies face the same set of starting conditions.</Term>
+
+<Run file="policy-evaluation/03_paired.py" title="Matched starts" />
+
+In this simulation the better policy handles harder starts, and pairing cuts the wrong answers from 17% to 1%. It is a strong effect because start difficulty matters a great deal in the made-up model. On a real robot the gain depends on how much of the luck comes from the starting conditions.
+
+<Figure n={3} src="policy-evaluation/paired" alt="Two rows of ten numbered circles. Both policies use start positions 1 to 5, twice each." caption="Same starts for both, in a mixed order." />
+
+Order matters too. Run all of A in the morning and all of B in the afternoon, and you have also compared morning light with afternoon light and a cool motor with a warm one. Kress-Gazit and others recommend **interleaving** the two policies in one session, so that they take turns, and if possible so that the person judging does not know which is running.
+
+<Example k="2.1" title="A real-looking table" problem="Policy A succeeds 13 times out of 20 and policy B 14 times out of 20. Which is better?" steps={[{ do: 'Shares', math: '65% and 70%' }, { do: 'Intervals', math: '43% to 82% and 48% to 85%' }]} answer="You cannot say. The paper by Kress-Gazit and others uses just these counts and reaches the same conclusion by a different, Bayesian, calculation. It then finds that the two policies failed in different ways." />
+
+Overlapping intervals are a warning, not a proof that the policies are equal. It means this test did not settle the question.
+
+How many trials should you plan for? Start from the smallest difference that would change your decision. To tell 50% from 85% you need far fewer trials than to tell 70% from 75%. In the lab, try the gap between 65% and 80%: with 20 trials the intervals nearly always overlap, and with 200 they usually do not. If you cannot afford the number a question needs, say that the question is open. Do not keep testing until your favourite pulls ahead and then stop: stopping when the result pleases you is another way of picking the lucky one.
+
+<Turn id="policy-evaluation:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Decide what success means **before** the first trial. Is a block that lands on the rim of the bin and stays there a success? What if it took 90 seconds, or if the arm knocked over a cup on the way? Write it down, with a time limit. A rule invented after watching tends to favour whatever you hoped for.
+
+<Walk n={4} src="policy-evaluation/best" caption="The best score among several equally good checkpoints." steps={[
+  { say: 'One checkpoint: the score is usually near the true 6 out of 10.', alt: 'A histogram centred on 6.' },
+  { say: 'The best of 5: now usually 7 or 8.', alt: 'A histogram centred near 8.' },
+  { say: 'The best of 20: usually 8 or 9, although none is better than 6 in 10.', alt: 'A histogram piled at 8 and 9.' },
+]} />
+
+That walk shows the second trap. During training, copies of the weights are saved now and then.
+
+<Term name="Checkpoint">A copy of the network's weights saved during training.</Term>
+
+Test every checkpoint and report the best score, and you report mostly luck. The same applies to seeds, settings, and the one good video out of many.
+
+<Predict q="Twenty checkpoints are each truly 60% reliable. You test each 10 times. How likely is it that at least one scores 9 or 10?">
+
+**About 61%.** For a single checkpoint it is 5%. With twenty chances, a 5% event usually happens.
+
+</Predict>
+
+<Run file="policy-evaluation/04_best.py" title="The lucky winner" />
+
+The cure is to choose with one set of trials and then **test the chosen one again** with fresh trials, and report that second result. The diffusion policy paper shows a related precaution: its main table gives the best checkpoint beside the average of the last ten.
+
+<Example k="3.1" title="Choose, then confirm" problem="The best of 20 checkpoints scored 9 out of 10. In 40 fresh trials it then succeeds 26 times. What do you report?" steps={[{ do: 'Fresh share', math: '26 / 40 = 65%' }, { do: 'Its interval', math: 'about 50% to 78%' }, { do: 'Which number to quote', why: 'The 9 out of 10 was used to pick the winner, so it is biased upwards.' }]} answer="26 successes in 40 fresh trials, and say that the checkpoint was chosen from 20." />
+
+What should the report hold? Enough that someone else could repeat the test.
+
+<Figure n={5} src="policy-evaluation/protocol" alt="Four boxes: write the rules, fix the starts, run mixed, report." caption="A small protocol." />
+
+Give the counts, not only a percentage. Give the success rule, the start positions and how they relate to the training demonstrations, the camera and lighting set-up, the policy version, and when the trials were run. Describe each failure: missed the block, dropped it, froze, hit the table. Two policies with equal scores can fail very differently, and one failure may be harmless and another break the arm. Never drop a trial because it "did not count" unless your written rule said so in advance, and if you do, report how many.
+
+It helps to sort failures into a few named kinds and count them, for example:
+
+| Kind of failure | What it may point to |
+| --- | --- |
+| Reaches to the wrong place | Start positions unlike the training data |
+| Closes on air | Poor depth judgement, or a camera that moved |
+| Drops the object on the way | Grip command too weak or too early |
+| Stops and does not go on | A pause copied from the demonstrations |
+
+These are guesses to be checked, not diagnoses. Keeping the video of every trial, not only the good ones, lets you look again when a new explanation occurs to you.
+
+Trials on hardware are slow, so simulated tests are tempting. The authors of SIMPLER built simulated copies of real set-ups and report a strong correlation between simulated and real performance for the policies they tested. They also state that their environments were limited to rigid objects. A simulated score is evidence about your robot only if someone has checked that the two agree for your kind of task.
+
+And a number belongs to its conditions. "85% on the training table in daylight" says nothing about another table at night.
+
+<Turn id="policy-evaluation:t3" />
+
+</Part>
+
+<Meet interview="“Your policy got 9 out of 10. Is it good?” Ask what counted as success, which starts were used and how the checkpoint was chosen, give the interval, about 60% to 98%, and say how many trials the decision needs." job="Keep a trial sheet with one line for every attempt, filled in as it happens. During trials the policy moves the arm by itself: rest it low first, clear the space, keep the power switch or plug within reach, stay clear while it returns to its start, and stop early if it does something dangerous, recording that as a failure. This safety advice is general practice and has not been checked against a safety standard. No trials on a robot were run for this course.">
+
+The same habits serve any claim about a robot that works "most of the time": ask out of how many, under what conditions, and who chose which runs to show.
+
+</Meet>

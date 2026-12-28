@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<text x="160.0" y="22.0" text-anchor="middle">own slot for each word</text>
+<text x="70.0" y="66.0" text-anchor="end">red</text>
+<rect class="soft" x="82" y="44" width="60.0" height="34" rx="3"/>
+<text class="dim" x="148.0" y="66.0" text-anchor="start">0.33</text>
+<text x="70.0" y="122.0" text-anchor="end">green</text>
+<rect class="soft" x="82" y="100" width="60.0" height="34" rx="3"/>
+<text class="dim" x="148.0" y="122.0" text-anchor="start">0.33</text>
+<text x="70.0" y="178.0" text-anchor="end">blue</text>
+<rect class="soft" x="82" y="156" width="60.0" height="34" rx="3"/>
+<text class="dim" x="148.0" y="178.0" text-anchor="start">0.33</text>
+<text x="480.0" y="22.0" text-anchor="middle">vectors borrowed from text</text>
+<text x="390.0" y="66.0" text-anchor="end">red</text>
+<rect class="soft" x="402" y="44" width="177.9" height="34" rx="3"/>
+<text class="dim" x="585.9" y="66.0" text-anchor="start">0.99</text>
+<text x="390.0" y="122.0" text-anchor="end">green</text>
+<rect class="soft" x="402" y="100" width="2" height="34" rx="3"/>
+<text class="dim" x="409.4" y="122.0" text-anchor="start">0.01</text>
+<text x="390.0" y="178.0" text-anchor="end">blue</text>
+<rect class="soft" x="402" y="156" width="2" height="34" rx="3"/>
+<text class="dim" x="408.7" y="178.0" text-anchor="start">0.00</text>
+<text class="dim" x="320.0" y="240.0" text-anchor="middle">share of attention for each block when told: scarlet</text>
+</svg>

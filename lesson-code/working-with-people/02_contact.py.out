@@ -1,0 +1,7 @@
+Hand not moving:
+speed      energy     soft (10 mm)   hard (1 mm)
+0.1 m/s    0.010 J         1 N          10 N
+0.3 m/s    0.090 J         9 N          90 N
+0.6 m/s    0.360 J        36 N         360 N
+
+arm 0.3 m/s meeting a hand at 1.0 m/s: 1.69 J (still hand: 0.090 J)

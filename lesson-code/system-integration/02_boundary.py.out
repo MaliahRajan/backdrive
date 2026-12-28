@@ -1,0 +1,2 @@
+good: accepted
+bad: units are not metres, frame is not arm_base, older than 0.2 s, or stamped in the future

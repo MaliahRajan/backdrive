@@ -1,0 +1,182 @@
+---
+full: true
+title: "Putting a system"
+em: "together"
+summary: "Parts that work alone still fail at the joins. Find where units, frames and timing disagree, and bring a robot up one join at a time."
+minutes: 35
+parts:
+  - { title: "The joins", goal: "Say what two parts must agree on, beyond the numbers in the message." }
+  - { title: "Old news", goal: "Treat the age of a reading as part of its meaning." }
+  - { title: "Bring it up", goal: "Join the parts one at a time and start the whole robot in a safe order." }
+remember:
+  - "A message is a number plus its unit, frame, time and meaning."
+  - "Every part can pass its own test while the robot fails."
+  - "Two mistakes can cancel, and fixing one then breaks the result."
+  - "Check data where it arrives, and refuse it loudly."
+  - "Add one real part at a time, and enable motion last."
+recap:
+  - { head: "Agree on", points: ["Units", "Frame", "Time", "What failure looks like"] }
+  - { head: "Check", points: ["At the boundary", "Refuse and say why", "End to end"] }
+  - { head: "Bring up", points: ["One join at a time", "Stand-ins first", "Motion last"] }
+glossary:
+  - { term: "Interface", def: "The agreement between two parts: connector, message format or list of numbers." }
+  - { term: "Stub", def: "A simple stand-in for a part that is not there yet, used so that the rest can be tried." }
+  - { term: "Timestamp", def: "The time attached to a piece of data, saying when it was true or measured." }
+tryIt:
+  need: ["Python 3, no extra packages", "The two programs shown on this page"]
+  look: ["In the first program change OLD to 0.5 and see which rows still pick up the cup", "Add a fourth check to the second program for a distance that cannot be right"]
+watch:
+  - { title: "ROSCon 2012 - Architecting Real-time Control of Robonaut 2 using ROS and Orocos", url: "https://www.youtube.com/watch?v=HLVwyCfXMwI", by: "WillowGaragevideo", note: "A conference talk on the control software of a large robot. Older, and more advanced than this lesson." }
+links:
+  - { title: "REP 103: standard units and coordinate conventions", url: "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0103.rst", note: "The ROS conventions: metres, seconds, radians and right-handed frames." }
+  - { title: "ros2_control: controller manager", url: "https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html", note: "A fixed update rate, hardware states, and what happens when a read or write reports an error." }
+  - { title: "ros2_control: different update rates", url: "https://control.ros.org/master/doc/ros2_control/hardware_interface/doc/different_update_rates_userdoc.html", note: "Parts of one system may be read and written at different rates." }
+---
+
+The camera finds the cup. You tested that. The arm reaches any point you give it. You tested that too. You connect them, and the arm tries to reach a point 200 metres away.
+
+Nothing is broken. The camera spoke in millimetres and the arm listened in metres. The fault lives in neither part. It lives between them, and testing each part alone can never find it.
+
+<Lab id="who-joins" title="Try it first: camera to arm" note="A one-line world. The cup is 0.30 m from the arm, the camera sits 0.10 m in front of the arm, the base creeps forward at 0.10 m/s and an unchecked reading is 1 s old. All invented." />
+
+Fix only the units and run it. You may be surprised. Then stop the base and run it again.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The agreement between two parts is their **interface**. You have met several: a connector, a serial protocol, a ROS 2 message. The message type says there is a number. It may not say what the number means.
+
+<Term name="Interface">The agreement between two parts: connector, message format or list of numbers.</Term>
+
+<Walk n={1} src="system-integration/message" caption="One number crossing one join." steps={[
+  { say: 'The camera measures the cup at 200 mm from its own lens.', alt: 'The camera box is lit.' },
+  { say: 'The message holds the number 200 and nothing about millimetres or whose 200 it is.', alt: 'The message box is lit.' },
+  { say: 'The arm code assumes metres, measured from its base.', alt: 'The arm code box is lit.' },
+  { say: 'The arm is asked for 200 m and refuses, or worse, goes as far as it can.', alt: 'The arm box is lit.' },
+]} />
+
+Think of what the arm programmer and the camera programmer each believed. Both were sensible. One works in millimetres because the sensor's own library reports them; the other works in metres because the arm maths does. Neither wrote it down, so the choice was made twice. This happens even when both programmers are you, a month apart.
+
+An interface has at least these parts.
+
+| Agree on | Question | On our robot |
+| --- | --- | --- |
+| Units | Metres or millimetres, radians or degrees? | Camera sends mm |
+| Frame | Measured from where, which way is x? | From the camera |
+| Time | When was this true? | Up to 1 s ago |
+| Rate | How often does it come? | A few times a second |
+| Failure | What is sent when nothing is seen? | Nothing, or zero? |
+
+The last row is a trap. If "no cup" is sent as 0, the arm reaches to its own base.
+
+The ROS community writes some of this down once. REP 103 says ROS uses metres, seconds and radians, with right-handed frames, and for a robot body x forward, y left and z up. Camera optical frames differ: z forward, x right and y down. A frame tree, as in [frames in ROS](/lessons/ros2-transforms), then converts between them. Writing the convention down does not enforce it. A node can still publish millimetres.
+
+<Figure n={2} src="system-integration/joins" alt="A camera, planner and arm joined by arrows labelled with their units and frames, above three tests that all pass." caption="Each part passes its own test. The arrows between them were not tested." />
+
+<Predict q="The units are now right, but the camera offset is not added, and the reading is one second old on a base that creeps towards the cup at 0.10 m/s. Where does the arm go?">
+
+**Exactly to the cup, by luck.** A second ago the cup was 0.10 m farther from the camera. The missing 0.10 m offset cancels that. Two faults give one correct answer.
+
+</Predict>
+
+<Run file="system-integration/01_joins.py" title="All eight combinations" />
+
+Read the table. Two rows pick up the cup, and only one of them is right. The last line shows what happens to the lucky one when the robot stands still: it misses by 10 cm. A test that passes tells you the output was right in that situation, not that the reasons were right. So change the situation: move the base, stop it, put the cup elsewhere.
+
+<Example k="1.1" title="Convert one reading" problem="The camera reports 150, in mm, from itself. The camera is 0.10 m ahead of the arm's base. What should the arm be told?" steps={[{ do: 'Change the unit', math: '150 / 1000 = 0.150 m' }, { do: 'Change the frame', math: '0.150 + 0.10 = 0.250 m', why: 'The camera is in front, so the cup is farther from the arm than from the camera.' }, { do: 'Check the range', math: '0.25 m is less than the 0.35 m reach', why: 'Always check that a converted target is one the arm can get to.' }]} answer="0.25 m, which this arm can reach." />
+
+<Turn id="system-integration:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A reading is about the moment it was taken. By the time it is used, the camera has processed an image, sent a message and waited for the next step of the program. Meanwhile the robot and the world move.
+
+The cure starts with a **timestamp**: the sender records when the image was taken, not when the message left. The receiver compares it with the current time, and either uses the reading, corrects it for the movement since, or throws it away.
+
+<Term name="Timestamp">The time attached to a piece of data, saying when it was true or measured.</Term>
+
+<Walk n={3} src="system-integration/age" caption="Where the time goes, with invented figures." steps={[
+  { say: 'The picture is taken. Stamp the message with this moment.', alt: 'The image taken box is lit.' },
+  { say: 'Processing takes 0.6 s here, most of the delay.', alt: 'The processed box is lit.' },
+  { say: 'Sending adds a little more.', alt: 'The sent box is lit.' },
+  { say: 'By the time of use, the reading is 1 s old.', alt: 'The used box is lit.' },
+]} />
+
+The delay from the event to the action that answers it is the **latency** of the chain, and it is the sum of every step. Make a budget: write how long each stage may take, measure it on the real computer, and notice which one is largest. Making a stage that takes 10 ms twice as fast is wasted work when another takes 600 ms. A computer that is busy also varies, so record the worst delays and not only the average.
+
+There is a second trap with time. Two computers have two clocks. A timestamp from one, compared with "now" on another, includes the difference between the clocks, which can make a fresh reading look old or an old one look fresh. When parts run on different machines, keep their clocks in step, or measure age on the receiving side from when messages arrive, knowing that this leaves out the delay before arrival.
+
+<Figure n={4} src="system-integration/stale" alt="Arm target against age of the reading. Without the offset the line starts 10 cm short and reaches the true distance at one second; with the offset it starts correct and rises to 10 cm long." caption="Blue: offset missing. Orange: offset added. Only the orange line is right when the reading is fresh." />
+
+<Predict q="A reading is 0.5 s old and the base moves at 0.2 m/s. The gripper forgives 2 cm. Is the reading usable as it stands?">
+
+**No.** The robot has moved 0.2 × 0.5 = 0.10 m since, five times what the gripper forgives. Stop the base first, or account for the motion.
+
+</Predict>
+
+<Example k="2.1" title="The oldest reading you can accept" problem="The base creeps at 0.05 m/s and you can spend 1 cm of your error on age. How old may a reading be?" steps={[{ do: 'Relate error, speed and age', math: 'error = speed × age' }, { do: 'Solve for age', math: '0.01 / 0.05 = 0.2 s' }, { do: 'Check the camera', why: 'If images arrive slower than this, or take longer to process, the limit cannot be met while moving.' }]} answer="0.2 s. Or stop the base while looking, which removes this error altogether." />
+
+The program below shows the checks placed where the message arrives. It refuses and says why.
+
+<Run file="system-integration/02_boundary.py" title="Refuse bad messages at the boundary" />
+
+Check at the boundary because that is where the sender's assumptions meet the receiver's. A refusal with a reason in the log takes seconds to diagnose. A silently wrong number takes an evening, and the arm may hit something first. The check only catches what it looks for, and it trusts the labels: a camera that labels millimetres as metres passes. So also test end to end, with a ruler.
+
+Parts also run at different speeds. A motor loop may run hundreds of times a second while a detector manages a few. `ros2_control`, a ROS 2 framework for driving motors and sensors, lets each hardware component (the code for one device or group of devices) run at rates below that of its main loop. Each consumer must decide what to do between updates: hold the last value, predict or wait. Holding is fine for a short, known time and dangerous for ever, which is what the watchdog in the saturation lesson is for.
+
+<Turn id="system-integration:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Connect everything at once and any symptom has a dozen causes. [How to find a fault](/lessons/fault-finding) taught halving. Integration works best if you never have more than one new join to suspect.
+
+A **stub** is a simple stand-in for a part. A fake camera can publish a fixed cup position. A fake arm can print the target and move nothing. Each lets you try one join while the rest cannot surprise you.
+
+<Term name="Stub">A simple stand-in for a part that is not there yet, used so that the rest can be tried.</Term>
+
+<Walk n={5} src="system-integration/order" caption="Add one real thing at a time." steps={[
+  { say: 'Real camera, stand-in everything else. Put the cup at a measured distance and compare.', alt: 'The camera box is lit.' },
+  { say: 'Add the boundary checks and see them refuse a deliberately bad message.', alt: 'The check box is lit.' },
+  { say: 'The arm is a stand-in that only prints where it was asked to go.', alt: 'The arm box is lit.' },
+  { say: 'Then the real arm with the base stopped, at low speed and torque, with everyone clear and the power switch in reach. Driving comes last.', alt: 'The base box is lit.' },
+]} />
+
+Record what crosses each join while you do this. ROS 2 bags, from the lesson on [recording](/lessons/ros2-bags), let you replay a failure without the robot. Log the values with their units and timestamps.
+
+Start-up is a join too. A launch file starts many programs, and starting them is not the same as their being ready. One may take longer to find its device. A part that assumes another is ready reads nothing, or old values.
+
+<Walk n={6} src="system-integration/start" caption="A cautious order. It is our suggestion, not a standard, so have it checked for your machine." steps={[
+  { say: 'Rest or support the arm, then power up with motion impossible: motor power off or torque disabled. An unpowered raised arm falls.', alt: 'The power box is lit.' },
+  { say: 'Start the programs.', alt: 'The programs box is lit.' },
+  { say: 'Each reports ready: sensors give fresh data, frames exist, nothing is out of range.', alt: 'The checks box is lit.' },
+  { say: 'Set each target to the present position, keep clear, and only then does a person enable motion.', alt: 'The enable box is lit.' },
+]} />
+
+Two moments need care. When torque is off, nothing holds a raised arm, so it falls, as [saturation and safety](/lessons/saturation-safety) showed. When torque comes on, a stored target that differs from where the arm really is makes it jump there. So before enabling, read each joint's position and set its target to that value, as [smart servos](/lessons/dynamixel) explains. Keep clear of the arm, with a switch that cuts motor power within reach, above all the first time the real arm moves.
+
+`ros2_control` is the ROS 2 framework that sits between controllers, the programs that work out motor commands, and hardware components, the pieces of code that talk to the real motors and sensors. Its controller manager is the program that loads and runs them. It gives one example of handling failure at a join: if a hardware component reports an error on read or write, it stops the controllers using that component's interfaces. Decide what your own system does when a part goes silent, then unplug its data source on purpose, with motion disabled, and watch. Never unplug motor or power cables while powered.
+
+The joins are not only in software. Motors and a computer on one battery meet at the power wiring, where a starting motor can dip the voltage and restart the computer, as the first lesson described. A gripper meets the camera mount in space, and a cable that is slack with the arm folded may be tight with it stretched. Move the arm slowly by hand, with power off, through its range and watch every cable. These are our suggestions, not a checklist from a standard.
+
+Versions are a join too. A camera driver updated on Tuesday may name its frame differently from the one you tested on Monday. Keep a note of the versions that worked together, commit settings with the code as in [Git](/lessons/git-basics), and change one thing before testing again.
+
+<Predict q="The launch file starts the arm node before the camera has its first image. The arm node uses a target of 0 until one arrives. What is the risk?">
+
+**The arm moves to 0, its own base, as soon as it is enabled.** A missing value must not look like a real one. Use no target at all, and wait.
+
+</Predict>
+
+<Example k="3.1" title="Where is the fault?" problem="With a real camera and a stand-in arm, the printed target for a cup 0.30 m away is 0.20 m." steps={[{ do: 'Look at the raw camera message', math: '200 mm, which matches a ruler from the lens' }, { do: 'So the camera is right', why: 'The fault is after it.' }, { do: 'Compare the error with known offsets', math: '0.30 - 0.20 = 0.10 m' }, { do: 'Recognise it', why: 'That is the camera offset, so the frame conversion is missing.' }]} answer="Add the frame transform, then test again at two other distances." />
+
+<Turn id="system-integration:t3" />
+
+</Part>
+
+<Meet interview="“Every unit test passes but the robot misses. What do you do?” Say that you suspect the joins: check units, frames and timestamps on recorded messages, compare one end-to-end measurement with a ruler, and replace parts with stubs one at a time." job="Keep one page listing every message that crosses between parts, with its unit, frame, rate and what it means when it is missing. Update it when you change either side.">
+
+Put that page beside the code. It is the cheapest tool in integration, and the [capstone](/lessons/capstone) next uses the same habit: every step of a job says what it needs and what it hands on.
+
+</Meet>

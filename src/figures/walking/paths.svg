@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-0.5</text>
+<line class="axis" x1="56.0" y1="243.5" x2="624.0" y2="243.5"/>
+<text class="dim" x="48.0" y="247.5" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">0.5</text>
+<line class="axis" x1="56.0" y1="178.5" x2="624.0" y2="178.5"/>
+<text class="dim" x="48.0" y="182.5" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">1.5</text>
+<line class="axis" x1="56.0" y1="113.5" x2="624.0" y2="113.5"/>
+<text class="dim" x="48.0" y="117.5" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">2.5</text>
+<line class="axis" x1="56.0" y1="48.5" x2="624.0" y2="48.5"/>
+<text class="dim" x="48.0" y="52.5" text-anchor="end">3</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">3.5</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">8</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">10</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">time (s)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">distance (m)</text>
+<line class="line dash" x1="56.0" y1="113.5" x2="624.0" y2="113.5"/>
+<path class="accent" d="M56.0 243.5 L70.2 235.4 L84.4 227.2 L98.6 219.1 L112.8 211.0 L127.0 202.9 L141.2 194.8 L155.4 186.6 L169.6 178.5 L183.8 170.4 L198.0 162.2 L212.2 154.1 L226.4 146.0 L240.6 137.9 L254.8 129.8 L269.0 121.6 L283.2 113.5 L297.4 113.5 L311.6 113.5 L325.8 113.5 L340.0 113.5 L354.2 113.5 L368.4 113.5 L382.6 113.5 L396.8 113.5 L411.0 113.5 L425.2 113.5 L439.4 113.5 L453.6 113.5 L467.8 113.5 L482.0 113.5 L496.2 113.5 L510.4 113.5 L524.6 113.5 L538.8 113.5 L553.0 113.5 L567.2 113.5 L581.4 113.5 L595.6 113.5 L609.8 113.5 L624.0 113.5"/>
+<path class="second" d="M56.0 243.5 L70.2 227.2 L84.4 211.0 L98.6 227.2 L112.8 243.5 L127.0 227.2 L141.2 211.0 L155.4 227.2 L169.6 243.5 L183.8 227.2 L198.0 211.0 L212.2 227.2 L226.4 243.5 L240.6 227.2 L254.8 211.0 L269.0 227.2 L283.2 243.5 L297.4 227.2 L311.6 211.0 L325.8 227.2 L340.0 243.5 L354.2 227.2 L368.4 211.0 L382.6 227.2 L396.8 243.5 L411.0 227.2 L425.2 211.0 L439.4 227.2 L453.6 243.5 L467.8 227.2 L482.0 211.0 L496.2 227.2 L510.4 243.5 L524.6 227.2 L538.8 211.0 L553.0 227.2 L567.2 243.5 L581.4 227.2 L595.6 211.0 L609.8 227.2 L624.0 243.5"/>
+<path class="line" d="M56.0 243.5 L70.2 227.2 L84.4 211.0 L98.6 194.8 L112.8 178.5 L127.0 162.2 L141.2 146.0 L155.4 129.8 L169.6 113.5 L183.8 97.2 L198.0 81.0 L212.2 64.8 L226.4 48.5 L240.6 48.5 L254.8 48.5 L269.0 48.5 L283.2 48.5 L297.4 48.5 L311.6 48.5 L325.8 48.5 L340.0 48.5 L354.2 48.5 L368.4 48.5 L382.6 48.5 L396.8 48.5 L411.0 48.5 L425.2 48.5 L439.4 48.5 L453.6 48.5 L467.8 48.5 L482.0 48.5 L496.2 48.5 L510.4 48.5 L524.6 48.5 L538.8 48.5 L553.0 48.5 L567.2 48.5 L581.4 48.5 L595.6 48.5 L609.8 48.5 L624.0 48.5"/>
+<text class="t-accent" x="408.2" y="103.8" text-anchor="start">walk: stops at the goal</text>
+<text class="t-second" x="362.7" y="191.5" text-anchor="start">shuffle: back and forth</text>
+<text class="dim" x="283.2" y="35.5" text-anchor="start">drive to the wall</text>
+</svg>

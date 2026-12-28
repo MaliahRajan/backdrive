@@ -1,8 +1,9 @@
 ---
+full: true
 title: "A whole"
 em: "robot"
 summary: "How the board, bus, servos, model, policy and camera fit together in one small walking duck."
-minutes: 30
+minutes: 35
 repo: { name: "Microduck", url: "https://github.com/pollen-robotics/microduck", license: "Apache-2.0" }
 parts:
   - { title: "The body", goal: "Match each part of a real robot to a lesson you've done." }
@@ -14,8 +15,8 @@ remember:
   - "Updates need a way back."
   - "Test in simulation, then on a stand, then on the floor."
 recap:
-  - { head: "Hardware", points: ["About 25 cm and 800 g", "15 servos and an IMU on one serial bus", "Rockchip RK3566 computer"] }
-  - { head: "Software", points: ["Small services in Rust", "robotd owns the 50 Hz loop"] }
+  - { head: "Hardware", points: ["About 25 cm and 800 g", "15 servos on a motor bus", "Rockchip RK3566 computer"] }
+  - { head: "Software", points: ["Several small services", "robotd owns the 50 Hz loop"] }
   - { head: "Brains", points: ["Policies trained in microduck_rl", "Loaded as ONNX files"] }
 glossary:
   - { term: "Daemon", def: "A program that runs in the background." }
@@ -23,20 +24,39 @@ glossary:
   - { term: "Intent", def: "A request such as 'walk this fast', not a motor command." }
   - { term: "Rollback", def: "Returning to the previous software version." }
   - { term: "Test stand", def: "A support that holds the robot while you try new code." }
+  - { term: "Control tick", def: "One pass of the control loop." }
+  - { term: "Health gate", def: "A check after an update that decides whether the new version stays or is rolled back." }
 tryIt:
   need: ["The microduck repository", "Rust, uv and the microduck_rl repository", "No robot needed: its simulation script runs the real software against a MuJoCo body"]
   look: ["docs/design/architecture.md: who may talk to whom", "Which services keep running if the control loop crashes"]
+watch:
+  - { title: "Meet Microduck: The Tiny Duck Robot That Roller Skates", url: "https://www.youtube.com/watch?v=ec15qJvQ-98", by: "Humanoid Robots Guide To The Galaxy", note: "A third-party video about the robot, not from its makers." }
 links:
-  - { title: "Microduck repository", url: "https://github.com/pollen-robotics/microduck" }
-  - { title: "Architecture document", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/design/architecture.md" }
-  - { title: "Running the simulated duck", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/robot/simulation.md" }
+  - { title: "Microduck repository", url: "https://github.com/pollen-robotics/microduck", note: "The robot's software, with a short description and a privacy note." }
+  - { title: "Architecture document", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/design/architecture.md", note: "The services and which may command the motors." }
+  - { title: "Control loop design", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/design/robotd-design.md", note: "The order of a tick, failed reads, missed ticks and the safety layer." }
+  - { title: "Running the simulated duck", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/robot/simulation.md", note: "What the simulation can and cannot test." }
+  - { title: "Network gamepad", url: "https://github.com/pollen-robotics/microduck/blob/main/docs/robot/udp-pad.md", note: "An optional gamepad link over the network, and why it is off by default." }
 ---
 
-Microduck is a tiny two-legged robot from Pollen Robotics that walks using learned policies. Its code is open, so it makes a good final exercise: much of what you met earlier in the course shows up inside it.
+Microduck is a small two-legged robot from Pollen Robotics that walks using learned policies. Its code is open, so it makes a good last exercise: much of what you met earlier in the course shows up inside it.
+
+The question for this lesson is how all those pieces become one machine that can be driven, updated and repaired. The facts about the robot come from its repository, read for this lesson, and may have changed since. Nothing here was tried on a real duck.
+
+<Lab id="microduck" title="Try it first: trace one 20 ms tick" note="The stage times are made-up examples to show the budget. The order of work and the 50 Hz rate come from the project. The faults are teaching cases and were not tried on a robot." />
+
+Step through a healthy tick, then pick a fault and step again. Notice that each fault shows itself at a particular stage. That is the most useful thing to know when a real robot misbehaves.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-About 25 cm tall and 800 g, it carries **fifteen servos** and an IMU on one serial bus, a camera, and a Rockchip RK3566 computer.
+The repository describes it as about 25 cm and 800 g of robot, with fifteen servos, a camera, a depth sensor and a Rockchip RK3566 computer. It also has a movable beak that can pick things up.
+
+<Walk n={1} src="microduck/body" caption="The body in four pieces." steps={[
+  { say: 'The computer runs all the programs.', alt: 'The computer box is lit.' },
+  { say: 'It commands the motors over one shared bus, so each message must say which motor it is for.', alt: 'The servo bus box is lit.' },
+  { say: 'The fifteen servos each have their own sensing and control inside.', alt: 'The servos box is lit.' },
+  { say: 'An IMU reports how the body is tilted, and a camera and depth sensor look ahead.', alt: 'The sensors box is lit.' },
+]} />
 
 | Part of the duck | Where you met it |
 | --- | --- |
@@ -46,10 +66,25 @@ About 25 cm tall and 800 g, it carries **fifteen servos** and an IMU on one seri
 | Walking policy | [Reward design](/lessons/walking) |
 | Running it on board | [Running a policy on board](/lessons/onnx) |
 | Camera | [Filtering and colour](/lessons/opencv) |
+| Updates and recovery | [Testing and deployment](/lessons/testing-deployment) |
 
-<Term name="Interface">
-The agreement between two parts: connector, message format or list of numbers. Clear ones let you change a part without breaking the rest.
-</Term>
+The duck is a good size for learning. It is light, so a fall is less of an event than for a tall robot, but it is not harmless: moving legs can pinch a finger, a battery can be shorted, and a camera in a home sees people. The habits from the safety lessons still apply.
+
+Read the table as a map for repairs too. A duck that will not move could have a fault in any row. If the simulated duck walks and the real one does not, the software logic is probably not the first suspect, and the rows that simulation leaves out, the bus, wiring and drivers, move up the list.
+
+Each row meets its neighbours at an **interface**, the agreement between two parts: connector, message format or list of numbers. Clear ones let you change a part without breaking the rest. You met the trouble they cause in [system integration](/lessons/system-integration).
+
+<Term name="Interface">The agreement between two parts: connector, message format or list of numbers.</Term>
+
+The policy is a good example. The older walking policies take 61 numbers and return 14. The newer ones, which also move the mouth, take 65 and return 15. The loader reads the shape of the network to choose the layout, and refuses any other shape. So a file that does not fit is turned away at load time, instead of being fed numbers in the wrong places.
+
+<Example k="1.1" title="How long for one servo?" problem="Suppose, as an invented figure, reading all fifteen servos takes 3 ms. How much of a 20 ms tick is that, and how much is each servo's share?" steps={[{ do: 'Share of the tick', math: '3 / 20 = 0.15, or 15 per cent' }, { do: 'Each servo', math: '3 / 15 = 0.2 ms' }, { do: 'Think about one that does not answer', why: 'The program then waits for a timeout, which can be far longer than 0.2 ms.' }]} answer="15 per cent of the tick, about 0.2 ms each, if all of them reply." />
+
+<Predict q="Why would a robot with fifteen motors use one shared bus rather than a separate cable from the computer to each motor's control pins?">
+
+**Fewer wires through moving joints**, and each servo can report position and faults back on the same path. The price is that they share time on the bus, and one bad device can disturb the others.
+
+</Predict>
 
 <Turn id="microduck:t1" />
 
@@ -57,15 +92,46 @@ The agreement between two parts: connector, message format or list of numbers. C
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The software is a set of small **services**. `robotd` runs the control loop and is the only thing that touches the motors. Others handle Wi-Fi and identity, updates, Bluetooth, the gamepad and video. A gamepad or app sends **intents**, and the safety layer decides what is actually possible.
+The software is a set of small **daemons**, programs that run in the background, talking to each other over local connections.
 
-<Flow n="1" caption="Requests go in as intents. Only robotd speaks to the motors." items={[{t:"gamepad · app · script",s:"intents"},{t:"robotd",s:"safety + policy",hot:true},{t:"servo bus"},{t:"15 servos + IMU"}]} />
+<Figure n={2} src="microduck/services" alt="The app or gamepad sends intents to robotd, which speaks to the motor bus and servos. Below, three other services run without robotd." caption="Requests go in as intents. Only robotd drives the motors." />
 
-The services that configure and update the robot don't depend on `robotd`, so a broken control loop can't lock you out. If an update comes up unhealthy, the old release is put back.
+`robotd` runs the control loop and is the only service that drives the motors. `configd` looks after Wi-Fi and identity, `updaterd` installs releases, `btd` carries Bluetooth, and others handle the gamepad, video, depth sensor and map. A client sends an **intent**, such as a wanted walking speed, and `robotd` decides what can be carried out.
 
-<Term name="Health gate">
-A check after an update. Pass and the new version stays; fail and it is rolled back.
-</Term>
+<Term name="Intent">A request such as 'walk this fast', not a motor command.</Term>
+
+<Predict q="The control loop has a bug and crashes at start-up. You are far from any cable. Can you still install a fix?">
+
+**The design intends that you can.** The configuration, update and Bluetooth services do not depend on `robotd`, so a broken control loop does not take them down with it. That is a design aim to test, not a promise.
+
+</Predict>
+
+The programs talk over **unix sockets**, a way for programs on one computer to connect through a file name, sending one JSON message per line. For these sockets the design uses file permissions to decide who may connect, and says it rejects a local web port for that reason.
+
+That covers programs on the robot. It can also be reached from outside: over Bluetooth, and over the network, where `mediad` serves a web console and the video connection. There is also an optional gamepad link over the network, off by default, which the project describes as unauthenticated: anyone on that network who can reach it can drive the robot or power it off. Leave it off unless you trust everyone on the network. So who can command the robot is part of the interface, not an afterthought.
+
+Large data takes another route. The design keeps bulk video off these sockets: a program beside the camera processes images and publishes small results, and the control loop reads the latest one without waiting for it. That is the lesson about the age of a reading again. A loop that must finish in 20 ms cannot wait for a camera.
+
+Settings are layered in a similar way to releases. A base settings file arrives with each release, and a second file of the owner's changes is merged over it, so an update does not erase your adjustments. Per-robot data is kept in one place that survives updates.
+
+Updates come as whole folders. The new one is switched in by changing a link, so the old one stays on disk. A **health gate** then asks whether the robot is healthy. If it is not, the link is switched back, which is a **rollback**. A counter of boots also catches a release that crashes again and again.
+
+<Walk n={3} src="microduck/update" caption="An update with a way back." steps={[
+  { say: 'Fetch a release and verify it.', alt: 'The download box is lit.' },
+  { say: 'Switch the robot to the new folder.', alt: 'The switch box is lit.' },
+  { say: 'Ask whether it is healthy.', alt: 'The health box is lit.' },
+  { say: 'Keep it, or switch back to the folder that worked.', alt: 'The keep box is lit.' },
+]} />
+
+<Term name="Health gate">A check after an update. Pass and the new version stays; fail and it is rolled back.</Term>
+
+The same document lists safety rules built into the software. If commands stop arriving, the robot is told to stop walking, which the project calls a deadman. Remote clients can send intents but never raw joint commands. The control loop design adds a **safety layer** that alone holds the right to write to the motors. It refuses targets that are not numbers, as in [saturation and safety](/lessons/saturation-safety), and keeps every target within the range of the actuator. That range is the servo's own travel, not a limit chosen joint by joint.
+
+<Term name="Safety layer">Code that limits what can reach the motors.</Term>
+
+Note what this does not cover. The design document says that the fall verdict is published but blocks nothing, so a fallen robot can still be driven. Software limits inside a computer also cannot help if the computer itself stops. Read the design before trusting any one line of it.
+
+<Example k="2.1" title="Where should a new feature go?" problem="You want the duck to wave when it sees a face. Which program should decide, and which should move the motors?" steps={[{ do: 'Seeing the face', why: 'A vision program, working beside the camera, publishes what it found.' }, { do: 'Deciding to wave', why: 'A separate program sends an intent or asks for a skill.' }, { do: 'Moving', why: 'Only robotd writes to the motors, through its safety layer.' }]} answer="The new feature asks. It never writes to the motor bus itself." />
 
 <Turn id="microduck:t2" />
 
@@ -73,25 +139,54 @@ A check after an update. Pass and the new version stays; fail and it is rolled b
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-On a real robot, try new code first on a test stand, which holds the body so that its feet cannot take its weight.
+Fifty times a second, `robotd` reads the sensors, decides, writes to the motors and publishes its state. Deciding means building the observation, running the policy and clamping the targets. Each pass is a **control tick**, and at 50 Hz it has 20 ms.
 
-Fifty times a second: read, build the observation, run the policy, check safety, write targets. Step through a tick, then break something.
+<Term name="Control tick">One pass of the control loop.</Term>
 
-<Lab id="microduck" title="Trace one 20 ms tick" note="The stage times are made-up examples to show the budget. The order of work and the 50 Hz rate come from the project; the faults are teaching cases." />
+<Run file="microduck/01_tick.py" title="Does the tick fit?" />
 
-<Note label="Privacy note:">
-The project's README says the robot sends anonymous usage data by default and explains how to turn it off. Read that before you run it at home.
+<Figure n={4} src="microduck/budget" alt="Two bars of the stages of a tick against a 20 millisecond line. With a 2 ms policy the bar is short; with 30 ms it runs far past the line." caption="The same made-up stage times as the lab." />
+
+<Predict q="One tick takes 45 ms instead of 20. Should the loop then run the next ticks back to back to catch up?">
+
+**The project's design says no.** It keeps the original timetable and drops the missed ticks, counting them for the health report. A burst of catch-up commands would be based on old sensor readings.
+
+</Predict>
+
+<Run file="microduck/02_skip.py" title="Dropping missed ticks" />
+
+This program is our own small model of that rule, not the project's code. In the third line a 45 ms tick costs two slots, and the loop then carries on in step.
+
+A failed sensor read is handled on a similar principle. The design says that the tick goes on without sensor data, and that the robot is not driven on such a tick, because there is nothing to build an observation from. After many failures in a row, the program asks each servo and the IMU in turn whether it answers, and reports the silent ones. That turns "it does not walk" into a named part, which is the halving idea of [fault finding](/lessons/fault-finding) built into the robot.
+
+<Example k="3.1" title="Read the symptom" problem="The duck stands but will not walk, and its health report names one servo as silent. Where do you look first?" steps={[{ do: 'Believe the narrowest clue', why: 'One servo is named, not the whole bus.' }, { do: 'Support the duck, then with the power off check its connector and cable', math: 'loose, damaged or pinched at a joint' }, { do: 'Power up again, supported, and read its ID', why: 'Reading an ID needs power. Two servos with one ID would collide; a changed ID would leave the old one silent.' }, { do: 'Test again on a stand', why: 'So that a surprise movement cannot make it fall off anything.' }]} answer="That servo and the wire to it: power off while you touch them, then powered and supported to read the ID." />
+
+There are two detectors of falling in the design. One decides from the direction of gravity whether the robot has fallen, and only reports it. The other watches how fast the body is rotating while already tilted, and when it predicts a fall it takes over from the policy with a limp and gentle ramp. It waits for three ticks in a row before acting, so that a single noisy reading does not set it off. That is a trade between reacting late and reacting to nothing, which you met with filters.
+
+<Note label="A fallen duck can move:">
+After the limp fall, the design has the duck **stand itself up without being asked**. It ramps back to its standing pose, hands back to the policy and, if that stalls, tries again up to three times. After it gives up it holds still with the policy off, and once it has been upright and still for about a second, for instance after someone stands it up, the policy takes over again. Do not reach for a fallen duck as if it were switched off. Keep fingers clear of its legs, and turn the policy off or cut motor power before you pick it up. Turning the policy off leaves the motors holding their pose. With power off nothing holds it, so support its body.
 </Note>
 
-<Term name="Control tick">
-One pass of the control loop.
-</Term>
+Try new code in steps. The repository's simulation script runs the real daemons against a MuJoCo body, so much can be tried without hardware. It does not test the servo bus, the radio or the camera's hardware.
+
+<Walk n={5} src="microduck/release" caption="The order to try a change." steps={[
+  { say: 'In simulation, where a fall costs nothing.', alt: 'The simulation box is lit.' },
+  { say: 'On a test stand, which holds the body so that the feet cannot take its weight.', alt: 'The stand box is lit.' },
+  { say: 'On the floor, on something soft, with space around and the power switch known.', alt: 'The floor box is lit.' },
+  { say: 'In daily use, watched, with the last good version kept.', alt: 'The daily use box is lit.' },
+]} />
+
+<Term name="Test stand">A support that holds the robot while you try new code.</Term>
+
+<Note label="Privacy note:">
+The project's README says the robot sends anonymous usage data by default, and that this can be turned off in the app's Settings. Read that before you run it at home, especially with a camera near other people.
+</Note>
 
 <Turn id="microduck:t3" />
 
 </Part>
 
-<Meet interview="'Design the software for a small legged robot.' Separate the control loop from everything else, give motors one owner, and plan for a bad update." job="The repository's simulation script runs the real daemons against a MuJoCo body, so you can learn most of the software without hardware. The drivers, such as the servo bus and Bluetooth, are not simulated. Install Rust and uv first.">
+<Meet interview="'Design the software for a small legged robot.' Separate the control loop from everything else, give motors one owner, and plan for a bad update." job="The repository's simulation script runs the real daemons against a MuJoCo body, so you can learn most of the software without hardware. Install Rust and uv first. These commands download two repositories and install packages; on Windows run them inside WSL, as the lesson on the Linux shell explains. They were not run here.">
 
 ```bash
 git clone https://github.com/pollen-robotics/microduck

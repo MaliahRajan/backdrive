@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text x="170.0" y="50.0" text-anchor="end">B ahead (right)</text>
+<rect class="soft" x="182" y="30" width="324.0" height="30" rx="3"/>
+<text class="dim" x="514.0" y="50.0" text-anchor="start">85%</text>
+<text x="170.0" y="96.0" text-anchor="end">a tie</text>
+<rect class="soft" x="182" y="76" width="17.9" height="30" rx="3"/>
+<text class="dim" x="207.9" y="96.0" text-anchor="start">5%</text>
+<text x="170.0" y="142.0" text-anchor="end">A ahead (wrong)</text>
+<rect class="soft" x="182" y="122" width="38.1" height="30" rx="3"/>
+<text class="dim" x="228.1" y="142.0" text-anchor="start">10%</text>
+<text class="t-accent" x="320.0" y="196.0" text-anchor="middle">50 trials for each policy, true rates 70% and 80%</text>
+</svg>

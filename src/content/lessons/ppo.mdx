@@ -1,0 +1,218 @@
+---
+full: true
+title: "Careful steps with"
+em: "PPO"
+summary: "Improve the policy in steps small enough to trust. Reuse one batch of tries many times and watch the policy leap off the map, then stop it with a clip."
+minutes: 45
+parts:
+  - { title: "The step that went too far", goal: "Work out a probability ratio and say what clipping it does." }
+  - { title: "A second network to judge", goal: "Turn rewards and a critic's guesses into advantages." }
+  - { title: "The whole loop", goal: "Follow one round of PPO and name the settings that matter." }
+remember:
+  - "Reusing a batch too hard can move the policy far from where the data says anything."
+  - "PPO stops an action pushing once its probability ratio has moved past the clip."
+  - "A critic estimates the value of a state, so that each action can be judged against it."
+  - "Clipping is a brake, not a guarantee."
+recap:
+  - { head: "Clip", points: ["Ratio = new chance / old chance", "Stop pushing outside 1 ± 0.2", "Reuse the batch several times"] }
+  - { head: "Judge", points: ["Critic guesses the value", "Surprise, step by step", "Lambda blends short and long views"] }
+  - { head: "Loop", points: ["Collect, judge, update, discard", "Time-outs are not falls", "Check several seeds"] }
+glossary:
+  - { term: "PPO", def: "Proximal Policy Optimization, a widely used reinforcement learning method." }
+  - { term: "Probability ratio", def: "The chance the new policy gives a tried action, divided by the chance the old policy gave it." }
+  - { term: "Critic", def: "A function, often a neural network, that estimates the value of a state and is used only to judge the policy during training." }
+  - { term: "Advantage", def: "How much better an action did, or is expected to do, than what is usual from the same state." }
+  - { term: "Minibatch", def: "A small random part of a batch, used for one update step." }
+  - { term: "Entropy bonus", def: "A small extra reward in training for keeping the policy's chances spread out." }
+tryIt:
+  need: ["Python 3 for the first three programs", "NumPy for the fourth"]
+  look: ["In 02_reuse.py, try a clip of 0.5 and compare the columns", "In 04_ppo.py, change lambda to 0 and see how many seeds still balance"]
+watch:
+  - { title: "An introduction to Policy Gradient methods - Deep Reinforcement Learning", url: "https://www.youtube.com/watch?v=5P7I-xPq8u8", by: "Arxiv Insights", note: "Builds from policy gradients to PPO's clipped objective." }
+  - { title: "L4 TRPO and PPO (Foundations of Deep RL Series)", url: "https://www.youtube.com/watch?v=KjWF8VIMGiY", by: "Pieter Abbeel", note: "Where the clip comes from, with more mathematics." }
+links:
+  - { title: "Schulman and others: Proximal policy optimization algorithms", url: "https://arxiv.org/abs/1707.06347", note: "The paper that introduced PPO. Equation 7 is the clipped objective." }
+  - { title: "Schulman and others: Generalized advantage estimation", url: "https://arxiv.org/abs/1506.02438", note: "Where the lambda recipe comes from, and what it trades." }
+  - { title: "RSL-RL: the PPO code, in Python and PyTorch", url: "https://raw.githubusercontent.com/leggedrobotics/rsl_rl/main/rsl_rl/algorithms/ppo.py", note: "A working implementation used for legged robots. Read it after this page. Not run for this lesson." }
+  - { title: "Rudin and others: Learning to walk in minutes", url: "https://arxiv.org/abs/2109.11978", note: "The settings used to train a four-legged robot, in a table at the end." }
+  - { title: "Engstrom and others: Implementation matters in deep policy gradients", url: "https://arxiv.org/abs/2005.12729", note: "How much of PPO's success comes from details in the code." }
+---
+
+A policy gradient method collects episodes, makes one small update and throws the data away. Simulated steps cost time, and it is tempting to squeeze more from each batch: why not update ten times, or a hundred, from the same tries?
+
+Try it. A policy picks a number, the reward is highest at 1.5, and it has been tried 16 times.
+
+<Lab id="rl-clip" title="Try it first: reuse one batch" note="A toy with one number as the action and no states, calculated in your browser. The learner never sees the orange curve; it sees only the 16 actions and their rewards. The true score is the average reward the policy would get, worked out exactly." />
+
+With many passes and no clip, the new policy can end far from every point it ever tried, and score nothing. With the clip on, it moves the right way and stays in reach of the data. That clip is the heart of **PPO**, one of the most used methods for training robot policies in simulation.
+
+<Term name="PPO">Proximal Policy Optimization, a widely used reinforcement learning method.</Term>
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The 16 actions were drawn by the old policy. Once the policy changes, it would no longer draw them in the same proportions. To keep using them, weigh each one by how much more, or less, likely it has become:
+
+ratio = chance under the new policy ÷ chance under the old policy
+
+<Term name="Probability ratio">The chance the new policy gives a tried action, divided by the chance the old policy gave it.</Term>
+
+For a bell-shaped policy the "chance" of one exact number is the height of the bell there. Write z = (action − mean) ÷ spread. The logarithm of that height is −log(spread) − z² ÷ 2, plus a constant that cancels in the ratio. So ratio = e to the power (new log height − old log height).
+
+The programs now learn the spread too. They store its logarithm, so that the spread can never reach zero or go below it. The slope of the log height for the mean is z ÷ spread, and for the log of the spread it is z² − 1: tries far from the mean that did well widen the bell. Before any update the ratio is 1 for every action.
+
+<Walk n={1} src="ppo/ratio" caption="One tried action, at 1.2, while the policy's mean moves." steps={[
+  { say: 'Old and new policy are the same, so the ratio is 1.', alt: 'Two bell curves on top of each other.' },
+  { say: 'The mean has moved to 0.4. This action is now about one and a half times as likely.', alt: 'The new bell has shifted right.' },
+  { say: 'With the mean at 1 it is twice as likely.', alt: 'The new bell has shifted further right.' },
+]} />
+
+The quantity being increased is now the average of ratio × advantage over the batch. The **advantage** says how much better than usual each action did. In the toy it is the reward minus the batch average, divided by the spread of the rewards.
+
+<Term name="Advantage">How much better an action did, or is expected to do, than what is usual from the same state.</Term>
+
+Raising ratio × advantage means making good actions more likely and bad ones less likely, and at the start its slope is exactly the policy gradient of the last lesson. The trouble is that nothing tells it when to stop. A ratio of 30 on a lucky action looks wonderful on paper, but the batch holds no evidence about what happens out there.
+
+PPO's answer is to clip the ratio. With a clip of 0.2, a good action stops counting as improvement once its ratio passes 1.2, and a bad action once its ratio falls below 0.8:
+
+score of one action = the smaller of ratio × A and clipped ratio × A
+
+Here A is the advantage, and the clipped ratio is the ratio held between 0.8 and 1.2.
+
+<Figure n={2} src="ppo/objective" alt="Two graphs of the clipped score against the ratio. For a good action it rises until 1.2 and then stays flat. For a bad action it is flat below 0.8 and then falls." caption="Flat means no push. The curve is never flat in the direction that would repair a mistake." />
+
+<Predict q="A bad action (A = −1) has become more likely by mistake: its ratio is 1.5. Does the clip stop the update from pushing it back down?">
+
+**No.** The smaller of −1.5 and −1.2 is −1.5, the unclipped one, which still has a slope. The clip only ignores changes that would look like gains. Changes for the worse are always counted.
+
+</Predict>
+
+The first program prints the two shapes as numbers. Save it and run `python3 01_clip.py` (`python` on Windows).
+
+<Run file="ppo/01_clip.py" title="The clipped score" />
+
+The second program is the lab. `continue` skips to the next action, which is all that clipping amounts to in the update: a clipped action adds no push.
+
+<Run file="ppo/02_reuse.py" title="One batch, many passes" />
+
+With one pass the two rows match exactly: no ratio has had time to leave the range. From 10 passes on, the rows without a clip become a gamble. Batches 2 and 3 land close to the target at 10 passes, and batches 1 and 4 end on nothing. By 160 passes all five score 0.00. With the clip every entry is above the starting 0.18, though none is spectacular. Note also that the gains are modest. One batch can only teach so much, and the next step is to collect a new one.
+
+<Figure n={3} src="ppo/overshoot" alt="The old bell-shaped policy around 0 with the sixteen tried actions, the reward curve around 1.5, and the new policy as a narrow bell far to the right, past 6." caption="Batch 1, 40 passes, no clip. The new policy is far from every action it learned from." />
+
+The clip does not fence the policy in. It removes the push from actions that have already moved, but the other actions still push, and they can carry the policy on. In the program the ratios of some actions do leave the range. Think of it as a brake.
+
+<Example k="1.1" title="Score two actions" problem="The clip is 0.2. Action P has advantage +2 and ratio 1.5. Action Q has advantage -1 and ratio 0.5. What does each add?" steps={[{ do: 'P: smaller of 1.5 x 2 and 1.2 x 2', math: '2.4' }, { do: 'Q: smaller of 0.5 x -1 and 0.8 x -1', math: '-0.8' }]} answer="2.4 and -0.8. Both have stopped pushing: P cannot gain by becoming likelier still, nor Q by becoming rarer." />
+
+<Turn id="ppo:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The toy had no states. A robot does, and "better than usual" must mean better than usual **from here**. A step that earns little from a hopeless lean may be excellent.
+
+So PPO usually trains a second function beside the policy, the **critic**. It reads the observation and estimates the [value](/lessons/value-functions) of the state: the discounted reward still to come. The policy is then often called the actor. Only the actor goes on the robot.
+
+<Term name="Critic">A function, often a neural network, that estimates the value of a state and is used only to judge the policy during training.</Term>
+
+A critic may be given things the robot cannot sense, such as the true ground friction in a simulator, precisely because it is thrown away afterwards.
+
+With a critic, one step gives a surprise:
+
+surprise = reward + γ × V(next state) − V(this state)
+
+V(this state) is what the critic expected. The rest is what one step of experience now suggests. A positive surprise says the action did better than the critic expected.
+
+One surprise looks only one step ahead and leans entirely on the critic. Adding the whole return to the end of the episode instead leans on nothing but the rewards, which are noisy. **Generalised advantage estimation** mixes the two. Working backwards,
+
+advantage = surprise + γ × λ × advantage of the next step
+
+where λ, the Greek letter lambda, is between 0 and 1. With λ = 0 only the one-step surprise counts. With λ = 1 it is the return minus the critic's guess.
+
+<Walk n={4} src="ppo/gae" caption="Five steps ending in a fall, worked backwards with lambda 0.95 and gamma 0.99." steps={[
+  { say: 'The last step: reward 0, nothing after a fall, and the critic expected 3. Advantage −3.', alt: 'Only step 5 has an advantage.' },
+  { say: 'Step 4: the surprise is 1 + 0.99 × 3 − 9 = −5.03, plus 0.94 of the −3 that follows.', alt: 'Step 4 shows minus 7.85.' },
+  { say: 'Step 3 carries the bad news further back.', alt: 'Step 3 shows minus 12.47.' },
+  { say: 'All five: the critic was hopeful and the run ended badly, so every action is marked down.', alt: 'All five advantages are filled in, all negative.' },
+]} />
+
+<Run file="ppo/03_advantage.py" title="Three values of lambda" />
+
+<Figure n={5} src="ppo/lambda" alt="Bars of the advantage at each of five steps for lambda 0, 0.95 and 1. With lambda 0 the early steps are barely marked down; with 0.95 and 1 they are marked down heavily." caption="With lambda 0, the first action is hardly blamed for the fall." />
+
+The paper that proposed the method describes the choice as a trade. A small λ gives less noisy estimates that are wrong wherever the critic is wrong. A large λ gives noisier estimates that rely less on it.
+
+<Predict q="An episode stops after 200 steps only because of the time limit; the stick is still upright. What should the last surprise use for V(next state)?">
+
+**The critic's value of that state, not zero.** The task did not end; the clock did. This is the difference between truncated and terminated from [the loop lesson](/lessons/rl-loop). Treating a time-out as a fall teaches the critic that a perfectly balanced stick has no future.
+
+</Predict>
+
+The critic itself learns by being pulled towards the returns that were actually seen, the advantage plus its old guess. The same cannot-look-past-the-data care applies: a critic is only as good as the states it has met.
+
+<Example k="2.1" title="One surprise" problem="The critic gives this state 10 and the next 9. The reward is 1 and gamma is 0.99. What is the one-step surprise?" steps={[{ do: 'What the step suggests', math: '1 + 0.99 x 9 = 9.91' }, { do: 'Minus what was expected', math: '9.91 - 10 = -0.09' }]} answer="-0.09: about what the critic expected, very slightly worse." />
+
+<Turn id="ppo:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now put it together. One round of PPO has four stages.
+
+<Walk n={6} src="ppo/loop" caption="One round, with the numbers of the program below." steps={[
+  { say: 'Run the current policy and record 1000 steps: observation, action, reward and the chance the action had.', alt: 'The collect box is lit.' },
+  { say: 'Use the critic to work out an advantage for every step.', alt: 'The judge box is lit.' },
+  { say: 'Make several passes over this batch, updating the actor with the clipped score and fitting the critic.', alt: 'The reuse box is lit.' },
+  { say: 'Throw the batch away and collect a new one with the improved policy.', alt: 'The discard box is lit.' },
+]} />
+
+Real implementations cut each pass into **minibatches** and update after each, so one pass is several small steps.
+
+<Term name="Minibatch">A small random part of a batch, used for one update step.</Term>
+
+They also add an entropy bonus to stop the policy becoming certain too soon, the problem you saw with the grasps.
+
+<Term name="Entropy bonus">A small extra reward in training for keeping the policy's chances spread out.</Term>
+
+Our program leaves out minibatches and the bonus, and fits its critic in one go with [least squares](/lessons/least-squares) on four simple features instead of a network. `np.linalg.lstsq` does that fit. On arrays, `&` means "and", `|` "or" and `~` "not", applied entry by entry, so `keep` is False for each clipped step and counts as 0 when multiplied. Saving it as `04_ppo.py` and running it takes several seconds.
+
+<Run file="ppo/04_ppo.py" title="PPO on the balancing stick" />
+
+Read the rows. One pass is too little for 30 rounds: the policy barely moves. Ten passes succeed on all five seeds. Eighty large passes without a clip wreck four seeds out of five. The same eighty passes with the clip succeed on all five.
+
+<Figure n={7} src="ppo/results" alt="A chart of steps survived for five seeds in four settings, matching the program output: short bars for one pass, full bars for ten passes, mostly short bars for eighty passes without a clip, full bars with it." caption="The program's output, drawn." />
+
+The stick has two observations and a linear policy. A robot that walks has dozens of observations and a network, and the numbers are far larger. Rudin and others report these settings for a four-legged robot:
+
+| Setting | Their value |
+| --- | --- |
+| Robots simulated at once | 4096 |
+| Steps each robot runs before an update | 24 |
+| Batch | 98,304 steps |
+| Minibatch | 24,576 steps |
+| Passes over the batch | 5 |
+| Clip | 0.2 |
+| Entropy coefficient | 0.01 |
+| Discount γ and λ | 0.99 and 0.95 |
+
+They are a good starting point, not a law. Their learning rate also changes during training: it is lowered when the policy moves too far in one update and raised when it hardly moves. "How far" is measured by the **KL divergence**, a number that is zero when two sets of chances are equal and grows as they differ. That is a second brake, and you can read it in the RSL-RL code linked below, which also shrinks very large slopes before stepping and applies a similar clip to the critic.
+
+<Predict q="The PPO paper tested the clip with values 0.1, 0.2 and 0.3, and also no clip or penalty at all. Which did worst?">
+
+**No clip at all**, with a score below that of a random policy, averaged over their simulated tasks. Of the three clips, 0.2 scored highest in that test.
+
+</Predict>
+
+PPO has many parts beyond the clip. A study by Engstrom and others found that details of the code, rather than the headline objective, accounted for most of PPO's gain over an earlier method. So compare runs with care, record every setting, and do not expect two libraries with the same clip to behave alike.
+
+<Example k="3.1" title="Count the updates" problem="A batch has 98,304 steps, a minibatch 24,576, and there are 5 passes. How many update steps is that?" steps={[{ do: 'Minibatches in one pass', math: '98,304 / 24,576 = 4' }, { do: 'Times passes', math: '4 x 5 = 20' }]} answer="20 updates from each batch, against one for the plain policy gradient." />
+
+<Turn id="ppo:t3" />
+
+</Part>
+
+<Meet interview="“Why does PPO clip the ratio?” Say that the batch was collected by the old policy and only says something nearby, that reusing it many times would otherwise push the policy far away, and that the clip removes the incentive to keep moving an action's chance beyond a small range. Add that it is not a hard limit." job="When training fails, look at the curves before changing settings: the return, the policy's spread, the critic's error and how far each update moved. Run more than one seed. A policy that trained well has still only been tried in a simulator; test on hardware with the robot supported, reduced force and a way to cut power. This is general practice and has not been checked against a safety standard.">
+
+PPO optimises whatever reward it is given. The next lesson is about writing that reward.
+
+</Meet>

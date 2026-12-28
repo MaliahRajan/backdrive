@@ -1,0 +1,226 @@
+---
+full: true
+title: "Vision-language-action"
+em: "models"
+summary: "One large network takes camera pictures and a sentence and gives robot actions: what goes in, how actions come out, and what it cannot do."
+minutes: 45
+parts:
+  - { title: "Telling the robot what to do", goal: "Name the inputs and outputs of such a model and say what borrowed language knowledge adds." }
+  - { title: "Actions written as tokens", goal: "Turn a number into a token and back, and say what rounding and compression do." }
+  - { title: "A second network for the motion", goal: "Describe flow matching and check whether a model is fast enough and needs your data." }
+remember:
+  - "A VLA takes pictures, words and joint readings and returns actions."
+  - "Much of its knowledge of words and objects comes from data that has no robot in it."
+  - "Actions can be written as tokens, or produced by a small flow-matching or diffusion network."
+  - "Expect to fine-tune on your own robot's data, and test before trusting."
+recap:
+  - { head: "Inputs", points: ["Camera pictures", "An instruction in words", "The robot's joint positions"] }
+  - { head: "Tokens", points: ["Cut the range into bins", "One token per number", "Or compress a whole chunk"] }
+  - { head: "Practice", points: ["Big models are slow", "Fine-tune on your data", "New words are not new skills"] }
+glossary:
+  - { term: "Vision-language-action model", def: "A network that takes camera pictures and an instruction in words and outputs actions for a robot. Often shortened to VLA." }
+  - { term: "Action token", def: "A token that stands for a piece of an action, such as which bin a joint target falls in." }
+  - { term: "Flow matching", def: "A way of making examples from noise: a network learns which direction to move, and the value is moved along it in small steps." }
+  - { term: "Fine-tuning", def: "Training an already trained network further on a smaller set of data for your own task." }
+tryIt:
+  need: ["Python 3 with NumPy (pip install numpy)", "The programs on this page, with _vla.py saved beside them"]
+  look: ["Add a word crimson to _vla.py with text numbers of your choice and predict where the hand goes", "In 03_compress.py add a fast wiggle to the chunk and count the amounts that are not zero"]
+watch:
+  - { title: "OpenVLA: LeRobot Research Presentation #5 by Moo Jin Kim", url: "https://www.youtube.com/watch?v=-0s0v3q7mBk", by: "Hugging Face", note: "By its title, a presentation of OpenVLA by one of its authors. Not watched in full for this course." }
+links:
+  - { title: "RT-2: Vision-Language-Action Models (Brohan and others)", url: "https://arxiv.org/abs/2307.15818", note: "Actions written as text tokens, what web knowledge added, and its stated limits." }
+  - { title: "OpenVLA (Kim and others)", url: "https://arxiv.org/abs/2406.09246", note: "An open model of 7 billion parameters, with its action bins, speed and fine-tuning." }
+  - { title: "FAST: efficient action tokenization (Pertsch and others)", url: "https://arxiv.org/abs/2501.09747", note: "Compressing a chunk of actions before turning it into tokens." }
+  - { title: "π0 (Black and others)", url: "https://arxiv.org/abs/2410.24164", note: "A vision-language model with a second network that makes actions by flow matching." }
+  - { title: "SmolVLA (Shukor and others)", url: "https://arxiv.org/abs/2506.01844", note: "A much smaller model meant for cheap hardware, with its limits stated." }
+  - { title: "LeRobot: SmolVLA", url: "https://huggingface.co/docs/lerobot/smolvla", note: "Fine-tuning the model on your own recordings." }
+---
+
+You trained a policy to put the red block in a bin. Now you want the green one. With everything so far that means new demonstrations and a new policy. It would be far nicer to say it: "put the green block in the bin".
+
+A network can only do that if words are one of its inputs, and if it has some idea what the words mean, including words your demonstrations never used. Try a toy version and find out where the idea comes from.
+
+<Lab id="pol-vla" title="Try it first: give an instruction" note="A made-up toy with three blocks and five colour words. The robot data used in training only ever says red, green or blue. The hand reaches a block if it ends within 2 cm of its middle. Calculated in your browser." />
+
+With its own slot for each word, the toy has no idea what scarlet means. With numbers borrowed from text, it reaches for red, although no robot ever heard the word.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **vision-language-action model**, or VLA, takes camera pictures, an instruction in words and usually the robot's joint positions, and outputs actions. It is one network for many tasks, and the sentence says which task.
+
+<Term name="Vision-language-action model">A network that takes camera pictures and an instruction in words and outputs actions for a robot. Often shortened to VLA.</Term>
+
+<Walk n={1} src="vla/pipe" caption="One decision of a VLA." steps={[
+  { say: 'Pictures are cut into patches and the sentence into words, all as tokens. Joint readings go in too.', alt: 'A chain of three boxes with the inputs shaded.' },
+  { say: 'A large transformer lets the tokens attend to one another, so the word green can be matched with a green patch.', alt: 'The model box is shaded.' },
+  { say: 'Out comes the next action, or a chunk of actions. Then the robot looks again.', alt: 'The actions box is shaded.' },
+]} />
+
+Where does such a model come from? Training a large network from nothing needs far more data than any lab can collect by moving robots. So the authors start from a **vision-language model**: a network already trained on huge amounts of pictures and text to answer questions about images. It is then trained further on robot data. Training an already trained network further is **fine-tuning**.
+
+<Term name="Fine-tuning">Training an already trained network further on a smaller set of data for your own task.</Term>
+
+The toy in the lab is a miniature of this. It has to learn one thing from robot data: which word goes with which block colour. Each word is a list of numbers, an [embedding](/lessons/transformers). The score of a block is the match between the word's numbers and the block's colour, and softmax turns the scores into shares. The hand goes to the weighted average of the block positions.
+
+```python
+"""A toy instruction follower: one word and three coloured blocks in, one hand position out.
+
+It is a stand-in that shows ideas. Real vision-language-action models read pixels
+and sentences and have billions of learned numbers."""
+import numpy as np
+
+WORDS = ["red", "green", "blue", "scarlet", "lime"]
+# Where the red, green and blue blocks stand on the table, in cm from the middle.
+BLOCKS = np.array([-15.0, -5.0, 17.5])
+
+# Two ways of turning a word into numbers.
+# "robot": every word is its own slot, so words that never occur in training stay unknown.
+ROBOT = {w: np.eye(5)[i] for i, w in enumerate(WORDS)}
+# "text": made-up vectors standing in for what a model learns from a great deal of text:
+# words with similar meanings get similar numbers.
+TEXT = {"red": [1, 0, 0], "green": [0, 1, 0], "blue": [0, 0, 1],
+        "scarlet": [0.9, 0.1, 0], "lime": [0.1, 0.9, 0]}
+
+
+def shares(match, word, table):
+    """How much attention each block gets: scores, then softmax."""
+    score = np.asarray(table[word], float) @ match
+    e = np.exp(score - score.max())
+    return e / e.sum()
+
+
+def train(table, steps=300, rate=0.5):
+    """Learn the matching table from robot data that only ever says red, green or blue.
+
+    Each step raises the share of the block the demonstrator went to."""
+    match = np.zeros((len(table["red"]), 3))       # one column for each block colour
+    for _ in range(steps):
+        for i, word in enumerate(["red", "green", "blue"]):
+            wanted = np.eye(3)[i]
+            match += rate * np.outer(table[word], wanted - shares(match, word, table))
+    return match
+
+
+def to_token(x, bins, low=-20.0, high=20.0):
+    """The number of the bin that the position x falls in."""
+    return int(np.clip((x - low) / (high - low) * bins, 0, bins - 1))
+
+
+def from_token(k, bins, low=-20.0, high=20.0):
+    """The middle of bin k: the position the robot is actually sent to."""
+    return low + (k + 0.5) * (high - low) / bins
+```
+
+`np.eye(5)` is a table with ones on its diagonal, so `np.eye(5)[i]` is a list with a single 1. `np.outer` makes a table from every product of one list with another. The last two functions belong to Part 2.
+
+<Predict q="A word has its own slot, and no training example ever used it. What shares do the three blocks get?">
+
+**A third each.** Its row of the matching table was never changed from zero, so all scores are equal, and the hand goes to the average of the three positions, where there is no block.
+
+</Predict>
+
+<Run file="vla/01_words.py" title="Two ways to know a word" />
+
+<Figure n={2} src="vla/scarlet" alt="Bars of attention shares for the word scarlet. With its own slot, a third for each block; with borrowed vectors, 0.99 for red." caption="The same robot data, and two very different answers to a new word." />
+
+The borrowed numbers here were typed in by hand to make the point. In a real model they come from training on text and pictures. The paper on RT-2 reports exactly this kind of gain: better handling of unseen objects, backgrounds and environments. It states the limit just as clearly: the robot acquires **no new movements** this way. It can often apply the skills in its robot data to new things, though not reliably. A model that has never been shown folding does not learn to fold by reading the word.
+
+<Example k="1.1" title="Shares for a near word" problem="The matching scores for scarlet come out as 6 for red and 1.5 for green, and the third score is negligible. What share does green get? (e to the power 4.5 is about 90.)" steps={[{ do: 'Difference of scores', math: '6 - 1.5 = 4.5' }, { do: 'Ratio of the two shares', math: 'red : green = 90 : 1' }, { do: 'Share of green', math: '1 / 91 = 0.011' }]} answer="About 0.01. A near word lands almost entirely on the block its meaning is closest to." />
+
+<Turn id="vla:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A language model outputs tokens: items from a fixed list. A joint target is a number that can take any value. The simplest bridge is to cut the range of each number into equal **bins**, and use the bin number as the token.
+
+<Term name="Action token">A token that stands for a piece of an action, such as which bin a joint target falls in.</Term>
+
+RT-1 and RT-2 use 256 bins for each number of the action. RT-2 writes the bin numbers as ordinary text tokens, so the model "answers" a picture and a sentence with a short string of numbers. OpenVLA also uses 256 bins.
+
+The robot is sent to the middle of the bin, so the worst rounding error is half a bin.
+
+<Example k="2.1" title="Out and back" problem="The range is -20 to 20 cm, cut into 8 bins. Where does a target of 6 cm end up?" steps={[{ do: 'Bin width', math: '40 / 8 = 5 cm' }, { do: 'Bin number, counting from 0', math: '(6 - (-20)) / 5 = 5.2, so bin 5' }, { do: 'Middle of bin 5', math: '-20 + 5.5 × 5 = 7.5 cm' }]} answer="7.5 cm, which is 1.5 cm from the target." />
+
+<Figure n={3} src="vla/bins" alt="A staircase of eight steps around a dashed straight line, showing position sent against position wanted." caption="With 8 bins the robot can only be sent to 8 places." />
+
+The range matters as much as the number of bins. One wild value in the recordings stretches it, and every bin grows. OpenVLA sets the range from the 1st to the 99th **quantile** of the training actions, the values below which 1% and 99% of them lie, so that rare outliers are ignored.
+
+<Predict q="256 bins cover -20 to 20 cm. One broken recording contains 200 cm, and the range is stretched to -20 to 200. What happens to the rounding error?">
+
+**It grows about five times.** The same 256 bins now cover 220 cm instead of 40, so each is 5.5 times as wide.
+
+</Predict>
+
+<Run file="vla/02_bins.py" title="Rounding errors" />
+
+One token for every number at every time step gets long, and there is a worse problem at high control rates: neighbouring actions are nearly equal. A model can then score well by repeating the last token, and learn little. The **FAST** method first rewrites each chunk as amounts of a few smooth cosine waves, rounds those amounts, and then squeezes the result into fewer tokens. The rewriting is called a discrete cosine transform, DCT, and is also used inside JPEG pictures.
+
+<Walk n={4} src="vla/waves" caption="A gentle 50-step movement rebuilt from cosine waves." steps={[
+  { say: 'The chunk: 50 positions, rising smoothly from 0 to 20 cm.', alt: 'A dashed S-shaped curve.' },
+  { say: 'Wave 0 is flat. Its amount carries the average height.', alt: 'A flat line at 10 cm.' },
+  { say: 'Adding wave 1 gives the slope. Two numbers now follow the whole movement closely.', alt: 'A line almost on top of the dashed curve.' },
+]} />
+
+<Run file="vla/03_compress.py" title="Fifty numbers or two" />
+
+A real movement with corrections and jolts needs more waves than this smooth one. The last step of FAST, joining common runs of numbers into single tokens, is not in the program.
+
+<Turn id="vla:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The other way out is not to force actions into tokens at all. The models π0 and SmolVLA keep a vision-language model to read the scene and the sentence, and add a smaller **action expert**: a second network that produces the numbers of a chunk, continuously, guided by what the first one has read.
+
+Their action expert uses **flow matching**, a close relative of the [diffusion](/lessons/diffusion-policies) you have just met. Draw a straight line from a noise value to a demonstrated action and pick a point on it. The network learns to say which way, and how fast, to move from there. To make an action, start at noise and follow that direction in a few steps. π0 uses 10.
+
+<Term name="Flow matching">A way of making examples from noise: a network learns which direction to move, and the value is moved along it in small steps.</Term>
+
+<Run file="vla/04_flow.py" title="Following the direction" />
+
+<Walk n={5} src="vla/flow" caption="Twenty samples on the way from noise (step 0) to actions (step 10)." steps={[
+  { say: 'The start: twenty random values.', alt: 'A column of scattered dots at step 0.' },
+  { say: 'Halfway, the values have drawn together towards the middle, following the average direction.', alt: 'Twenty lines bending gently towards zero up to step 5.' },
+  { say: 'In the last steps they commit: one group goes to the left answer, one to the right.', alt: 'Lines ending in two tight groups near minus 1 and plus 1.' },
+]} />
+
+As with diffusion, one step is not enough: from pure noise the best direction points at the average, where no demonstration lies. The training is just as cheap to set up too. Draw a noise value and a time between 0 and 1, take the point that far along the line to a demonstrated action, and ask the network for the difference, action minus noise. The loss is the mean squared error of that guess. In a VLA the network also receives what the vision-language model made of the pictures and the sentence, so the same noise can flow to one action for "red" and another for "green".
+
+<Example k="3.1" title="One step along the flow" problem="A sample is at 0.30 at time 0.5. The network says the direction is +0.8 for a whole unit of time. There are 10 steps. Where is the sample next?" steps={[{ do: 'Length of one step in time', math: '1 / 10 = 0.1' }, { do: 'Movement', math: '0.8 × 0.1 = 0.08' }, { do: 'New value', math: '0.30 + 0.08 = 0.38' }]} answer="0.38 at time 0.6. Then the network is asked again from there." />
+
+Size costs time. These figures are each authors' own, measured on their own hardware and in their own way, so they are not a ranking:
+
+| Model | What the authors report |
+| --- | --- |
+| RT-1 (35 million parameters) | Runs at 3 Hz |
+| RT-2 (55 billion, its largest) | 1 to 3 Hz, from a computer in the cloud |
+| OpenVLA (7 billion) | About 6 Hz on one high-end graphics card |
+| π0 (3.3 billion) | Controls robots at up to 50 Hz by running the model about every 0.5 s and playing the chunk; a run takes 73 ms on an RTX 4090 |
+| SmolVLA (450 million) | Built to train on one graphics processor and to run on modest ones, or a CPU |
+
+Chunks explain how a slow model can drive a fast robot: one run of the network gives many actions.
+
+<Predict q="A model needs 0.5 s for one run and returns 20 actions. The robot takes 50 actions a second. Is that enough?">
+
+**No.** Twenty actions last 0.4 s, less than the 0.5 s needed to produce the next ones, so the robot would have to wait. It needs a longer chunk, a slower control rate or a faster computer.
+
+</Predict>
+
+<Example k="3.2" title="Longest safe delay" problem="A chunk has 50 actions at 50 a second. How long may one run of the model take before the robot runs out, if the next run starts when the chunk starts?" steps={[{ do: 'Time one chunk lasts', math: '50 / 50 = 1 s' }, { do: 'Limit', why: 'The next chunk must be ready before this one ends.' }]} answer="Under 1 s. And the robot then acts on a picture up to 2 s old by the end of the next chunk, so a moving object may be long gone." />
+
+Will a downloaded model work on your arm? Do not expect it to. LeRobot's page on SmolVLA says it is a base model and that fine-tuning on your own data is required, suggesting about 50 recorded episodes of your task as a start. The authors of SmolVLA list their own limits, among them that their pretraining data came from one type of robot. Your camera positions, lighting, joint ranges and table are part of what the model sees.
+
+For an SO-101 the steps are the ones you know: record a dataset, fine-tune with `lerobot-train`, run with `lerobot-rollout`, giving the same instruction text as in the recordings. Follow the current page for the exact options. **None of this was run for this course**, and training needs a graphics processor. The same precautions apply as for any trained policy: the arm moves by itself, so rest it low, clear the space, keep the power switch or plug within reach and stay clear while it returns to its start.
+
+<Turn id="vla:t3" />
+
+</Part>
+
+<Meet interview="“What is a vision-language-action model?” A policy that takes images and an instruction and outputs actions, usually built by fine-tuning a vision-language model on robot data. Then give two ways of producing actions, tokens or a flow or diffusion head, and one limit: new words do not give new movements." job="Before trusting a large model, write down which instructions, objects and places you will test it with, including some it did not train on. An instruction in words is not a safety system: put speed and joint limits in ordinary code outside the model. This safety advice is general practice and has not been checked against a safety standard.">
+
+How do you know whether any of this works on your robot? Counting successes properly is the subject of the last lesson of this module.
+
+</Meet>

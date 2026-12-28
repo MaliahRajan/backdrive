@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-1.2</text>
+<line class="axis" x1="56.0" y1="232.7" x2="624.0" y2="232.7"/>
+<text class="dim" x="48.0" y="236.7" text-anchor="end">-1</text>
+<line class="axis" x1="56.0" y1="189.3" x2="624.0" y2="189.3"/>
+<text class="dim" x="48.0" y="193.3" text-anchor="end">-0.8</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">-0.6</text>
+<line class="axis" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<text class="dim" x="48.0" y="106.7" text-anchor="end">-0.4</text>
+<line class="axis" x1="56.0" y1="59.3" x2="624.0" y2="59.3"/>
+<text class="dim" x="48.0" y="63.3" text-anchor="end">-0.2</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">0</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">500</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">1000</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">1500</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">2000</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">training iteration</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">weight</text>
+<path class="accent" d="M56.0 37.7 L198.0 37.7 L198.0 59.3 L269.0 59.3 L269.0 102.7 L340.0 102.7 L340.0 146.0 L411.0 146.0 L411.0 189.3 L482.0 189.3 L482.0 232.7 L624.0 232.7"/>
+<text class="t-accent" x="84.4" y="81.0" text-anchor="start">gentle while the gait starts</text>
+<text class="t-accent" x="382.6" y="258.7" text-anchor="start">strict once it walks</text>
+</svg>

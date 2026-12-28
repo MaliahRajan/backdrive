@@ -1,0 +1,7 @@
+ bins   width    worst error
+    8   5.00 cm    2.50 cm
+   32   1.25 cm    0.62 cm
+  256   0.16 cm    0.08 cm
+
+One wild recording at 200 cm stretches the range to -20..200.
+256 bins: worst error 0.43 cm instead of 0.08 cm

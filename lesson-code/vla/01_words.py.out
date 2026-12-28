@@ -1,0 +1,14 @@
+blocks: red at -15, green at -5, blue at 17.5 (cm)
+
+own slot for each word
+   red      shares 1.00 0.00 0.00   hand goes to  -14.9
+   green    shares 0.00 1.00 0.00   hand goes to   -5.0
+   blue     shares 0.00 0.00 1.00   hand goes to   17.4
+   scarlet  shares 0.33 0.33 0.33   hand goes to   -0.8
+   lime     shares 0.33 0.33 0.33   hand goes to   -0.8
+vectors borrowed from text
+   red      shares 1.00 0.00 0.00   hand goes to  -14.9
+   green    shares 0.00 1.00 0.00   hand goes to   -5.0
+   blue     shares 0.00 0.00 1.00   hand goes to   17.4
+   scarlet  shares 0.99 0.01 0.00   hand goes to  -14.8
+   lime     shares 0.01 0.99 0.00   hand goes to   -5.0

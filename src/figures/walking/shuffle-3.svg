@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="40.0" y1="100.0" x2="600.0" y2="100.0"/>
+<line class="line dash" x1="500.0" y1="46.0" x2="500.0" y2="100.0"/>
+<text class="dim" x="500.0" y="38.0" text-anchor="middle">goal 2 m</text>
+<rect class="soft" x="150.0" y="66" width="40" height="28" rx="8"/>
+<text class="dim" x="60.0" y="118.0" text-anchor="middle">start</text>
+<text class="t-accent" x="320.0" y="22.0" text-anchor="middle">paid metres: 1.0</text>
+<text class="dim" x="320.0" y="148.0" text-anchor="middle">forwards again: paid again for the same ground</text>
+</svg>

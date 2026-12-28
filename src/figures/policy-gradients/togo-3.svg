@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="60.0" y="52.0" text-anchor="middle">step</text>
+<text class="dim" x="60.0" y="92.0" text-anchor="middle">reward</text>
+<text class="dim" x="60.0" y="132.0" text-anchor="middle">return</text>
+<text class="dim" x="175.0" y="52.0" text-anchor="middle">1</text>
+<rect class="box" x="130" y="68" width="90" height="36" rx="8"/>
+<text x="175.0" y="90.0" text-anchor="middle">1</text>
+<text class="dim" x="295.0" y="52.0" text-anchor="middle">2</text>
+<rect class="box" x="250" y="68" width="90" height="36" rx="8"/>
+<text x="295.0" y="90.0" text-anchor="middle">1</text>
+<rect class="soft" x="250" y="110" width="90" height="36" rx="8"/>
+<text x="295.0" y="132.0" text-anchor="middle">1.90</text>
+<text class="dim" x="415.0" y="52.0" text-anchor="middle">3</text>
+<rect class="box" x="370" y="68" width="90" height="36" rx="8"/>
+<text x="415.0" y="90.0" text-anchor="middle">1</text>
+<rect class="box" x="370" y="110" width="90" height="36" rx="8"/>
+<text x="415.0" y="132.0" text-anchor="middle">1.00</text>
+<text class="dim" x="535.0" y="52.0" text-anchor="middle">4</text>
+<rect class="box" x="490" y="68" width="90" height="36" rx="8"/>
+<text x="535.0" y="90.0" text-anchor="middle">0</text>
+<rect class="box" x="490" y="110" width="90" height="36" rx="8"/>
+<text x="535.0" y="132.0" text-anchor="middle">0.00</text>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">a four-step episode that ends in a fall, discount 0.9</text>
+</svg>

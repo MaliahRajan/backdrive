@@ -1,0 +1,42 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="65.0" y="56.0" text-anchor="middle">step</text>
+<text class="dim" x="65.0" y="96.0" text-anchor="middle">reward</text>
+<text class="dim" x="65.0" y="136.0" text-anchor="middle">guess V</text>
+<text class="dim" x="65.0" y="176.0" text-anchor="middle">advantage</text>
+<text class="dim" x="165.0" y="56.0" text-anchor="middle">1</text>
+<rect class="box" x="125" y="74" width="80" height="32" rx="8"/>
+<text x="165.0" y="94.0" text-anchor="middle">1</text>
+<rect class="box" x="125" y="114" width="80" height="32" rx="8"/>
+<text x="165.0" y="134.0" text-anchor="middle">20</text>
+<rect class="soft" x="125" y="154" width="80" height="32" rx="8"/>
+<text x="165.0" y="174.0" text-anchor="middle">-14.24</text>
+<text class="dim" x="265.0" y="56.0" text-anchor="middle">2</text>
+<rect class="box" x="225" y="74" width="80" height="32" rx="8"/>
+<text x="265.0" y="94.0" text-anchor="middle">1</text>
+<rect class="box" x="225" y="114" width="80" height="32" rx="8"/>
+<text x="265.0" y="134.0" text-anchor="middle">18</text>
+<rect class="box" x="225" y="154" width="80" height="32" rx="8"/>
+<text x="265.0" y="174.0" text-anchor="middle">-13.88</text>
+<text class="dim" x="365.0" y="56.0" text-anchor="middle">3</text>
+<rect class="box" x="325" y="74" width="80" height="32" rx="8"/>
+<text x="365.0" y="94.0" text-anchor="middle">1</text>
+<rect class="box" x="325" y="114" width="80" height="32" rx="8"/>
+<text x="365.0" y="134.0" text-anchor="middle">15</text>
+<rect class="box" x="325" y="154" width="80" height="32" rx="8"/>
+<text x="365.0" y="174.0" text-anchor="middle">-12.47</text>
+<text class="dim" x="465.0" y="56.0" text-anchor="middle">4</text>
+<rect class="box" x="425" y="74" width="80" height="32" rx="8"/>
+<text x="465.0" y="94.0" text-anchor="middle">1</text>
+<rect class="box" x="425" y="114" width="80" height="32" rx="8"/>
+<text x="465.0" y="134.0" text-anchor="middle">9</text>
+<rect class="box" x="425" y="154" width="80" height="32" rx="8"/>
+<text x="465.0" y="174.0" text-anchor="middle">-7.85</text>
+<text class="dim" x="565.0" y="56.0" text-anchor="middle">5</text>
+<rect class="box" x="525" y="74" width="80" height="32" rx="8"/>
+<text x="565.0" y="94.0" text-anchor="middle">0</text>
+<rect class="box" x="525" y="114" width="80" height="32" rx="8"/>
+<text x="565.0" y="134.0" text-anchor="middle">3</text>
+<rect class="box" x="525" y="154" width="80" height="32" rx="8"/>
+<text x="565.0" y="174.0" text-anchor="middle">-3.00</text>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">the critic's guesses, a fall at step 5, and lambda 0.95</text>
+</svg>

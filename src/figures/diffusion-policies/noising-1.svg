@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="206.0" y="40.9" width="17" height="139.1" rx="2"/>
+<rect class="soft" x="415.0" y="46.4" width="17" height="133.6" rx="2"/>
+<line class="line" x1="30.0" y1="180.0" x2="610.0" y2="180.0"/>
+<text class="dim" x="35.0" y="198.0" text-anchor="middle">-3</text>
+<text class="dim" x="130.0" y="198.0" text-anchor="middle">-2</text>
+<text class="dim" x="225.0" y="198.0" text-anchor="middle">-1</text>
+<text class="dim" x="320.0" y="198.0" text-anchor="middle">0</text>
+<text class="dim" x="415.0" y="198.0" text-anchor="middle">1</text>
+<text class="dim" x="510.0" y="198.0" text-anchor="middle">2</text>
+<text class="dim" x="605.0" y="198.0" text-anchor="middle">3</text>
+<text class="t-accent" x="320.0" y="220.0" text-anchor="middle">noise level 0: 1.00 of the clean action is left</text>
+</svg>

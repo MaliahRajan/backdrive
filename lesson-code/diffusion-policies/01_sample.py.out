@@ -1,0 +1,11 @@
+demonstrations: 5 pass left, 5 pass right
+steps   left  post  right
+    1      0    20      0
+    2      4    11      5
+    4      8     2     10
+   10      8     0     12
+   50      8     0     12
+
+demonstrations: 2 pass left, 8 pass right
+    1      0     0     20    average action +0.60
+   10      1     0     19    average action +0.91

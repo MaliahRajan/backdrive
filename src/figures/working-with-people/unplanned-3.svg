@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="20" width="600" height="150" rx="8"/>
+<rect class="soft" x="60" y="60" width="90" height="70" rx="8"/>
+<text x="105.0" y="99.0" text-anchor="middle">robot</text>
+<line class="line" x1="150.0" y1="95.0" x2="270.0" y2="95.0"/>
+<circle class="fill-accent" cx="270.0" cy="95.0" r="9"/>
+<circle class="box" cx="310.0" cy="95.0" r="16"/>
+<text class="dim" x="310.0" y="140.0" text-anchor="middle">hand</text>
+<text class="dim" x="320.0" y="196.0" text-anchor="middle">the robot has stopped, and the hand keeps coming</text>
+</svg>

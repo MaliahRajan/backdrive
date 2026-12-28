@@ -115,11 +115,12 @@ test('lab robot-model: comparing the file with the real arm reports the gap', as
   await expect(el.locator('#mdlu-status')).toContainText(/mm from the real one|hands agree/);
 });
 
-test('lab walking: rewarding only speed picks the shuffle', async ({ page }) => {
-  const el = await lab(page, 'walking');
-  await expect(el.locator('#rw-status')).toContainText('towards walking');
-  await el.locator('#rw-zero').click();
-  await expect(el.locator('#rw-status')).not.toContainText('towards walking');
+test('lab walking: paying forward movement only picks the shuffle', async ({ page }) => {
+  const el = await lab(page, 'rl-reward', 'walking');
+  await el.locator('#rlr-progress [data-v="forward"]').click();
+  await el.locator('#rlr-weight [data-v="5"]').click();
+  await el.locator('#rlr-go').click();
+  await expect(el.locator('#rlr-status')).toContainText('shuffle');
 });
 
 test('lab s2r-deploy: a swapped input sends the joint out of control', async ({ page }) => {

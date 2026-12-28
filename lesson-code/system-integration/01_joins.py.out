@@ -1,0 +1,11 @@
+units  frame  fresh   target     result
+no     no     no       300.00 m   misses
+no     no     yes      200.00 m   misses
+no     yes    no       300.10 m   misses
+no     yes    yes      200.10 m   misses
+yes    no     no         0.30 m   picks up
+yes    no     yes        0.20 m   misses
+yes    yes    no         0.40 m   misses
+yes    yes    yes        0.30 m   picks up
+
+the lucky setting once the robot stands still: 0.20 m

@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 160 of 173 lessons pass · 2 short drafts · 0 failing · 11 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 173 of 173 lessons pass · 0 short drafts · 0 failing · 0 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -231,10 +231,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 3 | GPU simulation | `gpu-simulation` | passes |
 | 4 | The reinforcement learning loop | `rl-loop` | passes |
 | 5 | Value functions and Q-learning | `value-functions` | passes |
-| 6 | Policy gradients | `policy-gradients` | not started |
-| 7 | PPO | `ppo` | not started |
-| 8 | Reward design | `walking` | short draft |
-| 9 | Motion imitation | `motion-imitation` | not started |
+| 6 | Policy gradients | `policy-gradients` | passes |
+| 7 | PPO | `ppo` | passes |
+| 8 | Reward design | `walking` | passes |
+| 9 | Motion imitation | `motion-imitation` | passes |
 | 10 | Domain randomisation | `domain-randomisation` | passes |
 | 11 | Sim to real | `sim-to-real` | passes |
 | 12 | Running a policy on board | `onnx` | passes |
@@ -247,17 +247,17 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 2 | Robot datasets | `datasets` | passes |
 | 3 | Behaviour cloning | `lerobot` | passes |
 | 4 | Action chunking | `action-chunking` | passes |
-| 5 | Diffusion policies | `diffusion-policies` | not started |
-| 6 | Vision-language-action models | `vla` | not started |
-| 7 | World models | `world-models` | not started |
-| 8 | Evaluating a policy | `policy-evaluation` | not started |
+| 5 | Diffusion policies | `diffusion-policies` | passes |
+| 6 | Vision-language-action models | `vla` | passes |
+| 7 | World models | `world-models` | passes |
+| 8 | Evaluating a policy | `policy-evaluation` | passes |
 
 ## Whole robots
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Working next to people | `working-with-people` | not started |
-| 2 | Risk assessment and standards | `risk-standards` | not started |
-| 3 | Putting a system together | `system-integration` | not started |
-| 4 | Capstone: a robot that does a job | `capstone` | not started |
-| 5 | A whole robot | `microduck` | short draft |
+| 1 | Working next to people | `working-with-people` | passes |
+| 2 | Risk assessment and standards | `risk-standards` | passes |
+| 3 | Putting a system together | `system-integration` | passes |
+| 4 | Capstone: a robot that does a job | `capstone` | passes |
+| 5 | A whole robot | `microduck` | passes |

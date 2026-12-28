@@ -1,0 +1,5 @@
+only an effort penalty            best: stand still        return    0.0
+plus progress towards the goal    best: walk slowly        return    1.8
+pay forward movement only         best: shuffle            return   21.0
+plus a penalty for each second    best: throw itself over  return    0.1
+plus a fall penalty and a goal    best: walk fast          return   -6.8

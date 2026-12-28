@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="320.0" y="20.0" text-anchor="middle">largest foot miss with position servos in MuJoCo</text>
+<text x="12.0" y="53.0" text-anchor="start">gain 2, cycle 1.0 s</text>
+<rect class="fill-accent" x="220" y="36" width="324.0" height="24" rx="3"/>
+<text class="dim" x="552.0" y="53.0" text-anchor="start">7.2 cm</text>
+<text x="12.0" y="93.0" text-anchor="start">gain 10, cycle 1.0 s</text>
+<rect class="fill-accent" x="220" y="76" width="157.5" height="24" rx="3"/>
+<text class="dim" x="385.5" y="93.0" text-anchor="start">3.5 cm</text>
+<text x="12.0" y="133.0" text-anchor="start">gain 50, cycle 1.0 s</text>
+<rect class="fill-accent" x="220" y="116" width="81.0" height="24" rx="3"/>
+<text class="dim" x="309.0" y="133.0" text-anchor="start">1.8 cm</text>
+<text x="12.0" y="173.0" text-anchor="start">gain 10, cycle 0.5 s</text>
+<rect class="fill-accent" x="220" y="156" width="297.0" height="24" rx="3"/>
+<text class="dim" x="525.0" y="173.0" text-anchor="start">6.6 cm</text>
+</svg>

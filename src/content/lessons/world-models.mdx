@@ -1,0 +1,230 @@
+---
+full: true
+title: "World"
+em: "models"
+summary: "Learn what happens next from recordings, practise inside that imitation of the world, and find out where it lies."
+minutes: 45
+parts:
+  - { title: "Learning what happens next", goal: "Fit a model that predicts the next state from the state and the action, and say where it can be trusted." }
+  - { title: "Practising inside the model", goal: "Search for a controller in the model and explain why the best one there can fail outside." }
+  - { title: "Keeping the dream honest", goal: "Describe the loop of trying, adding data and refitting, and name what large world models add." }
+remember:
+  - "A world model predicts what comes next from what is now and what you do."
+  - "It can be right everywhere you have data and badly wrong elsewhere."
+  - "A search inside a model seeks out its mistakes, if they look good."
+  - "Try in reality, add what happened, fit again."
+recap:
+  - { head: "Model", points: ["State and action in", "Next state out", "Fitted to recordings"] }
+  - { head: "Practice", points: ["Cheap, safe trials", "Model errors add up", "The search exploits them"] }
+  - { head: "Loop", points: ["Act for real", "Refit on the new data", "Keep imagined runs short"] }
+glossary:
+  - { term: "World model", def: "A learned model that predicts what will happen next, given the present situation and an action." }
+  - { term: "Model exploitation", def: "A search or a learner finding behaviour that scores well only because the model is wrong there." }
+  - { term: "Latent state", def: "A short list of numbers that a model learns to use in place of the raw observation, keeping what matters for prediction." }
+tryIt:
+  need: ["Python 3 with NumPy (pip install numpy)", "The programs on this page, with _world.py saved beside them"]
+  look: ["In _world.py change LIMIT to 1.5 and predict what the gentle data now misses", "In 03_loop.py start with record(8) and count the rounds needed"]
+watch:
+  - { title: "Mastering Atari with Discrete World Models: DreamerV2 | Paper Explained", url: "https://www.youtube.com/watch?v=7uM3EEamJvY", by: "Bits Of Deep Learning", note: "By its title, a walk through one world-model method on video games. A third-party explanation, not watched in full for this course." }
+links:
+  - { title: "World Models (Ha and Schmidhuber)", url: "https://arxiv.org/abs/1803.10122", note: "A model learned from pictures, and a small controller trained inside it." }
+  - { title: "DreamerV3: Mastering diverse domains through world models (Hafner and others)", url: "https://arxiv.org/abs/2301.04104", note: "An agent that learns its behaviour from imagined futures." }
+  - { title: "DayDreamer: world models for physical robot learning (Wu and others)", url: "https://arxiv.org/abs/2206.14176", note: "The same idea run on real robots without a simulator." }
+  - { title: "When to Trust Your Model (Janner and others)", url: "https://arxiv.org/abs/1906.08253", note: "Short imagined runs as a defence against model mistakes." }
+  - { title: "PETS: deep reinforcement learning with probabilistic dynamics models (Chua and others)", url: "https://arxiv.org/abs/1805.12114", note: "Several models that show how unsure they are, used for planning." }
+---
+
+A cart sits on a rail. A motor pushes it, and it has to stop at a mark one metre away. You want to tune the controller, but every trial means running to the far end, resetting and hoping nothing breaks.
+
+Suppose the computer could learn, from a few recordings, how the cart behaves. Then you could try a thousand controllers in the imitation, in a second, and only run the winner. Try it, and keep an eye on the difference between the two worlds.
+
+<Lab id="pol-world" title="Try it first: dream, then drive" note="A made-up cart, calculated in your browser. The push is the gain kp times the distance left, minus the braking gain kd times the speed. Both models were fitted to made-up recordings by the lesson's program." />
+
+Some controllers behave the same in both. Others are superb in the model and poor on the cart. The difference is not bad luck.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+In the [reinforcement learning loop](/lessons/rl-loop) an agent acts and the environment answers with an observation. A **world model** is a learned stand-in for that answer: given the present state and an action, it predicts the next state.
+
+<Term name="World model">A learned model that predicts what will happen next, given the present situation and an action.</Term>
+
+<Walk n={1} src="world-models/step" caption="One step inside a world model." steps={[
+  { say: 'Start with the state, here position and speed, and an action, here the push.', alt: 'A chain of three boxes with the first shaded.' },
+  { say: 'The model predicts how they change.', alt: 'The world model box is shaded.' },
+  { say: 'Feed the prediction back in with a new action. Chaining steps like this gives an imagined run.', alt: 'The next state box is shaded.' },
+]} />
+
+A simulator such as [MuJoCo](/lessons/mujoco) is also a model of the world, but people write its rules. A world model gets its rules from data. To fit one, record many moments: the push, the speed, and how fast the speed changed. Then choose numbers that make the predictions match, by least squares.
+
+You must still choose what the model may combine. Here it may use the push, the speed, and two bends that only matter for pushes beyond 3 in either direction. This is a generous head start: we placed the bends exactly where this made-up motor stops giving more. On a real robot you would not know the place, and would need a more flexible model and more data. The file the programs share:
+
+```python
+"""A cart on a rail, a model of it learned from recordings, and a controller to try in both.
+
+The push u is an acceleration asked of the motor, in m/s². The real motor gives at most 3."""
+import numpy as np
+
+DT, STEPS, LIMIT, DRAG = 0.05, 60, 3.0, 0.5
+
+
+def real(x, v, u):
+    """One step of the real cart. The model never sees these three lines."""
+    a = np.clip(u, -LIMIT, LIMIT) - DRAG * v
+    v = v + DT * a
+    return x + DT * v, v
+
+
+def features(u, v):
+    """What the model is allowed to combine: the push, the speed, and bends at 3 and -3."""
+    u, v = np.ravel(u), np.ravel(v)
+    return np.stack([u, v, np.maximum(u - 3, 0), np.maximum(-u - 3, 0)], 1)
+
+
+def record(size, n=400, seed=0):
+    """n random pushes of up to `size`, each from a random speed, with the measured change."""
+    rng = np.random.default_rng(seed)
+    u, v = rng.uniform(-size, size, n), rng.uniform(-1.5, 1.5, n)
+    change = (real(0, v, u)[1] - v) / DT + rng.normal(0, 0.05, n)
+    return features(u, v), change
+
+
+def fit(data):
+    """Least squares. A feature that is zero in every recording gets the weight zero."""
+    return np.linalg.lstsq(data[0], data[1], rcond=None)[0]
+
+
+def model(w):
+    """A step function like `real`, made from the fitted weights."""
+    def step(x, v, u):
+        v = v + DT * float(features(u, v)[0] @ w)
+        return x + DT * v, v
+    return step
+
+
+def drive(step, kp, kd):
+    """Go from 0 to the mark at 1 m with push = kp * (1 - x) - kd * v.
+
+    Returns the positions and the average distance from the mark in metres."""
+    x = v = 0.0
+    xs = [x]
+    for _ in range(STEPS):
+        x, v = step(x, v, kp * (1 - x) - kd * v)
+        xs.append(float(x))
+    return xs, float(np.mean([abs(1 - p) for p in xs[1:]]))
+
+
+KPS, KDS = [2, 4, 8, 16, 32, 64], [2, 4, 6, 8, 12, 16]
+
+
+def best(step):
+    """Try every pair of gains in the given world and return the best one."""
+    return min(((kp, kd) for kp in KPS for kd in KDS), key=lambda g: drive(step, *g)[1])
+```
+
+`np.linalg.lstsq` is NumPy's least-squares solver. `best` tries every pair of gains and keeps the one with the smallest average distance from the mark.
+
+<Predict q="The gentle recordings contain pushes of at most 2. The motor can give at most an acceleration of 3 m/s². What will a model fitted to them predict for a push of 8?">
+
+**A change of about 8.** Nothing in the data hints at a limit. The bends are zero in every recording, so their weights stay zero and the straight line simply continues.
+
+</Predict>
+
+<Run file="world-models/01_fit.py" title="Two models of one cart" />
+
+<Figure n={2} src="world-models/fit-gentle" alt="Dots between pushes of -2 and 2 lie on a straight line, which the model continues to 8. The dashed real motor flattens at 3." caption="The model agrees with every dot, and is wrong where there are none." />
+
+<Figure n={3} src="world-models/fit-hard" alt="Dots across the whole range of pushes show the motor flattening at 3, and the model follows them." caption="The same code with data that reaches the limit." />
+
+The gentle model is not sloppy. Test it on fresh gentle pushes and it will look excellent. An error measured where the data came from says nothing about places it never visited, the same trap as [distribution shift](/lessons/lerobot) in copying.
+
+There are two ways to test such a model. A **one-step** test gives it a real state and action and compares the predicted next state with what really came next. An **imagined run** test gives it only the start and the actions, and lets it feed on its own predictions. The first is what training makes small. The second is what you rely on when you practise inside, and it can be much worse, so measure it separately, on recordings the fit never saw.
+
+It also matters which actions were recorded. If a person only ever pushed gently, or a controller always braked in the same way, the model has no means of telling what would have happened otherwise. Good recordings for a world model are deliberately varied, within what is safe for the machine.
+
+<Example k="1.1" title="One imagined step" problem="The speed is 1 m/s and the push is 2. The fitted weights are 1.0 for push and -0.5 for speed. A step lasts 0.05 s. What speed does the model predict next?" steps={[{ do: 'Change each second', math: '1.0 × 2 + (-0.5) × 1 = 1.5' }, { do: 'Change in one step', math: '1.5 × 0.05 = 0.075' }, { do: 'New speed', math: '1 + 0.075' }]} answer="1.075 m/s." />
+
+<Turn id="world-models:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Now practise inside. Our learner is modest: it tries 36 pairs of gains in the model and keeps the best. Large systems train a neural network policy on imagined runs instead, but the idea is the same.
+
+The score of a controller is the average distance from the mark over three seconds, so it rewards getting there early and staying. Each trial in the model is 60 small calculations. Trying all 36 pairs takes well under a second, moves nothing and breaks nothing. That is the whole attraction.
+
+<Predict q="The search runs in the gentle model, where any push can be had. Will it prefer cautious gains or violent ones?">
+
+**Violent ones.** In the model a gain of 64 asks for a push of 64 and gets it, so the cart reaches the mark almost at once. The search has no reason to hold back.
+
+</Predict>
+
+<Run file="world-models/02_dream.py" title="Best in the dream" />
+
+The gentle model promises an average miss of 4.3 cm. The cart delivers 22.4 cm and runs 26 cm past the mark. The hard-data model promises 18.3 cm, gets 18.2 cm, and its controller is the better of the two on the cart.
+
+<Walk n={4} src="world-models/bolder" caption="Three controllers in the gentle model (orange) and on the cart (blue)." steps={[
+  { say: 'Gains 4 and 2: modest pushes. The two curves almost agree.', alt: 'Two curves nearly on top of each other.' },
+  { say: 'Gains 16 and 8: bolder. The model is now clearly more optimistic than the cart.', alt: 'The orange curve reaches the mark well before the blue one.' },
+  { say: 'Gains 64 and 8, the winner in the model: a different world. The cart is late and then overshoots.', alt: 'The orange curve jumps to the mark in half a second; the blue one overshoots to 1.26.' },
+]} />
+
+The first push of each controller explains it. It equals the push gain, since the cart starts 1 m away at rest: 4, 16 or 64. The motor gives at most 3. The further the request goes beyond what was recorded, the more of it exists only in the model.
+
+The search did not merely stumble on a mistake. It **selected** for it: the controllers that rely most on the imaginary strength scored best. This is **model exploitation**.
+
+<Term name="Model exploitation">A search or a learner finding behaviour that scores well only because the model is wrong there.</Term>
+
+<Figure n={5} src="world-models/dream-hard" alt="The same gains in the hard-data model: the imagined and real paths lie on top of each other." caption="The same gains in the model that saw hard pushes. No surprise now, though the controller is still poor." />
+
+Errors also pile up with time. Each imagined step starts from the last imagined state, so a small error becomes the input to the next prediction. After sixty steps the imagined cart can be somewhere the real one never goes. One way to limit this is to imagine only short runs, each starting from a state that was really recorded. The paper by Janner and others studies this and reports that short runs like these avoid the usual pitfalls.
+
+A model can also be used without a fixed controller. At every step, imagine many possible action sequences, pick the best, carry out only its first action, and plan again from what you then measure. That is [model predictive control](/lessons/mpc) with a learned model, and it is how PETS acts. Fresh measurements keep pulling the plan back to reality, but the planner can still be fooled in the way our search was.
+
+<Example k="2.1" title="A small error, many steps" problem="A model's speed is wrong by 0.01 m/s after each step, always the same way, and nothing corrects it. How large is the speed error after 20 steps of 0.05 s, and roughly how far off can the position be?" steps={[{ do: 'Speed error', math: '20 × 0.01 = 0.2 m/s' }, { do: 'Average error over that time, about half', math: '0.1 m/s' }, { do: 'Position error', math: '0.1 m/s × 1 s = 0.1 m' }]} answer="About 10 cm after one second. Twice as long gives about four times the position error." />
+
+<Turn id="world-models:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The failed run is not wasted. While the cart was disappointing you, it was pushed harder than in any recording, which is just the data the model lacked. Add it, fit again, search again.
+
+<Predict q="One failed run with the gain of 64 is added to 400 gentle recordings. Will one extra run of 60 moments be enough to teach the model the limit?">
+
+**Here, yes.** The model already has the right shape available, a bend at 3, and the failed run pushed far beyond it in both directions. With a more complicated world, many rounds may be needed.
+
+</Predict>
+
+<Run file="world-models/03_loop.py" title="Try, add, refit" />
+
+<Walk n={6} src="world-models/loop" caption="The same three rounds. Orange is the prediction, blue the cart." steps={[
+  { say: 'Round 1: a bold controller. Prediction and reality part company.', alt: 'Two very different curves.' },
+  { say: 'Round 2: the refitted model knows the limit. It picks other gains, and the cart does what was predicted.', alt: 'Two curves on top of each other, with little overshoot.' },
+  { say: 'Round 3: the same choice again. The loop has settled.', alt: 'The same pair of curves.' },
+]} />
+
+This loop, act, record, refit, practise, is the heart of methods such as **Dreamer**. Its world model and its behaviour are learned as experience comes in: the policy improves on imagined futures, then acts for real and supplies new data. The DayDreamer authors ran it directly on robots with no simulator, and report that a four-legged robot learned to stand and walk in about an hour. That is their robot and their set-up, with their safety arrangements, not a promise for yours.
+
+Our cart had two numbers of state. A camera gives hundreds of thousands. Predicting every pixel would waste effort on shadows and wallpaper, so large world models first squeeze each picture into a short list of learned numbers, and predict in those.
+
+<Term name="Latent state">A short list of numbers that a model learns to use in place of the raw observation, keeping what matters for prediction.</Term>
+
+Ha and Schmidhuber did this with a network that compresses pictures, a second that predicts the next latent state, and a very small controller. In one experiment the controller was trained entirely inside the model's imagined game and then moved back to the original. They also found that it could learn to cheat the imagined game, and made the dream more uncertain to make that harder. The DreamerV3 paper compares itself with world-model agents that use [transformers](/lessons/transformers) as the predictor, so that design exists too.
+
+Models can also admit doubt. The PETS method trains several models that each give a spread of possible next states, and judges a plan by its average result across them. How much the models disagree also shows where the data has not settled the matter. Our least-squares fit would not do this by itself: it extends the straight line with complete confidence.
+
+<Example k="3.1" title="Do the models agree?" problem="Five models predict the speed change for one push as 3.0, 3.1, 2.9, 3.0 and 3.0, and for another push as 3.2, 5.1, 6.8, 4.0 and 7.9. Which prediction would you trust?" steps={[{ do: 'Spread of the first', math: '3.1 - 2.9 = 0.2' }, { do: 'Spread of the second', math: '7.9 - 3.2 = 4.7' }]} answer="The first. The second is a warning to collect data there before relying on it. Agreement alone is not proof, since models can share a mistake." />
+
+World models are one of two ways to get cheap practice. A hand-written simulator needs someone to describe the physics but works before the robot has moved. A learned model needs data first but can pick up effects nobody wrote down. Either way, the last word belongs to the real robot.
+
+<Turn id="world-models:t3" />
+
+</Part>
+
+<Meet interview="“What is a world model, and what can go wrong?” A learned predictor of the next state from state and action, used to plan or train; errors grow over long imagined runs, and an optimiser seeks out the places where the model is too generous." job="Before running a controller that was chosen inside a model, compare the pushes it asks for with the range in the recordings. Limit speed, force and travel in ordinary code that does not depend on the model, and make the first real run with someone at the power switch or plug. This safety advice is general practice and has not been checked against a safety standard. Nothing here was run on a robot.">
+
+The same suspicion serves for any learned part of a robot: ask what data it saw, and what happens outside it.
+
+</Meet>

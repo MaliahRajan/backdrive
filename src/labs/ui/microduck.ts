@@ -1,12 +1,6 @@
 import { html, seg, onSeg } from '../dom';
+import { parts } from '../logic/who-tick';
 
-const parts = [
-  { id: 'sense', name: 'Read sensors', ms: 3, note: 'Positions from the servos and orientation from the IMU.' },
-  { id: 'obs', name: 'Build observation', ms: 0.5, note: 'Pack readings, your command and the last action into 61 numbers.' },
-  { id: 'policy', name: 'Run policy', ms: 2, note: 'ONNX Runtime turns 61 numbers into joint targets.' },
-  { id: 'safety', name: 'Safety check', ms: 0.5, note: 'The safety layer decides what is actually allowed.' },
-  { id: 'act', name: 'Write targets', ms: 1.5, note: 'Goal positions go back out on the servo bus.' },
-];
 const faults: Record<string, { at: string; text: string }> = {
   none: { at: '', text: 'The tick finished with time to spare. The loop sleeps, then does it again 50 times a second.' },
   imu: { at: 'sense', text: 'The IMU board does not answer, so the whole combined read fails. With no sensor data the loop does not run the policy; it holds the last pose.' },

@@ -1,0 +1,4 @@
+training step     1: squared error of the noise guess 1.189
+training step   500: squared error of the noise guess 0.303
+training step  8000: squared error of the noise guess 0.230
+20 samples from the trained network: 10 left, 0 post, 10 right

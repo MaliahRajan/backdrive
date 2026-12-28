@@ -25,7 +25,7 @@ glossary:
   - { term: "Blocking", def: "When one job makes others wait until it has finished." }
 tryIt:
   need: ["Python 3, no extra packages", "The three programs shown on this page"]
-  look: ["Find the longest period that still stops within 2 cm of the mark", "Make the camera job 0.05 s and see how much the single loop recovers"]
+  look: ["Find the longest period below which every period stops within 2 cm of the mark", "Make the camera job 0.05 s and see how much the single loop recovers"]
 watch:
   - { title: "What Makes a Machine a Robot? Sense, Think, Act and Autonomy", url: "https://www.youtube.com/watch?v=5c6v3pnE8l0", by: "HSM Learning", note: "The same three words, with more examples of autonomy." }
 links:
@@ -34,7 +34,7 @@ links:
   - { title: "University Physics, speed", url: "https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed", note: "Where speed times time comes from." }
 ---
 
-Your wall robot stopped neatly in the last lesson. Now you want it to be quicker, so you double its speed and change nothing else. It stops later than you asked. You push the speed higher and it hits the wall, running a rule that was fine a minute ago.
+Your wall robot stopped neatly in the last lesson. Now you want it to be quicker, so you double its speed and change nothing else. It stops later than you asked. You push the speed higher and it stops later still. Add a short delay before the motors react, and it hits the wall.
 
 The rule did not change. What changed is how far the robot gets between one look and the next.
 
@@ -118,7 +118,7 @@ The distance covered between readings is simply **speed × period**. Here that i
 
 <Run file="sense-think-act/01_period.py" title="The same robot with five loop periods" />
 
-<Figure n={4} src="sense-think-act/period" alt="Gap left to the wall against seconds between readings. The line is jagged, stays near 30 cm for short periods and drops to zero for long ones." caption="Gap left at 40 cm/s. The jagged shape is the luck of where readings fall. The floor under the teeth keeps falling." />
+<Figure n={4} src="sense-think-act/period" alt="Gap left to the wall against seconds between readings. The line is jagged, stays near 30 cm for short periods and drops to zero for long ones." caption="Gap left at 40 cm/s. The jagged shape is the luck of where readings fall. The lowest points of the zigzag keep getting lower." />
 
 There is a second delay hiding here. Reading is not the same as acting. The sensor takes time to measure, the program takes time to decide and the motors take time to respond. The total from the world changing to the robot doing something about it is called **latency**.
 

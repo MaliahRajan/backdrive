@@ -29,7 +29,7 @@ for i, (lo, hi, mark, words) in enumerate([
         f.arrow(x, 120, x, 74, "accent"); f.text(x, 138, "test here", "t-accent")
     f.text(320, 162, words, "dim"); f.save(f"fault-finding/halve-{i}")
 
-log = [("1", "wheel dead", "nothing yet", ""), ("2", "swapped motor leads to left side", "right motor turns", "motor fine"), ("3", "swapped driver channel", "fault moved with channel", "driver"), ("4", "refit driver, retest both wheels", "both turn", "fixed")]
+log = [("1", "wheel dead", "nothing yet", ""), ("2", "swapped motor leads to left side", "right motor turns", "motor fine"), ("3", "left motor on right output", "it stays still", "driver side"), ("4", "push driver connection home", "both wheels turn", "fixed")]
 for i in range(1, 5):
     f = Fig(640, 220)
     for x, h in [(40, "#"), (70, "change made"), (330, "what happened"), (530, "learned")]:

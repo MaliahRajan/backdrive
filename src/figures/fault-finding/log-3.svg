@@ -15,7 +15,7 @@
 <text class="dim" x="530.0" y="102.0" text-anchor="start">motor fine</text>
 <rect class="soft" x="20" y="122" width="600" height="34" rx="6"/>
 <text x="40.0" y="144.0" text-anchor="start">3</text>
-<text class="dim" x="70.0" y="144.0" text-anchor="start">swapped driver channel</text>
-<text class="dim" x="330.0" y="144.0" text-anchor="start">fault moved with channel</text>
-<text class="dim" x="530.0" y="144.0" text-anchor="start">driver</text>
+<text class="dim" x="70.0" y="144.0" text-anchor="start">left motor on right output</text>
+<text class="dim" x="330.0" y="144.0" text-anchor="start">it stays still</text>
+<text class="dim" x="530.0" y="144.0" text-anchor="start">driver side</text>
 </svg>

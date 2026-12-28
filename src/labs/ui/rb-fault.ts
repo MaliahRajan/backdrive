@@ -33,7 +33,7 @@ export default function mount(el: HTMLElement) {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-b]');
     if (!b || solved) return;
     const [broken, loose] = rounds[round]!;
-    if (Number(b.dataset.b) !== broken) return say(`Not the ${CHAIN[Number(b.dataset.b)]}. Test some more.`, 'bad');
+    if (Number(b.dataset.b) !== broken) return say(`Not the ${CHAIN[Number(b.dataset.b)]}. A wrong guess counts as a test: ${++tests} so far.`, 'bad');
     solved = true;
     last = { correct: true, tests, loose };
     say(`Yes: the ${CHAIN[broken]}${loose ? ', a loose contact' : ''}, found in ${tests} tests.`, 'good');

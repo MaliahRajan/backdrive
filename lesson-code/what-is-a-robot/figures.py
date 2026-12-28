@@ -50,10 +50,10 @@ for i, (hot, words) in enumerate(steps, 1):
     f.text(320, 112, words, "dim")
     f.save(f"what-is-a-robot/signal-{i}")
 
-machines = [("toaster", True, False, False), ("radio-control car", False, False, True), ("washing machine", True, True, True), ("vacuum robot", True, True, True)]
+machines = [("toaster", True, False, True), ("radio-control car", False, False, True), ("washing machine", True, True, True), ("vacuum robot", True, True, True)]
 for i in range(1, len(machines) + 1):
     f = Fig(640, 220)
-    for x, head in [(280, "senses"), (400, "decides"), (520, "moves itself")]:
+    for x, head in [(280, "senses"), (400, "decides"), (520, "moves something")]:
         f.text(x, 28, head, "dim")
     for row, (name, *marks) in enumerate(machines[:i]):
         y = 52 + row * 42

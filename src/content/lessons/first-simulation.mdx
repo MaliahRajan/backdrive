@@ -26,7 +26,7 @@ glossary:
   - { term: "Differential drive", def: "Steering by turning two wheels on either side at different speeds." }
 tryIt:
   need: ["Python 3, no extra packages", "The three programs shown on this page"]
-  look: ["Run 02_speed_up.py with 10 000 steps", "Find wheel speeds that drive a full circle in 2 seconds"]
+  look: ["Run 02_speed_up.py with 1000 steps", "Find wheel speeds that drive a full circle in 2 seconds"]
 watch:
   - { title: "Modeling Engineered Systems Lecture 4: Euler Integration", url: "https://www.youtube.com/watch?v=4ZZqU_Gkr50", by: "Northwestern Robotics", note: "The same adding up of steps, with the mathematics behind it." }
 links:
@@ -35,7 +35,7 @@ links:
   - { title: "Modern Robotics, by Lynch and Park", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "Its chapter on wheeled mobile robots treats two-wheel steering properly." }
 ---
 
-A real robot takes money to build and breaks when your program is wrong. A simulated one costs nothing, never hurts anyone and can be reset in an instant. Most robot software meets a simulator long before it meets a motor.
+A real robot takes money to build and breaks when your program is wrong. A simulated one costs almost nothing to break, never hurts anyone and can be reset in an instant. Most robot software meets a simulator long before it meets a motor.
 
 A simulator sounds like something large and clever. Its heart is a loop you can write in six lines. Try one first.
 
@@ -57,7 +57,7 @@ That slice is the **timestep**, usually written dt, where the d stands for "a sm
 
 To follow the robot, keep one number, its position, and add to it once per step.
 
-position = position + speed × dt
+new position = old position + speed × dt
 
 <Predict q="The robot starts at 0, moves at 0.5 m/s, and dt is 0.5 s. Where is it after four steps?">
 
@@ -95,8 +95,8 @@ A real robot cannot jump from standing still to 0.5 m/s. Its motors push, and by
 
 The same trick handles it. Speed is now a number you keep and add to, exactly as position is.
 
-speed = speed + acceleration × dt
-position = position + speed × dt
+new speed = old speed + acceleration × dt
+new position = old position + speed × dt
 
 <Figure n={2} src="first-simulation/update" alt="A diagram of one time step: the speed is updated from the acceleration, then the position from the speed, then the next step begins." caption="One step of the simulator. The order matters: speed first, then position." />
 

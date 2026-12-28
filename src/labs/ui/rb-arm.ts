@@ -10,11 +10,11 @@ export default function mount(el: HTMLElement) {
   const read = (): Arm => ({ mass: num('#rba-mass'), length: num('#rba-length'), angle: num('#rba-angle') });
   const paint = () => {
     const arm = read(), need = armTorque(arm), holds = need <= ARM_LIMIT;
-    const a = ((holds ? arm.angle : -75) * Math.PI) / 180, r = arm.length * 600;
-    const x = 80 + r * Math.cos(a), y = 130 - r * Math.sin(a) * 0.45;
-    $('#rba-view').innerHTML = `<svg viewBox="0 0 360 250" role="img" aria-label="${holds ? 'The arm holds the load' : 'The arm drops the load'}">
-      <rect class="box" x="50" y="90" width="30" height="100" rx="4"/><line class="accent" x1="80" y1="130" x2="${x}" y2="${y}"/>
-      <circle class="box" cx="80" cy="130" r="9"/><circle class="soft" cx="${x}" cy="${y}" r="${8 + arm.mass * 8}"/></svg>`;
+    const a = ((holds ? arm.angle : -40) * Math.PI) / 180, r = arm.length * 400;
+    const x = 80 + r * Math.cos(a), y = 180 - r * Math.sin(a);
+    $('#rba-view').innerHTML = `<svg viewBox="0 0 360 300" role="img" aria-label="${holds ? 'The arm holds the load' : 'The arm drops the load'}">
+      <rect class="box" x="50" y="140" width="30" height="80" rx="4"/><line class="accent" x1="80" y1="180" x2="${x}" y2="${y}"/>
+      <circle class="box" cx="80" cy="180" r="9"/><circle class="soft" cx="${x}" cy="${y}" r="${8 + arm.mass * 8}"/></svg>`;
     const out = $('#rba-status');
     out.textContent = `Needs ${need.toFixed(2)} N·m of ${ARM_LIMIT} N·m. ${holds ? 'The motor holds it.' : 'Too much: the arm drops.'}`;
     out.className = `status ${holds ? 'good' : 'bad'}`;

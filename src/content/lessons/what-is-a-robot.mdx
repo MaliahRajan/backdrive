@@ -19,7 +19,7 @@ recap:
   - { head: "Kinds", points: ["Arms are bolted down", "Mobile robots drive", "Legged robots walk"] }
 glossary:
   - { term: "Robot", def: "A machine that senses its surroundings, decides what to do and physically acts, in a repeating loop." }
-  - { term: "Sensor", def: "The part that measures what is really happening, such as an encoder or a distance sensor." }
+  - { term: "Sensor", def: "The part that measures something about the robot or its surroundings, such as a distance sensor." }
   - { term: "Actuator", def: "The part that turns a command into physical action, such as a motor with its driver." }
   - { term: "Motor driver", def: "The electronics that let a small signal from a computer switch the large current a motor needs." }
   - { term: "Autonomy", def: "How much a machine decides for itself, without a person steering each move." }
@@ -80,7 +80,7 @@ That last step matters more than it looks. A robot does not watch the world cont
 <Turn id="what-is-a-robot:t1" />
 
 
-It also explains why robot builders talk so much about testing. A rule that is right at one speed can be wrong at another, as you may have found in the lab by turning the speed up. Nothing in the program changed except one number, yet the robot went from stopping politely to hitting the wall. So when you change anything, a speed, a weight, a sensor position, try the behaviour again. Do not assume that what worked before still works.
+It also explains why robot builders talk so much about testing. A rule that is right at one speed can be wrong at another, as you can find in the lab. Set the limit to 10 cm: at 20 cm each second the robot stops 10 cm short, and at 44 it hits the wall. Only one number changed. So when you change anything, a speed, a weight, a sensor position, try the behaviour again. Do not assume that what worked before still works.
 
 </Part>
 
@@ -98,11 +98,11 @@ Our robot has five kinds of part, and nearly every robot has the same five.
 | Body | Hold everything in place | Frame and wheels |
 | Power | Feed everything | A battery |
 
-<Term name="Sensor">The part that measures what is really happening, such as an encoder or a distance sensor.</Term>
+<Term name="Sensor">The part that measures something about the robot or its surroundings, such as a distance sensor.</Term>
 
 Two of these are easy to overlook. The **body** is more than a box to hide things in: it decides where the sensor looks, how far apart the wheels sit and how heavy the robot is, and all of those change what the program has to do. A sensor mounted loose, tilted towards the floor, will report a "wall" that is really the carpet.
 
-The **power** source feeds two very different customers. The computer wants a small, steady supply. The motors take much more, in sudden gulps, when they start or push against something. If they share one battery carelessly, a motor starting up can starve the computer for a moment and make it restart. You will meet that fault, and its cure, in the electronics lessons.
+The **power** source feeds two very different customers. The computer wants a small, steady supply. The motors take much more, in sudden gulps, when they start or push against something. If they share one battery carelessly, a motor starting up can starve the computer for a moment and make it restart. That is a fault of the power, not of the program.
 
 A computer cannot drive a motor on its own. Its pins give out a tiny current, good for signals and far too small to turn a wheel. So between the two sits a **motor driver**: an electronic switch that takes the computer's small signal and lets the battery's much larger current into the motor.
 
@@ -140,8 +140,8 @@ A toaster heats bread and pops it up. A toy car zooms across the room. A washing
 
 There is no official test that everyone agrees on. A useful one for this course is to ask three questions: does it sense, does it decide, and does it move itself or something else?
 
-<Walk n={4} src="what-is-a-robot/test" caption="Four machines against the three questions. A simple toaster times its heating and pops up, but nothing in our sense moves about." steps={[
-  { say: 'A toaster may sense time or heat, but it follows one fixed action. Not what we mean by a robot.', alt: 'A table row: the toaster senses, does not decide and does not move itself.' },
+<Walk n={4} src="what-is-a-robot/test" caption="Four machines against the three questions. A simple toaster moves the bread, but it decides nothing." steps={[
+  { say: 'A toaster may sense time or heat, but it follows one fixed action. Not what we mean by a robot.', alt: 'A table row: the toaster senses, does not decide and does move something.' },
   { say: 'A radio-control car moves, but you watch it and you decide. Without you it is just a car with motors.', alt: 'A second row: the radio-control car moves but does not sense or decide.' },
   { say: 'A washing machine senses water level and heat, decides what comes next and moves its drum. It is closer to a robot than most people expect.', alt: 'A third row: the washing machine senses, decides and moves.' },
   { say: 'A vacuum robot senses walls and drops, chooses where to go and drives itself there. Everyone calls this one a robot.', alt: 'A fourth row: the vacuum robot senses, decides and moves.' },

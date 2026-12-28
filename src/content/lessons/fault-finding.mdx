@@ -33,7 +33,7 @@ links:
   - { title: "pdb, the Python debugger", url: "https://docs.python.org/3/library/pdb.html", note: "Stop a program partway and look at what it believes." }
 ---
 
-Yesterday your robot drove. Today you switch it on, send it forwards, and it goes round in a circle: the right wheel is not turning. There are a battery, a switch, a power circuit, a computer, a motor driver, a motor, a wheel and a dozen wires between them. Where do you start?
+Yesterday your robot drove. Today you switch it on, send it forwards, and it goes round in a circle: the right wheel is not turning. There are a battery, a switch, a voltage regulator (the circuit that gives the computer a steady voltage), a computer, a motor driver, a motor, a wheel and a dozen wires between them. Where do you start?
 
 Most people start by wiggling whatever is nearest. There is a much faster way. Try to beat it first.
 
@@ -61,7 +61,7 @@ Before touching anything, write two sentences. What did I expect? What happened 
 
 Then make sure the fault happens again. A fault you can reproduce is one you can test against, and one you can later prove you fixed. If you cannot make it happen, you do not yet know enough; note the conditions when it does.
 
-<Example k="1.1" title="Sharpening a report" problem="“The robot does not work.” Turn this into something you can act on." steps={[{ do: 'What did you command?', math: 'drive straight for two seconds' }, { do: 'What happened?', math: 'it turned right on the spot' }, { do: 'What still works?', math: 'left wheel, power light, the program printing readings', why: 'Everything that works clears suspects for free.' }]} answer="Commanded straight, got a spin: the right wheel's side of the chain is suspect, and the battery and program are probably fine." />
+<Example k="1.1" title="Sharpening a report" problem="“The robot does not work.” Turn this into something you can act on." steps={[{ do: 'What did you command?', math: 'drive straight for two seconds' }, { do: 'What happened?', math: 'it swung round to the right, about the right wheel' }, { do: 'What still works?', math: 'left wheel, power light, the program printing readings', why: 'Everything that works clears suspects for free.' }]} answer="Commanded straight, got a tight right turn: the right wheel's side of the chain is suspect, and the battery and program are probably fine." />
 
 Read messages before theorising. A program that stops usually prints where and why, and the last line of a Python error names the kind of problem. It takes ten seconds to read and is often the whole answer.
 
@@ -75,7 +75,9 @@ It is worth asking too whether the thing you expected was right. A surprising nu
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Picture the path the robot's intention takes: battery, switch, power circuit, computer, driver, motor, wheel. Somewhere along it, good becomes bad. Your job is to find where.
+Picture the path the robot's intention takes: battery, switch, regulator, computer, driver, motor, wheel. (This single line is a simplification: on many robots motor power goes straight from the battery to the driver.) Somewhere along it, good becomes bad. Your job is to find where.
+
+A **test** is any check that shows whether things are right up to a point: a light that is on, a printed message, a reading on a meter, or a motor that turns when you connect it.
 
 You could test after the battery, then after the switch, and so on down the line. Or you could test in the **middle**. If the signal is good there, every part before it is cleared in one go. If it is bad, every part after it is. This is called **half-splitting**.
 
@@ -128,8 +130,8 @@ Change three things at once and if the robot works you will not know which chang
 <Walk n={4} src="fault-finding/log" caption="A short log of one repair. Each line has one change and what it taught." steps={[
   { say: 'Start the log with the symptom.', alt: 'A table with one row: wheel dead.' },
   { say: 'Move the motor to the other side’s output. It turns there, so the motor is fine.', alt: 'A second row clears the motor.' },
-  { say: 'Swap driver channels. The fault follows the channel, which points at the driver.', alt: 'A third row blames the driver.' },
-  { say: 'Refit, and test both wheels again, including the one that was never broken.', alt: 'A fourth row: fixed.' },
+  { say: 'Plug the good left motor into the right side’s driver output. It stays still, so that output, or what feeds it, is at fault.', alt: 'A third row blames the driver.' },
+  { say: 'Push the driver’s loose connection home, and test both wheels again, including the one that was never broken.', alt: 'A fourth row: fixed.' },
 ]} />
 
 Swapping is a powerful test: move the suspect part to where a good one was. If the fault moves with it, you have found it. Do this only with parts that are identical and only with the power off.
@@ -160,7 +162,7 @@ It also helps to be able to get back to a version that worked. Save your program
 
 </Part>
 
-<Meet interview="“A motor on your robot has stopped turning. Walk me through what you do.” Say what you would confirm first, draw the chain from command to wheel, test near the middle, then change one thing and retest." job="Cut the power before unplugging, rewiring or swapping anything, and lift the wheels off the table before testing a drive motor. A short circuit across a battery can burn you and start a fire; if you are unsure of a measurement, do not probe live circuits until the bench tools lesson.">
+<Meet interview="“A motor on your robot has stopped turning. Walk me through what you do.” Say what you would confirm first, draw the chain from command to wheel, test near the middle, then change one thing and retest." job="Cut the power before unplugging, rewiring or swapping anything, and lift the wheels off the table before testing a drive motor. A short circuit across a battery can burn you and start a fire; do not put a probe on a powered circuit until you have done the bench tools lesson.">
 
 The same method works on software. `git bisect` halves a program's history to find the change that broke it, and reading the data midway through a program halves the program.
 

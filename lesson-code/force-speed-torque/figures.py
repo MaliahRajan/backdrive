@@ -12,7 +12,7 @@ AROUND = 2 * math.pi * 3  # cm
 for i in range(1, 6):
     f = Fig(640, 170)
     turn = (i - 1) / 4
-    x = 90 + turn * AROUND * 22
+    x = 90 + turn * 2 * math.pi * 40  # the drawn wheel has radius 40
     f.line(20, 120, 620, 120, "line")
     f.line(90, 132, x, 132, "accent")
     f.circle(x, 80, 40, "soft")

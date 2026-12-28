@@ -22,10 +22,10 @@ glossary:
   - { term: "Force", def: "A push or a pull, measured in newtons (N)." }
   - { term: "Mass", def: "How much matter something holds, measured in kilograms." }
   - { term: "Weight", def: "The force of gravity on a mass." }
-  - { term: "Torque", def: "A turning push: force multiplied by its distance from the pivot, measured in newton metres (N·m)." }
+  - { term: "Torque", def: "A turning push: force multiplied by its lever arm, the distance from the pivot (the point it turns about) measured at right angles to the force. Unit: N·m." }
   - { term: "Lever arm", def: "The distance from the pivot to the line along which a force acts, measured at right angles to that line." }
 tryIt:
-  need: ["Python 3, no extra packages", "A door, a kitchen scale if you have one"]
+  need: ["Python 3, no extra packages", "A door"]
   look: ["Push a door near the hinge and then at the handle", "Hold a full bottle close to your body and then at arm's length"]
 watch:
   - { title: "What is Torque? Torque basics explained", url: "https://www.youtube.com/watch?v=T99yH_gw3p8", by: "The Engineering Mindset", note: "Animated spanners and levers." }
@@ -61,7 +61,7 @@ A motor does not give you metres each second. It turns. The wheel on the end tur
 
 The length of the rim is the **circumference**: 2 × π × radius, where π is about 3.14. So each turn carries the robot one circumference forwards, as long as the wheel grips and does not slip.
 
-<Predict q="Two robots have motors that turn equally fast. One has wheels twice as wide as the other's. Which is faster, and by how much?">
+<Predict q="Two robots have motors that turn equally fast. One has wheels with twice the diameter of the other's. Which is faster, and by how much?">
 
 The one with the bigger wheels, **twice as fast**: each turn lays down twice as much rim. Bigger wheels are not free, as you will see in Part 3, because the motor finds them harder to turn.
 
@@ -103,7 +103,7 @@ Forces on one object add up, taking their direction into account. What matters i
   { say: 'Push up harder than the weight and the leftover points up: the cup starts to rise.', alt: 'A longer arrow up than down.' },
 ]} />
 
-<Predict q="A robot rolls across a perfectly flat floor at a steady speed. Is there any leftover force on it?">
+<Predict q="A robot rolls in a straight line across a perfectly flat floor at a steady speed. Is there any leftover force on it?">
 
 **No.** Leftover force changes motion: it speeds things up, slows them or bends their path. Steady speed in a straight line means everything balances. The motors still push, but only as much as friction and air push back.
 
@@ -131,7 +131,7 @@ Open a door by pushing next to the hinge. Now push at the handle. The same force
 
 What turns things is **torque**: the force multiplied by the **lever arm**, the distance from the pivot to the line the force acts along. Its unit is the newton metre, N·m.
 
-<Term name="Torque">A turning push: force multiplied by its distance from the pivot, measured in newton metres (N·m).</Term>
+<Term name="Torque">A turning push: force multiplied by its lever arm, the distance from the pivot (the point it turns about) measured at right angles to the force. Unit: N·m.</Term>
 
 A joint motor is judged by torque, not force. The cup pulls down with its weight, at the end of the arm, and the motor at the shoulder has to turn back against it with at least as much torque.
 
@@ -164,7 +164,7 @@ This also answers the question about big wheels. A wheel is a lever: the ground 
 
 Motors alone rarely give enough torque for an arm. A small electric motor spins very fast and twists very weakly, so it is fitted with a **gearbox**: a set of toothed wheels that trades speed for torque. Ten turns of the motor for one turn of the arm gives about ten times the torque at a tenth of the speed, less what friction in the teeth wastes. A later lesson is all about that trade.
 
-Two cautions before you rely on a number from a calculation. First, it covers holding still. Starting the load moving needs extra torque, by the same second law as before. Second, the figure a maker prints as the largest torque is usually the one at which the motor is stalled and heating quickly. Plan to use much less than that for anything that lasts more than a moment.
+Two cautions before you rely on a number from a calculation. First, it covers holding still. Starting the load moving needs extra torque, by the same second law as before. Second, the figure a maker prints as the largest torque is usually the one at which the motor is stalled (pushing but unable to turn) and heating quickly. Plan to use much less than that for anything that lasts more than a moment.
 
 <Turn id="force-speed-torque:t3" />
 

@@ -1,0 +1,4 @@
+at a door 300, at a wall 700
+says door: 270 from doors, 140 from walls
+P(door | says door) = 0.659
+counted over random looks: 0.657

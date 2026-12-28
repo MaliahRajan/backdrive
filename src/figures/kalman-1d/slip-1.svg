@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">65</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">130</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">195</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">260</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">5</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">15</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">20</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">seconds</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">cm from wall</text>
+<path class="line dash" d="M56.0 26.0 L70.2 31.0 L84.4 36.4 L98.6 41.5 L112.8 45.6 L127.0 50.6 L141.2 55.1 L155.4 59.8 L169.6 64.9 L183.8 70.6 L198.0 76.4 L212.2 81.5 L226.4 86.5 L240.6 91.5 L254.8 96.1 L269.0 101.3 L283.2 106.6 L297.4 112.3 L311.6 118.4 L325.8 123.2 L340.0 128.0 L354.2 127.5 L368.4 127.8 L382.6 128.3 L396.8 128.7 L411.0 129.6 L425.2 130.1 L439.4 129.1 L453.6 129.3 L467.8 128.4 L482.0 127.9 L496.2 133.0 L510.4 137.7 L524.6 142.7 L538.8 146.8 L553.0 151.0 L567.2 156.3 L581.4 161.5 L595.6 166.4 L609.8 171.5 L624.0 176.6"/>
+<path class="accent" d="M56.0 26.0 L70.2 30.6 L84.4 35.4 L98.6 40.6 L112.8 45.5 L127.0 50.2 L141.2 55.2 L155.4 60.6 L169.6 65.7 L183.8 71.4 L198.0 76.5 L212.2 81.6 L226.4 87.2 L240.6 92.0 L254.8 97.3 L269.0 103.1 L283.2 109.0 L297.4 113.3 L311.6 117.9 L325.8 123.1 L340.0 127.8 L354.2 132.3 L368.4 136.5 L382.6 140.0 L396.8 142.5 L411.0 146.0 L425.2 149.5 L439.4 152.6 L453.6 154.6 L467.8 156.8 L482.0 158.2 L496.2 160.0 L510.4 162.3 L524.6 164.2 L538.8 167.7 L553.0 169.7 L567.2 172.4 L581.4 174.8 L595.6 178.3 L609.8 182.0 L624.0 186.2"/>
+<text class="t-accent" x="198.0" y="31.0" text-anchor="start">small Q: lags far behind after the slip</text>
+</svg>

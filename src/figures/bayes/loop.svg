@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 110" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="26" width="142.5" height="56" rx="8"/>
+<text x="79.2" y="54.0" text-anchor="middle">look</text>
+<text class="dim" x="79.2" y="71.0" text-anchor="middle">multiply, rescale</text>
+<rect class="soft" x="168.5" y="26" width="142.5" height="56" rx="8"/>
+<text x="239.8" y="54.0" text-anchor="middle">belief</text>
+<text class="dim" x="239.8" y="71.0" text-anchor="middle">a number per place</text>
+<line class="line" x1="152.5" y1="54.0" x2="166.5" y2="54.0"/>
+<path class="line" d="M162.1 56.4 L166.5 54.0 L162.1 51.6"/>
+<rect class="box" x="329.0" y="26" width="142.5" height="56" rx="8"/>
+<text x="400.2" y="54.0" text-anchor="middle">move</text>
+<text class="dim" x="400.2" y="71.0" text-anchor="middle">shift and blur</text>
+<line class="line" x1="313.0" y1="54.0" x2="327.0" y2="54.0"/>
+<path class="line" d="M322.6 56.4 L327.0 54.0 L322.6 51.6"/>
+<rect class="soft" x="489.5" y="26" width="142.5" height="56" rx="8"/>
+<text x="560.8" y="54.0" text-anchor="middle">belief</text>
+<text class="dim" x="560.8" y="71.0" text-anchor="middle">a number per place</text>
+<line class="line" x1="473.5" y1="54.0" x2="487.5" y2="54.0"/>
+<path class="line" d="M483.1 56.4 L487.5 54.0 L483.1 51.6"/>
+<text class="dim" x="320.0" y="102.0" text-anchor="middle">then look again: the last belief is the next prior</text>
+</svg>

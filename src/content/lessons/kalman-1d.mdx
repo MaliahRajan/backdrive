@@ -1,0 +1,189 @@
+---
+full: true
+title: "Kalman filter"
+em: "in one dimension"
+summary: "Keep an estimate and a number for how unsure you are, predict, then lean towards the reading by exactly as much as the two deserve."
+minutes: 40
+parts:
+  - { title: "Two guesses make a better one", goal: "Combine two uncertain estimates, weighting each by its variance." }
+  - { title: "Predict, then update", goal: "Run a filter for one quantity through motion and readings." }
+  - { title: "When the filter is too sure", goal: "Choose Q and R, and recognise a filter that has stopped listening." }
+remember:
+  - "The filter keeps two numbers: an estimate and its variance."
+  - "Predicting adds variance. Updating removes it."
+  - "The Kalman gain K = P / (P + R) is the share of the gap between prediction and reading that gets closed."
+  - "A filter that is told its prediction is nearly perfect will ignore good readings."
+recap:
+  - { head: "Predict", points: ["x = x + planned movement", "P = P + Q"] }
+  - { head: "Update", points: ["K = P / (P + R)", "x = x + K × (reading − x)", "P = (1 − K) × P"] }
+  - { head: "Tune", points: ["R from logged still readings", "Q from how far motion really strays", "Watch the surprises for a fault"] }
+glossary:
+  - { term: "Variance", def: "The square of the standard deviation." }
+  - { term: "Kalman gain", def: "The share of the gap between prediction and reading that the filter closes." }
+  - { term: "Process noise", def: "The uncertainty added between readings because the motion does not go exactly as planned." }
+  - { term: "Innovation", def: "The reading minus what the filter predicted the reading would be." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["In 02_filter.py, set R to 1.0 and predict what happens to K", "In 03_slip.py, change the 3 in the gate to 6 and compare the rejected counts"]
+watch:
+  - { title: "Why Use Kalman Filters? | Understanding Kalman Filters, Part 1", url: "https://www.youtube.com/watch?v=mwn8xhgNpFY", by: "MATLAB", note: "What the filter is for, before any equations." }
+links:
+  - { title: "Kalman and Bayesian Filters in Python: multivariate filters", url: "https://raw.githubusercontent.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python/master/06-Multivariate-Kalman-Filters.ipynb", note: "Roger Labbe's free book, raw notebook file. It recaps the one-number filter and goes on to many numbers." }
+  - { title: "OpenCV: a small Kalman filter example", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/python/kalman.py", note: "The predict and correct steps as library calls, tracking a turning point." }
+  - { title: "robot_localization: state estimation nodes", url: "https://raw.githubusercontent.com/cra-ros-pkg/robot_localization/rolling-devel/doc/state_estimation_nodes.rst", note: "A ROS package built on Kalman filters. See the notes on Q and on rejecting outliers." }
+---
+
+The wall robot drives towards the wall, commanded to cover 5 cm every half second. Its distance sensor is poor: readings scatter by about 4 cm either side of the truth. You have two sources of knowledge, and neither is exact. The motor command says where you **ought** to be. The sensor says where you **seem** to be.
+
+Averaging readings, as in the lesson on noise, does not work on a moving robot, since old readings describe old places. A median lags too. What you want is to move your estimate along with the robot, then correct it a little with each reading. How much is "a little"? Try it. The first guess in this lab is 15 cm wrong on purpose, and you control what the filter is **told** about the two errors.
+
+<Lab id="flt-kf1" title="Try it first: tune the filter" note="Simulated with a fixed seed: the sensor scatters by 4 cm and the robot's motion by 0.5 cm a step. Not run on hardware." />
+
+With good wheels, a smooth line could follow the truth closely. With slipping wheels, the same setting drew a confident line in the wrong place. Here is what the filter was doing.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Every estimate needs a second number that says how far off it might be. Use the **variance**: the standard deviation squared. A standard deviation of 4 cm is a variance of 16 cm².
+
+<Term name="Variance">The square of the standard deviation.</Term>
+
+Picture an estimate as a bell-shaped curve over all possible distances: the peak at the estimate, and the width set by the variance. It is a belief, like the bars of the Bayes lesson, but smooth. This shape is called a **Gaussian**, or normal curve. The Kalman filter assumes its errors have this shape, which lets two numbers stand for the whole curve.
+
+<Figure n={1} src="kalman-1d/bell" alt="Two bell curves centred on 50: a narrow tall one for variance 4 and a wide low one for variance 16." caption="Both say “about 50”. The narrow one says it more firmly." />
+
+Now suppose you have two estimates of the same distance. One says 50 cm with variance 4; the other says 54 cm, also with variance 4. With nothing to choose between them, halfway is sensible: 52. And you should be surer than before, since two sources are roughly agreeing about the region.
+
+<Walk n={2} src="kalman-1d/combine" caption="Two equal estimates combine into one that is narrower than either." steps={[
+  { say: 'The first estimate: 50 cm, variance 4.', alt: 'A bell curve centred on 50.' },
+  { say: 'A second, independent one: 54 cm, variance 4.', alt: 'A second, dashed curve centred on 54.' },
+  { say: 'Combined: 52 cm, variance 2. Taller and narrower than both.', alt: 'A tall narrow curve centred on 52.' },
+]} />
+
+When the variances differ, the surer estimate should count for more. The rule is to start at the first and close a share K of the gap to the second:
+
+K = variance 1 / (variance 1 + variance 2)
+
+estimate = estimate 1 + K × (estimate 2 − estimate 1)
+
+variance = (1 − K) × variance 1
+
+If the first is very unsure, K is near 1 and you jump to the second. If the second is very unsure, K is near 0 and you stay put. This K is the **Kalman gain**.
+
+<Term name="Kalman gain">The share of the gap between prediction and reading that the filter closes.</Term>
+
+<Predict q="The first estimate is 50 with variance 1 and the second 54 with variance 9. Is the result nearer 50 or 54, and is its variance above or below 1?">
+
+**50.4, with variance 0.9.** K is 1 / 10. Even a poor second source makes you slightly surer, so the variance drops below the better one's.
+
+</Predict>
+
+<Figure n={3} src="kalman-1d/unequal" alt="A narrow curve at 50, a wide dashed curve at 54 and the combined curve close to the narrow one at 50.4." caption="The result sits close to the sure estimate and is a little narrower than it." />
+
+<Example k="1.1" title="Unequal trust" problem="One estimate is 50 cm with variance 16, the other 54 cm with variance 1. Combine them." steps={[{ do: 'Gain', math: 'K = 16 / (16 + 1) = 0.941' }, { do: 'Estimate', math: '50 + 0.941 × 4 = 53.76 cm' }, { do: 'Variance', math: '(1 − 0.941) × 16 = 0.941' }]} answer="53.76 cm, variance about 0.94." />
+
+The program does the three cases. Save it as <code>01_combine.py</code> and type <code>python3 01_combine.py</code> in that folder (on Windows, <code>py 01_combine.py</code>).
+
+<Run file="kalman-1d/01_combine.py" title="Blending two estimates" />
+
+These rules are exact when both errors are Gaussian and independent of each other.
+
+Why variance and not standard deviation? Because variances of independent errors **add**. If your position is uncertain with variance 4 and then you move with an added uncertainty of variance 1, the total is 5. Standard deviations do not add like that: 2 and 1 give √5, about 2.24, not 3. Keeping variances makes the next part a matter of plain addition. To report a result to a person, take the square root at the end, which brings it back to centimetres.
+
+<Turn id="kalman-1d:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Now put the robot in motion. The filter holds an estimate x and its variance P, and repeats two steps.
+
+**Predict.** Move the estimate by what the robot was told to do. Since the wheels may not do exactly that, grow the variance:
+
+x = x + movement, P = P + Q
+
+Q is the variance that one step of driving adds. It is called **process noise**.
+
+<Term name="Process noise">The uncertainty added between readings because the motion does not go exactly as planned.</Term>
+
+**Update.** A reading z arrives, with variance R. It is a second estimate of the same distance, so combine them exactly as above:
+
+K = P / (P + R), x = x + K × (z − x), P = (1 − K) × P
+
+That is the whole Kalman filter for one number.
+
+<Walk n={4} src="kalman-1d/cycle" caption="One full step, with Q = 1 and R = 16." steps={[
+  { say: 'The belief before driving: 100 cm, variance 25.', alt: 'A wide curve centred on 100.' },
+  { say: 'Predict: the robot drives 5 cm towards the wall. The curve slides and widens a little.', alt: 'The curve moves to 95 with variance 26.' },
+  { say: 'A reading of 96.2 cm arrives, with its own spread.', alt: 'A dashed curve for the reading at 96.2.' },
+  { say: 'Update: the result lies between them, narrower than both.', alt: 'A narrow curve at 95.74.' },
+]} />
+
+<Predict q="Six steps run with Q = 1 and R = 16, starting with P = 25. Does the gain K stay the same, grow or shrink?">
+
+**It shrinks, then levels off.** At first the filter is very unsure and believes readings strongly. As P falls, so does K, until what each step of driving adds equals what each reading removes.
+
+</Predict>
+
+<Run file="kalman-1d/02_filter.py" title="Six steps of the filter" />
+
+Follow step 1 in the output: predicted 95.00 with variance 26.00, then K = 26 / 42 = 0.619, then 95.00 + 0.619 × 1.2 = 95.74.
+
+<Figure n={5} src="kalman-1d/gain" alt="The gain falls from 0.62 at step 1 to a steady value near 0.22." caption="With constant Q and R the gain settles to a constant." />
+
+Once K has settled, the update is "new estimate = 0.78 × prediction + 0.22 × reading". That is the shape of the complementary filter from two lessons back. The difference is that here the shares were worked out from Q and R, and they change when the uncertainty does, for example right after switching on. Notice too that, unless you reject readings, P never depends on their values, only on Q, R and how often they arrive. The filter's opinion of its own accuracy is a calculation from what you told it, not a measurement.
+
+<Example k="2.1" title="A step by hand" problem="x = 60 cm, P = 3, Q = 1, R = 16. The robot drives 5 cm towards the wall and reads 59 cm." steps={[{ do: 'Predict', math: 'x = 55, P = 4' }, { do: 'Gain', math: 'K = 4 / 20 = 0.2' }, { do: 'Update the estimate', math: '55 + 0.2 × (59 − 55) = 55.8 cm' }, { do: 'Update the variance', math: 'P = 0.8 × 4 = 3.2' }]} answer="55.8 cm, variance 3.2." />
+
+If a reading is missing, skip the update and keep predicting. P grows each step, so when readings return the gain is high and the filter catches up.
+
+Each update costs a few multiplications and keeps only x and P. There is no list of old readings to store, however long the robot runs, because everything they told you is already folded into those two numbers. That is why the filter fits easily on a small microcontroller. It also means a bad reading that was accepted cannot be taken out later; its effect only fades as new readings arrive.
+
+The order matters in code. Predict exactly once for each period of motion, and update once for each new reading. Updating twice with the same reading would count one piece of evidence as two and leave P too small.
+
+<Turn id="kalman-1d:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+R you can measure: hold the robot still, log many readings and take their variance. (The lab's two sliders are standard deviations: Q is the first one squared and R the second one squared.) Q is harder, because it has to cover everything your prediction leaves out: uneven floor, a tired battery, wheels that slip.
+
+The third program lets the wheels spin on the spot from 10 s to 15 s. The filter still predicts 5 cm of progress each half second.
+
+<Predict q="Q is tiny, 0.01, because on a good floor the robot drives very precisely. Then the wheels slip for 5 s. What does the filter do?">
+
+**It largely ignores the readings.** A tiny Q keeps P tiny, so K is tiny. The estimate carries on towards the wall on the strength of the plan while the sensor keeps saying otherwise.
+
+</Predict>
+
+<Walk n={6} src="kalman-1d/slip" caption="The same slip met by three filters. Dashed: the truth. Blue: the estimate." steps={[
+  { say: 'Small Q. The estimate runs on as if nothing happened and comes back only slowly.', alt: 'The blue line continues downward while the dashed truth goes flat.' },
+  { say: 'Large Q. It follows the slip, but takes on more of the sensor’s jitter all the time.', alt: 'A jagged blue line that stays near the dashed one.' },
+  { say: 'Small Q with a rule that rejects surprising readings. It rejects the truth and never returns.', alt: 'The blue line runs straight down, far below the dashed truth.' },
+]} />
+
+The surprise, z − x after predicting, has a name: the **innovation**.
+
+<Term name="Innovation">The reading minus what the filter predicted the reading would be.</Term>
+
+In a healthy filter it scatters around zero, with variance P + R. A tempting guard against outliers is to reject any reading whose innovation exceeds three times √(P + R). Look at what the program says about that. It runs each case 200 times with different noise and averages the errors.
+
+<Run file="kalman-1d/03_slip.py" title="Q, a slip and a gate" />
+
+Read the Q = 0.25 row, which matches the true motion noise, 0.5² = 0.25. With good wheels it gives the smallest error. With slipping wheels it is poor, and the gate makes it far worse: once the estimate is wrong, every correct reading looks like an outlier. A gate needs a way out, such as resetting with a large P after several rejections in a row, or counting them and stopping the robot.
+
+The larger Q of 25 survives everything, at the price of more than twice the error on a good day. There is no setting that is best for both: Q is a statement about what you expect to happen. A run of innovations all on one side is the sign that the statement is false.
+
+<Example k="3.1" title="Is this reading surprising?" problem="Predicted x = 80 with P = 4, R = 16. The reading is 95. Would a three-standard-deviation gate accept it?" steps={[{ do: 'Innovation', math: '95 − 80 = 15 cm' }, { do: 'Its standard deviation', math: '√(4 + 16) = 4.47 cm' }, { do: 'Three of them', math: '13.4 cm' }, { do: 'Compare', why: '15 is larger, so the gate rejects it. That is right for a glitch and wrong if the robot was picked up and moved.' }]} answer="Rejected." />
+
+A practical way to tune is to work in this order. First log the sensor with the robot still and calculate R; check that the mean is right too, since the filter does nothing about a bias. Then drive the robot a measured distance many times and see how far it really lands from the plan, which gives a starting Q. Finally record a real run, and replay the same log through the filter with several values of Q. Replaying a log is safer and quicker than driving for each try, and every setting is judged on the same data.
+
+<Turn id="kalman-1d:t3" />
+
+</Part>
+
+<Meet interview="“Explain a Kalman filter without matrices.” Keep an estimate and a variance; predict, which grows the variance; update with a gain P / (P + R), which shrinks it. Then say what goes wrong when Q is set too small." job="Before using a filter to stop or steer a robot, log the raw readings, the estimate and the innovation together, with the wheels off the ground or the robot in open space. Then cause a fault on purpose, such as holding a board in front of the sensor, and see how long the estimate takes to recover. Keep a hand near the power switch for the first runs on the floor.">
+
+Robots are rarely described by one number. The next lesson keeps position and speed together and shows the same two steps with matrices. The programs and lab here are simulations only.
+
+</Meet>

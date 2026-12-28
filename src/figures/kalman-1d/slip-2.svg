@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">65</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">130</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">195</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">260</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">5</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">15</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">20</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">seconds</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">cm from wall</text>
+<path class="line dash" d="M56.0 26.0 L70.2 31.0 L84.4 36.4 L98.6 41.5 L112.8 45.6 L127.0 50.6 L141.2 55.1 L155.4 59.8 L169.6 64.9 L183.8 70.6 L198.0 76.4 L212.2 81.5 L226.4 86.5 L240.6 91.5 L254.8 96.1 L269.0 101.3 L283.2 106.6 L297.4 112.3 L311.6 118.4 L325.8 123.2 L340.0 128.0 L354.2 127.5 L368.4 127.8 L382.6 128.3 L396.8 128.7 L411.0 129.6 L425.2 130.1 L439.4 129.1 L453.6 129.3 L467.8 128.4 L482.0 127.9 L496.2 133.0 L510.4 137.7 L524.6 142.7 L538.8 146.8 L553.0 151.0 L567.2 156.3 L581.4 161.5 L595.6 166.4 L609.8 171.5 L624.0 176.6"/>
+<path class="accent" d="M56.0 26.0 L70.2 27.9 L84.4 32.6 L98.6 41.1 L112.8 45.3 L127.0 48.5 L141.2 54.7 L155.4 62.4 L169.6 66.9 L183.8 75.2 L198.0 78.2 L212.2 82.9 L226.4 90.6 L240.6 92.1 L254.8 98.8 L269.0 107.7 L283.2 114.5 L297.4 111.5 L311.6 115.6 L325.8 123.3 L340.0 126.6 L354.2 129.4 L368.4 131.5 L382.6 130.9 L396.8 127.9 L411.0 133.7 L425.2 138.5 L439.4 140.2 L453.6 135.6 L467.8 137.7 L482.0 134.5 L496.2 136.8 L510.4 142.1 L524.6 143.1 L538.8 153.8 L553.0 150.8 L567.2 155.3 L581.4 156.6 L595.6 165.5 L609.8 171.8 L624.0 179.1"/>
+<text class="t-accent" x="198.0" y="31.0" text-anchor="start">large Q: follows, but jittery</text>
+</svg>

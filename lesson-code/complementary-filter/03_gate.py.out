@@ -1,0 +1,10 @@
+speeding up   total size   false tilt   rejected?
+   0.0          9.810        0.0 deg    False
+   0.5          9.823        2.9 deg    False
+   1.0          9.861        5.8 deg    False
+   2.0         10.012       11.5 deg    True
+   3.0         10.258       17.0 deg    True
+
+push       no gate     with gate
+1 m/s^2    6.30 deg     6.30 deg
+3 m/s^2   17.46 deg     3.43 deg

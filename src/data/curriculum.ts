@@ -187,7 +187,7 @@ const modules: Omit<Module, 'lessons'>[] = [
     ['Dynamics', [
       ['force-torque', 'Force and torque', 'Add up the pushes and twists to know what will happen.', 'force-speed-torque vectors dot-cross'],
       ['inertia', 'Inertia', 'Mass far from the axis is much harder to spin.', 'force-torque'],
-      ['equations-of-motion', 'Equations of motion', 'One equation links torque to acceleration for the whole arm.', 'inertia jacobians'],
+      ['equations-of-motion', 'Equations of motion', 'One equation links torque to acceleration for the whole arm.', 'inertia jacobians feedforward'],
       ['gravity-compensation', 'Gravity compensation', 'Cancel the weight, and the arm feels light.', 'equations-of-motion feedforward'],
       ['system-identification', 'System identification', 'Shake the robot gently and fit the model to what it did.', 'equations-of-motion least-squares'],
       ['contact-friction', 'Contact and friction', 'A foot only grips while the sideways push stays inside the friction limit.', 'force-torque trigonometry'],
@@ -209,9 +209,9 @@ const modules: Omit<Module, 'lessons'>[] = [
       ['odometry', 'Wheel and leg odometry', 'Add up your own steps, and drift a little with each one.', 'wheeled-robots encoders'],
     ]],
     ['Filters', [
-      ['complementary-filter', 'The complementary filter', 'Trust one sensor for quick changes and the other for the long run.', 'imu rates-sums'],
+      ['complementary-filter', 'The complementary filter', 'Trust one sensor for quick changes and the other for the long run.', 'imu rates-sums derivative'],
       ['bayes', 'Probability and Bayes', 'Update what you believe by how well each belief explains the reading.', 'sensor-noise'],
-      ['kalman-1d', 'Kalman filter in one dimension', 'Weight the prediction and the reading by how much you trust each.', 'bayes'],
+      ['kalman-1d', 'Kalman filter in one dimension', 'Weight the prediction and the reading by how much you trust each.', 'bayes complementary-filter'],
       ['kalman', 'The Kalman filter', 'The same idea for many numbers at once.', 'kalman-1d state-space'],
       ['extended-kalman', 'The extended Kalman filter', 'Flatten a curved model at the current guess and filter that.', 'kalman derivatives-jacobians'],
       ['particle-filter', 'The particle filter', 'Hold many guesses and keep the ones that match the sensors.', 'bayes odometry'],
@@ -223,9 +223,9 @@ const modules: Omit<Module, 'lessons'>[] = [
   { id: 'planning', name: 'Planning and navigation', tint: '#DFE8D4', line: 'Get from here to there without hitting things.',
     outcome: 'You can map a room, find your place in it and drive a safe route.', topics: [
     ['Planning', [
-      ['configuration-space', 'Configuration space', 'Turn the robot into a single point by growing the obstacles.', 'joints-dof'],
+      ['configuration-space', 'Configuration space', 'Turn the robot into a single point by growing the obstacles.', 'joints-dof forward-kinematics python-functions'],
       ['collision-checking', 'Collision checking', 'Wrap shapes in simple ones and test those first.', 'configuration-space vectors'],
-      ['graph-search', 'Graph search', 'Spread outwards from the start until you touch the goal.', 'python-functions'],
+      ['graph-search', 'Graph search', 'Spread outwards from the start until you touch the goal.', 'python-functions configuration-space'],
       ['a-star', 'A*', 'Look first where a hint says the goal is.', 'graph-search'],
       ['sampling-planners', 'Sampling planners', 'Throw random points and join the ones that can see each other.', 'collision-checking graph-search'],
       ['trajectory-optimisation', 'Trajectory optimisation', 'Improve a whole path until it is short, smooth and clear.', 'trajectories least-squares collision-checking'],

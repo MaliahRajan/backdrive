@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">0.2</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">0.4</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">0.6</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">0.8</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">1</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">20</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">step</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">K</text>
+<path class="accent" d="M56.0 74.8 L85.9 144.3 L115.8 172.4 L145.7 186.3 L175.6 193.8 L205.5 198.1 L235.4 200.6 L265.3 202.0 L295.2 202.9 L325.1 203.5 L354.9 203.8 L384.8 204.0 L414.7 204.1 L444.6 204.2 L474.5 204.2 L504.4 204.2 L534.3 204.2 L564.2 204.3 L594.1 204.3 L624.0 204.3"/>
+<line class="line dash" x1="56.0" y1="204.3" x2="624.0" y2="204.3"/>
+<text class="t-accent" x="265.3" y="181.8" text-anchor="start">settles near 0.22</text>
+</svg>

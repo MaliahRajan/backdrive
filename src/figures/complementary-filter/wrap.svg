@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="260.0" cy="130.0" r="90"/>
+<line class="line" x1="260.0" y1="130.0" x2="170.0" y2="128.4"/>
+<path class="line" d="M177.1 124.7 L170.0 128.4 L177.0 132.4"/>
+<line class="line" x1="260.0" y1="130.0" x2="170.0" y2="131.6"/>
+<path class="line" d="M177.0 127.6 L170.0 131.6 L177.1 135.3"/>
+<line class="second" x1="260.0" y1="130.0" x2="350.0" y2="130.0"/>
+<path class="second" d="M343.0 133.8 L350.0 130.0 L343.0 126.2"/>
+<text x="158.0" y="118.0" text-anchor="end">+179°</text>
+<text x="158.0" y="154.0" text-anchor="end">−179°</text>
+<text class="t-second" x="364.0" y="134.0" text-anchor="start">plain average: 0°</text>
+<text class="dim" x="320.0" y="248.0" text-anchor="middle">two readings 2° apart, and an average that points the opposite way</text>
+</svg>

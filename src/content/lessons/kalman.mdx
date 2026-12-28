@@ -1,0 +1,197 @@
+---
+full: true
+title: "The"
+em: "Kalman filter"
+summary: "The same predict and update, for several numbers at once. Measure only position and get the speed as well."
+minutes: 45
+parts:
+  - { title: "Several numbers and their doubt", goal: "Describe the uncertainty of a state with a covariance matrix and predict it forward." }
+  - { title: "The five lines", goal: "Run predict and update with matrices, and say what each line does." }
+  - { title: "Hidden speed, and a model that is wrong", goal: "Estimate an unmeasured speed, and recognise the cost of a poor motion model." }
+remember:
+  - "The state x is a list of numbers; the covariance matrix P says how unsure each is and how their errors go together."
+  - "Predict: x = F x and P = F P Fᵀ + Q. Update: weigh by K, then shrink P."
+  - "Because errors in position and speed are linked, a position reading corrects the speed too."
+  - "The filter is only as good as F, H, Q and R. It cannot notice on its own that they are wrong."
+recap:
+  - { head: "Predict", points: ["x = F x", "P = F P Fᵀ + Q"] }
+  - { head: "Update", points: ["S = H P Hᵀ + R", "K = P Hᵀ S⁻¹", "x = x + K (z − H x)", "P = (I − K H) P"] }
+  - { head: "Design", points: ["F: how the state moves", "H: what the sensor sees", "Q and R: how much to doubt each"] }
+glossary:
+  - { term: "Covariance", def: "A number that says whether two errors tend to be large together (positive), opposite (negative) or unrelated (zero)." }
+  - { term: "Covariance matrix", def: "A square table with each quantity's variance on the diagonal and the covariances elsewhere." }
+  - { term: "Transpose", def: "A matrix flipped over its diagonal, so that rows become columns." }
+  - { term: "Measurement matrix", def: "The matrix H that turns a state into the reading the sensor should give." }
+tryIt:
+  need: ["Python 3 with NumPy", "The three programs shown on this page"]
+  look: ["In 02_filter.py, change accel_sd to 0.5 and then 20, and compare the last gains", "In 02_filter.py, start the speed variance at 1 instead of 100 and watch the speed column"]
+watch:
+  - { title: "Optimal State Estimator | Understanding Kalman Filters, Part 3", url: "https://www.youtube.com/watch?v=ul3u2yLPwU0", by: "MATLAB", note: "A second view of how the prediction and the measurement are weighed against each other." }
+links:
+  - { title: "Kalman and Bayesian Filters in Python: multivariate filters", url: "https://raw.githubusercontent.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python/master/06-Multivariate-Kalman-Filters.ipynb", note: "Roger Labbe's free book, raw notebook file: the matrix equations built up slowly, with hidden variables." }
+  - { title: "Kalman and Bayesian Filters in Python: designing filters", url: "https://raw.githubusercontent.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python/master/08-Designing-Kalman-Filters.ipynb", note: "Choosing the state, the matrices and the process noise, and what happens when Q is set to zero." }
+  - { title: "OpenCV: a small Kalman filter example", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/python/kalman.py", note: "A state of angle and angular speed with only the angle measured." }
+---
+
+The wall robot's sensor reports how far it has come, with a scatter of 4 cm. A controller often needs something the sensor does not report: **how fast** it is going now.
+
+The obvious answer is the one from Rates and sums: subtract two readings and divide by the time. With readings half a second apart, a 4 cm scatter turns into a speed scatter of about 11 cm/s, on a robot doing 10 (the one run in the lab below happens to be worse, about 15). The answer is useless. Yet the readings as a whole clearly contain the speed. A Kalman filter digs it out. Try it.
+
+<Lab id="flt-kfn" title="Try it first: speed from position" note="A simulated robot and sensor with a fixed seed. The filter sees only position readings. Not run on hardware." />
+
+One slider changed the blue line from smooth and sluggish to quick and rough. The lesson explains what it was, and how a filter that is never told the speed finds it.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+In the State space lesson, the state was the list of numbers that sums up a system. Here it is position p and speed v:
+
+x = (p, v)
+
+Over one time step Δt = 0.5 s, if nothing changes the speed, the new position is p + v Δt and the new speed is v. As a matrix:
+
+F = [1, Δt; 0, 1], so that x = F x is the new state
+
+The one-number filter kept one variance. With two numbers there are two variances, and something new: whether the errors are **linked**. If the robot is really going faster than you think, then a moment later it is also further on than you think. The two errors lean the same way. The number that records this is the **covariance**.
+
+<Term name="Covariance">A number that says whether two errors tend to be large together (positive), opposite (negative) or unrelated (zero).</Term>
+
+<Walk n={1} src="kalman/cov" caption="Clouds of likely errors. Each outline joins pairs that are equally likely." steps={[
+  { say: 'Covariance zero: knowing one error tells you nothing about the other.', alt: 'A circle around the centre of the axes.' },
+  { say: 'Positive: if the position guess is low, the speed guess is probably low too.', alt: 'A thin ellipse leaning from lower left to upper right.' },
+  { say: 'Negative: the errors tend to have opposite signs.', alt: 'A thin ellipse leaning from upper left to lower right.' },
+]} />
+
+The variances and covariances are kept together in the **covariance matrix** P:
+
+P = [position variance, covariance; covariance, speed variance]
+
+<Term name="Covariance matrix">A square table with each quantity's variance on the diagonal and the covariances elsewhere.</Term>
+
+When the state moves by F, the doubt must move with it. Two facts show how. Double every error and each squared error is four times as big, so the variance is four times as big, not twice. And a covariance can be calculated just as a variance is: a variance is the average of an error times itself, and a covariance is the average of one error times the other.
+
+Now the new position error is (old position error) + 0.5 × (old speed error). Square it and average, with the variances 16 and 25 and no link yet: 16 + 2 × 0.5 × 0 + 0.25 × 25 = 22.25. The new covariance is the average of that error times the speed error: 0 + 0.5 × 25 = 12.5. One rule does this bookkeeping for every pair:
+
+P = F P Fᵀ
+
+where Fᵀ, with a small T, is the **transpose** of F: its rows written as columns. For F = [1, 0.5; 0, 1] it is [1, 0; 0.5, 1]. F appears twice because every variance and covariance is made of two errors multiplied together, and both of them move.
+
+<Term name="Transpose">A matrix flipped over its diagonal, so that rows become columns.</Term>
+
+<Predict q="P starts as [16, 0; 0, 25]: no link between the errors. After one prediction, is the covariance still zero?">
+
+**No.** It becomes 12.5. Part of the new position comes from the speed, so an error in speed now causes an error in position. The position variance grows too, from 16 to 22.25.
+
+</Predict>
+
+<Run file="kalman/01_model.py" title="Predicting a state and its doubt" />
+
+The program needs NumPy, as in Python with NumPy. Save it as <code>01_model.py</code> and type <code>python3 01_model.py</code> (on Windows, <code>py 01_model.py</code>). <code>@</code> multiplies matrices and <code>F.T</code> is the transpose. With no readings, the position variance runs from 22 to 41 to 72: the longer you only predict, the less you know.
+
+<Example k="1.1" title="Predict the doubt by hand" problem="P = [16, 0; 0, 25] and F = [1, 0.5; 0, 1]. Find F P Fᵀ." steps={[{ do: 'F P', math: '[1, 0.5; 0, 1] [16, 0; 0, 25] = [16, 12.5; 0, 25]' }, { do: 'Multiply by Fᵀ = [1, 0; 0.5, 1]', math: 'top row: 16 + 12.5 × 0.5 = 22.25, and 12.5' }, { do: 'Second row', math: '0 + 25 × 0.5 = 12.5, and 25' }]} answer="[22.25, 12.5; 12.5, 25], as the program prints." />
+
+Real speed does not stay put. As before, add process noise Q. Suppose an unplanned acceleration a, different each step, pushes the robot. In one step it adds a Δt²/2 to the position and a Δt to the speed, both from the same push, so their errors are linked. If a has variance σ², this gives
+
+Q = σ² × [Δt⁴/4, Δt³/2; Δt³/2, Δt²]
+
+and the full prediction is P = F P Fᵀ + Q. The one number you choose is σ, the standard deviation of that acceleration. It was the slider in the lab.
+
+<Turn id="kalman:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The sensor sees position and not speed. That is written as a matrix too:
+
+H = [1, 0], so that H x = 1 × p + 0 × v = p
+
+<Term name="Measurement matrix">The matrix H that turns a state into the reading the sensor should give.</Term>
+
+H x is the reading the filter expects. The innovation is z − H x, as in one dimension. Its variance is the doubt in the expectation plus the doubt in the sensor:
+
+S = H P Hᵀ + R
+
+The gain is the same ratio as before, "my doubt over the total doubt", with matrix division written as an inverse:
+
+K = P Hᵀ S⁻¹
+
+With one sensor S is a single number and S⁻¹ is just 1/S. K then has two entries: how far to move the position, and how far to move the speed, for each centimetre of surprise. The correction is
+
+x = x + K (z − H x), then P = (I − K H) P
+
+where I is the identity matrix.
+
+<Figure n={2} src="kalman/five" alt="Five boxes: predict the state, grow the doubt, compute the gain, correct the state, shrink the doubt." caption="The whole filter. Two lines predict, three correct." />
+
+<Predict q="Only position is measured. The reading is 3 cm further on than expected, and position and speed errors have positive covariance. What happens to the speed estimate?">
+
+**It goes up.** The link says that when the robot is further on than expected, it is probably also going faster. The speed gain is the covariance divided by S, so without the link it would be zero and the speed would never change.
+
+</Predict>
+
+<Walk n={3} src="kalman/ellipse" caption="One step drawn on the state plane: position across, speed upwards." steps={[
+  { say: 'The start: 0 cm and 10 cm/s, with unrelated doubts.', alt: 'An upright ellipse around position 0 and speed 10.' },
+  { say: 'Predict. The cloud moves to 5 cm and leans: fast and far go together.', alt: 'A tilted ellipse centred at 5 cm, with the old one dashed.' },
+  { say: 'A reading of 8 cm arrives. It says nothing directly about speed, only a position line.', alt: 'A vertical line at 8 cm crossing the tilted ellipse.' },
+  { say: 'Update. The estimate moves towards the line, and up the lean: speed rises as well.', alt: 'A smaller ellipse centred near 6.7 cm and 11 cm/s.' },
+]} />
+
+<Example k="2.1" title="The update by hand" problem="After predicting, x = (5, 10), P = [22.25, 12.5; 12.5, 25], R = 16 and the reading is 8 cm." steps={[{ do: 'Variance of the surprise', math: 'S = 22.25 + 16 = 38.25' }, { do: 'Gain', math: 'K = (22.25, 12.5) / 38.25 = (0.582, 0.327)' }, { do: 'Correct the state', math: '(5, 10) + (0.582, 0.327) × 3 = (6.75, 10.98)' }, { do: 'Correct the position variance', math: '(1 − 0.582) × 22.25 = 9.3' }]} answer="About 6.75 cm and 11 cm/s, with the position variance down from 22 to 9." />
+
+The second program runs eight steps. It starts with speed 0 and a large speed variance of 100, meaning "I have no idea". <code>np.eye(2)</code> is the 2 by 2 identity, and <code>np.linalg.inv</code> is the inverse.
+
+<Run file="kalman/02_filter.py" title="Eight steps: speed from position readings" />
+
+The readings came from a robot doing 10 cm/s. After three steps the speed column is already near 10, although no line of the program ever measured a speed. The gains also settle, to about 0.51 and 0.35.
+
+<Turn id="kalman:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A quantity that no sensor reads, but the filter estimates anyway, is often called a **hidden** state. It works here because speed shows itself over time in the positions, and F tells the filter how.
+
+<Figure n={4} src="kalman/speed" alt="Speed against time. A jagged orange line swings between about minus 20 and 30 while the blue filter line stays close to the dashed true speed of 10, then falls to 0 after the robot stops." caption="The same readings used two ways, with σ = 2 cm/s². The robot stops at 10 s." />
+
+It does not work for every sensor. If the sensor read only speed and you wanted position, no number of readings would tell you where you started. The position variance would grow for ever. Before building a filter, ask whether the readings, over time, could possibly pin down each part of the state.
+
+Now the failure. F says the speed stays as it was. At 10 s the robot hits something and stops dead.
+
+<Predict q="σ is set to 0.5 cm/s², since this robot cruises very steadily. Five seconds after it stops dead, what speed might the filter report?">
+
+**Still a few centimetres a second.** It has been told that speed almost never changes, so it explains the first still readings as sensor noise. P cannot see the crash: it is computed from F, Q and R only.
+
+</Predict>
+
+<Walk n={5} src="kalman/brake" caption="One braking run, three values of σ. Dashed: true speed." steps={[
+  { say: 'σ = 0.5. Beautifully smooth while cruising, and many seconds late to notice the stop.', alt: 'A smooth line at 10 that sinks slowly after 10 seconds.' },
+  { say: 'σ = 8. Quicker to notice, and rougher all the time.', alt: 'A wavy line that drops sooner.' },
+  { say: 'σ = 32. It hardly trusts its own prediction, and the speed is mostly noise.', alt: 'A very jagged line.' },
+]} />
+
+The third program averages 200 runs for each setting and measures the typical speed error while cruising and in the 5 s after the stop.
+
+<Run file="kalman/03_brake.py" title="The price of each σ" />
+
+Its function <code>run</code> returns three error figures. <code>lambda e: ...</code> is a one-line function without a name of its own, and <code>errors[9:20]</code> takes a slice of the list of errors.
+
+No row wins both columns. When the robot **knows** it is braking, do not leave the filter to guess: put the command into the prediction, as the one-number filter did with the planned movement. In matrix form that is x = F x + B u, where F and B are the step-by-step matrices that State space called Ad and Bd. For a commanded acceleration u, B = [Δt²/2; Δt]. Save large σ for what you cannot know in advance.
+
+Watch the innovations here too. In a healthy filter they scatter both sides of zero, with variance S. After the stop, a sluggish filter shows a long run of negative ones.
+
+<Example k="3.1" title="How big is Q?" problem="Δt = 0.5 s and σ = 4 cm/s². What variances does Q add each step?" steps={[{ do: 'Position', math: '16 × 0.5⁴ / 4 = 0.25 cm²' }, { do: 'Speed', math: '16 × 0.5² = 4 (cm/s)²' }, { do: 'Link', math: '16 × 0.5³ / 2 = 1' }]} answer="Q = [0.25, 1; 1, 4]: each step, the speed doubt grows by a standard deviation of 2 cm/s, added as a variance." />
+
+Two cautions for real code. Use a filter only with the units consistent: if readings are in metres and Q was worked out in centimetres, nothing raises an error and the result is badly wrong. And the plain line P = (I − K H) P can, through rounding over very long runs, give a P that is no longer symmetrical. Libraries often use a longer form of the same equation that resists this.
+
+Finally, the assumption underneath: F and H are matrices, so motion and sensor must be straight-line relations. A robot that turns moves along curves that involve sine and cosine. The next lesson, on the extended Kalman filter, deals with that.
+
+<Turn id="kalman:t3" />
+
+</Part>
+
+<Meet interview="“Write down the Kalman filter equations and say what each does.” Give the two predict lines and three update lines, name x, P, F, H, Q, R and K, and explain how measuring position can correct speed through the covariance." job="Before a filter's output drives motors, replay logged data through it and plot estimate, readings and innovations. Then run it with the wheels off the ground and check the sign of the estimated speed. Keep a hand on the power switch the first time a controller uses it, since a wrong H or a unit slip can produce a confident and very wrong speed.">
+
+Ready-made filters appear in OpenCV and in ROS packages such as robot_localization; they still need your F, Q, R or their equivalents. The programs and lab on this page are simulations.
+
+</Meet>

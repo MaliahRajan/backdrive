@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text x="14.0" y="34.0" text-anchor="start">button</text>
+<rect class="soft" x="194.0" y="16" width="48.0" height="28" rx="4"/>
+<text x="14.0" y="84.0" text-anchor="start">delay()</text>
+<line class="axis" x1="130.0" y1="80.0" x2="610.0" y2="80.0"/>
+<circle class="fill-accent" cx="130.0" cy="80.0" r="5"/>
+<circle class="fill-accent" cx="290.0" cy="80.0" r="5"/>
+<circle class="fill-accent" cx="450.0" cy="80.0" r="5"/>
+<circle class="fill-accent" cx="610.0" cy="80.0" r="5"/>
+<text x="14.0" y="126.0" text-anchor="start">clock</text>
+<rect class="soft" x="130" y="116" width="480" height="10" rx="3"/>
+<text class="dim" x="130.0" y="154.0" text-anchor="middle">0 s</text>
+<text class="dim" x="290.0" y="154.0" text-anchor="middle">1 s</text>
+<text class="dim" x="450.0" y="154.0" text-anchor="middle">2 s</text>
+<text class="dim" x="610.0" y="154.0" text-anchor="middle">3 s</text>
+<text class="dim" x="320.0" y="180.0" text-anchor="middle">Checking the clock, it looks on every trip, about a thousand times a second.</text>
+</svg>

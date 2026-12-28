@@ -1,0 +1,4 @@
+ran 3 tests, 0 failed
+now with <= changed to < by mistake:
+ran 3 tests, 1 failed
+  failed: test_stops_exactly_at_the_mark

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="16" width="280" height="140" rx="8"/>
+<text x="160.0" y="40.0" text-anchor="middle">laptop</text>
+<rect class="box" x="60" y="52" width="200" height="26" rx="8"/>
+<text x="160.0" y="69.0" text-anchor="middle">program</text>
+<rect class="box" x="60" y="84" width="200" height="26" rx="8"/>
+<text x="160.0" y="101.0" text-anchor="middle">settings file</text>
+<rect class="box" x="60" y="116" width="200" height="26" rx="8"/>
+<text x="160.0" y="133.0" text-anchor="middle">library A</text>
+<rect class="soft" x="340" y="16" width="280" height="140" rx="8"/>
+<text x="480.0" y="40.0" text-anchor="middle">robot</text>
+<rect class="box" x="380" y="52" width="200" height="26" rx="8"/>
+<text x="480.0" y="69.0" text-anchor="middle">program</text>
+<rect class="box" x="380" y="84" width="200" height="26" rx="8"/>
+<text x="480.0" y="101.0" text-anchor="middle">library A</text>
+</svg>

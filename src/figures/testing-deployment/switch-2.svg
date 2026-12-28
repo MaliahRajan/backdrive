@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="30" y="60" width="120" height="50" rx="8"/>
+<text x="90.0" y="85.0" text-anchor="middle">current</text>
+<text class="dim" x="90.0" y="102.0" text-anchor="middle">a pointer</text>
+<rect class="box" x="360" y="20" width="180" height="50" rx="8"/>
+<text x="450.0" y="45.0" text-anchor="middle">1.0.0</text>
+<text class="dim" x="450.0" y="62.0" text-anchor="middle">a release</text>
+<rect class="box" x="360" y="100" width="180" height="50" rx="8"/>
+<text x="450.0" y="125.0" text-anchor="middle">1.1.0</text>
+<text class="dim" x="450.0" y="142.0" text-anchor="middle">a release</text>
+<line class="accent" x1="152.0" y1="85.0" x2="356.0" y2="45.0"/>
+<path class="accent" d="M349.8 50.1 L356.0 45.0 L348.4 42.6"/>
+<text class="dim" x="320.0" y="180.0" text-anchor="middle">Copy 1.1.0 beside it. Nothing has changed yet.</text>
+</svg>

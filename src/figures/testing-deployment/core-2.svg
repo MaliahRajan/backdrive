@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40.0" y="16" width="174.7" height="56" rx="8"/>
+<text x="127.3" y="44.0" text-anchor="middle">readings</text>
+<text class="dim" x="127.3" y="61.0" text-anchor="middle">distance</text>
+<rect class="soft" x="232.7" y="16" width="174.7" height="56" rx="8"/>
+<text x="320.0" y="44.0" text-anchor="middle">decide</text>
+<text class="dim" x="320.0" y="61.0" text-anchor="middle">plain function</text>
+<line class="line" x1="216.7" y1="44.0" x2="230.7" y2="44.0"/>
+<path class="line" d="M226.3 46.4 L230.7 44.0 L226.3 41.6"/>
+<rect class="box" x="425.3" y="16" width="174.7" height="56" rx="8"/>
+<text x="512.6" y="44.0" text-anchor="middle">speed</text>
+<text class="dim" x="512.6" y="61.0" text-anchor="middle">command</text>
+<line class="line" x1="409.3" y1="44.0" x2="423.3" y2="44.0"/>
+<path class="line" d="M418.9 46.4 L423.3 44.0 L418.9 41.6"/>
+<text class="dim" x="320.0" y="104.0" text-anchor="middle">A plain function decides. It needs no ROS and no robot.</text>
+</svg>

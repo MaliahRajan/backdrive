@@ -1,0 +1,7 @@
+prescaler   one tick    an 8-bit counter overflows every
+        1    0.0625 us                   16.000 us
+        8    0.5000 us                  128.000 us
+       64    4.0000 us                 1024.000 us
+      256   16.0000 us                 4096.000 us
+     1024   64.0000 us                16384.000 us
+10 ms is 2500 ticks, so the top value is 2499

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M60.0 80.0 L60.0 80.0 L330.0 80.0 L330.0 40.0 L600.0 40.0"/>
+<text class="dim" x="60.0" y="102.0" text-anchor="middle">0 ms</text>
+<text class="dim" x="168.0" y="102.0" text-anchor="middle">10 ms</text>
+<text class="dim" x="276.0" y="102.0" text-anchor="middle">20 ms</text>
+<text class="dim" x="384.0" y="102.0" text-anchor="middle">30 ms</text>
+<text class="dim" x="492.0" y="102.0" text-anchor="middle">40 ms</text>
+<text class="dim" x="600.0" y="102.0" text-anchor="middle">50 ms</text>
+<text class="dim" x="320.0" y="156.0" text-anchor="middle">The sensor sends 20 pulses a second. Each period is 50 ms: low, then high.</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="50.0" y1="90.0" x2="590.0" y2="90.0"/>
+<line class="line" x1="50.0" y1="86.0" x2="50.0" y2="96.0"/>
+<text class="dim" x="50.0" y="112.0" text-anchor="middle">0 ms</text>
+<line class="line" x1="230.0" y1="86.0" x2="230.0" y2="96.0"/>
+<text class="dim" x="230.0" y="112.0" text-anchor="middle">5 ms</text>
+<line class="line" x1="410.0" y1="86.0" x2="410.0" y2="96.0"/>
+<text class="dim" x="410.0" y="112.0" text-anchor="middle">10 ms</text>
+<line class="line" x1="590.0" y1="86.0" x2="590.0" y2="96.0"/>
+<text class="dim" x="590.0" y="112.0" text-anchor="middle">15 ms</text>
+<line class="line dash" x1="410.0" y1="30.0" x2="410.0" y2="90.0"/>
+<text x="410.0" y="22.0" text-anchor="middle">deadline</text>
+<text class="dim" x="320.0" y="140.0" text-anchor="middle">The trip falls due at 0 ms. The next one falls due at 10 ms.</text>
+</svg>

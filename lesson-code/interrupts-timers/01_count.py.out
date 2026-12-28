@@ -1,0 +1,6 @@
+pulses/s   sent   polled every 10 ms   interrupt, 10 us   interrupt, 1500 us
+      20     20           20                   20                 20
+      90     90           10                   90                 90
+     100    100            0                  100                100
+     500    500            0                  500                500
+    2000   2000            0                 2000                668

@@ -1,0 +1,220 @@
+---
+full: true
+title: "Microcontroller"
+em: "firmware"
+summary: "Your program is the only one running, and it never ends. Watch a simple delay make a board deaf, then write a loop that never waits."
+minutes: 40
+parts:
+  - { title: "The only program", goal: "Describe what runs on a microcontroller from power-on, using setup and loop." }
+  - { title: "From your computer to the chip", goal: "Follow source code through building and uploading to a board." }
+  - { title: "Never wait, never hang", goal: "Do two jobs in one loop without delay, and recover from a hang." }
+remember:
+  - "Firmware starts at power-on and has nowhere to return to."
+  - "You build on your computer and upload to the chip."
+  - "While a program sits in delay, its own code looks at nothing."
+  - "A watchdog restarts a program that has stopped reporting."
+recap:
+  - { head: "Shape", points: ["setup() runs once", "loop() runs for ever", "No operating system"] }
+  - { head: "Build", points: ["Cross-compile on your computer", "Upload over a cable", "A bootloader writes it to flash"] }
+  - { head: "Behave", points: ["Compare the clock, do not sleep", "Feed the watchdog after real work", "Set safe outputs first"] }
+glossary:
+  - { term: "Microcontroller", def: "A small chip with a processor, memory and pins, which runs one program that you load onto it." }
+  - { term: "Firmware", def: "The program stored on a microcontroller that runs as soon as it is powered." }
+  - { term: "Cross-compiler", def: "A compiler that runs on one kind of computer and makes programs for another." }
+  - { term: "Bootloader", def: "A small program already on a chip that receives a new program and stores it." }
+  - { term: "Watchdog", def: "A timer that acts unless it is regularly told that all is well." }
+tryIt:
+  need: ["g++, set up as in the C++ basics lesson (on Windows, inside WSL)", "The two programs shown on this page"]
+  look: ["In 01_blink.cpp move the press to 900 ms with a length of 200 and predict both lines", "In 02_watchdog.cpp set the timeout to 2000 and predict the second number"]
+watch:
+  - { title: "Walk away from delay – Arduino tutorial on using millis", url: "https://www.youtube.com/watch?v=H03AZYivxCQ", by: "talofer99", note: "Two lights blinking at different speeds, first with delay and then without." }
+links:
+  - { title: "Arduino: the loop() reference", url: "https://docs.arduino.cc/language-reference/en/structure/sketch/loop/", note: "The setup and loop shape of a sketch." }
+  - { title: "Arduino AVR core: main.cpp", url: "https://raw.githubusercontent.com/arduino/ArduinoCore-avr/master/cores/arduino/main.cpp", note: "The short main function that calls your setup once and your loop for ever." }
+  - { title: "Arduino CLI: the sketch build process", url: "https://docs.arduino.cc/arduino-cli/sketch-build-process/", note: "Preprocessing, compiling, linking and the file that is uploaded." }
+  - { title: "Arduino: the millis() reference", url: "https://docs.arduino.cc/language-reference/en/functions/time/millis/", note: "The clock used to wait without stopping, and when it wraps round." }
+  - { title: "Raspberry Pi Pico SDK: watchdog.h", url: "https://raw.githubusercontent.com/raspberrypi/pico-sdk/master/src/rp2_common/hardware_watchdog/include/hardware/watchdog.h", note: "A real hardware watchdog, with its functions described in comments." }
+---
+
+You want a small board to do two things: blink a light, so that you can see it is alive, and notice when its button is pressed. The obvious program turns the light on, waits half a second, turns it off, waits half a second and then looks at the button. It compiles, the light blinks beautifully, and most button presses vanish.
+
+Try it before the explanation.
+
+<Lab id="fw-blink" title="Try it first: blink and listen" note="A model of a board in whole milliseconds, not a real one. After a hang it draws no further looks at the button, and it assumes the motor stays off after a watchdog reset." />
+
+The board was not broken. It was busy waiting. This lesson is about writing for a chip where your program is all there is.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **microcontroller** is a small chip with a processor, memory and pins, which runs one program that you load onto it. Arduino boards and the Raspberry Pi Pico are built around one.
+
+<Term name="Firmware">The program stored on a microcontroller that runs as soon as it is powered.</Term>
+
+On your laptop, a program is started by the **operating system**, the software that shares the computer between programs. It runs, finishes and hands control back. Simple firmware has none of that underneath it. There is nothing to start it but the power, and nothing to hand back to.
+
+<Figure n={1} src="firmware/bare" alt="On the left, a computer with four layers: your program, other programs, an operating system and hardware. On the right, a microcontroller with only your firmware on the hardware." caption="What sits between your code and the chip. Some larger firmware does include a small operating system." />
+
+Its memory comes in two main kinds. **Flash** keeps its contents with the power off, and that is where your program lives. **RAM** holds variables while the program runs, and forgets them at power-off. A microcontroller has very little of either compared with a laptop.
+
+Arduino, a popular set of boards and tools, gives firmware a simple shape. You write two functions, and a program written this way is called a **sketch**. This one blinks a light on pin 13. `pinMode` makes the pin an output, and `digitalWrite` sets it high or low.
+
+```cpp
+void setup() {                 // runs once
+  pinMode(13, OUTPUT);
+}
+
+void loop() {                  // runs again and again
+  digitalWrite(13, HIGH);
+  delay(500);                  // wait 500 ms
+  digitalWrite(13, LOW);
+  delay(500);
+}
+```
+
+This sketch has not been run on a board for this lesson. It has no `main` function, which every C++ program needs. Arduino supplies one. For its classic AVR boards it prepares the chip, calls `setup()` once, and then calls `loop()` inside `for (;;)`, a loop with no condition, which never ends.
+
+<Walk n={2} src="firmware/boot" caption="From power-on to the endless loop." steps={[
+  { say: 'Power or a reset starts the processor.', alt: 'Four boxes with the first, power on, lit.' },
+  { say: 'Code supplied by Arduino prepares the chip.', alt: 'The second box, start, is lit.' },
+  { say: 'setup() runs once.', alt: 'The third box, setup, is lit.' },
+  { say: 'loop() runs, and when it returns it is called again at once.', alt: 'The fourth box, loop, is lit with an arrow back into it.' },
+]} />
+
+These are the ideas of the GPIO lesson written as code. To read a button, `pinMode` makes a pin an input and `digitalRead` returns which level the pin sees. In the sketch above the light is on for 500 ms of every 1000 ms, which you could also describe as a very slow PWM signal with a duty cycle of 50%.
+
+This changes how you think about a few things. There is no "end of the program" where you tidy up. Pulling the plug can stop it between any two lines. And if the program stops responding, no one is there to close it and open it again.
+
+It also changes the first lines you write. Before `setup()` has set a pin as an output, the chip is not driving it, so a motor driver wired to it may see a floating input, as in the GPIO lesson. A resistor that holds the driver's enable pin off until the program takes charge is the usual protection, and `setup()` should set outputs to their safe level first. This advice has not been checked against a particular driver's data sheet; read yours.
+
+<Predict q="loop() contains only code to read a button. After it has read the button once, what happens?">
+
+**It reads it again, immediately.** `loop()` returns to the hidden `for (;;)`, which calls it once more. You do not write the repetition yourself.
+
+</Predict>
+
+<Example k="1.1" title="How often does the loop go round?" problem="One trip through loop() takes 2 ms of work and has no waiting. How many trips happen each second, and how many if you add delay(98)?" steps={[{ do: 'Without the delay', math: '1000 ms ÷ 2 ms = 500 trips' }, { do: 'With it, one trip takes', math: '2 + 98 = 100 ms' }, { do: 'So per second', math: '1000 ÷ 100 = 10 trips' }]} answer="500 a second without the delay, 10 with it." />
+
+<Turn id="firmware:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A microcontroller cannot turn C++ text into instructions by itself. Your own computer does that work, using a compiler that produces instructions for a different processor from its own.
+
+<Term name="Cross-compiler">A compiler that runs on one kind of computer and makes programs for another.</Term>
+
+For Arduino's AVR boards that compiler is called `avr-gcc`. The steps are the same as in the C++ basics lesson, with one more at the end.
+
+<Walk n={3} src="firmware/build" caption="From a sketch to a running board." steps={[
+  { say: 'The sketch is your source text.', alt: 'Four boxes with the sketch lit.' },
+  { say: 'The tools make small changes to turn it into ordinary C++, compile it and link it with the Arduino libraries.', alt: 'The compiler box is lit.' },
+  { say: 'Out comes a single file of bytes, in a format called Intel hex.', alt: 'The hex file box is lit.' },
+  { say: 'The file is uploaded to the board and stored in flash.', alt: 'The board box is lit.' },
+]} />
+
+Who receives the file at the other end? Usually a program that was put on the chip beforehand.
+
+<Term name="Bootloader">A small program already on a chip that receives a new program and stores it.</Term>
+
+After a reset the bootloader gets a short chance to hear from your computer. If nothing arrives, it starts the program already stored. Chips can also be written with separate programming hardware, with no bootloader.
+
+Building for a small chip also means watching its size. After a build, the tools report how much flash the program uses and how much RAM its variables will need from the start. A program that does not fit in flash is refused. Running short of RAM is worse, because it can build and upload and then misbehave while running, as temporary values overwrite one another. Keep large fixed tables out of RAM where your platform allows it, and make storage once, as the C++ for robot code lesson advised.
+
+Other families of chips have their own tools. The Raspberry Pi Pico, for example, has its own software development kit, a set of libraries for C and C++, and also runs a small version of Python called MicroPython. The shape stays the same: set up once, then loop.
+
+The usual tool is the Arduino IDE, an editor with buttons for "verify" (build) and "upload". You do not need it or a board for this lesson. If you do upload: first disconnect the motors' power or lift the wheels off the table, because the new program starts the moment the upload ends.
+
+<Predict q="The build fails with a compile error. You press reset on the board. What does it run?">
+
+**The previous program.** Nothing was uploaded, so flash still holds the old one. As with any compiled program, check that the build succeeded before you judge the behaviour.
+
+</Predict>
+
+Because you cannot look inside the running chip as you can on a laptop, firmware needs a way to speak. The common way is to send text down the cable to your computer, with `Serial.println`, after opening the connection once in `setup()` with `Serial.begin(9600)`, and reading it in the IDE's serial monitor at the same speed. Another is to blink a light in a pattern. Printing takes time, so a flood of messages changes the timing of the program you are trying to understand.
+
+<Example k="2.1" title="Will it fit?" problem="A board has 32 000 bytes of flash free. Your program takes 29 500, and you want to add a lookup table of 1000 numbers of 4 bytes each. Does it fit?" steps={[{ do: 'Size of the table', math: '1000 × 4 = 4000 bytes' }, { do: 'Space left', math: '32 000 − 29 500 = 2500 bytes' }, { do: 'Compare', math: '4000 > 2500' }]} answer="No. Store fewer numbers, use a smaller type such as a 2-byte one, or choose a bigger chip." />
+
+<Turn id="firmware:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now the deaf board. `delay(500)` means "do nothing for half a second". With two of them, `loop()` reaches the line that reads the button only once a second. A press that starts and ends in between is never seen.
+
+The cure is to stop waiting. On each trip, ask the clock whether it is time to change the light, and if not, carry straight on. Arduino's `millis()` returns the number of milliseconds since the board started.
+
+```cpp
+const unsigned long half_ms = 500;
+unsigned long changed_ms = 0;
+bool light = false;
+
+void read_button() {
+  // your own code goes here
+}
+
+void setup() {
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  unsigned long now_ms = millis();
+  if (now_ms - changed_ms >= half_ms) {
+    light = !light;
+    digitalWrite(13, light);
+    changed_ms = now_ms;
+  }
+  read_button();        // reached on every trip
+}
+```
+
+Also not run on a board; the empty `read_button` is where your own code goes. The variables that must survive from one trip to the next are declared outside `loop()`. Together they remember where the program has got to, which is its **state**.
+
+<Walk n={4} src="firmware/wait" caption="The same press, watched two ways." steps={[
+  { say: 'A press of 300 ms.', alt: 'A bar for the button from 400 to 700 milliseconds.' },
+  { say: 'The delay version looks at 0, 1000, 2000 and 3000 ms only.', alt: 'Four dots a second apart, none inside the press.' },
+  { say: 'The clock version looks all the time and catches it.', alt: 'A solid band of looks covering the whole time.' },
+]} />
+
+<Run file="firmware/01_blink.cpp" title="A pretend board, two ways of waiting" />
+
+The program moves its own clock along, so it runs on your computer. A result of -1 means the press was never seen.
+
+`millis()` returns an `unsigned long`, which wraps back to zero after about 50 days. Write the test as a difference, `now_ms - changed_ms >= half_ms`, which stays correct across the wrap, as the C++ for robot code lesson showed for unsigned numbers.
+
+Here is the change in thinking. A waiting program keeps its place on the line it has reached: "I am half way through a blink". A program that never waits has to write its place down in variables: "the light is on, and it changed at 1500 ms". Each trip reads those notes, does whatever is due now and returns. Add a third job, such as sending a sensor reading every 100 ms, and it gets its own note of when it last ran. The three jobs do not need to know about each other.
+
+A button needs one more note. Its contacts bounce, as the GPIO lesson described, and this loop is fast enough to see every bounce. Accept a change only once the reading has stayed the same for about 20 ms, again by comparing times, not by calling `delay`.
+
+<Predict q="A second job in the same loop calls delay(200) while it beeps. Does the blinking code still keep time?">
+
+**Not well.** Nothing else in `loop()` runs during those 200 ms, so a change due then happens late. One waiting job spoils every job that shares the loop.
+
+</Predict>
+
+A longer job can be treated the same way. Suppose a beep must last 200 ms and then stop. Turn the sound on, note the time, and carry on. On a later trip, when the difference reaches 200, turn it off. When a job has several steps, keep a variable that names the step you are in, which is the state machine from the State machines lesson.
+
+Removing `delay` does not remove every way of getting stuck. A loop may wait for an answer from a sensor that has been unplugged, and never leave. The motor pins keep whatever was last written to them, so the motor keeps turning.
+
+<Term name="Watchdog">A timer that acts unless it is regularly told that all is well.</Term>
+
+Microcontrollers commonly have one built into the hardware, separate from your code. You switch it on with a time limit, and your loop "feeds" it on each healthy trip. If the feeding stops, it resets the chip. On the Raspberry Pi Pico the functions are `watchdog_enable` and `watchdog_update`, and the longest limit on the original Pico's chip is about 8.3 seconds.
+
+<Figure n={5} src="firmware/watchdog" alt="Arrows every 100 milliseconds feed the watchdog until the program hangs at 2000 milliseconds. The reset follows at 2500." caption="The watchdog counts from the last feeding, not from the hang itself." />
+
+<Run file="firmware/02_watchdog.cpp" title="A hang, with and without a watchdog" />
+
+Feed it in one place, after the work that proves the program is healthy. Feeding it from somewhere that keeps running while the main job is stuck defeats it. Choose a limit comfortably longer than your longest normal trip. And remember that a reset is not a repair: `setup()` runs again, so it must leave the motors off until it is safe to move. A watchdog is also no replacement for a switch that cuts motor power.
+
+<Example k="3.1" title="Choosing a timeout" problem="A healthy trip takes at most 40 ms. A motor out of control for more than a quarter of a second would be unacceptable. What range of timeouts makes sense?" steps={[{ do: 'Lower limit', math: 'more than 40 ms', why: 'Otherwise healthy trips cause resets.' }, { do: 'Upper limit', math: '250 ms' }, { do: 'Choose with margin', math: 'for example 100 ms' }]} answer="Between 40 and 250 ms; 100 ms leaves room on both sides." />
+
+<Turn id="firmware:t3" />
+
+</Part>
+
+<Meet interview="“Why avoid delay() in firmware?” Say that nothing else in the loop runs while it waits, so inputs are missed, and describe comparing the clock with the time of the last action." job="Before uploading to a robot, take the wheels off the ground or cut motor power, and know which program is on the board now. These habits have not been checked against a written standard.">
+
+Checking the clock and the button on every trip works while trips are short. The next lesson lets the hardware call your code the moment something happens.
+
+</Meet>

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="120.0" y="30.0" text-anchor="middle">count in memory</text>
+<rect class="box" x="30" y="46" width="90" height="54" rx="8"/>
+<text x="75.0" y="73.0" text-anchor="middle">0</text>
+<text class="dim" x="75.0" y="90.0" text-anchor="middle">high byte</text>
+<rect class="box" x="126" y="46" width="90" height="54" rx="8"/>
+<text x="171.0" y="73.0" text-anchor="middle">255</text>
+<text class="dim" x="171.0" y="90.0" text-anchor="middle">low byte</text>
+<text class="dim" x="480.0" y="30.0" text-anchor="middle">what the main loop has read</text>
+<rect class="box" x="390" y="46" width="90" height="54" rx="8"/>
+<text x="435.0" y="73.0" text-anchor="middle">?</text>
+<text class="dim" x="435.0" y="90.0" text-anchor="middle">high byte</text>
+<rect class="box" x="486" y="46" width="90" height="54" rx="8"/>
+<text x="531.0" y="73.0" text-anchor="middle">?</text>
+<text class="dim" x="531.0" y="90.0" text-anchor="middle">low byte</text>
+<text class="dim" x="320.0" y="176.0" text-anchor="middle">The count is 255: low byte 255, high byte 0.</text>
+</svg>

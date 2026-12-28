@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text x="14.0" y="34.0" text-anchor="start">button</text>
+<rect class="soft" x="194.0" y="16" width="48.0" height="28" rx="4"/>
+<text class="dim" x="130.0" y="154.0" text-anchor="middle">0 s</text>
+<text class="dim" x="290.0" y="154.0" text-anchor="middle">1 s</text>
+<text class="dim" x="450.0" y="154.0" text-anchor="middle">2 s</text>
+<text class="dim" x="610.0" y="154.0" text-anchor="middle">3 s</text>
+<text class="dim" x="320.0" y="180.0" text-anchor="middle">The button is down from 400 to 700 ms.</text>
+</svg>

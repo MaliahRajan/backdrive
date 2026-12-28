@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="130.0" x2="580.0" y2="130.0"/>
+<line class="line" x1="60.0" y1="126.0" x2="60.0" y2="136.0"/>
+<text class="dim" x="60.0" y="152.0" text-anchor="middle">1000 ms</text>
+<line class="line" x1="220.0" y1="126.0" x2="220.0" y2="136.0"/>
+<text class="dim" x="220.0" y="152.0" text-anchor="middle">1500 ms</text>
+<line class="line" x1="380.0" y1="126.0" x2="380.0" y2="136.0"/>
+<text class="dim" x="380.0" y="152.0" text-anchor="middle">2000 ms</text>
+<line class="line" x1="540.0" y1="126.0" x2="540.0" y2="136.0"/>
+<text class="dim" x="540.0" y="152.0" text-anchor="middle">2500 ms</text>
+<line class="accent" x1="60.0" y1="96.0" x2="60.0" y2="126.0"/>
+<path class="accent" d="M57.6 121.6 L60.0 126.0 L62.4 121.6"/>
+<line class="accent" x1="92.0" y1="96.0" x2="92.0" y2="126.0"/>
+<path class="accent" d="M89.6 121.6 L92.0 126.0 L94.4 121.6"/>
+<line class="accent" x1="124.0" y1="96.0" x2="124.0" y2="126.0"/>
+<path class="accent" d="M121.6 121.6 L124.0 126.0 L126.4 121.6"/>
+<line class="accent" x1="156.0" y1="96.0" x2="156.0" y2="126.0"/>
+<path class="accent" d="M153.6 121.6 L156.0 126.0 L158.4 121.6"/>
+<line class="accent" x1="188.0" y1="96.0" x2="188.0" y2="126.0"/>
+<path class="accent" d="M185.6 121.6 L188.0 126.0 L190.4 121.6"/>
+<line class="accent" x1="220.0" y1="96.0" x2="220.0" y2="126.0"/>
+<path class="accent" d="M217.6 121.6 L220.0 126.0 L222.4 121.6"/>
+<line class="accent" x1="252.0" y1="96.0" x2="252.0" y2="126.0"/>
+<path class="accent" d="M249.6 121.6 L252.0 126.0 L254.4 121.6"/>
+<line class="accent" x1="284.0" y1="96.0" x2="284.0" y2="126.0"/>
+<path class="accent" d="M281.6 121.6 L284.0 126.0 L286.4 121.6"/>
+<line class="accent" x1="316.0" y1="96.0" x2="316.0" y2="126.0"/>
+<path class="accent" d="M313.6 121.6 L316.0 126.0 L318.4 121.6"/>
+<line class="accent" x1="348.0" y1="96.0" x2="348.0" y2="126.0"/>
+<path class="accent" d="M345.6 121.6 L348.0 126.0 L350.4 121.6"/>
+<text class="dim" x="220.0" y="84.0" text-anchor="middle">healthy trips feed the watchdog</text>
+<line class="line dash" x1="380.0" y1="40.0" x2="380.0" y2="130.0"/>
+<text x="380.0" y="30.0" text-anchor="middle">program hangs</text>
+<line class="second" x1="540.0" y1="60.0" x2="540.0" y2="130.0"/>
+<text class="t-second" x="540.0" y="50.0" text-anchor="middle">reset</text>
+<text class="dim" x="320.0" y="174.0" text-anchor="middle">with a 500 ms timeout, as in the program</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="24.0" text-anchor="start">delay from end to next start</text>
+<line class="axis" x1="40.0" y1="64.0" x2="600.0" y2="64.0"/>
+<rect class="soft" x="40" y="36" width="30" height="28" rx="3"/>
+<line class="line" x1="40.0" y1="64.0" x2="40.0" y2="72.0"/>
+<rect class="soft" x="170" y="36" width="30" height="28" rx="3"/>
+<line class="line" x1="170.0" y1="64.0" x2="170.0" y2="72.0"/>
+<rect class="soft" x="300" y="36" width="30" height="28" rx="3"/>
+<line class="line" x1="300.0" y1="64.0" x2="300.0" y2="72.0"/>
+<rect class="soft" x="430" y="36" width="30" height="28" rx="3"/>
+<line class="line" x1="430.0" y1="64.0" x2="430.0" y2="72.0"/>
+<text x="20.0" y="114.0" text-anchor="start">delay from start to next start</text>
+<line class="axis" x1="40.0" y1="154.0" x2="600.0" y2="154.0"/>
+<rect class="soft" x="40" y="126" width="30" height="28" rx="3"/>
+<line class="line" x1="40.0" y1="154.0" x2="40.0" y2="162.0"/>
+<rect class="soft" x="140" y="126" width="30" height="28" rx="3"/>
+<line class="line" x1="140.0" y1="154.0" x2="140.0" y2="162.0"/>
+<rect class="soft" x="240" y="126" width="30" height="28" rx="3"/>
+<line class="line" x1="240.0" y1="154.0" x2="240.0" y2="162.0"/>
+<rect class="soft" x="340" y="126" width="30" height="28" rx="3"/>
+<line class="line" x1="340.0" y1="154.0" x2="340.0" y2="162.0"/>
+<text class="dim" x="320.0" y="192.0" text-anchor="middle">each block is one callback taking 3 ms, with a setting of 10 ms</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="220.0" y="14" width="200" height="40" rx="4"/>
+<text x="320.0" y="39.0" text-anchor="middle">on the floor</text>
+<rect class="box" x="170.0" y="60" width="300" height="40" rx="4"/>
+<text x="320.0" y="85.0" text-anchor="middle">on a stand</text>
+<rect class="box" x="110.0" y="106" width="420" height="40" rx="4"/>
+<text x="320.0" y="131.0" text-anchor="middle">integration</text>
+<rect class="box" x="50.0" y="152" width="540" height="40" rx="4"/>
+<text x="320.0" y="177.0" text-anchor="middle">unit tests</text>
+<text class="dim" x="320.0" y="224.0" text-anchor="middle">On the floor: slowly, with room to spare and a way to stop it.</text>
+</svg>

@@ -127,7 +127,7 @@ const modules: Omit<Module, 'lessons'>[] = [
     outcome: 'You can split a robot’s software into parts that run on time and share data.', topics: [
     ['On the microcontroller', [
       ['realtime-loops', 'Real-time loops', 'Late is as bad as wrong.', 'sense-think-act python-functions'],
-      ['firmware', 'Microcontroller firmware', 'Your program is the only one running, and it never ends.', 'gpio-pwm cpp-basics'],
+      ['firmware', 'Microcontroller firmware', 'Your program is the only one running, and it never ends.', 'gpio-pwm cpp-basics cpp-robots'],
       ['interrupts-timers', 'Interrupts and timers', 'Let hardware call your code the moment something happens.', 'firmware'],
     ]],
     ['ROS 2', [

@@ -1,0 +1,4 @@
+change          tests    on the robot
+new message     pass     works
+new rule        FAIL     drives past the mark
+settings file   pass     will not start

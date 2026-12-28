@@ -1,0 +1,4 @@
+gamma 1.0: soon 3.000   late 3.000
+gamma 0.9: soon 2.710   late 1.976
+gamma 0.5: soon 1.750   late 0.219
+100 rewards of 1 at gamma 0.99: 63.4

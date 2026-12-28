@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="160.0" y1="140.0" x2="480.0" y2="140.0"/>
+<text class="dim" x="500.0" y="145.0" text-anchor="start">floor</text>
+<rect class="soft" x="285" y="92" width="70" height="60" rx="4"/>
+<line class="line dash" x1="355.0" y1="140.0" x2="372.0" y2="140.0"/>
+<line class="line dash" x1="355.0" y1="152.0" x2="372.0" y2="152.0"/>
+<text class="t-accent" x="380.0" y="151.0" text-anchor="start">depth</text>
+<line class="accent" x1="320.0" y1="152.0" x2="320.0" y2="110.8"/>
+<path class="accent" d="M323.8 117.8 L320.0 110.8 L316.2 117.8"/>
+<text class="t-accent" x="368.0" y="114.0" text-anchor="start">spring force</text>
+<line class="line" x1="250.0" y1="112.0" x2="250.0" y2="146.0"/>
+<path class="line" d="M246.2 139.0 L250.0 146.0 L253.8 139.0"/>
+<text class="dim" x="240.0" y="106.0" text-anchor="end">weight</text>
+<text class="dim" x="320.0" y="205.0" text-anchor="middle">at rest: push up equals the weight</text>
+</svg>

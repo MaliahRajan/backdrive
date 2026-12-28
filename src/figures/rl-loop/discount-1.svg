@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="70" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="87.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="87.0" y="178.0" text-anchor="middle">0</text>
+<rect class="soft" x="122" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="139.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="139.0" y="178.0" text-anchor="middle">1</text>
+<rect class="soft" x="174" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="191.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="191.0" y="178.0" text-anchor="middle">2</text>
+<rect class="soft" x="226" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="243.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="243.0" y="178.0" text-anchor="middle">3</text>
+<rect class="soft" x="278" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="295.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="295.0" y="178.0" text-anchor="middle">4</text>
+<rect class="soft" x="330" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="347.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="347.0" y="178.0" text-anchor="middle">5</text>
+<rect class="soft" x="382" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="399.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="399.0" y="178.0" text-anchor="middle">6</text>
+<rect class="soft" x="434" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="451.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="451.0" y="178.0" text-anchor="middle">7</text>
+<rect class="soft" x="486" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="503.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="503.0" y="178.0" text-anchor="middle">8</text>
+<rect class="soft" x="538" y="30.0" width="34" height="130.0" rx="3"/>
+<text class="dim" x="555.0" y="22.0" text-anchor="middle">1</text>
+<text class="dim" x="555.0" y="178.0" text-anchor="middle">9</text>
+<line class="line" x1="50.0" y1="160.0" x2="600.0" y2="160.0"/>
+<text class="dim" x="320.0" y="196.0" text-anchor="middle">steps from now</text>
+<text class="dim" x="320.0" y="215.0" text-anchor="middle">gamma 1: every reward counts in full</text>
+</svg>

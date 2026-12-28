@@ -1,0 +1,8 @@
+try  0: ka  0.00 kv  0.00  score 40 of 600
+try  3: ka -0.55 kv  0.46  score 97 of 600
+try  7: ka -0.78 kv  1.41  score 130 of 600
+try  9: ka -0.36 kv  0.97  score 143 of 600
+try 11: ka  0.30 kv  0.11  score 600 of 600
+from  0.05 rad: 200 steps
+from  0.15 rad: 200 steps
+from -0.25 rad: 200 steps

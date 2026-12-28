@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="260.0" y1="200.0" x2="260.0" y2="30.0"/>
+<line class="accent" x1="260.0" y1="200.0" x2="308.0" y2="68.5"/>
+<circle class="soft" cx="308.0" cy="68.5" r="16"/>
+<circle class="box" cx="260.0" cy="200.0" r="12"/>
+<line class="axis" x1="140.0" y1="222.0" x2="420.0" y2="222.0"/>
+<path class="line" d="M260.0 110.0 L263.1 110.1 L266.3 110.2 L269.4 110.5 L272.6 110.9 L275.7 111.4 L278.8 112.0 L281.8 112.7 L284.9 113.5 L287.9 114.4 L290.9 115.5"/>
+<text class="dim" x="246.0" y="100.0" text-anchor="end">upright</text>
+<text class="t-accent" x="312.0" y="134.0" text-anchor="start">angle</text>
+<text x="334.0" y="73.5" text-anchor="start">0.5 kg at 0.2 m</text>
+<text class="dim" x="286.0" y="206.0" text-anchor="start">motor: -0.4, 0 or +0.4 N·m</text>
+<text class="dim" x="320.0" y="256.0" text-anchor="middle">the episode ends if the angle passes 0.5 rad</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="24.0" text-anchor="start">distance crept in 10 s on the 20 degree slope</text>
+<text x="200.0" y="62.0" text-anchor="end">pyramidal (default)</text>
+<rect class="box" x="212" y="45" width="323.9" height="26" rx="4"/>
+<text class="t-accent" x="543.9" y="62.0" text-anchor="start">18.0 mm</text>
+<text x="200.0" y="104.0" text-anchor="end">elliptic</text>
+<rect class="soft" x="212" y="87" width="175.9" height="26" rx="4"/>
+<text class="t-accent" x="395.9" y="104.0" text-anchor="start">9.8 mm</text>
+</svg>

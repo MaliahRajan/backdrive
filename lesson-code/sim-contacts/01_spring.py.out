@@ -1,0 +1,8 @@
+stiffness  damping  step     deepest   rebound
+   500 N/m   0.5    1.0 ms     17.1 mm      0.0 mm
+  5000 N/m   0.5    1.0 ms      4.9 mm      5.4 mm
+  5000 N/m   1.0    1.0 ms      3.2 mm      0.0 mm
+  5000 N/m   0.0    1.0 ms      9.2 mm    100.0 mm
+ 20000 N/m   0.0    1.0 ms      4.6 mm    100.6 mm
+ 20000 N/m   0.0   10.0 ms     14.9 mm   5636.8 mm
+at rest the box sinks m g / k: 0.39 mm for 5000 N/m

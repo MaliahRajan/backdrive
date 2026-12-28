@@ -1,0 +1,4 @@
+defaults                  crept   18.00 mm
+elliptic cone             crept    9.77 mm
+elliptic, impratio 10     crept    0.98 mm
+friction 0.2 (tan 20 is 0.36, so it slides)    90.7 m

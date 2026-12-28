@@ -1,0 +1,201 @@
+---
+full: true
+title: "The reinforcement"
+em: "learning loop"
+summary: "Try something, get a score, and try to score more. Balance a stick with two numbers that a program finds for itself."
+minutes: 40
+parts:
+  - { title: "Agent and environment", goal: "Name what goes round the loop: observation, action, reward." }
+  - { title: "Episodes and returns", goal: "Say when an attempt ends and add up its rewards, discounting later ones." }
+  - { title: "Getting better by trying", goal: "Improve a policy by random search, and see why one good score can mislead." }
+remember:
+  - "The agent acts; the environment answers with an observation and a reward."
+  - "An episode ends by terminating, from the task itself, or by being truncated."
+  - "The return adds up rewards, with a discount for later ones."
+  - "A score from one starting point can be luck; test several."
+recap:
+  - { head: "Loop", points: ["reset, then step again and again", "Observation in, action out", "Reward: one number each step"] }
+  - { head: "Scoring", points: ["Return with discount gamma", "Terminated or truncated", "Judge over many starts"] }
+  - { head: "Search", points: ["Change the policy", "Keep it if the score rises", "Seeds make runs repeatable"] }
+glossary:
+  - { term: "Reinforcement learning", def: "Learning what to do by trying actions and getting a score." }
+  - { term: "Agent", def: "The part that chooses actions." }
+  - { term: "Environment", def: "Everything the agent acts on: it takes an action and gives back an observation and a reward." }
+  - { term: "Observation", def: "What the policy is allowed to see." }
+  - { term: "Reward", def: "A score given each step." }
+  - { term: "Policy", def: "The function, usually a small neural network, that picks actions." }
+  - { term: "Episode", def: "One attempt at a task, from reset to finish. In imitation learning, one recorded demonstration." }
+  - { term: "Return", def: "The sum of the rewards from now on, with later ones counting for less." }
+tryIt:
+  need: ["Python 3 for the first three programs", "pip install mujoco for the fourth, in a virtual environment"]
+  look: ["In 03_search.py, change the seed and count the tries needed to reach 600", "In 01_env.py, write a rule that pushes against the lean and see how long it lasts"]
+watch:
+  - { title: "An introduction to Reinforcement Learning", url: "https://www.youtube.com/watch?v=JgvyzIkgxF0", by: "Arxiv Insights", note: "The same loop, with larger examples and a first look at learning methods." }
+links:
+  - { title: "Gymnasium: the Env class, in its source code", url: "https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/main/gymnasium/core.py", note: "What reset and step return in a widely used interface, including terminated and truncated." }
+  - { title: "Towers and others: Gymnasium", url: "https://arxiv.org/abs/2407.17032", note: "A paper describing that interface and why episodes end in two ways." }
+  - { title: "Rudin and others: Learning to Walk in Minutes", url: "https://arxiv.org/abs/2109.11978", note: "A robot example, including why a time limit must be treated differently from a fall." }
+---
+
+A stick stands upright on a motor. Left alone it topples. You could write the controller yourself, as in the lessons on control. But suppose you only say what you want, "stay up", give a point for every moment it manages, and let a program find the rule.
+
+Before naming anything, find a rule yourself, and then let chance try.
+
+<Lab id="sim-agent" title="Try it first: keep the stick up" note="A made-up stick and motor, calculated in your browser. The motor pushes with 0.4 N·m against the sign of ka × angle + kv × speed." />
+
+The search knew nothing about sticks. It changed two numbers, kept a change when the score went up and threw it away otherwise. That is the whole idea of this module in its simplest form.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Reinforcement learning** is learning by trial and score. Nobody shows the right action. The learner only hears how well things went.
+
+<Term name="Reinforcement learning">Learning what to do by trying actions and getting a score.</Term>
+
+It is usually described with two parts. The **agent** is the thing that decides. The **environment** is everything else: here the stick, the motor and gravity.
+
+<Term name="Agent">The part that chooses actions.</Term>
+
+<Term name="Environment">Everything the agent acts on: it takes an action and gives back an observation and a reward.</Term>
+
+This is the sense, think, act loop from early in the course, with one addition: a score.
+
+<Walk n={1} src="rl-loop/loop" caption="One trip round the loop." steps={[
+  { say: 'The environment reports what can be sensed: here the angle and the speed.', alt: 'The arrow from environment to agent is lit and labelled observation.' },
+  { say: 'The agent chooses a torque: minus, zero or plus. This choice is the action.', alt: 'The agent box and the action arrow are lit.' },
+  { say: 'The environment moves on by one time step under that torque.', alt: 'The environment box is lit.' },
+  { say: 'It sends back a reward and the next observation, and the loop repeats.', alt: 'The arrow to the agent is lit and labelled observation and reward.' },
+]} />
+
+<Term name="Observation">What the policy is allowed to see.</Term>
+
+<Term name="Reward">A score given each step.</Term>
+
+The rule the agent follows, from observation to action, is its **policy**.
+
+<Term name="Policy">The function, usually a small neural network, that picks actions.</Term>
+
+Ours is not a network. It is two numbers, ka and kv, and one line: push against ka × angle + kv × speed.
+
+<Figure n={2} src="rl-loop/stick" alt="A stick tilted from upright on a motor, with its 0.5 kilogram mass 0.2 metres up, and a note that the episode ends past 0.5 radians." caption="The environment: the pendulum of this module, turned upside down." />
+
+In code an environment is commonly two functions. `reset` puts the world at a start. `step` takes an action and returns the new observation, the reward and whether it is over. A widely used Python interface called Gymnasium is built on these two names; our programs copy the idea without needing the library.
+
+Notice what crosses the line between agent and environment. The observation is only what the robot could really sense. A simulator also knows things a real robot cannot, such as the exact friction of the floor. If a policy is allowed to see those in training, it will lean on them and then have nothing to read on hardware. Here the observation is the whole state, angle and speed, which is a luxury. A real stick would need a sensor for the angle, and the speed would be estimated from it, with noise and delay.
+
+The action has limits too. This motor can only push with 0.4 N·m. The stick's weight twists it with about 0.98 N·m times the sine of the angle, so beyond about 0.42 rad from upright the motor is weaker than gravity and no policy can recover from rest. That is why the episode may as well end at 0.5 rad.
+
+<Predict q="The policy gets the angle but not the speed. Can it still balance the stick?">
+
+Badly, or not for long. A stick leaning right but already swinging back needs a different push from one leaning right and still falling. With only the angle those two look the same. In the lab, kv = 0 keeps only the angle: from some starts it falls just before the end.
+
+</Predict>
+
+<Run file="rl-loop/01_env.py" title="An environment in a few lines" />
+
+Run a program by saving it to a file and typing `python` followed by the file name. Neither fixed action lasts half a second. Pushing one way is worse than doing nothing.
+
+The first program's two "policies" ignore the observation completely. That is worth running before anything cleverer. A baseline like this tells you what score costs no skill at all, so that you do not celebrate a learner which has merely matched it. Here doing nothing lasts 20 steps and pushing one way lasts 8.
+
+<Example k="1.1" title="Read one step" problem="The state is angle 0.10 rad and speed -0.50 rad/s, and ka = 2, kv = 1. Which way does the motor push?" steps={[{ do: 'Work out the sum', math: '2 × 0.10 + 1 × (-0.50) = -0.30' }, { do: 'Push against its sign', math: 'the sum is negative, so +0.4 N·m' }]} answer="Positive, the same side as the lean. The stick is already coming back fast, so the policy brakes it." />
+
+<Turn id="rl-loop:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+An **episode** is one attempt, from a reset until it ends.
+
+<Term name="Episode">One attempt at a task, from reset to finish. In imitation learning, one recorded demonstration.</Term>
+
+It can end in two ways, and the difference matters. It is **terminated** when the task itself says so: the stick has fallen, or a goal is reached. It is **truncated** when something outside the task cuts it off, usually a time limit. A fallen stick has no future. A stick still up at step 200 would have gone on scoring.
+
+<Figure n={3} src="rl-loop/endings" alt="Two timelines. One ends with the stick falling. The other is cut off by a time limit and could have continued." caption="Two endings that a learner should treat differently." />
+
+Gymnasium's `step` reports them as two separate answers. Rudin and others, training a walking robot, found that telling the learner which was which lowered its errors in predicting future reward and raised the total reward.
+
+Why does the difference matter to a learner? It tries to predict how much reward is still to come from a state. After a fall the honest answer is nothing. After a time limit the honest answer is "about as much as from any similar state". If both are recorded as the end, the learner is told that a perfectly balanced stick at step 199 has no future, which is false and confusing, since the observation does not include the clock.
+
+To compare attempts we add up rewards. Often later rewards are made to count for less, by multiplying each step of delay by a number gamma between 0 and 1. The total is the **return**.
+
+<Term name="Return">The sum of the rewards from now on, with later ones counting for less.</Term>
+
+return = r₀ + γ r₁ + γ² r₂ + ...
+
+Here r₀ is the reward now, r₁ the one a step later and γ is the Greek letter gamma, the discount.
+
+<Walk n={4} src="rl-loop/discount" caption="How much a reward of 1 counts, by how many steps away it is." steps={[
+  { say: 'Gamma 1: no discount. A point at step 9 is as good as one now.', alt: 'Ten equal bars.' },
+  { say: 'Gamma 0.9: the weight falls gently.', alt: 'Bars shrinking steadily.' },
+  { say: 'Gamma 0.5: beyond a few steps a reward hardly counts, so the agent is short-sighted.', alt: 'Bars shrinking quickly to almost nothing.' },
+]} />
+
+<Predict q="With gamma 0.99, what is the return of 100 rewards of 1? Is it near 100?">
+
+**No, about 63.** The later ones have been shrunk. Even an endless run of ones only reaches 1 ÷ (1 − 0.99) = 100. Gamma sets how far ahead the agent cares, very roughly 1 ÷ (1 − γ) steps.
+
+</Predict>
+
+<Run file="rl-loop/02_return.py" title="The same points, earlier or later" />
+
+A discount also has a practical use: it keeps the return finite in a task that never ends. It is a choice made by the designer, and it changes what counts as good behaviour.
+
+The reward itself can be given in many ways. One point per step is called a dense reward, because every step says something. A single point for success at the very end is called sparse: it is easy to write and hard to learn from, since almost every early try scores exactly zero and there is nothing to climb. Random search on a sparse score would wander with no sense of direction. Designers often add small rewards for progress, and then have to check that the robot cannot collect them without doing the job.
+
+<Example k="2.1" title="Add up a return" problem="The rewards are 0, 0, 10 and gamma is 0.9. What is the return?" steps={[{ do: 'First two rewards', math: '0 + 0.9 × 0 = 0' }, { do: 'Third, two steps away', math: '0.9² × 10 = 8.1' }]} answer="8.1." />
+
+<Turn id="rl-loop:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The agent wants a policy whose return is high. How can it find one? The plainest method is **random search**: start anywhere, nudge the policy's numbers at random, run it, and keep the nudge only if the score went up.
+
+Our score is the number of steps survived, added over three starting leans, so 600 at most. That is a return with gamma 1.
+
+<Walk n={5} src="rl-loop/search" caption="The improvements found by the program below, starting from ka = 0 and kv = 0." steps={[
+  { say: 'Doing nothing scores 40.', alt: 'One short bar.' },
+  { say: 'By try 3 a change scores 97.', alt: 'Two bars.' },
+  { say: 'At try 7 it reaches 130.', alt: 'Three bars.' },
+  { say: 'By try 9 the best is 143.', alt: 'Four bars.' },
+  { say: 'At try 11 a change keeps the stick up from all three starts: 600.', alt: 'A fifth, tall bar.' },
+]} />
+
+Two things pull against each other in every method. To find something better, the learner must try changes, which usually score worse: that is exploring. To do well now, it should use the best policy it has: that is exploiting. Random search separates them cleanly, since the stored policy is the best one and each nudge is an experiment.
+
+In the programs, `x if test else y` gives x when the test is true and y otherwise. `chance` returns the next number from a fixed recipe. The line `global seed` lets the function change the variable `seed` defined outside it. Because the starting seed is fixed, every run gives the same "random" numbers, so you can repeat a result.
+
+<Run file="rl-loop/03_search.py" title="Keep the change if the score rises" />
+
+Eleven tries is quick because there are only two numbers. A network has thousands, and blind nudging then wastes almost every try. [Value functions and Q-learning](/lessons/value-functions) shows a way to use each reward more cleverly.
+
+<Predict q="A policy stays up for all 200 steps from a lean of 0.05 rad. Is it a good policy?">
+
+**Not necessarily.** The lab's policy ka = 1, kv = 2 manages that and falls from the other two starts. A single episode samples one situation. Judge a policy over many starts, and over pushes and changes it was not tuned on.
+
+</Predict>
+
+<Figure n={6} src="rl-loop/angles" alt="Angle against time for one policy from three starting leans. One stays near zero, two drift past the limit." caption="One policy, three starts: ka = 1 and kv = 2." />
+
+The same loop works with a real physics engine inside `step`. The fourth program needs MuJoCo: `pip install mujoco` in a virtual environment, as in [Python with NumPy](/lessons/python-numpy). Here MuJoCo does the motion, with ten physics steps of 0.002 s for each action.
+
+<Run file="rl-loop/04_mujoco.py" title="MuJoCo inside the environment" />
+
+The step counts differ slightly from the home-made environment, because the physics is computed differently. A policy tuned in one simulator meets a small version of this gap as soon as it moves to another, and a larger one on hardware.
+
+Notice too what the score ignores. It gives full marks to a stick that jerks wildly inside the limit, with the motor slamming from side to side. The learner is asked for points and nothing else, so what you reward is what you get.
+
+Random search has real weaknesses. The size of the nudge matters: tiny nudges crawl, and huge ones throw away what has been found. It can stall on a plateau, where every small change gives the same score, so nothing is ever kept. It also learns nothing from why an episode failed: 200 numbers of angle history are squeezed into one score. And if the environment is noisy, a lucky episode can make a poor policy look good and get it kept. Averaging over more episodes helps, and costs more simulation, which is why batched simulators matter.
+
+<Example k="3.1" title="Keep or discard" problem="The best score so far is 143. A nudge scores 120, the next 143. What does the program keep?" steps={[{ do: '120 is lower', why: 'Discard it and go back.' }, { do: '143 is not higher than 143', why: 'The program keeps a change only when the score rises.' }]} answer="The old numbers, both times." />
+
+<Turn id="rl-loop:t3" />
+
+</Part>
+
+<Meet interview="“Describe the reinforcement learning loop, and the difference between terminated and truncated.” Name agent, environment, observation, action, reward and policy, then say that termination means no future reward exists and truncation means the clock stopped the attempt." job="Never let a learning program try random actions on real hardware without limits. Cap the torque and speed in ordinary code outside the policy, add an emergency stop, and train in simulation first. This is general practice and has not been checked against a safety standard. This stick was never built or run on hardware.">
+
+Every method that follows fits this loop. They differ in how they turn rewards into a better policy.
+
+</Meet>

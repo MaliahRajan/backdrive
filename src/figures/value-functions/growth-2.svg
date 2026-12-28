@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 140" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="20" width="520" height="70" rx="8"/>
+<text x="320.0" y="48.0" text-anchor="middle">a stick: 100 angles × 100 speeds</text>
+<text class="t-accent" x="320.0" y="72.0" text-anchor="middle">× 3 actions = 30,000 numbers</text>
+<text class="dim" x="320.0" y="122.0" text-anchor="middle">still possible, though many are rarely visited</text>
+</svg>

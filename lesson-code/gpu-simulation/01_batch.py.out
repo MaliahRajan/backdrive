@@ -1,0 +1,4 @@
+worlds: 1000  steps: 100  world-steps: 100000
+largest difference between the two answers below 1e-9: True
+all together was faster: True
+world 0 now 0.0163 rad, world 999 now 0.5530 rad

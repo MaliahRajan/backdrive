@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 149 of 173 lessons pass · 4 short drafts · 0 failing · 20 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 153 of 173 lessons pass · 4 short drafts · 0 failing · 16 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -227,10 +227,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | # | Lesson | Slug | Status |
 |---|---|---|---|
 | 1 | Simulation and timesteps | `mujoco` | passes |
-| 2 | Contacts in simulation | `sim-contacts` | not started |
-| 3 | GPU simulation | `gpu-simulation` | not started |
-| 4 | The reinforcement learning loop | `rl-loop` | not started |
-| 5 | Value functions and Q-learning | `value-functions` | not started |
+| 2 | Contacts in simulation | `sim-contacts` | passes |
+| 3 | GPU simulation | `gpu-simulation` | passes |
+| 4 | The reinforcement learning loop | `rl-loop` | passes |
+| 5 | Value functions and Q-learning | `value-functions` | passes |
 | 6 | Policy gradients | `policy-gradients` | not started |
 | 7 | PPO | `ppo` | not started |
 | 8 | Reward design | `walking` | short draft |

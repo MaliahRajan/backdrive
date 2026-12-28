@@ -1,0 +1,2 @@
+always push +1: score 8, fallen True, angle +0.515 rad
+never push   : score 20, fallen True, angle +0.504 rad

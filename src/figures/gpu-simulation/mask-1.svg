@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="45.0" y1="130.0" x2="135.0" y2="130.0"/>
+<circle class="box" cx="90.0" cy="88.0" r="11"/>
+<rect class="box" x="56" y="142" width="68" height="26" rx="3"/>
+<text class="dim" x="90.0" y="160.0" text-anchor="middle">False</text>
+<line class="line" x1="195.0" y1="130.0" x2="285.0" y2="130.0"/>
+<circle class="box" cx="240.0" cy="68.0" r="11"/>
+<rect class="box" x="206" y="142" width="68" height="26" rx="3"/>
+<text class="dim" x="240.0" y="160.0" text-anchor="middle">False</text>
+<line class="line" x1="345.0" y1="130.0" x2="435.0" y2="130.0"/>
+<circle class="box" cx="390.0" cy="48.0" r="11"/>
+<rect class="box" x="356" y="142" width="68" height="26" rx="3"/>
+<text class="dim" x="390.0" y="160.0" text-anchor="middle">False</text>
+<line class="line" x1="495.0" y1="130.0" x2="585.0" y2="130.0"/>
+<circle class="box" cx="540.0" cy="28.0" r="11"/>
+<rect class="box" x="506" y="142" width="68" height="26" rx="3"/>
+<text class="dim" x="540.0" y="160.0" text-anchor="middle">False</text>
+<text class="dim" x="320.0" y="200.0" text-anchor="middle">all four fall: no mask entry is True</text>
+</svg>

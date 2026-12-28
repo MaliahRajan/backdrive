@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 140" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="60" y="20" width="520" height="70" rx="8"/>
+<text x="320.0" y="48.0" text-anchor="middle">a 12-joint robot: 10 levels for each angle</text>
+<text class="t-accent" x="320.0" y="72.0" text-anchor="middle">10 to the power 12 states, before speeds</text>
+<text class="dim" x="320.0" y="122.0" text-anchor="middle">no table can be filled; a network must estimate</text>
+</svg>

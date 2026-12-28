@@ -1,0 +1,194 @@
+---
+full: true
+title: "Value functions"
+em: "and Q-learning"
+summary: "Learn how good each situation is, then head for the good ones. Watch a learner settle for a small prize because it never looked further."
+minutes: 45
+parts:
+  - { title: "What a place is worth", goal: "Work out the value of each state from the values of the states next to it." }
+  - { title: "Learning from tries", goal: "Update a table of action values from experience with the Q-learning rule." }
+  - { title: "Exploring, and where tables end", goal: "Explain why a learner must sometimes try other actions, and why large problems need networks." }
+remember:
+  - "A value is the return you can expect from a state."
+  - "Value now = reward of the next move + gamma × value of where you land."
+  - "Q-learning moves each estimate part of the way towards what it just saw."
+  - "A learner that never explores can settle for much less than the best."
+recap:
+  - { head: "Values", points: ["V: worth of a state", "Q: worth of an action in a state", "Built from neighbours"] }
+  - { head: "Q-learning", points: ["Target: r + γ max Q next", "Move by alpha towards it", "No model of the world needed"] }
+  - { head: "Practice", points: ["Epsilon-greedy exploring", "Seeds and repeats", "Networks replace big tables"] }
+glossary:
+  - { term: "Value function", def: "A table or formula that gives, for each state, the return expected from there." }
+  - { term: "Q-value", def: "The return expected from taking one action in a state and then behaving in a given way." }
+  - { term: "Greedy choice", def: "Taking the action that currently has the highest estimated value." }
+  - { term: "Exploration", def: "Choosing an action to learn about it, not because it currently looks best." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["In 02_qlearn.py, try seed 7 and see whether epsilon 0.1 does better or worse", "In 03_slip.py, raise the slip to 0.5 and explain the values"]
+watch:
+  - { title: "Q-Learning: Model Free Reinforcement Learning and Temporal Difference Learning", url: "https://www.youtube.com/watch?v=0iqz4tcKN58", by: "Steve Brunton", note: "The same update with more of the mathematics behind it." }
+links:
+  - { title: "Mnih and others: Playing Atari with deep reinforcement learning", url: "https://arxiv.org/abs/1312.5602", note: "Its background section states the Bellman equation and Q-learning, and the paper then replaces the table with a network." }
+  - { title: "PyTorch tutorial: reinforcement learning (DQN)", url: "https://docs.pytorch.org/tutorials/intermediate/reinforcement_q_learning.html", note: "Q-learning with a network, in a library used for real projects. Harder than this lesson." }
+  - { title: "Towers and others: Gymnasium", url: "https://arxiv.org/abs/2407.17032", note: "Why the future term is dropped at a true ending but not at a time limit." }
+---
+
+A robot stands in a short corridor of seven places. At the left end there is a small prize worth 1. At the right end there is one worth 10, but it is further away. The robot is told nothing: not the map, not the prizes. It only finds out by walking.
+
+Which way will it learn to go? You decide how adventurous it is.
+
+<Lab id="sim-qtable" title="Try it first: two prizes" note="A made-up corridor, calculated in your browser. Each cell of the table is the learner's guess of what a move is worth." />
+
+With little adventure the robot can go on fetching the small prize long after a better one was available. This lesson builds the table you saw and explains why that happens.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The return, from [the reinforcement learning loop](/lessons/rl-loop), adds up future rewards with a discount gamma. If we knew, for every place, what return to expect from there, deciding would be easy: move towards the better neighbour.
+
+That list of expected returns is a **value function**. It depends on how the agent behaves afterwards, so a value always belongs to some policy.
+
+<Term name="Value function">A table or formula that gives, for each state, the return expected from there.</Term>
+
+<Figure n={1} src="value-functions/row" alt="Seven boxes in a row. The left end pays 1, the right end pays 10, and the robot starts at the third box." caption="Places 0 and 6 end the episode. Every other move pays nothing." />
+
+Values need not be found by adding up whole journeys. There is a shortcut. The value of a place is the reward for the next move plus gamma times the value of where you land:
+
+value(here) = reward + γ × value(next)
+
+This is the idea of the **Bellman equation**, named after the mathematician Richard Bellman. Each value leans on its neighbours. Start every value at 0, apply the rule over and over, and the numbers settle. One round over all places is called a sweep.
+
+<Walk n={2} src="value-functions/sweep" caption="The best values appearing, with gamma 0.9." steps={[
+  { say: 'At first every place looks worthless.', alt: 'Seven places, all zero inside.' },
+  { say: 'Place 5 can reach the 10 in one move, so it is worth 10.', alt: 'Place 5 shows 10.' },
+  { say: 'Place 4 gets nothing now, then lands on a place worth 10: 0.9 × 10 = 9.', alt: 'Place 4 shows 9.' },
+  { say: 'The knowledge spreads leftwards, shrinking by 0.9 at each step.', alt: 'All places hold values falling from 10 down to 6.56.' },
+]} />
+
+In this rule, "next" means wherever the chosen move takes you, and an ending has no value beyond its prize: nothing comes after it. Read the update from the right end. Stepping into place 6 pays 10, so place 5 is worth 10. Stepping from place 4 pays nothing but reaches place 5, so place 4 is worth 0.9 × 10 = 9. Each place further left is worth a tenth less.
+
+The value depends on the policy. Under "always go left", place 5 is worth only 0.9⁴ × 1 = 0.66, although the large prize is next door. A value answers "how good is it here, if I go on behaving like this?".
+
+<Predict q="From place 1 the robot can get the small prize in one move. Is it better to take it, or walk five moves to the big one, with gamma 0.9?">
+
+**Walk to the big one.** Left gives 1. Right gives 10 × 0.9⁴ = 6.56, since the 10 arrives four moves after the next one. With a small enough gamma the answer would flip.
+
+</Predict>
+
+<Run file="value-functions/01_values.py" title="Four policies, four value tables" />
+
+Run a program by saving it to a file and typing `python` followed by the file name. It hands one small function, such as `always_left`, to another, which calls it to decide between the two results; `print` with `end=""` stays on the same line. The "coin toss" row is the value of choosing left or right at random. Note that it already leans upwards towards the large prize, although nobody has chosen anything.
+
+This program cheats, in a way. It knows where every move leads and what it pays. A robot usually does not.
+
+Repeating the sweep works because each round carries the truth one step further from where rewards are paid, and the discount makes old mistakes fade. The program does 200 rounds, far more than this corridor needs. For "best choice" the rule takes the larger of the two moves at each place. That is the value of behaving as well as possible, and once you have it, the best policy is simply to step towards the larger result.
+
+<Example k="1.1" title="One backup by hand" problem="Gamma is 0.9. A move from here pays 2 and lands on a place worth 5. What is that move worth?" steps={[{ do: 'Discount the value of the landing place', math: '0.9 × 5 = 4.5' }, { do: 'Add the reward of the move', math: '2 + 4.5 = 6.5' }]} answer="6.5." />
+
+<Turn id="value-functions:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Without a map, knowing that a neighbouring place is good does not say which action leads there. So the learner stores a number for each pair of place and action: how good is it to move left from here, and how good to move right? Such a number is a **Q-value**.
+
+<Term name="Q-value">The return expected from taking one action in a state and then behaving in a given way.</Term>
+
+Picking the action with the highest number is the **greedy choice**.
+
+<Term name="Greedy choice">Taking the action that currently has the highest estimated value.</Term>
+
+**Q-learning** fills the table from experience. After each move it knows four things: where it was, what it did, the reward and where it landed. It forms a target,
+
+target = reward + γ × (the larger Q-value of the landing place)
+
+and moves its old estimate part of the way there:
+
+Q ← Q + α × (target − Q)
+
+The arrow means "becomes". The Greek letter alpha, α, is the learning rate: 1 replaces the old guess, 0.5 goes halfway. If the move terminated the episode, there is no future and the target is the reward alone. If a time limit merely cut the episode off (truncated), keep the future term.
+
+Why move only part of the way? In our corridor a move always leads to the same place, so the latest experience is the whole truth and alpha = 1 would be fine. On a slippery floor or with noisy sensors, one experience may be a fluke. A small alpha averages many of them, at the price of learning slowly. Choosing it is a trade, as it is whenever noisy readings are smoothed.
+
+Notice what the learner never needs: a map. It does not know that right from place 3 leads to place 4 until it has done it, and it stores no such fact even then. It keeps only its estimate of how good the move was. Methods that learn this way are called model-free.
+
+<Walk n={3} src="value-functions/update" caption="One entry of the table, for moving right from place 5, with alpha 0.5." steps={[
+  { say: 'The table starts at 0.', alt: 'Old value 0, target unknown.' },
+  { say: 'The robot moves right, gets 10 and the episode ends. The target is 10.', alt: 'The target box shows 10.' },
+  { say: 'With alpha 0.5 the entry moves halfway, to 5.', alt: 'The new value shows 5.' },
+  { say: 'The next time, it moves halfway again, to 7.5, and so on towards 10.', alt: 'Old value 5, new value 7.5.' },
+]} />
+
+<Predict q="Before the robot has ever reached the 10, it moves right from place 4 to place 5. All entries are zero. What changes?">
+
+**Nothing.** The reward is 0 and the best value at place 5 is still 0, so the target is 0. News of a reward travels back one move each time the path is walked again. This is why learning needs many episodes.
+
+</Predict>
+
+The paper by Mnih and others describes Q-learning as learning about the greedy way of behaving while following a different, more adventurous one. That is why the program can explore wildly and still learn what the best route is worth.
+
+<Run file="value-functions/02_qlearn.py" title="Four amounts of exploring" />
+
+In this program the `state` list holds the random number recipe's current number, so that the inner function can change it, and `x if test else y` gives x when the test is true and y otherwise. The Greek letter epsilon, ε, in the first column is explained in the next part.
+
+Read the table of output. With epsilon 0 the big prize is never reached in 100 episodes, and Q(2, right) stays at 0. With epsilon 0.1 it is reached once. With 0.5 and 1 the entry has arrived at 7.29, which is 10 × 0.9³, the true value of going right from the start when you carry on well. The same number came out of the sweeps in Part 1, found here without any map.
+
+<Example k="2.1" title="One update" problem="Q is 2 for this move, alpha is 0.5, gamma 0.9, the reward is 1, and the two Q-values at the landing place are 3 and 4. What is the new Q?" steps={[{ do: 'Larger value at the landing place', math: '4' }, { do: 'Target', math: '1 + 0.9 × 4 = 4.6' }, { do: 'Move halfway', math: '2 + 0.5 × (4.6 − 2) = 3.3' }]} answer="3.3." />
+
+<Turn id="value-functions:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A greedy learner that has once stumbled on the small prize gives "left" a value above zero. "Right" is still zero, so it goes left again, which confirms left. The big prize is never found.
+
+Why does ignorance look like this? All entries begin at 0, so at first every choice is a tie and the robot walks at random. From the start, the small prize is two moves left and the large one four moves right, so a random walker reaches the small one first more often. From then on the comparison at the start is "something" against "nothing".
+
+One cure is to begin with optimistic guesses, high values everywhere, so that untried moves look attractive until tried. The more common one is different.
+
+The usual remedy is **epsilon-greedy** behaviour: with probability epsilon, a number you choose, take a random action; otherwise take the greedy one. (Probability was the subject of [Probability and Bayes](/lessons/bayes).)
+
+<Term name="Exploration">Choosing an action to learn about it, not because it currently looks best.</Term>
+
+<Figure n={4} src="value-functions/explore" alt="Bars of how many of 100 episodes reached the big prize: none with epsilon 0, one with 0.1, 32 with 0.5 and 34 with 1." caption="100 episodes each, one seed. With another seed the numbers differ." />
+
+<Predict q="Epsilon 1 means every move is random. Can the table still learn the best route?">
+
+**Yes, in Q-learning.** The update uses the best value at the next place, not the action that was taken next. So the table can learn the greedy route while the robot wanders. The robot itself will not profit from it until it acts more greedily.
+
+</Predict>
+
+Exploring costs something: every random move on a real robot is a move that may waste time or break something. A common plan is to start with a large epsilon and lower it.
+
+Discounting shapes the answer as much. With gamma 0.3 the large prize is worth 10 × 0.3³ = 0.27 from the start, less than the 0.3 of going left. A learner with that gamma can know the corridor perfectly and still choose the small prize, and it is right to, for the goal it was given. When a learner disappoints, ask two separate questions: did it fail to find the best behaviour, or did you ask for something else?
+
+Exploration is not the only thing that shapes the answer. The floor can matter too. If a move sometimes goes the wrong way, a value becomes an average over both outcomes, weighted by their probabilities.
+
+<Run file="value-functions/03_slip.py" title="The same corridor on a slippery floor" />
+
+<Figure n={5} src="value-functions/slip" alt="A table of best values for slip 0, 0.1 and 0.3. All values fall as slip rises." caption="A less reliable robot can expect less from every place." />
+
+Now count the table. Our corridor needs ten numbers. A real problem has angles and speeds that vary smoothly, and many joints at once.
+
+<Walk n={6} src="value-functions/growth" caption="How a table grows." steps={[
+  { say: 'Five places and two actions: ten numbers.', alt: 'A box saying ten numbers.' },
+  { say: 'A balancing stick cut into 100 angles and 100 speeds, with three torques: 30,000.', alt: 'A box saying 30,000 numbers.' },
+  { say: 'A robot with 12 joints, each angle cut into 10 levels, already has a million million states.', alt: 'A box saying 10 to the power 12 states.' },
+]} />
+
+A second problem comes with speeds and angles: they are not places. You can cut them into boxes, as the walk does, but two nearly equal states can fall in different boxes and be learnt separately, while one box may hide states that need opposite actions. Finer boxes repair that and multiply the table again. Continuous actions are harder still, since "take the largest Q" means searching over endless choices, which is one reason walking robots are often trained with methods that adjust the policy directly, such as one called PPO.
+
+So larger problems replace the table with a [neural network](/lessons/neural-networks) that takes the state and estimates the values, and can guess well for states it has never met exactly. The paper linked below did this with screen pictures from video games, and notes that such combinations had been known to diverge, that is, to run away instead of settling. It adds a memory of past moves from which the network learns in random order. Values learnt by a network are estimates and can be badly wrong where there was little experience.
+
+<Example k="3.1" title="A slippery move" problem="With slip 0.1, what is a move right worth if the intended place is worth 9 after discounting and the other one 5?" steps={[{ do: 'Weight the intended outcome', math: '0.9 × 9 = 8.1' }, { do: 'Weight the slip', math: '0.1 × 5 = 0.5' }, { do: 'Add', math: '8.1 + 0.5' }]} answer="8.6." />
+
+<Turn id="value-functions:t3" />
+
+</Part>
+
+<Meet interview="“What is Q-learning, and why must it explore?” Give the update rule and name the target, then explain that a greedy learner can lock on to the first reward it finds, and that epsilon-greedy behaviour is one remedy." job="Do not explore by random commands on a real machine that can hurt itself or you. Learn in simulation, then limit speed and force in ordinary code outside the learnt policy. This is general practice and has not been checked against a safety standard. Nothing here was tried on a robot.">
+
+There is another route: instead of valuing actions and picking the best, adjust the policy itself. The network would then be the one choosing actions.
+
+</Meet>

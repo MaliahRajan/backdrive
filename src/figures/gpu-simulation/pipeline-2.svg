@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="90" y="40" width="170" height="56" rx="8"/>
+<text x="175.0" y="68.0" text-anchor="middle">GPU</text>
+<text class="dim" x="175.0" y="85.0" text-anchor="middle">physics</text>
+<rect class="soft" x="380" y="40" width="170" height="56" rx="8"/>
+<text x="465.0" y="68.0" text-anchor="middle">CPU</text>
+<text class="dim" x="465.0" y="85.0" text-anchor="middle">reward, policy</text>
+<line class="second" x1="262.0" y1="56.0" x2="378.0" y2="56.0"/>
+<path class="second" d="M371.0 59.8 L378.0 56.0 L371.0 52.2"/>
+<line class="second" x1="378.0" y1="82.0" x2="262.0" y2="82.0"/>
+<path class="second" d="M269.0 78.2 L262.0 82.0 L269.0 85.8"/>
+<text class="t-second" x="320.0" y="130.0" text-anchor="middle">new commands copied back</text>
+<text class="dim" x="320.0" y="170.0" text-anchor="middle">once every step</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="20.0" y="45.0" text-anchor="start">terminated</text>
+<line class="accent" x1="140.0" y1="40.0" x2="300.0" y2="40.0"/>
+<circle class="fill-ink" cx="140.0" cy="40.0" r="6"/>
+<circle class="soft" cx="300.0" cy="40.0" r="9"/>
+<text class="dim" x="140.0" y="68.0" text-anchor="start">the stick fell: the task itself ended</text>
+<text class="t-accent" x="20.0" y="125.0" text-anchor="start">truncated</text>
+<line class="accent" x1="140.0" y1="120.0" x2="440.0" y2="120.0"/>
+<circle class="fill-ink" cx="140.0" cy="120.0" r="6"/>
+<circle class="soft" cx="440.0" cy="120.0" r="9"/>
+<line class="line dash" x1="452.0" y1="120.0" x2="580.0" y2="120.0"/>
+<text class="dim" x="520.0" y="110.0" text-anchor="middle">cut off</text>
+<text class="dim" x="140.0" y="148.0" text-anchor="start">time ran out: it could have gone on</text>
+</svg>

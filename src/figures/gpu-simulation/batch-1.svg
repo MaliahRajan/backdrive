@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<line class="accent" x1="90.0" y1="30.0" x2="107.7" y2="87.3"/>
+<circle class="fill-ink" cx="90.0" cy="30.0" r="4"/>
+<circle class="soft" cx="107.7" cy="87.3" r="11"/>
+<text class="dim" x="90.0" y="118.0" text-anchor="middle">world 0</text>
+<text class="dim" x="320.0" y="180.0" text-anchor="middle">one world: one angle, one speed</text>
+</svg>

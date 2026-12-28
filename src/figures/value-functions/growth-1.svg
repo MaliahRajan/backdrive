@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 140" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="20" width="520" height="70" rx="8"/>
+<text x="320.0" y="48.0" text-anchor="middle">our row</text>
+<text class="t-accent" x="320.0" y="72.0" text-anchor="middle">5 places × 2 actions = 10 numbers</text>
+<text class="dim" x="320.0" y="122.0" text-anchor="middle">easy to fill by trying</text>
+</svg>

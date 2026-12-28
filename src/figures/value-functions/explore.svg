@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="24.0" text-anchor="start">episodes out of 100 that reached +10</text>
+<text x="130.0" y="58.0" text-anchor="end">epsilon 0</text>
+<rect class="soft" x="145" y="40" width="2" height="28" rx="4"/>
+<text class="t-accent" x="157.0" y="59.0" text-anchor="start">0</text>
+<text x="130.0" y="98.0" text-anchor="end">epsilon 0.1</text>
+<rect class="soft" x="145" y="80" width="10" height="28" rx="4"/>
+<text class="t-accent" x="165.0" y="99.0" text-anchor="start">1</text>
+<text x="130.0" y="138.0" text-anchor="end">epsilon 0.5</text>
+<rect class="soft" x="145" y="120" width="320" height="28" rx="4"/>
+<text class="t-accent" x="475.0" y="139.0" text-anchor="start">32</text>
+<text x="130.0" y="178.0" text-anchor="end">epsilon 1</text>
+<rect class="soft" x="145" y="160" width="340" height="28" rx="4"/>
+<text class="t-accent" x="495.0" y="179.0" text-anchor="start">34</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="30" width="89.0" height="56" rx="8"/>
+<text x="52.5" y="58.0" text-anchor="middle">supply</text>
+<text class="dim" x="52.5" y="75.0" text-anchor="middle">5 V?</text>
+<rect class="box" x="115.0" y="30" width="89.0" height="56" rx="8"/>
+<text x="159.5" y="58.0" text-anchor="middle">servo A</text>
+<text class="dim" x="159.5" y="75.0" text-anchor="middle">ID 1</text>
+<line class="line" x1="99.0" y1="58.0" x2="113.0" y2="58.0"/>
+<path class="line" d="M108.6 60.4 L113.0 58.0 L108.6 55.6"/>
+<rect class="soft" x="222.0" y="30" width="89.0" height="56" rx="8"/>
+<text x="266.5" y="58.0" text-anchor="middle">servo B</text>
+<text class="dim" x="266.5" y="75.0" text-anchor="middle">ID 2</text>
+<line class="line" x1="206.0" y1="58.0" x2="220.0" y2="58.0"/>
+<path class="line" d="M215.6 60.4 L220.0 58.0 L215.6 55.6"/>
+<rect class="box" x="329.0" y="30" width="89.0" height="56" rx="8"/>
+<text x="373.5" y="58.0" text-anchor="middle">chain</text>
+<text class="dim" x="373.5" y="75.0" text-anchor="middle">both</text>
+<line class="line" x1="313.0" y1="58.0" x2="327.0" y2="58.0"/>
+<path class="line" d="M322.6 60.4 L327.0 58.0 L322.6 55.6"/>
+<rect class="box" x="436.0" y="30" width="89.0" height="56" rx="8"/>
+<text x="480.5" y="58.0" text-anchor="middle">horns</text>
+<text class="dim" x="480.5" y="75.0" text-anchor="middle">bare</text>
+<line class="line" x1="420.0" y1="58.0" x2="434.0" y2="58.0"/>
+<path class="line" d="M429.6 60.4 L434.0 58.0 L429.6 55.6"/>
+<rect class="box" x="543.0" y="30" width="89.0" height="56" rx="8"/>
+<text x="587.5" y="58.0" text-anchor="middle">links</text>
+<text class="dim" x="587.5" y="75.0" text-anchor="middle">small</text>
+<line class="line" x1="527.0" y1="58.0" x2="541.0" y2="58.0"/>
+<path class="line" d="M536.6 60.4 L541.0 58.0 L536.6 55.6"/>
+<text class="dim" x="320.0" y="128.0" text-anchor="middle">the second servo, alone, given its own ID</text>
+</svg>

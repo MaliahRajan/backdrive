@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="60" width="110" height="90" rx="8"/>
+<text x="75.0" y="105.0" text-anchor="middle">computer</text>
+<text class="dim" x="75.0" y="122.0" text-anchor="middle">data out</text>
+<rect class="box" x="510" y="60" width="110" height="90" rx="8"/>
+<text x="565.0" y="105.0" text-anchor="middle">servo</text>
+<text class="dim" x="565.0" y="122.0" text-anchor="middle">data in</text>
+<line class="accent" x1="130.0" y1="80.0" x2="510.0" y2="80.0"/>
+<text class="t-accent" x="320.0" y="70.0" text-anchor="middle">data wire</text>
+<line class="line" x1="130.0" y1="135.0" x2="510.0" y2="135.0"/>
+<text class="dim" x="320.0" y="126.0" text-anchor="middle">one shared ground wire, 0.5 m</text>
+<line class="second" x1="430.0" y1="155.0" x2="210.0" y2="155.0"/>
+<path class="second" d="M217.0 151.2 L210.0 155.0 L217.0 158.8"/>
+<text class="t-second" x="320.0" y="176.0" text-anchor="middle">3.0 A flowing back</text>
+<text x="320.0" y="30.0" text-anchor="middle">servo's ground is 195.7 mV away from the computer's</text>
+<text class="dim" x="320.0" y="232.0" text-anchor="middle">motor straining: the board's ground lifts</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="8" y="40" width="74" height="46" rx="8"/>
+<text x="45.0" y="67.0" text-anchor="middle">supply</text>
+<rect class="soft" x="98" y="40" width="74" height="46" rx="8"/>
+<text x="135.0" y="67.0" text-anchor="middle">switch</text>
+<line class="line" x1="82.0" y1="63.0" x2="98.0" y2="63.0"/>
+<rect class="soft" x="188" y="40" width="74" height="46" rx="8"/>
+<text x="225.0" y="67.0" text-anchor="middle">hub</text>
+<line class="line" x1="172.0" y1="63.0" x2="188.0" y2="63.0"/>
+<rect class="soft" x="278" y="40" width="74" height="46" rx="8"/>
+<text x="315.0" y="67.0" text-anchor="middle">lead 1</text>
+<line class="line" x1="262.0" y1="63.0" x2="278.0" y2="63.0"/>
+<rect class="soft" x="368" y="40" width="74" height="46" rx="8"/>
+<text x="405.0" y="67.0" text-anchor="middle">servo 1</text>
+<line class="line" x1="352.0" y1="63.0" x2="368.0" y2="63.0"/>
+<rect class="box" x="458" y="40" width="74" height="46" rx="8"/>
+<text x="495.0" y="67.0" text-anchor="middle">lead 2</text>
+<line class="line" x1="442.0" y1="63.0" x2="458.0" y2="63.0"/>
+<rect class="box" x="548" y="40" width="74" height="46" rx="8"/>
+<text x="585.0" y="67.0" text-anchor="middle">servo 2</text>
+<line class="line" x1="532.0" y1="63.0" x2="548.0" y2="63.0"/>
+<line class="second" x1="495.0" y1="122.0" x2="495.0" y2="92.0"/>
+<path class="second" d="M498.8 99.0 L495.0 92.0 L491.2 99.0"/>
+<text class="dim" x="230.0" y="24.0" text-anchor="middle">shaded: known good</text>
+<text class="dim" x="320.0" y="152.0" text-anchor="middle">test what is left: a spare with ID 2 in place of servo 2 is silent</text>
+</svg>

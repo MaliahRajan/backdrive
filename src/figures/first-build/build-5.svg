@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="322.0" x2="600.0" y2="322.0"/>
+<rect class="box" x="232" y="190" width="36" height="132.0" rx="3"/>
+<rect class="soft" x="233" y="173" width="34" height="34" rx="4"/>
+<path class="accent" d="M250.0 190.0 L353.4 152.4"/>
+<rect class="soft" x="339.3661882864499" y="138.37778423417643" width="28" height="28" rx="4"/>
+<path class="accent" d="M353.4 152.4 L397.4 76.2"/>
+<path class="second" d="M220.0 210.0 L280.0 224.0 L363.4 176.4"/>
+<text class="dim" x="320.0" y="346.0" text-anchor="middle">cables tied, then both joints swept by hand with care</text>
+</svg>

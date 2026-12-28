@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="30.0" y1="90.0" x2="260.0" y2="90.0"/>
+<line class="line" x1="380.0" y1="90.0" x2="610.0" y2="90.0"/>
+<rect class="box" x="230" y="50" width="180" height="80" rx="8"/>
+<rect class="soft" x="260" y="80" width="120" height="20" rx="3"/>
+<circle class="line dash" cx="320.0" cy="90.0" r="9"/>
+<circle class="line dash" cx="320.0" cy="90.0" r="20"/>
+<text x="320.0" y="30.0" text-anchor="middle">poor contact, 0.2 ohm</text>
+<text class="t-accent" x="320.0" y="160.0" text-anchor="middle">1.80 W at 3 A</text>
+<text class="dim" x="320.0" y="182.0" text-anchor="middle">twenty times the heat, in the same tiny spot</text>
+</svg>

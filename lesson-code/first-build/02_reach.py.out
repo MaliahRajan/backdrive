@@ -1,0 +1,5 @@
+q1   90  q2    0  tip out    0.0  up  180.0  lowest  220.0  
+q1    0  q2    0  tip out  180.0  up    0.0  lowest  120.0  
+q1   45  q2  -90  tip out  127.3  up   14.1  lowest  134.1  
+q1  -45  q2  -45  tip out   70.7  up -150.7  lowest  -30.7  HITS THE TABLE
+q1  -90  q2    0  tip out    0.0  up -180.0  lowest  -60.0  HITS THE TABLE

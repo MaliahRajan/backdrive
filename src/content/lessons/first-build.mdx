@@ -1,0 +1,232 @@
+---
+full: true
+title: "Build a"
+em: "two-joint arm"
+summary: "From parts list to first power-on: check the loads on paper, build in small steps, and add one untested thing at a time. Never built: checked by calculation and simulation only."
+minutes: 55
+parts:
+  - { title: "Plan it on paper", goal: "List the parts and check reach, table clearance and servo torque before buying or printing." }
+  - { title: "Build in order", goal: "Assemble and wire the arm so that each step can be checked." }
+  - { title: "Bring it up", goal: "Power the arm one new thing at a time and read what each test says." }
+  - { title: "First motion", goal: "Make slow, limited moves along a path that has been checked." }
+remember:
+  - "This design has never been built. Treat every figure as a claim to check."
+  - "Check torque and clearance for every pose before the arm can reach it."
+  - "Add one untested thing at a time, so a failure has one likely cause."
+  - "Move slowly, with limits, and expect the arm to drop when torque goes off."
+recap:
+  - { head: "Plan", points: ["Two XL330-M288 at 5 V", "Links 100 mm and 80 mm", "Holding torque at most a third of stall"] }
+  - { head: "Bring-up", points: ["Supply first", "Each servo alone, then both", "Bare horns, then links"] }
+  - { head: "Motion", points: ["Limits in the servos", "Check the whole path", "A hand on the power switch"] }
+glossary:
+  - { term: "Payload", def: "The mass a robot carries at its end, not counting the robot's own parts." }
+  - { term: "Joint limit", def: "The smallest or largest angle a joint is allowed to reach." }
+  - { term: "Bring-up", def: "Testing a new board one function at a time, so each fault has only one likely cause." }
+  - { term: "Path check", def: "Testing the poses along the way of a move, not only where it ends." }
+tryIt:
+  need: ["Python 3, no extra packages, for every program on this page", "Optional and at your own risk: the parts listed in part 1, a multimeter, a clamp and eye protection"]
+  look: ["Change the link lengths in the first program and find the new largest payload", "In the third program, add your own start and goal poses"]
+watch:
+  - { title: "Zero to DYNAMIXEL", url: "https://www.youtube.com/watch?v=3B6fmo9OFUc", by: "ROBOTISAMERICA", note: "An introduction from the maker's own channel." }
+  - { title: "5-DOF Robot Arm Using Dynamixel XL-330 Servos by ROBOTIS", url: "https://www.youtube.com/watch?v=NCQFlha8_fA", by: "Dangineering", note: "A larger arm from the same servo family. It is a different design from this one." }
+  - { title: "Low-Cost Robot Arm Assembly", url: "https://www.youtube.com/watch?v=RckrXOEoWrk", by: "Alexander Koch", note: "An open-source arm that someone has built. Watch the order of work." }
+links:
+  - { title: "XL330-M288-T (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "Voltage, stall torque, mass, size, drawings and control table." }
+  - { title: "U2D2 (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2/", note: "The USB adapter. It does not power the servos." }
+  - { title: "U2D2 Power Hub (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2_power_hub/", note: "How power and data are joined, and the warnings about polarity and plugging." }
+  - { title: "DYNAMIXEL Protocol 2.0 (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/protocol/protocol2/", note: "Ping and write, used in bring-up." }
+  - { title: "University Physics: torque", url: "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque", note: "The calculation behind the servo check." }
+---
+
+You have a servo on the desk that answers your messages, a few printed offcuts and a free weekend. The tempting plan is to screw everything together, plug it in and tell the arm to reach forward. When it does something else, you face two servos, two cables, a supply, an adapter, a program and dozens of screws, any of which could be why.
+
+This lesson builds a small arm the other way: check it on paper, assemble it in steps, and switch on one new thing at a time.
+
+<Note label="This arm has never been built.">
+Nobody has assembled, wired or powered the design on this page. It was checked by calculation and simulation only. The masses of the printed parts are estimates, and the course supplies no printable files. Someone has to build it and correct it before it can be called tested. Until then, treat every step as unproven, work slowly and use your own judgement.
+</Note>
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The arm is flat: both joints turn so that it moves up, down, forward and back. A **link** is a rigid piece, and a joint lets one link turn against another.
+
+<Figure n={1} src="first-build/arm" alt="The arm drawn level: a base 120 mm tall clamped to a table, servo 1 at its top, a 100 mm upper link to servo 2, an 80 mm forearm and a payload at the tip." caption="The dimensions used in every calculation that follows." />
+
+The shoulder angle, q1, is measured up from level. The elbow angle, q2, is measured from the line of the upper link, so q2 = 0 is a straight arm.
+
+**Parts list.**
+
+| Part | Notes |
+| --- | --- |
+| Two XL330-M288-T smart servos | 5 V recommended, 18 g each |
+| U2D2 USB adapter | Data only |
+| U2D2 Power Hub | Joins power to the data cable |
+| 5 V supply, 3 A or more | Preferably a bench supply with a current limit |
+| Three three-pin cables and a USB cable | Adapter to hub, hub to servo 1, servo 1 to servo 2. Check which come in the boxes |
+| Base, upper link, forearm | You design and print these from the maker's servo drawings |
+| Screws, washers and, if used, inserts | Sizes and depths from the drawings |
+| A clamp, eye protection, a multimeter | |
+
+**Try it first.** Before anything is made, pose the arm in your browser. Here the joints have no limits yet. Command poses until you have hit the table and overloaded a servo.
+
+<Lab id="asm-arm-load" title="Pose it before you build it" note="Calculated from the dimensions above, with no joint limits and with estimated link masses. It ignores friction, flexing, play in the gears and the cables." />
+
+The **payload** is what the arm carries at its tip, beyond its own parts.
+
+<Term name="Payload">The mass a robot carries at its end, not counting the robot's own parts.</Term>
+
+The force and torque lesson gave torque = force × distance measured level from the joint. Each mass is a force, its weight, and each has its own level distance from the shoulder. Add them. The worst case is the arm straight out and level.
+
+<Predict q="The payload is 50 g and the arm is straight out. Which joint works harder, and by roughly how much?">
+
+The **shoulder**, about three times as hard: 0.127 against 0.043 N·m. It holds everything, including the elbow servo, at longer distances.
+
+</Predict>
+
+<Run file="first-build/01_torque.py" title="Torque at both joints" />
+
+The manual gives a stall torque of 0.52 N·m at 5 V. Stall is what the servo can do for a moment at full current, not what it can hold all day. This page allows one third of it, 0.173 N·m, as a judgement about heating and margin, not a maker's rating.
+
+<Figure n={2} src="first-build/torque" alt="Shoulder and elbow torque rising in straight lines with payload. The shoulder line crosses one third of stall at about 75 grams." caption="The shoulder sets the payload: about 75 g with these estimates." />
+
+<Example k="1.1" title="Shoulder torque with 50 g" problem="Arm level and straight. Upper link 15 g with its middle 0.05 m out, elbow servo 18 g at 0.1 m, forearm 10 g with its middle at 0.14 m, payload 50 g at 0.18 m." steps={[{ do: 'Multiply each mass in kg by its distance', math: '0.00075 + 0.0018 + 0.0014 + 0.009 = 0.01295 kg·m' }, { do: 'Multiply by 9.81', math: '0.127 N·m' }, { do: 'Compare with stall', math: '0.127 / 0.52 = 24%' }]} answer="0.127 N·m, within the 0.173 N·m limit. Weigh your printed parts and redo it." />
+
+Now position. To find the tip, add two arrows, as vectors: the upper link at angle q1, then the forearm at angle q1 + q2. Sine and cosine give each arrow's height and reach.
+
+<Run file="first-build/02_reach.py" title="Where the arm ends up" />
+
+<Figure n={3} src="first-build/reach" alt="A cloud of possible tip positions around the shoulder. Those below the table are drawn open and excluded." caption="Without the joint limits of part 4: sampled every 6 degrees from −90 to 90 on both joints. Some of these angles lead into the table." />
+
+The reach picture checks only the links as thin lines. Real parts have width, the base takes up space, and the forearm could strike it. Leave more room than the numbers suggest.
+
+<Turn id="first-build:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+**Before you start**: wear eye protection when cutting or prying, keep the supply disconnected while you assemble, and clamp the base to the table before any arm is hung on it. If you fit inserts, follow the safety steps in the assembly lesson first.
+
+Design the printed parts from the drawings on the XL330 manual page. Follow them for screw size and, above all, for how deep a screw may go. The servo's case is engineering plastic, and the maker says not to disassemble or modify it.
+
+The order across this part and the next is: test and centre the bare servos (stages 1 to 5 in part 3), switch off, assemble as below, then run stage 6 with the links on. So read parts 2 and 3 to the end before you pick up a screwdriver. While you fit parts, avoid turning a centred output, and check its reported angle again at stage 6.
+
+<Walk n={4} src="first-build/build" caption="Build order. Nothing is powered while parts are being fitted." steps={[
+  { say: 'Clamp the printed base. Push on it: it should not rock.', alt: 'A base on a table.' },
+  { say: 'Screw the centred shoulder servo into the base without turning its output.', alt: 'A servo on top of the base.' },
+  { say: 'Fit the upper link to the horn in the pose that matches the middle position, straight up.', alt: 'The upper link is added.' },
+  { say: 'Fit the elbow servo to the link, then the forearm, lined up straight.', alt: 'The elbow servo and forearm are added.' },
+  { say: 'Tie the cables with slack across the elbow. Move both joints by hand only as the maker allows, and watch the cable.', alt: 'A cable runs from the base across both joints.' },
+]} />
+
+The figure draws the arm in a bent pose so that the parts are easy to see. You fit it straight up: q1 = 90 and q2 = 0 are the known middle pose.
+
+<Predict q="The forearm screws are all in, but the elbow is stiff and clicks at one angle. Should you power it and let the servo push through?">
+
+**No.** Something is fouling: a long screw, a tight cable or parts rubbing. A servo pushing against it heats up and can strip gears. Find it while the arm is off.
+
+</Predict>
+
+The wiring is one chain. The computer talks by USB to the U2D2. The U2D2 joins the Power Hub, and the hub feeds the first servo, which passes power and data to the second.
+
+<Figure n={5} src="first-build/wiring" alt="Computer to U2D2 by USB, U2D2 to power hub for data, a 5 V supply into the hub, and one three-wire chain from the hub to servo 1 and on to servo 2." caption="The adapter carries data. The power comes from the supply." />
+
+ROBOTIS's manual for the hub gives three power inputs, and says to use **only one** of them. It asks you to check polarity, and not to plug or unplug servo cables while power is on. The hub accepts up to 24 V, which the servos do not: nothing in the hub will stop you putting 12 V into a 5 V servo.
+
+<Example k="2.1" title="Is the supply big enough?" problem="Each servo draws up to 1.47 A at stall at 5 V." steps={[{ do: 'Add the worst case', math: '2 × 1.47 = 2.94 A' }, { do: 'Choose a supply', math: '3 A or more at 5 V' }, { do: 'Choose the first current limit', math: '0.5 A for tests with bare horns', why: 'A judgement: enough to move an empty horn, too little to feed a serious fault.' }]} answer="A 5 V, 3 A supply, limited low for the first tests. If a servo resets while a joint moves, find out whether the limit or a fault is the cause before raising it." />
+
+<Turn id="first-build:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+**Bring-up** is the name for switching on something new a piece at a time. The word is usually used of circuit boards, and the same habit suits a whole arm.
+
+<Term name="Bring-up">Testing a new board one function at a time, so each fault has only one likely cause.</Term>
+
+<Walk n={6} src="first-build/stage" caption="Six stages. Do not start one until the one before has passed." steps={[
+  { say: 'Set the supply to 5 V with nothing connected, and measure at the plug: voltage and which pin is positive.', alt: 'Stage 1 lit.' },
+  { say: 'Power off. Hold one servo in a clamp, horn empty and fingers clear, and connect it. Power on and ping it: a new servo answers as ID 1. Set profile velocity 11 and goal PWM 300 first, then command the middle position.', alt: 'Stage 2 lit.' },
+  { say: 'Power off. Swap in the other servo alone, change its ID to 2 with torque off. Clamp it, set the same slow speed and low drive, then command its middle.', alt: 'Stage 3 lit.' },
+  { say: 'Power off. Chain both and ping 1 and 2.', alt: 'Stage 4 lit.' },
+  { say: 'Horns empty, servos clamped or held in their brackets. Slow speed, low drive, a small move each.', alt: 'Stage 5 lit.' },
+  { say: 'With the links fitted, move a few degrees and compare the pose with what you commanded.', alt: 'Stage 6 lit.' },
+]} />
+
+**Stages 1 to 5 come before the links go on**, so that the first movements have nothing to hit. If you find a fault after assembly, you do not have to take the arm apart to test a servo: with power off, unplug the chain and ping one at a time.
+
+<Predict q="You skip to stage 4 with two new servos straight from their boxes. What do you expect from a ping to ID 1?">
+
+**A garbled reply or an error**, because both are ID 1 and answer at once. The smart servos lesson covered this. From the garble alone you could also suspect a cable, the adapter or the speed setting.
+
+</Predict>
+
+Each build in the lab below hides one fault. Run the tests in order, name the fault from the evidence, and then finish the bring-up. On another build, try jumping ahead.
+
+<Lab id="asm-arm-bringup" title="Find the fault by bringing it up" note="A simulation with four invented faults. Real faults are messier, and 12 V damage does not always show at once." />
+
+<Example k="3.1" title="Read the evidence" problem="Stages 1 to 3 pass. At stage 4, ID 1 answers and ID 2 is silent. Servo B answered alone a moment ago." steps={[{ do: 'List what has changed', why: 'Only the second cable and the fact that both are connected.' }, { do: 'Rule out the servo and its ID', why: 'It answered as ID 2 on the first cable.' }, { do: 'Power off and beep the second cable', math: 'one wire silent: broken' }]} answer="The second lead. Because only one thing was new, there was almost nothing to search." />
+
+For real servos, the ping and ID change come from the DYNAMIXEL SDK or the maker's configuration software. The smart servos lesson shows the SDK and a first movement; that code has not been run on hardware either.
+
+<Turn id="first-build:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Motion is where mistakes cost most. Three guards go in before the first move with links on.
+
+First, **joint limits**. This design allows the shoulder 0 to 180 degrees and the elbow −90 to 90.
+
+<Term name="Joint limit">The smallest or largest angle a joint is allowed to reach.</Term>
+
+With the middle tick 2048 standing for q1 = 90 and q2 = 0, both ranges run from tick 1024 to 3072. Write those as each servo's minimum and maximum position limits, at addresses 52 and 48, with torque off.
+
+<Run file="first-build/04_ticks.py" title="Angles to ticks, with refusals" />
+
+This assumes that a larger tick means a larger angle. Which way is positive depends on how you mounted each servo, so check it at stage 5 with a few degrees. If one is reversed, correct the sign in your program before going further.
+
+<Predict q="The start pose and the goal pose are both clear of the table. Is the move between them safe?">
+
+**Not necessarily.** The joints pass through every angle in between, and a pose part way can be lower than either end, or meet something that stands on the table.
+
+</Predict>
+
+<Term name="Path check">Testing the poses along the way of a move, not only where it ends.</Term>
+
+<Run file="first-build/03_path.py" title="Checking a path" />
+
+The program assumes both joints finish together, moving evenly. Real servos each follow their own speed profile, so give both moves the same duration or move one joint at a time, and keep a good distance from the limit. These joint limits keep the thin-line model at least 4 cm above the table. Real parts have width, and a clamp, a cable or an object on the table is not in the model, so the limits alone do not make a path safe. The second path in the program leaves the limits on purpose, to show what the check catches.
+
+<Walk n={7} src="first-build/path" caption="The first planned path, from straight up to reaching forward: q1 from 90 to 20, q2 from 0 to 30." steps={[
+  { say: 'Start straight up. The shoulder torque here is close to zero.', alt: 'The arm points straight up.' },
+  { say: 'A third of the way, the torque begins to grow.', alt: 'The arm leans forward.' },
+  { say: 'Two thirds of the way, watch the cable and listen.', alt: 'The arm leans further.' },
+  { say: 'The goal. Check the angle the servos report, and how warm they are.', alt: 'The arm reaches forward.' },
+]} />
+
+Before each session and before the first move:
+
+1. Arm clamped, table clear, nobody within reach of the arm.
+2. A switch or the supply's off button under your hand.
+3. Profile velocity 11, about 15 degrees a second, and goal PWM 300.
+4. Torque on, then read the present position and write it back as the goal.
+5. Move a few degrees. Stop if anything sounds, smells or looks wrong.
+
+**Torque off drops the arm.** Lower it first, or support it with a block, before you switch off.
+
+<Example k="4.1" title="Will the payload stay in bounds on this path?" problem="The path ends at q1 = 20 and q2 = 30, carrying 50 g. Estimate the shoulder torque there." steps={[{ do: 'Upper link and elbow servo', math: '(0.015 × 0.05 + 0.018 × 0.1) × cos 20° = 0.00240 kg·m' }, { do: 'Forearm', math: '0.010 × (0.1 cos 20° + 0.04 cos 50°) = 0.00120 kg·m' }, { do: 'Payload', math: '0.05 × (0.1 cos 20° + 0.08 cos 50°) = 0.00727 kg·m' }, { do: 'Add and multiply by 9.81', math: '0.01087 × 9.81 = 0.107 N·m' }]} answer="About 0.107 N·m, a fifth of stall. The first attempt should still be with no payload." />
+
+If a build of yours disagrees with this page, the build is the evidence. Note the mass you measured, what moved differently and what you changed.
+
+<Turn id="first-build:t4" />
+
+</Part>
+
+<Meet interview="“How do you bring up a new robot?” Say: measure the power first, test each device alone, combine them, move without load or obstacles, then add the mechanism with slow speeds, limits and a way to cut power. Add one untested thing at a time." job="Support the arm before cutting power, keep hands clear of joints, and never leave a powered arm unattended.">
+
+The habit matters more than this particular arm: every later robot you build is brought up the same way.
+
+</Meet>

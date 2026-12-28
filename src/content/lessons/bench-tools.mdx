@@ -102,7 +102,7 @@ The rest of this part explains the dial positions.
 
 <Figure n={2} src="bench-tools/meter" alt="A drawing of a multimeter front with a screen, a dial and four jacks labelled 10A, mA and µA, COM, and V Ω." caption="A common arrangement. Read the labels on your own meter." />
 
-**DC voltage** is a difference between two points, so the meter touches both and the circuit stays as it is. Set the dial to DC volts, often shown as a V with a solid and a dashed line. Black goes on the negative side, red on the point you want to know about. On a manual-range meter, start high if you do not know what to expect.
+**DC voltage** is a difference between two points, so the meter touches both and the circuit stays as it is. Set the dial to DC volts, often shown as a V with a solid and a dashed line. Black goes on the negative side, red on the point you want to know about. Wear your eye protection, touch one point with each tip and never let one tip bridge two terminals: on a battery or supply that is a short circuit, with sparks and hot metal. (These probe rules are general practice that we have not checked against a source.) On a meter where you pick the range yourself, start high if you do not know what to expect.
 
 A minus sign is information, not a fault. It means the red probe is on the more negative point. In the lab, the swapped harness reads −12.00 V across the board.
 
@@ -114,7 +114,7 @@ A minus sign is information, not a fault. It means the red probe is on the more 
 
 </Predict>
 
-**Continuity** asks one question: is there a low-resistance path between these points? The meter beeps if there is. The meter in Klein's manual beeps below [50 Ω](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/MM450V2-1390975ART%20-%20WEB.pdf); other meters use other thresholds. Points that should be joined, such as the two ends of a wire, must beep. Plus and minus must not beep and keep beeping.
+**Continuity** asks one question: is there a low-resistance path between these points? The meter beeps if there is. The meter in Klein's manual beeps below [50 Ω](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/MM450V2-1390975ART%20-%20WEB.pdf); other meters use other thresholds. Points that should be joined, such as the two ends of a wire, must beep. Between plus and minus there must be no lasting beep.
 
 A brief chirp across a power input can be normal: capacitors on the board take charge from the meter and then [stop conducting](https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter/all).
 
@@ -160,6 +160,8 @@ So current has a fixed routine:
 
 1. **Switch the power off** and make sure stored charge is gone.
 2. Decide the largest current you could see. Choose the jack for it. If unsure, start with the high-current jack, often marked 10 A, and check in the manual how much it takes and for how long.
+
+   **Check that the 10 A jack is fused** before you rely on it: look for the rating printed beside the jack and in your meter's manual. Some inexpensive meters are reported to have no fuse there. We could not open a source to confirm it, so that report is unverified. If you cannot confirm a fuse, assume there is none. Nothing inside would then stop a wrong connection, and probes across a battery could get red hot and burn you. Never use such a jack on a battery; read the current from a current-limited bench supply's display instead.
 3. Move the red lead to that jack and set the dial to DC current.
 4. Open the circuit at one point, usually the positive wire from the supply.
 5. Connect the meter into the gap so that both contacts are **secure** without being held, for instance with clips. Check that nothing bare can touch anything else.
@@ -218,7 +220,7 @@ In the table, `+to+` is plug plus to board plus, `-to-` the same for minus, and 
 2. **Beep each wire** from end to end, and check it does not reach the other side.
 3. **Read ohms from plus to minus.** Near zero means stop.
 4. **Set the supply** with its output off: voltage, then limit. Check the voltage at the output leads with the meter, red lead in V Ω. Switch the output off again.
-5. **Connect, check polarity, and power on** while watching the current. If it goes into CC, or anything smells, smokes or clicks, switch off.
+5. **Connect, check polarity, and power on** while watching the current. If a motor is connected, first clamp it or lift the wheels clear, and keep fingers, hair and loose leads away: it may move the moment power arrives. If it goes into CC, or anything smells, smokes or clicks, switch off.
 
 Do not touch parts to see whether they are hot: a shorted part can burn you.
 
@@ -226,7 +228,7 @@ Do not touch parts to see whether they are hot: a shorted part can burn you.
 
 </Part>
 
-<Meet interview="“You have just assembled a board. How do you power it for the first time?” Say that you inspect it, check with power off for a short between each supply rail and ground (the shared return of the circuit), set a bench supply to the right voltage with a low current limit, then power on while watching the current, and only then measure the rails." job="A simulation cannot teach your hands. With no battery near, practise on real parts: beep spare wires, read a few resistors and compare each with its marking, and read a supply set to 5 V. Then, with the output off, build a supply, resistor and meter loop to measure current, using a resistor rated for the power it will take, and compare with voltage divided by resistance. Finally put the red lead back.">
+<Meet interview="“You have just assembled a board. How do you power it for the first time?” Say that you inspect it, check with power off for a short between each supply wire and ground (the shared return of the circuit), set a bench supply to the right voltage with a low current limit, then power on while watching the current, and only then measure the rails." job="A simulation cannot teach your hands. With no battery near, practise on real parts: beep spare wires, read a few resistors and compare each with the value on its packet or a colour-code chart, and read a supply set to 5 V. Then, with the output off, build a loop of supply, meter on its mA range and a 1 kilohm resistor rated 0.25 W. Set 5 V and a 20 mA limit, and expect 5 mA, which puts 0.025 W in the resistor. Finally put the red lead back.">
 
 Write down the expected reading **before** you touch the probes, so that each number is a pass or a fail. When a result surprises you, check the dial, jacks and a known source, then suspect the circuit.
 

@@ -1,0 +1,5 @@
+load torque 0.98 N m
+N m   force N   head MPa  washer MPa   2 screws hold N m
+ 0.1      167       11.4         5.7             0.80
+0.25      417       28.4        14.2             2.00
+ 0.4      667       45.4        22.7             3.20

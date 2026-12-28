@@ -1,0 +1,6 @@
+1.47 A through a lead from a 5.0 V supply
+AWG   0.3 m   1 m     3 m
+22     4.90    4.79    4.49 
+26     4.83    4.56    3.79 
+30     4.65    3.97    2.03*
+* below the servo's minimum

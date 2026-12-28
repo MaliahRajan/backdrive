@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="62.0" cy="90.0" r="48.7"/>
+<text x="62.0" y="160.0" text-anchor="middle">20 AWG</text>
+<text class="dim" x="62.0" y="180.0" text-anchor="middle">0.81 mm</text>
+<circle class="soft" cx="165.0" cy="90.0" r="38.6"/>
+<text x="165.0" y="160.0" text-anchor="middle">22 AWG</text>
+<text class="dim" x="165.0" y="180.0" text-anchor="middle">0.64 mm</text>
+<circle class="soft" cx="268.0" cy="90.0" r="30.6"/>
+<text x="268.0" y="160.0" text-anchor="middle">24 AWG</text>
+<text class="dim" x="268.0" y="180.0" text-anchor="middle">0.51 mm</text>
+<circle class="soft" cx="371.0" cy="90.0" r="24.3"/>
+<text x="371.0" y="160.0" text-anchor="middle">26 AWG</text>
+<text class="dim" x="371.0" y="180.0" text-anchor="middle">0.40 mm</text>
+<circle class="soft" cx="474.0" cy="90.0" r="19.3"/>
+<text x="474.0" y="160.0" text-anchor="middle">28 AWG</text>
+<text class="dim" x="474.0" y="180.0" text-anchor="middle">0.32 mm</text>
+<circle class="soft" cx="577.0" cy="90.0" r="15.3"/>
+<text x="577.0" y="160.0" text-anchor="middle">30 AWG</text>
+<text class="dim" x="577.0" y="180.0" text-anchor="middle">0.25 mm</text>
+<text class="dim" x="320.0" y="22.0" text-anchor="middle">bare copper, all drawn 120 times life size</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="70" width="110" height="110" rx="8"/>
+<text x="75.0" y="125.0" text-anchor="middle">supply</text>
+<text class="dim" x="75.0" y="142.0" text-anchor="middle">5.00 V</text>
+<rect class="box" x="510" y="70" width="110" height="110" rx="8"/>
+<text x="565.0" y="125.0" text-anchor="middle">servo</text>
+<text class="dim" x="565.0" y="142.0" text-anchor="middle">4.56 V</text>
+<line class="line" x1="130.0" y1="95.0" x2="510.0" y2="95.0"/>
+<rect class="soft" x="165" y="86" width="26" height="18" rx="3"/>
+<rect class="soft" x="450" y="86" width="26" height="18" rx="3"/>
+<line class="line" x1="130.0" y1="155.0" x2="510.0" y2="155.0"/>
+<rect class="soft" x="165" y="146" width="26" height="18" rx="3"/>
+<rect class="soft" x="450" y="146" width="26" height="18" rx="3"/>
+<line class="accent" x1="270.0" y1="80.0" x2="370.0" y2="80.0"/>
+<path class="accent" d="M363.0 83.8 L370.0 80.0 L363.0 76.2"/>
+<line class="accent" x1="370.0" y1="172.0" x2="270.0" y2="172.0"/>
+<path class="accent" d="M277.0 168.2 L270.0 172.0 L277.0 175.8"/>
+<text class="t-accent" x="320.0" y="66.0" text-anchor="middle">1.47 A out</text>
+<text class="t-accent" x="320.0" y="196.0" text-anchor="middle">1.47 A back</text>
+<text class="dim" x="320.0" y="116.0" text-anchor="middle">1 m of 26 AWG: 0.130 ohm</text>
+<text class="dim" x="320.0" y="142.0" text-anchor="middle">1 m of 26 AWG: 0.130 ohm</text>
+<text class="dim" x="178.0" y="222.0" text-anchor="middle">contacts</text>
+<text class="dim" x="463.0" y="222.0" text-anchor="middle">contacts</text>
+<text class="dim" x="320.0" y="240.0" text-anchor="middle">volts lost: 1.47 x (2 x 0.130 + 4 x 0.01) = 0.44 V</text>
+</svg>

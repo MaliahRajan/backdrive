@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="322.0" x2="600.0" y2="322.0"/>
+<rect class="box" x="232" y="190" width="36" height="132.0" rx="3"/>
+<rect class="soft" x="233" y="173" width="34" height="34" rx="4"/>
+<path class="accent" d="M250.0 190.0 L353.4 152.4"/>
+<text class="dim" x="320.0" y="346.0" text-anchor="middle">upper link on the shoulder horn</text>
+</svg>

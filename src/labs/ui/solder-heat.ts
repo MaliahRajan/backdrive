@@ -60,8 +60,10 @@ export default function mount(el: HTMLElement) {
     b.addEventListener('click', () => onClick(b));
     return b;
   };
+  const EVIDENCE: Record<string, string> = { oxide: 'look', offset: 'thermo', plane: 'board' };
   function show() {
     const fault = FAULTS[at]!;
+    const taken = new Set<string>();
     const found = $('#sh-found');
     found.className = 'status';
     found.textContent = 'Check what you need, then decide.';
@@ -73,15 +75,24 @@ export default function mount(el: HTMLElement) {
     $('#sh-results').append(first);
     $('#sh-checks').replaceChildren(...checks(fault.id).map((c) => button(c.name, (b) => {
       b.disabled = true;
+      taken.add(c.id);
       const li = document.createElement('li');
       li.textContent = c.result;
       $('#sh-results').append(li);
     })));
     $('#sh-answers').replaceChildren(...FAULTS.map((f) => button(f.name, (b) => {
-      if (f.id !== fault.id) {
-        b.disabled = true;
+      if (!taken.has(EVIDENCE[f.id]!)) {
         found.className = 'status bad';
-        found.textContent = 'Not that one. Check something you have not checked yet.';
+        found.textContent = 'Check that first. A guess is not a diagnosis.';
+        return;
+      }
+      if (f.id !== fault.id) {
+        at = (at + 1) % FAULTS.length;
+        show();
+        $('#sh-checks').querySelector('button')!.focus();
+        const again = $('#sh-found');
+        again.className = 'status bad';
+        again.textContent = 'Not that one: your check showed nothing wrong there. The bench now has a new fault.';
         return;
       }
       found.className = 'status good';

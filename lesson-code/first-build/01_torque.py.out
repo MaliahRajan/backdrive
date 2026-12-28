@@ -1,0 +1,6 @@
+payload g   shoulder N m   elbow N m   within limit
+        0          0.039       0.004   yes
+       25          0.083       0.024   yes
+       50          0.127       0.043   yes
+       75          0.171       0.063   yes
+      100          0.215       0.082   NO

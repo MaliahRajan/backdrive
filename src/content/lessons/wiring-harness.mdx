@@ -1,0 +1,209 @@
+---
+full: true
+title: "Wiring a"
+em: "whole robot"
+summary: "Plan where every wire goes before cutting any: across moving joints, round a shared power feed, past a noisy ground, and with labels you can trust."
+minutes: 45
+parts:
+  - { title: "Across a moving joint", goal: "Choose where to tie a cable so that bending a joint neither stretches it nor leaves a loop to catch." }
+  - { title: "Plan the whole harness", goal: "Draw the power and data paths and write a wiring list before cutting wire." }
+  - { title: "Ground and signals", goal: "Explain how motor current in a shared ground can disturb a signal, and how to avoid it." }
+  - { title: "Label, check and find faults", goal: "Label and check a harness, and find a fault by halving." }
+remember:
+  - "A cable that crosses a joint away from its axis changes length as the joint bends."
+  - "Sweep the whole range of a joint before trusting a route."
+  - "Motor current in a shared ground wire moves the ground that signals are measured against."
+  - "Write the wiring list first, and label both ends of every wire."
+recap:
+  - { head: "Joints", points: ["Cross near the axis", "Enough length for the widest pose", "No loop that can catch"] }
+  - { head: "Plan", points: ["Power as a tree from one feed", "Fuse sized for the shared wire", "One list of every wire"] }
+  - { head: "Faults", points: ["Unpowered continuity first", "Halve the chain", "Flex the cable and watch"] }
+glossary:
+  - { term: "Harness", def: "All of a machine's wires, bundled, routed and fixed as one planned set." }
+  - { term: "Service loop", def: "Spare length left in a cable on purpose, so that a part can move or be taken off without pulling it." }
+  - { term: "Ground", def: "The shared reference that voltages in a circuit are measured from, usually the supply's negative terminal." }
+  - { term: "Wiring list", def: "A table with one row for every wire, giving its label, both ends, size and colour." }
+tryIt:
+  need: ["Python 3, no extra packages", "Card, string and two drawing pins to try a route by hand"]
+  look: ["Move the ties in the first program to 30 mm and compare the two columns", "Mock up one joint in card and string before you tie any real cable"]
+watch:
+  - { title: "How to assemble robot cable management on a FANUC Robot", url: "https://www.youtube.com/watch?v=xYl3RFzJPzo", by: "igus UK Ltd", note: "A maker of cable guides fits them to an industrial arm. Much larger than a desk robot, with the same concern for moving joints." }
+  - { title: "Sixi Robot Arm Joystick Cable Management", url: "https://www.youtube.com/watch?v=zQrWzURJ3xM", by: "Dan Royer (Marginally Clever Robots)", note: "Cable tidying on a hobby arm project." }
+links:
+  - { title: "U2D2 Power Hub (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2_power_hub/", note: "A ready-made power and data distribution board, with its voltage and current limits and warnings." }
+  - { title: "U2D2 (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2/", note: "Includes the advice to check for a difference in reference voltage when communication is unstable." }
+  - { title: "University Physics: stress, strain and elastic modulus", url: "https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus", note: "What strain means, used here for a bent conductor." }
+  - { title: "University Physics: resistivity and resistance", url: "https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance", note: "Used to work out how far a ground wire moves under load." }
+  - { title: "DYNAMIXEL Protocol 2.0 (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/protocol/protocol2/", note: "The ping instruction, a quick test of one link in the chain." }
+---
+
+Your two-joint arm moved well all afternoon. Then, only when the elbow is almost straight, the outer servo stops answering. Bend it back and it returns. Every lead passed its check on the bench, where nothing moved.
+
+The leads are fine. The **harness** is not: nobody planned what happens to the cables when the joint turns.
+
+<Term name="Harness">All of a machine's wires, bundled, routed and fixed as one planned set.</Term>
+
+The course's author has not built or wired any of the robots described. The routes and voltages here are calculated from simple geometry and Ohm's law, and the practical advice is marked where no source was checked. Make a mock-up and move it by hand before you trust a route.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Try it first.** A cable is tied to the fixed link and to the moving link of a hinge. Press *Sweep the joint*. Then move the ties, the cable's height and its length until it survives the whole range.
+
+<Lab id="asm-cable-route" title="Route a cable across a joint" note="A flat, simplified model: the cable is a thread with no stiffness, and a spare length bows out as an arc of a circle. Real cables are stiffer." />
+
+The distance between the two ties is what matters. If it ever exceeds the cable's length, the cable is pulled tight, and something gives: a crimp, a solder joint or the copper itself. If the cable is much longer than the distance, the spare bows out as a loop that can catch on the frame or be trapped in the joint.
+
+<Predict q="A cable runs exactly through the joint's axis, the line the joint turns about. Does the distance between the ties stay the same as the joint bends?">
+
+**No.** It changes, but in the same way in both directions. The ties are 40 mm each side, so they are 80 mm apart when straight and about 57 mm apart at 90 degrees either way. A cable passing at the axis never needs more than its straight length.
+
+</Predict>
+
+<Walk n={1} src="wiring-harness/bend" caption="The same hinge with a cable on the axis and one 20 mm above it, at three angles. The ties are 40 mm from the joint." steps={[
+  { say: 'Bent down. The cable on the axis has slack. The one above is on the outside of the bend and is stretched further than when straight.', alt: 'The joint bent downwards: the ties are 57 and 85 mm apart.' },
+  { say: 'Straight. Both cables need 80 mm.', alt: 'The joint straight: both pairs of ties are 80 mm apart.' },
+  { say: 'Bent up. The cable above is now inside the bend, and its ties close to 28 mm: that spare length becomes a loop.', alt: 'The joint bent upwards: the ties are 57 and 28 mm apart.' },
+]} />
+
+<Run file="wiring-harness/01_route.py" title="Distance between the ties" />
+
+The function places the first tie at (−a, h) and the second on the turned link, using sine and cosine from the trigonometry lesson, then takes the distance between them.
+
+<Figure n={2} src="wiring-harness/span" alt="Distance between ties against joint angle for three routes. On the axis it peaks at 80 mm when straight. Above and below the axis it peaks near 90 mm on one side and falls to 28 mm on the other." caption="The further from the axis, the more the distance swings." />
+
+<Example k="1.1" title="How long must it be?" problem="Ties 40 mm from the joint, cable 20 mm above the axis, range −90° to 90°. The program shows 84.9 mm at −90°, and the figure shows a peak of about 89 mm between −90° and 0°. What length do you need, and what is left over at +90°?" steps={[{ do: 'Take the widest distance over the whole range, not only at the ends', math: 'about 89.4 mm' }, { do: 'Add a little margin', math: '89.4 + 6 ≈ 96 mm', why: 'The margin is a judgement, for tolerances and stiffness.' }, { do: 'Find the spare at +90°', math: '96 − 28 = 68 mm' }]} answer="About 96 mm, which leaves 68 mm spare when bent up. That loop needs somewhere to go, so this route is worse than one near the axis." />
+
+The spare length you leave on purpose has a name.
+
+<Term name="Service loop">Spare length left in a cable on purpose, so that a part can move or be taken off without pulling it.</Term>
+
+Length is only half the story. Bending stretches the outside of a wire and squashes the inside. **Strain** is the change in length divided by the original length. For a solid round conductor, the outside surface is strained by about its own radius divided by the radius of the bend. Stranded wire does better than this, because strands can slide, but the trend holds: **tighter bends strain more**, and strain repeated thousands of times cracks copper.
+
+<Figure n={3} src="wiring-harness/strain" alt="A 1 mm conductor bent to a radius of 2 mm, stretched about 25 percent on the outside, beside one bent to 10 mm, stretched about 5 percent." caption="An estimate for a solid conductor, to show the trend." />
+
+So cross a joint near its axis, spread the bend over a long free length and follow the cable maker's smallest bend radius. Keep splices and stiff solder out of the bending part, as the soldering lesson advised. These are general practices; no cable maker's guide was checked for this lesson.
+
+<Turn id="wiring-harness:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Before cutting wire, draw the robot's electricity as a **tree**: one feed from the supply, splitting into branches. Put the fuse first, next to the source, and then the switch, as the fuses lesson did.
+
+<Walk n={4} src="wiring-harness/tree" caption="Power for a small arm. The currents are the worst case, with both servos stalled together." steps={[
+  { say: 'Start at the source. Here it is a 5 V supply, which suits the XL330 servos.', alt: 'A box for the 5 V supply.' },
+  { say: 'Fuse next, then the switch.', alt: 'Supply, fuse and switch in a row.' },
+  { say: 'One shared feed reaches a distribution point. It carries the sum of everything after it.', alt: 'A hub marked 3.84 amps.' },
+  { say: 'Then each branch goes to one load.', alt: 'Four branches: computer, two servos and sensors.' },
+]} />
+
+<Predict q="The branches draw 0.8, 1.47, 1.47 and 0.1 A. Which wire must you size most carefully?">
+
+**The shared feed**, which carries all 3.84 A, and the matching return wire, which carries it back. A thin piece there drops voltage for every load at once.
+
+</Predict>
+
+<Run file="wiring-harness/02_budget.py" title="Adding up the branches" />
+
+<Example k="2.1" title="Fuse and feed wire" problem="The shared feed carries 3.84 A at worst. This course's rule from the fuses lesson is that running current is at most three quarters of the fuse rating, and the rating is no more than the wire can carry." steps={[{ do: 'Find the least rating', math: '3.84 / 0.75 = 5.12 A' }, { do: 'Choose a standard fuse above it', math: '7.5 A' }, { do: 'State what the feed wire must carry', math: 'at least 7.5 A, from its maker’s rating' }, { do: 'Check the thinnest branch too', why: 'A fault in a thin branch must still blow the fuse before that wire cooks. If it cannot, give the branch its own smaller fuse.' }]} answer="A 7.5 A fuse on a feed rated at least that. Check every connector’s rating too: small servo connectors are rated well below this, and a 3 A supply could never blow a 7.5 A fuse. Thin servo leads need their own smaller fuse or a current limit." />
+
+Check also that each device on the way is rated for the total. ROBOTIS gives its U2D2 Power Hub a range of 3.5 to 24 V and a maximum of 10 A, and warns: connect only one power source to it at a time.
+
+Then write the **wiring list**, one row per wire: a label, where it starts, where it ends, its size, its colour and its length. Measure lengths on the real frame with a piece of string, laid along the route with the joints at their widest.
+
+<Term name="Wiring list">A table with one row for every wire, giving its label, both ends, size and colour.</Term>
+
+Colours help only if they are consistent. A common habit, not a guarantee, is red for supply and black for ground, with other colours for signals. A short program can check the list for slips before you cut.
+
+<Run file="wiring-harness/04_wirelist.py" title="Checking the list" />
+
+The list in the program has two planted mistakes. One label is used on two wires, and a wire going to a plus terminal is black.
+
+Fix the cables to the frame along the route, leave each connector reachable, and avoid sharp edges, hot motors and anything that turns. Where a cable passes through a hole, line or round the edge.
+
+<Turn id="wiring-harness:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A voltage is always measured between two points. A data wire's "high" or "low" is judged against the receiver's **ground**.
+
+<Term name="Ground">The shared reference that voltages in a circuit are measured from, usually the supply's negative terminal.</Term>
+
+It is easy to think of every ground point as exactly the same. But ground wires have resistance, and they carry the whole return current of the motors. By Ohm's law, the far end of a ground wire sits current × resistance above the near end. Sender and receiver then disagree about what zero volts is.
+
+<Predict q="A motor's 3 A returns through half a metre of 26 AWG ground wire, which the data signal also uses. Roughly how far does the far ground move: millivolts, or volts?">
+
+About **0.2 V**, or 196 millivolts, thousandths of a volt. It comes and goes as the motor strains, so faults appear only during movement.
+
+</Predict>
+
+<Run file="wiring-harness/03_ground.py" title="How far ground moves" />
+
+<Walk n={5} src="wiring-harness/ground" caption="The same data link with the motor idle, straining, and with a separate return path." steps={[
+  { say: 'Idle: 0.1 A in the shared ground moves it by a few millivolts.', alt: 'Computer and servo joined by a data wire and a shared ground.' },
+  { say: 'Straining: 3 A moves the same wire by about 0.2 V, and the receiver judges the data from a shifted zero.', alt: 'The return current arrow is marked 3 amps.' },
+  { say: 'Giving motor current its own return, from the source, keeps the data ground quiet. Both grounds still join at one point.', alt: 'A second, separate ground path carries the motor current.' },
+]} />
+
+Whether 0.2 V matters depends on the signal. Digital signals have a gap between what counts as low and high, but a large or longer shift, plus electrical noise, eats into it. Sensitive sensor outputs that vary smoothly with voltage feel it far more. The U2D2 manual advises that, when communication is unstable, you check for a difference in reference voltage between the two ends, and that computers and devices are grounded properly.
+
+Practical habits, general ones that you should test on your own robot:
+
+- Return motor current to the supply by a short, thick path of its own.
+- Run each signal wire next to its ground, and twist the pair if the run is long, so both pick up nearly the same noise.
+- Keep signal wires away from motor wires, and cross them at right angles where they must meet.
+- Every part that talks to another needs a shared ground. Removing it does not remove noise: it can stop the link altogether.
+
+A smart servo cable carries ground, supply and data together, so the servos' motor current and data do share a ground inside the daisy chain. A long chain of servos under heavy load may need power fed in at more than one point. Follow the maker's guidance.
+
+<Example k="3.1" title="Is this ground good enough?" problem="A sensor board shares 2 m of 26 AWG ground with a motor that draws 3 A. The sensor gives an analogue output, a voltage that varies smoothly, of 1 V per metre of distance." steps={[{ do: 'Find the shift', math: '2 × 0.1305 × 3 = 0.78 V' }, { do: 'Turn it into a reading error', math: '0.78 V / (1 V per metre) = 0.78 m' }, { do: 'Fix the path, not the program', why: 'Give the sensor its own ground back to the supply.' }]} answer="An error of 0.78 m whenever the motor strains. No amount of code can be relied on to remove it, because it changes with the load." />
+
+<Turn id="wiring-harness:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Label **both ends** of every wire or cable, with the same name as the wiring list. A label saying where the other end goes saves tracing it by hand later.
+
+<Figure n={6} src="wiring-harness/labels" alt="A cable from a hub to servo 1 with a W3 label at each end, each saying where the far end goes." caption="A strip of tape and a fine pen are enough." />
+
+Before power, work through these checks. They use the meter skills from the bench tools lesson.
+
+1. Look along the whole harness for pinched, cut or trapped insulation.
+2. Switch off, take out any battery or disconnect the supply, and unplug both ends of the lead under test. Then beep each wire from end to end. A wire still plugged into boards can beep through other parts.
+3. Check there is no path from supply to ground.
+4. Move every joint through its full range by hand, with the power off, and watch every cable. A geared servo may be stiff to turn: follow its maker's advice and never force it.
+5. Only then power on through a current limit and a fuse.
+
+<Predict q="A fault appears only when the elbow is nearly straight. A continuity check with the elbow bent passes. What have you learned?">
+
+Only that the wire is joined **in that pose**. A broken strand can touch when relaxed and open when stretched. Repeat the check while moving the joint to where it failed.
+
+</Predict>
+
+When something fails, halve the chain, as the fault finding lesson showed. A servo chain makes this easy: a **ping**, the are-you-there message from the smart servos lesson, to the middle servo tests everything up to it at once.
+
+<Walk n={7} src="wiring-harness/halve" caption="Finding the broken piece in a chain of seven, with power off whenever a plug is moved." steps={[
+  { say: 'One symptom: the far servo does not answer.', alt: 'Seven boxes from supply to servo 2.' },
+  { say: 'Test near the middle. Servo 1 answers, which clears everything up to it.', alt: 'The first five boxes are shaded.' },
+  { say: 'Power off, put a known good spare that already has ID 2 on lead 2, in place of servo 2, power on and ping ID 2. Still silent.', alt: 'An arrow points at lead 2.' },
+  { say: 'Power off again and beep each wire of lead 2, flexing it.', alt: 'Lead 2 is the suspect.' },
+]} />
+
+<Example k="4.1" title="The elbow fault" problem="The outer servo goes silent only while the elbow is partway up, around 50 degrees, and works when straight or fully bent. The cable crosses 20 mm below the axis." steps={[{ do: 'Connect pose to geometry', why: 'Below the axis, the ties are 80 mm apart when straight and reach about 89 mm near +55°.' }, { do: 'Measure the unplugged cable between its ties', math: '88 mm' }, { do: 'Compare over the whole range', math: '80 and 85 mm fit at 0° and +90°; 89 mm in between does not' }, { do: 'Reroute nearer the axis or lengthen, then replace the old lead', why: 'A lead that has been stretched may be damaged inside.' }]} answer="The cable is about a millimetre or two too short for the middle of the sweep, although it fits at the poses that were checked. Sweep, do not spot-check." />
+
+After any change to the harness, sweep every joint again. A new tie in a different place is a new route.
+
+<Turn id="wiring-harness:t4" />
+
+</Part>
+
+<Meet interview="“A robot's sensor readings jump only while it drives. What would you check?” Say that motor current may be moving a shared ground or coupling noise into signal wires: look at the ground path, separate and pair the wires, and measure between the two ends' grounds under load." job="Keep the wiring list and a photograph of the harness with the robot. Before reaching into it, disconnect the power and support anything that could fall.">
+
+A tidy harness is a safety feature as much as a matter of looks: you can see what is wrong.
+
+</Meet>

@@ -28,7 +28,8 @@ export default function mount(el: HTMLElement) {
   const found = new Set<Fault>();
   let at = Math.floor(Math.random() * FAULTS.length);
   let mode: Mode = 'beep', power = false, limit = 0.1, blown = false;
-  let everPowered = false, sawBoard = false, measured = false;
+  let everPowered = false, sawBoard = false;
+  const pairs = new Set<string>();
 
   function draw() {
     const r = Number(red.value), b = Number(black.value);
@@ -49,7 +50,7 @@ export default function mount(el: HTMLElement) {
     const fault = FAULTS[at]!.id;
     const out = read(fault, { mode, power, red: Number(red.value), black: Number(black.value), limit, fuseBlown: blown });
     if (out.blows) blown = true;
-    if (out.value !== undefined) measured = true;
+    if (out.value !== undefined && red.value !== black.value) pairs.add([red.value, black.value].sort().join('-'));
     if (power && mode === 'volts' && out.value !== undefined && Math.abs(out.value - 12) < 0.1 && red.value === '2' && black.value === '3') sawBoard = true;
     const status = $('#bp-status');
     status.className = out.blows || out.display === '----' ? 'status bad' : 'status';
@@ -64,7 +65,7 @@ export default function mount(el: HTMLElement) {
   }
   function show() {
     switchOff();
-    everPowered = false; sawBoard = false; measured = false;
+    everPowered = false; sawBoard = false; pairs.clear();
     $('#bp-head').textContent = `An unknown harness. Diagnosed: ${found.size} of ${FAULTS.length}.`;
     $('#bp-verdict').className = 'status';
     $('#bp-verdict').textContent = 'Measure first, then choose.';
@@ -77,15 +78,18 @@ export default function mount(el: HTMLElement) {
       button.addEventListener('click', () => {
         const verdict = $('#bp-verdict');
         const fault = FAULTS[at]!;
-        if (!measured) {
+        if (pairs.size < 2) {
           verdict.className = 'status bad';
-          verdict.textContent = 'Take at least one measurement before deciding.';
+          verdict.textContent = 'Take readings between at least two different pairs of points before deciding.';
           return;
         }
         if (f.id !== fault.id) {
-          button.disabled = true;
-          verdict.className = 'status bad';
-          verdict.textContent = 'Not that one. Check each wire end to end, then across the board.';
+          do at = (at + 1) % FAULTS.length; while (found.size < FAULTS.length && found.has(FAULTS[at]!.id));
+          show();
+          red.focus();
+          const again = $('#bp-verdict');
+          again.className = 'status bad';
+          again.textContent = 'Not that one. Here is another harness: check each wire end to end, then across the board.';
           return;
         }
         found.add(f.id);

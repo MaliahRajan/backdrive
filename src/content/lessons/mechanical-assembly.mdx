@@ -1,0 +1,202 @@
+---
+full: true
+title: "Fasteners, bearings"
+em: "and assembly"
+summary: "Screws hold by clamping, bearings let things turn under load, and the order you fit them in decides whether you can."
+minutes: 45
+parts:
+  - { title: "Screws clamp", goal: "Say how a screwed joint holds, and why both too little and too much tightening fail." }
+  - { title: "Bearings carry", goal: "Work out the forces on a joint's supports and see why a second support helps." }
+  - { title: "Threads that last", goal: "Choose a thread for plastic and a way to stop a screw working loose." }
+  - { title: "Order of assembly", goal: "Plan an order in which every part can still be reached and set correctly." }
+remember:
+  - "A screw holds a joint mainly by squeezing the parts so that friction stops them sliding."
+  - "Too loose and the joint slips; too tight and a printed part is crushed."
+  - "Supports far apart, or on both sides of the load, carry much smaller forces."
+  - "Centre a servo before you fit its horn."
+recap:
+  - { head: "Screws", points: ["Tension in the screw clamps", "Friction resists sliding", "A washer spreads the force"] }
+  - { head: "Bearings", points: ["Radial and axial loads", "A long lever means large reactions", "Press only on the ring being fitted"] }
+  - { head: "Order", points: ["Inserts first", "Centre, then horn", "Check free movement at every step"] }
+glossary:
+  - { term: "Preload", def: "The clamping force left in a screwed joint after the screw has been tightened." }
+  - { term: "Bearing", def: "A part that lets a shaft or joint turn with little friction while carrying a load." }
+  - { term: "Heat-set insert", def: "A threaded metal sleeve melted into a hole in a plastic part to give screws a metal thread." }
+  - { term: "Sub-assembly", def: "A group of parts put together and checked on its own before it joins the rest." }
+tryIt:
+  need: ["Python 3, no extra packages", "For practice: a few screws, nuts, inserts and offcuts of printed plastic"]
+  look: ["Change the friction value in the first program and see what tightening you would need", "Screw one joint together, mark the screw heads with a pen line and look for movement after a week of use"]
+watch:
+  - { title: "How to Use Heat Set Inserts in 3D Printed Parts", url: "https://www.youtube.com/watch?v=ElDPOP7tc7A", by: "Workbench Theory", note: "A demonstration of the skill. Watch how the iron and insert are held." }
+  - { title: "How to Install Brass Heat Set Inserts in 3D Printed Parts", url: "https://www.youtube.com/watch?v=eVNfVQTYIz4", by: "PTSolns", note: "A second demonstration of the same skill." }
+links:
+  - { title: "University Physics: friction", url: "https://openstax.org/books/university-physics-volume-1/pages/6-2-friction", note: "Why friction grows with the force pressing two surfaces together." }
+  - { title: "University Physics: torque", url: "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque", note: "Turning effect of a force, used for tightening and for the joint's load." }
+  - { title: "University Physics: conditions for static equilibrium", url: "https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium", note: "How to find the forces on two supports." }
+  - { title: "University Physics: stress, strain and elastic modulus", url: "https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus", note: "Stress as force per area, as under a screw head." }
+  - { title: "OpenMANIPULATOR-X assembly (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/systems/openmanipulator_x/assembly", note: "The parts list of a real small arm: brackets, idlers, bearings and many screw sizes, with an assembly manual." }
+  - { title: "XL330-M288-T (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "Drawings of a small servo, with its case material and the maker's warnings." }
+---
+
+You screw a printed arm to the disc on a servo, hang a small weight on it and command it to hold level. It holds, then creeps. By evening the arm points at the floor, although the servo reports it is exactly where you asked. You tighten everything hard. Now one screw head has sunk into the plastic and the part cracks beside it.
+
+Both failures come from not knowing what a screw actually does. This lesson covers that, then the parts that let a joint turn under load, how to keep screws in, and the order to put it all together.
+
+The course's author has not assembled any of these parts. The numbers come from basic mechanics with values chosen for the examples, and several workshop habits are marked as not checked against a maker's document. A simulation cannot teach your hands how tight is tight: practise on scrap.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Try it first.** A printed arm is clamped to a disc with M3 screws, and a weight hangs 10 cm from the joint. Press *Tighten and load*. Find a setting that slips, one that crushes the plastic, and one that does neither.
+
+<Lab id="asm-bolt" title="Tight enough, not too tight" note="A simplified model. The friction value, tightening factor and plastic strength are chosen for illustration, not measured." />
+
+A metric screw's name gives its size. **M3** means the thread is about 3 mm across. The **pitch** is how far the screw advances in one turn. Its length is usually measured under the head.
+
+<Figure n={1} src="mechanical-assembly/screw" alt="A screw with its head, its 3 mm thread diameter, its pitch and its length under the head marked." caption="The words you need when ordering screws." />
+
+When you turn a screw into a thread, it pulls its head down. Once the head meets the part, more turning stretches the screw very slightly, like a stiff spring. The stretched screw pulls back and squeezes the parts together.
+
+<Term name="Preload">The clamping force left in a screwed joint after the screw has been tightened.</Term>
+
+<Walk n={2} src="mechanical-assembly/clamp" caption="Two printed parts held by one screw, cut through the middle." steps={[
+  { say: 'Touching, not tightened. The parts can slide and rattle.', alt: 'A screw through two plates with its head resting on top.' },
+  { say: 'Tightening stretches the screw and it squeezes the parts.', alt: 'Arrows press the two plates together.' },
+  { say: 'Friction between the faces now resists sliding. The screw itself need not touch the hole walls.', alt: 'Opposite pulls on the two plates are resisted.' },
+  { say: 'Far too tight: the small head presses harder than the plastic can bear, and it sinks.', alt: 'The screw head sits below the surface of the top plate.' },
+  { say: 'A washer is a flat ring that shares the same force over a larger area.', alt: 'A wide washer lies under the screw head.' },
+]} />
+
+Friction between two surfaces grows in proportion to the force pressing them together. The **coefficient of friction**, a number without units, sets the proportion. With a coefficient of 0.3, pressing with 100 N lets the joint resist about 30 N of sliding force before it moves.
+
+How much force does a given twist make? A common rule of thumb says torque = K × force × screw diameter, with K around 0.2 for a dry steel screw. Treat it as rough: K depends on the surfaces and can easily be out by a third. This lesson did not check it against a fastener maker's guide.
+
+<Predict q="The same 0.25 N·m is put on a screw with a plain head and on one with a washer. Which clamps harder, and which is kinder to the plastic?">
+
+They clamp **about equally hard**, since the force comes from the torque and thread. The washer halves the **pressure** under the head in this example, from about 28 to 14 MPa. A megapascal (MPa) is one newton on each square millimetre.
+
+</Predict>
+
+<Run file="mechanical-assembly/01_clamp.py" title="Force, pressure and holding torque" />
+
+<Example k="1.1" title="Will two screws hold it?" problem="A 1 kg weight hangs 0.1 m from the joint. Two M3 screws sit 8 mm from the axis, each tightened to 0.1 N·m. Use K = 0.2 and a friction coefficient of 0.3." steps={[{ do: 'Find the torque the weight makes', math: '1 × 9.81 × 0.1 = 0.98 N·m' }, { do: 'Find each screw’s force', math: '0.1 / (0.2 × 0.003) = 167 N' }, { do: 'Find the friction torque', math: '0.3 × 2 × 167 × 0.008 = 0.80 N·m', why: 'Friction force times its distance from the axis, for both screws.' }]} answer="0.80 is less than 0.98, so the arm slips. Use more screws, a wider circle or a little more torque." />
+
+Aim to hold at least twice what is needed, as a judgement to cover the roughness of K and friction. Where you can, make shape do the work too: a ridge in a slot or a flat on a shaft cannot slip however the screws behave. Plastic also relaxes slowly under a steady squeeze, so a printed joint can lose preload over days. Recheck it.
+
+<Turn id="mechanical-assembly:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A screwed joint is meant not to move. A robot joint is meant to turn while carrying the weight of everything beyond it.
+
+<Term name="Bearing">A part that lets a shaft or joint turn with little friction while carrying a load.</Term>
+
+A **ball bearing** has an inner ring, an outer ring and balls rolling between them. A **radial** load pushes across the shaft. An **axial** load pushes along it. A given bearing is rated for each, and often takes far less axial than radial.
+
+<Figure n={3} src="mechanical-assembly/bearing" alt="A ball bearing seen face on, with inner ring, balls and outer ring labelled. A downward arrow marks radial load and a sideways arrow marks axial load, along the shaft." caption="Balls roll instead of sliding, so friction is small." />
+
+The problem for robot joints is **leverage**. A weight far out from the supports tries to tip the shaft, and two close supports must push very hard, in opposite directions, to stop it. To find the forces, use two facts about something at rest: the forces add to nothing, and so do the torques about any point.
+
+<Predict q="A 2 N weight hangs 60 mm beyond two supports that are only 8 mm apart. Are the forces on the supports about 1 N each?">
+
+**No. They are about 17 N and 15 N.** The far support must balance the weight's torque over a tiny 8 mm lever, and the near one carries that force plus the weight.
+
+</Predict>
+
+<Walk n={4} src="mechanical-assembly/support" caption="The same 0.2 kg load with three arrangements of supports." steps={[
+  { say: 'Close supports, long reach: each feels many times the weight.', alt: 'Two supports 8 mm apart carry 16.7 and 14.7 newtons.' },
+  { say: 'Spread the supports to 40 mm and the forces fall to a few newtons.', alt: 'Two supports 40 mm apart carry 4.9 and 2.9 newtons.' },
+  { say: 'Support both sides of the load and each takes half.', alt: 'A support at each end carries 1 newton each.' },
+]} />
+
+<Run file="mechanical-assembly/02_bearings.py" title="Forces on the supports" />
+
+<Example k="2.1" title="A shoulder under load" problem="A shoulder shaft rests on two bearings 20 mm apart. A 0.2 kg load hangs 60 mm beyond the near bearing. Find both forces." steps={[{ do: 'Find the weight', math: '0.2 × 9.81 = 1.96 N' }, { do: 'Take torques about the near bearing', math: 'far × 20 = 1.96 × 60', why: 'The far bearing has the only other torque about that point.' }, { do: 'Solve', math: 'far = 5.9 N, downward' }, { do: 'Add up the forces', math: 'near = 1.96 + 5.9 = 7.8 N, upward' }]} answer="About 7.8 N and 5.9 N. Check the bearing's load rating with a good margin for knocks." />
+
+This is why many small arms support a joint on both sides: the servo's horn on one side, and on the other a free-turning **idler**, a disc on a bearing that shares the load. The parts list for ROBOTIS's OpenMANIPULATOR-X includes idlers and small bearings. A small servo's own output support is narrow, so avoid hanging a long arm from one side of it when you can.
+
+Fitting a bearing takes care. Press on the ring that is the tight fit: the outer ring when pressing into a housing, the inner ring when pressing onto a shaft. Force sent through the balls can dent the tracks they roll in, leaving a gritty bearing. This is standard workshop advice that was not checked against a bearing maker's document here. Never hammer, and wear eye protection if you use a press or clamp.
+
+<Turn id="mechanical-assembly:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A screw can cut its own thread in plastic. That is quick and fine for a lid you fit once, but each refit chews the thread. For parts you will take apart, give the screw a metal thread: either a nut held in a shaped pocket, or an insert.
+
+<Term name="Heat-set insert">A threaded metal sleeve melted into a hole in a plastic part to give screws a metal thread.</Term>
+
+**Before you heat anything:** an insert is pushed in with a hot soldering iron, so every burn and fume precaution from the soldering lesson applies. Wear safety glasses, draw the fume away, keep the iron in its stand and clamp the part. The brass stays hot long after the iron leaves. Heating plastic gives off fume, so do not lean over it.
+
+<Walk n={5} src="mechanical-assembly/insert" caption="Fitting a heat-set insert. Temperature and hole size come from the insert maker and your plastic." steps={[
+  { say: 'Set up safely first.', alt: 'An insert held above a hole in a printed part.' },
+  { say: 'The narrow or plain end goes into the hole, which is a little smaller than the insert.', alt: 'The insert sits in the mouth of the hole.' },
+  { say: 'The tip heats the brass, which softens the plastic around it. Push lightly.', alt: 'A tip inside the insert, which has begun to sink.' },
+  { say: 'Stop when level with the surface. Keep it upright.', alt: 'The insert is flush with the top of the part.' },
+  { say: 'Let it cool before you load it.', alt: 'The finished insert.' },
+]} />
+
+<Predict q="A screw is too long for its insert and reaches the bottom of the hole before the head touches the part. What happens when you keep turning?">
+
+The screwdriver feels **tight**, but nothing is clamped. The torque goes into jamming the screw, and it may push the insert out through the plastic. Check lengths before fitting: the gap under the head is what tells you.
+
+</Predict>
+
+Screws also work loose, especially where a joint vibrates and reverses.
+
+<Figure n={6} src="mechanical-assembly/locking" alt="Three ways to hold a screw: liquid thread locker in the thread, a nut with a nylon collar, and a spring washer which helps little on its own." caption="Choose by material and by whether you must undo it." />
+
+**Thread locker** is a liquid that hardens inside a metal thread. It comes in grades from removable to near permanent. Many of these liquids are not meant for plastics, some of which crack after contact with them. No data sheet was opened for this lesson, so read yours before it goes near a printed part or a plastic-cased servo, and follow its safety sheet for skin and eyes. A **nylon-insert nut** grips with a collar and suits joints into plastic. A spring washer alone should not be relied on.
+
+<Example k="3.1" title="How long a screw?" problem="A 3 mm bracket is screwed to a servo face. The maker's drawing allows the thread to enter 3 mm at most. A 0.5 mm washer goes under the head." steps={[{ do: 'Add what the screw passes through', math: '0.5 + 3 = 3.5 mm' }, { do: 'Add the longest entry allowed', math: '3.5 + 3 = 6.5 mm' }, { do: 'Pick a length at or below it', math: '6 mm', why: 'A 6 mm screw enters 2.5 mm. An 8 mm screw would enter 4.5 mm and could damage the inside.' }]} answer="A 6 mm screw. The depths here are examples: take yours from the drawing." />
+
+<Turn id="mechanical-assembly:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Parts block each other. A link fitted too early can cover the screws that hold the bracket underneath it. So think backwards from the finished robot: which screw does each part hide?
+
+A second trap is position. A servo's **horn**, the disc its output turns, can be fitted at several angles. If the servo is not at a known position when you fit it, the arm's zero will be wherever it happened to be.
+
+<Predict q="You fit the horn and link, then power the servo and command it to its middle position. The link was fitted pointing straight up while the servo sat somewhere unknown. What could happen?">
+
+It may **swing hard to a quite different angle**, possibly into the table or your hand, and strip a thread or a gear. Set the servo to the known position first, then fit the horn with the link in the matching pose.
+
+</Predict>
+
+<Walk n={7} src="mechanical-assembly/order" caption="An order for one small joint. Each step depends on the ones before." steps={[
+  { say: 'Inserts first, while the part is bare and easy to hold.', alt: 'Step 1 of 6: inserts.' },
+  { say: 'With the horn empty, command the servo to its middle, then switch off.', alt: 'Step 2: centre the servo.' },
+  { say: 'Screw the servo into its bracket without turning the output.', alt: 'Step 3: servo in bracket.' },
+  { say: 'Fit the horn in the matching orientation.', alt: 'Step 4: horn.' },
+  { say: 'Add the link, then turn it gently to check it moves freely.', alt: 'Step 5: link.' },
+  { say: 'Route and tie the cable last, then sweep the joint by hand with the power off, without forcing the servo.', alt: 'Step 6: cable ties.' },
+]} />
+
+<Run file="mechanical-assembly/03_order.py" title="Checking an order" />
+
+The program holds, for each step, the list of steps that must come first, and walks through a proposed order. The second and third orders each contain one mistake.
+
+<Term name="Sub-assembly">A group of parts put together and checked on its own before it joins the rest.</Term>
+
+Build in sub-assemblies and check each one: does it move freely, is anything loose, does anything rub? A fault found in a single joint takes minutes. The same fault found inside a finished robot can take an evening.
+
+When several screws hold one face, start them all by hand, then tighten a little at a time, going across the pattern rather than round it. This seats the face flat. A screw that goes stiff early may be crossed in its thread: back it out and start again.
+
+<Example k="4.1" title="A stiff joint after assembly" problem="A joint turned freely before the last bracket was screwed down and is now stiff." steps={[{ do: 'Loosen the last screws a quarter turn each', math: 'does it free up?' }, { do: 'If it does, the two sides are out of line', why: 'The bracket is squeezing or bending the bearing.' }, { do: 'Check for a long screw touching a moving part' }, { do: 'Fix the cause and retighten in small steps, turning the joint as you go' }]} answer="Stiffness is a message about alignment or a fouling screw. Do not expect running to wear it in." />
+
+Before you move a joint by hand, make sure power is off, and follow the servo maker's advice about turning its output: do not force a geared servo.
+
+<Turn id="mechanical-assembly:t4" />
+
+</Part>
+
+<Meet interview="“A robot's accuracy got worse over a month although the software did not change. What would you look at?” Say that joints can lose preload and screws can back out, bearings wear and plastic creeps, so check for play at each joint, mark and inspect screws, and compare the measured pose with the commanded one." job="Keep fingers out of pinch points while a joint is powered, and clamp a robot arm's base before it carries anything. Cut and press with eye protection on.">
+
+A line of paint pen across a screw head and the part shows at a glance whether it has turned.
+
+</Meet>

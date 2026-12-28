@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="170" y="80" width="300" height="45" rx="3"/>
+<rect class="soft" x="170" y="125" width="300" height="60" rx="3"/>
+<rect class="box" x="296" y="68" width="48" height="22" rx="4"/>
+<rect class="box" x="310" y="90" width="20" height="110" rx="2"/>
+<line class="line" x1="310.0" y1="160.0" x2="330.0" y2="165.0"/>
+<line class="line" x1="310.0" y1="170.0" x2="330.0" y2="175.0"/>
+<line class="line" x1="310.0" y1="180.0" x2="330.0" y2="185.0"/>
+<line class="line" x1="310.0" y1="190.0" x2="330.0" y2="195.0"/>
+<line class="accent" x1="262.0" y1="50.0" x2="262.0" y2="76.0"/>
+<path class="accent" d="M258.2 69.0 L262.0 76.0 L265.8 69.0"/>
+<line class="accent" x1="262.0" y1="214.0" x2="262.0" y2="189.0"/>
+<path class="accent" d="M265.8 196.0 L262.0 189.0 L258.2 196.0"/>
+<line class="accent" x1="378.0" y1="50.0" x2="378.0" y2="76.0"/>
+<path class="accent" d="M374.2 69.0 L378.0 76.0 L381.8 69.0"/>
+<line class="accent" x1="378.0" y1="214.0" x2="378.0" y2="189.0"/>
+<path class="accent" d="M381.8 196.0 L378.0 189.0 L374.2 196.0"/>
+<text x="320.0" y="20.0" text-anchor="middle">too tight: the head sinks into the plastic</text>
+</svg>

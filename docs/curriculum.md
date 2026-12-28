@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 61 of 173 lessons pass · 7 short drafts · 0 failing · 105 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 65 of 173 lessons pass · 7 short drafts · 0 failing · 101 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -86,10 +86,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 4 | 3D printing | `printing-3d` | not started |
 | 5 | Bench tools and the multimeter | `bench-tools` | passes |
 | 6 | Soldering | `soldering` | passes |
-| 7 | Wire, connectors and crimping | `wiring-connectors` | not started |
-| 8 | Wiring a whole robot | `wiring-harness` | not started |
-| 9 | Fasteners, bearings and assembly | `mechanical-assembly` | not started |
-| 10 | Build a two-joint arm | `first-build` | not started |
+| 7 | Wire, connectors and crimping | `wiring-connectors` | passes |
+| 8 | Wiring a whole robot | `wiring-harness` | passes |
+| 9 | Fasteners, bearings and assembly | `mechanical-assembly` | passes |
+| 10 | Build a two-joint arm | `first-build` | passes |
 
 ## Robot software
 

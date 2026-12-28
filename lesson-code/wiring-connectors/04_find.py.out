@@ -1,0 +1,6 @@
+plus contact, supply   0.02 V  0.010 ohm  ok
+red wire               0.05 V  0.025 ohm  ok
+plus contact, motor    0.02 V  0.010 ohm  ok
+minus contact, motor   0.40 V  0.200 ohm  SUSPECT
+black wire             0.05 V  0.025 ohm  ok
+minus contact, supply  0.02 V  0.010 ohm  ok

@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="70" y="82" width="150" height="36" rx="4"/>
+<line class="line" x1="220.0" y1="108.0" x2="470.0" y2="108.0"/>
+<text class="dim" x="145.0" y="140.0" text-anchor="middle">contact</text>
+<text class="dim" x="282.0" y="140.0" text-anchor="middle">conductor crimp</text>
+<text class="dim" x="412.0" y="160.0" text-anchor="middle">insulation crimp</text>
+<text class="dim" x="320.0" y="190.0" text-anchor="middle">5. look, tug gently, and check the reading</text>
+<line class="second" x1="245.0" y1="100.0" x2="372.0" y2="100.0"/>
+<rect class="box" x="372" y="92" width="250" height="16" rx="6"/>
+<rect class="soft" x="255" y="92" width="55" height="16" rx="3"/>
+<line class="second" x1="245.0" y1="100.0" x2="255.0" y2="100.0"/>
+<line class="second" x1="310.0" y1="100.0" x2="372.0" y2="100.0"/>
+<rect class="soft" x="385" y="89" width="55" height="19" rx="3"/>
+</svg>

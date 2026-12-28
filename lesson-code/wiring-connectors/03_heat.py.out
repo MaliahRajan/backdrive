@@ -1,0 +1,12 @@
+Heat in each metre of 26 AWG wire at 20 C
+  0.5 A    0.03 W
+  1.0 A    0.13 W
+  2.0 A    0.52 W
+  4.0 A    2.09 W
+Resistance of one metre of 26 AWG
+  at 20 C  130.5 milliohm
+  at 40 C  140.7 milliohm
+  at 70 C  155.9 milliohm
+Heat inside one contact carrying 3 A
+  0.01 ohm   0.09 W
+   0.2 ohm   1.80 W

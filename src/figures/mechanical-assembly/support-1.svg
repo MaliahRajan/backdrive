@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="80.0" y1="100.0" x2="520.0" y2="100.0"/>
+<circle class="soft" cx="100.0" cy="100.0" r="9"/>
+<line class="accent" x1="100.0" y1="34.0" x2="100.0" y2="86.0"/>
+<path class="accent" d="M96.2 79.0 L100.0 86.0 L103.8 79.0"/>
+<text class="t-accent" x="88.0" y="46.0" text-anchor="end">far 14.7 N</text>
+<circle class="soft" cx="132.0" cy="100.0" r="9"/>
+<line class="accent" x1="132.0" y1="170.0" x2="132.0" y2="114.0"/>
+<path class="accent" d="M135.8 121.0 L132.0 114.0 L128.2 121.0"/>
+<text class="t-accent" x="144.0" y="165.0" text-anchor="start">near 16.7 N</text>
+<text class="dim" x="320.0" y="200.0" text-anchor="middle">8 mm apart, load 60 mm beyond the near one</text>
+<line class="second" x1="372.0" y1="104.0" x2="372.0" y2="148.0"/>
+<path class="second" d="M368.2 141.0 L372.0 148.0 L375.8 141.0"/>
+<text class="t-second" x="372.0" y="166.0" text-anchor="middle">load 2.0 N</text>
+<text x="320.0" y="20.0" text-anchor="middle">bearings close together, load far out</text>
+</svg>

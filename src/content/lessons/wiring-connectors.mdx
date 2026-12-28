@@ -1,0 +1,219 @@
+---
+full: true
+title: "Wire, connectors"
+em: "and crimping"
+summary: "Every lead is a small resistor. Choose a size that delivers the voltage, pick connectors that cannot go in wrong, and make a crimp you can trust."
+minutes: 40
+parts:
+  - { title: "Wire is a resistor", goal: "Work out how many volts a lead loses, from its size, length and current." }
+  - { title: "Where the heat goes", goal: "Work out the heat made in a wire and in a poor contact." }
+  - { title: "Connectors", goal: "Choose a connector and check its pin order before power reaches it." }
+  - { title: "Crimps and strain relief", goal: "Make a crimp, reject a bad one, and keep pull off the joint." }
+remember:
+  - "A lead loses volts on the way out and again on the way back."
+  - "A bigger AWG number means a thinner wire with more resistance."
+  - "A poor contact puts its heat in one very small place."
+  - "Check the pin order of every lead at both ends before connecting it."
+  - "Never plug or unplug a servo cable while the power is on."
+recap:
+  - { head: "Wire", points: ["Resistance grows with length", "Resistance falls as the area grows", "Count both wires"] }
+  - { head: "Heat", points: ["Power lost is current squared times resistance", "Current ratings come from the maker"] }
+  - { head: "Joining", points: ["Terminal, wire and tool must match", "Look, tug and measure", "Tie the cable so the crimp takes no pull"] }
+glossary:
+  - { term: "AWG", def: "American Wire Gauge, a numbering of wire sizes in which a bigger number means a thinner wire." }
+  - { term: "Voltage drop", def: "The voltage used up in pushing a current through a resistance, such as a length of wire or a contact." }
+  - { term: "Contact resistance", def: "The resistance where two pieces of metal touch, as inside a mated connector." }
+  - { term: "Pinout", def: "Which signal is on which numbered position of a connector." }
+  - { term: "Crimp", def: "A joint made by squeezing a metal terminal tightly round a wire with a tool." }
+  - { term: "Strain relief", def: "Holding a cable so that a pull or a bend is taken by the frame and not by the electrical joint." }
+tryIt:
+  need: ["Python 3, no extra packages", "For practice: spare wire, terminals, the matching crimp tool, a multimeter and a bench supply"]
+  look: ["In the second program, raise the contact resistance and see which leads drop below 3.7 V", "Make ten crimps on offcuts and pull each one until it lets go"]
+watch:
+  - { title: "Definitive Guide to Crimping Dupont Connectors", url: "https://www.youtube.com/watch?v=W9w2IN3TqAg", by: "terrysb20124", note: "Crimping one common family of terminals. Your own terminal may differ." }
+  - { title: "How to crimp a JST XH Connector", url: "https://www.youtube.com/watch?v=iHm2yNMxj2s", by: "Calvin Herl", note: "A second family. Not the connector on the servo in this lesson." }
+links:
+  - { title: "University Physics: resistivity and resistance", url: "https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance", note: "The formula for the resistance of a wire, copper's resistivity and how it changes with temperature." }
+  - { title: "University Physics: electrical energy and power", url: "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power", note: "Where the heat formula comes from." }
+  - { title: "XL330-M288-T (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "Input voltage, stall current, connector parts, wire gauge and pinout." }
+  - { title: "U2D2 Power Hub (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2_power_hub/", note: "Connector types, polarity, and the warning against plugging cables with power on." }
+---
+
+Your arm works on the bench with its short leads. You mount the servos further out, join them with a long, thin cable you had in a drawer, and now the servo resets whenever it lifts. Nothing is broken. The program has not changed. The cable is using up part of the voltage before it arrives.
+
+A wire is not a perfect pipe for electricity. It resists a little, and a connector resists a little more. This lesson puts numbers on both, then shows how to join wire to a plug so that the numbers stay small.
+
+The course's author has not built or crimped any of it. The figures come from formulas, a maker's manual and a simplified model. A simulation cannot teach your hands, so practise each joint on offcuts before it goes in a robot.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Try it first.** The lab has a 5 V supply at one end of a lead and a motor at the other. Make the lead long and thin, draw more current, and press *Switch on*. Then try the lower bench, where one contact is faulty.
+
+<Lab id="asm-wire-drop" title="Where did the volts go?" note="A model with chosen contact values: 0.01 Ω when good, 0.2 Ω when poor. It works at 20 °C and draws a steady current." />
+
+The voltage and current lesson showed that pushing a current through a resistance takes voltage: volts = amps × ohms. In a lead, that voltage is spent on the way and never reaches the far end.
+
+<Term name="Voltage drop">The voltage used up in pushing a current through a resistance. In a lead, it is what the far end does not get.</Term>
+
+The resistance of a wire depends on three things. It grows with **length**: twice as much wire is twice the resistance. It falls with **cross-sectional area**, the area of the cut end, because a fatter wire gives charge a wider path. And it depends on the metal, through a number called **resistivity**. For copper at 20 °C it is 1.68 × 10⁻⁸ ohm metres. Put together, resistance = resistivity × length / area.
+
+Wire sizes are often given in **AWG**. The numbers run backwards: a bigger number is a thinner wire. Each size has a set diameter, and the program below works everything else out from it.
+
+<Term name="AWG">American Wire Gauge. A bigger number means a thinner wire.</Term>
+
+<Figure n={1} src="wiring-connectors/gauges" alt="Six circles showing the bare copper of 20 to 30 AWG wire at one scale, shrinking from 0.81 mm across to 0.25 mm." caption="The copper only. Insulation makes the outside of a real wire much fatter." />
+
+<Run file="wiring-connectors/01_gauge.py" title="Sizes and resistances" />
+
+Six AWG steps roughly halve the diameter and so quarter the area: compare 22 with 28. Wire in a robot is usually **stranded**, meaning many fine strands twisted together, because it bends far more easily than one solid rod. Its AWG size describes the copper area, roughly the same as the solid wire of that number.
+
+<Predict q="Your motor is 1 m from the battery. How much wire does the current pass through?">
+
+**Two metres.** Current goes out along one wire and comes back along the other. Both resist. Forgetting the return wire halves your answer.
+
+</Predict>
+
+<Figure n={2} src="wiring-connectors/round-trip" alt="A supply joined to a servo by two 1 m wires with a contact at each end of each wire. 1.47 A flows out and back, and the servo receives 4.56 V of the 5 V sent." caption="Two lengths of wire and four contacts, all in one loop." />
+
+<Example k="1.1" title="What reaches the servo?" problem="An XL330-M288 servo can draw 1.47 A when stalled at 5 V, meaning held still while driving as hard as it can. It is 1 m from the supply on 26 AWG wire. Allow 0.01 Ω for each of four contacts, an assumed value." steps={[{ do: 'Find the wire resistance, both ways', math: '2 × 1 m × 0.1305 Ω per metre = 0.261 Ω' }, { do: 'Add the contacts', math: '0.261 + 4 × 0.01 = 0.301 Ω' }, { do: 'Find the volts lost', math: '1.47 × 0.301 = 0.44 V' }, { do: 'Subtract from the supply', math: '5.00 − 0.44 = 4.56 V' }]} answer="About 4.56 V. The servo's manual allows 3.7 to 6 V, so this still works, with less to spare." />
+
+<Run file="wiring-connectors/02_drop.py" title="Three sizes, three lengths" />
+
+<Figure n={3} src="wiring-connectors/drop-plot" alt="Voltage at the servo falling in straight lines as the lead gets longer. The 22 AWG line stays above 4.4 V, the 26 AWG line stays just above 3.7 V at 3 m, and the 30 AWG line crosses 3.7 V at about 1.3 m." caption="The thinner the wire, the steeper the fall. Below the dashed line the servo is outside its rating." />
+
+Two servos on the same lead make it worse, because the shared piece carries both currents. A voltage that dips only while a motor strains is a classic cause of resets that seem random.
+
+<Turn id="wiring-connectors:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The volts lost do not vanish. They turn into heat in the wire. The power and batteries lesson gave power = volts × amps, and combining that with volts = amps × ohms gives **power lost = current² × resistance**. The current is squared, so doubling it makes four times the heat.
+
+<Predict q="A lead makes 0.13 W of heat per metre at 1 A. How much at 4 A?">
+
+About **2.1 W**, sixteen times as much. Four times the current, squared, is sixteen.
+
+</Predict>
+
+<Run file="wiring-connectors/03_heat.py" title="Heat in wire and contact" />
+
+Heat also feeds itself a little. Copper resists more as it warms, by about 0.39% for each degree. The metre of 26 AWG goes from 130.5 milliohms at 20 °C to 155.9 at 70 °C. A milliohm is a thousandth of an ohm.
+
+How hot a wire actually gets depends on how easily the heat escapes: a single wire in open air sheds it far better than one buried in a tight bundle. So there is no honest single current limit for a gauge. Use the **current rating** from the wire or cable maker, for your kind of insulation and bundling. The fuse in the line must be no higher than what the thinnest wire after it can carry, as the fuses lesson explained.
+
+Contacts matter more than you might think. Where two metal surfaces meet, they really touch only at small spots, and the current has to squeeze through them.
+
+<Term name="Contact resistance">The resistance where two pieces of metal touch, for instance the pin and socket of a mated connector.</Term>
+
+A good contact has a few milliohms. A loose, dirty or badly crimped one can have far more. The difference is not only lost volts. In a long wire, heat is spread along its whole length. In a bad contact, it all appears in a space smaller than a grain of rice.
+
+<Walk n={4} src="wiring-connectors/hot" caption="One poor contact carrying 3 A. The 0.2 Ω value is chosen for the example." steps={[
+  { say: 'A good contact of 0.01 Ω makes 0.09 W.', alt: 'A connector with a wire each side and no sign of heat.' },
+  { say: 'At 0.2 Ω the same current makes 1.8 W, twenty times as much.', alt: 'Small rings appear round the contact.' },
+  { say: 'The spot is small and wrapped in plastic, so it warms.', alt: 'Larger rings spread into the housing.' },
+  { say: 'The plastic softens, the contact loosens further and the heat grows.', alt: 'A jagged line marks damage on the housing.' },
+]} />
+
+<Example k="2.1" title="Is the warm plug a problem?" problem="While a lead carries 2 A, you measure 0.4 V between the metal of the wire on one side of a contact and on the other. A good contact in this lead measures 0.02 V." steps={[{ do: 'Work out the contact resistance', math: '0.4 V / 2 A = 0.2 Ω', why: 'Ohm’s law, using the volts across just that contact.' }, { do: 'Work out the heat', math: '2² × 0.2 = 0.8 W' }, { do: 'Compare with a good one', math: '0.02 V / 2 A = 0.01 Ω, 0.04 W' }]} answer="Yes. It makes twenty times the heat of a good contact. Switch off, and replace the terminal." />
+
+This measurement is taken with power on, as any voltage reading is. Set the meter to DC volts with the leads in the voltage jacks, keep a probe tip from bridging two terminals, and never use the current or resistance settings for it. If a connector is warm, switch off. Do not keep touching it to check: it can burn you.
+
+<Run file="wiring-connectors/04_find.py" title="Six readings, one culprit" />
+
+The readings in that program are made up, to show the method: work out what each piece should drop, and look for the one far above it.
+
+<Turn id="wiring-connectors:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A **connector** lets you take a robot apart without cutting it. A wire-to-board connector has a plastic **housing** holding metal **terminals**, and it plugs into a matching **header** soldered to a circuit board.
+
+Choose one by what it must do, in this order:
+
+1. **Fit one way only.** A shaped, or keyed, housing cannot be turned round by a tired person.
+2. **Carry the current.** Read the maker's rating for the terminal with your wire size.
+3. **Stay in.** A latch or a tight fit keeps it mated while the robot shakes.
+4. **Accept your wire.** Each terminal is made for a range of wire and insulation sizes.
+5. **Be practical to make**, with a tool you have, or bought ready made.
+
+Makers list the exact parts. For the XL330 servo, ROBOTIS gives a JST EHR-03 housing, a JST SEH-001T-P0.6 terminal and a wire gauge of 21 AWG. Treat that last figure with care: 21 AWG may be too thick for this terminal, which is reported elsewhere to take 22 to 30 AWG. We could not open JST's data sheet, so this is unverified. The safe course is to read JST's wire and insulation range before you buy, use 22 AWG or thinner only if it is inside that range, or buy ready-made leads. Its three positions are 1 ground, 2 supply and 3 data. That list of which signal sits where is the **pinout**.
+
+<Term name="Pinout">Which signal is on which numbered position of a connector.</Term>
+
+<Predict q="A lead has a keyed plug at each end, and both plugs fit their sockets perfectly. Does that show the lead is safe to use?">
+
+**No.** The key only controls which way the housing goes in. It knows nothing about which wire was pushed into which hole. A lead made with one end mirrored fits just as well.
+
+</Predict>
+
+<Walk n={5} src="wiring-connectors/pinout" caption="Checking a three-way lead with the continuity beep, plugs disconnected from everything." steps={[
+  { say: 'Put one probe on position 1 at end A, then try each position at end B. Only position 1 should beep.', alt: 'A line joins position 1 at one end to position 1 at the other.' },
+  { say: 'Repeat for positions 2 and 3. A straight-through lead beeps in three places and nowhere else.', alt: 'Three parallel lines join matching positions.' },
+  { say: 'A mirrored end has the same plugs and fails the check: ground would arrive at the data pin.', alt: 'The outer two lines cross, joining position 1 to 3 and 3 to 1.' },
+]} />
+
+So check every new lead, unplugged from everything, with the continuity setting from the bench tools lesson. Position 1 to position 1 should beep, 2 to 2 and 3 to 3. Then check that no two positions beep to each other. That is six checks and about a minute. Use a fine probe or a spare mating pin, and do not force a thick probe into a socket, which can spread it and spoil the contact.
+
+<Example k="3.1" title="Read the beeps" problem="On a new three-way lead, end A position 1 beeps to end B position 3, position 2 to 2, and position 3 to 1." steps={[{ do: 'Compare with straight through', math: 'wanted 1→1, 2→2, 3→3' }, { do: 'Name what moved', why: 'The outer two are exchanged: one housing was filled in mirror order.' }, { do: 'Think what would happen', why: 'Ground would arrive on the data pin and data on the ground pin.' }]} answer="Do not power it. Move the two terminals at one end, then repeat all six checks." />
+
+Do not assume colours. One maker's black may be another's data wire. And the U2D2 Power Hub manual warns against connecting or disconnecting DYNAMIXEL cables while power is being supplied, and asks you to check input polarity before energising anything. Make those two habits for every robot: **power off, then plug**.
+
+<Turn id="wiring-connectors:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+A **crimp** joins a wire to a terminal by squeezing metal round it with a shaped tool. No heat is involved. A good crimp presses the strands so tightly that they deform against each other and the terminal.
+
+<Term name="Crimp">A joint made by squeezing a metal terminal tightly round a wire with a tool.</Term>
+
+The terminals used in small robot connectors usually have two pairs of wings. The smaller pair closes on bare copper and carries the current. The larger pair closes on the insulation and holds the cable so that bending does not reach the copper.
+
+The method below is general workshop practice. It has not been checked against a terminal maker's guide for this lesson, so follow the maker's strip length, wire range and tool where you have them. Wear eye protection when you cut: offcuts fly.
+
+<Walk n={6} src="wiring-connectors/crimp" caption="A side view, simplified. Real terminals are a few millimetres long." steps={[
+  { say: 'Strip the insulation without nicking a strand. A cut strand is lost copper and a weak point.', alt: 'A wire with a short bare end held above an open terminal.' },
+  { say: 'Seat the terminal in the tool, then slide the wire in until the insulation stops between the two pairs of wings.', alt: 'The wire lies in the open terminal.' },
+  { say: 'Squeeze. The die folds the conductor wings into the copper.', alt: 'The smaller wings are closed round the bare copper.' },
+  { say: 'The same stroke, or a second one, closes the larger wings round the insulation.', alt: 'Both pairs of wings are closed.' },
+  { say: 'Inspect before it goes into the housing, because getting it out again is fiddly.', alt: 'The finished crimp.' },
+]} />
+
+A **ratcheting** tool will not open until the stroke is complete, which stops a half-closed crimp. It cannot tell you that the die or the wire size was wrong. Pliers squash a terminal flat and are not a substitute.
+
+<Predict q="A crimp passes the continuity beep. Is it good?">
+
+**Not necessarily.** The beep says that some current can pass at this moment. A crimp holding three strands of seven, or gripping insulation with the copper merely resting against it, can beep and then fail under load or movement.
+
+</Predict>
+
+<Figure n={7} src="wiring-connectors/inspect" alt="Four crimps: a good one, one with insulation inside the conductor crimp, one with the bare copper too short, and one with a loose strand outside the crimp." caption="Three faults that you can see with a magnifier." />
+
+Use three checks together. **Look** for the faults above. **Tug** the wire gently while holding the terminal: nothing should move. **Measure** under load, as in part 2, once it is in the circuit. A crimp that fails is cut off and made again. Do not add solder to rescue it: the soldering lesson showed how solder stiffens strands and moves the weak point to where it ends.
+
+Last, look after the whole cable. A crimp or solder joint is a poor place to take a pull.
+
+<Term name="Strain relief">Holding a cable so that a pull or a bend is taken by the frame and not by the electrical joint.</Term>
+
+Fix the cable to the frame a short way from each connector, with a tie, a clip or a printed guide, and leave a little slack between the tie and the plug. Do not pull a tie so tight that it flattens the insulation. Unplug by holding the housing, never the wires.
+
+<Figure n={8} src="wiring-connectors/strain" alt="Left: a pulled cable tugs directly at the plug. Right: a cable tie holds it to the frame, so the pull stops there." caption="One cable tie can save every joint behind it." />
+
+<Example k="4.1" title="Planning a safe lead" problem="A wrist servo needs a 0.3 m lead with 1.47 A at most. Plan it." steps={[{ do: 'Check the drop on 22 AWG', math: '1.47 × (0.6 × 0.0516 + 0.04) = 0.10 V' }, { do: 'Use the connector parts the servo maker lists', why: 'Then terminal, housing and header are made to fit.' }, { do: 'Check pinout, then tug, then measure under load' }, { do: 'Tie the cable to the frame near each end' }]} answer="A 0.3 m lead loses about 0.1 V. The bigger risks are a bad crimp, a mirrored end and an unsupported plug." />
+
+Ready-made leads from the servo maker are often the sensible choice for small connectors. Still check them: it takes a minute.
+
+<Turn id="wiring-connectors:t4" />
+
+</Part>
+
+<Meet interview="“A robot resets when its arm lifts something heavy. Where do you look?” Say that the current rises under load, so measure the voltage at the computer and at the motor while it lifts, then walk the drop back along the leads and contacts to find where the volts are lost." job="Power off before you plug or unplug. Check polarity and pin order on every new or borrowed lead, and keep a fuse no higher than what the thinnest wire can carry.">
+
+The next lesson joins many leads into one harness, and asks what happens when a joint moves.
+
+</Meet>

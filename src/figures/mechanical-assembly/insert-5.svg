@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="170" y="100" width="110" height="90" rx="3"/>
+<rect class="soft" x="360" y="100" width="110" height="90" rx="3"/>
+<rect class="soft" x="280" y="180" width="80" height="10" rx="0"/>
+<rect class="box" x="284" y="100" width="72" height="50" rx="4"/>
+<line class="line" x1="284.0" y1="108.0" x2="356.0" y2="108.0"/>
+<line class="line" x1="284.0" y1="118.0" x2="356.0" y2="118.0"/>
+<line class="line" x1="284.0" y1="128.0" x2="356.0" y2="128.0"/>
+<line class="line" x1="284.0" y1="138.0" x2="356.0" y2="138.0"/>
+<line class="line" x1="284.0" y1="148.0" x2="356.0" y2="148.0"/>
+<text x="320.0" y="225.0" text-anchor="middle">cool fully before a screw goes in</text>
+</svg>

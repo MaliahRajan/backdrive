@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="120" y="60" width="40" height="70" rx="4"/>
+<rect class="box" x="160" y="80" width="300" height="30" rx="2"/>
+<line class="line" x1="300.0" y1="80.0" x2="308.0" y2="110.0"/>
+<line class="line" x1="316.0" y1="80.0" x2="324.0" y2="110.0"/>
+<line class="line" x1="332.0" y1="80.0" x2="340.0" y2="110.0"/>
+<line class="line" x1="348.0" y1="80.0" x2="356.0" y2="110.0"/>
+<line class="line" x1="364.0" y1="80.0" x2="372.0" y2="110.0"/>
+<line class="line" x1="380.0" y1="80.0" x2="388.0" y2="110.0"/>
+<line class="line" x1="396.0" y1="80.0" x2="404.0" y2="110.0"/>
+<line class="line" x1="412.0" y1="80.0" x2="420.0" y2="110.0"/>
+<line class="line" x1="428.0" y1="80.0" x2="436.0" y2="110.0"/>
+<line class="line" x1="444.0" y1="80.0" x2="452.0" y2="110.0"/>
+<line class="accent" x1="160.0" y1="150.0" x2="460.0" y2="150.0"/>
+<line class="accent" x1="160.0" y1="143.0" x2="160.0" y2="157.0"/>
+<line class="accent" x1="460.0" y1="143.0" x2="460.0" y2="157.0"/>
+<text class="t-accent" x="310.0" y="172.0" text-anchor="middle">length, measured under the head</text>
+<line class="accent" x1="300.0" y1="56.0" x2="316.0" y2="56.0"/>
+<line class="accent" x1="300.0" y1="49.0" x2="300.0" y2="63.0"/>
+<line class="accent" x1="316.0" y1="49.0" x2="316.0" y2="63.0"/>
+<text class="t-accent" x="308.0" y="42.0" text-anchor="middle">pitch: one turn advances this far</text>
+<text class="dim" x="140.0" y="46.0" text-anchor="middle">head</text>
+<line class="second" x1="480.0" y1="80.0" x2="480.0" y2="110.0"/>
+<text class="t-second" x="490.0" y="100.0" text-anchor="start">M3: 3 mm across</text>
+</svg>

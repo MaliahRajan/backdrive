@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 370" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="352.0" x2="600.0" y2="352.0"/>
+<rect class="box" x="232" y="220" width="36" height="132.0" rx="3"/>
+<path class="line dash" d="M250.0 220.0 L250.0 110.0 L250.0 22.0"/>
+<path class="line dash" d="M250.0 220.0 L293.2 118.8 L313.3 33.1"/>
+<path class="line dash" d="M250.0 220.0 L329.4 143.9 L368.5 65.0"/>
+<path class="accent" d="M250.0 220.0 L353.4 182.4 L409.9 115.0"/>
+<circle class="box" cx="250.0" cy="220.0" r="7"/>
+<circle class="box" cx="353.4" cy="182.4" r="6"/>
+<circle class="fill-ink" cx="409.9" cy="115.0" r="4"/>
+<text class="t-accent" x="480.0" y="60.0" text-anchor="middle">q1 = 20</text>
+<text class="t-accent" x="480.0" y="82.0" text-anchor="middle">q2 = 30</text>
+</svg>

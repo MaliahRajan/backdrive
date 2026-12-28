@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="87.5" y1="125.0" x2="170.0" y2="125.0"/>
+<line class="line" x1="170.0" y1="125.0" x2="170.0" y2="207.5"/>
+<circle class="box" cx="170.0" cy="125.0" r="6"/>
+<line class="accent" x1="110.0" y1="125.0" x2="170.0" y2="185.0"/>
+<circle class="fill-ink" cx="110.0" cy="125.0" r="4"/>
+<circle class="fill-ink" cx="170.0" cy="185.0" r="4"/>
+<text x="170.0" y="22.0" text-anchor="middle">on the axis</text>
+<text class="dim" x="170.0" y="240.0" text-anchor="middle">ties 57 mm apart</text>
+<line class="line" x1="387.5" y1="125.0" x2="470.0" y2="125.0"/>
+<line class="line" x1="470.0" y1="125.0" x2="470.0" y2="207.5"/>
+<circle class="box" cx="470.0" cy="125.0" r="6"/>
+<line class="second" x1="410.0" y1="95.0" x2="500.0" y2="185.0"/>
+<circle class="fill-ink" cx="410.0" cy="95.0" r="4"/>
+<circle class="fill-ink" cx="500.0" cy="185.0" r="4"/>
+<text x="470.0" y="22.0" text-anchor="middle">20 mm above</text>
+<text class="dim" x="470.0" y="240.0" text-anchor="middle">ties 85 mm apart</text>
+<text class="t-accent" x="320.0" y="40.0" text-anchor="middle">joint at -90 degrees</text>
+</svg>

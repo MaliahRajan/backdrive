@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="190.0" cy="135.0" r="110"/>
+<circle class="box" cx="190.0" cy="135.0" r="84"/>
+<circle class="soft" cx="190.0" cy="135.0" r="52"/>
+<circle class="box" cx="190.0" cy="135.0" r="30"/>
+<circle class="box" cx="258.0" cy="135.0" r="15"/>
+<circle class="box" cx="242.1" cy="178.7" r="15"/>
+<circle class="box" cx="201.8" cy="202.0" r="15"/>
+<circle class="box" cx="156.0" cy="193.9" r="15"/>
+<circle class="box" cx="126.1" cy="158.3" r="15"/>
+<circle class="box" cx="126.1" cy="111.7" r="15"/>
+<circle class="box" cx="156.0" cy="76.1" r="15"/>
+<circle class="box" cx="201.8" cy="68.0" r="15"/>
+<circle class="box" cx="242.1" cy="91.3" r="15"/>
+<line class="line dash" x1="232.0" y1="40.0" x2="340.0" y2="40.0"/>
+<text x="350.0" y="44.0" text-anchor="start">outer ring</text>
+<line class="line dash" x1="258.0" y1="135.0" x2="340.0" y2="110.0"/>
+<text x="350.0" y="114.0" text-anchor="start">balls</text>
+<line class="line dash" x1="225.0" y1="175.0" x2="340.0" y2="190.0"/>
+<text x="350.0" y="194.0" text-anchor="start">inner ring</text>
+<line class="accent" x1="470.0" y1="135.0" x2="470.0" y2="215.0"/>
+<path class="accent" d="M466.2 208.0 L470.0 215.0 L473.8 208.0"/>
+<text class="t-accent" x="470.0" y="236.0" text-anchor="middle">radial load</text>
+<line class="second" x1="500.0" y1="80.0" x2="590.0" y2="80.0"/>
+<path class="second" d="M583.0 83.8 L590.0 80.0 L583.0 76.2"/>
+<text class="t-second" x="545.0" y="66.0" text-anchor="middle">axial load</text>
+<text class="dim" x="545.0" y="100.0" text-anchor="middle">(along the shaft)</text>
+</svg>

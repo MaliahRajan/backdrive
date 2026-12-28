@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="10" y="30" width="110" height="50" rx="8"/>
+<text x="65.0" y="59.0" text-anchor="middle">computer</text>
+<rect class="box" x="170" y="30" width="110" height="50" rx="8"/>
+<text x="225.0" y="55.0" text-anchor="middle">U2D2</text>
+<text class="dim" x="225.0" y="72.0" text-anchor="middle">data</text>
+<rect class="box" x="330" y="30" width="110" height="50" rx="8"/>
+<text x="385.0" y="59.0" text-anchor="middle">power hub</text>
+<rect class="box" x="330" y="140" width="110" height="50" rx="8"/>
+<text x="385.0" y="165.0" text-anchor="middle">5 V supply</text>
+<text class="dim" x="385.0" y="182.0" text-anchor="middle">3 A or more</text>
+<rect class="box" x="480" y="30" width="70" height="50" rx="8"/>
+<text x="515.0" y="59.0" text-anchor="middle">servo 1</text>
+<rect class="box" x="560" y="30" width="70" height="50" rx="8"/>
+<text x="595.0" y="59.0" text-anchor="middle">servo 2</text>
+<line class="accent" x1="120.0" y1="55.0" x2="170.0" y2="55.0"/>
+<text class="dim" x="145.0" y="100.0" text-anchor="middle">USB</text>
+<line class="accent" x1="280.0" y1="55.0" x2="330.0" y2="55.0"/>
+<text class="dim" x="305.0" y="100.0" text-anchor="middle">data</text>
+<line class="second" x1="385.0" y1="80.0" x2="385.0" y2="140.0"/>
+<text class="t-second" x="395.0" y="116.0" text-anchor="start">power</text>
+<line class="accent" x1="440.0" y1="55.0" x2="480.0" y2="55.0"/>
+<line class="accent" x1="550.0" y1="55.0" x2="560.0" y2="55.0"/>
+<text class="dim" x="520.0" y="116.0" text-anchor="middle">one 3-wire chain</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="60" width="110" height="90" rx="8"/>
+<text x="75.0" y="105.0" text-anchor="middle">computer</text>
+<text class="dim" x="75.0" y="122.0" text-anchor="middle">data out</text>
+<rect class="box" x="510" y="60" width="110" height="90" rx="8"/>
+<text x="565.0" y="105.0" text-anchor="middle">servo</text>
+<text class="dim" x="565.0" y="122.0" text-anchor="middle">data in</text>
+<line class="accent" x1="130.0" y1="80.0" x2="510.0" y2="80.0"/>
+<text class="t-accent" x="320.0" y="70.0" text-anchor="middle">data wire</text>
+<line class="line" x1="130.0" y1="135.0" x2="510.0" y2="135.0"/>
+<text class="dim" x="320.0" y="126.0" text-anchor="middle">ground for data only</text>
+<path class="second" d="M565.0 150.0 L565.0 186.0 L75.0 186.0 L75.0 150.0"/>
+<text class="t-second" x="320.0" y="204.0" text-anchor="middle">motor current 3.0 A has its own return</text>
+<text x="320.0" y="30.0" text-anchor="middle">the data's reference no longer carries the motor current</text>
+<text class="dim" x="320.0" y="232.0" text-anchor="middle">separate returns: the data ground stays put</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="80.0" y1="100.0" x2="520.0" y2="100.0"/>
+<circle class="soft" cx="100.0" cy="100.0" r="9"/>
+<line class="accent" x1="100.0" y1="170.0" x2="100.0" y2="114.0"/>
+<path class="accent" d="M103.8 121.0 L100.0 114.0 L96.2 121.0"/>
+<text class="t-accent" x="100.0" y="188.0" text-anchor="middle">1.0 N</text>
+<circle class="soft" cx="500.0" cy="100.0" r="9"/>
+<line class="accent" x1="500.0" y1="170.0" x2="500.0" y2="114.0"/>
+<path class="accent" d="M503.8 121.0 L500.0 114.0 L496.2 121.0"/>
+<text class="t-accent" x="500.0" y="188.0" text-anchor="middle">1.0 N</text>
+<text class="dim" x="300.0" y="210.0" text-anchor="middle">one support at each end, load in the middle</text>
+<line class="second" x1="300.0" y1="104.0" x2="300.0" y2="148.0"/>
+<path class="second" d="M296.2 141.0 L300.0 148.0 L303.8 141.0"/>
+<text class="t-second" x="300.0" y="166.0" text-anchor="middle">load 2.0 N</text>
+<text x="320.0" y="20.0" text-anchor="middle">a second support on the other side of the load</text>
+</svg>

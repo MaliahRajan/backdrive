@@ -1,0 +1,5 @@
+load 1.96 N, 60 mm out
+bearings  8 mm apart: near  16.7 N, far  14.7 N
+bearings 20 mm apart: near   7.8 N, far   5.9 N
+bearings 40 mm apart: near   4.9 N, far   2.9 N
+held on both sides, load in the middle: 1.0 N each

@@ -1,0 +1,5 @@
+joint 1 at   90 degrees -> tick 2048
+joint 1 at   45 degrees -> tick 1536
+joint 2 at    0 degrees -> tick 2048
+joint 2 at   30 degrees -> tick 2389
+refused: joint 2: 120 degrees is outside (-90, 90)

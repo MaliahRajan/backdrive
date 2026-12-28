@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="70" width="90" height="60" rx="8"/>
+<text x="65.0" y="104.0" text-anchor="middle">hub</text>
+<rect class="box" x="530" y="70" width="90" height="60" rx="8"/>
+<text x="575.0" y="104.0" text-anchor="middle">servo 1</text>
+<line class="line" x1="110.0" y1="100.0" x2="530.0" y2="100.0"/>
+<rect class="soft" x="160" y="85" width="80" height="30" rx="4"/>
+<text x="200.0" y="104.0" text-anchor="middle">W3</text>
+<text class="dim" x="200.0" y="140.0" text-anchor="middle">to servo 1</text>
+<rect class="soft" x="400" y="85" width="80" height="30" rx="4"/>
+<text x="440.0" y="104.0" text-anchor="middle">W3</text>
+<text class="dim" x="440.0" y="140.0" text-anchor="middle">to hub</text>
+<text x="320.0" y="30.0" text-anchor="middle">the same label at both ends, naming the far end</text>
+<text class="dim" x="320.0" y="180.0" text-anchor="middle">a matching row in the wiring list gives colour, size and pins</text>
+</svg>

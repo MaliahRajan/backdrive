@@ -1,0 +1,5 @@
+computer         0.80 A
+servo 1 stalled  1.47 A
+servo 2 stalled  1.47 A
+sensors          0.10 A
+shared feed      3.84 A

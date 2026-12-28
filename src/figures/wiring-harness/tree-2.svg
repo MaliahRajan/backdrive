@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="14" y="100" width="90" height="50" rx="8"/>
+<text x="59.0" y="129.0" text-anchor="middle">5 V supply</text>
+<rect class="soft" x="130" y="100" width="80" height="50" rx="8"/>
+<text x="170.0" y="125.0" text-anchor="middle">fuse</text>
+<text class="dim" x="170.0" y="142.0" text-anchor="middle">7.5 A</text>
+<rect class="box" x="236" y="100" width="90" height="50" rx="8"/>
+<text x="281.0" y="129.0" text-anchor="middle">switch</text>
+<line class="line" x1="104.0" y1="125.0" x2="130.0" y2="125.0"/>
+<line class="line" x1="210.0" y1="125.0" x2="236.0" y2="125.0"/>
+</svg>

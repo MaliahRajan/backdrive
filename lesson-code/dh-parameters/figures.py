@@ -87,7 +87,7 @@ for k, name in ((2, "2"), (3, "3")):
     f.frame(chain(rows[:k]), 0.06, name, "accent", "z")
 f.circle(*f.P(pts[-1]), 5, "fill-ink")
 f.at(pts[1], "shoulder", "dim", 12, 16, "start").at(pts[3], "elbow", "dim", -14, 0, "end").at(pts[4], "hand", "", 0, -10)
-notes(f, [("waist turns about the upright", ""), ("shoulder and elbow lift", ""), ("blue: axes of joints 2 and 3", "t-accent")], 420, 40)
+notes(f, [("waist turns about the upright", ""), ("shoulder and elbow lift", ""), ("blue: axes of joints 2 and 3", "t-accent")], 405, 40)
 f.save("dh-parameters/waist")
 
 # Figure: the frame the table of one row describes.

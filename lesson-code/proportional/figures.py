@@ -47,7 +47,7 @@ p = Plot((0, 50), (0, 30), "Kp (N·m per radian)", "sag (degrees)", xticks=5, yt
 p.series([(k, -math.degrees(sag.settle(k, 4.0 if k < 20 else 3.0))) for k in [2, 3, 4, 5, 6, 8, 10, 14, 20, 28, 36, 50]])
 for k in [2, 10, 50]:
     v = -math.degrees(sag.settle(k))
-    p.circle(p.X(k), p.Y(v), 4.5, "fill-accent"); p.label(k + 1, v + 1.2, f"{v:.1f}°")
+    p.circle(p.X(k), p.Y(v), 4.5, "fill-accent"); p.label(k - 1 if k == 50 else k + 1, v + 1.2, f"{v:.1f}°", anchor="end" if k == 50 else "start")
 p.save("proportional/sag")
 
 p = Plot((0, 2), (-3, 3), "time (s)", "angle (rad)", xticks=4, yticks=6)

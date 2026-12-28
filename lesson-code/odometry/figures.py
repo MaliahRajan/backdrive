@@ -78,7 +78,7 @@ def draw_square(name, width, fix, way, words):
     f.circle(sx, sy, 5, "fill-ink")
     f.circle(*q(x, y), 6, "box")
     f.text(320, 18, words, "t-accent")
-    f.text(462, 150, f"misses the start by {sq.miss(path):.1f} cm", "", "start")
+    f.text(432, 150, f"misses the start by {sq.miss(path):.1f} cm", "", "start")
     f.text(462, 176, "dashed: what the", "dim", "start")
     f.text(462, 194, "robot believes", "dim", "start")
     f.text(462, 212, "dot: the start", "dim", "start")

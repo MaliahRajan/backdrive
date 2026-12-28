@@ -85,7 +85,7 @@ for x, y in ((260, 90), (320, 45), (400, 110)):
     f.circle(x, y, 5, "fill-ink")
 f.text(470, 60, "the deeper a waypoint,", "dim", "start")
 f.text(470, 78, "the harder it is pushed,", "dim", "start")
-f.text(470, 96, "straight out from the centre", "dim", "start")
+f.text(444, 96, "straight out from the centre", "dim", "start")
 f.save("trajectory-optimisation/push")
 
 # Timing the finished path.

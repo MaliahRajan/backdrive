@@ -90,7 +90,7 @@ p = Plot((0, 40), (0, 80), "frame", "joint angle in degrees", xticks=4)
 for n, cls in [(0, "accent"), (3, "second"), (7, "line")]:
     p.series(list(enumerate(data[n]["state"])), cls)
 p.label(27, 71, "episode 0", "t-accent")
-p.label(27, 5, "episode 3: sensor unplugged", "t-second")
+p.label(25, 5, "episode 3: sensor unplugged", "t-second")
 p.label(7, 18, "episode 7: cut short", "dim")
 p.save(f"{S}/bad")
 

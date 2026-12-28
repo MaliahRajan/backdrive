@@ -14,5 +14,5 @@
 <circle class="fill-ink" cx="400.0" cy="110.0" r="5"/>
 <text class="dim" x="470.0" y="60.0" text-anchor="start">the deeper a waypoint,</text>
 <text class="dim" x="470.0" y="78.0" text-anchor="start">the harder it is pushed,</text>
-<text class="dim" x="470.0" y="96.0" text-anchor="start">straight out from the centre</text>
+<text class="dim" x="444.0" y="96.0" text-anchor="start">straight out from the centre</text>
 </svg>

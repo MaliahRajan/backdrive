@@ -1,0 +1,5 @@
+trained on       kp   kd   own  robot  worst
+one world        12  0.6   3.9   17.9   18.6
+mass only        12  0.6   3.9   17.9   18.6
+mass and delay    5  0.4   4.3    7.9    8.4
+far too wide      3  0.4   5.9    9.6   10.3

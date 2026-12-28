@@ -1,0 +1,6 @@
+simulator           quick   slow    new
+not fitted           9.28   7.61  24.23
+fitted on quick      1.22   1.21   1.54
+fitted on slow       2.09   0.81   6.02
+fitted on quick: delay 40 ms, scale 0.80, friction 0.06
+fitted on slow: delay 15 ms, scale 0.85, friction 0.08

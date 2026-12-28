@@ -122,11 +122,11 @@ test('lab walking: rewarding only speed picks the shuffle', async ({ page }) => 
   await expect(el.locator('#rw-status')).not.toContainText('towards walking');
 });
 
-test('lab onnx: a wide network on a slow chip misses the tick', async ({ page }) => {
-  const el = await lab(page, 'onnx');
-  await el.locator('#qz-width').fill('1024');
-  await el.locator('#qz-speed').fill('5');
-  await expect(el.locator('#qz-status')).toContainText('misses');
+test('lab s2r-deploy: a swapped input sends the joint out of control', async ({ page }) => {
+  const el = await lab(page, 's2r-deploy', 'onnx');
+  await el.locator('#s2rd-scale [data-v="on"]').click();
+  await el.locator('#s2rd-go').click();
+  await expect(el.locator('#s2rd-status')).toContainText('Out of control');
 });
 
 test('lab opencv: threshold finds the ball, keyboard moves it', async ({ page }) => {

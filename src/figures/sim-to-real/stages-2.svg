@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 110" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="14" width="142.5" height="56" rx="8"/>
+<text x="79.2" y="42.0" text-anchor="middle">replay</text>
+<text class="dim" x="79.2" y="59.0" text-anchor="middle">in software</text>
+<rect class="soft" x="168.5" y="14" width="142.5" height="56" rx="8"/>
+<text x="239.8" y="42.0" text-anchor="middle">supported</text>
+<text class="dim" x="239.8" y="59.0" text-anchor="middle">feet off floor</text>
+<line class="line" x1="152.5" y1="42.0" x2="166.5" y2="42.0"/>
+<path class="line" d="M162.1 44.4 L166.5 42.0 L162.1 39.6"/>
+<rect class="box" x="329.0" y="14" width="142.5" height="56" rx="8"/>
+<text x="400.2" y="42.0" text-anchor="middle">low limits</text>
+<text class="dim" x="400.2" y="59.0" text-anchor="middle">slow, weak</text>
+<line class="line" x1="313.0" y1="42.0" x2="327.0" y2="42.0"/>
+<path class="line" d="M322.6 44.4 L327.0 42.0 L322.6 39.6"/>
+<rect class="box" x="489.5" y="14" width="142.5" height="56" rx="8"/>
+<text x="560.8" y="42.0" text-anchor="middle">free</text>
+<text class="dim" x="560.8" y="59.0" text-anchor="middle">step by step</text>
+<line class="line" x1="473.5" y1="42.0" x2="487.5" y2="42.0"/>
+<path class="line" d="M483.1 44.4 L487.5 42.0 L483.1 39.6"/>
+<text class="dim" x="320.0" y="98.0" text-anchor="middle">a failed stage sends you back to the simulator</text>
+</svg>

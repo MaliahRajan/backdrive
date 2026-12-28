@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 157 of 173 lessons pass · 3 short drafts · 0 failing · 13 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 160 of 173 lessons pass · 2 short drafts · 0 failing · 11 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -235,9 +235,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 7 | PPO | `ppo` | not started |
 | 8 | Reward design | `walking` | short draft |
 | 9 | Motion imitation | `motion-imitation` | not started |
-| 10 | Domain randomisation | `domain-randomisation` | not started |
-| 11 | Sim to real | `sim-to-real` | not started |
-| 12 | Running a policy on board | `onnx` | short draft |
+| 10 | Domain randomisation | `domain-randomisation` | passes |
+| 11 | Sim to real | `sim-to-real` | passes |
+| 12 | Running a policy on board | `onnx` | passes |
 
 ## Robot learning
 

@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<text x="30.0" y="28.0" text-anchor="start">network run time 2 ms</text>
+<rect class="box" x="30" y="56" width="77.0" height="34" rx="3"/>
+<rect class="soft" x="107.0" y="56" width="44" height="34" rx="3"/>
+<rect class="box" x="151.0" y="56" width="44" height="34" rx="3"/>
+<line class="line dash" x1="470.0" y1="40.0" x2="470.0" y2="106.0"/>
+<text class="dim" x="470.0" y="32.0" text-anchor="middle">deadline</text>
+<text class="dim" x="30.0" y="126.0" text-anchor="middle">0</text>
+<text class="dim" x="140.0" y="126.0" text-anchor="middle">5</text>
+<text class="dim" x="250.0" y="126.0" text-anchor="middle">10</text>
+<text class="dim" x="360.0" y="126.0" text-anchor="middle">15</text>
+<text class="dim" x="470.0" y="126.0" text-anchor="middle">20</text>
+<text class="dim" x="580.0" y="126.0" text-anchor="middle">25</text>
+<text class="dim" x="320.0" y="145.0" text-anchor="middle">milliseconds: read, network, check and write</text>
+</svg>

@@ -24,6 +24,34 @@ torch.onnx.export(net, torch.zeros(1, 61), 'policy.onnx', input_names=['obs'], o
 
 This may write the weights to a second file, `policy.onnx.data`. Keep the two together.
 
-3. Quantise it with `quantize_dynamic`, as in the lesson.
-4. Time 10,000 runs of each and print the median, the 99th percentile and the maximum.
-5. Feed both the same random inputs and compare outputs.
+3. Check the export. Run the same random inputs through `net` and through `policy.onnx`; the outputs should agree closely (differences around 0.00001 are ordinary rounding).
+
+```python
+import numpy as np
+import onnxruntime as ort
+
+session = ort.InferenceSession('policy.onnx', providers=['CPUExecutionProvider'])
+x = np.random.randn(1, 61).astype(np.float32)
+with torch.no_grad():
+    before = net(torch.from_numpy(x)).numpy()
+after = session.run(None, {'obs': x})[0]
+print(np.abs(before - after).max())
+```
+
+4. Quantise it with `quantize_dynamic`, as in the lesson.
+5. Time 10,000 runs of each model and print the median, the 99th percentile (the time that 99 runs in 100 stay under) and the maximum. For the second model, make a second session from the quantised file.
+
+```python
+import time
+
+times = []
+for _ in range(10_000):
+    start = time.perf_counter()
+    session.run(None, {'obs': x})
+    times.append((time.perf_counter() - start) * 1000)   # milliseconds
+print(np.median(times), np.percentile(times, 99), max(times))
+```
+
+6. Feed both models the same random inputs and record the largest difference between their outputs.
+
+The code on this page was not run for this course. Add each block below the one before in one file, and run it in a new, empty folder, because it writes files.

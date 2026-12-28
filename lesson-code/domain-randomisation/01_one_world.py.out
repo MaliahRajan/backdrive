@@ -1,0 +1,8 @@
+gains found in one world: kp 12, kd 0.6
+error in degrees
+delay    0.4 kg  0.5 kg  0.6 kg  0.7 kg
+ 0 ms      4.2     3.9     4.9     5.9
+10 ms      4.5     4.3     5.4     6.4
+20 ms      6.5     6.0     6.7     7.7
+30 ms     14.1    13.3    13.3    13.8
+40 ms     22.7    22.9    23.0    23.5

@@ -1,0 +1,4 @@
+nothing changed    delay  0 ms  scale 1.00  friction 0.00  miss  9.28 degrees
+delay only         delay 65 ms  scale 1.00  friction 0.00  miss  7.25 degrees
+torque scale only  delay  0 ms  scale 0.70  friction 0.00  miss  5.79 degrees
+all three          delay 40 ms  scale 0.80  friction 0.06  miss  1.22 degrees

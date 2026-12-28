@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="20" width="142.5" height="56" rx="8"/>
+<text x="79.2" y="48.0" text-anchor="middle">sensor</text>
+<text class="dim" x="79.2" y="65.0" text-anchor="middle">reads</text>
+<rect class="box" x="168.5" y="20" width="142.5" height="56" rx="8"/>
+<text x="239.8" y="48.0" text-anchor="middle">computer</text>
+<text class="dim" x="239.8" y="65.0" text-anchor="middle">decides</text>
+<line class="line" x1="152.5" y1="48.0" x2="166.5" y2="48.0"/>
+<path class="line" d="M162.1 50.4 L166.5 48.0 L162.1 45.6"/>
+<rect class="box" x="329.0" y="20" width="142.5" height="56" rx="8"/>
+<text x="400.2" y="48.0" text-anchor="middle">link</text>
+<text class="dim" x="400.2" y="65.0" text-anchor="middle">carries</text>
+<line class="line" x1="313.0" y1="48.0" x2="327.0" y2="48.0"/>
+<path class="line" d="M322.6 50.4 L327.0 48.0 L322.6 45.6"/>
+<rect class="box" x="489.5" y="20" width="142.5" height="56" rx="8"/>
+<text x="560.8" y="48.0" text-anchor="middle">motor</text>
+<text class="dim" x="560.8" y="65.0" text-anchor="middle">builds torque</text>
+<line class="line" x1="473.5" y1="48.0" x2="487.5" y2="48.0"/>
+<path class="line" d="M483.1 50.4 L487.5 48.0 L483.1 45.6"/>
+<text class="dim" x="320.0" y="108.0" text-anchor="middle">each box takes time: the delays add up</text>
+<line class="line" x1="20.0" y1="128.0" x2="620.0" y2="128.0"/>
+<path class="line" d="M613.0 131.8 L620.0 128.0 L613.0 124.2"/>
+</svg>

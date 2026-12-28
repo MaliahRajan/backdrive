@@ -1,0 +1,6 @@
+network  2 ms: tick  7.5 ms, one action every 20 ms,  0 ms late,   7.0 degrees
+network 10 ms: tick 15.5 ms, one action every 20 ms,  0 ms late,   7.0 degrees
+network 14 ms: tick 19.5 ms, one action every 20 ms,  0 ms late,   7.0 degrees
+network 18 ms: tick 23.5 ms, one action every 40 ms, 20 ms late,  11.2 degrees
+network 30 ms: tick 35.5 ms, one action every 40 ms, 20 ms late,  11.2 degrees
+network 40 ms: tick 45.5 ms, one action every 60 ms, 40 ms late,  53.2 degrees

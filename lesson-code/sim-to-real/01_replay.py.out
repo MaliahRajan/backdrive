@@ -1,0 +1,10 @@
+open loop      miss   9.3 degrees
+    at 0.5 s   robot  0.356 rad   sim  0.485 rad
+    at 1.5 s   robot -0.238 rad   sim -0.204 rad
+    at 2.5 s   robot -0.006 rad   sim -0.204 rad
+    at 3.5 s   robot  0.179 rad   sim  0.330 rad
+with feedback  miss   2.7 degrees
+    at 0.5 s   robot  0.067 rad   sim  0.123 rad
+    at 1.5 s   robot -0.089 rad   sim -0.135 rad
+    at 2.5 s   robot  0.202 rad   sim  0.153 rad
+    at 3.5 s   robot  0.170 rad   sim  0.241 rad

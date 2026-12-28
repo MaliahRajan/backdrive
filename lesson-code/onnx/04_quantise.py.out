@@ -1,0 +1,4 @@
+32 bits: 192 weight bytes,   7.0 degrees
+ 8 bits:  48 weight bytes plus scales, largest weight error 0.018,   7.4 degrees
+ 4 bits:  24 weight bytes plus scales, largest weight error 0.292,  12.1 degrees
+ 2 bits:  12 weight bytes plus scales, largest weight error 1.631, out of control

@@ -1,0 +1,3 @@
+correct inputs:     torque  0.667 N·m,   7.0 degrees
+two inputs swapped: torque  2.000 N·m, out of control
+scaling forgotten:  torque -0.808 N·m,  19.8 degrees

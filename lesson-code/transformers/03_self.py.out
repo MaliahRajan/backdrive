@@ -1,0 +1,9 @@
+X (4, 3)  A (4, 4)  Y (4, 3)
+each row of A adds to [1. 1. 1. 1.]
+shuffled input gives shuffled output: True
+and with a position added:           False
+shares when later items are hidden:
+[[1.   0.   0.   0.  ]
+ [0.11 0.89 0.   0.  ]
+ [0.13 0.63 0.23 0.  ]
+ [0.19 0.21 0.23 0.37]]

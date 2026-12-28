@@ -1,0 +1,4 @@
+path through miss      0.70 x -1.00 = -0.70
+path through success  -0.70 x  2.00 = -1.40
+slope at h, both added:            -2.10
+17 slopes compared with nudging; all agree: True

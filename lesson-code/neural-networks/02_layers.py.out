@@ -1,0 +1,4 @@
+one example  h = [1. 0.]  y = [1.]
+shapes  X (4, 2)  H (4, 2)  Y (4, 1)
+four answers [0. 1. 1. 0.]
+numbers to choose: 9

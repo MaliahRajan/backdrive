@@ -1,0 +1,3 @@
+  2 hidden   train right  79.2%   test right  77.5%
+  4 hidden   train right  87.5%   test right  58.0%
+ 32 hidden   train right 100.0%   test right  78.0%

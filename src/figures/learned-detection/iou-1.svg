@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" style="stroke:none" x="180" y="40" width="80" height="100"/>
+<rect class="line" x="160" y="40" width="100" height="100"/>
+<rect class="accent" x="180" y="40" width="100" height="100"/>
+<text x="500.0" y="75.0" text-anchor="middle">shared area 80</text>
+<text x="500.0" y="100.0" text-anchor="middle">total area 120</text>
+<text class="t-accent" x="500.0" y="130.0" text-anchor="middle">IoU 0.67</text>
+<text class="dim" x="160.0" y="180.0" text-anchor="middle">black: true box</text>
+<text class="t-accent" x="330.0" y="180.0" text-anchor="middle">blue: found box</text>
+</svg>

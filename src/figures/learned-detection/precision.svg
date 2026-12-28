@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="50" width="320" height="90" rx="40"/>
+<rect class="soft" x="240" y="70" width="320" height="90" rx="40"/>
+<rect class="line" x="60" y="50" width="320" height="90" rx="40"/>
+<text x="150.0" y="100.0" text-anchor="middle">missed balls</text>
+<text x="310.0" y="110.0" text-anchor="middle">hits</text>
+<text x="470.0" y="120.0" text-anchor="middle">extra boxes</text>
+<text class="dim" x="170.0" y="30.0" text-anchor="middle">real balls</text>
+<text class="dim" x="460.0" y="185.0" text-anchor="middle">boxes reported</text>
+<text class="dim" x="320.0" y="212.0" text-anchor="middle">recall = hits / real balls    precision = hits / boxes reported</text>
+</svg>

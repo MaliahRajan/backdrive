@@ -1,0 +1,5 @@
+same box       IoU 1.00
+shifted 2      IoU 0.67
+shifted 5      IoU 0.33
+twice as wide  IoU 0.50
+no overlap     IoU 0.00

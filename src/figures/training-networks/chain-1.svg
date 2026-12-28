@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="70" y="45" width="130" height="56" rx="8"/>
+<text x="135.0" y="73.0" text-anchor="middle">w x + b</text>
+<text class="dim" x="135.0" y="90.0" text-anchor="middle">sum z = 1.20</text>
+<rect class="soft" x="280" y="45" width="130" height="56" rx="8"/>
+<text x="345.0" y="73.0" text-anchor="middle">ReLU</text>
+<text class="dim" x="345.0" y="90.0" text-anchor="middle">output = 1.20</text>
+<line class="line" x1="204.0" y1="73.0" x2="276.0" y2="73.0"/>
+<path class="line" d="M270.7 75.9 L276.0 73.0 L270.7 70.1"/>
+<rect class="soft" x="490" y="45" width="130" height="56" rx="8"/>
+<text x="555.0" y="73.0" text-anchor="middle">square the miss</text>
+<text class="dim" x="555.0" y="90.0" text-anchor="middle">loss = 0.040</text>
+<line class="line" x1="414.0" y1="73.0" x2="486.0" y2="73.0"/>
+<path class="line" d="M480.7 75.9 L486.0 73.0 L480.7 70.1"/>
+<text class="dim" x="30.0" y="77.0" text-anchor="middle">x = 2</text>
+<line class="line" x1="52.0" y1="73.0" x2="68.0" y2="73.0"/>
+<path class="line" d="M63.6 75.4 L68.0 73.0 L63.6 70.6"/>
+<text class="dim" x="320.0" y="22.0" text-anchor="middle">forward: left to right</text>
+</svg>

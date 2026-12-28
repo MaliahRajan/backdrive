@@ -1,0 +1,4 @@
+after 200 steps at rate 2    loss 0.098
+then 1 step(s) at rate 20    loss 2.626
+then 2 step(s) at rate 20    loss 11.785
+then 3 step(s) at rate 20    loss 1.320

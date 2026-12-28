@@ -1,0 +1,4 @@
+length d   typical dot   largest share   after dividing by sqrt(d)
+       4           2.0            0.52                        0.34
+      64           8.0            0.88                        0.36
+    1024          31.8            0.97                        0.36

@@ -1,0 +1,314 @@
+---
+full: true
+title: "Training a network"
+em: "in PyTorch"
+summary: "Score how wrong the network is, find which way each weight should move, and take small steps. Then check it on data it has never seen."
+minutes: 45
+parts:
+  - { title: "A score for being wrong", goal: "Turn a network's shares into a loss, and take a downhill step on one weight." }
+  - { title: "Slopes for every weight", goal: "Follow backpropagation through a small network and write a training loop." }
+  - { title: "Has it learned, or only memorised?", goal: "Use held-out data to catch overfitting, and read the same loop in PyTorch." }
+remember:
+  - "Training lowers a loss by moving every weight a small step against its slope."
+  - "Backpropagation gets all the slopes in one pass from the output back to the input."
+  - "Too large a learning rate can destroy a network that had already learned."
+  - "Only data that was not used for training shows what the network will do on new cases."
+recap:
+  - { head: "Loss", points: ["Minus the log of the right class's share", "0 is best", "Averaged over examples"] }
+  - { head: "Loop", points: ["Forward, loss, backward, update", "Batch: examples used for one step", "Epoch: once through all the data"] }
+  - { head: "Check", points: ["Keep test data apart", "Training well and testing badly is overfitting", "Fix it with more and better data"] }
+glossary:
+  - { term: "Loss", def: "A number that says how wrong a network's outputs are on a set of examples; training tries to make it small." }
+  - { term: "Learning rate", def: "The step size of training: how far each weight moves for a given slope." }
+  - { term: "Backpropagation", def: "A way of working out the slope of the loss for every weight by passing backwards through the network one stage at a time." }
+  - { term: "Batch", def: "The group of examples whose average loss is used for one training step." }
+  - { term: "Overfitting", def: "Fitting the training examples, including their accidents and mistakes, so closely that results on new examples are worse." }
+  - { term: "Tensor", def: "PyTorch's array of numbers, which can also keep the record needed to work out slopes." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _net.py and the six programs shown on this page, in one folder"]
+  look: ["Train with 2 hidden neurons in the third program and compare the loss", "Change wrong=0.15, the chance of each label being written wrongly, to 0 in the fourth program and see what the test score does"]
+watch:
+  - { title: "Backpropagation, intuitively | Deep Learning Chapter 3", url: "https://www.youtube.com/watch?v=Ilg3gGewQ5U", by: "3Blue1Brown", note: "A picture of what the backward pass is asking of each weight." }
+  - { title: "The spelled-out intro to neural networks and backpropagation: building micrograd", url: "https://www.youtube.com/watch?v=VMj-3S1tku0", by: "Andrej Karpathy", note: "A long, slow build of the backward pass in plain Python." }
+links:
+  - { title: "PyTorch tutorial: automatic differentiation", url: "https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html", note: "Backward passes, gradients that add up, and switching tracking off." }
+  - { title: "PyTorch tutorial: optimising model parameters", url: "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html", note: "Learning rate, batches, epochs and the training loop." }
+  - { title: "PyTorch: torch.nn.CrossEntropyLoss", url: "https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html", note: "The loss used here, with its formula." }
+  - { title: "PyTorch: saving and loading models", url: "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html", note: "Keeping the trained numbers and loading them again." }
+  - { title: "PyTorch: reproducibility", url: "https://docs.pytorch.org/docs/2.16/notes/randomness.html", note: "Why the same code need not give the same numbers everywhere." }
+  - { title: "PyTorch: get started", url: "https://docs.pytorch.org/get-started/locally/", note: "Choosing the install command for your computer." }
+---
+
+Your robot's gripper sometimes misses. You have a log of 200 attempts: where the object lay, as two numbers, how far left or right and how far forward or back, and whether the grab worked. You would like a function that says, for a new position, "try it" or "move first".
+
+A small network could be that function, if only someone would choose its numbers. Nobody can guess dozens of them. Let the computer adjust them, and watch.
+
+<Lab id="net-train" title="Try it first: train a network" note="The log is made up: a grab works inside the dashed circle. Shaded ground is where the network says success. The test points are 400 other positions that are not drawn and never used for training. Changing the learning rate keeps the network you have; changing the examples or the hidden neurons starts a new one. Here you can watch the test score while you try settings; Part 3 explains why real work uses a separate validation set for that." />
+
+Some settings do nothing useful, some shape the shaded patch into the circle, and some wreck it. This lesson explains why.
+
+The title names **PyTorch**, a library widely used for this. The programs here that were run, and the lab, do **not** use it: they are written in NumPy and browser code, so that every step is in view. PyTorch appears once, in Part 3, as a listing that has not been run.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The network has two inputs, one hidden layer and two outputs, "miss" and "success", which softmax turns into shares. To improve it we first need to say, in one number, how wrong it is.
+
+<Term name="Loss">A number that says how wrong a network's outputs are on a set of examples; training tries to make it small.</Term>
+
+For choosing between classes the usual loss is called **cross-entropy**. Take the share the network gave to the class that really happened, and use minus its natural logarithm. The **natural logarithm**, `np.log`, answers "e to what power gives this number?", so it undoes `np.exp`. For shares between 0 and 1 it is negative, and the minus sign makes the loss positive.
+
+<Figure n={1} src="training-networks/loss" alt="A falling curve. The loss is 2.30 at a share of 0.1, 0.69 at 0.5 and 0.11 at 0.9, and reaches zero at 1." caption="A confident right answer costs almost nothing. A confident wrong answer costs a lot." />
+
+<Run file="training-networks/01_loss.py" title="What different shares cost" />
+
+The loss for the whole log is the average over its examples. A network that always says half and half scores 0.69, so a loss above that is worse than knowing nothing.
+
+Why not count the mistakes? A tiny change in a weight does not move a count, so it gives no direction. The loss changes smoothly, so it has a slope.
+
+You already know the next step. Least squares lowered a cost by **gradient descent**: find the slope of the cost for each number, and step the other way. Here the cost is the loss and the numbers are the weights and bias terms.
+
+<Term name="Learning rate">The step size of training: how far each weight moves for a given slope.</Term>
+
+The rule for each number is: new value = old value − learning rate × slope. Watch it on the smallest possible case, one ReLU neuron with one weight w, input 2, bias term −0.4 and wanted output 1. Its loss here is the squared miss.
+
+<Walk n={2} src="training-networks/downhill" caption="Gradient descent on a single weight, with a learning rate of 0.1." steps={[
+  { say: 'Start at w = 0.8. The output is 1.2, the loss is 0.04 and the slope is 0.8.', alt: 'A U shaped curve with a flat shelf on the left, and a dot just right of the bottom.' },
+  { say: 'Step: 0.8 minus 0.1 times 0.8 gives 0.72. The loss is now close to zero.', alt: 'The dot has moved close to the bottom of the curve.' },
+  { say: 'Another step settles towards 0.7, where the output is exactly 1.', alt: 'The dot is at the bottom.' },
+  { say: 'Had we started at w = 0.05, the sum would be negative, ReLU would put out 0 and the slope would be 0. No step would ever move it.', alt: 'A dot on the flat shelf.' },
+]} />
+
+That last frame is a real hazard. A neuron whose sum is negative for every example gets no slope and stops learning. Using many neurons guards against it.
+
+<Predict q="The slope for some weight is −3 and the learning rate is 0.1. Does the weight go up or down, and by how much?">
+
+**Up by 0.3.** The new value is old − 0.1 × (−3). A negative slope says that increasing the weight lowers the loss.
+
+</Predict>
+
+<Example k="1.1" title="Loss of three attempts" problem="A network gives the true class shares of 0.9, 0.5 and 0.1 on three attempts. What is the loss?" steps={[{ do: 'Loss of each', math: '0.11, 0.69 and 2.30' }, { do: 'Average them', math: '(0.11 + 0.69 + 2.30) / 3' }]} answer="About 1.03. The one confident mistake supplies most of it." />
+
+<Turn id="training-networks:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Our network with 8 hidden neurons has 42 numbers. You could find each slope by nudging that number both ways, as in the lesson on derivatives. That needs two forward passes per number: fine for 42, hopeless for millions.
+
+The shortcut uses the fact that a network is a chain of simple stages. If the output moves 0.4 units of loss for each unit, and the sum moves the output 1 for 1, then the sum moves the loss by 0.4 × 1. **Rates multiply along a chain.** Start at the loss and work backwards, multiplying as you go. Watch it first on one neuron, and then we will grow it to the whole network.
+
+<Term name="Backpropagation">A way of working out the slope of the loss for every weight by passing backwards through the network one stage at a time.</Term>
+
+<Walk n={3} src="training-networks/chain" caption="The same single neuron, forwards then backwards." steps={[
+  { say: 'Forward: the sum is 0.8 × 2 − 0.4 = 1.2, ReLU keeps it, and the loss is 0.2 squared, which is 0.04.', alt: 'Three stages lit from left to right with their values.' },
+  { say: 'Backward, last stage: the slope of a squared miss is twice the miss, 2 × 0.2 = 0.4.', alt: 'The loss stage is lit.' },
+  { say: 'ReLU passes a positive sum straight through, so its own rate is 1. The slope at the sum is 0.4 × 1.', alt: 'The ReLU stage is lit.' },
+  { say: 'The weight moves the sum by x = 2 for each unit, so its slope is 0.4 × 2 = 0.8. The bias term moves it by 1, so its slope is 0.4.', alt: 'The first stage is lit.' },
+]} />
+
+<Run file="training-networks/02_backprop.py" title="The chain against the nudge" />
+
+The two methods agree. So for one neuron, **the slope for a weight is the slope at the sum it feeds, times the input it multiplies**. The network needs that same rule and three more steps.
+
+**Step 1: the two scores.** With softmax and cross-entropy together, the slope of the loss for each score turns out to be that score's share, minus 1 if it is the class that happened and minus 0 if not. We use this fact without deriving it, and the program below checks it by nudging. If success happened and the shares were 0.7 for miss and 0.3 for success, the two slopes are 0.7 and −0.7: lower the miss score, raise the success score.
+
+**Step 2: two paths add.** One hidden neuron's output, h, feeds **both** scores, so a change in h reaches the loss by two routes. Work out each route by multiplying along it, then **add** the routes. If h enters the miss score with weight −1 and the success score with weight 2, its slope is 0.7 × (−1) + (−0.7) × 2 = −2.1. It is negative, so a larger h would lower the loss.
+
+**Step 3: back through the hidden neuron.** This is the one-neuron case again. If the hidden neuron's sum was positive, ReLU passes the slope −2.1 through to the sum; if not, the slope there is 0. Each of its two weights then gets that slope times its own input. With an input of 0.5, that is −2.1 × 0.5 = −1.05. Its bias term gets −2.1.
+
+**Step 4: all neurons and all examples at once.** The loss is an average, so each example adds its own contribution, divided by the number of examples. Matrix products do this bookkeeping. In the listing of `gradients` further down:
+
+| Line | Shape, for n examples and m hidden neurons | What it works out |
+| --- | --- | --- |
+| dS | n by 2 | Step 1 for every example, divided by n |
+| dS @ W2 | n by m | Step 2: each entry adds the two routes |
+| times (z > 0) | n by m | ReLU: keeps the slope or makes it 0 |
+| dH.T @ X | m by 2 | Step 3: slope times input, added over examples |
+| dS.T @ H | 2 by m | The same rule for the output weights, whose inputs are H |
+
+The bias slopes are the sums down the columns, `sum(axis=0)`. A program below nudges every number of a small network to compare. That is the standard test of hand-written backpropagation: a wrong formula often still trains, only badly.
+
+Now the whole loop. Each step runs the forward pass, measures the loss, runs the backward pass and updates every number.
+
+<Figure n={4} src="training-networks/loop" alt="Four boxes in a circle: forward pass, loss, backward pass and update." caption="One training step, repeated." />
+
+<Term name="Batch">The group of examples whose average loss is used for one training step.</Term>
+
+Our programs use all 200 examples in every step. With large data sets that is too slow, so each step takes a small batch, such as 64, and the next step takes the next. Once through all the data is called an **epoch**.
+
+The programs share a file. Save it as `_net.py` beside them, and run them with `python3` in the environment where you installed NumPy. It begins with `class`, which bundles some stored data with the functions that use it: `Random(seed)` makes one, and `r.next()` asks it for the next number. `__init__` runs when `Random(seed)` is made, and `self` is the object being made, so `self.state` is a value it keeps between calls.
+
+```python
+"""Shared by the programs: made-up data and a network with one hidden layer."""
+import numpy as np
+
+
+class Random:
+    """A small repeatable random number source, the same one the lab uses."""
+
+    def __init__(self, seed):
+        self.state = seed
+
+    def next(self):                      # a number between 0 and 1
+        self.state = (self.state * 48271) % 2147483647
+        return self.state / 2147483647
+
+
+def data(count, seed, wrong=0.0):
+    """Points in a square; label 1 means the grab worked (inside a circle)."""
+    r = Random(seed)
+    X, y = [], []
+    for _ in range(count):
+        a, b = 2 * r.next() - 1, 2 * r.next() - 1
+        label = 1 if a * a + b * b < 0.5 else 0
+        if r.next() < wrong:             # some labels are written down wrongly
+            label = 1 - label
+        X.append((a, b))
+        y.append(label)
+    return np.array(X), np.array(y)
+
+
+def start(hidden, seed=7):
+    """Small random numbers to begin from: W1, b1, W2, b2."""
+    r = Random(seed)
+
+    def draw(n):
+        return np.array([2 * r.next() - 1 for _ in range(n)])
+
+    return [draw(2 * hidden).reshape(hidden, 2), draw(hidden),
+            draw(2 * hidden).reshape(2, hidden), np.zeros(2)]
+
+
+def forward(p, X):
+    W1, b1, W2, b2 = p
+    z = X @ W1.T + b1
+    H = np.maximum(0, z)                                  # ReLU
+    S = H @ W2.T + b2                                     # two scores
+    e = np.exp(S - S.max(axis=1, keepdims=True))
+    return z, H, e / e.sum(axis=1, keepdims=True)         # softmax
+
+
+def loss(p, X, y):
+    P = forward(p, X)[2]
+    return -np.log(P[np.arange(len(y)), y] + 1e-12).mean()
+
+
+def gradients(p, X, y):
+    """Backpropagation: from the loss back towards the first layer."""
+    W1, b1, W2, b2 = p
+    z, H, P = forward(p, X)
+    dS = P.copy()
+    dS[np.arange(len(y)), y] -= 1                         # share minus 1 or 0
+    dS /= len(y)
+    dH = (dS @ W2) * (z > 0)                              # back through ReLU
+    return [dH.T @ X, dH.sum(axis=0), dS.T @ H, dS.sum(axis=0)]
+
+
+def step(p, X, y, rate):
+    for numbers, slope in zip(p, gradients(p, X, y)):
+        numbers -= rate * slope                           # changes p itself
+
+
+def accuracy(p, X, y):
+    return (forward(p, X)[2].argmax(axis=1) == y).mean()
+```
+
+Some notes on the NumPy. `reshape` rearranges a row of numbers into a table. `P[np.arange(len(y)), y]` picks, from each row, the entry in the column named by that row's label. The `1e-12` avoids taking the logarithm of 0. In `gradients`, one neat fact does the work of softmax and cross-entropy together: the slope of the loss for each score is just the share minus 1 for the right class, and the share minus 0 for the other. `zip` walks through two lists in step. `[2 * r.next() - 1 for _ in range(n)]` is a **list comprehension**, which builds a list by running the expression n times. `keepdims=True` keeps the largest value or the total of each row as a column, so that it can be subtracted from, or divided into, every entry of its row.
+
+Before training with it, check it. In the next program, `numbers.flat[i]` reaches the i-th number of a table as if the table were one long row.
+
+<Run file="training-networks/06_paths.py" title="Two paths, and a check of every slope" />
+
+<Run file="training-networks/03_train.py" title="200 examples, 600 steps" />
+
+The row at 600 is worse than the row at 400: at this rate the loss sometimes jumps and recovers. Watch the whole curve, not one number.
+
+<Figure n={5} src="training-networks/curves" alt="Loss over 600 steps. At rate 0.1 the line falls slowly and smoothly. At rate 2 it falls much faster but has several sharp spikes." caption="A small rate is smooth and slow. A larger one is fast and jumpy." />
+
+<Predict q="The network has learned well with a learning rate of 2. You carry on at a rate of 20. What happens to the loss?">
+
+**It can shoot up far above where it started.** Each step overshoots the bottom of the valley. The learned weights are thrown away, and more steps at that rate need not bring them back.
+
+</Predict>
+
+<Run file="training-networks/05_rate.py" title="Wrecking a trained network" />
+
+<Example k="2.1" title="Steps and epochs" problem="You have 6,400 labelled pictures and use batches of 64 for 5 epochs. How many times are the weights updated?" steps={[{ do: 'Steps in one epoch', math: '6,400 / 64 = 100' }, { do: 'Five epochs', math: '100 × 5' }]} answer="500 updates. Each picture is used 5 times." />
+
+<Turn id="training-networks:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A network can score well on the examples it was trained on by remembering them, mistakes and all. What you care about is the next grab, which is not in the log. So set some examples aside before training, never adjust anything with them, and measure on those. They are called the **test set**.
+
+<Term name="Overfitting">Fitting the training examples, including their accidents and mistakes, so closely that results on new examples are worse.</Term>
+
+The next program trains on only 24 examples, and one of them is labelled wrongly, as a tired person might do.
+
+<Run file="training-networks/04_overfit.py" title="Few examples, one wrong" />
+
+<Walk n={6} src="training-networks/overfit" caption="Three networks trained on the same 24 examples. The dashed circle is the truth." steps={[
+  { say: 'Two hidden neurons: only a rough band, 79% right in training and 78% in testing.', alt: 'A shaded band that roughly covers the circle.' },
+  { say: 'Four hidden neurons: 88% on the training points, yet only 58% on the test. The shape it chose happens to suit these dots and little else.', alt: 'A slanted shaded strip that misses much of the circle.' },
+  { say: '32 hidden neurons: every training point right, including the wrong one, and 78% on the test.', alt: 'An irregular shaded patch bent around individual dots.' },
+]} />
+
+Size alone does not tell you; the gap between training and testing does.
+
+<Predict q="You try twenty settings and keep the one with the best test score. Is that score still an honest guess for new data?">
+
+**No.** You used the test set to choose, so the winner is partly the one that was lucky on those points. Keep a third set, the **validation set**, for choosing, and look at the test set once, at the end.
+
+</Predict>
+
+The best cures are more examples, correct labels, and examples that cover what the robot will really meet. Stopping when the validation score stops improving also helps.
+
+**PyTorch** is a free library that does all of this for you: it records the forward pass and works out the backward pass itself. Its arrays are called tensors.
+
+<Term name="Tensor">PyTorch's array of numbers, which can also keep the record needed to work out slopes.</Term>
+
+Install it with `pip install torch`, or take the command for your computer from the get-started page in the links. **The program below has not been run for this lesson**, because PyTorch was not installed where the lesson was built. It uses the data from `_net.py`, and its last line writes a file called `grab.pt` in the current folder, replacing any file of that name.
+
+```python
+import torch
+from torch import nn
+from _net import data
+
+X, y = data(200, seed=11)
+X = torch.tensor(X, dtype=torch.float32)
+y = torch.tensor(y)
+
+model = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 2))
+loss_fn = nn.CrossEntropyLoss()                    # includes the softmax
+optimiser = torch.optim.SGD(model.parameters(), lr=0.5)
+
+for step in range(600):
+    loss = loss_fn(model(X), y)                    # forward pass and loss
+    optimiser.zero_grad()                          # clear the old slopes
+    loss.backward()                                # backpropagation
+    optimiser.step()                               # update the weights
+
+with torch.no_grad():                              # no slopes needed now
+    right = (model(X).argmax(dim=1) == y).float().mean()
+print(right.item())
+torch.save(model.state_dict(), "grab.pt")          # keep the learned numbers
+```
+
+`nn.Sequential` chains the layers. `state_dict()` is the table of learned numbers, which the last line writes to the file. The lines indented under `with torch.no_grad():` run without keeping the record for slopes. `SGD`, short for stochastic gradient descent, is the update rule you have been using; "stochastic" refers to taking random batches. Do not leave out `zero_grad`: PyTorch adds new slopes to the old ones, so every step would use a pile of stale ones. The network starts from PyTorch's own random numbers, so your result will not match NumPy's digit for digit.
+
+A **graphics processor**, or GPU, does many sums at once and can train large networks far faster. The listing uses the main processor, which is plenty here.
+
+<Example k="3.1" title="Read two scores" problem="A network is 99% right on its training pictures and 62% on held-out ones. What would you try first?" steps={[{ do: 'Name the pattern', why: 'A large gap: it has memorised.' }, { do: 'Look at the data', why: 'Count the examples, check some labels, and compare the lighting and places in the two sets.' }, { do: 'Change one thing and measure again', why: 'Use the validation set, not the test set.' }]} answer="Collect more and more varied examples and correct the labels before reaching for a bigger network." />
+
+<Turn id="training-networks:t3" />
+
+</Part>
+
+<Meet interview="“Your training loss is low but the robot fails. Why?” Name overfitting, then data unlike the robot's: other light, other floor, another camera. Say that you would measure on data recorded on the robot itself." job="Write down, for every trained network you keep, the data it came from, the settings and the validation score. Before it controls anything, run it on recorded inputs and read the outputs. This safety advice is general practice and has not been checked against a safety standard.">
+
+The same loop, forward, loss, backward, step, trains the detector in the next lesson and much larger networks besides. What changes is the data, the network's shape and what counts as a loss.
+
+</Meet>

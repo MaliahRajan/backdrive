@@ -1,0 +1,4 @@
+trained on grey 170 to 230, score above 0.9: hits 1  extras 0  misses 1
+trained on grey 170 to 230, score above 0.99: hits 1  extras 0  misses 1
+trained on grey 100 to 230, score above 0.9: hits 2  extras 1  misses 0
+trained on grey 100 to 230, score above 0.99: hits 2  extras 0  misses 0

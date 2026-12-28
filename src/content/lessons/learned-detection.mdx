@@ -1,0 +1,342 @@
+---
+full: true
+title: "Learned"
+em: "detection"
+summary: "Teach a small network what a ball looks like, slide it over a picture, and tidy up the boxes it reports. Then find out what it was never taught."
+minutes: 45
+parts:
+  - { title: "Say where it is", goal: "Describe a find with a box and a score, and measure how well two boxes agree." }
+  - { title: "A network that slides", goal: "Train a network on small patches and run it at every position of a picture." }
+  - { title: "Clean up and measure", goal: "Remove repeated boxes, count hits and mistakes, and name what a detector cannot do." }
+remember:
+  - "A detector reports boxes, each with a class and a score."
+  - "IoU is shared area divided by total area; 1 is a perfect match."
+  - "Non-maximum suppression removes repeats, and a limit set too low removes real neighbours."
+  - "A detector knows only what its training examples showed it."
+recap:
+  - { head: "Boxes", points: ["Left, top, right, bottom", "Score: how sure the network says it is", "IoU compares two boxes"] }
+  - { head: "Sliding", points: ["Train on patches", "Same weights at every position", "Many windows fire near one object"] }
+  - { head: "Measuring", points: ["Precision: how many boxes are right", "Recall: how many objects are found", "Both depend on the thresholds"] }
+glossary:
+  - { term: "Bounding box", def: "An upright rectangle around an object in a picture, given by the positions of its edges." }
+  - { term: "Intersection over union", def: "The area two boxes share divided by the area they cover together." }
+  - { term: "Convolutional layer", def: "A layer that applies the same small set of weights at every position of a picture." }
+  - { term: "Non-maximum suppression of boxes", def: "Keeping the highest scoring box and dropping others that overlap it too much, then repeating with what is left." }
+  - { term: "Precision", def: "The share of a detector's boxes that match a real object." }
+  - { term: "Recall", def: "The share of the real objects that the detector finds." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _scene.py and the four programs shown on this page, in one folder"]
+  look: ["Move a ball in the test pictures and check that the box follows it", "Make a square block dim and see whether the detector still rejects it"]
+watch:
+  - { title: "C4W3L06 Intersection Over Union", url: "https://www.youtube.com/watch?v=ANIzQ5G-XPE", by: "DeepLearningAI", note: "The overlap measure, drawn by hand." }
+  - { title: "C4W3L07 Nonmax Suppression", url: "https://www.youtube.com/watch?v=VAo84c1hQX8", by: "DeepLearningAI", note: "Removing repeated boxes, step by step." }
+links:
+  - { title: "torchvision: box_iou", url: "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.box_iou.html", note: "Intersection over union and the ways a box can be written." }
+  - { title: "torchvision: nms", url: "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html", note: "Non-maximum suppression as the library does it." }
+  - { title: "torchvision: models and pre-trained weights", url: "https://docs.pytorch.org/vision/stable/models.html", note: "Ready-trained detectors and how to run one." }
+  - { title: "TorchVision object detection finetuning tutorial", url: "https://docs.pytorch.org/tutorials/intermediate/torchvision_tutorial.html", note: "Retraining a detector on your own labelled pictures." }
+  - { title: "You Only Look Once (Redmon and others)", url: "https://arxiv.org/abs/1506.02640", note: "A well-known design that predicts all boxes in one pass." }
+---
+
+Your robot must collect balls. It once found them by colour and brightness. Then someone left a square block on the floor, as bright as a ball, and the robot keeps trying to pick it up. No threshold can separate the two, because the numbers in them are the same. What differs is the **shape**, and writing rules for shape by hand gets long quickly.
+
+The other way is to show a network many examples and let it work out the difference. Here is the result. Try to get the right answer out of it.
+
+<Lab id="net-boxes" title="Try it first: run a learned detector" note="Made-up grey pictures. The boxes come from two small networks trained by this lesson's code; the lab applies your thresholds to what they found." />
+
+You met a score threshold, a second setting called the overlap limit, and two networks that differ only in what they were shown. This lesson builds all three.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+<Figure n={1} src="learned-detection/threshold" alt="A grey picture with two round balls and a square block, and beside it a black and white version in which all three are white." caption="A brightness threshold cannot tell a ball from a block of the same grey." />
+
+A network that says "this picture contains a ball" is a **classifier**. A robot needs to know **where**, so that it can steer and reach. A **detector** answers with a list of finds, each with a class, a place and a score.
+
+The place is usually a rectangle.
+
+<Term name="Bounding box">An upright rectangle around an object in a picture, given by the positions of its edges.</Term>
+
+We write one as (left, top, right, bottom), in pixels, with rows counted downwards as in any image. Other programs use a corner with a width and height, or the centre with a width and height. Check which before mixing two libraries: the numbers look alike and mean different things.
+
+To grade a detector we compare its box with one that a person drew around the real object, called the **ground truth**. Boxes will hardly ever match to the pixel, so we measure how much they agree.
+
+<Term name="Intersection over union">The area two boxes share divided by the area they cover together.</Term>
+
+It is shortened to **IoU**. The **intersection** is the shared part; the **union** is everything inside either box, counting the shared part once.
+
+<Walk n={2} src="learned-detection/iou" caption="Two boxes of 10 by 10 pixels sliding apart." steps={[
+  { say: 'Shifted by 2: they share 8 by 10, which is 80, and cover 120 together. IoU is 0.67.', alt: 'Two squares that mostly overlap, with the shared strip shaded.' },
+  { say: 'Shifted by 5: they share 50 and cover 150. IoU is 0.33, although half of each box is shared.', alt: 'Two squares overlapping by half.' },
+  { say: 'No overlap: IoU is 0, however near or far apart they are.', alt: 'Two separate squares.' },
+]} />
+
+A common convention counts a find as correct when its IoU with the ground truth is at least 0.5. It is a choice. A robot that must put fingers round an object may need much better than that.
+
+<Predict q="A found box is correct in position but twice as wide as the true one, covering all of it. What is its IoU?">
+
+**0.5.** The shared area is the whole true box, and the union is the big box, twice that area. A box can contain the whole object and still score only half.
+
+</Predict>
+
+The programs share one file, `_scene.py`. Save it next to them; they need only NumPy. It draws the pictures, cuts training patches and holds the box arithmetic.
+
+```python
+"""Shared by the programs: made-up grey pictures, a patch classifier and box arithmetic."""
+import numpy as np
+
+SIZE = 11                                   # the network looks at 11 by 11 pixels
+HALF = SIZE // 2
+
+
+def draw(balls, squares=(), seed=1, height=32, width=48):
+    """A picture with round balls (row, col, grey) and square blocks (row, col, grey)."""
+    rng = np.random.default_rng(seed)
+    image = rng.normal(70, 6, (height, width))          # the floor, with noise
+    rows, cols = np.mgrid[0:height, 0:width]
+    for r, c, grey in balls:
+        image[(rows - r) ** 2 + (cols - c) ** 2 <= 18] = grey
+    for r, c, grey in squares:
+        image[(abs(rows - r) <= 3) & (abs(cols - c) <= 3)] = grey
+    return np.clip(image + rng.normal(0, 4, image.shape), 0, 255)
+
+
+def patches(low, high, count=3000, seed=2):
+    """Labelled squares cut from random pictures. Label 1: a ball in the middle."""
+    rng = np.random.default_rng(seed)
+    X, y = [], []
+    for i in range(count):
+        kind = i % 6                        # 0,1,2 ball; 3 square; 4 off-centre; 5 floor
+        grey = rng.uniform(low, high)
+        dr, dc = rng.integers(-1, 2, 2)
+        if kind < 3:
+            balls, squares = [(10 + dr, 10 + dc, grey)], []
+        elif kind == 3:
+            dr, dc = rng.integers(-4, 5, 2)
+            balls, squares = [], [(10 + dr, 10 + dc, grey)]
+        elif kind == 4:
+            angle, far = rng.uniform(0, 2 * np.pi), rng.uniform(4, 8)
+            balls, squares = [(10 + far * np.sin(angle), 10 + far * np.cos(angle), grey)], []
+        else:
+            balls, squares = [], []
+        image = draw(balls, squares, seed=1000 + i, height=21, width=21)
+        X.append(image[10 - HALF:11 + HALF, 10 - HALF:11 + HALF].ravel())
+        y.append(1 if kind < 3 else 0)
+    return np.array(X) / 255 - 0.5, np.array(y)
+
+
+def forward(p, X):
+    W1, b1, W2, b2 = p
+    z = X @ W1.T + b1
+    H = np.maximum(0, z)
+    S = H @ W2.T + b2
+    e = np.exp(S - S.max(axis=1, keepdims=True))
+    return z, H, e / e.sum(axis=1, keepdims=True)
+
+
+def train(X, y, hidden=16, steps=1500, rate=0.2, seed=3):
+    """The training loop of the last lesson, with batches of 100."""
+    rng = np.random.default_rng(seed)
+    p = [rng.normal(0, 0.1, (hidden, X.shape[1])), np.zeros(hidden),
+         rng.normal(0, 0.1, (2, hidden)), np.zeros(2)]
+    for _ in range(steps):
+        pick = rng.integers(0, len(y), 100)
+        xs, ys = X[pick], y[pick]
+        z, H, P = forward(p, xs)
+        P[np.arange(100), ys] -= 1
+        dS = P / 100
+        dH = (dS @ p[2]) * (z > 0)
+        for numbers, slope in zip(p, (dH.T @ xs, dH.sum(0), dS.T @ H, dS.sum(0))):
+            numbers -= rate * slope
+    return p
+
+
+def detect(p, image, keep=0.5):
+    """Slide the window over every position. Returns (score, box) for scores above keep."""
+    found = []
+    for top in range(image.shape[0] - SIZE + 1):
+        for left in range(image.shape[1] - SIZE + 1):
+            patch = image[top:top + SIZE, left:left + SIZE].ravel() / 255 - 0.5
+            score = float(forward(p, patch[None, :])[2][0, 1])
+            if score > keep:
+                box = (left + 1, top + 1, left + SIZE - 1, top + SIZE - 1)
+                found.append((score, box))
+    return sorted(found, reverse=True)
+
+
+def iou(a, b):
+    """Overlap of two boxes (left, top, right, bottom), from 0 to 1."""
+    wide = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    tall = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    both = wide * tall
+    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    return both / (area(a) + area(b) - both)
+
+
+def suppress(found, limit):
+    """Keep the best box, drop those that overlap it by more than limit, repeat."""
+    kept = []
+    for score, box in found:                 # best first
+        if all(iou(box, other) <= limit for _, other in kept):
+            kept.append((score, box))
+    return kept
+
+
+def truth_box(row, col):
+    return (col - 4, row - 4, col + 5, row + 5)
+
+
+def count(kept, truth):
+    """Match boxes to real balls, best score first. Returns (hits, extras, misses)."""
+    free = list(truth)
+    hits = 0
+    for _, box in kept:
+        best = max(free, key=lambda t: iou(box, t), default=None)
+        if best is not None and iou(box, best) >= 0.5:
+            free.remove(best)               # each real ball can be claimed once
+            hits += 1
+    return hits, len(kept) - hits, len(free)
+
+
+# Three test pictures: (balls, square blocks).
+SCENES = {
+    "apart": ([(9, 9, 200), (20, 30, 210)], [(10, 39, 200)]),
+    "touching": ([(15, 17, 205), (15, 24, 195)], [(8, 38, 200)]),
+    "dim": ([(10, 12, 200), (21, 34, 135)], [(22, 12, 200)]),
+}
+
+
+def scene(name):
+    balls, squares = SCENES[name]
+    return draw(balls, squares, seed=5), [truth_box(r, c) for r, c, _ in balls]
+```
+
+A few things in it are new. `image[mask] = grey` paints the pixels chosen by a Boolean mask. `np.mgrid` makes two tables holding the row and column number of every pixel, and `.ravel()` lays a square patch out as one row of 121 numbers. `lambda` writes a tiny function in one line, and `max(..., key=...)` picks the item for which that function is largest. A line such as `[truth_box(r, c) for r, c, _ in balls]` is a **list comprehension**: it builds a list by working out the expression once for each item, and `_` is a name for a value that is not used.
+
+<Run file="learned-detection/01_iou.py" title="Overlap in numbers" />
+
+<Example k="1.1" title="IoU by hand" problem="The true box is (0, 0, 10, 10) and the found box is (4, 2, 14, 12). What is the IoU?" steps={[{ do: 'Shared width and height', math: '10 − 4 = 6 and 10 − 2 = 8' }, { do: 'Shared area', math: '6 × 8 = 48' }, { do: 'Union', math: '100 + 100 − 48 = 152' }, { do: 'Divide', math: '48 / 152' }]} answer="0.32, too low to count at a limit of 0.5." />
+
+<Turn id="learned-detection:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A network wants a fixed number of inputs. So we train one to answer a smaller question: **is there a ball in the middle of this 11 by 11 patch?** The training examples are thousands of little pictures with the answer attached, called **labels**.
+
+<Figure n={3} src="learned-detection/patches" alt="Four small patches: a centred round ball labelled 1, and a square block, a half visible ball and plain floor, each labelled 0." caption="What the network is shown. Only a centred ball counts." />
+
+The "no" examples matter as much as the "yes" ones. Without blocks among them, the network could learn "bright thing in the middle" and be satisfied. Without half visible balls, it would fire all around each ball.
+
+The network has 121 inputs, 16 hidden neurons and 2 outputs, which is 1,986 numbers, and it is trained by the loop from the last lesson with batches of 100. Its softmax share for "ball" is the **score**.
+
+Then we cut a window out of the big picture at every position, one pixel apart, and ask the network about each. The box reported is the window with one pixel trimmed from each side, which fits these balls.
+
+<Walk n={4} src="learned-detection/slide" caption="The same network looking through a window at different places." steps={[
+  { say: 'At the top left the window holds only the edge of a ball. The score is near 0.', alt: 'A window at the top left of the picture and its enlarged patch.' },
+  { say: 'Below the square block, part of it shows. The score is near 0.', alt: 'A window under the block.' },
+  { say: 'Centred on the lower ball, the score is 1.000.', alt: 'A window around the lower ball.' },
+  { say: 'The same weights, moved to the upper ball, find it too.', alt: 'A window around the upper ball.' },
+]} />
+
+The network never had to learn "a ball at row 9" and "a ball at row 20" separately. One set of weights serves every position.
+
+<Term name="Convolutional layer">A layer that applies the same small set of weights at every position of a picture.</Term>
+
+You have seen the idea in the filtering lesson, where a kernel slid across an image to blur it. A convolutional layer is that sliding kernel with learned weights, usually many kernels at once, followed by a bend. Real detectors stack many such layers, so that early ones respond to edges and later ones to larger shapes. Our one-window network is a small stand-in for the idea, not a copy of those designs.
+
+<Predict q="The picture is 48 wide and 32 high and the window is 11 by 11, moved one pixel at a time. How many times does the network run?">
+
+**836.** There are 48 − 11 + 1 = 38 positions across and 32 − 11 + 1 = 22 down, and 38 × 22 = 836. A camera picture of 640 by 480 would need about 300,000.
+
+</Predict>
+
+That cost is why practical designs share the work between overlapping windows. One well-known family, YOLO ("you only look once"), runs one network over the whole picture and reads all the boxes and scores out of it in a single pass.
+
+<Run file="learned-detection/02_detect.py" title="Train, slide, tidy" />
+
+All training patches are right, and there are 18 windows above 0.5 for two balls. The next part deals with the other 16.
+
+Do not read much into the 100%. It was measured on the patches used for training, which the last lesson warned against, and these are clean drawn pictures. The honest test is the whole-picture result, on pictures the network never saw.
+
+With real cameras, most of the work is in the labels. Somebody has to draw a box on every object in hundreds or thousands of pictures, and to draw them the same way each time. Decide the rules first: does a half hidden ball get a box, and does the box cover only the visible part? A network copies whatever the labellers did, including their disagreements. Keep pictures from the same recording together, either all for training or all for testing. Two neighbouring video frames are nearly identical, so splitting them lets the test repeat the training.
+
+<Example k="2.1" title="The price of sliding" problem="One window costs about 2,000 multiplications. How many does one 48 by 32 picture cost, and how many per second at 30 pictures a second?" steps={[{ do: 'Per picture', math: '836 × 2,000 = 1,672,000' }, { do: 'Per second', math: '1,672,000 × 30' }]} answer="About 50 million a second, for a picture far smaller than any real camera's." />
+
+<Turn id="learned-detection:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A window one pixel off the ball still looks much like a ball, so each ball sets off a cluster of boxes.
+
+<Term name="Non-maximum suppression of boxes">Keeping the highest scoring box and dropping others that overlap it too much, then repeating with what is left.</Term>
+
+"Too much" means an IoU above an **overlap limit** that you choose.
+
+<Walk n={5} src="learned-detection/nms" caption="Two clusters become two boxes, with an overlap limit of 0.3." steps={[
+  { say: 'Eighteen windows score above 0.5, in two clusters.', alt: 'Many overlapping boxes around each of the two balls.' },
+  { say: 'Keep the best box. Drop every box that overlaps it by more than 0.3.', alt: 'One cluster has shrunk to a single box.' },
+  { say: 'Take the best of what is left and do the same. Two boxes remain.', alt: 'One box on each ball.' },
+]} />
+
+<Predict q="Two real balls touch, and the two boxes the network finds for them overlap with an IoU of 0.125. What happens with an overlap limit of 0.1?">
+
+**One ball disappears.** The second ball's box overlaps the first by more than the limit, so it is treated as a repeat. The rule cannot know that there were two objects.
+
+</Predict>
+
+<Run file="learned-detection/03_nms.py" title="Too low, about right, too high" />
+
+In the table a limit of 0 loses a ball, a limit of 0.8 leaves a crowd of repeats, and 0.3 works only with a very strict score threshold. With the first network, no setting in the lab is right for all three pictures. Even when one setting does suit every picture you have tried, nothing says it will suit the next.
+
+To compare settings, count three things: **hits**, **extras** (boxes with no real object) and **misses**. Each real object can be claimed by one box only, so a repeat counts as an extra.
+
+<Term name="Precision">The share of a detector's boxes that match a real object.</Term>
+
+<Term name="Recall">The share of the real objects that the detector finds.</Term>
+
+<Figure n={6} src="learned-detection/precision" alt="Two overlapping shapes, real balls and reported boxes. The overlap is the hits, with missed balls on one side and extra boxes on the other." caption="Precision looks at the boxes, recall at the real objects." />
+
+Raising the score threshold usually raises precision and lowers recall. Which matters more depends on the robot: a false ball wastes a grab, a missed person can injure.
+
+<Example k="3.1" title="Score a detector" problem="There are 8 balls. The detector reports 10 boxes, of which 6 match different balls. What are precision and recall?" steps={[{ do: 'Precision', math: '6 / 10 = 0.6' }, { do: 'Recall', math: '6 / 8 = 0.75' }, { do: 'Count the mistakes', math: '4 extras and 2 misses' }]} answer="Precision 0.6, recall 0.75." />
+
+Now the dim ball. Its grey level is 135, and the first network was trained on balls from 170 to 230.
+
+<Run file="learned-detection/04_dim.py" title="What was never shown" />
+
+<Figure n={7} src="learned-detection/dim" alt="The same picture twice. The first detector boxes only the bright ball; the second boxes the bright and the dim ball." caption="The same code, with a wider range in the training data." />
+
+The first network misses the dim ball at every setting in the lab. No threshold brings it back. Training on a wider range does, although at a loose setting it also reports an extra box, which a stricter score threshold removes. A network is not told what a ball is; it is shown examples, and light, size, angle and background that the examples never covered are guesswork.
+
+For real cameras you would not start from nothing. The library **torchvision**, a companion to PyTorch installed with `pip install torchvision`, offers detectors already trained on large collections of photographs. **This program has not been run for this lesson.** It assumes `torch` and `torchvision` are installed, downloads the weights from the internet the first time, and reads a picture that you must supply as `photo.jpg`.
+
+```python
+from torchvision.io import decode_image
+from torchvision.models.detection import (
+    fasterrcnn_resnet50_fpn_v2, FasterRCNN_ResNet50_FPN_V2_Weights)
+
+weights = FasterRCNN_ResNet50_FPN_V2_Weights.DEFAULT
+model = fasterrcnn_resnet50_fpn_v2(weights=weights, box_score_thresh=0.9)
+model.eval()                                   # not training
+prepare = weights.transforms()
+found = model([prepare(decode_image("photo.jpg"))])[0]
+for box, label, score in zip(found["boxes"], found["labels"], found["scores"]):
+    print(weights.meta["categories"][label], box.tolist(), float(score))
+```
+
+The labels in the result are numbers, and `weights.meta["categories"]` turns each one into a name. The threshold of 0.9 is only an example, so measure precision and recall on your own pictures before settling on one. A large detector like this may run slowly on a small robot computer without a graphics processor; time it on the machine that will carry it.
+
+It can only name the classes it was trained on. For your own objects, you label your own pictures and continue training from those weights, which is called **fine-tuning**. The tutorial in the links shows how.
+
+<Turn id="learned-detection:t3" />
+
+</Part>
+
+<Meet interview="“Your detector reports two boxes on one cup. What do you check?” The score threshold and the overlap limit of non-maximum suppression; then whether raising one hides real neighbouring objects. Say how you would measure: precision and recall on pictures from the robot's own camera." job="Treat a detector as one opinion. Do not make it the only thing that stops the robot hitting a person: it can miss what it was never shown. This is general good practice and is not quoted here from a safety standard.">
+
+A box says where an object is in the picture. To pick the object up, the robot also needs to know how far away it is and which way it is turned, and a box alone tells neither.
+
+</Meet>

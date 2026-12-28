@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 128 of 173 lessons pass · 4 short drafts · 0 failing · 41 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 132 of 173 lessons pass · 4 short drafts · 0 failing · 37 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -203,11 +203,11 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 7 | Point clouds | `point-clouds` | not started |
 | 8 | Fiducial markers | `fiducial-markers` | not started |
 | 9 | Visual odometry | `visual-odometry` | not started |
-| 10 | Neural networks | `neural-networks` | not started |
-| 11 | Training a network in PyTorch | `training-networks` | not started |
-| 12 | Learned detection | `learned-detection` | not started |
+| 10 | Neural networks | `neural-networks` | passes |
+| 11 | Training a network in PyTorch | `training-networks` | passes |
+| 12 | Learned detection | `learned-detection` | passes |
 | 13 | Object pose | `object-pose` | not started |
-| 14 | Attention and transformers | `transformers` | not started |
+| 14 | Attention and transformers | `transformers` | passes |
 
 ## Manipulation
 

@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="60.0" y="24.0" text-anchor="middle">key</text>
+<text class="dim" x="220.0" y="24.0" text-anchor="middle">distance</text>
+<text class="dim" x="340.0" y="24.0" text-anchor="middle">dot with query</text>
+<text class="dim" x="460.0" y="24.0" text-anchor="middle"></text>
+<text x="20.0" y="56.0" text-anchor="start">ball</text>
+<rect class="box" x="70" y="36" width="80" height="30" rx="8"/>
+<text x="110.0" y="55.0" text-anchor="middle">(1, 0)</text>
+<rect class="box" x="185" y="36" width="70" height="30" rx="8"/>
+<text x="220.0" y="55.0" text-anchor="middle">80</text>
+<rect class="box" x="305" y="36" width="70" height="30" rx="8"/>
+<text x="340.0" y="55.0" text-anchor="middle">0</text>
+<text x="20.0" y="96.0" text-anchor="start">cup</text>
+<rect class="box" x="70" y="76" width="80" height="30" rx="8"/>
+<text x="110.0" y="95.0" text-anchor="middle">(0, 1)</text>
+<rect class="box" x="185" y="76" width="70" height="30" rx="8"/>
+<text x="220.0" y="95.0" text-anchor="middle">45</text>
+<rect class="soft" x="305" y="76" width="70" height="30" rx="8"/>
+<text x="340.0" y="95.0" text-anchor="middle">5</text>
+<text x="20.0" y="136.0" text-anchor="start">box</text>
+<rect class="box" x="70" y="116" width="80" height="30" rx="8"/>
+<text x="110.0" y="135.0" text-anchor="middle">(-1, 0)</text>
+<rect class="box" x="185" y="116" width="70" height="30" rx="8"/>
+<text x="220.0" y="135.0" text-anchor="middle">120</text>
+<rect class="box" x="305" y="116" width="70" height="30" rx="8"/>
+<text x="340.0" y="135.0" text-anchor="middle">0</text>
+<text class="dim" x="320.0" y="182.0" text-anchor="middle">multiply and add, item by item</text>
+</svg>

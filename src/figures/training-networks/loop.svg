@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="20" width="180" height="56" rx="8"/>
+<text x="150.0" y="48.0" text-anchor="middle">forward pass</text>
+<text class="dim" x="150.0" y="65.0" text-anchor="middle">compute outputs</text>
+<rect class="box" x="400" y="20" width="180" height="56" rx="8"/>
+<text x="490.0" y="48.0" text-anchor="middle">loss</text>
+<text class="dim" x="490.0" y="65.0" text-anchor="middle">how wrong</text>
+<rect class="box" x="400" y="110" width="180" height="56" rx="8"/>
+<text x="490.0" y="138.0" text-anchor="middle">backward pass</text>
+<text class="dim" x="490.0" y="155.0" text-anchor="middle">compute slopes</text>
+<rect class="box" x="60" y="110" width="180" height="56" rx="8"/>
+<text x="150.0" y="138.0" text-anchor="middle">update</text>
+<text class="dim" x="150.0" y="155.0" text-anchor="middle">small step</text>
+<line class="line" x1="245.0" y1="48.0" x2="395.0" y2="48.0"/>
+<path class="line" d="M388.0 51.8 L395.0 48.0 L388.0 44.2"/>
+<line class="line" x1="490.0" y1="80.0" x2="490.0" y2="106.0"/>
+<path class="line" d="M486.2 99.0 L490.0 106.0 L493.8 99.0"/>
+<line class="line" x1="395.0" y1="138.0" x2="245.0" y2="138.0"/>
+<path class="line" d="M252.0 134.2 L245.0 138.0 L252.0 141.8"/>
+<line class="line" x1="150.0" y1="106.0" x2="150.0" y2="80.0"/>
+<path class="line" d="M153.8 87.0 L150.0 80.0 L146.2 87.0"/>
+<text class="dim" x="320.0" y="184.0" text-anchor="middle">repeat for many batches</text>
+</svg>

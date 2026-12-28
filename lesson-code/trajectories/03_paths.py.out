@@ -1,0 +1,6 @@
+fraction   joint route (m)     off the straight line   straight line elbow (deg)
+  0.00     ( 0.250, 0.050)          0.0 mm              87.6
+  0.25     ( 0.212, 0.142)         55.3 mm             111.4
+  0.50     ( 0.141, 0.212)         74.7 mm             120.0
+  0.75     ( 0.049, 0.250)         55.3 mm             111.4
+  1.00     (-0.050, 0.250)          0.0 mm              87.6

@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="200.0" cy="300.0" r="58.5"/>
+<line class="accent" x1="173.0" y1="228.0" x2="227.0" y2="228.0"/>
+<line class="second" x1="173.0" y1="372.0" x2="227.0" y2="372.0"/>
+<line class="line" x1="200.0" y1="300.0" x2="267.5" y2="300.0"/>
+<path class="line" d="M260.5 303.8 L267.5 300.0 L260.5 296.2"/>
+<line class="line dash" x1="200.0" y1="300.0" x2="200.0" y2="300.0"/>
+<circle class="soft" cx="200.0" cy="300.0" r="58.5"/>
+<line class="accent" x1="128.0" y1="327.0" x2="128.0" y2="273.0"/>
+<line class="second" x1="272.0" y1="327.0" x2="272.0" y2="273.0"/>
+<line class="line" x1="200.0" y1="300.0" x2="200.0" y2="232.5"/>
+<path class="line" d="M203.8 239.5 L200.0 232.5 L196.2 239.5"/>
+<text x="380.0" y="150.0" text-anchor="start">1: spin left 90 degrees</text>
+<text class="t-accent" x="380.0" y="174.0" text-anchor="start">at (0.00, 0.00) m</text>
+</svg>

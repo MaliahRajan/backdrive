@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="142.0" y1="300.0" x2="358.0" y2="300.0"/>
+<line class="accent" x1="205.0" y1="300.0" x2="120.6" y2="172.4"/>
+<line class="second" x1="295.0" y1="300.0" x2="379.4" y2="172.4"/>
+<line class="line" x1="120.6" y1="172.4" x2="250.0" y2="75.0"/>
+<line class="line" x1="379.4" y1="172.4" x2="250.0" y2="75.0"/>
+<circle class="box" cx="205.0" cy="300.0" r="8"/>
+<circle class="box" cx="295.0" cy="300.0" r="8"/>
+<circle class="box" cx="120.6" cy="172.4" r="5"/>
+<circle class="box" cx="379.4" cy="172.4" r="5"/>
+<circle class="fill-ink" cx="250.0" cy="75.0" r="5"/>
+<text x="205.0" y="328.0" text-anchor="middle">motor</text>
+<text x="295.0" y="328.0" text-anchor="middle">motor</text>
+<text class="dim" x="106.6" y="176.4" text-anchor="end">passive joint</text>
+<text class="dim" x="393.4" y="176.4" text-anchor="start">passive joint</text>
+<text x="250.0" y="59.0" text-anchor="middle">hand (passive)</text>
+<text class="dim" x="250.0" y="346.0" text-anchor="middle">base</text>
+</svg>

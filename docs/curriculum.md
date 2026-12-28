@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 90 of 173 lessons pass · 5 short drafts · 0 failing · 78 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 94 of 173 lessons pass · 5 short drafts · 0 failing · 74 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -132,10 +132,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 4 | Inverse kinematics by geometry | `inverse-geometry` | passes |
 | 5 | The robot Jacobian | `jacobians` | passes |
 | 6 | Numerical inverse kinematics | `numerical-ik` | passes |
-| 7 | Singularities | `singularities` | not started |
-| 8 | Parallel and closed-chain robots | `parallel-robots` | not started |
-| 9 | Wheeled robots | `wheeled-robots` | not started |
-| 10 | Trajectories | `trajectories` | not started |
+| 7 | Singularities | `singularities` | passes |
+| 8 | Parallel and closed-chain robots | `parallel-robots` | passes |
+| 9 | Wheeled robots | `wheeled-robots` | passes |
+| 10 | Trajectories | `trajectories` | passes |
 | 11 | Robot description files | `robot-model` | short draft |
 | 12 | Simulating in Gazebo | `gazebo` | not started |
 | 13 | Controllers in ROS 2 | `ros2-control` | not started |

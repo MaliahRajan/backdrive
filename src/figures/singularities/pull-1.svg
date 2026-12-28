@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="60.0" y1="250.0" x2="512.0" y2="85.5"/>
+<line class="accent" x1="60.0" y1="250.0" x2="304.3" y2="161.1"/>
+<line class="accent" x1="304.3" y1="161.1" x2="487.6" y2="94.4"/>
+<circle class="box" cx="60.0" cy="250.0" r="6"/>
+<circle class="box" cx="304.3" cy="161.1" r="5"/>
+<circle class="fill-ink" cx="487.6" cy="94.4" r="5"/>
+<text x="60.0" y="40.0" text-anchor="start">hand 350 mm from the shoulder</text>
+<text class="t-accent" x="60.0" y="64.0" text-anchor="start">elbow 0.0 deg</text>
+</svg>

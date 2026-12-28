@@ -1,0 +1,14 @@
+elbow    pull in (rad/s)      sideways (rad/s)
+          shoulder  elbow      shoulder  elbow
+  90       -0.30    0.83          0.40    0.00
+  30       -0.96    2.26          0.30    0.00
+  10       -2.87    6.69          0.29    0.00
+   3       -9.55   22.28          0.29    0.00
+   1      -28.65   66.85          0.29   -0.00
+
+Elbow angle as the hand is pulled in from full stretch, 2 mm at a time
+  350 mm from the shoulder:   0.0 deg
+  348 mm from the shoulder:  12.4 deg
+  346 mm from the shoulder:  17.5 deg
+  344 mm from the shoulder:  21.5 deg
+  342 mm from the shoulder:  24.8 deg

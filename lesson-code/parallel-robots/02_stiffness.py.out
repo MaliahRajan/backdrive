@@ -1,0 +1,8 @@
+hand (m)        five-bar   two-link arm
+( 0.00, 0.25)     10.0 mm     18.2 mm
+( 0.08, 0.22)     11.6 mm     15.8 mm
+(-0.08, 0.22)     11.6 mm     15.8 mm
+( 0.00, 0.31)      7.0 mm     28.3 mm
+( 0.00, 0.15)     57.8 mm      6.2 mm
+
+reach: five-bar 0.314 m2, two-link arm 0.377 m2

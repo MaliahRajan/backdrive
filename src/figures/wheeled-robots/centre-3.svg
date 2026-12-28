@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="230.0" cy="280.0" r="45.5"/>
+<line class="accent" x1="209.0" y1="224.0" x2="251.0" y2="224.0"/>
+<line class="second" x1="209.0" y1="336.0" x2="251.0" y2="336.0"/>
+<line class="line" x1="230.0" y1="280.0" x2="282.5" y2="280.0"/>
+<path class="line" d="M275.5 283.8 L282.5 280.0 L275.5 276.2"/>
+<circle class="fill-accent" cx="230.0" cy="280.0" r="5"/>
+<text x="472.0" y="40.0" text-anchor="start">left -0.10 m/s</text>
+<text x="472.0" y="64.0" text-anchor="start">right 0.10 m/s</text>
+<text class="t-accent" x="472.0" y="88.0" text-anchor="start">radius 0</text>
+<text class="dim" x="472.0" y="112.0" text-anchor="start">dot: turning centre</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="50.0" y1="290.0" x2="223.2" y2="190.0"/>
+<line class="line" x1="223.2" y1="190.0" x2="349.0" y2="108.3"/>
+<circle class="box" cx="50.0" cy="290.0" r="6"/>
+<circle class="box" cx="223.2" cy="190.0" r="5"/>
+<circle class="fill-ink" cx="349.0" cy="108.3" r="5"/>
+<line class="line dash" x1="337.6" y1="89.5" x2="252.1" y2="141.4"/>
+<path class="line dash" d="M256.1 134.5 L252.1 141.4 L260.1 141.1"/>
+<line class="accent" x1="360.4" y1="127.1" x2="326.2" y2="147.9"/>
+<path class="accent" d="M330.2 141.0 L326.2 147.9 L334.2 147.5"/>
+<text x="450.0" y="180.0" text-anchor="start">lambda = 0.005</text>
+<text class="dim" x="450.0" y="204.0" text-anchor="start">asked for (dashed)</text>
+<text class="t-accent" x="450.0" y="228.0" text-anchor="start">got 0.040 m/s</text>
+<text x="450.0" y="252.0" text-anchor="start">shoulder -3.87 rad/s</text>
+<text x="450.0" y="276.0" text-anchor="start">elbow 9.02 rad/s</text>
+</svg>

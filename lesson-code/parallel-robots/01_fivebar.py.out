@@ -1,0 +1,7 @@
+hand (0.0, 0.25): motors 123.5 and 56.5 deg
+    those angles close at (0.000, 0.250)
+    those angles close at (0.000, 0.034)
+hand (0.08, 0.22): motors 104.1 and 29.6 deg
+    those angles close at (0.080, 0.220)
+    those angles close at (0.026, 0.029)
+motors 175 and 5 deg: the links cannot meet

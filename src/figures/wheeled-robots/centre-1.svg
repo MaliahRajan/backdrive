@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="230.0" cy="280.0" r="45.5"/>
+<line class="accent" x1="209.0" y1="224.0" x2="251.0" y2="224.0"/>
+<line class="second" x1="209.0" y1="336.0" x2="251.0" y2="336.0"/>
+<line class="line" x1="230.0" y1="280.0" x2="282.5" y2="280.0"/>
+<path class="line" d="M275.5 283.8 L282.5 280.0 L275.5 276.2"/>
+<circle class="fill-accent" cx="230.0" cy="56.0" r="5"/>
+<line class="line dash" x1="230.0" y1="336.0" x2="230.0" y2="56.0"/>
+<path class="line dash" d="M230.0 280.0 L238.8 279.8 L247.6 279.3 L256.3 278.4 L265.0 277.2 L273.7 275.7 L282.3 273.8 L290.8 271.6 L299.2 269.0 L307.5 266.2 L315.7 262.9 L323.8 259.4 L331.7 255.6 L339.5 251.4 L347.0 247.0 L354.4 242.2 L361.7 237.2 L368.7 231.9 L375.5 226.3 L382.1 220.5 L388.4 214.4 L394.5 208.1 L400.3 201.5 L405.9 194.7 L411.2 187.7 L416.2 180.4 L421.0 173.0 L425.4 165.5 L429.6 157.7 L433.4 149.8 L436.9 141.7 L440.2 133.5 L443.0 125.2 L445.6 116.8 L447.8 108.3 L449.7 99.7 L451.2 91.0 L452.4 82.3 L453.3 73.6 L453.8 64.8 L454.0 56.0"/>
+<text x="472.0" y="40.0" text-anchor="start">left 0.15 m/s</text>
+<text x="472.0" y="64.0" text-anchor="start">right 0.25 m/s</text>
+<text class="t-accent" x="472.0" y="88.0" text-anchor="start">radius 0.32 m</text>
+<text class="dim" x="472.0" y="112.0" text-anchor="start">dot: turning centre</text>
+</svg>

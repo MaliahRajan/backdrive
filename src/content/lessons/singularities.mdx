@@ -1,0 +1,184 @@
+---
+full: true
+title: "Singularities"
+em: ""
+summary: "Ask a straight arm to pull its hand in and the elbow is told to spin absurdly fast. Find the poses where a direction disappears, and learn to live near them."
+minutes: 35
+parts:
+  - { title: "A direction that disappears", goal: "Find the singular poses of the two-link arm from the determinant of its Jacobian." }
+  - { title: "Nearly as bad as singular", goal: "Calculate the joint speeds needed close to a straight arm." }
+  - { title: "Living with them", goal: "Choose between keeping away, moving the joints directly and damping, and say what each costs." }
+remember:
+  - "At a singularity the columns of the Jacobian line up, and the hand cannot move in one direction."
+  - "The two-link arm is singular when the elbow is at 0 or 180 degrees."
+  - "Near a singularity the trouble is real too: small hand speeds need huge joint speeds."
+  - "Damping limits the joint speeds by giving up some of the motion you asked for."
+recap:
+  - { head: "Finding them", points: ["det J = L1 L2 sin(elbow)", "Zero with the arm straight or folded", "Both are edges of the workspace"] }
+  - { head: "Near them", points: ["Joint speeds grow like 1 / sin(elbow)", "Only one direction is affected", "Check speeds before moving"] }
+  - { head: "Handling them", points: ["Keep a margin from the edge", "Move in joint angles instead", "Damp, and accept the miss"] }
+glossary:
+  - { term: "Singularity", def: "A pose where the Jacobian loses a direction, so that no joint speeds can move the hand that way." }
+  - { term: "Manipulability", def: "A number saying how far a pose is from losing a direction. For the two-link arm it is the size of the determinant of the Jacobian." }
+  - { term: "Damped least squares", def: "A way of choosing joint speeds that balances missing the wanted hand velocity against using large joint speeds." }
+tryIt:
+  need: ["Python 3 with NumPy, installed with pip install numpy", "The three programs shown on this page"]
+  look: ["In the second program add an elbow angle of 0.1 degrees and predict the elbow speed before running it", "In the third program find a damping value that keeps the elbow under 3 rad/s"]
+watch:
+  - { title: "Modern Robotics, Chapter 5.3: Singularities", url: "https://www.youtube.com/watch?v=vjJgTvnQpBs", by: "Northwestern Robotics", note: "The same idea for arms with more joints, in the language of the textbook." }
+  - { title: "What are robot singularities?", url: "https://www.youtube.com/watch?v=lD2HQcxeNoA", by: "Mecademic", note: "A second explanation, from a maker of robot arms." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Chapter 5 opens with this two-link arm and its singular poses; section 5.3 treats the general case and 5.4 manipulability." }
+  - { title: "Modern Robotics wiki", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "The book's home page, with its videos and software." }
+  - { title: "NumPy: linalg.solve", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html", note: "Solves J times speeds equals velocity, and raises an error for an exactly singular matrix. For the straight arm, rounding usually leaves J not exactly singular, so you get enormous numbers in place of an error." }
+---
+
+Your two-link arm holds its hand out at full stretch, and you want to pull the hand straight back towards the shoulder at a gentle 10 cm each second. The motors can turn at 3 radians each second, which sounds plenty. No speed is enough. Stretched straight, neither joint can start the hand moving inwards, and one degree from straight the elbow would need more than twenty times its limit.
+
+Nothing is broken. The arm is in an awkward pose, and every jointed arm has some. Go and find one.
+
+<Lab id="mov-singular" title="Try it first: ask for a move" note="A calculation in your browser for the 20 cm and 15 cm arm, with the shoulder held at 30 degrees. The 3 rad/s motor limit is made up for this lesson. Pick an elbow angle and a direction, then press the button." />
+
+You saw two very different requests from one pose. Sideways, the arm barely noticed. Along its own length, it was asked for something close to impossible. This lesson explains which poses do that, how to see them coming and what to do about them.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The [robot Jacobian](/lessons/jacobians) J links joint speeds to hand speed:
+
+hand velocity = J × joint speeds
+
+For our arm, J is a table with two rows and two columns. Its first column is the velocity the hand would have if only the shoulder turned, at 1 rad/s. Its second column is the same for the elbow. Any joint speeds give a mixture of those two arrows. As long as the arrows point in different directions, a suitable mixture reaches **every** direction in the plane. Watch what happens to them as the elbow straightens.
+
+<Walk n={1} src="singularities/columns" caption="The two columns of J, drawn as arrows from the hand, as the elbow straightens." steps={[
+  { say: 'Elbow at 90 degrees. The two arrows point in clearly different directions.', alt: 'A bent arm with a blue and an orange arrow spread well apart at the hand.' },
+  { say: 'Elbow at 30 degrees. The arrows have closed up.', alt: 'A slightly bent arm with the two arrows much closer in direction.' },
+  { say: 'Elbow at 0. Both arrows lie on one line, at right angles to the arm. No mixture of them has any part along the arm.', alt: 'A straight arm with both arrows lying on top of each other, square to the arm.' },
+]} />
+
+With the arrows on one line, the hand can only move along that line, for that instant. A direction has vanished.
+
+<Term name="Singularity">A pose where the Jacobian loses a direction, so that no joint speeds can move the hand that way.</Term>
+
+You can test for this with one number. In the [matrices lesson](/lessons/matrices) you met the determinant: for a table [a b; c d] it is a d − b c, and it is zero exactly when the table cannot be undone. Undoing J is what you need here, because you know the hand velocity and want the joint speeds. Work out the determinant of the arm's Jacobian and nearly everything cancels, leaving
+
+det J = L1 × L2 × sin(θ2)
+
+where L1 and L2 are the link lengths and θ2 (theta two) is the elbow angle. The shoulder angle has gone. That makes sense: turning the shoulder swings the whole arm and its two arrows together, so the angle between the arrows stays the same.
+
+<Run file="singularities/01_det.py" title="The determinant at six elbow angles" />
+
+The program builds J from the formulas and lets NumPy work out the determinant, and the two columns agree. The last lines show the straight arm: the shoulder column is exactly 2.333 times the elbow column. One is a longer copy of the other, so together they offer only one direction.
+
+<Predict q="The determinant is also zero at 180 degrees, with the forearm folded back along the upper arm. Which direction can the hand not move in then?">
+
+**Along the arm again.** Folded back, the hand sits 5 cm from the shoulder, as close as it can ever be. The only way out or in is along the line of the links, and both joints can only push the hand sideways from that line.
+
+</Predict>
+
+So the arm has two families of singular poses: straight and folded. They put the hand on the outer and inner edges of the [reachable workspace](/lessons/forward-kinematics).
+
+<Figure n={2} src="singularities/edges" alt="Two concentric circles around the shoulder, a large one of radius 35 cm and a small one of radius 5 cm, with the straight arm reaching the large one." caption="For this arm, every singular pose puts the hand on one of these two circles." />
+
+That is no coincidence. At the edge of where you can go, "further out" is a direction you cannot move in.
+
+<Example k="1.1" title="Two poses, one number each" problem="Find det J for the 0.20 m and 0.15 m arm with the elbow at 90 degrees, and at 10 degrees." steps={[{ do: 'Multiply the link lengths', math: '0.20 × 0.15 = 0.030' }, { do: 'Elbow at 90 degrees', math: '0.030 × sin 90° = 0.030' }, { do: 'Elbow at 10 degrees', math: '0.030 × sin 10° = 0.030 × 0.174 = 0.0052' }, { do: 'Compare', why: 'The second pose keeps less than a fifth of the best value. It is not singular, but it is heading that way.' }]} answer="0.030 and about 0.0052 square metres." />
+
+<Turn id="singularities:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A real arm is rarely at exactly 0.000 degrees. The danger is that it does not need to be.
+
+To find joint speeds you solve J × speeds = velocity. For a table of two rows, the answer divides by the determinant. As the elbow approaches straight, you divide by a number approaching zero, and the answer grows without limit.
+
+<Term name="Manipulability">A number saying how far a pose is from losing a direction. For the two-link arm it is the size of the determinant of the Jacobian.</Term>
+
+Its largest value, 0.030, comes at an elbow of 90 degrees. The number depends on the link lengths, so compare it between poses of one arm, not between arms.
+
+<Predict q="At an elbow of 10 degrees, pulling the hand in at 0.1 m/s takes about 6.7 rad/s at the elbow. What would you guess at 1 degree: about 7, about 15 or about 67?">
+
+**About 67 rad/s** at the elbow: the joint would go round more than ten times each second. For small angles sin θ is nearly proportional to θ, so a tenth of the angle means about ten times the speed.
+
+</Predict>
+
+<Run file="singularities/02_speeds.py" title="The cost of 10 cm per second" />
+
+`np.linalg.solve` finds the speeds without you writing out an inverse. Read the two halves of the table. **Sideways** motion stays cheap, about 0.3 rad/s at the shoulder, at every elbow angle. Only the direction along the arm is affected. A singularity does not freeze a robot; it takes one direction away.
+
+<Figure n={3} src="singularities/demand" alt="A curve of elbow speed against elbow angle that climbs steeply as the angle approaches zero and falls below the 3 radians per second line at a little over 20 degrees." caption="The elbow speed needed to pull in at 0.1 m/s. Under about 22 degrees it exceeds the made-up 3 rad/s limit." />
+
+The second half of the output tells the same story without any Jacobian. It uses [inverse kinematics by geometry](/lessons/inverse-geometry): the hand comes in 2 mm at a time, and the program prints the elbow angle each time.
+
+<Walk n={4} src="singularities/pull" caption="The hand pulled in along a straight line from full stretch. The hand barely moves, and the elbow bends a long way." steps={[
+  { say: 'Full stretch: the hand is 350 mm from the shoulder and the elbow is at 0.', alt: 'A straight arm lying along a dashed line.' },
+  { say: 'Just 2 mm in, and the elbow is already bent 12.4 degrees.', alt: 'The arm with a small bend at the elbow, the hand hardly moved.' },
+  { say: '8 mm in, the elbow is at 24.8 degrees.', alt: 'The arm with a larger bend, the hand still close to the end of the line.' },
+]} />
+
+The first 2 mm cost 12.4 degrees of elbow. The fourth 2 mm cost only about 3. If your controller sends the hand along a line at a steady speed, the elbow has to jerk at the start. A real motor cannot, so the hand falls behind and leaves the line. Some controllers notice that a joint is over its limit and stop with an error. A badly written one clips that joint's speed alone, and the hand then goes in a direction nobody asked for.
+
+<Example k="2.1" title="Checking a move before making it" problem="At an elbow of 3 degrees the Jacobian says that pulling in at 0.1 m/s takes 22.3 rad/s at the elbow. The limit is 3 rad/s. What hand speed is safe?" steps={[{ do: 'Joint speeds are proportional to hand speed at a fixed pose', math: 'double the hand speed, double both joint speeds' }, { do: 'Find the factor by which the elbow is over', math: '22.3 / 3 = 7.4' }, { do: 'Divide the hand speed by it', math: '0.1 / 7.4 = 0.0135 m/s' }, { do: 'Note the limit of this', why: 'The pose changes as the arm moves, so a controller repeats the check at every step.' }]} answer="About 13 mm each second at that instant. The limit rises as the elbow bends." />
+
+<Turn id="singularities:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+You cannot remove a singularity by programming: it belongs to the shape of the arm. You can choose how to behave near it.
+
+**Keep away.** Refuse targets close to the edge, for example by never letting the elbow go below 20 degrees. It is the simplest remedy and often the best one. It costs you part of the workspace: at 20 degrees the hand is 34.5 cm from the shoulder, so you give up the outer 5 mm.
+
+**Command the joints, not the hand.** If only the end pose matters, work out the joint angles wanted and move each joint smoothly to them. No Jacobian is undone, so nothing blows up, even through a straight elbow. The price is that the hand follows a curve, not a straight line. The [trajectories lesson](/lessons/trajectories) builds such moves.
+
+**Damp.** Sometimes you must follow the hand, as when a person steers it with a joystick. Then use the tool from [numerical inverse kinematics](/lessons/numerical-ik), this time on speeds rather than steps, and ask a different question. Instead of "which joint speeds give exactly this velocity?", ask which joint speeds make this total as small as possible:
+
+(miss in hand velocity)² + λ² × (joint speeds)²
+
+The Greek letter λ (lambda) is a number you choose. This is a [least squares](/lessons/least-squares) problem, and its answer is
+
+speeds = Jᵀ (J Jᵀ + λ² I)⁻¹ × velocity
+
+Here Jᵀ is J with rows and columns swapped, I is the identity matrix, which changes nothing it multiplies, and ⁻¹ means the inverse. With λ = 0 and a pose that is not singular, this gives the exact answer. With λ above zero, the part inside the brackets can always be inverted, even at a straight elbow.
+
+<Term name="Damped least squares">A way of choosing joint speeds that balances missing the wanted hand velocity against using large joint speeds.</Term>
+
+<Predict q="The elbow is at 3 degrees and you ask for 0.1 m/s straight in. A damping value brings the elbow speed from 22 down to under 1 rad/s. Roughly how much of the requested hand speed do you still get?">
+
+**Very little**: 0.004 m/s, about 4 per cent. There is no free speed. The arm cannot move that way quickly from this pose, and damping only decides to fail quietly instead of violently.
+
+</Predict>
+
+<Run file="singularities/03_damped.py" title="Five amounts of damping" />
+
+<Walk n={5} src="singularities/damped" caption="The same request at three amounts of damping. The dashed arrow is what was asked for and the blue arrow is what the joints give." steps={[
+  { say: 'No damping. The hand gets all it asked for, if the elbow could turn at 22 rad/s.', alt: 'A nearly straight arm with a full length blue arrow.' },
+  { say: 'λ = 0.005. The speeds fall to less than half, and so does the motion.', alt: 'The same arm with a shorter blue arrow.' },
+  { say: 'λ = 0.02. The joints are gentle and the hand hardly moves inwards.', alt: 'The same arm with a tiny blue arrow.' },
+]} />
+
+Far from a singularity, a small λ changes almost nothing, because J is large compared with it. Many controllers raise λ only when the manipulability falls below a chosen level. Damping does not promise a speed limit. Keep a separate check that scales **both** joint speeds down together when either is over, so the direction is kept.
+
+Singularities also change what forces do. Recall that torque is force times lever arm. With the arm straight, a force along it passes through both joints, so the lever arm is zero and the motors need no torque to resist it. That is why you can stand for a long time on straight legs and not on bent ones.
+
+<Figure n={6} src="singularities/force" alt="Left, a straight upright arm carrying a weight, needing no torque. Right, a bent arm with a horizontal lever arm between the elbow and the line of the weight." caption="The flip side: the direction you cannot move in is one you can hold loads in with no motor torque." />
+
+The same fact has a sharp edge. Near a straight pose, a modest motor torque can produce a very large force along the arm, as a knee-like [linkage](/lessons/linkages) does near its dead point. Keep fingers out.
+
+Arms in three dimensions have more singular poses. A common one is in the wrist: when two wrist axes come into line, they turn the hand the same way, and one kind of rotation is lost, or nearly so. The cure is the same set of choices.
+
+<Example k="3.1" title="How much workspace does a margin cost?" problem="You forbid elbow angles below 20 degrees. How far from the shoulder can the hand still go?" steps={[{ do: 'Use the reach formula', math: 'r² = L1² + L2² + 2 L1 L2 cos θ2' }, { do: 'Put in the numbers', math: '0.04 + 0.0225 + 0.06 × cos 20° = 0.11888' }, { do: 'Take the square root', math: 'r = 0.3448 m' }, { do: 'Compare with full stretch', math: '350 mm − 345 mm = 5 mm' }]} answer="34.5 cm, only 5 mm short of full stretch. A generous margin in angle is a small one in distance." />
+
+<Turn id="singularities:t3" />
+
+</Part>
+
+<Meet interview="“What is a singularity, and what would you do about one?” Say it is a pose where the Jacobian loses rank, so one direction of hand motion is lost and joint speeds for nearby directions grow without limit. Name the straight elbow, then give three remedies with their costs: keep a margin, move in joint space, or damp and accept the error." job="Before running a straight-line hand move on a real arm, compute the joint speeds along the whole line and reject it if any is over the limit. Try it at low speed first, with the space around the arm clear, your hands away from it and the power switch within reach. Nothing on this page has been run on a physical robot.">
+
+The word **rank** in that answer means the number of independent directions a matrix can produce. Our J normally has rank 2 and drops to 1 at a singular pose.
+
+The [next lesson](/lessons/parallel-robots) joins two arms at the hand, and finds a second, opposite kind of singularity.
+
+</Meet>

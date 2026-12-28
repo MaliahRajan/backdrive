@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="140.0" y1="310.0" x2="460.0" y2="310.0"/>
+<line class="line" x1="220.0" y1="310.0" x2="358.6" y2="230.0"/>
+<line class="line" x1="358.6" y1="230.0" x2="462.5" y2="170.0"/>
+<circle class="box" cx="220.0" cy="310.0" r="6"/>
+<circle class="box" cx="358.6" cy="230.0" r="5"/>
+<circle class="fill-ink" cx="462.5" cy="170.0" r="5"/>
+<line class="accent" x1="462.5" y1="170.0" x2="399.5" y2="60.9"/>
+<path class="accent" d="M406.3 65.0 L399.5 60.9 L399.7 68.9"/>
+<line class="second" x1="462.5" y1="170.0" x2="435.5" y2="123.2"/>
+<path class="second" d="M442.3 127.4 L435.5 123.2 L435.7 131.2"/>
+<text x="440.0" y="40.0" text-anchor="start">elbow = 0 deg</text>
+<text class="t-accent" x="440.0" y="64.0" text-anchor="start">shoulder column</text>
+<text class="t-second" x="440.0" y="88.0" text-anchor="start">elbow column</text>
+<text class="dim" x="440.0" y="112.0" text-anchor="start">det J = 0.000</text>
+</svg>

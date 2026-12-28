@@ -1,0 +1,7 @@
+elbow at 3 deg, asking for 0.1 m/s straight in
+lambda   shoulder   elbow   hand gets (m/s)   miss (m/s)
+ 0.000     -9.55   22.28        0.100        0.000
+ 0.005     -3.87    9.02        0.040        0.060
+ 0.010     -1.39    3.24        0.015        0.085
+ 0.020     -0.39    0.91        0.004        0.096
+ 0.050     -0.06    0.15        0.001        0.099

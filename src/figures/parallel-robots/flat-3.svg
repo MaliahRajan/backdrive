@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="142.0" y1="270.0" x2="358.0" y2="270.0"/>
+<line class="accent" x1="205.0" y1="270.0" x2="88.0" y2="171.4"/>
+<line class="second" x1="295.0" y1="270.0" x2="412.0" y2="171.4"/>
+<line class="line" x1="88.0" y1="171.4" x2="250.0" y2="171.4"/>
+<line class="line" x1="412.0" y1="171.4" x2="250.0" y2="171.4"/>
+<circle class="box" cx="205.0" cy="270.0" r="8"/>
+<circle class="box" cx="295.0" cy="270.0" r="8"/>
+<circle class="box" cx="88.0" cy="171.4" r="5"/>
+<circle class="box" cx="412.0" cy="171.4" r="5"/>
+<circle class="fill-ink" cx="250.0" cy="171.4" r="5"/>
+<text x="440.0" y="40.0" text-anchor="start">hand 10.9 cm up</text>
+<text x="440.0" y="64.0" text-anchor="start">angle from flat: 0 deg</text>
+</svg>

@@ -1,0 +1,10 @@
+box gone, recovery False:
+    goal failed: no path
+box gone, recovery True:
+    no path: clear the costmap
+    goal reached
+box doorway, recovery True:
+    no path: clear the costmap
+    no path: wait and look again
+    no path: wait and look again
+    goal failed: no path

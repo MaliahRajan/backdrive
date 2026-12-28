@@ -1,0 +1,313 @@
+---
+full: true
+title: "Behaviour"
+em: "trees"
+summary: "Build a robot's decisions from small blocks that succeed, fail or are still running, and check the important things again and again."
+minutes: 45
+parts:
+  - { title: "Three answers", goal: "Read a tree, and say what a tick returns." }
+  - { title: "Sequence and fallback", goal: "Combine blocks so that a failure leads to a recovery." }
+  - { title: "Reactive or memory", goal: "Say when a tree must check an earlier condition again, and what happens if it does not." }
+remember:
+  - "Every node answers a tick with success, failure or running."
+  - "A sequence needs all its children. A fallback needs one."
+  - "A node with memory resumes where it was and does not look back."
+  - "A condition that must interrupt work has to be ticked while the work runs."
+recap:
+  - { head: "Blocks", points: ["Conditions ask", "Actions do", "Control nodes choose"] }
+  - { head: "Rules", points: ["Sequence: stop at failure", "Fallback: stop at success", "Running passes up"] }
+  - { head: "Watch for", points: ["Order of branches", "Memory against reactive", "Recovery that never ends"] }
+glossary:
+  - { term: "Behaviour tree", def: "A tree of nodes, ticked from the top, that decides what a robot does next." }
+  - { term: "Tick of a tree", def: "One request from a parent node to a child to do a little work and report how it stands." }
+  - { term: "Fallback", def: "A node that tries its children in turn until one does not fail." }
+  - { term: "Reactive node", def: "A control node that starts from its first child on every tick." }
+tryIt:
+  need: ["Python 3, no extra packages", "The file _bt.py and the four programs shown here, in one folder"]
+  look: ["In _bt.py, make docking take 6 ticks", "Add a second battery check inside the delivery branch"]
+watch:
+  - { title: "5 minute Behavior Tree tutorial", url: "https://www.youtube.com/watch?v=KeShMInMjro", by: "Petter Ögren", note: "A short introduction by one of the authors of the book linked below." }
+links:
+  - { title: "Colledanchise and Ögren: Behavior Trees in Robotics and AI", url: "https://arxiv.org/abs/1709.00084", note: "A free textbook, including control nodes with and without memory." }
+  - { title: "Nav2: behaviour tree nodes", url: "https://docs.nav2.org/rolling/getting_started/nav2_behavior_trees/nav2_specific_nodes/nav2_specific_nodes/", note: "Recovery, pipeline and round robin nodes used for navigation." }
+  - { title: "BehaviorTree.CPP: the sequence node source", url: "https://raw.githubusercontent.com/BehaviorTree/BehaviorTree.CPP/master/include/behaviortree_cpp/controls/sequence_node.h", note: "The comment states that earlier children are not ticked again while one is running." }
+---
+
+Your delivery robot drives to the kitchen. On the way the battery runs low, then a chair appears in the doorway. It should go and charge, then carry on, and if the way is blocked it should try to clear a path before giving up.
+
+With a [state machine](/lessons/state-machines) you would add states and arrows: one from each driving state to charging, one back, more for blocked, more for blocked while low. Every new reaction needs arrows from many places. There is another way to organise it. Try it, and watch for the setting that lets the battery run flat.
+
+<Lab id="map-bt" title="Try it first: a delivery robot" note="A model in your browser. One tick is one small step of work; driving 1 metre takes one tick. Nothing here is a real robot." />
+
+The box shaded in the tree is still running. Each word beside a node is its answer on the last tick.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **behaviour tree** is a way of writing decisions as a tree. At the bottom are **leaves** that do things. A **condition** asks a question, such as "is the battery low?". An **action** does something, such as driving. Above the leaves are **control nodes**, which decide which children get a turn.
+
+<Term name="Behaviour tree">A tree of nodes, ticked from the top, that decides what a robot does next.</Term>
+
+Nothing happens until the top node is **ticked**, which is a request to do a little work. It ticks some of its children, they tick theirs, and each answers with one of three words. **Success**: I have done it, or the answer is yes. **Failure**: I cannot, or the answer is no. **Running**: I have started and have not finished.
+
+<Term name="Tick of a tree">One request from a parent node to a child to do a little work and report how it stands.</Term>
+
+<Figure n={1} src="behaviour-trees/loop" alt="Tick from the top, children from left to right, results pass upwards, then again." caption="The tree is ticked over and over, quickly. Between ticks the robot keeps moving." />
+
+The word "tick" also means something else in the lesson on [smart servos](/lessons/dynamixel), a step of a position reading. Here it is a turn of the tree.
+
+Running is the important one. Driving to the kitchen takes many seconds, and a program that waited inside the drive action could do nothing else meanwhile. Instead the action does a little, says running and returns. The tree comes back to it on the next tick.
+
+<Predict q="A condition node such as “battery low?” can answer in an instant. Which of the three answers does it never give?">
+
+**Running.** A question is answered at once: success for yes, failure for no. Only actions that take time report running.
+
+</Predict>
+
+<Example k="1.1" title="Counting ticks" problem="A tree is ticked 10 times a second. A drive takes 4 s. How many ticks answer running before one answers success?" steps={[{ do: 'Ticks during the drive', math: '10 × 4 = 40' }, { do: 'The last of them finishes the drive', math: '39 running, then success' }]} answer="About 39. The exact count depends on when the action notices that it has arrived." />
+
+<Walk n={2} src="behaviour-trees/tick" caption="Four ticks of the delivery tree. Indented nodes are children." steps={[
+  { say: 'The battery is fine. The check fails, so its branch fails, and the delivery branch runs.', alt: 'Battery check FAILURE, drive RUNNING.' },
+  { say: 'Something blocks the way. Drive fails, and the fallback turns to the next child.', alt: 'Drive FAILURE, clear the way RUNNING.' },
+  { say: 'The way is clear and the second drive node takes over.', alt: 'Clear the way SUCCESS, drive RUNNING.' },
+  { say: 'The battery drops. The first branch now succeeds past its check and docks.', alt: 'Battery check SUCCESS, dock RUNNING.' },
+]} />
+
+Compare the two ways of organising decisions. In a state machine, the program is **in** one state, and each state lists where each event may lead. In a tree there is no list of arrows. Each tick works out afresh, from the top, which leaf should act, using conditions about the world and, where nodes have memory, a note of what was running. A branch such as "charge when low" can be written once and dropped into another robot's tree unchanged, because it does not name the states around it. It only answers success, failure or running.
+
+That shared set of answers is what makes the blocks fit together. A node does not care whether its child is a single condition or a hundred-node subtree. You can test a branch on its own, by ticking it in a small program with a pretend world, exactly as the programs on this page do.
+
+<Turn id="behaviour-trees:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Two control nodes do most of the work. A **sequence** ticks its children from the first. While they succeed it goes on to the next. The first child that fails or is running decides the answer. So a sequence succeeds only if every child does: "do this, then this, then this".
+
+A **fallback**, also called a selector, is the mirror image. It goes on while children **fail**. The first that succeeds or is running decides. It fails only if every child fails: "try this; if that will not do, try this".
+
+<Term name="Fallback">A node that tries its children in turn until one does not fail.</Term>
+
+<Walk n={3} src="behaviour-trees/rules" caption="The two rules, with three children each." steps={[
+  { say: 'A sequence reaches its third child and that one fails, so the sequence fails.', alt: 'Success, success, failure; the sequence returns failure.' },
+  { say: 'A running child stops the sequence there. The third child is not ticked.', alt: 'Success, running; the sequence returns running.' },
+  { say: 'A fallback stops at the first success.', alt: 'Failure, failure, success; the fallback returns success.' },
+  { say: 'And at the first running child.', alt: 'Failure, running; the fallback returns running.' },
+]} />
+
+<Run file="behaviour-trees/01_two_rules.py" title="The two rules as two functions" />
+
+Save it as `01_two_rules.py` and type `python3 01_two_rules.py` (on Windows, `py 01_two_rules.py`). In the f-string, `{str(children):24s}` pads the list to 24 characters.
+
+<Predict q="The tree's way is: a fallback of (drive, sequence of (clear the way, drive)). The way is blocked. In what order are the nodes ticked?">
+
+**Drive, which fails; then clear the way, and when that succeeds, drive.** The fallback's first child failed, so it tries the second, a sequence that first removes the trouble and then tries again. That is what a **recovery** is.
+
+</Predict>
+
+For the whole delivery, save the next file as `_bt.py`. A **class** is a template for objects that keep their own values, as in [ROS 2 nodes](/lessons/ros2-nodes). `Leaf` wraps one function, `Composite` is a sequence or a fallback, and `halt` tells a node to forget what it was doing.
+
+```python
+"""A very small behaviour tree and the delivery robot it runs."""
+SUCCESS, FAILURE, RUNNING = "SUCCESS", "FAILURE", "RUNNING"
+
+
+class World:
+    def __init__(self):
+        self.distance = 0      # metres driven towards the goal, 5 means arrived
+        self.low = False       # battery low
+        self.blocked = False   # something in the way
+        self.weak = 0          # ticks driven on a low battery
+        self.flat = False      # the battery ran out
+
+
+class Leaf:
+    def __init__(self, name, work):
+        self.name, self.work = name, work
+
+    def tick(self, world, log):
+        status = self.work(world, self)
+        log.append(f"{self.name} {status}")
+        return status
+
+    def halt(self):
+        self.count = 0
+
+
+class Composite:
+    """A sequence goes on while children succeed; a fallback goes on while they fail."""
+
+    def __init__(self, kind, children, reactive=False):
+        self.go_on = SUCCESS if kind == "sequence" else FAILURE
+        self.children, self.reactive, self.current = children, reactive, 0
+
+    def tick(self, world, log):
+        start = 0 if self.reactive else self.current
+        for i in range(start, len(self.children)):
+            status = self.children[i].tick(world, log)
+            if status != self.go_on:
+                if self.reactive:  # stop anything later that was still running
+                    for later in self.children[i + 1:]:
+                        later.halt()
+                if status == RUNNING:
+                    self.current = i
+                else:
+                    self.halt()
+                return status
+        self.halt()
+        return self.go_on
+
+    def halt(self):
+        self.current = 0
+        for child in self.children:
+            child.halt()
+
+
+def drive(world, leaf):
+    if world.distance >= 5:
+        return SUCCESS
+    if world.blocked or world.flat:
+        return FAILURE
+    world.distance += 1
+    if world.low:
+        world.weak += 1
+        world.flat = world.weak >= 2
+    return SUCCESS if world.distance >= 5 else RUNNING
+
+
+def timed(ticks, finish):
+    """An action that takes several ticks."""
+    def work(world, leaf):
+        if world.flat:
+            return FAILURE
+        leaf.count += 1
+        if leaf.count < ticks:
+            return RUNNING
+        leaf.count = 0
+        finish(world)
+        return SUCCESS
+    return work
+
+
+def leaf(name, work):
+    node = Leaf(name, work)
+    node.count = 0
+    return node
+
+
+def build(battery_first=True, reactive=True, recover=True):
+    def charged(world):
+        world.low, world.weak = False, 0
+
+    def cleared(world):
+        world.blocked = False
+
+    battery = Composite("sequence", [leaf("battery low?", lambda w, s: SUCCESS if w.low else FAILURE),
+                                     leaf("dock", timed(3, charged))])
+    deliver = leaf("drive", drive)
+    if recover:
+        deliver = Composite("fallback", [leaf("drive", drive),
+                                         Composite("sequence", [leaf("clear the way", timed(2, cleared)),
+                                                                leaf("drive", drive)])])
+    children = [battery, deliver] if battery_first else [deliver, battery]
+    return Composite("fallback", children, reactive)
+
+
+def run(tree, events):
+    """events: 'T' one tick, 'B' the battery drops low, 'X' something blocks the way."""
+    world, lines, result = World(), [], None
+    for e in events:
+        if e == "B":
+            world.low = True
+        elif e == "X":
+            world.blocked = True
+        else:
+            log = []
+            result = tree.tick(world, log)
+            lines.append((", ".join(log), result))
+    return world, lines, result
+```
+
+`timed` returns a new function, which is how one piece of code serves both docking and clearing. `lambda w, s:` is a small unnamed function.
+
+<Figure n={4} src="behaviour-trees/tree" alt="The tree: a reactive fallback holding a sequence of battery check and dock, and a fallback of drive and a sequence of clear the way and drive." caption="The whole robot's decisions, on one page." />
+
+<Run file="behaviour-trees/02_deliver.py" title="A blocked delivery, tick by tick" />
+
+Follow tick 3. The drive fails, and in the same tick the recovery starts. Tick 4 finishes clearing and drives on. The last ticks show a finished action answering success at once.
+
+<Run file="behaviour-trees/04_recover.py" title="With and without recovery" />
+
+When a composite finishes, or when something more urgent takes over, the nodes below must be told to forget their half-done work. That is **halting**. In the model it resets the count inside an action. On a real robot it matters far more: halting a drive action has to cancel the goal it sent, or the wheels keep turning while the tree has moved on. With a ROS 2 [action](/lessons/ros2-services-actions) that means sending a cancel request and handling the case where the server is slow to obey.
+
+Real trees have one more kind of node, a **decorator**, with a single child. It changes how the child is ticked or what it answers: turn success into failure, tick only once a second, or try again up to three times. Libraries also give the nodes a shared store, called a **blackboard**, so that one node can write a computed path and another can read it. In the XML, a name in curly brackets such as `{path}` refers to an entry there.
+
+A recovery that always succeeds but never cures anything can loop for ever. Real trees count the attempts. Nav2's recovery node has a `number_of_retries`, and after that the failure passes upwards.
+
+<Example k="2.1" title="Read a result" problem="A sequence holds: a condition that succeeds, an action that is running, and an action not yet started. What is returned, and what is ticked?" steps={[{ do: 'First child', math: 'success, so go on' }, { do: 'Second child', math: 'running, so stop here' }, { do: 'Third child', math: 'not ticked' }]} answer="Running. Two children were ticked." />
+
+<Turn id="behaviour-trees:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now the battery. The top node asks first "is the battery low?" and otherwise delivers. Suppose the delivery answers running. What should the top node do on the next tick?
+
+There are two answers. A node with **memory** resumes at the child that was running. It does not repeat work, and it does not look back. A **reactive** node starts again from its first child every time, so it asks about the battery on every tick, and can interrupt the drive.
+
+<Term name="Reactive node">A control node that starts from its first child on every tick.</Term>
+
+<Predict q="The top node has memory. The battery drops low while the robot is driving. When does the robot notice?">
+
+**Not until the delivery ends or fails.** The check comes before the running child, and a node with memory does not go back to it. The robot drives on until the battery is flat.
+
+</Predict>
+
+<Run file="behaviour-trees/03_battery.py" title="Three trees, one low battery" />
+
+Here `options` is a dictionary, and `build(**options)` hands its items to the function as named arguments: `{"reactive": False}` becomes `reactive=False`.
+
+<Walk n={5} src="behaviour-trees/battery" caption="Metres driven against ticks. The battery drops after the second tick." steps={[
+  { say: 'The reactive tree stops at 2 m, docks for three ticks and then finishes.', alt: 'A line rising, flat for a while, then rising to 5.' },
+  { say: 'With memory the robot keeps driving and is flat at 4 m.', alt: 'A second line rising to 4 and stopping.' },
+  { say: 'With delivery first, even a reactive node never reaches the check while driving succeeds or runs.', alt: 'A third, dashed line stopping at 4.' },
+]} />
+
+The third row matters. Order is priority: a reactive fallback gives an earlier child the right to interrupt a later one, and never the reverse.
+
+<Figure n={6} src="behaviour-trees/battery-3" alt="The three lines together: only the reactive tree with the battery first reaches 5 metres with charge." caption="Only one of the three trees brings the robot home." />
+
+Names differ between books and libraries, so check yours. In Colledanchise and Ögren's textbook, the plain sequence and fallback re-check their earlier children, and versions with memory are marked with a star. In **BehaviorTree.CPP**, the C++ library that Nav2 uses, the plain `Sequence` remembers, and the re-checking ones are called `ReactiveSequence` and `ReactiveFallback`.
+
+Its trees are written in XML. This fragment is the shape of our battery rule, with invented node names, and has **not been run**:
+
+```xml
+<ReactiveFallback>
+  <Sequence>
+    <IsBatteryLow/>
+    <Dock/>
+  </Sequence>
+  <Deliver/>
+</ReactiveFallback>
+```
+
+A reactive node ticks again what came before, so put only things there that are cheap and safe to repeat: conditions, not actions that move the robot. The library's source warns that a reactive sequence should have no more than one child that stays running.
+
+Choosing between the two is a choice about each branch, not about the whole tree. A sequence of steps that must each happen once, such as pick up, carry, put down, wants memory: re-doing "pick up" on every tick would be nonsense. A guard such as "battery fine" or "nobody in the way" wants to be checked again and again. Trees commonly mix the two, with reactive nodes near the top holding the guards and memory below holding the procedures.
+
+A low battery is also not an emergency stop. A tree runs in software that can hang or crash, and a tick can be late. Cutting power to the motors belongs to [hardware](/lessons/power-safety).
+
+<Example k="3.1" title="How late can the robot react?" problem="A tree is ticked 10 times a second and the robot drives at 0.4 m/s. With a reactive check, how far can it go after the condition becomes true?" steps={[{ do: 'Worst wait for the next tick', math: '1 / 10 = 0.1 s' }, { do: 'Distance in that time', math: '0.4 × 0.1 = 0.04 m', why: 'The action must still be told to stop, and the robot needs distance to brake.' }]} answer="About 4 cm, plus braking. With a memory node and a 20 s drive it could be 8 m." />
+
+<Turn id="behaviour-trees:t3" />
+
+</Part>
+
+<Meet interview="“Why use a behaviour tree instead of a state machine?” Reactions are added by adding a branch, not arrows from every state, and whole subtrees can be reused. Say the price: you must understand which nodes remember, and a tree is harder to follow for something that really is a fixed cycle." job="Before running a new tree on a robot, tick it in simulation and force each condition and failure in turn, including a low battery during every long action. On the robot, test recoveries in a clear space with the stop switch in reach, because a recovery such as backing up moves where the sensors may not see.">
+
+The behaviour tree used by Nav2 for driving to a goal is built from these ideas, with a few extra control nodes. The programs and lab here are models.
+
+The safety advice on this page has not been checked against a source, so treat it as unverified and follow your robot maker's instructions first.
+
+</Meet>

@@ -1,0 +1,5 @@
+box none: 22 squares driven, scraped: False
+    goal reached
+box open: 32 squares driven, scraped: False
+    new path at square (11, 8), 10 squares longer
+    goal reached

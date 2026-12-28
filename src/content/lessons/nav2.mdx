@@ -1,0 +1,298 @@
+---
+full: true
+title: "Navigation"
+em: "with Nav2"
+summary: "See how the ROS 2 navigation stack joins a map, localisation, a planner, a controller and a behaviour tree, using a small model you can break."
+minutes: 55
+parts:
+  - { title: "The stack", goal: "Name the parts of Nav2 and say why they must be activated." }
+  - { title: "Costmaps", goal: "Say how radius and inflation change the paths a robot takes." }
+  - { title: "Replanning and recovery", goal: "Follow what happens when the way is blocked or the costmap is wrong." }
+remember:
+  - "Nav2 is several servers, directed by a behaviour tree."
+  - "The robot's size is a setting. If it is wrong, the plans are wrong."
+  - "The path is planned again and again as the sensors report."
+  - "A recovery can cure a stale costmap but not a truly closed door."
+recap:
+  - { head: "Parts", points: ["Map and localisation", "Planner and controller", "BT navigator and behaviours"] }
+  - { head: "Costmaps", points: ["Global and local", "Robot radius", "Inflation"] }
+  - { head: "When stuck", points: ["Replan", "Clear the costmap", "Spin, wait, back up, give up"] }
+glossary:
+  - { term: "Costmap", def: "A grid where each cell holds how bad it would be for the robot to be there." }
+  - { term: "Inflation", def: "Raising the cost of cells near an obstacle, so that paths keep clear of it." }
+  - { term: "Lifecycle node", def: "A ROS 2 node that is moved through states, and does its work only once activated." }
+  - { term: "Recovery behaviour", def: "An action tried when navigation is stuck, such as clearing a costmap, waiting or backing up." }
+tryIt:
+  need: ["Python 3, no extra packages", "The files _flat.py and _nav.py and the four programs shown here, in one folder"]
+  look: ["In _nav.py, change SIGHT to 2", "Change the price of cost in plan from costs / 50 to 0 and compare the paths"]
+watch:
+  - { title: "Getting Started With ROS 2 Navigation (Nav2)", url: "https://www.youtube.com/watch?v=QIyhbMksHGY", by: "Automatic Addison", note: "Nav2 shown running. Versions differ, so follow the current documentation for commands." }
+links:
+  - { title: "Nav2: getting started", url: "https://docs.nav2.org/rolling/getting_started/quickstart/quickstart/", note: "Installing and running the simulated example." }
+  - { title: "Nav2: the default tree for going to a pose", url: "https://docs.nav2.org/rolling/getting_started/nav2_behavior_trees/trees/nav_to_pose_recovery/", note: "The replanning and recovery tree, with its XML." }
+  - { title: "Nav2: inflation layer settings", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/inflation/", note: "inflation_radius and cost_scaling_factor." }
+  - { title: "Macenski and others: The Marathon 2", url: "https://arxiv.org/abs/2003.00368", note: "A paper describing the design of Nav2." }
+---
+
+You can now make a map, [find yourself in it](/lessons/localisation), [search it for a path](/lessons/a-star), [dodge what the map does not show](/lessons/local-avoidance) and [write the decisions as a tree](/lessons/behaviour-trees). **Nav2** is the ROS 2 project that joins these into one system: you give it a goal on a map and it drives there.
+
+It has many settings, and most first failures come from them. This page runs a small model of the same ideas, so you can see the settings do their damage safely. Try it.
+
+<Lab id="map-nav" title="Try it first: send a goal" note="A toy model in your browser, not Nav2. The robot really has a radius of 15 cm, whatever the settings say. It jumps from square to square and replans at each one." />
+
+Shaded squares are forbidden to the robot's centre or costly. S is the start and G the goal.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Nav2 is a set of nodes, mostly **servers** that answer requests through [actions and services](/lessons/ros2-services-actions).
+
+<Figure n={1} src="nav2/stack" alt="Boxes: map server, AMCL, global and local costmaps, planner server, controller server, behaviour server and BT navigator, joined by arrows." caption="A simplified view. Real Nav2 has more servers than are drawn here." />
+
+- The **map server** supplies a saved map, and **AMCL** localises in it. Or [SLAM](/lessons/slam) Toolbox does both jobs while mapping.
+- The **planner server** finds a path across the whole map.
+- The **controller server** follows that path, sending speeds many times a second while avoiding what is close.
+- The **behaviour server** performs small manoeuvres: spin, back up, wait.
+- The **BT navigator** runs a behaviour tree that decides which of these to ask, and when.
+
+It also depends on the things you have met already: a tree of [frames](/lessons/frame-trees) served by [tf2](/lessons/ros2-transforms), odometry, often improved by [sensor fusion](/lessons/sensor-fusion), and range data.
+
+<Walk n={2} src="nav2/go" caption="From a saved map to a path." steps={[
+  { say: 'The map says where the walls are.', alt: 'The flat with walls.' },
+  { say: 'The costmap adds a margin, because the robot is not a point.', alt: 'Squares next to walls shaded.' },
+  { say: 'The planner searches the costmap for a cheap path.', alt: 'A line from S to G through the doorway.' },
+]} />
+
+The servers are **lifecycle nodes**. A normal node works as soon as it starts. A lifecycle node waits to be told: first to configure, then to activate. A **lifecycle manager** does this for a list of nodes in order, so that nothing is asked to plan before there is a map. It also keeps a connection to each, called a bond, and takes the set down if one stops responding.
+
+<Term name="Lifecycle node">A ROS 2 node that is moved through states, and does its work only once activated.</Term>
+
+<Figure n={3} src="nav2/lifecycle" alt="Four states in a row: unconfigured, inactive, active, finalized." caption="The main states. Only an active server accepts work." />
+
+<Predict q="In the lab, you press Send the goal before Activate the servers. What happens?">
+
+**The goal is rejected.** The process is running, but it is not active. On a real system, look at the start-up messages for the server that failed to activate.
+
+</Predict>
+
+<Example k="1.1" title="Which part?" problem="The robot knows the goal and the map but sets off from the wrong place on the map and hits a wall. Which part is most suspect?" steps={[{ do: 'Planner', math: 'plans from where it is told the robot is' }, { do: 'Controller', math: 'follows that plan' }, { do: 'Localisation', math: 'says where the robot is' }]} answer="Localisation: the initial pose was probably wrong." />
+
+Why split the system into servers? Each does one job behind a fixed interface, so it can be swapped. The planner server loads its planning method as a **plugin**, a piece of code chosen by name in the settings, and the controller server does the same. A robot that steers like a car needs a different planner from one that can turn on the spot, but the rest of the system, the costmaps, the tree and the way you send a goal, stays as it was. You can also restart or inspect one server without rebuilding the others.
+
+The cost is that there are many places to look when something is wrong. A useful habit is to follow a goal through in order. Did the navigator accept it? Did the planner return a path? Is the controller sending speeds? Are those speeds reaching the motors? Each question has its own evidence: log messages, topics you can echo, and displays in RViz, the viewer. Guessing and changing settings at random tends to hide one fault under another.
+
+<Turn id="nav2:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A **costmap** is a grid like the [occupancy map](/lessons/occupancy-maps), but each cell holds a cost: how bad it would be for the robot's centre to be there. The **global** costmap covers the whole map, for planning. The **local** costmap is a small window that moves with the robot, for the controller. Each is built in **layers**, for instance the saved map, then obstacles the sensors see now, then inflation.
+
+<Term name="Costmap">A grid where each cell holds how bad it would be for the robot to be there.</Term>
+
+[Configuration space](/lessons/configuration-space) showed that growing obstacles by the robot's radius lets you treat the robot as a point. **Inflation** does that and goes further: beyond the forbidden margin, cost falls away with distance, so paths prefer the middle.
+
+<Term name="Inflation">Raising the cost of cells near an obstacle, so that paths keep clear of it.</Term>
+
+<Walk n={4} src="nav2/cost" caption="The same flat under three settings." steps={[
+  { say: 'Radius 15 cm, no inflation: a margin, and everything else is equally good.', alt: 'A shaded border along the walls.' },
+  { say: 'With inflation, squares just outside the margin cost more.', alt: 'Dots beside the margins.' },
+  { say: 'Radius 30 cm: the margins meet in the doorway, and no path goes through.', alt: 'The doorway shaded over.' },
+]} />
+
+<Predict q="The settings say the robot's radius is 5 cm but it is really 15 cm, and inflation is off. What happens?">
+
+**It plans paths that are too close and scrapes the walls.** The planner believes what it is told. With inflation on, the extra cost near walls happens to keep it clear here, which hides the mistake until the robot meets a tighter place.
+
+</Predict>
+
+The programs need `_flat.py` from [occupancy maps](/lessons/occupancy-maps). Save this as `_nav.py`. `heapq` keeps a list so that the smallest item comes out first.
+
+```python
+"""A toy navigation stack for the flat: costmaps, a planner, a follower and recoveries."""
+import heapq
+import math
+from _flat import CELL, MAP
+
+START, GOAL = (3, 9), (21, 5)
+TRUE_RADIUS = 15  # the robot's real radius, cm
+SIGHT = 6         # how many squares away the sensor sees
+BOXES = {"none": [], "open": [(16, 5)], "doorway": [(12, 7), (12, 8), (12, 9)], "gone": []}
+SIZE = [(c, r) for r in range(len(MAP)) for c in range(len(MAP[0]))]
+
+
+def distance(cell, solids):
+    """Centre of a square to the nearest solid square, cm."""
+    x, y = cell[0] * CELL + CELL / 2, cell[1] * CELL + CELL / 2
+    return min(math.hypot(max(c * CELL - x, 0, x - (c + 1) * CELL), max(r * CELL - y, 0, y - (r + 1) * CELL))
+               for c, r in solids)
+
+
+WALLS = [(c, r) for c, r in SIZE if MAP[r][c] == "#"]
+
+
+def costmap(seen, radius, inflate):
+    """Cost of every square: 253 is forbidden for the robot's centre, 0 is as good as any."""
+    solids = WALLS + sorted(seen)
+    costs = {}
+    for cell in SIZE:
+        d = distance(cell, solids)
+        if cell in solids or d <= radius:
+            costs[cell] = 253
+        else:
+            costs[cell] = int(252 * math.exp(-0.1 * (d - radius))) if inflate else 0
+    return costs
+
+
+def plan(costs, start, goal):
+    """A* with a price for driving near things. Returns a list of squares, or None."""
+    queue, came, best, order = [(0, 0, start)], {start: None}, {start: 0.0}, 0
+    while queue:
+        _, _, here = heapq.heappop(queue)
+        if here == goal:
+            path = []
+            while here != start:
+                path.append(here)
+                here = came[here]
+            return path[::-1]
+        c, r = here
+        for step in ((c, r - 1), (c + 1, r), (c, r + 1), (c - 1, r)):
+            if costs.get(step, 253) >= 253:
+                continue
+            total = best[here] + 1 + costs[step] / 50
+            if step not in best or total < best[step]:
+                best[step], came[step] = total, here
+                order += 1
+                guess = abs(step[0] - goal[0]) + abs(step[1] - goal[1])
+                heapq.heappush(queue, (total + guess, order, step))
+    return None
+
+
+def navigate(radius=15, inflate=True, box="none", recover=True):
+    """Drive from START to GOAL, replanning at every square."""
+    real = set(BOXES[box])
+    seen = set(BOXES["doorway"]) if box == "gone" else set()  # "gone": a box remembered but no longer there
+    here, path, log, scraped, tries, old = START, [START], [], False, 0, None
+    for _ in range(200):
+        near = {cell for cell in SIZE if math.dist(cell, here) <= SIGHT}
+        seen = (seen - near) | (real & near)  # look: add what is there, forget what is not
+        route = plan(costmap(seen, radius, inflate), here, GOAL)
+        if route is None:
+            if not recover or tries == 3:
+                log.append("goal failed: no path")
+                return {"arrived": False, "scraped": scraped, "path": path, "log": log, "seen": seen}
+            tries += 1
+            if tries == 1:
+                log.append("no path: clear the costmap")
+                seen = set()
+            else:
+                log.append("no path: wait and look again")
+            continue
+        if old is not None and len(route) > len(old):
+            log.append(f"new path at square {here}, {len(route) - len(old)} squares longer")
+        old = route[1:]
+        here = route[0]
+        path.append(here)
+        if distance(here, WALLS + sorted(real)) < TRUE_RADIUS:
+            scraped = True
+        if here == GOAL:
+            log.append("goal reached")
+            return {"arrived": True, "scraped": scraped, "path": path, "log": log, "seen": seen}
+    log.append("goal failed: too long")
+    return {"arrived": False, "scraped": scraped, "path": path, "log": log, "seen": seen}
+```
+
+The model's cost falls as `exp(-0.1 * d)` with `d` in centimetres, that is, `exp(-10 * d)` with `d` in metres. The 10 is Nav2's default `cost_scaling_factor`: the cost falls by a factor of about 2.7 every 10 cm. Nav2 also stops inflating at `inflation_radius`; the model does not.
+
+<Run file="nav2/01_costmap.py" title="A piece of the costmap as characters" />
+
+<Run file="nav2/04_settings.py" title="Six combinations of two settings" />
+
+Read the table's two failures. A radius that is too small gives success with a scrape, which you might not notice in a test. A radius that is too large gives no path at all through a doorway the real robot fits.
+
+In a real configuration, these are lines in a YAML file, which [launch files](/lessons/ros2-launch) pass to the nodes. This fragment shows the names and nesting. It has **not been run** and is not a complete file:
+
+```yaml
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      robot_radius: 0.15
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.55
+        cost_scaling_factor: 10.0
+```
+
+A real file also sets up each layer. If the robot is not round, give its `footprint`, the outline, in place of a radius.
+
+<Example k="2.1" title="Will it fit?" problem="A doorway is 60 cm wide and the robot 36 cm across. The radius is set to 0.18 m. What room is left for the centre?" steps={[{ do: 'Forbidden strip on each side', math: '18 cm' }, { do: 'What remains', math: '60 − 2 × 18 = 24 cm' }]} answer="A 24 cm strip, about five cells of 5 cm. With a radius of 0.30 m nothing would remain." />
+
+The two costmaps usually have different settings because they do different jobs. The global one changes slowly and covers everything, so that a path can be planned from one end of the building to the other. The local one is updated often and built mainly from what the sensors see now, so it can react to a person stepping out. If the local costmap shows an obstacle that the global one does not, the controller may refuse to follow a path that the planner keeps proposing.
+
+Localisation errors show up here as well. If the robot thinks it is 30 cm to the left of where it is, every obstacle it sees is written 30 cm to the left, next to the walls of the saved map. Walls appear doubled and doorways narrow. Changing the inflation radius would hide the symptom and leave the cause.
+
+<Turn id="nav2:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A path is planned from what is known at the start. The sensors then report things the map does not have. The default Nav2 tree for going to a pose plans again about once a second while the controller follows the newest path. Close to the goal, it keeps the current path as long as that path is still clear.
+
+<Run file="nav2/02_drive.py" title="A box the plan did not know about" />
+
+<Walk n={5} src="nav2/box" caption="A box in the right room." steps={[
+  { say: 'The box is out of sensor range, so the plan goes straight to it.', alt: 'A path heading towards a box not yet seen.' },
+  { say: 'Once seen, it is added to the costmap with its margin, closing that corridor.', alt: 'The box shaded round.' },
+  { say: 'The next plan goes the long way, and the robot arrives.', alt: 'A longer path round to the goal.' },
+]} />
+
+The costmap is a memory, and memory can be wrong. A person who has walked away may still be in it if no sensor has looked there since. Then there may be no path, although the doorway is empty. A **recovery behaviour** is something to try when stuck.
+
+<Term name="Recovery behaviour">An action tried when navigation is stuck, such as clearing a costmap, waiting or backing up.</Term>
+
+<Walk n={6} src="nav2/ghost" caption="A box that is no longer there." steps={[
+  { say: 'The costmap still has a box across the doorway, so the planner fails.', alt: 'The doorway shaded, no path.' },
+  { say: 'Recovery: forget the remembered obstacles.', alt: 'The doorway open again.' },
+  { say: 'The plan succeeds. The sensors will add back anything really there.', alt: 'A path through the doorway to G.' },
+]} />
+
+<Predict q="The box really is in the doorway, and there is no other way. Will clearing the costmap help?">
+
+**No.** The sensors see the box again and put it back. After a few attempts the right thing is to report failure.
+
+</Predict>
+
+<Run file="nav2/03_recover.py" title="Recoveries, useful and useless" />
+
+The default tree clears the relevant costmap when planning or following fails, and if that is not enough it works through clearing, spinning, waiting and backing up, one each time round, with a limit of 6 retries. The model has only clearing and waiting, and its waiting changes nothing, since nothing in it moves.
+
+Spinning and backing up move the robot when it is already in trouble. A sensor that only looks forward cannot see behind.
+
+**Running the real thing.** These commands come from the Nav2 documentation and were **not run here**. They need Ubuntu with ROS 2 (on Windows, WSL, as in [shell and Linux](/lessons/shell-linux)). The documentation warns that the rolling version has no ready-made packages and must be built from source, so use a released ROS 2 version for this.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+sudo apt update
+sudo apt install ros-$ROS_DISTRO-navigation2 ros-$ROS_DISTRO-nav2-bringup
+ros2 launch nav2_bringup tb3_simulation_launch.py headless:=False
+```
+
+Put your version's name in place of `jazzy`. The first line sets up this terminal for ROS, which fills in `$ROS_DISTRO`; do it in every new terminal. The next two install packages on your machine. The last starts a simulated TurtleBot3 in [Gazebo](/lessons/gazebo) with a viewer, RViz. If the servers do not activate on their own, click "Startup" in RViz. Then press "2D Pose Estimate" to say roughly where the robot is, then "Navigation2 Goal" and click a destination.
+
+On a real robot the same buttons drive motors. **Before sending a goal to a real robot: test with the wheels off the ground, then in a clear space with people, pets and drops kept out, a speed limit set low, and a physical stop switch in your hand.** A costmap built from a flat laser scan does not show stairs going down, or things above or below the scanner's height.
+
+<Example k="3.1" title="How stale can it be?" problem="The tree plans once a second and the robot drives at 0.3 m/s. How far does it travel on an old plan, at most, between plans?" steps={[{ do: 'Time between plans', math: '1 s' }, { do: 'Distance', math: '0.3 × 1 = 0.3 m' }]} answer="About 30 cm. This is why the controller and the local costmap, which run much faster, handle what is close." />
+
+<Turn id="nav2:t3" />
+
+</Part>
+
+<Meet interview="“The robot says it cannot find a path through an open door. What do you check?” Look at the costmap in RViz. Then the radius or footprint and inflation, stale obstacles, whether the localisation has put the door in the wrong place, and whether the sensor sees the door frame or the floor as an obstacle." job="Change one setting at a time and keep the configuration file in version control with the reason for each change. Reproduce a failure in simulation or from recorded data before changing values on the robot, and measure the robot's real outline, including anything bolted on, instead of copying the radius from an example.">
+
+Nothing on this page was run with ROS 2 or Nav2. The lab and programs are a model that leaves out motion, sensor noise, the controller and timing.
+
+The safety advice on this page has not been checked against a source, so treat it as unverified and follow your robot maker's instructions first.
+
+</Meet>

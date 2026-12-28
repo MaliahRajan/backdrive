@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="80.0" y1="150.0" x2="230.0" y2="60.0"/>
+<line class="line" x1="230.0" y1="60.0" x2="400.0" y2="60.0"/>
+<line class="line" x1="400.0" y1="60.0" x2="560.0" y2="150.0"/>
+<line class="second" x1="80.0" y1="150.0" x2="560.0" y2="150.0"/>
+<text class="t-second" x="320.0" y="170.0" text-anchor="middle">match: same place</text>
+<circle class="box" cx="80.0" cy="150.0" r="18"/>
+<text x="80.0" y="154.0" text-anchor="middle">p0</text>
+<circle class="soft" cx="230.0" cy="60.0" r="18"/>
+<text x="230.0" y="64.0" text-anchor="middle">p1</text>
+<circle class="soft" cx="400.0" cy="60.0" r="18"/>
+<text x="400.0" y="64.0" text-anchor="middle">p2</text>
+<circle class="soft" cx="560.0" cy="150.0" r="18"/>
+<text x="560.0" y="154.0" text-anchor="middle">p3</text>
+<text class="dim" x="130.0" y="92.0" text-anchor="middle">odometry</text>
+<text class="dim" x="320.0" y="200.0" text-anchor="middle">the disagreement is shared out; p0 stays put</text>
+</svg>

@@ -1,0 +1,4 @@
+tree                    distance  battery flat
+battery first, reactive        5  False
+battery first, memory          4  True
+delivery first                 4  True

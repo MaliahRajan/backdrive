@@ -1,0 +1,5 @@
+false closure accepted, weight   1: map error   8.4 cm
+false closure accepted, weight  10: map error   8.4 cm
+false closure accepted, weight 100: map error   8.4 cm
+kept after checking: [(3, 23), (0, 26)]
+map error 0.8 cm, end error 0.1 cm

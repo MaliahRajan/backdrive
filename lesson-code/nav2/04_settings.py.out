@@ -1,0 +1,7 @@
+radius  inflation  result            squares  scraped
+     5  False      goal reached           22  True
+     5  True       goal reached           22  False
+    15  False      goal reached           22  False
+    15  True       goal reached           22  False
+    30  False      goal failed: no path      0  False
+    30  True       goal failed: no path      0  False

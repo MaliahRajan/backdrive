@@ -266,10 +266,10 @@ const modules: Omit<Module, 'lessons'>[] = [
   { id: 'manipulation', name: 'Manipulation', tint: '#EAD9E0', line: 'Pick things up and put them down.',
     outcome: 'You can plan a grasp, move an arm to it without collisions and recover when it fails.', topics: [
     ['Grasping', [
-      ['grippers', 'Grippers', 'Fingers, suction or soft pads, chosen by what you must hold.', 'force-speed-torque'],
+      ['grippers', 'Grippers', 'Fingers, suction or soft pads, chosen by what you must hold.', 'force-speed-torque contact-friction'],
       ['grasp-geometry', 'Grasp geometry', 'A grasp holds when friction can resist a push from any side.', 'grippers contact-friction'],
       ['grasp-detection', 'Grasp detection', 'Propose many grasps from what the camera sees and score them.', 'grasp-geometry point-clouds learned-detection'],
-      ['pick-place', 'Pick and place', 'Approach, grasp, lift, carry, set down, and check each step.', 'grippers inverse-geometry state-machines'],
+      ['pick-place', 'Pick and place', 'Approach, grasp, lift, carry, set down, and check each step.', 'grippers inverse-geometry state-machines python-numpy'],
     ]],
     ['Arms at work', [
       ['force-impedance', 'Force and impedance', 'Choose how stiff the arm feels instead of exactly where it is.', 'gravity-compensation force-touch'],

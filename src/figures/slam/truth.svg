@@ -1,0 +1,583 @@
+<svg viewBox="0 0 640 404" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="80" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="100" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="120" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="140" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="160" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="180" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="200" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="220" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="240" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="260" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="280" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="300" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="340" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="360" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="380" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="400" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="420" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="440" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="480" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="500" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="520" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="20" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="240" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="260" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="280" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="440" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="480" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="500" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="520" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="40" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="440" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="480" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="500" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="520" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="60" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="440" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="480" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="500" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="520" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="80" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="100" width="20" height="20" rx="0"/>
+<rect class="box" x="160" y="100" width="20" height="20" rx="0"/>
+<rect class="box" x="180" y="100" width="20" height="20" rx="0"/>
+<rect class="box" x="200" y="100" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="100" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="100" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="120" width="20" height="20" rx="0"/>
+<rect class="box" x="160" y="120" width="20" height="20" rx="0"/>
+<rect class="box" x="180" y="120" width="20" height="20" rx="0"/>
+<rect class="box" x="200" y="120" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="120" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="120" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="140" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="140" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="140" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="160" width="20" height="20" rx="0"/>
+<rect class="box" x="400" y="160" width="20" height="20" rx="0"/>
+<rect class="box" x="420" y="160" width="20" height="20" rx="0"/>
+<rect class="box" x="440" y="160" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="160" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="160" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="180" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="180" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="180" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="200" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="200" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="200" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="220" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="220" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="220" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="220" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="240" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="240" width="20" height="20" rx="0"/>
+<rect class="box" x="400" y="240" width="20" height="20" rx="0"/>
+<rect class="box" x="420" y="240" width="20" height="20" rx="0"/>
+<rect class="box" x="440" y="240" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="240" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="240" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="140" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="160" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="180" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="200" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="220" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="260" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="140" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="160" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="180" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="200" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="220" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="280" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="300" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="300" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="300" width="20" height="20" rx="0"/>
+<rect class="box" x="80" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="100" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="120" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="140" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="160" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="180" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="200" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="220" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="240" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="260" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="280" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="300" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="320" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="340" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="360" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="380" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="400" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="420" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="440" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="460" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="480" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="500" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="520" y="320" width="20" height="20" rx="0"/>
+<rect class="box" x="540" y="320" width="20" height="20" rx="0"/>
+<path class="line" d="M150.0 190.0 L190.0 190.0 L230.0 190.0 L270.0 190.0 L310.0 190.0 L350.0 190.0 L370.0 210.0 L370.0 250.0 L370.0 290.0 L410.0 290.0 L450.0 290.0 L490.0 290.0 L510.0 270.0 L510.0 230.0 L510.0 190.0 L510.0 150.0 L490.0 130.0 L450.0 130.0 L410.0 130.0 L370.0 130.0 L370.0 170.0 L350.0 190.0 L310.0 190.0 L270.0 190.0 L230.0 190.0 L190.0 190.0 L150.0 190.0"/>
+<circle class="fill-accent" cx="321.8" cy="264.7" r="2.2"/>
+<circle class="fill-accent" cx="218.4" cy="260.9" r="2.2"/>
+<circle class="fill-accent" cx="177.1" cy="258.8" r="2.2"/>
+<circle class="fill-accent" cx="148.8" cy="259.3" r="2.2"/>
+<circle class="fill-accent" cx="99.9" cy="305.2" r="2.2"/>
+<circle class="fill-accent" cx="98.8" cy="239.4" r="2.2"/>
+<circle class="fill-accent" cx="98.0" cy="210.5" r="2.2"/>
+<circle class="fill-accent" cx="96.4" cy="189.1" r="2.2"/>
+<circle class="fill-accent" cx="102.4" cy="169.3" r="2.2"/>
+<circle class="fill-accent" cx="100.1" cy="138.3" r="2.2"/>
+<circle class="fill-accent" cx="100.8" cy="65.0" r="2.2"/>
+<circle class="fill-accent" cx="152.7" cy="38.1" r="2.2"/>
+<circle class="fill-accent" cx="174.1" cy="134.6" r="2.2"/>
+<circle class="fill-accent" cx="200.4" cy="141.4" r="2.2"/>
+<circle class="fill-accent" cx="318.6" cy="123.6" r="2.2"/>
+<circle class="fill-accent" cx="319.2" cy="246.2" r="2.2"/>
+<circle class="fill-accent" cx="316.4" cy="320.9" r="2.2"/>
+<circle class="fill-accent" cx="217.1" cy="258.7" r="2.2"/>
+<circle class="fill-accent" cx="188.7" cy="263.6" r="2.2"/>
+<circle class="fill-accent" cx="159.9" cy="259.3" r="2.2"/>
+<circle class="fill-accent" cx="97.6" cy="279.2" r="2.2"/>
+<circle class="fill-accent" cx="99.3" cy="225.7" r="2.2"/>
+<circle class="fill-accent" cx="100.2" cy="188.4" r="2.2"/>
+<circle class="fill-accent" cx="97.0" cy="149.6" r="2.2"/>
+<circle class="fill-accent" cx="97.9" cy="94.6" r="2.2"/>
+<circle class="fill-accent" cx="169.2" cy="137.1" r="2.2"/>
+<circle class="fill-accent" cx="190.9" cy="139.0" r="2.2"/>
+<circle class="fill-accent" cx="212.7" cy="137.7" r="2.2"/>
+<circle class="fill-accent" cx="321.5" cy="63.1" r="2.2"/>
+<circle class="fill-accent" cx="319.0" cy="139.2" r="2.2"/>
+<circle class="fill-accent" cx="464.9" cy="194.1" r="2.2"/>
+<circle class="fill-accent" cx="322.3" cy="230.1" r="2.2"/>
+<circle class="fill-accent" cx="320.0" cy="283.2" r="2.2"/>
+<circle class="fill-accent" cx="281.0" cy="319.6" r="2.2"/>
+<circle class="fill-accent" cx="228.8" cy="261.1" r="2.2"/>
+<circle class="fill-accent" cx="199.7" cy="259.6" r="2.2"/>
+<circle class="fill-accent" cx="155.0" cy="262.5" r="2.2"/>
+<circle class="fill-accent" cx="97.1" cy="242.4" r="2.2"/>
+<circle class="fill-accent" cx="94.3" cy="187.6" r="2.2"/>
+<circle class="fill-accent" cx="99.3" cy="133.2" r="2.2"/>
+<circle class="fill-accent" cx="179.4" cy="137.6" r="2.2"/>
+<circle class="fill-accent" cx="209.3" cy="137.4" r="2.2"/>
+<circle class="fill-accent" cx="232.6" cy="38.4" r="2.2"/>
+<circle class="fill-accent" cx="286.7" cy="59.5" r="2.2"/>
+<circle class="fill-accent" cx="318.3" cy="104.7" r="2.2"/>
+<circle class="fill-accent" cx="323.6" cy="153.1" r="2.2"/>
+<circle class="fill-accent" cx="461.6" cy="193.3" r="2.2"/>
+<circle class="fill-accent" cx="340.1" cy="220.5" r="2.2"/>
+<circle class="fill-accent" cx="320.9" cy="242.7" r="2.2"/>
+<circle class="fill-accent" cx="320.6" cy="318.3" r="2.2"/>
+<circle class="fill-accent" cx="267.7" cy="322.0" r="2.2"/>
+<circle class="fill-accent" cx="238.9" cy="261.6" r="2.2"/>
+<circle class="fill-accent" cx="198.2" cy="259.3" r="2.2"/>
+<circle class="fill-accent" cx="99.6" cy="257.1" r="2.2"/>
+<circle class="fill-accent" cx="101.4" cy="187.1" r="2.2"/>
+<circle class="fill-accent" cx="99.6" cy="115.9" r="2.2"/>
+<circle class="fill-accent" cx="218.4" cy="136.6" r="2.2"/>
+<circle class="fill-accent" cx="210.6" cy="39.2" r="2.2"/>
+<circle class="fill-accent" cx="272.3" cy="59.2" r="2.2"/>
+<circle class="fill-accent" cx="318.8" cy="77.7" r="2.2"/>
+<circle class="fill-accent" cx="320.5" cy="141.2" r="2.2"/>
+<circle class="fill-accent" cx="500.3" cy="99.3" r="2.2"/>
+<circle class="fill-accent" cx="459.9" cy="192.6" r="2.2"/>
+<circle class="fill-accent" cx="423.0" cy="239.1" r="2.2"/>
+<circle class="fill-accent" cx="343.7" cy="224.8" r="2.2"/>
+<circle class="fill-accent" cx="322.0" cy="220.4" r="2.2"/>
+<circle class="fill-accent" cx="307.7" cy="321.1" r="2.2"/>
+<circle class="fill-accent" cx="253.9" cy="319.0" r="2.2"/>
+<circle class="fill-accent" cx="236.6" cy="260.9" r="2.2"/>
+<circle class="fill-accent" cx="98.4" cy="273.3" r="2.2"/>
+<circle class="fill-accent" cx="97.3" cy="186.3" r="2.2"/>
+<circle class="fill-accent" cx="195.8" cy="140.4" r="2.2"/>
+<circle class="fill-accent" cx="163.7" cy="38.5" r="2.2"/>
+<circle class="fill-accent" cx="259.7" cy="62.3" r="2.2"/>
+<circle class="fill-accent" cx="312.7" cy="34.0" r="2.2"/>
+<circle class="fill-accent" cx="323.3" cy="159.4" r="2.2"/>
+<circle class="fill-accent" cx="441.8" cy="62.7" r="2.2"/>
+<circle class="fill-accent" cx="535.1" cy="101.3" r="2.2"/>
+<circle class="fill-accent" cx="462.0" cy="192.0" r="2.2"/>
+<circle class="fill-accent" cx="459.5" cy="237.6" r="2.2"/>
+<circle class="fill-accent" cx="401.3" cy="243.1" r="2.2"/>
+<circle class="fill-accent" cx="401.0" cy="319.4" r="2.2"/>
+<circle class="fill-accent" cx="347.7" cy="319.8" r="2.2"/>
+<circle class="fill-accent" cx="336.3" cy="221.6" r="2.2"/>
+<circle class="fill-accent" cx="241.5" cy="294.7" r="2.2"/>
+<circle class="fill-accent" cx="169.8" cy="261.0" r="2.2"/>
+<circle class="fill-accent" cx="221.3" cy="134.0" r="2.2"/>
+<circle class="fill-accent" cx="320.2" cy="159.1" r="2.2"/>
+<circle class="fill-accent" cx="337.0" cy="157.0" r="2.2"/>
+<circle class="fill-accent" cx="352.7" cy="37.2" r="2.2"/>
+<circle class="fill-accent" cx="415.4" cy="39.7" r="2.2"/>
+<circle class="fill-accent" cx="446.0" cy="97.3" r="2.2"/>
+<circle class="fill-accent" cx="401.7" cy="169.7" r="2.2"/>
+<circle class="fill-accent" cx="462.8" cy="211.6" r="2.2"/>
+<circle class="fill-accent" cx="439.4" cy="240.2" r="2.2"/>
+<circle class="fill-accent" cx="402.6" cy="243.7" r="2.2"/>
+<circle class="fill-accent" cx="415.4" cy="325.3" r="2.2"/>
+<circle class="fill-accent" cx="368.0" cy="324.6" r="2.2"/>
+<circle class="fill-accent" cx="340.3" cy="278.2" r="2.2"/>
+<circle class="fill-accent" cx="339.6" cy="239.4" r="2.2"/>
+<circle class="fill-accent" cx="336.3" cy="223.3" r="2.2"/>
+<circle class="fill-accent" cx="208.4" cy="139.7" r="2.2"/>
+<circle class="fill-accent" cx="319.4" cy="157.6" r="2.2"/>
+<circle class="fill-accent" cx="338.5" cy="130.0" r="2.2"/>
+<circle class="fill-accent" cx="373.0" cy="37.1" r="2.2"/>
+<circle class="fill-accent" cx="439.2" cy="50.9" r="2.2"/>
+<circle class="fill-accent" cx="402.0" cy="179.1" r="2.2"/>
+<circle class="fill-accent" cx="447.2" cy="179.6" r="2.2"/>
+<circle class="fill-accent" cx="400.5" cy="250.5" r="2.2"/>
+<circle class="fill-accent" cx="531.9" cy="320.4" r="2.2"/>
+<circle class="fill-accent" cx="437.1" cy="319.5" r="2.2"/>
+<circle class="fill-accent" cx="397.6" cy="320.0" r="2.2"/>
+<circle class="fill-accent" cx="368.7" cy="322.7" r="2.2"/>
+<circle class="fill-accent" cx="338.4" cy="322.7" r="2.2"/>
+<circle class="fill-accent" cx="341.4" cy="277.6" r="2.2"/>
+<circle class="fill-accent" cx="339.2" cy="262.2" r="2.2"/>
+<circle class="fill-accent" cx="340.6" cy="249.5" r="2.2"/>
+<circle class="fill-accent" cx="340.8" cy="237.3" r="2.2"/>
+<circle class="fill-accent" cx="334.1" cy="159.0" r="2.2"/>
+<circle class="fill-accent" cx="373.7" cy="38.2" r="2.2"/>
+<circle class="fill-accent" cx="400.5" cy="179.9" r="2.2"/>
+<circle class="fill-accent" cx="441.5" cy="180.9" r="2.2"/>
+<circle class="fill-accent" cx="462.4" cy="213.6" r="2.2"/>
+<circle class="fill-accent" cx="542.9" cy="293.0" r="2.2"/>
+<circle class="fill-accent" cx="440.6" cy="320.7" r="2.2"/>
+<circle class="fill-accent" cx="400.1" cy="321.2" r="2.2"/>
+<circle class="fill-accent" cx="381.3" cy="318.7" r="2.2"/>
+<circle class="fill-accent" cx="369.5" cy="320.5" r="2.2"/>
+<circle class="fill-accent" cx="356.9" cy="320.1" r="2.2"/>
+<circle class="fill-accent" cx="341.7" cy="317.4" r="2.2"/>
+<circle class="fill-accent" cx="335.1" cy="303.7" r="2.2"/>
+<circle class="fill-accent" cx="335.4" cy="289.4" r="2.2"/>
+<circle class="fill-accent" cx="338.5" cy="276.3" r="2.2"/>
+<circle class="fill-accent" cx="335.6" cy="254.3" r="2.2"/>
+<circle class="fill-accent" cx="278.7" cy="58.1" r="2.2"/>
+<circle class="fill-accent" cx="419.3" cy="176.6" r="2.2"/>
+<circle class="fill-accent" cx="402.4" cy="258.7" r="2.2"/>
+<circle class="fill-accent" cx="444.1" cy="260.8" r="2.2"/>
+<circle class="fill-accent" cx="546.1" cy="292.4" r="2.2"/>
+<circle class="fill-accent" cx="480.8" cy="320.8" r="2.2"/>
+<circle class="fill-accent" cx="441.3" cy="322.4" r="2.2"/>
+<circle class="fill-accent" cx="422.5" cy="321.7" r="2.2"/>
+<circle class="fill-accent" cx="409.4" cy="322.7" r="2.2"/>
+<circle class="fill-accent" cx="395.9" cy="322.3" r="2.2"/>
+<circle class="fill-accent" cx="380.8" cy="318.2" r="2.2"/>
+<circle class="fill-accent" cx="336.1" cy="319.1" r="2.2"/>
+<circle class="fill-accent" cx="341.2" cy="288.8" r="2.2"/>
+<circle class="fill-accent" cx="340.6" cy="259.8" r="2.2"/>
+<circle class="fill-accent" cx="340.6" cy="113.9" r="2.2"/>
+<circle class="fill-accent" cx="410.6" cy="258.4" r="2.2"/>
+<circle class="fill-accent" cx="422.6" cy="261.1" r="2.2"/>
+<circle class="fill-accent" cx="443.9" cy="257.3" r="2.2"/>
+<circle class="fill-accent" cx="538.2" cy="239.5" r="2.2"/>
+<circle class="fill-accent" cx="541.3" cy="291.6" r="2.2"/>
+<circle class="fill-accent" cx="520.4" cy="320.6" r="2.2"/>
+<circle class="fill-accent" cx="480.9" cy="322.0" r="2.2"/>
+<circle class="fill-accent" cx="463.0" cy="323.0" r="2.2"/>
+<circle class="fill-accent" cx="449.4" cy="323.4" r="2.2"/>
+<circle class="fill-accent" cx="434.7" cy="325.3" r="2.2"/>
+<circle class="fill-accent" cx="418.1" cy="320.8" r="2.2"/>
+<circle class="fill-accent" cx="373.5" cy="320.1" r="2.2"/>
+<circle class="fill-accent" cx="340.7" cy="288.1" r="2.2"/>
+<circle class="fill-accent" cx="336.5" cy="240.7" r="2.2"/>
+<circle class="fill-accent" cx="420.3" cy="259.3" r="2.2"/>
+<circle class="fill-accent" cx="437.2" cy="257.6" r="2.2"/>
+<circle class="fill-accent" cx="450.6" cy="256.0" r="2.2"/>
+<circle class="fill-accent" cx="463.0" cy="260.0" r="2.2"/>
+<circle class="fill-accent" cx="542.4" cy="200.7" r="2.2"/>
+<circle class="fill-accent" cx="539.0" cy="255.0" r="2.2"/>
+<circle class="fill-accent" cx="540.7" cy="290.9" r="2.2"/>
+<circle class="fill-accent" cx="538.0" cy="310.9" r="2.2"/>
+<circle class="fill-accent" cx="520.3" cy="321.4" r="2.2"/>
+<circle class="fill-accent" cx="501.5" cy="319.2" r="2.2"/>
+<circle class="fill-accent" cx="489.5" cy="320.7" r="2.2"/>
+<circle class="fill-accent" cx="476.5" cy="321.0" r="2.2"/>
+<circle class="fill-accent" cx="457.4" cy="321.5" r="2.2"/>
+<circle class="fill-accent" cx="413.6" cy="320.1" r="2.2"/>
+<circle class="fill-accent" cx="336.4" cy="287.3" r="2.2"/>
+<circle class="fill-accent" cx="416.7" cy="258.1" r="2.2"/>
+<circle class="fill-accent" cx="461.1" cy="260.0" r="2.2"/>
+<circle class="fill-accent" cx="477.3" cy="257.8" r="2.2"/>
+<circle class="fill-accent" cx="493.4" cy="95.2" r="2.2"/>
+<circle class="fill-accent" cx="540.4" cy="174.0" r="2.2"/>
+<circle class="fill-accent" cx="538.9" cy="242.7" r="2.2"/>
+<circle class="fill-accent" cx="539.2" cy="270.6" r="2.2"/>
+<circle class="fill-accent" cx="543.4" cy="270.6" r="2.2"/>
+<circle class="fill-accent" cx="542.4" cy="284.1" r="2.2"/>
+<circle class="fill-accent" cx="540.6" cy="301.7" r="2.2"/>
+<circle class="fill-accent" cx="529.2" cy="318.8" r="2.2"/>
+<circle class="fill-accent" cx="509.1" cy="322.9" r="2.2"/>
+<circle class="fill-accent" cx="487.5" cy="321.6" r="2.2"/>
+<circle class="fill-accent" cx="460.5" cy="317.8" r="2.2"/>
+<circle class="fill-accent" cx="380.1" cy="321.2" r="2.2"/>
+<circle class="fill-accent" cx="337.5" cy="267.0" r="2.2"/>
+<circle class="fill-accent" cx="478.9" cy="256.5" r="2.2"/>
+<circle class="fill-accent" cx="480.0" cy="238.9" r="2.2"/>
+<circle class="fill-accent" cx="481.5" cy="197.8" r="2.2"/>
+<circle class="fill-accent" cx="513.0" cy="99.7" r="2.2"/>
+<circle class="fill-accent" cx="540.2" cy="200.5" r="2.2"/>
+<circle class="fill-accent" cx="539.2" cy="241.8" r="2.2"/>
+<circle class="fill-accent" cx="541.2" cy="257.7" r="2.2"/>
+<circle class="fill-accent" cx="540.7" cy="230.5" r="2.2"/>
+<circle class="fill-accent" cx="542.7" cy="244.2" r="2.2"/>
+<circle class="fill-accent" cx="540.4" cy="261.5" r="2.2"/>
+<circle class="fill-accent" cx="540.3" cy="306.8" r="2.2"/>
+<circle class="fill-accent" cx="508.4" cy="321.9" r="2.2"/>
+<circle class="fill-accent" cx="472.0" cy="317.4" r="2.2"/>
+<circle class="fill-accent" cx="478.4" cy="260.5" r="2.2"/>
+<circle class="fill-accent" cx="477.2" cy="242.9" r="2.2"/>
+<circle class="fill-accent" cx="477.2" cy="229.4" r="2.2"/>
+<circle class="fill-accent" cx="481.1" cy="217.5" r="2.2"/>
+<circle class="fill-accent" cx="480.2" cy="199.1" r="2.2"/>
+<circle class="fill-accent" cx="459.1" cy="100.8" r="2.2"/>
+<circle class="fill-accent" cx="512.4" cy="94.3" r="2.2"/>
+<circle class="fill-accent" cx="540.2" cy="160.7" r="2.2"/>
+<circle class="fill-accent" cx="541.6" cy="199.5" r="2.2"/>
+<circle class="fill-accent" cx="544.2" cy="216.5" r="2.2"/>
+<circle class="fill-accent" cx="542.7" cy="190.6" r="2.2"/>
+<circle class="fill-accent" cx="537.5" cy="201.9" r="2.2"/>
+<circle class="fill-accent" cx="543.6" cy="224.8" r="2.2"/>
+<circle class="fill-accent" cx="541.3" cy="269.5" r="2.2"/>
+<circle class="fill-accent" cx="507.6" cy="326.5" r="2.2"/>
+<circle class="fill-accent" cx="479.2" cy="260.8" r="2.2"/>
+<circle class="fill-accent" cx="479.3" cy="219.6" r="2.2"/>
+<circle class="fill-accent" cx="477.1" cy="203.0" r="2.2"/>
+<circle class="fill-accent" cx="476.6" cy="189.4" r="2.2"/>
+<circle class="fill-accent" cx="478.2" cy="176.2" r="2.2"/>
+<circle class="fill-accent" cx="365.0" cy="39.9" r="2.2"/>
+<circle class="fill-accent" cx="473.6" cy="97.5" r="2.2"/>
+<circle class="fill-accent" cx="511.7" cy="95.3" r="2.2"/>
+<circle class="fill-accent" cx="540.0" cy="121.1" r="2.2"/>
+<circle class="fill-accent" cx="539.9" cy="161.1" r="2.2"/>
+<circle class="fill-accent" cx="543.8" cy="176.7" r="2.2"/>
+<circle class="fill-accent" cx="537.8" cy="150.5" r="2.2"/>
+<circle class="fill-accent" cx="542.6" cy="164.2" r="2.2"/>
+<circle class="fill-accent" cx="542.1" cy="183.2" r="2.2"/>
+<circle class="fill-accent" cx="538.7" cy="222.8" r="2.2"/>
+<circle class="fill-accent" cx="507.0" cy="324.2" r="2.2"/>
+<circle class="fill-accent" cx="481.1" cy="216.6" r="2.2"/>
+<circle class="fill-accent" cx="483.3" cy="175.8" r="2.2"/>
+<circle class="fill-accent" cx="479.7" cy="161.9" r="2.2"/>
+<circle class="fill-accent" cx="337.0" cy="147.0" r="2.2"/>
+<circle class="fill-accent" cx="336.8" cy="74.7" r="2.2"/>
+<circle class="fill-accent" cx="462.3" cy="100.6" r="2.2"/>
+<circle class="fill-accent" cx="490.0" cy="99.1" r="2.2"/>
+<circle class="fill-accent" cx="510.9" cy="98.2" r="2.2"/>
+<circle class="fill-accent" cx="531.0" cy="101.6" r="2.2"/>
+<circle class="fill-accent" cx="540.6" cy="120.5" r="2.2"/>
+<circle class="fill-accent" cx="538.6" cy="138.7" r="2.2"/>
+<circle class="fill-accent" cx="547.9" cy="131.0" r="2.2"/>
+<circle class="fill-accent" cx="539.6" cy="151.6" r="2.2"/>
+<circle class="fill-accent" cx="541.1" cy="182.9" r="2.2"/>
+<circle class="fill-accent" cx="539.3" cy="255.1" r="2.2"/>
+<circle class="fill-accent" cx="486.7" cy="321.0" r="2.2"/>
+<circle class="fill-accent" cx="476.7" cy="160.6" r="2.2"/>
+<circle class="fill-accent" cx="459.4" cy="159.5" r="2.2"/>
+<circle class="fill-accent" cx="417.0" cy="158.8" r="2.2"/>
+<circle class="fill-accent" cx="341.8" cy="127.4" r="2.2"/>
+<circle class="fill-accent" cx="336.8" cy="63.4" r="2.2"/>
+<circle class="fill-accent" cx="460.0" cy="99.0" r="2.2"/>
+<circle class="fill-accent" cx="477.9" cy="99.3" r="2.2"/>
+<circle class="fill-accent" cx="490.6" cy="97.4" r="2.2"/>
+<circle class="fill-accent" cx="503.5" cy="99.1" r="2.2"/>
+<circle class="fill-accent" cx="521.4" cy="99.7" r="2.2"/>
+<circle class="fill-accent" cx="538.1" cy="111.1" r="2.2"/>
+<circle class="fill-accent" cx="539.9" cy="131.6" r="2.2"/>
+<circle class="fill-accent" cx="540.9" cy="169.5" r="2.2"/>
+<circle class="fill-accent" cx="482.3" cy="163.4" r="2.2"/>
+<circle class="fill-accent" cx="462.6" cy="161.9" r="2.2"/>
+<circle class="fill-accent" cx="449.4" cy="162.6" r="2.2"/>
+<circle class="fill-accent" cx="436.6" cy="160.8" r="2.2"/>
+<circle class="fill-accent" cx="418.7" cy="160.3" r="2.2"/>
+<circle class="fill-accent" cx="340.6" cy="128.1" r="2.2"/>
+<circle class="fill-accent" cx="339.9" cy="82.1" r="2.2"/>
+<circle class="fill-accent" cx="362.7" cy="39.6" r="2.2"/>
+<circle class="fill-accent" cx="414.0" cy="38.6" r="2.2"/>
+<circle class="fill-accent" cx="450.6" cy="96.4" r="2.2"/>
+<circle class="fill-accent" cx="463.6" cy="98.7" r="2.2"/>
+<circle class="fill-accent" cx="480.5" cy="100.6" r="2.2"/>
+<circle class="fill-accent" cx="526.2" cy="100.0" r="2.2"/>
+<circle class="fill-accent" cx="541.4" cy="132.3" r="2.2"/>
+<circle class="fill-accent" cx="480.3" cy="160.6" r="2.2"/>
+<circle class="fill-accent" cx="439.4" cy="160.4" r="2.2"/>
+<circle class="fill-accent" cx="422.2" cy="161.0" r="2.2"/>
+<circle class="fill-accent" cx="409.4" cy="163.2" r="2.2"/>
+<circle class="fill-accent" cx="338.6" cy="294.3" r="2.2"/>
+<circle class="fill-accent" cx="238.6" cy="295.5" r="2.2"/>
+<circle class="fill-accent" cx="336.9" cy="158.8" r="2.2"/>
+<circle class="fill-accent" cx="336.0" cy="128.7" r="2.2"/>
+<circle class="fill-accent" cx="340.1" cy="99.6" r="2.2"/>
+<circle class="fill-accent" cx="336.1" cy="53.5" r="2.2"/>
+<circle class="fill-accent" cx="375.2" cy="41.5" r="2.2"/>
+<circle class="fill-accent" cx="411.6" cy="39.2" r="2.2"/>
+<circle class="fill-accent" cx="440.4" cy="60.0" r="2.2"/>
+<circle class="fill-accent" cx="440.5" cy="100.6" r="2.2"/>
+<circle class="fill-accent" cx="485.6" cy="100.2" r="2.2"/>
+<circle class="fill-accent" cx="542.3" cy="133.0" r="2.2"/>
+<circle class="fill-accent" cx="437.4" cy="159.3" r="2.2"/>
+<circle class="fill-accent" cx="401.9" cy="163.1" r="2.2"/>
+<circle class="fill-accent" cx="413.3" cy="239.8" r="2.2"/>
+<circle class="fill-accent" cx="366.7" cy="321.6" r="2.2"/>
+<circle class="fill-accent" cx="330.9" cy="220.0" r="2.2"/>
+<circle class="fill-accent" cx="339.6" cy="159.4" r="2.2"/>
+<circle class="fill-accent" cx="339.1" cy="142.2" r="2.2"/>
+<circle class="fill-accent" cx="339.5" cy="129.5" r="2.2"/>
+<circle class="fill-accent" cx="338.3" cy="116.2" r="2.2"/>
+<circle class="fill-accent" cx="338.9" cy="97.8" r="2.2"/>
+<circle class="fill-accent" cx="341.0" cy="56.4" r="2.2"/>
+<circle class="fill-accent" cx="371.6" cy="38.6" r="2.2"/>
+<circle class="fill-accent" cx="410.8" cy="36.1" r="2.2"/>
+<circle class="fill-accent" cx="441.3" cy="61.2" r="2.2"/>
+<circle class="fill-accent" cx="446.4" cy="99.9" r="2.2"/>
+<circle class="fill-accent" cx="400.6" cy="170.5" r="2.2"/>
+<circle class="fill-accent" cx="462.6" cy="210.3" r="2.2"/>
+<circle class="fill-accent" cx="437.5" cy="239.9" r="2.2"/>
+<circle class="fill-accent" cx="399.6" cy="245.2" r="2.2"/>
+<circle class="fill-accent" cx="367.4" cy="321.1" r="2.2"/>
+<circle class="fill-accent" cx="339.3" cy="240.6" r="2.2"/>
+<circle class="fill-accent" cx="238.1" cy="297.3" r="2.2"/>
+<circle class="fill-accent" cx="140.3" cy="260.5" r="2.2"/>
+<circle class="fill-accent" cx="341.5" cy="157.6" r="2.2"/>
+<circle class="fill-accent" cx="337.9" cy="136.7" r="2.2"/>
+<circle class="fill-accent" cx="340.7" cy="95.6" r="2.2"/>
+<circle class="fill-accent" cx="372.3" cy="37.9" r="2.2"/>
+<circle class="fill-accent" cx="426.8" cy="39.3" r="2.2"/>
+<circle class="fill-accent" cx="444.8" cy="97.8" r="2.2"/>
+<circle class="fill-accent" cx="538.9" cy="103.5" r="2.2"/>
+<circle class="fill-accent" cx="460.9" cy="191.9" r="2.2"/>
+<circle class="fill-accent" cx="458.7" cy="237.3" r="2.2"/>
+<circle class="fill-accent" cx="401.1" cy="242.9" r="2.2"/>
+<circle class="fill-accent" cx="401.2" cy="320.0" r="2.2"/>
+<circle class="fill-accent" cx="347.7" cy="321.4" r="2.2"/>
+<circle class="fill-accent" cx="335.9" cy="222.4" r="2.2"/>
+<circle class="fill-accent" cx="241.3" cy="295.0" r="2.2"/>
+<circle class="fill-accent" cx="172.4" cy="260.0" r="2.2"/>
+<circle class="fill-accent" cx="221.4" cy="134.1" r="2.2"/>
+<circle class="fill-accent" cx="318.7" cy="157.6" r="2.2"/>
+<circle class="fill-accent" cx="337.1" cy="157.3" r="2.2"/>
+<circle class="fill-accent" cx="352.6" cy="39.2" r="2.2"/>
+<circle class="fill-accent" cx="414.7" cy="41.2" r="2.2"/>
+<circle class="fill-accent" cx="442.5" cy="100.7" r="2.2"/>
+<circle class="fill-accent" cx="401.4" cy="169.8" r="2.2"/>
+<circle class="fill-accent" cx="458.1" cy="192.6" r="2.2"/>
+<circle class="fill-accent" cx="427.7" cy="241.2" r="2.2"/>
+<circle class="fill-accent" cx="338.5" cy="219.6" r="2.2"/>
+<circle class="fill-accent" cx="323.3" cy="223.7" r="2.2"/>
+<circle class="fill-accent" cx="307.7" cy="323.4" r="2.2"/>
+<circle class="fill-accent" cx="252.8" cy="321.5" r="2.2"/>
+<circle class="fill-accent" cx="235.4" cy="262.0" r="2.2"/>
+<circle class="fill-accent" cx="99.6" cy="272.9" r="2.2"/>
+<circle class="fill-accent" cx="99.9" cy="186.3" r="2.2"/>
+<circle class="fill-accent" cx="194.7" cy="139.9" r="2.2"/>
+<circle class="fill-accent" cx="161.3" cy="36.0" r="2.2"/>
+<circle class="fill-accent" cx="258.0" cy="58.0" r="2.2"/>
+<circle class="fill-accent" cx="312.7" cy="37.2" r="2.2"/>
+<circle class="fill-accent" cx="324.1" cy="157.6" r="2.2"/>
+<circle class="fill-accent" cx="440.3" cy="64.1" r="2.2"/>
+<circle class="fill-accent" cx="542.4" cy="98.5" r="2.2"/>
+<circle class="fill-accent" cx="456.9" cy="193.3" r="2.2"/>
+<circle class="fill-accent" cx="340.7" cy="220.7" r="2.2"/>
+<circle class="fill-accent" cx="320.9" cy="242.7" r="2.2"/>
+<circle class="fill-accent" cx="321.2" cy="320.0" r="2.2"/>
+<circle class="fill-accent" cx="267.7" cy="324.3" r="2.2"/>
+<circle class="fill-accent" cx="239.4" cy="260.4" r="2.2"/>
+<circle class="fill-accent" cx="193.3" cy="264.1" r="2.2"/>
+<circle class="fill-accent" cx="97.7" cy="257.9" r="2.2"/>
+<circle class="fill-accent" cx="101.5" cy="187.1" r="2.2"/>
+<circle class="fill-accent" cx="99.1" cy="115.7" r="2.2"/>
+<circle class="fill-accent" cx="220.1" cy="138.3" r="2.2"/>
+<circle class="fill-accent" cx="209.4" cy="36.1" r="2.2"/>
+<circle class="fill-accent" cx="272.3" cy="57.2" r="2.2"/>
+<circle class="fill-accent" cx="321.7" cy="71.1" r="2.2"/>
+<circle class="fill-accent" cx="320.6" cy="141.1" r="2.2"/>
+<circle class="fill-accent" cx="501.9" cy="98.6" r="2.2"/>
+<circle class="fill-accent" cx="464.1" cy="194.1" r="2.2"/>
+<circle class="fill-accent" cx="322.7" cy="230.3" r="2.2"/>
+<circle class="fill-accent" cx="318.5" cy="281.7" r="2.2"/>
+<circle class="fill-accent" cx="280.2" cy="317.5" r="2.2"/>
+<circle class="fill-accent" cx="228.8" cy="260.9" r="2.2"/>
+<circle class="fill-accent" cx="198.9" cy="261.6" r="2.2"/>
+<circle class="fill-accent" cx="157.6" cy="259.9" r="2.2"/>
+<circle class="fill-accent" cx="99.3" cy="241.5" r="2.2"/>
+<circle class="fill-accent" cx="99.7" cy="187.7" r="2.2"/>
+<circle class="fill-accent" cx="102.8" cy="134.7" r="2.2"/>
+<circle class="fill-accent" cx="180.0" cy="138.2" r="2.2"/>
+<circle class="fill-accent" cx="209.6" cy="138.3" r="2.2"/>
+<circle class="fill-accent" cx="232.6" cy="42.1" r="2.2"/>
+<circle class="fill-accent" cx="286.2" cy="60.8" r="2.2"/>
+<circle class="fill-accent" cx="321.5" cy="101.6" r="2.2"/>
+<circle class="fill-accent" cx="321.8" cy="153.8" r="2.2"/>
+<circle class="fill-accent" cx="316.6" cy="245.1" r="2.2"/>
+<circle class="fill-accent" cx="318.8" cy="323.3" r="2.2"/>
+<circle class="fill-accent" cx="218.1" cy="261.3" r="2.2"/>
+<circle class="fill-accent" cx="188.7" cy="265.5" r="2.2"/>
+<circle class="fill-accent" cx="160.0" cy="259.1" r="2.2"/>
+<circle class="fill-accent" cx="97.9" cy="278.9" r="2.2"/>
+<circle class="fill-accent" cx="97.8" cy="226.3" r="2.2"/>
+<circle class="fill-accent" cx="94.7" cy="188.3" r="2.2"/>
+<circle class="fill-accent" cx="98.7" cy="150.3" r="2.2"/>
+<circle class="fill-accent" cx="100.4" cy="97.2" r="2.2"/>
+<circle class="fill-accent" cx="169.5" cy="138.1" r="2.2"/>
+<circle class="fill-accent" cx="190.9" cy="139.7" r="2.2"/>
+<circle class="fill-accent" cx="213.6" cy="135.6" r="2.2"/>
+<circle class="fill-accent" cx="319.6" cy="64.9" r="2.2"/>
+<circle class="fill-accent" cx="319.8" cy="138.9" r="2.2"/>
+<circle class="fill-accent" cx="320.5" cy="264.2" r="2.2"/>
+<circle class="fill-accent" cx="221.7" cy="264.3" r="2.2"/>
+<circle class="fill-accent" cx="178.5" cy="262.5" r="2.2"/>
+<circle class="fill-accent" cx="148.7" cy="267.3" r="2.2"/>
+<circle class="fill-accent" cx="99.7" cy="305.8" r="2.2"/>
+<circle class="fill-accent" cx="98.7" cy="239.5" r="2.2"/>
+<circle class="fill-accent" cx="101.0" cy="209.3" r="2.2"/>
+<circle class="fill-accent" cx="100.1" cy="189.1" r="2.2"/>
+<circle class="fill-accent" cx="98.9" cy="167.8" r="2.2"/>
+<circle class="fill-accent" cx="99.0" cy="137.2" r="2.2"/>
+<circle class="fill-accent" cx="99.0" cy="60.6" r="2.2"/>
+<circle class="fill-accent" cx="152.6" cy="40.9" r="2.2"/>
+<circle class="fill-accent" cx="173.7" cy="135.4" r="2.2"/>
+<circle class="fill-accent" cx="203.0" cy="138.8" r="2.2"/>
+<circle class="fill-accent" cx="320.0" cy="123.0" r="2.2"/>
+<circle class="fill-ink" cx="150.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="190.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="230.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="270.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="310.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="350.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="370.0" cy="210.0" r="3"/>
+<circle class="fill-ink" cx="370.0" cy="250.0" r="3"/>
+<circle class="fill-ink" cx="370.0" cy="290.0" r="3"/>
+<circle class="fill-ink" cx="410.0" cy="290.0" r="3"/>
+<circle class="fill-ink" cx="450.0" cy="290.0" r="3"/>
+<circle class="fill-ink" cx="490.0" cy="290.0" r="3"/>
+<circle class="fill-ink" cx="510.0" cy="270.0" r="3"/>
+<circle class="fill-ink" cx="510.0" cy="230.0" r="3"/>
+<circle class="fill-ink" cx="510.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="510.0" cy="150.0" r="3"/>
+<circle class="fill-ink" cx="490.0" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="450.0" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="410.0" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="370.0" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="370.0" cy="170.0" r="3"/>
+<circle class="fill-ink" cx="350.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="310.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="270.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="230.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="190.0" cy="190.0" r="3"/>
+<circle class="fill-ink" cx="150.0" cy="190.0" r="3"/>
+<text class="dim" x="320.0" y="398.0" text-anchor="middle">drawn from the true poses: the points lie on the walls</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 272" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="200.0" x2="110.0" y2="200.0"/>
+<path class="line" d="M103.0 203.8 L110.0 200.0 L103.0 196.2"/>
+<line class="line" x1="40.0" y1="200.0" x2="40.0" y2="130.0"/>
+<path class="line" d="M43.8 137.0 L40.0 130.0 L36.2 137.0"/>
+<text x="46.0" y="222.0" text-anchor="middle">map</text>
+<text class="t-second" x="46.0" y="238.0" text-anchor="start">odom (same place)</text>
+<circle class="soft" cx="470.0" cy="80.0" r="16"/>
+<text x="470.0" y="52.0" text-anchor="middle">robot</text>
+<line class="second" x1="40.0" y1="200.0" x2="340.0" y2="170.0"/>
+<circle class="box" cx="340.0" cy="170.0" r="16"/>
+<text class="t-second" x="340.0" y="204.0" text-anchor="middle">odometry says</text>
+<text class="dim" x="320.0" y="266.0" text-anchor="middle">odometry, started on the map origin, has drifted</text>
+</svg>

@@ -1,0 +1,2 @@
+limit   3.5: 12 scans before the square reads free again
+limit 100.0: 45 scans before the square reads free again

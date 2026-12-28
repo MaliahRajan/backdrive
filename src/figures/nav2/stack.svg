@@ -1,0 +1,41 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="20" width="160" height="56" rx="8"/>
+<text x="100.0" y="48.0" text-anchor="middle">map server</text>
+<text class="dim" x="100.0" y="65.0" text-anchor="middle">the saved map</text>
+<rect class="box" x="20" y="120" width="160" height="56" rx="8"/>
+<text x="100.0" y="148.0" text-anchor="middle">AMCL</text>
+<text class="dim" x="100.0" y="165.0" text-anchor="middle">where am I?</text>
+<rect class="box" x="240" y="20" width="160" height="56" rx="8"/>
+<text x="320.0" y="48.0" text-anchor="middle">global costmap</text>
+<text class="dim" x="320.0" y="65.0" text-anchor="middle">the whole flat</text>
+<rect class="box" x="240" y="120" width="160" height="56" rx="8"/>
+<text x="320.0" y="148.0" text-anchor="middle">planner server</text>
+<text class="dim" x="320.0" y="165.0" text-anchor="middle">a path</text>
+<rect class="box" x="240" y="220" width="160" height="56" rx="8"/>
+<text x="320.0" y="248.0" text-anchor="middle">controller server</text>
+<text class="dim" x="320.0" y="265.0" text-anchor="middle">speeds</text>
+<rect class="soft" x="460" y="120" width="160" height="56" rx="8"/>
+<text x="540.0" y="148.0" text-anchor="middle">BT navigator</text>
+<text class="dim" x="540.0" y="165.0" text-anchor="middle">decides</text>
+<rect class="box" x="460" y="220" width="160" height="56" rx="8"/>
+<text x="540.0" y="248.0" text-anchor="middle">behaviour server</text>
+<text class="dim" x="540.0" y="265.0" text-anchor="middle">spin, back up, wait</text>
+<rect class="box" x="20" y="220" width="160" height="56" rx="8"/>
+<text x="100.0" y="248.0" text-anchor="middle">local costmap</text>
+<text class="dim" x="100.0" y="265.0" text-anchor="middle">close by, fresh</text>
+<line class="line" x1="180.0" y1="48.0" x2="240.0" y2="48.0"/>
+<path class="line" d="M233.0 51.8 L240.0 48.0 L233.0 44.2"/>
+<line class="line" x1="100.0" y1="76.0" x2="100.0" y2="120.0"/>
+<path class="line" d="M96.2 113.0 L100.0 120.0 L103.8 113.0"/>
+<line class="line" x1="320.0" y1="76.0" x2="320.0" y2="120.0"/>
+<path class="line" d="M316.2 113.0 L320.0 120.0 L323.8 113.0"/>
+<line class="line" x1="460.0" y1="148.0" x2="400.0" y2="148.0"/>
+<path class="line" d="M407.0 144.2 L400.0 148.0 L407.0 151.8"/>
+<line class="line" x1="460.0" y1="164.0" x2="400.0" y2="232.0"/>
+<path class="line" d="M401.8 224.2 L400.0 232.0 L407.5 229.3"/>
+<line class="line" x1="540.0" y1="176.0" x2="540.0" y2="220.0"/>
+<path class="line" d="M536.2 213.0 L540.0 220.0 L543.8 213.0"/>
+<line class="line" x1="180.0" y1="248.0" x2="240.0" y2="248.0"/>
+<path class="line" d="M233.0 251.8 L240.0 248.0 L233.0 244.2"/>
+<text class="dim" x="320.0" y="318.0" text-anchor="middle">the main parts; sensor data and frames feed most of them</text>
+</svg>

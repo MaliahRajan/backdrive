@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 272" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="200.0" x2="110.0" y2="200.0"/>
+<path class="line" d="M103.0 203.8 L110.0 200.0 L103.0 196.2"/>
+<line class="line" x1="40.0" y1="200.0" x2="40.0" y2="130.0"/>
+<path class="line" d="M43.8 137.0 L40.0 130.0 L36.2 137.0"/>
+<text x="46.0" y="222.0" text-anchor="middle">map</text>
+<line class="second" x1="170.0" y1="110.0" x2="240.0" y2="110.0"/>
+<path class="second" d="M233.0 113.8 L240.0 110.0 L233.0 106.2"/>
+<line class="second" x1="170.0" y1="110.0" x2="170.0" y2="40.0"/>
+<path class="second" d="M173.8 47.0 L170.0 40.0 L166.2 47.0"/>
+<text class="t-second" x="174.0" y="32.0" text-anchor="middle">odom</text>
+<line class="line dash" x1="48.0" y1="190.0" x2="162.0" y2="118.0"/>
+<path class="line dash" d="M158.1 125.0 L162.0 118.0 L154.0 118.5"/>
+<text x="80.0" y="112.0" text-anchor="middle">map to odom</text>
+<circle class="soft" cx="470.0" cy="80.0" r="16"/>
+<text x="470.0" y="52.0" text-anchor="middle">robot</text>
+<line class="second" x1="170.0" y1="110.0" x2="470.0" y2="80.0"/>
+<line class="accent" x1="40.0" y1="200.0" x2="456.0" y2="88.0"/>
+<text class="t-accent" x="350.0" y="148.0" text-anchor="middle">filter</text>
+<text class="dim" x="320.0" y="266.0" text-anchor="middle">moving the odom frame makes the two agree</text>
+</svg>

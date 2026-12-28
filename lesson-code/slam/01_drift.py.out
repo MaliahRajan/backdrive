@@ -1,0 +1,8 @@
+poses  pose error
+    5      6.7 cm
+   10     14.7 cm
+   15     22.4 cm
+   20     33.0 cm
+   26     40.1 cm
+map drawn with the true poses:        0.3 cm from the walls
+map drawn with odometry's poses:      7.7 cm

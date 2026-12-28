@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="434.5" cy="133.0" r="6"/>
+<circle class="box" cx="325.1" cy="157.4" r="6"/>
+<circle class="box" cx="307.8" cy="177.4" r="6"/>
+<circle class="box" cx="307.5" cy="245.5" r="6"/>
+<circle class="box" cx="259.9" cy="248.8" r="6"/>
+<circle class="box" cx="234.0" cy="194.4" r="6"/>
+<circle class="box" cx="197.4" cy="192.4" r="6"/>
+<circle class="box" cx="108.6" cy="190.4" r="6"/>
+<circle class="box" cx="110.3" cy="127.4" r="6"/>
+<circle class="box" cx="108.6" cy="63.3" r="6"/>
+<circle class="box" cx="215.6" cy="81.9" r="6"/>
+<circle class="box" cx="208.5" cy="-5.7" r="6"/>
+<circle class="box" cx="264.1" cy="12.3" r="6"/>
+<circle class="box" cx="305.9" cy="29.0" r="6"/>
+<circle class="box" cx="307.5" cy="86.1" r="6"/>
+<circle class="box" cx="469.3" cy="48.4" r="6"/>
+<circle class="fill-accent" cx="430.2" cy="132.9" r="3"/>
+<circle class="fill-accent" cx="325.6" cy="157.7" r="3"/>
+<circle class="fill-accent" cx="307.8" cy="177.4" r="3"/>
+<circle class="fill-accent" cx="308.1" cy="247.0" r="3"/>
+<circle class="fill-accent" cx="259.9" cy="250.9" r="3"/>
+<circle class="fill-accent" cx="234.4" cy="193.4" r="3"/>
+<circle class="fill-accent" cx="193.0" cy="196.7" r="3"/>
+<circle class="fill-accent" cx="107.0" cy="191.1" r="3"/>
+<circle class="fill-accent" cx="110.3" cy="127.4" r="3"/>
+<circle class="fill-accent" cx="108.2" cy="63.1" r="3"/>
+<circle class="fill-accent" cx="217.0" cy="83.5" r="3"/>
+<circle class="fill-accent" cx="207.4" cy="-8.5" r="3"/>
+<circle class="fill-accent" cx="264.1" cy="10.4" r="3"/>
+<circle class="fill-accent" cx="308.5" cy="23.0" r="3"/>
+<circle class="fill-accent" cx="307.6" cy="86.0" r="3"/>
+<circle class="fill-accent" cx="470.7" cy="47.8" r="3"/>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">best shift: the two scans coincide</text>
+</svg>

@@ -1,0 +1,330 @@
+---
+full: true
+title: "Finding yourself:"
+em: "localisation"
+summary: "You already have the map. Work out where on it the robot is, by comparing what it sees with what each guess would see."
+minutes: 45
+parts:
+  - { title: "Does this scan fit here?", goal: "Score a guessed pose by laying the scan on the map." }
+  - { title: "Finding the robot", goal: "Run a particle filter on the map and say how it fails." }
+  - { title: "Map, odom and AMCL", goal: "Say what a localiser publishes and what it needs from you." }
+remember:
+  - "Localisation needs a map, a scan and odometry, and it gives a pose on the map."
+  - "A guess is good if the ends of the measured beams land on walls when drawn from it."
+  - "A tight cloud of particles is not proof that the robot is there."
+  - "A localiser corrects the link from map to odom and leaves odometry smooth."
+recap:
+  - { head: "Score", points: ["Place each beam end from the guess", "Distance to the nearest wall", "Multiply the beam scores"] }
+  - { head: "Filter", points: ["Move by odometry", "Weigh by the fit", "Resample", "A few fresh particles"] }
+  - { head: "ROS 2", points: ["AMCL and a map server", "Give a start pose", "It publishes map to odom"] }
+glossary:
+  - { term: "Localisation", def: "Working out where a robot is on a map it already has." }
+  - { term: "Likelihood field", def: "A table of how far each point of the map is from the nearest obstacle, used to score where beams end." }
+  - { term: "Global localisation", def: "Finding the robot when nothing is known about its starting pose." }
+tryIt:
+  need: ["Python 3, no extra packages", "The files _flat.py and _mcl.py and the four programs shown here, in one folder"]
+  look: ["In _mcl.py, make the beam score's 15 cm into 5 cm and rerun 03_global.py", "In 04_kidnap.py, add 0.5 to the list of fresh shares"]
+watch:
+  - { title: "Understanding the Particle Filter | Autonomous Navigation, Part 2", url: "https://www.youtube.com/watch?v=NrzmH_yerBU", by: "MATLAB", note: "The particle filter used to find a robot in a building." }
+links:
+  - { title: "Nav2: AMCL configuration", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/others/configuring_amcl/", note: "Every parameter of the ROS 2 localiser, including the particle limits and the likelihood field model." }
+  - { title: "Nav2: state estimation", url: "https://docs.nav2.org/rolling/getting_started/navigation_concepts/state_estimation/", note: "Who provides map to odom and who provides odom to base_link." }
+  - { title: "REP 105: coordinate frames for mobile platforms", url: "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0105.rst", note: "Why odom is smooth and drifts, and map jumps and does not." }
+---
+
+The robot has a finished [occupancy map](/lessons/occupancy-maps) of the flat. You switch it on somewhere. It has wheels that slip a little and a sensor that measures distance in several directions. Where is it?
+
+A person would look round and think: a wall close on the left, a long view ahead, furniture behind, so I am probably here. The program does the same with many guesses at once. Watch it try, and try to fool it.
+
+<Lab id="map-localise" title="Try it first: where am I?" note="A simulation in your browser with a fixed random seed and 8 noisy beams. The robot drives a fixed loop. The program is not told where the ring is. Not run on a robot." />
+
+The dots are guesses. The orange cross is the filter's answer, and the ring with a line is the truth, which only you can see.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Localisation** means finding the robot's **pose**, its position and heading, on a map you already have. The robot has three things to go on. The map. [Odometry](/lessons/odometry), which says how it has moved and drifts. And a **scan**, a set of distances at known angles.
+
+<Term name="Localisation">Working out where a robot is on a map it already has.</Term>
+
+Take one guess: the robot is at this spot, facing this way. Then each beam ought to have ended at a point you can calculate: go from the guessed position, in the guessed heading plus the beam's angle, for the measured distance. If the guess is right, those points lie on walls. If it is wrong, some lie in open floor.
+
+<Walk n={1} src="localisation/fit" caption="One scan, laid on the map from three guesses. Shaded dots mark points within 20 cm of an obstacle." steps={[
+  { say: 'From the true pose the beam ends lie on walls and furniture.', alt: 'Lines from the robot ending on walls all round.' },
+  { say: 'From 30 cm to one side, several ends fall in open floor or past a wall.', alt: 'The same lines shifted, several ends off the walls.' },
+  { say: 'From the other room the pattern does not fit at all.', alt: 'The lines drawn from the right room, ending mostly away from walls.' },
+]} />
+
+To turn "lies on a wall" into a number, make a table once: for each point of the map, how far is it to the nearest obstacle? This is a **likelihood field**. A beam end at distance d scores
+
+score = 0.95 × exp(−½ (d / 15 cm)²) + 0.05
+
+which is near 1 on a wall and falls away smoothly, a bell curve like the one in the [particle filter](/lessons/particle-filter). The 0.05 allows for a reading that is simply wrong, so that one bad beam cannot make a good guess impossible. The scores of all the beams are multiplied. The 0.95, the 0.05 and the 15 cm are choices for this model.
+
+<Term name="Likelihood field">A table of how far each point of the map is from the nearest obstacle, used to score where beams end.</Term>
+
+It is fast, because the table is built once and each beam is then a single look-up. It is also approximate: it asks only where the beam ended, not whether the beam had to pass through a wall to get there.
+
+<Predict q="The guess is at the true spot but facing 17 degrees wrong. Will the score drop a little or a lot?">
+
+**A lot.** Turning the guess swings every beam end sideways, and the further the beam, the further its end moves: at 1.5 m, 17 degrees is about 45 cm.
+
+</Predict>
+
+The programs need `_flat.py` from [occupancy maps](/lessons/occupancy-maps); copy it into a new folder. Then save this beside it as `_mcl.py`. It has the random numbers, the table, the sensor, the drive and the filter.
+
+```python
+"""A small Monte Carlo localisation filter for the flat. Lengths in cm, angles in radians."""
+import math
+from _flat import CELL, MAP, beam, centre
+
+WALLS = [(c * CELL, r * CELL) for r, line in enumerate(MAP) for c, m in enumerate(line) if m == "#"]
+FINE = 5  # the distance table has a value every 5 cm
+FIELD = []
+for j in range(len(MAP) * CELL // FINE):
+    row = []
+    for i in range(len(MAP[0]) * CELL // FINE):
+        x, y = i * FINE + FINE / 2, j * FINE + FINE / 2
+        row.append(min(math.hypot(max(wx - x, 0, x - wx - CELL), max(wy - y, 0, y - wy - CELL)) for wx, wy in WALLS))
+    FIELD.append(row)
+
+BEAMS = [i * math.pi / 4 for i in range(8)]
+
+
+class Random:
+    """A tiny repeatable random generator, the same in Python and in the lab."""
+
+    def __init__(self, seed):
+        self.state = seed
+
+    def uniform(self, low=0.0, high=1.0):
+        self.state = self.state * 48271 % 2147483647
+        return low + (high - low) * self.state / 2147483647
+
+    def gauss(self, sd):
+        a, b = self.uniform(), self.uniform()
+        return sd * math.sqrt(-2 * math.log(a)) * math.cos(2 * math.pi * b)
+
+
+def solid(x, y):
+    col, row = int(x // CELL), int(y // CELL)
+    return not (0 <= row < len(MAP) and 0 <= col < len(MAP[0])) or MAP[row][col] == "#"
+
+
+def likelihood(pose, scan):
+    """How well a scan fits the map if the robot were at this pose."""
+    x, y, heading = pose
+    if solid(x, y):
+        return 1e-12
+    w = 1.0
+    for angle, distance in scan:
+        ex, ey = x + distance * math.cos(heading + angle), y + distance * math.sin(heading + angle)
+        d = near_distance(ex, ey)
+        w *= 0.95 * math.exp(-0.5 * (d / 15) ** 2) + 0.05
+    return w
+
+
+def near_distance(x, y):
+    i, j = int(x // FINE), int(y // FINE)
+    if 0 <= j < len(FIELD) and 0 <= i < len(FIELD[0]):
+        return FIELD[j][i]
+    return 100.0
+
+
+def scan_from(pose, rng):
+    """What the robot's 8 beams read, with 4 cm of noise. Beams that hit nothing are left out."""
+    x, y, heading = pose
+    readings = []
+    for angle in BEAMS:
+        distance, hit = beam(MAP, x, y, heading + angle)
+        if hit:
+            readings.append((angle, distance + rng.gauss(4)))
+    return readings
+
+
+def move(pose, turn, forward):
+    x, y, heading = pose
+    heading += turn
+    return (x + forward * math.cos(heading), y + forward * math.sin(heading), heading)
+
+
+# The drive: a closed loop of 52 steps of 20 cm through both rooms.
+EAST, SOUTH, WEST, NORTH = 0.0, math.pi / 2, math.pi, -math.pi / 2
+ROUTE = []
+heading = WEST
+for bearing, steps in ((EAST, 11), (SOUTH, 5), (EAST, 7), (NORTH, 8), (WEST, 7), (SOUTH, 3), (WEST, 11)):
+    for k in range(steps):
+        ROUTE.append((bearing - heading, 20))
+        heading = bearing
+START = (*centre(3, 8), WEST)
+
+
+def anywhere(rng):
+    while True:
+        x, y = rng.uniform(20, 460), rng.uniform(20, 300)
+        if not solid(x, y):
+            return (x, y, rng.uniform(-math.pi, math.pi))
+
+
+def mean_pose(cloud, weights):
+    """Average of the particles within 40 cm of the best one, and their share of the cloud."""
+    best = cloud[max(range(len(cloud)), key=lambda i: weights[i])]
+    group = [p for p in cloud if math.hypot(p[0] - best[0], p[1] - best[1]) <= 40]
+    x = sum(p[0] for p in group) / len(group)
+    y = sum(p[1] for p in group) / len(group)
+    return (x, y), len(group) / len(cloud)
+
+
+def run(actions, n=500, known=False, fresh=0.0, seed=7):
+    """actions: 'S' drive one step, 'K' carry the robot 12 steps further along without telling the filter."""
+    world, rng = Random(seed), Random(seed + 1000)
+    truth, odom, step = START, START, 0
+    if known:
+        cloud = [(START[0] + rng.gauss(20), START[1] + rng.gauss(20), START[2] + rng.gauss(0.2)) for _ in range(n)]
+    else:
+        cloud = [anywhere(rng) for _ in range(n)]
+    result = {"truth": truth, "odom": odom, "cloud": cloud, "estimate": None, "share": 0.0, "error": None}
+    for action in actions:
+        if action == "K":
+            for _ in range(12):
+                truth = move(truth, *ROUTE[step % len(ROUTE)])
+                step += 1
+            result["truth"] = truth
+            continue
+        turn, forward = ROUTE[step % len(ROUTE)]
+        step += 1
+        truth = move(truth, turn, forward)
+        seen_turn, seen_forward = turn + world.gauss(0.02), forward + 1.0 + world.gauss(1.0)
+        odom = move(odom, seen_turn, seen_forward)
+        cloud = [move(p, seen_turn + rng.gauss(0.05), seen_forward + rng.gauss(4)) for p in cloud]
+        scan = scan_from(truth, world)
+        weights = [likelihood(p, scan) for p in cloud]
+        estimate, share = mean_pose(cloud, weights)
+        total, mark, running, i = sum(weights), rng.uniform(), 0.0, 0
+        picked = []
+        for k in range(n):
+            target = (k + mark) / n * total
+            while running + weights[i] < target and i < n - 1:
+                running += weights[i]
+                i += 1
+            picked.append(cloud[i])
+        cloud = [anywhere(rng) if k < round(fresh * n) else p for k, p in enumerate(picked)]
+        result = {"truth": truth, "odom": odom, "cloud": cloud, "estimate": estimate, "share": share,
+                  "error": math.hypot(estimate[0] - truth[0], estimate[1] - truth[1])}
+    return result
+```
+
+A `class` is a template for objects, as in [ROS 2 nodes](/lessons/ros2-nodes). Here it exists so that the world and the filter can each have their own stream of random numbers. `lambda i: weights[i]` is a small unnamed function that tells `max` what to compare, and `*ROUTE[...]` hands over the two items of a pair as two values.
+
+<Run file="localisation/01_fit.py" title="One scan, four guesses" />
+
+<Example k="1.1" title="Three beams" problem="Three beam ends are 0 cm, 15 cm and 100 cm from the nearest wall. What is the fit?" steps={[{ do: 'Score each', math: '1.00, 0.95 × exp(−0.5) + 0.05 = 0.63, and 0.05' }, { do: 'Multiply', math: '1.00 × 0.63 × 0.05 = 0.031' }, { do: 'Read it', why: 'One bad beam cut the score twenty times, but left it above zero.' }]} answer="About 0.031." />
+
+<Turn id="localisation:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Now use the score as the weight in a [particle filter](/lessons/particle-filter). Each particle is a pose. Every step has the moves you know: shift every particle by what odometry reported, plus noise; weigh each by the fit of the new scan; resample. This way of localising is called Monte Carlo localisation, after the casino, because it works by random sampling.
+
+<Figure n={2} src="localisation/loop" alt="Four boxes in a row: move, fit, resample, estimate, with odometry feeding the first and the scan and map feeding the second." caption="One step. Only the second box looks at the map." />
+
+The answer is taken from the group of particles around the heaviest one, not from the average of all of them, which could fall between two groups where no robot is.
+
+If the start is roughly known, the particles begin in a small patch. The program compares that with odometry on its own.
+
+<Run file="localisation/02_track.py" title="Keeping track from a known start" />
+
+<Figure n={3} src="localisation/drift" alt="Error against steps: the odometry line wanders upwards to about 30 centimetres while the filter line stays below 10." caption="Odometry's error wanders and grows. The filter's stays small, because walls pull it back." />
+
+If nothing is known, the particles are scattered over all free floor. This is **global localisation**, and it is much harder.
+
+<Term name="Global localisation">Finding the robot when nothing is known about its starting pose.</Term>
+
+<Walk n={4} src="localisation/cloud" caption="3000 particles finding the robot." steps={[
+  { say: 'At the start, guesses everywhere, facing every way.', alt: 'Dots spread all over the floor.' },
+  { say: 'After one scan most poor guesses have gone.', alt: 'A much thinner spread of dots.' },
+  { say: 'After three steps a few clusters remain: places that look alike so far.', alt: 'Three tight clusters of dots.' },
+  { say: 'After ten steps one cluster is left, on the robot.', alt: 'One cluster around the ring.' },
+]} />
+
+<Predict q="The lab offers 100, 500 and 3000 particles. If the robot could be anywhere, how often will 100 be enough?">
+
+**Rarely.** A particle must start near the true position and heading, and 100 are too few to cover a flat in three numbers. In the program below, 100 succeed in 5 runs of 20, 500 in 13 and 3000 in all 20.
+
+</Predict>
+
+<Run file="localisation/03_global.py" title="How many particles to find yourself?" />
+
+This program takes several seconds. `run` returns a dictionary, and `sum` of a list of True and False counts the True ones.
+
+A filter that has settled in the wrong place looks just as sure as one that is right. Try 500 particles in the lab from anywhere: with this seed the cloud tightens and the answer is far from the robot.
+
+The other failure is being carried off, the **kidnapped robot** of the particle filter lesson. No particle is at the new place, so resampling cannot find it. The cure is the same: replace a share of particles with random ones at every step.
+
+<Walk n={5} src="localisation/kidnap" caption="Runs out of 20 in which the robot has been found again, against steps after it was carried off." steps={[
+  { say: 'Without fresh particles, hardly any run recovers.', alt: 'A blue line lying near zero.' },
+  { say: 'With 20 per cent fresh, most do, given enough driving.', alt: 'An orange line rising towards 20.' },
+  { say: 'The two together.', alt: 'Both lines on one chart.' },
+]} />
+
+<Run file="localisation/04_kidnap.py" title="Recovery, with and without fresh particles" />
+
+The price is that a fifth of the cloud is always guessing, so fewer particles refine the answer, and in a flat with look-alike rooms a fresh cluster can sometimes win by mistake.
+
+<Example k="2.1" title="How thin is the cover?" problem="The free floor is about 4 m by 3 m. You want a guess within 20 cm in x and y and within 20 degrees of heading. About how many boxes of that size are there?" steps={[{ do: 'Places', math: '(4 / 0.4) × (3 / 0.4) = 75' }, { do: 'Headings', math: '360 / 40 = 9' }, { do: 'Boxes', math: '75 × 9 = 675' }]} answer="About 675. With 500 particles thrown at random, many boxes get none." />
+
+<Turn id="localisation:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+In ROS 2 the standard localiser for a known map is **AMCL**, adaptive Monte Carlo localisation, part of [Nav2](/lessons/nav2). "Adaptive" means that it changes the number of particles as it goes, between a minimum and a maximum, 500 and 2000 by default: many while it is unsure, fewer once it has settled. Its default sensor model is a likelihood field. Its fresh random particles are off by default. They are not set as a share, as in the lab: setting the two rates `recovery_alpha_slow` and `recovery_alpha_fast` (the documentation suggests 0.001 and 0.1) turns them on.
+
+What does a localiser hand to the rest of the robot? Recall the frames from [frame trees](/lessons/frame-trees). REP 105, the ROS convention, names a frame `odom`, in which the odometry pose moves smoothly but drifts, and a frame `map`, which does not drift but may jump. Odometry publishes the link from `odom` to the robot. The localiser must not publish a second link to the robot, so it publishes the link from `map` to `odom`: the correction.
+
+<Walk n={6} src="localisation/frames" caption="Why the localiser moves the odom frame." steps={[
+  { say: 'Odometry started on the map origin and has drifted: it places the robot wrongly.', alt: 'A line from the map origin ending short of the robot.' },
+  { say: 'The filter works out where the robot really is on the map.', alt: 'A second line from the origin reaching the robot.' },
+  { say: 'It shifts the odom frame so that the same odometry now ends on the robot.', alt: 'The odom frame drawn moved, its line ending on the robot.' },
+]} />
+
+<Predict q="The localiser corrects its answer by 30 cm. Which pose jumps: the one in map or the one in odom?">
+
+**The one in map.** The odom pose is left alone, so a controller that steers by it does not see a sudden leap.
+
+</Predict>
+
+The parameters live in a file. This fragment uses values from the Nav2 documentation's example and has **not been run**:
+
+```yaml
+amcl:
+  ros__parameters:
+    base_frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    global_frame_id: "map"
+    scan_topic: scan
+    min_particles: 500
+    max_particles: 2000
+    laser_model_type: "likelihood_field"
+    set_initial_pose: false
+```
+
+`base_frame_id` must name the frame on your robot. With `set_initial_pose` false, AMCL waits to be told roughly where it is, which you do with the "2D Pose Estimate" button in RViz, ROS's viewing program: click where the robot is and drag the way it faces. That is the "known start" of the lab.
+
+The `alpha` parameters describe how noisy your odometry is. They play the part of the noise added when the particles move. Set too low, the cloud cannot follow a slipping robot; set too high, it spreads more than it needs to.
+
+<Example k="3.1" title="Finding the correction" problem="Along one axis, odometry puts the robot at 2.30 m in odom. The filter says it is at 2.55 m in map. The frames are not turned. Where is odom's origin in map?" steps={[{ do: 'map position = odom origin + odom position', math: 'origin = 2.55 − 2.30' }, { do: 'Subtract', math: '0.25 m' }]} answer="0.25 m along that axis. With turned frames you would use the transforms from the frame trees lesson." />
+
+<Turn id="localisation:t3" />
+
+</Part>
+
+<Meet interview="“Your robot's position on the map jumps to another room. What happened and what would you check?” The filter can settle on a look-alike place. Check the start pose, that the scan frame and odometry are right, that the map matches the room today, the particle limits and the odometry noise." job="Check a localiser by eye before letting it drive the robot: show the scan over the map in RViz and see that it lies on the walls. Push or drive the robot by hand, motors off where you can, and see that it still does. If you lift a robot to move it, cut motor power first, set it down, give it a new pose estimate, and only then enable driving, on a clear floor with the stop switch in reach.">
+
+A tight cloud only says the particles agree with each other. The programs and lab here are simulations with invented noise, and the AMCL fragment was not run.
+
+The safety advice on this page has not been checked against a source, so treat it as unverified and follow your robot maker's instructions first.
+
+</Meet>

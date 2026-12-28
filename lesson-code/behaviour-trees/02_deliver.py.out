@@ -1,0 +1,9 @@
+tick 1: battery low? FAILURE, drive RUNNING  -> RUNNING
+tick 2: battery low? FAILURE, drive RUNNING  -> RUNNING
+tick 3: battery low? FAILURE, drive FAILURE, clear the way RUNNING  -> RUNNING
+tick 4: battery low? FAILURE, clear the way SUCCESS, drive RUNNING  -> RUNNING
+tick 5: battery low? FAILURE, drive RUNNING  -> RUNNING
+tick 6: battery low? FAILURE, drive SUCCESS  -> SUCCESS
+tick 7: battery low? FAILURE, drive SUCCESS  -> SUCCESS
+tick 8: battery low? FAILURE, drive SUCCESS  -> SUCCESS
+distance 5

@@ -1,0 +1,36 @@
+<svg viewBox="0 0 640 328" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="40" y="8" width="200" height="24" rx="6"/>
+<text x="50.0" y="24.0" text-anchor="start">fallback (reactive)</text>
+<text class="t-accent" x="254.0" y="24.0" text-anchor="start">RUNNING</text>
+<path class="axis" d="M54.0 32.0 L54.0 52.0 L96.0 52.0"/>
+<rect class="box" x="96" y="40" width="200" height="24" rx="6"/>
+<text x="106.0" y="56.0" text-anchor="start">sequence</text>
+<text class="t-second" x="310.0" y="56.0" text-anchor="start">FAILURE</text>
+<path class="axis" d="M110.0 64.0 L110.0 84.0 L152.0 84.0"/>
+<rect class="box" x="152" y="72" width="200" height="24" rx="6"/>
+<text x="162.0" y="88.0" text-anchor="start">battery low?</text>
+<text class="t-second" x="366.0" y="88.0" text-anchor="start">FAILURE</text>
+<path class="axis" d="M110.0 64.0 L110.0 116.0 L152.0 116.0"/>
+<rect class="box" x="152" y="104" width="200" height="24" rx="6"/>
+<text x="162.0" y="120.0" text-anchor="start">dock</text>
+<path class="axis" d="M54.0 32.0 L54.0 148.0 L96.0 148.0"/>
+<rect class="soft" x="96" y="136" width="200" height="24" rx="6"/>
+<text x="106.0" y="152.0" text-anchor="start">fallback</text>
+<text class="t-accent" x="310.0" y="152.0" text-anchor="start">RUNNING</text>
+<path class="axis" d="M110.0 160.0 L110.0 180.0 L152.0 180.0"/>
+<rect class="box" x="152" y="168" width="200" height="24" rx="6"/>
+<text x="162.0" y="184.0" text-anchor="start">drive</text>
+<path class="axis" d="M110.0 160.0 L110.0 212.0 L152.0 212.0"/>
+<rect class="soft" x="152" y="200" width="200" height="24" rx="6"/>
+<text x="162.0" y="216.0" text-anchor="start">sequence</text>
+<text class="t-accent" x="366.0" y="216.0" text-anchor="start">RUNNING</text>
+<path class="axis" d="M166.0 224.0 L166.0 244.0 L208.0 244.0"/>
+<rect class="box" x="208" y="232" width="200" height="24" rx="6"/>
+<text x="218.0" y="248.0" text-anchor="start">clear the way</text>
+<text class="t-accent" x="422.0" y="248.0" text-anchor="start">SUCCESS</text>
+<path class="axis" d="M166.0 224.0 L166.0 276.0 L208.0 276.0"/>
+<rect class="soft" x="208" y="264" width="200" height="24" rx="6"/>
+<text x="218.0" y="280.0" text-anchor="start">drive</text>
+<text class="t-accent" x="422.0" y="280.0" text-anchor="start">RUNNING</text>
+<text class="dim" x="320.0" y="320.0" text-anchor="middle">way cleared: the second drive takes over</text>
+</svg>

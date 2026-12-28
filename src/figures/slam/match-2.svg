@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="434.5" cy="133.0" r="6"/>
+<circle class="box" cx="325.1" cy="157.4" r="6"/>
+<circle class="box" cx="307.8" cy="177.4" r="6"/>
+<circle class="box" cx="307.5" cy="245.5" r="6"/>
+<circle class="box" cx="259.9" cy="248.8" r="6"/>
+<circle class="box" cx="234.0" cy="194.4" r="6"/>
+<circle class="box" cx="197.4" cy="192.4" r="6"/>
+<circle class="box" cx="108.6" cy="190.4" r="6"/>
+<circle class="box" cx="110.3" cy="127.4" r="6"/>
+<circle class="box" cx="108.6" cy="63.3" r="6"/>
+<circle class="box" cx="215.6" cy="81.9" r="6"/>
+<circle class="box" cx="208.5" cy="-5.7" r="6"/>
+<circle class="box" cx="264.1" cy="12.3" r="6"/>
+<circle class="box" cx="305.9" cy="29.0" r="6"/>
+<circle class="box" cx="307.5" cy="86.1" r="6"/>
+<circle class="box" cx="469.3" cy="48.4" r="6"/>
+<circle class="fill-accent" cx="443.7" cy="123.9" r="3"/>
+<circle class="fill-accent" cx="339.1" cy="148.7" r="3"/>
+<circle class="fill-accent" cx="321.3" cy="168.4" r="3"/>
+<circle class="fill-accent" cx="321.6" cy="238.0" r="3"/>
+<circle class="fill-accent" cx="273.4" cy="241.9" r="3"/>
+<circle class="fill-accent" cx="247.9" cy="184.4" r="3"/>
+<circle class="fill-accent" cx="206.5" cy="187.7" r="3"/>
+<circle class="fill-accent" cx="120.5" cy="182.1" r="3"/>
+<circle class="fill-accent" cx="123.8" cy="118.4" r="3"/>
+<circle class="fill-accent" cx="121.7" cy="54.1" r="3"/>
+<circle class="fill-accent" cx="230.5" cy="74.5" r="3"/>
+<circle class="fill-accent" cx="220.9" cy="-17.5" r="3"/>
+<circle class="fill-accent" cx="277.6" cy="1.4" r="3"/>
+<circle class="fill-accent" cx="322.0" cy="14.0" r="3"/>
+<circle class="fill-accent" cx="321.1" cy="77.0" r="3"/>
+<circle class="fill-accent" cx="484.2" cy="38.8" r="3"/>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">closer</text>
+</svg>

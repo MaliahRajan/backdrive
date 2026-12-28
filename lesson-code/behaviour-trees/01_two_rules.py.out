@@ -1,0 +1,5 @@
+['SUCCESS', 'SUCCESS']   sequence SUCCESS  fallback SUCCESS
+['SUCCESS', 'FAILURE']   sequence FAILURE  fallback SUCCESS
+['FAILURE', 'SUCCESS']   sequence FAILURE  fallback SUCCESS
+['RUNNING', 'SUCCESS']   sequence RUNNING  fallback RUNNING
+['FAILURE', 'FAILURE']   sequence FAILURE  fallback FAILURE

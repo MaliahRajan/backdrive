@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 132 of 173 lessons pass · 4 short drafts · 0 failing · 37 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 137 of 173 lessons pass · 4 short drafts · 0 failing · 32 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -184,11 +184,11 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 6 | Trajectory optimisation | `trajectory-optimisation` | passes |
 | 7 | Path following | `path-following` | passes |
 | 8 | Local avoidance | `local-avoidance` | passes |
-| 9 | Occupancy maps | `occupancy-maps` | not started |
-| 10 | Localisation | `localisation` | not started |
-| 11 | SLAM | `slam` | not started |
-| 12 | Behaviour trees | `behaviour-trees` | not started |
-| 13 | Navigation with Nav2 | `nav2` | not started |
+| 9 | Occupancy maps | `occupancy-maps` | passes |
+| 10 | Localisation | `localisation` | passes |
+| 11 | SLAM | `slam` | passes |
+| 12 | Behaviour trees | `behaviour-trees` | passes |
+| 13 | Navigation with Nav2 | `nav2` | passes |
 
 ## Vision and perception
 

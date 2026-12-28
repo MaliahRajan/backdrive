@@ -1,0 +1,2 @@
+without recovery: distance 2, last status FAILURE
+with recovery: distance 5, last status SUCCESS

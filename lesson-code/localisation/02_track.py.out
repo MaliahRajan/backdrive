@@ -1,0 +1,6 @@
+steps  odometry error  filter error
+    1            2 cm          4 cm
+   10           14 cm          5 cm
+   20           13 cm          2 cm
+   30           20 cm          1 cm
+   52           32 cm          5 cm

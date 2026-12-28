@@ -1,0 +1,8 @@
+columns 8 to 16 of rows 5 to 11: # forbidden, digits are cost in fiftieths, . free
+1 0 1 # # # 1 0 1
+0 0 1 # # # 1 # #
+0 0 0 # # # 1 # #
+0 0 0 0 1 0 0 # #
+0 0 0 # # # 0 0 1
+0 0 1 # # # 1 # #
+# 0 1 # # # 1 # #

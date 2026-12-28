@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<text class="dim" x="48.0" y="260.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="196.0" x2="624.0" y2="196.0"/>
+<text class="dim" x="48.0" y="200.0" text-anchor="end">10</text>
+<line class="axis" x1="56.0" y1="136.0" x2="624.0" y2="136.0"/>
+<text class="dim" x="48.0" y="140.0" text-anchor="end">20</text>
+<line class="axis" x1="56.0" y1="76.0" x2="624.0" y2="76.0"/>
+<text class="dim" x="48.0" y="80.0" text-anchor="end">30</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">40</text>
+<text class="dim" x="56.0" y="274.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="274.0" text-anchor="middle">13</text>
+<text class="dim" x="340.0" y="274.0" text-anchor="middle">26</text>
+<text class="dim" x="482.0" y="274.0" text-anchor="middle">39</text>
+<text class="dim" x="624.0" y="274.0" text-anchor="middle">52</text>
+<line class="line" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="256.0"/>
+<text class="dim" x="340.0" y="292.0" text-anchor="middle">steps</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">error, cm</text>
+<path class="second" d="M66.9 245.2 L77.8 225.0 L88.8 221.0 L99.7 208.1 L110.6 197.1 L121.5 194.9 L132.5 191.8 L143.4 191.0 L154.3 180.1 L165.2 172.3 L176.2 175.7 L187.1 182.8 L198.0 189.5 L208.9 193.2 L219.8 194.8 L230.8 192.7 L241.7 184.7 L252.6 188.9 L263.5 184.2 L274.5 179.6 L285.4 179.0 L296.3 172.5 L307.2 160.9 L318.2 155.1 L329.1 155.6 L340.0 153.6 L350.9 147.2 L361.8 140.7 L372.8 130.7 L383.7 135.0 L394.6 131.9 L405.5 134.9 L416.5 147.2 L427.4 154.4 L438.3 165.5 L449.2 171.4 L460.2 176.7 L471.1 176.6 L482.0 185.8 L492.9 197.4 L503.8 204.5 L514.8 199.5 L525.7 191.1 L536.6 187.1 L547.5 178.3 L558.5 168.0 L569.4 152.6 L580.3 138.2 L591.2 119.8 L602.2 97.5 L613.1 82.2 L624.0 64.5"/>
+<path class="accent" d="M66.9 232.8 L77.8 239.5 L88.8 245.5 L99.7 234.3 L110.6 215.1 L121.5 213.7 L132.5 222.9 L143.4 236.6 L154.3 225.9 L165.2 227.0 L176.2 231.6 L187.1 230.0 L198.0 230.8 L208.9 239.3 L219.8 237.8 L230.8 243.5 L241.7 241.0 L252.6 253.2 L263.5 249.7 L274.5 241.7 L285.4 247.5 L296.3 237.4 L307.2 231.8 L318.2 236.8 L329.1 238.9 L340.0 235.7 L350.9 229.2 L361.8 231.5 L372.8 233.3 L383.7 247.4 L394.6 242.0 L405.5 246.7 L416.5 249.7 L427.4 250.3 L438.3 241.8 L449.2 239.5 L460.2 235.1 L471.1 230.7 L482.0 227.6 L492.9 221.9 L503.8 225.7 L514.8 222.0 L525.7 218.3 L536.6 228.6 L547.5 233.6 L558.5 243.6 L569.4 232.8 L580.3 233.1 L591.2 228.1 L602.2 220.6 L613.1 233.4 L624.0 227.8"/>
+<text class="t-second" x="383.7" y="40.0" text-anchor="start">odometry alone</text>
+<text class="t-accent" x="427.4" y="202.0" text-anchor="start">filter</text>
+</svg>

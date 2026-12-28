@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="80" y="50" width="120" height="46" rx="2"/>
+<text x="140.0" y="78.0" text-anchor="middle">10 ± 0.2</text>
+<rect class="soft" x="200" y="50" width="120" height="46" rx="2"/>
+<text x="260.0" y="78.0" text-anchor="middle">10 ± 0.2</text>
+<rect class="soft" x="320" y="50" width="120" height="46" rx="2"/>
+<text x="380.0" y="78.0" text-anchor="middle">10 ± 0.2</text>
+<rect class="soft" x="440" y="50" width="120" height="46" rx="2"/>
+<text x="500.0" y="78.0" text-anchor="middle">10 ± 0.2</text>
+<line class="line" x1="80.0" y1="130.0" x2="560.0" y2="130.0"/>
+<line class="line" x1="80.0" y1="124.0" x2="80.0" y2="136.0"/>
+<line class="line" x1="560.0" y1="124.0" x2="560.0" y2="136.0"/>
+<text class="t-accent" x="320.0" y="124.0" text-anchor="middle">40 ± 0.8 at worst</text>
+<text class="dim" x="320.0" y="30.0" text-anchor="middle">four spacers in a row</text>
+</svg>

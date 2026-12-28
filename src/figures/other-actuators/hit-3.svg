@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="520.0" y1="30.0" x2="520.0" y2="150.0"/>
+<text class="dim" x="550.0" y="94.0" text-anchor="middle">wall</text>
+<rect class="box" x="284" y="66" width="70" height="56" rx="6"/>
+<text x="319.0" y="98.0" text-anchor="middle">motor</text>
+<path class="second" d="M354.0 94.0 L367.2 108.0 L380.5 80.0 L393.8 108.0 L407.0 80.0 L420.2 108.0 L433.5 80.0 L446.8 108.0 L460.0 94.0"/>
+<rect class="soft" x="460" y="72" width="40" height="44" rx="4"/>
+<text class="dim" x="480.0" y="140.0" text-anchor="middle">arm</text>
+<text class="dim" x="320.0" y="190.0" text-anchor="middle">the motor carries on, winding up the spring</text>
+</svg>

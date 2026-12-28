@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<text class="dim" x="48.0" y="260.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="176.0" x2="624.0" y2="176.0"/>
+<text class="dim" x="48.0" y="180.0" text-anchor="end">15</text>
+<line class="axis" x1="56.0" y1="96.0" x2="624.0" y2="96.0"/>
+<text class="dim" x="48.0" y="100.0" text-anchor="end">30</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">45</text>
+<text class="dim" x="56.0" y="274.0" text-anchor="middle">0</text>
+<text class="dim" x="150.7" y="274.0" text-anchor="middle">15</text>
+<text class="dim" x="245.3" y="274.0" text-anchor="middle">30</text>
+<text class="dim" x="340.0" y="274.0" text-anchor="middle">45</text>
+<text class="dim" x="434.7" y="274.0" text-anchor="middle">60</text>
+<text class="dim" x="529.3" y="274.0" text-anchor="middle">75</text>
+<text class="dim" x="624.0" y="274.0" text-anchor="middle">90</text>
+<line class="line" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="256.0"/>
+<text class="dim" x="340.0" y="292.0" text-anchor="middle">angle between the printed lines and the pull, degrees</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">strength, MPa</text>
+<path class="accent" d="M56.0 42.9 L245.3 109.5 L340.0 148.5 L434.7 180.4 L624.0 217.4"/>
+<circle class="fill-accent" cx="56.0" cy="42.9" r="4"/>
+<circle class="fill-accent" cx="245.3" cy="109.5" r="4"/>
+<circle class="fill-accent" cx="340.0" cy="148.5" r="4"/>
+<circle class="fill-accent" cx="434.7" cy="180.4" r="4"/>
+<circle class="fill-accent" cx="624.0" cy="217.4" r="4"/>
+<text class="t-accent" x="264.3" y="90.7" text-anchor="start">published PLA tensile values</text>
+</svg>

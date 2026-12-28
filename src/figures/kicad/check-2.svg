@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="20" width="360" height="130" rx="6"/>
+<line class="second" x1="70.0" y1="70.0" x2="370.0" y2="70.0"/>
+<path class="accent" d="M70.0 120.0 L180.0 120.0 L220.0 78.0 L260.0 120.0 L370.0 120.0"/>
+<circle class="line dash" cx="220.0" cy="74.0" r="18"/>
+<text class="t-second" x="220.0" y="46.0" text-anchor="middle">too close</text>
+<text class="dim" x="320.0" y="185.0" text-anchor="middle">DRC marks the gap that breaks the rule</text>
+</svg>

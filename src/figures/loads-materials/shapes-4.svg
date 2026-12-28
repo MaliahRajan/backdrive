@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20.0" y="75.0" width="120" height="30" rx="0"/>
+<text x="80.0" y="176.0" text-anchor="middle">flat</text>
+<text class="t-accent" x="80.0" y="194.0" text-anchor="middle">sag 18.5 mm</text>
+<rect class="box" x="210.0" y="60.0" width="60" height="60" rx="0"/>
+<text x="240.0" y="176.0" text-anchor="middle">square</text>
+<text class="t-accent" x="240.0" y="194.0" text-anchor="middle">sag 4.6 mm</text>
+<rect class="box" x="375.0" y="30.0" width="30" height="120" rx="0"/>
+<text x="390.0" y="176.0" text-anchor="middle">on edge</text>
+<text class="t-accent" x="390.0" y="194.0" text-anchor="middle">sag 1.2 mm</text>
+<rect class="soft" x="495.0" y="45.0" width="90" height="90" rx="0"/>
+<rect class="box" x="506.5" y="56.5" width="67.1" height="67.1" rx="0"/>
+<text x="540.0" y="176.0" text-anchor="middle">tube</text>
+<text class="t-accent" x="540.0" y="194.0" text-anchor="middle">sag 1.3 mm</text>
+<text class="dim" x="320.0" y="18.0" text-anchor="middle">same 100 mm² of plastic, load pointing down the page</text>
+</svg>

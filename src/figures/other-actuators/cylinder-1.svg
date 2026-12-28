@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="100" y="50" width="40.0" height="70" rx="0"/>
+<rect class="box" x="140.0" y="50" width="220.0" height="70" rx="0"/>
+<rect class="fill-ink" x="134.0" y="50" width="12" height="70" rx="0"/>
+<rect class="box" x="146.0" y="79" width="220" height="12" rx="0"/>
+<text class="dim" x="130.0" y="36.0" text-anchor="middle">port A</text>
+<text class="dim" x="330.0" y="36.0" text-anchor="middle">port B</text>
+<text class="dim" x="320.0" y="170.0" text-anchor="middle">both sides empty</text>
+</svg>

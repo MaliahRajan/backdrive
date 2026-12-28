@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="180.0" y1="190.0" x2="380.0" y2="190.0"/>
+<line class="accent" x1="180.0" y1="190.0" x2="211.1" y2="74.1"/>
+<line class="line" x1="211.1" y1="74.1" x2="351.1" y2="73.5"/>
+<line class="second" x1="351.1" y1="73.5" x2="380.0" y2="190.0"/>
+<rect class="fill-ink" x="171.0" y="197.0" width="18" height="8" rx="1"/>
+<circle class="box" cx="180.0" cy="190.0" r="6"/>
+<rect class="fill-ink" x="371.0" y="197.0" width="18" height="8" rx="1"/>
+<circle class="box" cx="380.0" cy="190.0" r="6"/>
+<circle class="box" cx="211.1" cy="74.1" r="5"/>
+<circle class="box" cx="351.1" cy="73.5" r="5"/>
+<text class="t-accent" x="440.0" y="60.0" text-anchor="start">crank 75°</text>
+<text class="dim" x="440.0" y="82.0" text-anchor="start">coupler and rocker open out</text>
+</svg>

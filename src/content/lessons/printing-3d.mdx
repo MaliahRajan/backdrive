@@ -1,0 +1,191 @@
+---
+full: true
+title: "3D"
+em: "printing"
+summary: "A printed part is a stack of thin lines stuck together. Which way you stack them can decide whether it holds or snaps."
+minutes: 40
+parts:
+  - { title: "Layer by layer", goal: "Describe how a filament printer makes a part and handle the machine safely." }
+  - { title: "Strong one way, weak the other", goal: "Choose which way up to print a part from the loads it will carry." }
+  - { title: "Settings that matter", goal: "Choose walls, top and bottom layers, infill, layer height and supports for a robot part." }
+remember:
+  - "A printed part is much weaker when pulled across its printed lines than along them."
+  - "Decide which way up to print before anything else, from where the load will pull."
+  - "For a flat part bent downwards, thicker top and bottom layers usually do more for each gram than extra walls or infill."
+  - "Hot nozzle, hot bed, moving parts: never reach into a running printer."
+recap:
+  - { head: "Process", points: ["Model, slice, print", "One layer at a time", "Heat, so take care"] }
+  - { head: "Orientation", points: ["Along the lines is strong", "Across is weak", "Put layers in the direction of the pull"] }
+  - { head: "Settings", points: ["Plastic where the stress is", "Layer height trades time for finish", "Supports under steep overhangs"] }
+glossary:
+  - { term: "Filament", def: "The plastic wire on a reel that a filament printer melts and lays down." }
+  - { term: "Slicer", def: "The program that cuts a 3D model into layers and writes the printer's movements for each one." }
+  - { term: "Layer height", def: "The thickness of each printed layer." }
+  - { term: "Anisotropic", def: "Having properties that differ with direction." }
+  - { term: "Wall", def: "A printed line that follows the outline of the part in each layer; also called a perimeter." }
+  - { term: "Infill", def: "The sparse pattern printed inside the walls, given as the share of the space it fills." }
+  - { term: "Overhang", def: "Part of a layer that sticks out beyond the layer under it." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page", "Optional: a filament printer and a spool of PLA"]
+  look: ["In the second program add a row with 3 walls, 40 per cent infill and 1.2 mm top and bottom", "If you have a printer, print two identical strips, one flat and one standing, and compare how they bend and break, wearing eye protection when you bend them to breaking"]
+watch:
+  - { title: "INFILL pattern and SHELLS - How to get the maximum STRENGTH out of your 3D prints?", url: "https://www.youtube.com/watch?v=AmEaNAwFSfI", by: "CNC Kitchen", note: "Break tests on printed parts with different walls and infill." }
+links:
+  - { title: "Modelling the fracture of FFF-printed parts (Seibel and Kiendl)", url: "https://arxiv.org/abs/2502.19911", note: "Quotes measured PLA stiffness and strength against the angle of the printed lines." }
+  - { title: "Infill pattern and build orientation (Rajkumar)", url: "https://arxiv.org/abs/2202.05692", note: "Bending tests of PLA beams printed flat, on edge and upright." }
+  - { title: "Cura's print setting definitions", url: "https://raw.githubusercontent.com/Ultimaker/Cura/main/resources/definitions/fdmprinter.def.json", note: "A slicer maker's own description of each setting used here. A large file; search it by name." }
+  - { title: "Marlin firmware configuration file", url: "https://raw.githubusercontent.com/MarlinFirmware/Marlin/2.1.x/Marlin/Configuration.h", note: "Search for Thermal Protection: how printer firmware guards against a heater running away." }
+  - { title: "Klipper: configuration checks", url: "https://raw.githubusercontent.com/Klipper3d/klipper/master/docs/Config_checks.md", note: "Checking temperature sensors and heaters on a newly set up printer." }
+---
+
+You print a small bracket for a robot's gripper. It looks perfect. You bolt it on, the arm lifts, and the bracket splits cleanly in two, along a flat face, as if it had been cut. You print it again, exactly the same size and the same plastic, but lying on its side in the printer. This one holds.
+
+Find out why before you spend an hour printing the wrong one.
+
+<Lab id="des-print" title="Try it first: print and load a bracket" note="A rough calculation using published strengths, not a simulation of a printer, and not tested on real parts." />
+
+Press **Print and load it** with different settings. Try a heavy weight with the part lying flat, and then the same settings standing on end.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The most common desktop printer works by **fused filament fabrication**: it melts plastic and lays it down as a thin line.
+
+<Term name="Filament">The plastic wire on a reel that a filament printer melts and lays down.</Term>
+
+A heated **nozzle** moves over a flat **bed**, drawing one flat layer. Then the gap grows by one layer and it draws the next on top. The new line is hot and partly melts into what is under it, which is what holds the part together.
+
+<Walk n={1} src="printing-3d/layers" caption="A part grows from the bed upwards." steps={[
+  { say: 'The first layer is pressed onto the bed. If it does not stick, nothing above it will be right.', alt: 'A nozzle above one thin layer on a flat bed.' },
+  { say: 'Each new line is laid on the one below and bonds to it while hot.', alt: 'Three layers stacked.' },
+  { say: 'The nozzle and bed move apart by one layer height and the next layer is drawn.', alt: 'Eight layers stacked under the nozzle.' },
+  { say: 'Hundreds of layers later the part is finished. Let it cool before you take it off.', alt: 'A finished stack of layers on the bed.' },
+]} />
+
+Your CAD model does not tell a printer how to move. A second program does.
+
+<Term name="Slicer">The program that cuts a 3D model into layers and writes the printer's movements for each one.</Term>
+
+You give the slicer the exported mesh from the [CAD lesson](/lessons/cad), choose which way up it sits and set the options. It shows each layer before you print. Look through them: a gap or a missing wall is far cheaper to find on screen.
+
+**Safety comes before the first print.** The nozzle and bed get hot enough to burn skin, and they stay hot after the print ends. The frame moves by itself and can trap fingers or a loose sleeve. Heaters can also cause a fire. Printer firmware such as Marlin has **thermal protection**, which watches the temperature sensors and cuts the heater if the readings stop making sense; its makers describe it as protection from damage and fire. Klipper's setup guide says that if temperatures keep rising when they should not, remove power from the printer.
+
+So: read your printer's manual, check that thermal protection has not been switched off, put the printer on a surface that will not burn, keep a smoke alarm in the room, and do not leave a new or altered machine unattended. If you scrape a part off the bed, push the scraper away from your hands, and wear eye protection when you break off supports, because pieces can fly. Melting plastic also gives off particles and vapour, so print in a room with fresh air and not where you sleep. Apart from the two statements about Marlin and Klipper, this is general caution that I could not check against a safety body's page, so follow your maker's manual where it says more.
+
+Nothing on this page has been printed or tried by the course author.
+
+<Predict q="The part is 10 mm tall. You halve the layer height from 0.2 to 0.1 mm. What happens to the number of layers, and to the print time?">
+
+The layers double, from 50 to 100. The print takes **about twice as long** if the nozzle keeps the same speed and line width, because each layer covers the same path but lays half as much plastic.
+
+</Predict>
+
+<Term name="Layer height">The thickness of each printed layer.</Term>
+
+Cura's own description of the setting is that larger values print faster at lower resolution, and smaller values print slower with finer detail. Sloped and curved faces show the steps most.
+
+<Run file="printing-3d/03_time.py" title="Layer height and time" />
+
+The numbers leave out travel moves, slowing at corners and heating, so real prints take longer. The slicer's estimate is much better than this one. What the sum shows is the shape of the trade.
+
+<Example k="1.1" title="How much plastic, how long" problem="A part holds 6 cm³ of plastic. The nozzle lays 4.8 mm³ each second. How long does the plastic take to lay?" steps={[{ do: 'Put the volume in mm³', math: '6 × 1000 = 6000 mm³' }, { do: 'Divide by the flow', math: '6000 / 4.8 = 1250 s' }, { do: 'Turn into minutes', math: '1250 / 60 = 21 min' }]} answer="About 21 minutes, plus everything the sum leaves out." />
+
+<Turn id="printing-3d:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The bond between two lines is made when a hot line lands on a cooler one. It is usually weaker than the plastic inside a line. So the part has a grain, a bit like wood.
+
+<Term name="Anisotropic">Having properties that differ with direction.</Term>
+
+One study printed flat PLA test pieces with all the lines at a chosen angle and pulled them until they broke.
+
+<Figure n={2} src="printing-3d/angle" alt="A graph of strength when pulled, called tensile strength, against the angle between printed lines and pull, falling from 40 MPa at 0 degrees to 7 MPa at 90 degrees." caption="Measured by Kiendl and Gao and quoted by Seibel and Kiendl. One plastic, one printer, one set of settings." />
+
+Along the lines it took about 40 MPa; straight across them, about 7. Those pieces were pulled across the joins between neighbouring lines. A part printed standing up is pulled across the joins between **layers**. These are not the same test, so the lab uses the 7 as a pessimistic stand-in.
+
+Real results vary a lot. A different study bent PLA beams and found the best flat beams reached about 108 MPa and the weakest upright ones about 62, a much smaller drop. Bending strength and pulling strength are measured differently, so do not compare the figures across the two studies. Both agree on the direction: upright is weaker.
+
+<Predict q="A bracket sticks out from a joint with a weight on its end. Which is stronger: printed lying flat, or standing on its end with the far end at the top?">
+
+**Lying flat.** Bending stretches the top face along the length of the bracket. Flat, the printed lines run that way and carry the pull. Standing, the pull tries to open the gap between two layers.
+
+</Predict>
+
+<Walk n={3} src="printing-3d/orient" caption="The same shape and load, with two different grains." steps={[
+  { say: 'Lying flat on the bed, the layers run from the wall to the tip.', alt: 'A bracket held at its left end with layer lines running along it.' },
+  { say: 'Load it. The top face is stretched in the direction of the printed lines, which carry the pull.', alt: 'The flat bracket with a load and its top face highlighted.' },
+  { say: 'Printed standing on end, the layers cross the bracket. The same stretch now tries to part one layer from the next, most of all near the wall.', alt: 'A second bracket with layer lines across it and the join near the wall marked.' },
+]} />
+
+<Run file="printing-3d/01_orient.py" title="One bracket, two ways up" />
+
+The stress is the same both ways, because stress comes from the load and the shape, as in the [loads lesson](/lessons/loads-materials). Only the strength differs. A safety factor of 3.8 becomes 0.7.
+
+So ask of every part: **which way will this be pulled?** Lay it on the bed so that the pull runs along the layers, not through the stack. Some parts are pulled in two directions, such as a forked bracket loaded two ways. Then you can tilt it, thicken the weak section, or make it as two parts, each printed its own good way, and screw them together. A screw that passes through the layers and clamps them together also helps.
+
+Orientation changes accuracy too. A hole whose axis points up from the bed is drawn as circles in each layer. A hole lying on its side is built from stacked steps, and its roof hangs over nothing. Put holes that must be round with their axes upright, when strength allows.
+
+<Example k="2.1" title="Check the upright version" problem="The stress in a standing part is 2.4 MPa, pulling across the layers. Use 7.2 MPa as the strength. Is a safety factor of 3 met?" steps={[{ do: 'Divide strength by stress', math: '7.2 / 2.4 = 3.0' }, { do: 'Compare', why: 'It meets 3 exactly, with nothing to spare, on a stand-in number from another test.' }]} answer="Only just. For a part that matters, turn it so that the pull runs along the layers, or test one until it breaks." />
+
+<Turn id="printing-3d:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A printed part is rarely solid. Each layer has an outline and a filling.
+
+<Term name="Wall">A printed line that follows the outline of the part in each layer; also called a perimeter.</Term>
+
+<Term name="Infill">The sparse pattern printed inside the walls, given as the share of the space it fills.</Term>
+
+The outline gives the sides of a part lying on the bed. Its bottom and top are solid layers with their own setting, the **top and bottom thickness**; Cura's definitions list it separately from the wall thickness, which is horizontal only.
+
+<Walk n={4} src="printing-3d/section" caption="A 20 by 10 mm cross-section of the bracket lying flat, four ways." steps={[
+  { say: 'Two walls at the sides, 0.8 mm of top and bottom, and nothing inside: a thin tube.', alt: 'A rectangle with a thin outline.' },
+  { say: 'Infill adds a pattern inside. It holds the faces apart and supports the top surface.', alt: 'The same outline with stripes inside.' },
+  { say: 'Five walls instead of two. Only the sides get thicker.', alt: 'A rectangle with thick left and right edges and thin top and bottom.' },
+  { say: 'Two walls with 2 mm of top and bottom. The extra plastic is now where bending stress is largest.', alt: 'A rectangle with thick top and bottom edges and thin sides.' },
+]} />
+
+<Predict q="The bracket lies flat with 3 kg on the end. Starting from 2 walls, 20 per cent infill and 0.8 mm top and bottom, you can use 4 walls, or 50 per cent infill, or 1.6 mm top and bottom. Which gives the most for the plastic used?">
+
+**Thicker top and bottom.** In the lab's calculation the start has a safety factor of 2.13 with 9.2 cm³. Four walls give only 2.27 with 10.5 cm³, and 50 per cent infill gives 2.74 with 14.7 cm³. The 1.6 mm top and bottom give 2.90 with 12.0 cm³.
+
+</Predict>
+
+This is the loads lesson again: material far from the middle layer works hardest. Put plastic in the faces that stretch and squash. For a part lying flat and bent downwards those are the top and bottom layers. Walls matter more for a sideways load, and around screw holes.
+
+<Run file="printing-3d/02_walls.py" title="Walls, infill and top and bottom layers" />
+
+The model is crude. It treats the infill as solid plastic made weaker in proportion, ignores the pattern and ignores the two ends. An empty section with a flat top would also be hard to print, since the top layers would have nothing to rest on. Real patterns matter: Cura notes that some change from layer to layer to spread strength over more directions, and that others have crossing lines the nozzle may bump into.
+
+Two more things decide whether a part prints at all. The first is shape.
+
+<Term name="Overhang">Part of a layer that sticks out beyond the layer under it.</Term>
+
+A gentle lean prints well, since each line still rests mostly on the one below. A steep one droops. A flat ledge starts in mid air. Slicers can add **support**, a light structure under the overhang that you break away afterwards. Cura's description of its support angle measures from upright: at 0° every overhang is supported and at 90° none is, and its default is 50°.
+
+<Figure n={5} src="printing-3d/overhang" alt="Three towers: one leaning gently, one leaning steeply and marked as likely to sag, and a flat ledge with dashed supports underneath." caption="Turning a part on the bed can remove the need for support altogether." />
+
+The second is shrinking. Plastic shrinks as it cools. Upper layers pull on lower ones and can lift the corners off the bed. This is **warping**.
+
+<Figure n={6} src="printing-3d/warp" alt="A flat part whose two ends have lifted off the bed, with arrows showing the upper layers pulling inwards." caption="Long flat parts in some plastics are the usual victims." />
+
+A **brim**, one flat layer around the part, gives corners more grip, and Cura's description says it is added to prevent warping. A heated bed, a clean surface and rounded corners help. Some plastics warp far more than others.
+
+About the plastic itself: PLA is the usual one to learn with. Other filaments trade ease of printing for toughness or heat resistance. A motor gets warm, and a plastic that softens in that warmth will let its screws move. Read the filament maker's data sheet for the temperature it can take, and check it against how hot your motor runs.
+
+<Example k="3.1" title="Choosing settings for an arm link" problem="A link lying flat is bent downwards. You have 13 cm³ of PLA to spend and need a safety factor of 3 at 3 kg. The table shows 5 walls at 1.98, and 2 walls with 10 per cent infill and 2 mm top and bottom at about 3.1 with 12.1 cm³. What do you choose, and what do you check?" steps={[{ do: 'Compare with the target', math: '1.98 < 3, and 3.1 ≥ 3' }, { do: 'Check the plastic', math: '12.1 ≤ 13 cm³' }, { do: 'Check what the model ignores', why: 'Print one and load it: screw holes need plastic around them, and the real infill pattern matters.' }]} answer="Two walls, 10 per cent infill and 2 mm top and bottom, and then a load test." />
+
+<Turn id="printing-3d:t3" />
+
+</Part>
+
+<Meet interview="“A printed bracket keeps snapping. What do you look at?” Ask which way it was printed relative to the load, then top and bottom layers and walls, then sharp inside corners, and only then a different plastic." job="Mark on each part which way up it was printed, and keep the slicer file beside the CAD file. When a part breaks, look at the broken face: a flat split along one layer points to orientation, not to the shape.">
+
+Next in this module, the [bench tools lesson](/lessons/bench-tools) moves from plastic to power.
+
+</Meet>

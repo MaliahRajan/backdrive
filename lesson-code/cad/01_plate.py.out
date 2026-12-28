@@ -1,0 +1,6 @@
+width   typed positions       linked positions
+   60     6.0 and   6.0         6.0 and   6.0
+   80     6.0 and  26.0         6.0 and   6.0
+   50     6.0 and  -4.0         6.0 and   6.0
+   40     6.0 and -14.0         6.0 and   6.0
+a margin below 0 means the hole has broken out of the plate

@@ -1,0 +1,196 @@
+---
+full: true
+title: "Loads, stiffness"
+em: "and materials"
+summary: "An arm can be strong enough to hold its load and still sag by the width of a finger. Strength and stiffness are different questions with different answers."
+minutes: 40
+parts:
+  - { title: "Stretch a material", goal: "Turn a force and a size into stress, strain and stretch." }
+  - { title: "Will it break", goal: "Find the largest stress in a loaded beam and judge it with a safety factor." }
+  - { title: "Will it sag", goal: "Predict how far a beam bends and choose a shape that bends less." }
+remember:
+  - "Stress is force divided by area; strain is the change in length divided by the length."
+  - "Young's modulus says how much stress a material needs for a given strain. It is not its strength."
+  - "A beam's sag grows with the cube of its length and falls with the cube of its depth."
+  - "Check strength and stiffness separately. Passing one says little about the other."
+recap:
+  - { head: "Material", points: ["Stress in Pa, strain without a unit", "Young's modulus gives stiffness", "Breaking stress gives strength"] }
+  - { head: "Beam", points: ["Largest stress is at the wall", "Top stretched, bottom squeezed", "Safety factor = strength / stress"] }
+  - { head: "Sag", points: ["F L³ / (3 E I)", "I = b h³ / 12", "Depth first, then length, then material"] }
+glossary:
+  - { term: "Stress", def: "Force divided by the area it acts across, measured in pascals (Pa)." }
+  - { term: "Strain", def: "The change in a length divided by the length it started with. It has no unit." }
+  - { term: "Young's modulus", def: "Stress divided by strain for a material that is being stretched or squeezed, while the two stay in proportion." }
+  - { term: "Strength", def: "The largest stress a material can take before it fails." }
+  - { term: "Safety factor", def: "The stress that would cause failure divided by the stress you expect." }
+  - { term: "Stiffness", def: "How much force it takes to bend or stretch a part by a given distance." }
+  - { term: "Second moment of area", def: "A number for how a cross-section's area is spread away from its middle, which sets how hard the shape is to bend." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page", "Optional: a steel ruler, a plastic ruler, a few coins and tape"]
+  look: ["In the second program double DEPTH and compare the sag", "Clamp a ruler to a table edge, hang coins from the end, and measure the sag flat and on edge"]
+watch:
+  - { title: "Understanding Young's Modulus", url: "https://www.youtube.com/watch?v=DLE-ieOVFjI", by: "The Efficient Engineer", note: "Stress, strain and the tensile test, animated." }
+  - { title: "Understanding Stresses in Beams", url: "https://www.youtube.com/watch?v=f08Y39UiC-o", by: "The Efficient Engineer", note: "Where the stress in a bent beam comes from. It goes further than this lesson." }
+links:
+  - { title: "OpenStax University Physics: stress, strain and elastic modulus", url: "https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus", note: "The definitions, with a table of Young's moduli for common materials." }
+  - { title: "OpenStax University Physics: elasticity and plasticity", url: "https://openstax.org/books/university-physics-volume-1/pages/12-4-elasticity-and-plasticity", note: "What happens beyond the straight-line region, and breaking stress." }
+  - { title: "A passively bendable tactile palm (Liu and Adelson)", url: "https://arxiv.org/abs/2404.08227", note: "A robot hand paper that sizes a flexing part with the two beam formulas used here." }
+  - { title: "Modelling the fracture of FFF-printed parts (Seibel and Kiendl)", url: "https://arxiv.org/abs/2502.19911", note: "Source of the printed PLA values, along and across the printed lines." }
+---
+
+You design a robot arm: a flat plastic strip 200 mm long, with a 0.5 kg gripper on the end. You work out that the plastic can easily take the load. You build it, switch on, and the gripper hangs nearly two centimetres lower than the program thinks it does. Nothing broke. The arm is simply not stiff.
+
+"Is it strong enough?" and "Does it keep its shape?" are two questions. Load some beams and see how differently they answer. Two of the materials are a plastic, PLA, as it comes from a 3D printer, which builds a part from thin lines of melted plastic laid side by side and in layers. It is weaker pulled across those lines than along them.
+
+<Lab id="des-beam" title="Try it first: load a beam" note="A formula in your browser for a thin, straight beam. Its own weight is ignored, and nothing here has been tested on real parts." />
+
+The bar is held firmly at its left end, like an arm at its joint, with a weight on the free end. A bar held like this is called a **cantilever**. Change one slider at a time and press **Hang the load** again. Notice which slider changes the sag the most.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Start with the simplest load: a straight pull. Take a rod and pull on both ends. It gets longer, by a tiny amount you usually cannot see.
+
+<Figure n={1} src="loads-materials/rod" alt="A rod pulled at both ends, with its original length, cross-section area and small extra stretch marked." caption="A rod in tension. The stretch is exaggerated so that it can be seen." />
+
+How much longer depends on the force, on how thick the rod is, on how long it is and on what it is made of. To separate the material from the size, engineers use two ratios.
+
+<Term name="Stress">Force divided by the area it acts across, measured in pascals (Pa). 1 Pa is one newton per square metre.</Term>
+
+A pascal is tiny, so you will see **MPa**, a million pascals, which is one newton on each square millimetre, and **GPa**, a thousand MPa.
+
+<Term name="Strain">The change in a length divided by the length it started with. It has no unit.</Term>
+
+Stress says how hard each bit of material is being pulled. Strain says how much each bit of length has stretched. For small loads the two rise together in a straight line, as a spring does, and the slope of that line belongs to the material alone.
+
+<Term name="Young's modulus">Stress divided by strain for a material that is being stretched or squeezed, while the two stay in proportion. Its symbol is E here.</Term>
+
+A large E means a material that hardly gives. OpenStax lists about 200 GPa for steel, 70 GPa for aluminium and 15 GPa for hardwood. For printed PLA, a common 3D-printing plastic, one study measured about 3.4 GPa when pulling along the printed lines. Wood and printed plastic are different in different directions, so a single number for them is rough.
+
+<Predict q="Two rods of the same size carry the same pull, one steel and one printed PLA. Which has the larger stress?">
+
+**Neither.** Stress is force divided by area, and both are the same. The difference is in the strain: the PLA stretches about 59 times as far, because 200 divided by 3.4 is about 59.
+
+</Predict>
+
+<Run file="loads-materials/01_stretch.py" title="One pull, four materials" />
+
+A stretch of 0.18 mm in the worst case. Straight pulls rarely trouble a small robot. Bending does, and Part 2 gets to it.
+
+The straight line does not go on for ever. Push the stress high enough and the behaviour changes in stages.
+
+<Walk n={2} src="loads-materials/curve" caption="A sketch of the stages for a metal that can stretch before breaking. It is not measured data, and brittle materials skip the middle stages." steps={[
+  { say: 'At first stress and strain rise together. Let go, and the rod returns to its old length. E is the slope here.', alt: 'A straight rising line on a graph of stress against strain.' },
+  { say: 'Then the line starts to curve. The rod may still spring back, but stretch is no longer in proportion to load.', alt: 'The line bends towards the horizontal.' },
+  { say: 'Further on, the rod stays longer after you let go. It has been permanently deformed. The stress where that begins is called the yield stress.', alt: 'The curve is much flatter.' },
+  { say: 'At last it breaks. The stress at fracture is the breaking stress.', alt: 'The curve ends after falling slightly.' },
+]} />
+
+<Example k="1.1" title="How far does a rod stretch?" problem="An aluminium rod 6 mm across and 300 mm long holds back 500 N. How much longer is it? E is 70 GPa." steps={[{ do: 'Find the area', math: 'π × 3² = 28.3 mm²' }, { do: 'Find the stress', math: '500 / 28.3 = 17.7 MPa', why: 'Newtons per square millimetre are MPa.' }, { do: 'Find the strain', math: '17.7 / 70 000 = 0.000253' }, { do: 'Multiply by the length', math: '0.000253 × 300 = 0.076 mm' }]} answer="About 0.08 mm, roughly the thickness of a sheet of paper." />
+
+<Turn id="loads-materials:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Now turn the rod into an arm: hold one end and hang a weight from the other. The weight makes a [torque](/lessons/force-speed-torque) about the wall, and the material has to resist it. It does so in a neat way.
+
+<Walk n={3} src="loads-materials/bend" caption="Three lines drawn on the side of a beam: the top face, the middle and the bottom face." steps={[
+  { say: 'Unloaded, all three lines are the same length.', alt: 'Three straight parallel lines from a wall.' },
+  { say: 'Loaded, the beam curves. The top face is on the outside of the curve, so it is stretched.', alt: 'The beam curves downwards and the top line is highlighted.' },
+  { say: 'The bottom face is on the inside of the curve, so it is squeezed.', alt: 'The bottom line is highlighted.' },
+  { say: 'Somewhere in the middle is a layer that is neither stretched nor squeezed. Material near it does little work.', alt: 'The middle line is highlighted.' },
+]} />
+
+So the stress is largest at the top and bottom faces and zero in the middle. It is also largest at the wall, where the weight has its longest lever arm. For a solid rectangle of width b and depth h, carrying a force F at length L:
+
+stress at the wall = F × L × (h / 2) ÷ I, where I = b × h³ / 12
+
+The depth h is measured in the direction of the load. We return to I in Part 3; for now it is a number set by the shape.
+
+Is that stress too much? Compare it with what the material can take.
+
+<Term name="Strength">The largest stress a material can take before it fails. Say which failure you mean: staying bent, or breaking.</Term>
+
+OpenStax gives a breaking stress of about 220 MPa for aluminium. It starts to stay bent below that, so for a real aluminium part you would use the yield stress of the exact alloy, from its datasheet. The PLA study measured about 40 MPa when pulling along the printed lines, and only about 7 MPa when pulling across them, where the pull is trying to part one line from the next.
+
+<Predict q="The strip from the opening is 20 mm wide, 5 mm deep and 200 mm long, with 4.9 N on the end. Its printed lines run along it. Is it close to breaking?">
+
+**Not very.** The stress at the wall comes to 11.8 MPa against about 40 MPa. It has room to spare. It still sags 18 mm, which is Part 3's business.
+
+</Predict>
+
+You never design up to the strength itself. Your load estimate is rough, the material varies, a motor starting suddenly pulls harder than a resting weight, and a sharp corner or a scratch raises the stress locally.
+
+<Term name="Safety factor">The stress that would cause failure divided by the stress you expect. A factor of 3 means the expected stress is a third of the failure stress.</Term>
+
+This lesson asks for 3. That is a choice made for practice, not a rule: codes and industries set their own, and a part whose failure could hurt someone needs far more care than one number. A factor below 1 means the part is expected to break.
+
+<Run file="loads-materials/02_beam.py" title="The formulas against brute force" />
+
+The program computes the sag twice: once with the textbook formula, and once by cutting the beam into a thousand slices, bending each and adding up. They agree, which checks the arithmetic. It does not check that a real part behaves like the model.
+
+Look at the last row. The same strip, printed so that its lines run **across** the beam, has a safety factor of 0.6. It would be expected to snap under the weight that the other one holds with ease. [3D printing](/lessons/printing-3d) is largely about avoiding that.
+
+<Example k="2.1" title="Is this bracket safe enough?" problem="A printed bracket has a largest stress of 6 MPa. Along the lines its strength is 40 MPa, across them 7.2 MPa. Find both safety factors and compare them with 3." steps={[{ do: 'Along the lines', math: '40 / 6 = 6.7' }, { do: 'Across the lines', math: '7.2 / 6 = 1.2' }, { do: 'Compare', why: 'Only the first reaches 3.' }]} answer="6.7 one way and 1.2 the other. The same shape passes or fails depending on how it was printed." />
+
+One warning. These formulas are for loads that are applied gently and then held. Loading a part thousands of times can break it at a lower stress, and plastics may creep, slowly giving way under a load that stays. Neither is modelled here. If you load-test a real part, stand clear of where the weight will fall and protect your eyes. That is general caution which I have not checked against a standard.
+
+<Turn id="loads-materials:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+How far the end of a cantilever moves is its **deflection**, or sag. For a small sag:
+
+sag = F × L³ ÷ (3 × E × I)
+
+<Term name="Stiffness">How much force it takes to bend or stretch a part by a given distance. A stiff part moves little under load.</Term>
+
+For our cantilever the stiffness is F ÷ sag, which is 3EI / L³. The material supplies E. The shape supplies I. The length hurts you three times over.
+
+<Term name="Second moment of area">A number for how a cross-section's area is spread away from its middle, which sets how hard the shape is to bend. Its symbol is I and its unit is m⁴ (or mm⁴).</Term>
+
+For a solid rectangle it is b × h³ / 12. Width counts once. Depth counts three times, because it is cubed.
+
+<Predict q="The 5 mm strip sags 18.5 mm. You make it 10 mm deep, using twice the plastic. What is the sag now?">
+
+**2.3 mm**, one eighth. Doubling h multiplies h³ by 8. Doubling the width instead, for the same extra plastic, only halves the sag.
+
+</Predict>
+
+<Figure n={4} src="loads-materials/depth" alt="A curve of sag against depth for a 20 mm wide strip, falling steeply from 18.5 mm at 5 mm depth to 2.3 mm at 10 mm." caption="A little depth buys a lot of stiffness. The curve is calculated from the formula." />
+
+<Figure n={5} src="loads-materials/sag" alt="A cantilever 200 mm long bending down under a 4.9 newton load at its tip, with the sag marked." caption="The strip from the opening. Its sag is drawn at twice the scale of its length." />
+
+You do not even need more plastic. Move what you have away from the middle layer, where it does little.
+
+<Walk n={6} src="loads-materials/shapes" caption="Four cross-sections with the same area, each on a 200 mm cantilever with 4.9 N on the end." steps={[
+  { say: 'Start with the flat strip. It sags 18.5 mm.', alt: 'A wide flat rectangle with its sag.' },
+  { say: 'The same plastic as a square sags 4.6 mm, a quarter as much.', alt: 'A square is added beside the flat strip.' },
+  { say: 'Stand the strip on edge and it sags 1.2 mm, 16 times less than lying flat.', alt: 'A tall thin rectangle is added.' },
+  { say: 'A square tube sags 1.3 mm. It is nearly as stiff as the tall strip in this direction, and unlike the strip it is just as stiff sideways.', alt: 'A square tube is added, completing the four shapes.' },
+]} />
+
+<Run file="loads-materials/03_shape.py" title="Same plastic, four shapes" />
+
+Shape has limits. A very tall thin strip can twist and fold sideways, and a thin-walled tube can crumple where it is clamped. The formula knows nothing about either. It also assumes a sag that is small compared with the length; if yours is more than about a tenth of the length, treat the number as a sign of trouble rather than a measurement.
+
+Now the arithmetic for a robot. The sag at the tip is an error in where the hand is. The motor's [encoder](/lessons/encoders) measures the angle at the joint, not the bend in the arm beyond it, so the program cannot see this error. The sag also turns the arm into a spring that can bounce when the joint stops suddenly.
+
+Tubes and ribs put material far from the middle layer, so they are worth thinking of before reaching for a solid bar.
+
+Changing material helps less than people expect, unless the change is large. Aluminium is about 20 times as stiff as printed PLA, and also heavier and harder to work. Deepening a PLA part by a factor of 2.7 gets the same factor of 20, if you have the room.
+
+<Example k="3.1" title="Shorten it instead" problem="The 200 mm strip sags 18.5 mm. What would the same strip do at 100 mm with the same weight?" steps={[{ do: 'Length is cubed', math: '(100 / 200)³ = 1 / 8' }, { do: 'Scale the sag', math: '18.5 / 8 = 2.3 mm' }]} answer="About 2.3 mm. Halving the length does as much as doubling the depth, and it also halves the torque at the joint." />
+
+<Turn id="loads-materials:t3" />
+
+</Part>
+
+<Meet interview="“An arm is strong enough but the hand is in the wrong place under load. What would you change?” Say that the trouble is stiffness, that sag goes with length cubed and depth cubed, and propose a deeper or hollow section or a shorter link before a stronger material." job="Before trusting a calculated sag, hang a known weight on the real part and measure how far the end moves with a ruler against a fixed edge. Then take the weight off and check that it returns to where it started. If it does not, something has yielded or a joint has slipped.">
+
+Nothing on this page has been built or tested. The numbers come from formulas and from two published sources, and a real part with holes, clamps and printed layers will differ.
+
+</Meet>

@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="20.0" y="75.0" width="120" height="30" rx="0"/>
+<text x="80.0" y="176.0" text-anchor="middle">flat</text>
+<text class="t-accent" x="80.0" y="194.0" text-anchor="middle">sag 18.5 mm</text>
+<text class="dim" x="320.0" y="18.0" text-anchor="middle">same 100 mm² of plastic, load pointing down the page</text>
+</svg>

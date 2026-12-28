@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="230" y="50" width="180" height="90" rx="0"/>
+<rect class="box" x="237.2" y="57.2" width="165.6" height="75.6" rx="0"/>
+<text x="320.0" y="168.0" text-anchor="middle">2 walls, empty</text>
+<text class="dim" x="320.0" y="210.0" text-anchor="middle">walls are the sides; the top and bottom are their own setting</text>
+</svg>

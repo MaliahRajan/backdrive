@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="200.0" x2="600.0" y2="200.0"/>
+<text class="dim" x="320.0" y="222.0" text-anchor="middle">bed</text>
+<rect class="soft" x="80" y="190" width="90" height="10" rx="2"/>
+<rect class="soft" x="83" y="180" width="90" height="10" rx="2"/>
+<rect class="soft" x="86" y="170" width="90" height="10" rx="2"/>
+<rect class="soft" x="89" y="160" width="90" height="10" rx="2"/>
+<rect class="soft" x="92" y="150" width="90" height="10" rx="2"/>
+<rect class="soft" x="95" y="140" width="90" height="10" rx="2"/>
+<rect class="soft" x="98" y="130" width="90" height="10" rx="2"/>
+<rect class="soft" x="101" y="120" width="90" height="10" rx="2"/>
+<rect class="soft" x="104" y="110" width="90" height="10" rx="2"/>
+<rect class="soft" x="107" y="100" width="90" height="10" rx="2"/>
+<rect class="soft" x="110" y="90" width="90" height="10" rx="2"/>
+<rect class="soft" x="113" y="80" width="90" height="10" rx="2"/>
+<text class="dim" x="158.0" y="46.0" text-anchor="middle">gentle lean: prints</text>
+<rect class="soft" x="260" y="190" width="90" height="10" rx="2"/>
+<rect class="soft" x="274" y="180" width="90" height="10" rx="2"/>
+<rect class="soft" x="288" y="170" width="90" height="10" rx="2"/>
+<rect class="soft" x="302" y="160" width="90" height="10" rx="2"/>
+<rect class="soft" x="316" y="150" width="90" height="10" rx="2"/>
+<rect class="soft" x="330" y="140" width="90" height="10" rx="2"/>
+<rect class="soft" x="344" y="130" width="90" height="10" rx="2"/>
+<rect class="soft" x="358" y="120" width="90" height="10" rx="2"/>
+<rect class="soft" x="372" y="110" width="90" height="10" rx="2"/>
+<rect class="soft" x="386" y="100" width="90" height="10" rx="2"/>
+<rect class="soft" x="400" y="90" width="90" height="10" rx="2"/>
+<rect class="soft" x="414" y="80" width="90" height="10" rx="2"/>
+<text class="t-second" x="370.0" y="46.0" text-anchor="middle">steep lean: may sag</text>
+<rect class="soft" x="530" y="80" width="30" height="120" rx="2"/>
+<rect class="soft" x="530" y="70" width="90" height="10" rx="2"/>
+<line class="line dash" x1="570.0" y1="82.0" x2="570.0" y2="198.0"/>
+<line class="line dash" x1="580.0" y1="82.0" x2="580.0" y2="198.0"/>
+<line class="line dash" x1="590.0" y1="82.0" x2="590.0" y2="198.0"/>
+<line class="line dash" x1="600.0" y1="82.0" x2="600.0" y2="198.0"/>
+<line class="line dash" x1="610.0" y1="82.0" x2="610.0" y2="198.0"/>
+<text class="dim" x="575.0" y="58.0" text-anchor="middle">flat ledge</text>
+<text class="dim" x="565.0" y="242.0" text-anchor="middle">dashed: support</text>
+</svg>

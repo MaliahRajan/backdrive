@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="100.0" y1="130.0" x2="540.0" y2="130.0"/>
+<text class="dim" x="320.0" y="158.0" text-anchor="middle">corners lift off the bed as the plastic cools and shrinks</text>
+<path class="accent" d="M160.0 110.0 L240.0 128.0 L400.0 128.0 L480.0 110.0 L480.0 80.0 L400.0 96.0 L240.0 96.0 L160.0 80.0 L160.0 110.0"/>
+<line class="line" x1="160.0" y1="70.0" x2="190.0" y2="50.0"/>
+<path class="line" d="M186.3 57.1 L190.0 50.0 L182.0 50.7"/>
+<line class="line" x1="480.0" y1="70.0" x2="450.0" y2="50.0"/>
+<path class="line" d="M458.0 50.7 L450.0 50.0 L453.7 57.1"/>
+<text class="dim" x="320.0" y="40.0" text-anchor="middle">upper layers pull inwards</text>
+</svg>

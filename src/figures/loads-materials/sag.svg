@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="90.0" y1="30.0" x2="90.0" y2="150.0"/>
+<line class="axis" x1="78.0" y1="38.0" x2="90.0" y2="30.0"/>
+<line class="axis" x1="78.0" y1="54.0" x2="90.0" y2="46.0"/>
+<line class="axis" x1="78.0" y1="70.0" x2="90.0" y2="62.0"/>
+<line class="axis" x1="78.0" y1="86.0" x2="90.0" y2="78.0"/>
+<line class="axis" x1="78.0" y1="102.0" x2="90.0" y2="94.0"/>
+<line class="axis" x1="78.0" y1="118.0" x2="90.0" y2="110.0"/>
+<line class="axis" x1="78.0" y1="134.0" x2="90.0" y2="126.0"/>
+<line class="line dash" x1="90.0" y1="90.0" x2="490.0" y2="90.0"/>
+<path class="accent" d="M90.0 90.0 L100.0 90.1 L110.0 90.3 L120.0 90.6 L130.0 91.1 L140.0 91.7 L150.0 92.4 L160.0 93.2 L170.0 94.1 L180.0 95.2 L190.0 96.3 L200.0 97.6 L210.0 99.0 L220.0 100.4 L230.0 102.0 L240.0 103.6 L250.0 105.4 L260.0 107.2 L270.0 109.1 L280.0 111.0 L290.0 113.1 L300.0 115.2 L310.0 117.4 L320.0 119.6 L330.0 121.9 L340.0 124.3 L350.0 126.7 L360.0 129.1 L370.0 131.6 L380.0 134.2 L390.0 136.7 L400.0 139.4 L410.0 142.0 L420.0 144.7 L430.0 147.4 L440.0 150.1 L450.0 152.8 L460.0 155.6 L470.0 158.3 L480.0 161.1 L490.0 163.9"/>
+<line class="line" x1="490.0" y1="164.0" x2="490.0" y2="210.0"/>
+<path class="line" d="M486.2 203.0 L490.0 210.0 L493.8 203.0"/>
+<text x="540.0" y="196.0" text-anchor="middle">4.9 N</text>
+<line class="axis" x1="560.0" y1="90.0" x2="590.0" y2="90.0"/>
+<line class="line" x1="575.0" y1="90.0" x2="575.0" y2="163.9"/>
+<path class="line" d="M572.1 158.6 L575.0 163.9 L577.9 158.6"/>
+<text class="dim" x="590.0" y="132.0" text-anchor="middle">sag</text>
+<text class="dim" x="290.0" y="74.0" text-anchor="middle">200 mm, unloaded</text>
+<text class="dim" x="250.0" y="190.0" text-anchor="middle">PLA strip 20 mm wide, 5 mm deep</text>
+<text class="dim" x="320.0" y="240.0" text-anchor="middle">the sag is drawn at twice the scale of the length</text>
+</svg>

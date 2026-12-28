@@ -1,0 +1,5 @@
+shape             area    I, mm⁴    sag     stress
+flat 20 x 5       100 mm²     208  18.47 mm  11.8 MPa
+square 10 x 10    100 mm²     833   4.62 mm   5.9 MPa
+on edge 5 x 20    100 mm²    3333   1.15 mm   2.9 MPa
+tube 15 x 15      100 mm²    2917   1.32 mm   2.5 MPa

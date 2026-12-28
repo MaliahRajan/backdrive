@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="60.0" y1="190.0" x2="213.0" y2="190.0"/>
+<line class="accent" x1="60.0" y1="190.0" x2="60.0" y2="139.0"/>
+<line class="line" x1="60.0" y1="139.0" x2="215.8" y2="71.0"/>
+<line class="second" x1="215.8" y1="71.0" x2="213.0" y2="190.0"/>
+<rect class="fill-ink" x="51.0" y="197.0" width="18" height="8" rx="1"/>
+<circle class="box" cx="60.0" cy="190.0" r="6"/>
+<rect class="fill-ink" x="204.0" y="197.0" width="18" height="8" rx="1"/>
+<circle class="box" cx="213.0" cy="190.0" r="6"/>
+<circle class="box" cx="60.0" cy="139.0" r="5"/>
+<circle class="box" cx="215.8" cy="71.0" r="5"/>
+<text class="dim" x="140.0" y="226.0" text-anchor="middle">90° crank: angle at B is 65°</text>
+<text class="dim" x="215.8" y="57.0" text-anchor="middle">B</text>
+<line class="line dash" x1="370.0" y1="190.0" x2="523.0" y2="190.0"/>
+<line class="accent" x1="370.0" y1="190.0" x2="421.0" y2="190.0"/>
+<line class="line" x1="421.0" y1="190.0" x2="544.2" y2="72.9"/>
+<line class="second" x1="544.2" y1="72.9" x2="523.0" y2="190.0"/>
+<rect class="fill-ink" x="361.0" y="197.0" width="18" height="8" rx="1"/>
+<circle class="box" cx="370.0" cy="190.0" r="6"/>
+<rect class="fill-ink" x="514.0" y="197.0" width="18" height="8" rx="1"/>
+<circle class="box" cx="523.0" cy="190.0" r="6"/>
+<circle class="box" cx="421.0" cy="190.0" r="5"/>
+<circle class="box" cx="544.2" cy="72.9" r="5"/>
+<text class="dim" x="450.0" y="226.0" text-anchor="middle">0° crank: angle at B is 36°</text>
+<text class="dim" x="544.2" y="58.9" text-anchor="middle">B</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="140" y="180" width="360" height="30" rx="0"/>
+<rect class="soft" x="140" y="90" width="40" height="90" rx="0"/>
+<rect class="fill-ink" x="140" y="80" width="40" height="12" rx="0"/>
+<rect class="soft" x="300" y="120.0" width="200" height="60.0" rx="0"/>
+<rect class="fill-ink" x="300" y="108.0" width="200" height="12" rx="0"/>
+<text class="dim" x="320.0" y="236.0" text-anchor="middle">level at rest</text>
+</svg>

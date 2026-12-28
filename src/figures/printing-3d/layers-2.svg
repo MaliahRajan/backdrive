@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="100.0" y1="210.0" x2="540.0" y2="210.0"/>
+<text class="dim" x="560.0" y="214.0" text-anchor="start">bed</text>
+<rect class="soft" x="200" y="200" width="240" height="10" rx="4"/>
+<rect class="soft" x="200" y="190" width="240" height="10" rx="4"/>
+<rect class="soft" x="200" y="180" width="240" height="10" rx="4"/>
+<path class="line" d="M296.0 140.0 L344.0 140.0 L326.0 172.0 L314.0 172.0 L296.0 140.0"/>
+<text class="dim" x="360.0" y="154.0" text-anchor="start">nozzle</text>
+<text class="dim" x="320.0" y="248.0" text-anchor="middle">each layer is laid on the one below</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="90" y="30" width="460" height="210" rx="6"/>
+<rect class="box" x="100" y="108" width="70" height="54" rx="8"/>
+<text x="135.0" y="135.0" text-anchor="middle">J1</text>
+<text class="dim" x="135.0" y="152.0" text-anchor="middle">power in</text>
+<rect class="box" x="470" y="108" width="70" height="54" rx="8"/>
+<text x="505.0" y="135.0" text-anchor="middle">J2</text>
+<text class="dim" x="505.0" y="152.0" text-anchor="middle">servo</text>
+<rect class="box" x="200" y="50" width="90" height="46" rx="8"/>
+<text x="245.0" y="73.0" text-anchor="middle">U1</text>
+<text class="dim" x="245.0" y="90.0" text-anchor="middle">regulator</text>
+<rect class="box" x="330" y="178" width="90" height="46" rx="8"/>
+<text x="375.0" y="201.0" text-anchor="middle">U2</text>
+<text class="dim" x="375.0" y="218.0" text-anchor="middle">sensor</text>
+<text class="dim" x="320.0" y="266.0" text-anchor="middle">regulator near its input, sensor away from the power path</text>
+</svg>

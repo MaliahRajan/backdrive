@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 65 of 173 lessons pass · 7 short drafts · 0 failing · 101 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 71 of 173 lessons pass · 6 short drafts · 0 failing · 96 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -59,7 +59,7 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 7 | Analogue signals and sampling | `analogue-signals` | passes |
 | 8 | I2C, SPI and UART | `serial-buses` | not started |
 | 9 | CAN and RS-485 | `can-rs485` | not started |
-| 10 | Board design with KiCad | `kicad` | short draft |
+| 10 | Board design with KiCad | `kicad` | passes |
 | 11 | Wiring the robot computer | `robot-hat` | short draft |
 
 ## Motors and actuators
@@ -74,16 +74,16 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 6 | Encoders | `encoders` | passes |
 | 7 | Smart servos | `dynamixel` | passes |
 | 8 | Choosing a motor | `choosing-motor` | passes |
-| 9 | Pneumatic, hydraulic and series elastic actuators | `other-actuators` | not started |
+| 9 | Pneumatic, hydraulic and series elastic actuators | `other-actuators` | passes |
 
 ## Mechanisms and building
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Linkages and mechanisms | `linkages` | not started |
-| 2 | Loads, stiffness and materials | `loads-materials` | not started |
-| 3 | Designing parts in CAD | `cad` | not started |
-| 4 | 3D printing | `printing-3d` | not started |
+| 1 | Linkages and mechanisms | `linkages` | passes |
+| 2 | Loads, stiffness and materials | `loads-materials` | passes |
+| 3 | Designing parts in CAD | `cad` | passes |
+| 4 | 3D printing | `printing-3d` | passes |
 | 5 | Bench tools and the multimeter | `bench-tools` | passes |
 | 6 | Soldering | `soldering` | passes |
 | 7 | Wire, connectors and crimping | `wiring-connectors` | passes |

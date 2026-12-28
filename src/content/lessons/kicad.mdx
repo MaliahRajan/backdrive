@@ -1,49 +1,86 @@
 ---
+full: true
 title: "Board design with"
 em: "KiCad"
-summary: "From a schematic to copper: what KiCad does, and the two rules that save your first board."
-minutes: 25
-repo: { name: "KiCad", url: "https://github.com/KiCad/kicad-source-mirror", license: "GPL-3.0" }
+summary: "Draw the circuit, place real parts, route the copper and let the rules check it, before you pay a factory."
+minutes: 40
+repo: { name: "KiCad", url: "https://raw.githubusercontent.com/KiCad/kicad-source-mirror/master/README.md", license: "GPL-3.0" }
 parts:
   - { title: "Schematic first", goal: "Say what a schematic records, and what it leaves out." }
   - { title: "Footprints and layout", goal: "Turn symbols into real parts with a place on the board." }
-  - { title: "Width, clearance and checks", goal: "Size a trace for its current and read a design rule check." }
+  - { title: "Width, clearance and checks", goal: "Size a track for its current, read a design rule check and export the files." }
 remember:
   - "A schematic says what connects to what. A layout says where the copper goes."
   - "Every symbol needs a footprint that matches the part you will actually buy."
-  - "A trace must be wide enough for its current and no thinner than your manufacturer can make; at low voltages the manufacturer also sets the minimum clearance."
-  - "Run ERC on the schematic and DRC on the board before you order anything."
+  - "A track must be wide enough for its current and no thinner than your manufacturer can make."
+  - "Run ERC on the schematic and DRC on the board before you order anything, and remember what they cannot see."
 recap:
   - { head: "Schematic", points: ["Symbols and nets", "ERC catches unconnected and conflicting pins"] }
   - { head: "Layout", points: ["Footprints are physical pads", "Route power wide and short"] }
-  - { head: "Manufacture", points: ["DRC against the fab's rules", "Export Gerber and drill files"] }
+  - { head: "Manufacture", points: ["DRC against the factory’s rules", "Export Gerber and drill files"] }
 glossary:
+  - { term: "Schematic", def: "A diagram of a circuit that shows which pins connect, not where anything sits." }
   - { term: "Net", def: "A set of pins that are all electrically connected." }
   - { term: "Footprint", def: "The copper pads and outline for one physical package." }
   - { term: "Ratsnest", def: "Thin guide lines showing connections you have not routed yet." }
+  - { term: "ERC", def: "Electrical rules check: reads the schematic for connections that look wrong." }
   - { term: "DRC", def: "Design rule check: compares the board against limits such as minimum gap." }
+  - { term: "Ground plane", def: "A layer of copper connected to ground that covers most of the board." }
   - { term: "Gerber", def: "The files a factory uses to make each layer." }
 tryIt:
-  need: ["KiCad, free from kicad.org", "The Robot HAT project files, which are built with KiCad 9"]
-  look: ["How the schematic is split into sheets, for example power, sensors, audio and dynamixel (the servo bus)", "Which traces are wide, and what they carry"]
+  need: ["KiCad 9, free from kicad.org", "Python 3, no extra packages, for the two programs on this page"]
+  look: ["In 01_width.py, change the copper thickness to 70e-6 and see that the width formula does not follow: it has its own thickness", "In 02_erc.py, join U1.OUT to the +5V net and read the new messages"]
+watch:
+  - { title: "KiCad 9 Tutorial for Beginners | Learn PCB Design Step by Step", url: "https://www.youtube.com/watch?v=8tDqHPajY8o", by: "Shourov Paul", note: "A beginner tutorial to follow with KiCad open. Menus change between versions." }
 links:
-  - { title: "KiCad getting started guide", url: "https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html" }
-  - { title: "A real robot board drawn in KiCad: Robot HAT", url: "https://github.com/pollen-robotics/elec_RPI_Robot_HAT" }
+  - { title: "KiCad 9: getting started", url: "https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html", note: "A full first board from schematic to fabrication files, including ERC and DRC." }
+  - { title: "KiCad 9: schematic editor", url: "https://docs.kicad.org/9.0/en/eeschema/eeschema.html", note: "Labels, power symbols, the PWR_FLAG marker and footprint assignment." }
+  - { title: "KiCad 9: PCB editor", url: "https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html", note: "Board setup rules, routing, zones, DRC and plotting." }
+  - { title: "KiCad 9: PCB calculator", url: "https://docs.kicad.org/9.0/en/pcb_calculator/pcb_calculator.html", note: "Its track width tool uses the IPC-2221 formulas used here." }
+  - { title: "KiCad 9: command line", url: "https://docs.kicad.org/9.0/en/cli/cli.html", note: "Run the same checks and exports without opening the editor." }
+  - { title: "A real robot board drawn in KiCad: Robot HAT", url: "https://raw.githubusercontent.com/pollen-robotics/elec_RPI_Robot_HAT/main/README.md", note: "The README of the board studied in the next lesson." }
 ---
 
-A robot is mostly wires: battery to motors, sensors to computer, computer to everything. A printed circuit board replaces much of that nest with copper tracks that can't shake loose. KiCad is the free tool used to design one. You need to know what voltage and current are, and nothing more.
+Your robot works on the bench. A regulator module hangs by three wires, the sensor is stuck down with tape, and twelve loose jumper wires join everything. Then it falls over once, one wire pulls out, and you spend the evening finding which. A **printed circuit board**, or PCB, replaces much of that nest with copper **tracks** fixed to a stiff sheet. KiCad is a free tool for designing one.
+
+The hardest idea in board design is that a connection now has a width and a position. Try it before the theory.
+
+<Lab id="kicad" title="Try it first: route two tracks and pass the check" note="A 20 by 12 mm patch of board. Width uses the IPC-2221 outer-layer formula for 1 oz copper and a 10 °C rise. The 0.20 mm clearance is an example rule: use your manufacturer’s numbers." />
+
+You ran into the two rules every board obeys: a track carrying current must be wide enough, and copper that should not connect must stay apart. KiCad checks both, but only after you have told it what connects to what. That is where the work starts.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-You start by drawing a **schematic**: a diagram where each part is a symbol and each line is a connection. It says nothing about size or position. Its job is to be correct and easy to read.
+You begin by drawing a **schematic**. Each part is a **symbol**, and each line is a connection. The sensor might be drawn as a plain box, with its pins in whatever order makes the drawing clear.
 
-Say your board powers one servo and reads one sensor. The schematic holds a connector for the battery, a regulator that makes 3.3 V, the sensor, and the servo connector. Wires that carry the same power symbol or label, such as `+3V3` or `GND`, are one **net** even with no line between them. The servo here gets battery voltage directly, so check that the servo is rated for it.
+<Term name="Schematic">A diagram of a circuit that shows which pins connect, not where anything sits.</Term>
 
-<Flow n="1" caption="The path from idea to board. Each step feeds the next, so a mistake found late costs more." items={[{t:"Schematic",s:"what connects",hot:true},{t:"ERC",s:"check"},{t:"Footprints",s:"real packages"},{t:"Layout",s:"where copper goes"},{t:"DRC",s:"check"},{t:"Gerbers",s:"to the factory"}]} />
+Our example board takes 5 V in through a connector, makes 3.3 V with a **regulator** (a part that turns a higher voltage into a steady lower one) and feeds a motion sensor, which talks over I²C. Watch it being drawn.
 
-<Term name="Electrical rules check (ERC)">
-An automatic read of the schematic that reports problems such as an input pin nothing drives, or two outputs wired together.
-</Term>
+<Walk n={1} src="kicad/schematic" caption="A sensor board drawn in four steps. The capacitors a real regulator and sensor need are left out to keep it readable." steps={[
+  { say: 'Place a symbol for each part and give each a reference: J for connectors, U for chips.', alt: 'Three boxes: a connector J1, a regulator U1 and a sensor U2.' },
+  { say: 'Draw the power wires. The 5 V input and the 3.3 V output are different connections.', alt: 'A wire labelled +5V from J1 to U1 and one labelled +3V3 from U1 to U2.' },
+  { say: 'Give every part its ground symbol. All GND symbols are connected, although no line joins them.', alt: 'A ground symbol below each part.' },
+  { say: 'Name the signal wires. Two labels reading SDA are the same connection.', alt: 'Labels SDA and SCL on short wires at J1 and at U2.' },
+]} />
+
+Everything that is electrically connected forms one **net**. KiCad cares about nets, not about how neat the lines look. That is a strength and a trap: a label spelt `SDA` on one side and `SDA1` on the other makes two nets, and nothing on the drawing looks broken.
+
+<Term name="Net">A set of pins that are all electrically connected.</Term>
+
+The **electrical rules check**, ERC, reads the schematic for connections that look wrong: a pin left unconnected, two outputs joined together, a power input that nothing powers. The program below is a toy version on the same kind of list that a schematic really is.
+
+<Run file="kicad/02_erc.py" title="A tiny rules check on a netlist" />
+
+One message surprises nearly every beginner: "input power pin not driven" on a net that comes from a connector. KiCad cannot know that power will arrive from outside. You tell it by putting a `PWR_FLAG` symbol on that net. Unused pins get a small cross called a no-connect flag, which says you left them open on purpose.
+
+<Predict q="ERC reports no errors. Does that mean the circuit will work?">
+
+**No.** ERC knows the kind of each pin, not what your circuit is for. It will not notice a sensor wired to 5 V that only tolerates 3.3 V, a missing pull-up resistor, or SDA and SCL swapped. Compare each chip with the example circuit in its datasheet, and ask someone else to read your schematic.
+
+</Predict>
+
+<Example k="1.1" title="Count the nets" problem="J1 has pins for 5 V, ground, SDA and SCL. U1 has input, ground and output. U2 has supply, ground, SDA and SCL. How many nets does the board have?" steps={[{ do: "Ground: J1, U1 and U2", math: "1 net" }, { do: "5 V: J1 and the regulator input", math: "1 net" }, { do: "3.3 V: the regulator output and U2", math: "1 net" }, { do: "SDA and SCL: J1 to U2", math: "2 nets" }]} answer="Five nets, joining eleven pins." />
 
 <Turn id="kicad:t1" />
 
@@ -51,15 +88,36 @@ An automatic read of the schematic that reports problems such as an input pin no
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A symbol is an idea; a **footprint** is the set of pads a real part solders onto. The same resistor symbol can be a part 1 mm long or one with wire legs. You pick the footprint from the datasheet of the exact part you will buy.
+A symbol is an idea. A **footprint** is the pattern of copper pads that a real part is soldered to. The same resistor symbol can stand for a part 1 mm long that sits on the surface, or one with wire legs that pass through holes. Surface-mount parts are small and cheap to have assembled. Through-hole parts are larger, easier to solder by hand and hold better in a connector that gets tugged.
 
-When you update the PCB from the schematic, the footprints arrive in a heap, joined by thin guide lines called the ratsnest. You place them, then route copper along those lines.
+<Term name="Footprint">The copper pads and outline for one physical package.</Term>
 
-<Example k="2.1" title="Placing a small servo board" problem="You have a battery connector, a servo connector, a regulator and an IMU (motion sensor). Where do they go?" steps={[{do:"Put connectors on the edges",why:"Cables have to reach them once the board is mounted."},{do:"Keep the high-current path short",math:"battery → servo connector",why:"Short, wide copper loses less voltage and heats less."},{do:"Put the regulator near the power input",why:"It sits between the input and the parts it feeds, and it makes heat, so keep it away from the sensor."},{do:"Keep the IMU away from the power path",why:"Current makes heat and magnetic noise. A stiff part of the board, near the middle of the robot if possible, measures the body rather than the board's vibration."}]} answer="Power along one edge with the regulator beside it, sensor in a quiet area, short route between battery and servos." />
+<Figure n={2} src="kicad/footprint" alt="One resistor symbol beside two footprints: two small rectangular pads, and two round pads with drilled holes." caption="One symbol, two possible footprints. The choice comes from the part you will actually order." />
 
-<Term name="Ground plane">
-A layer of copper connected to ground that covers most of the board. It gives every signal a short way back and makes routing much easier.
-</Term>
+Pick each footprint from the datasheet of the exact part number. A library footprint with a similar name can differ in pin spacing or, worse, in pin order. Printing the board at full size and laying the real parts on the paper is a cheap check.
+
+When you update the board from the schematic, the footprints arrive together, joined by thin guide lines called the **ratsnest**. Each line is a connection that still needs copper.
+
+<Walk n={3} src="kicad/place" caption="Placing before routing. J2 here is a servo connector added to the sensor board." steps={[
+  { say: 'The footprints arrive in a heap. The dashed guide lines show what must be joined.', alt: 'Four overlapping parts in the middle of a board outline with dashed lines between them.' },
+  { say: 'Put the connectors on the edges first, where the cables can reach them.', alt: 'J1 on the left edge and J2 on the right edge.' },
+  { say: 'Put the regulator near the power input, and the sensor away from the high current.', alt: 'U1 near J1 at the top, U2 lower down.' },
+  { say: 'Route the high-current path first, short and wide. Fine signals fit around it.', alt: 'A straight orange track from J1 to J2.' },
+]} />
+
+A motion sensor deserves a calm spot. Current makes heat and magnetic fields, and a long unsupported part of a board shakes. Put the sensor near the middle of the robot if you can, away from the motor tracks and the regulator.
+
+Most boards then fill the unused area of one side with copper connected to ground: a **ground plane**. It gives every signal a short path back and makes routing easier, since a ground pad only needs a hole down to the plane. KiCad calls such filled areas zones, and they must be refilled after you move things.
+
+<Term name="Ground plane">A layer of copper connected to ground that covers most of the board.</Term>
+
+<Predict q="You place a connector 1 mm from the board's edge facing inwards, so its cable points across the board. ERC and DRC pass. What is wrong?">
+
+**The cable cannot be plugged in** without colliding with other parts. No check knows how big a plug is or which way a hand comes. KiCad's 3D viewer helps you see such mistakes before the board exists.
+
+</Predict>
+
+<Example k="2.1" title="Will it fit the robot?" problem="Your board is 65 mm by 30 mm and mounts on four holes, each centred 3.5 mm in from both edges. What are the hole spacings to draw in the body's CAD model?" steps={[{ do: "Length: take the inset off both ends", math: "65 − 2 × 3.5 = 58 mm" }, { do: "Width: the same", math: "30 − 2 × 3.5 = 23 mm" }, { do: "Check what surrounds each hole", why: "A screw head needs a clear ring, free of parts and tracks." }]} answer="A 58 mm by 23 mm rectangle. Decide this before routing, because moving a hole later moves tracks." />
 
 <Turn id="kicad:t2" />
 
@@ -67,21 +125,44 @@ A layer of copper connected to ground that covers most of the board. It gives ev
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Copper has resistance, so current warms it. A thin trace carrying servo current gets hot and drops voltage just when the motor needs it. The widely used IPC-2221 formula gives a minimum width for a chosen temperature rise. On ordinary “1 oz” copper (about 35 µm thick), a trace on the top or bottom of the board needs about 0.3 mm to carry 1 A while warming by 10 °C.
+Copper has resistance, so current warms it and loses voltage along it. How wide must a track be? A widely used approximation comes from a standard called IPC-2221. You give it the current and the temperature rise you accept, and it returns a width. KiCad's calculator uses it.
 
-The second rule is **clearance**: the smallest gap allowed between two nets. For low-voltage boards like this it usually comes from what your factory can reliably make. Try both rules below.
+<Figure n={4} src="kicad/width" alt="Minimum track width against current for two temperature rises. At 3 amps it is about 1.4 mm for a 10 degree rise and 0.9 mm for 20 degrees." caption="Outer-layer tracks on 1 oz copper (about 35 µm thick), from the program below. Width grows faster than the current does." />
 
-<Lab id="kicad" title="Route two traces and pass the check" note="Width uses the IPC-2221 outer-layer formula for 1 oz copper and a 10 °C rise. The 0.20 mm clearance is an example rule: use your manufacturer's numbers." />
+<Run file="kicad/01_width.py" title="Width, voltage drop and heat" />
 
-<Term name="Design rule check (DRC)">
-The board-level version of ERC. It checks gaps and widths against rules you set and lists each violation with its location. It does not know how much current a trace carries, so work out power widths yourself and set them as rules.
-</Term>
+<Predict q="Your servo track must carry 3 A instead of 1.5 A. Is twice the width enough?">
+
+**No.** From the program, 1.5 A needs about 0.53 mm and 3 A about 1.37 mm, more than two and a half times as much. A wide track also has trouble shedding its own heat, so the formula asks for extra copper.
+
+</Predict>
+
+<Example k="3.1" title="A thin track under load" problem="A 50 mm long, 0.25 mm wide, 35 µm thick track carries 1.5 A. Copper's resistivity is about 1.7 × 10⁻⁸ Ω·m. What voltage is lost?" steps={[{ do: "Find the cross-section", math: "0.00025 m × 0.000035 m = 8.75 × 10⁻⁹ m²" }, { do: "Resistance is resistivity times length over area", math: "1.7e-8 × 0.05 ÷ 8.75e-9 = 0.097 Ω" }, { do: "Ohm’s law", math: "1.5 × 0.097 = 0.146 V" }, { do: "Power turned to heat", math: "1.5 × 0.146 = 0.22 W" }]} answer="About 0.15 V lost and 0.22 W of heat, in a strip that should be at least 0.53 mm wide." />
+
+The second rule is **clearance**, the smallest gap allowed between copper on different nets. On low-voltage robot boards it usually comes from what the factory can make reliably. Factories publish their limits, and you type them into KiCad's board setup before routing. The Robot HAT's project file, for instance, sets a 0.15 mm clearance and a 0.16 mm smallest track.
+
+Then the **design rule check**, DRC, compares every track and pad with those rules. It also reports connections you forgot to route and differences from the schematic.
+
+<Term name="DRC">Design rule check: compares the board against limits such as minimum gap.</Term>
+
+<Walk n={5} src="kicad/check" caption="Check, fix, check again, then export." steps={[
+  { say: 'Two nets are routed. They do not touch, so it looks fine.', alt: 'A straight orange track and a blue track with a bump that comes close to it.' },
+  { say: 'DRC finds the point where the gap is below the rule and marks it on the board.', alt: 'A dashed circle around the narrow gap.' },
+  { say: 'Move the copper, not the rule. Run DRC again until it is clean.', alt: 'Both tracks are now straight and well apart.' },
+  { say: 'Plot the Gerber files, one for each layer, and the drill file for the holes.', alt: 'A list: copper layers, solder mask, board outline and drill file.' },
+]} />
+
+DRC does **not** know how much current a track carries. A 0.2 mm servo track passes it happily. Work out power widths yourself and set them as rules for those nets, which KiCad calls net classes.
+
+The factory receives **Gerber** files, which describe each layer (copper, the green solder mask, the printed text, the outline), and a drill file. Open them in KiCad's Gerber viewer before you send them: this is what will be made, whatever the editor showed.
+
+<Term name="Gerber">The files a factory uses to make each layer.</Term>
 
 <Turn id="kicad:t3" />
 
 </Part>
 
-<Meet interview="'Why is this trace wider than that one?' Answer with current, heating and voltage drop, not with habit." job="KiCad ships a command line tool, so you can run the same checks without opening the editor, for example in continuous integration.">
+<Meet interview="“Why is this track wider than that one?” Answer with current, heating and voltage drop, not with habit, and say which rule the check enforces and which you had to work out yourself." job="Before the first power-on of a new board, look it over with a magnifier, then check with the meter that 5 V, 3.3 V and ground are not shorted together. Power it from a supply with a current limit. KiCad's command line tool runs the same checks and exports as the editor. Replace board with your project's name; the commands write files into the folder you run them in. These were not run for this course.">
 
 ```bash
 # the flag makes a check fail when it finds a violation

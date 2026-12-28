@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="140" y="40" width="360" height="180" rx="0"/>
+<line class="line" x1="140.0" y1="24.0" x2="500.0" y2="24.0"/>
+<line class="line" x1="140.0" y1="18.0" x2="140.0" y2="30.0"/>
+<line class="line" x1="500.0" y1="18.0" x2="500.0" y2="30.0"/>
+<text class="t-accent" x="320.0" y="18.0" text-anchor="middle">60 mm</text>
+<line class="line" x1="520.0" y1="40.0" x2="520.0" y2="220.0"/>
+<line class="line" x1="514.0" y1="40.0" x2="526.0" y2="40.0"/>
+<line class="line" x1="514.0" y1="220.0" x2="526.0" y2="220.0"/>
+<text class="t-accent" x="560.0" y="134.0" text-anchor="middle">30 mm</text>
+<text class="dim" x="320.0" y="130.0" text-anchor="middle">lines made level and upright</text>
+<text class="dim" x="320.0" y="260.0" text-anchor="middle">constrained and dimensioned: nothing can move</text>
+</svg>

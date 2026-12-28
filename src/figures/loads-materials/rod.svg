@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="150" y="50" width="300" height="40" rx="2"/>
+<rect class="box" x="450" y="50" width="40" height="40" rx="0"/>
+<line class="line" x1="150.0" y1="70.0" x2="80.0" y2="70.0"/>
+<path class="line" d="M87.0 66.2 L80.0 70.0 L87.0 73.8"/>
+<line class="line" x1="490.0" y1="70.0" x2="560.0" y2="70.0"/>
+<path class="line" d="M553.0 73.8 L560.0 70.0 L553.0 66.2"/>
+<text class="dim" x="80.0" y="56.0" text-anchor="middle">pull</text>
+<text class="dim" x="560.0" y="56.0" text-anchor="middle">pull</text>
+<line class="axis" x1="150.0" y1="112.0" x2="450.0" y2="112.0"/>
+<text class="dim" x="300.0" y="130.0" text-anchor="middle">length before, L</text>
+<line class="accent" x1="450.0" y1="112.0" x2="490.0" y2="112.0"/>
+<text class="t-accent" x="520.0" y="130.0" text-anchor="middle">stretch ΔL</text>
+<text class="dim" x="300.0" y="36.0" text-anchor="middle">cross-section area A</text>
+<text class="dim" x="320.0" y="168.0" text-anchor="middle">stretch drawn far larger than real</text>
+</svg>

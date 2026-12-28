@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="60" y="60" width="220" height="50" rx="2"/>
+<line class="axis" x1="60.0" y1="70.0" x2="280.0" y2="70.0"/>
+<line class="axis" x1="60.0" y1="80.0" x2="280.0" y2="80.0"/>
+<line class="axis" x1="60.0" y1="90.0" x2="280.0" y2="90.0"/>
+<line class="axis" x1="60.0" y1="100.0" x2="280.0" y2="100.0"/>
+<line class="line" x1="60.0" y1="40.0" x2="60.0" y2="140.0"/>
+<text x="170.0" y="190.0" text-anchor="middle">printed lying flat</text>
+<text class="dim" x="170.0" y="210.0" text-anchor="middle">layers run along the part</text>
+</svg>

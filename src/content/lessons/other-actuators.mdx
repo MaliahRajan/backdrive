@@ -1,0 +1,174 @@
+---
+full: true
+title: "Pneumatic, hydraulic and"
+em: "series elastic actuators"
+summary: "A geared motor is stiff, heavy to push back and hard on whatever it hits. Air, oil and springs each trade that for something else."
+minutes: 40
+parts:
+  - { title: "Pushing with air", goal: "Work out the force and the springiness of an air cylinder." }
+  - { title: "Pushing with oil", goal: "Explain why hydraulics are strong and stiff, and what that costs." }
+  - { title: "A spring on purpose", goal: "Weigh what a series spring gains in gentleness and sensing against what it loses in speed." }
+remember:
+  - "A cylinder's force is pressure times piston area."
+  - "Air is squashy, so a cylinder of air gives way; oil barely does."
+  - "A series spring turns torque into a twist that can be measured."
+  - "A softer spring softens impacts and sharpens torque sensing, but the arm responds more slowly."
+recap:
+  - { head: "Air", points: ["F = p A", "Springy and light at the joint", "Needs a compressor and valves"] }
+  - { head: "Oil", points: ["Very high force", "Stiff", "Pump, hoses, leaks"] }
+  - { head: "Series spring", points: ["Torque = stiffness × twist", "Arm and motor no longer hit as one", "Slower to respond"] }
+glossary:
+  - { term: "Pressure", def: "Force pushing on each unit of area, measured in pascals. 1 bar is 100 000 Pa." }
+  - { term: "Pneumatic actuator", def: "An actuator driven by compressed gas, usually air." }
+  - { term: "Compressibility", def: "How much a fluid's volume shrinks when the pressure on it rises." }
+  - { term: "Hydraulic actuator", def: "An actuator driven by a liquid, usually oil, under pressure." }
+  - { term: "Series elastic actuator", def: "An actuator with a spring placed on purpose between the gearbox and the load, with the spring's twist measured." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["Change BORE to 0.040 in the first program and see the force grow four times", "Change SOAK to 0 in the third program and see which forces change"]
+watch:
+  - { title: "High Power and Efficiency with the UT-SEA V2", url: "https://www.youtube.com/watch?v=wzOfcHTdjRk", by: "UT Human Centered Robotics Lab", note: "A research series elastic actuator at work." }
+  - { title: "Lecture 12 : Hydraulic and Pneumatic Actuators", url: "https://www.youtube.com/watch?v=akZjDHD6JC4", by: "IIT Roorkee July 2018", note: "A university lecture on the two fluid actuators, in more detail." }
+links:
+  - { title: "OpenStax University Physics: Pascal's principle and hydraulics", url: "https://openstax.org/books/university-physics-volume-1/pages/14-3-pascals-principle-and-hydraulics", note: "Why pressure multiplies force, with the hydraulic jack." }
+  - { title: "OpenStax University Physics: adiabatic processes for an ideal gas", url: "https://openstax.org/books/university-physics-volume-2/pages/3-6-adiabatic-processes-for-an-ideal-gas", note: "Where the springiness of squeezed air comes from." }
+  - { title: "OpenStax University Physics: stress, strain and elastic modulus", url: "https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus", note: "Its table gives the bulk modulus of water used here." }
+  - { title: "Series elastic actuators for force control of legged robots (Arumugom and others)", url: "https://arxiv.org/abs/0912.3956", note: "Sets out what the spring is for: shock tolerance and force measurement." }
+  - { title: "Performance analysis of series elastic actuators (Lee and Oh)", url: "https://arxiv.org/abs/1902.05346", note: "Why the spring and the motor's limits reduce how fast force can follow commands." }
+---
+
+A robot leg lands from a step. A robot hand closes on a peach. A digger lifts a tonne of soil. A small motor with a large gearbox, the usual actuator in this course, is a poor choice for all three: it hits hard, it cannot feel, and it is not strong enough for the soil.
+
+There are other ways to push. One of them you can try straight away: put a spring in a joint and swing it into a wall.
+
+<Lab id="des-sea" title="Try it first: a joint meets a wall" note="A two-mass calculation in your browser. The motor just coasts, nothing controls it, and no hardware was tested." />
+
+The motor here has the small example motor's 200:1 gearbox, and the arm is the course joint: 0.5 kg at 0.2 m. Try the rigid joint first, then the spring, at the same speed. Then make the spring soft and hard and read what else changes.
+
+<Figure n={1} src="other-actuators/kinds" alt="Three actuator types, electric, pneumatic and hydraulic, above a chain showing that fluid actuators need a compressor or pump, a tank and valves, then a cylinder." caption="The fluid kinds bring a supply system with them, which counts towards weight and cost." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**A safety note first.** Compressed air and pressurised oil store energy. A cylinder can jump when a valve opens or a hose comes off, even with the electricity off. Before touching one, lower or block up anything the cylinder is holding, because it can fall when the pressure goes. Then shut off the supply, release the pressure on both sides of the piston, and check the gauge; air can stay trapped between a closed valve and the piston. Do the same before taking apart a sprung joint. Never point compressed air at anyone. Wear eye protection. This is general workshop caution which I have not checked against a safety body's page; follow the maker's instructions for any real equipment. Nothing on this page was built or tried.
+
+<Term name="Pneumatic actuator">An actuator driven by compressed gas, usually air.</Term>
+
+The common kind is a **cylinder**: a tube with a sliding **piston** inside and a rod out of one end. Let compressed air in behind the piston and it is pushed along.
+
+<Walk n={2} src="other-actuators/cylinder" caption="A double-acting cylinder, with a port at each end. A valve chooses which side gets the air." steps={[
+  { say: 'At rest, with no pressure on either side.', alt: 'A cylinder with its piston near the left end.' },
+  { say: 'Air enters port A and pushes the piston to the right.', alt: 'The left side is shaded and the piston has moved to the middle.' },
+  { say: 'The air on the other side has to leave through port B, or it would push back.', alt: 'The piston is near the right end.' },
+  { say: 'The valve swaps: air to port B, port A open to the room, and the rod comes back.', alt: 'The right side is shaded and the piston has moved left.' },
+]} />
+
+<Term name="Pressure">Force pushing on each unit of area, measured in pascals. 1 bar is 100 000 Pa.</Term>
+
+So the force is pressure times the area of the piston, F = p × A. A gauge measures pressure above the air around us. Use that gauge pressure here, because the room's air pushes on the other side. (Gas laws, used below, need **absolute** pressure: gauge plus about 1 bar.) The rod takes up some of the piston's face on its side, so the force on the way back is a little smaller.
+
+<Run file="other-actuators/01_force.py" title="Force from pressure" />
+
+A 20 mm cylinder on 6 bar of air pushes with 188 N, about the weight of 19 kg, and on a 30 mm lever that is nearly six times what the course joint needs. The joint itself is only a tube and a piston, so it can be light. The compressor and tank can live somewhere else.
+
+<Example k="1.1" title="Pick a bore" problem="You need 100 N from air at 5 bar above atmosphere. What bore (the inside diameter of the tube) gives it, ignoring friction?" steps={[{ do: 'Area needed', math: '100 / 500 000 = 0.0002 m² = 200 mm²' }, { do: 'Diameter from a circle’s area', math: 'd = √(4 × 200 / π) = 16.0 mm' }, { do: 'Allow for friction', why: 'Seals drag, so choose the next size up.' }]} answer="At least 16 mm; a 20 mm cylinder leaves room to spare." />
+
+The catch is that air is easy to squeeze.
+
+<Term name="Compressibility">How much a fluid's volume shrinks when the pressure on it rises.</Term>
+
+Shut both valves and the trapped air is a spring. Push on the rod and it gives way, then springs back. That is gentle on whatever the rod meets, and it makes holding a position between the two ends hard: the load decides where the piston sits. Many pneumatic machines avoid the problem by using only the ends, fully out or fully in, which suits a gripper or a sorting gate.
+
+A gripper is a good example of the springiness helping. Close two air-driven fingers on an object and they stop where the object is, then keep pressing with a force set by the supply pressure. No sensor is needed to find the size of the object, and lowering the pressure lowers the squeeze. The same freedom is a nuisance for a robot joint that must stop at 37° whatever it is carrying: that needs a position sensor and valves that meter the air continuously, and a good deal of control.
+
+<Predict q="A shut-off 20 mm cylinder holds a 50 mm column of air at 6 bar above the atmosphere. You push on the rod with an extra 50 N. Roughly how far does it move: 0.01 mm, 1 mm or 8 mm?">
+
+**About 7 to 8 mm.** The simple sum says the air gives about 6 N for each millimetre, or 8 mm; the full gas law gives nearer 7. The same column of water would move about 0.004 mm.
+
+</Predict>
+
+<Run file="other-actuators/02_give.py" title="Air against water" />
+
+The air figure uses the rule for a quick squeeze of a gas, pV^γ constant, with γ = 1.4 for air. A slow squeeze, with time for heat to escape, is softer still. The sum assumes a small movement, so treat 8 mm in 50 as a rough figure. It also ignores the second chamber, which would add stiffness.
+
+<Turn id="other-actuators:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Replace the air with oil and the character changes.
+
+<Term name="Hydraulic actuator">An actuator driven by a liquid, usually oil, under pressure.</Term>
+
+A liquid hardly shrinks, so the column behind the piston is stiff. OpenStax's table of elastic moduli (linked below) gives water's **bulk modulus**, its resistance to being squeezed, as 2.2 GPa; oil is of the same general order. Hydraulic systems also run at far higher pressures than shop air. At 100 bar the same small cylinder gives over 3000 N.
+
+The idea underneath is Pascal's principle: a change in pressure in an enclosed fluid reaches every part of it. Push a small piston and a larger one connected to it receives the same pressure over more area.
+
+<Walk n={3} src="other-actuators/press" caption="Two pistons sharing one liquid. The large one has five times the area." steps={[
+  { say: 'At rest the liquid fills both sides.', alt: 'A narrow and a wide column joined at the bottom.' },
+  { say: 'Push the small piston down. The liquid it displaces has to go somewhere.', alt: 'The small piston is pushed down and the large one has risen a little.' },
+  { say: 'The large piston feels five times the force and moves a fifth as far. The work in equals the work out, less friction.', alt: 'Arrows show a force F on the small piston and five F on the large one.' },
+]} />
+
+<Predict q="The small piston moves 60 mm with a force of 40 N. The large piston has 5 times the area. What force and movement come out, ignoring losses?">
+
+**200 N, over 12 mm.** Force goes up five times and distance down five times, so the work, 40 × 0.06 = 2.4 J, is the same at both ends.
+
+</Predict>
+
+That is why diggers, presses and some large legged robots use hydraulics. A small actuator at the joint can deliver a very large force, and it holds its position firmly. The price is the rest of the system: a pump, a tank, valves that must be precise, hoses that cross the joints, and oil that finds its way out. A leak makes a slippery floor, and a fine jet from a pinhole under high pressure can injure, so never feel for a leak with your hand. If oil gets through the skin, even as a tiny mark, go to hospital at once and say it was a high-pressure injection. Again, that is general caution I have not verified against a safety document.
+
+Compare what has to be at the joint. An electric joint carries its motor and gearbox there. A hydraulic joint carries only the cylinder, while one pump supplies every joint through its valves. On a large machine that sharing pays for the pipework. On a desk-sized robot the pump, tank and hoses would weigh and cost more than the motors they replaced.
+
+Stiffness cuts both ways. An oil-filled joint is good at going exactly where it is told and bad at yielding when it meets something unexpected. To make it yield, the controller must measure the force and open valves quickly.
+
+<Example k="2.1" title="Force and torque from oil" problem="A cylinder of 320 mm² piston area runs at 150 bar and pushes on a 50 mm lever. What force and torque?" steps={[{ do: 'Pressure in pascals', math: '150 × 100 000 = 15 MPa' }, { do: 'Force: MPa times mm² gives newtons', math: '15 × 320 = 4800 N' }, { do: 'Torque', math: '4800 × 0.050 = 240 N·m' }]} answer="4800 N and 240 N·m, from a piston about 20 mm across. Every pin and bracket around it must be built for that." />
+
+<Turn id="other-actuators:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The third idea keeps the electric motor and adds something that sounds like a fault: a spring in the drive.
+
+<Term name="Series elastic actuator">An actuator with a spring placed on purpose between the gearbox and the load, with the spring's twist measured.</Term>
+
+<Figure n={4} src="other-actuators/sea" alt="A chain of motor, 200 to 1 gearbox, spring and arm, with the torque equal to stiffness times the difference between the motor-side angle and the arm angle." caption="Two angle sensors, one each side of the spring, give the twist." />
+
+It buys two things. The first is **torque sensing**. A spring twists in proportion to the torque through it, so measure the twist and multiply by the spring's stiffness. With an [encoder](/lessons/encoders) giving 4096 counts a turn on each side, one count of twist on a 20 N·m/rad spring is 0.031 N·m. Compare that with reading current through a 200:1 gearbox, where friction hides small forces, as [backdrivability](/lessons/backdrivability) showed.
+
+The second is **softer impacts**. With a rigid joint, hitting a wall means stopping the arm *and* the motor's rotor, which through 200:1 behaves like a 2 kg mass at the tip, four times the arm itself.
+
+<Walk n={5} src="other-actuators/hit" caption="The same collision with a spring in the drive." steps={[
+  { say: 'Before the wall, motor and arm move together.', alt: 'A motor joined by a spring to an arm, moving towards a wall.' },
+  { say: 'The arm arrives and stops. Its knock involves only its own 0.5 kg.', alt: 'The arm touches the wall.' },
+  { say: 'The motor keeps coming and squeezes the spring. The force builds gradually instead of all at once, which gives a controller time to react.', alt: 'The spring is compressed.' },
+  { say: 'The spring pushes back.', alt: 'The motor has moved away and the spring is stretched out again.' },
+]} />
+
+<Predict q="The rigid joint hits at 0.5 m/s and presses with 95 N. With a 100 N·m/rad spring instead, is the peak about the same, a bit less or less than half?">
+
+**Less than half:** 41 N in this model. A 5 N·m/rad spring also gives 41 N, because by then the knock is the arm's own and no spring behind it can remove that.
+
+</Predict>
+
+<Run file="other-actuators/03_sea.py" title="Into the wall, with and without a spring" />
+
+<Figure n={6} src="other-actuators/impact" alt="Peak force against speed: the rigid joint rises to 191 N at 1 metre per second and the joint with a 20 newton metre per radian spring to 82 N." caption="The model's peak force. Its exact values depend on the invented wall; the gap between the lines is the point." />
+
+Now the cost. A mass on a spring likes to bounce at one rate, its **natural frequency**. Here it is √(k / J) ÷ 2π, with J the arm's 0.02 kg·m². Trying to move the arm much faster than that means fighting the spring. At 5 N·m/rad it is only 2.5 Hz, sluggish for a robot. The arm also sags: under 0.981 N·m, a 20 N·m/rad spring twists 2.8°, which the controller must measure and correct. And researchers note that the motor's own torque and speed limits shrink the useful speed range further when large torques are wanted.
+
+So choose the stiffness for the job. Stiff enough to respond, soft enough to sense and to be gentle. There is no setting that wins everything, and the spring does not replace a [safety limit](/lessons/saturation-safety) in the software.
+
+<Example k="3.1" title="Reading torque from twist" problem="The spring is 40 N·m/rad. The motor side reads 31.0° and the arm side 29.6°. What torque is passing through?" steps={[{ do: 'Twist', math: '31.0 − 29.6 = 1.4°' }, { do: 'In radians', math: '1.4 × π / 180 = 0.0244 rad' }, { do: 'Multiply by stiffness', math: '40 × 0.0244 = 0.98 N·m' }]} answer="About 0.98 N·m: in this case, the course joint holding itself level." />
+
+<Turn id="other-actuators:t3" />
+
+</Part>
+
+<Meet interview="“When would you not use a geared electric motor?” Give one case each: air for simple, fast, soft end-to-end motion such as a gripper; oil for very large forces; a series spring where the robot must feel force or survive knocks. Say what each costs." job="Before working on any fluid system, find the shut-off and the pressure gauge, and know how the stored pressure is released. Before opening a fluid system or a sprung joint, support anything that could fall, because releasing the pressure or unwinding the spring can let an arm drop.">
+
+Most small robots still use electric motors, because one wire and a battery are hard to beat. Knowing what air, oil and springs offer tells you when that habit is costing you something.
+
+</Meet>

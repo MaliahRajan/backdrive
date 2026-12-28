@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<text class="dim" x="48.0" y="260.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="196.0" x2="624.0" y2="196.0"/>
+<text class="dim" x="48.0" y="200.0" text-anchor="end">50</text>
+<line class="axis" x1="56.0" y1="136.0" x2="624.0" y2="136.0"/>
+<text class="dim" x="48.0" y="140.0" text-anchor="end">100</text>
+<line class="axis" x1="56.0" y1="76.0" x2="624.0" y2="76.0"/>
+<text class="dim" x="48.0" y="80.0" text-anchor="end">150</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">200</text>
+<text class="dim" x="56.0" y="274.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="274.0" text-anchor="middle">0.2</text>
+<text class="dim" x="283.2" y="274.0" text-anchor="middle">0.4</text>
+<text class="dim" x="396.8" y="274.0" text-anchor="middle">0.6</text>
+<text class="dim" x="510.4" y="274.0" text-anchor="middle">0.8</text>
+<text class="dim" x="624.0" y="274.0" text-anchor="middle">1</text>
+<line class="line" x1="56.0" y1="256.0" x2="624.0" y2="256.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="256.0"/>
+<text class="dim" x="340.0" y="292.0" text-anchor="middle">hitting speed, m/s</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">peak force, N</text>
+<path class="accent" d="M56.0 256.0 L84.4 244.5 L112.8 233.1 L141.2 221.6 L169.6 210.2 L198.0 198.7 L226.4 187.2 L254.8 175.8 L283.2 164.3 L311.6 152.9 L340.0 141.4 L368.4 129.9 L396.8 118.5 L425.2 107.0 L453.6 95.6 L482.0 84.1 L510.4 72.6 L538.8 61.2 L567.2 49.7 L595.6 38.3 L624.0 26.8"/>
+<path class="second" d="M56.0 256.0 L84.4 251.1 L112.8 246.2 L141.2 241.3 L169.6 236.4 L198.0 231.5 L226.4 226.6 L254.8 221.7 L283.2 216.9 L311.6 212.0 L340.0 207.1 L368.4 202.2 L396.8 197.3 L425.2 192.4 L453.6 187.5 L482.0 182.6 L510.4 177.7 L538.8 172.8 L567.2 167.9 L595.6 163.0 L624.0 158.1"/>
+<text class="t-accent" x="101.4" y="64.0" text-anchor="start">rigid: arm and motor hit together</text>
+<text class="t-second" x="408.2" y="220.0" text-anchor="start">20 N·m/rad spring</text>
+</svg>

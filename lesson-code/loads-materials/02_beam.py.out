@@ -1,0 +1,5 @@
+largest stress, at the wall: 11.8 MPa
+material      formula    slices   safety factor
+aluminium      0.90 mm   0.90 mm     18.7
+PLA, along    18.47 mm  18.47 mm      3.4
+PLA, across   27.30 mm  27.30 mm      0.6

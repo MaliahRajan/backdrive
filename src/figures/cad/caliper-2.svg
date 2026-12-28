@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="70" width="500" height="22" rx="2"/>
+<rect class="soft" x="230" y="70" width="120" height="32" rx="4"/>
+<text x="290.0" y="90.0" text-anchor="middle">22.00</text>
+<path class="line" d="M120.0 70.0 L120.0 30.0 L140.0 70.0"/>
+<path class="line" d="M264.0 70.0 L264.0 30.0 L244.0 70.0"/>
+<path class="second" d="M108.0 14.0 L108.0 52.0 L120.0 52.0"/>
+<path class="second" d="M276.0 14.0 L276.0 52.0 L264.0 52.0"/>
+<text class="t-accent" x="470.0" y="40.0" text-anchor="middle">inside jaws</text>
+<text class="dim" x="320.0" y="218.0" text-anchor="middle">for holes and slots: rock them to find the widest</text>
+</svg>

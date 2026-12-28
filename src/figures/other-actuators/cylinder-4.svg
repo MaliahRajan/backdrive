@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="100" y="50" width="80.0" height="70" rx="0"/>
+<rect class="soft" x="180.0" y="50" width="180.0" height="70" rx="0"/>
+<rect class="fill-ink" x="174.0" y="50" width="12" height="70" rx="0"/>
+<rect class="box" x="186.0" y="79" width="220" height="12" rx="0"/>
+<text class="dim" x="130.0" y="36.0" text-anchor="middle">port A</text>
+<text class="dim" x="330.0" y="36.0" text-anchor="middle">port B</text>
+<text class="dim" x="320.0" y="170.0" text-anchor="middle">swap the sides and it returns</text>
+</svg>

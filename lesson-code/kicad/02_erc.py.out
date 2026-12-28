@@ -1,0 +1,4 @@
+J1.4 is not connected
+U2.INT is not connected
+net SCL has only one pin
+after wiring SCL: ['U2.INT is not connected']

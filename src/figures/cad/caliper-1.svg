@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="70" width="500" height="22" rx="2"/>
+<rect class="soft" x="176" y="70" width="120" height="32" rx="4"/>
+<text x="236.0" y="90.0" text-anchor="middle">22.00</text>
+<path class="line" d="M90.0 92.0 L90.0 190.0 L110.0 190.0 L110.0 92.0"/>
+<path class="line" d="M196.0 102.0 L196.0 190.0 L176.0 190.0 L176.0 102.0"/>
+<circle class="soft" cx="143.0" cy="148.0" r="33"/>
+<text class="t-accent" x="470.0" y="150.0" text-anchor="middle">outside jaws</text>
+<text class="dim" x="320.0" y="218.0" text-anchor="middle">close them gently, square to the part</text>
+</svg>

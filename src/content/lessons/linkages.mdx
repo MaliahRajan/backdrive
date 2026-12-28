@@ -1,0 +1,209 @@
+---
+full: true
+title: "Linkages and"
+em: "mechanisms"
+summary: "A motor only turns. Four bars and some pivots can turn that into a swing, a push or a clamp, if the lengths are right."
+minutes: 40
+parts:
+  - { title: "Four bars make one motion", goal: "Name the parts of a four-bar linkage and count how many ways it can move." }
+  - { title: "Which bar can go round", goal: "Predict whether a crank can make a full turn, and how cleanly it pushes." }
+  - { title: "Turning into sliding", goal: "Find where a slider-crank puts its block and how hard it pushes." }
+remember:
+  - "A four-bar linkage has one degree of freedom: set one angle and every other position follows."
+  - "The shortest bar can turn fully only if shortest plus longest is no more than the other two together."
+  - "A small transmission angle means the linkage pushes mostly into its own pivots."
+  - "Near a dead point a linkage moves very little and can push very hard, or not be started at all."
+recap:
+  - { head: "Four bars", points: ["Ground, crank, coupler and rocker", "One degree of freedom", "One motor drives the whole shape"] }
+  - { head: "Shape of motion", points: ["Grashof: s + l is at most p + q", "Which bar is shortest decides what turns", "Check the transmission angle over the whole turn"] }
+  - { head: "Slider-crank", points: ["Stroke is twice the crank length", "Force depends on the angle", "Dead points at both ends"] }
+glossary:
+  - { term: "Linkage", def: "Rigid bars joined by pivots, so that moving one moves the others in a fixed way." }
+  - { term: "Link", def: "One rigid piece of a robot, between two joints or at its end." }
+  - { term: "Joint", def: "The connection that lets one link move against another, such as a hinge." }
+  - { term: "Degrees of freedom", def: "The number of independent ways a system can move." }
+  - { term: "Grashof condition", def: "The test for whether the shortest bar of a four-bar linkage can turn all the way round." }
+  - { term: "Transmission angle", def: "The angle between the coupler and the rocker, taken as 90° at its best and 0° at its worst." }
+  - { term: "Slider-crank", def: "A crank and a rod that turn rotation into straight back-and-forth movement, or the reverse." }
+  - { term: "Dead point", def: "A pose where pushing on the output cannot turn the input, because the forces line up with the pivot." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page", "Optional: card strips and split pins to build the bars"]
+  look: ["In the first program set the four lengths to 60, 70, 60 and 100 and see which crank angles cannot close", "Cut four card strips to 30, 100, 70 and 90 mm between holes and pin them together; turn the short one"]
+watch:
+  - { title: "Four-Bar Linkage and Its Three Possible Motions", url: "https://www.youtube.com/watch?v=EBqrDj-Wkiw", by: "mecademie", note: "See the crank-rocker and its relatives moving." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Chapter 2 counts degrees of freedom with the four-bar and slider-crank as examples; chapter 7 treats closed chains." }
+  - { title: "Real and complexified configuration spaces for planar 4-bar linkages", url: "https://arxiv.org/abs/2307.12203", note: "A mathematical paper. It states the Grashof condition as a proposition; the rest goes far beyond this lesson." }
+  - { title: "OpenStax University Physics: work and power for rotational motion", url: "https://openstax.org/books/university-physics-volume-1/pages/10-8-work-and-power-for-rotational-motion", note: "Why torque times turning speed is power, which is what sets the push at the far end." }
+---
+
+You want a robot to flap a small door open and shut, and the only thing you have is a motor that turns round and round. You could make the program reverse the motor again and again. Or you could bolt on three bars, let the motor keep turning one way, and have the door swing back and forth by itself.
+
+Those bars decide how far the door moves, how hard it is pushed, and whether the whole thing jams. Find that out with your hands first.
+
+<Lab id="des-fourbar" title="Try it first: four bars" note="A geometry model in your browser. The bars have no thickness, weight, friction or play." />
+
+The blue bar is turned by the motor. The black bar and the orange bar follow. You set the blue bar's angle with the last slider, and **Run a full turn** tries every angle from 0° upwards. Some choices of length go all the way round. Others stop part of the way, and no motor, however strong, can push them further without bending something.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **linkage** is a set of stiff bars joined by pivots. You have met one already in your own body and in everyday objects: a pair of locking pliers, the folding arms of a desk lamp, a windscreen wiper.
+
+<Term name="Linkage">Rigid bars joined by pivots, so that moving one moves the others in a fixed way.</Term>
+
+Robot builders give two names to the pieces.
+
+<Term name="Link">One rigid piece of a robot, between two joints or at its end.</Term>
+
+<Term name="Joint">The connection that lets one link move against another, such as a hinge.</Term>
+
+In the simplest useful linkage there are four links and four joints. It is called a **four-bar linkage**. One of the four does not move: it is the robot's own frame, holding two of the pivots a fixed distance apart. We call it the **ground**. The bar driven by the motor is the **crank**. The bar on the other ground pivot is the **rocker**, when it swings to and fro. The bar that joins crank to rocker, touching neither ground pivot, is the **coupler**.
+
+<Figure n={1} src="linkages/parts" alt="A four-bar linkage: a dashed ground bar between pivots O and Q, a short crank from O to A, a long coupler from A to B and a rocker from B back to Q." caption="The four bars. Only three of them look like bars; the fourth is the frame between the two fixed pivots." />
+
+The four-bar in this figure has a crank of 30 mm, a coupler of 100 mm, a rocker of 70 mm and a ground of 90 mm. Turn the crank through a whole circle and watch the rocker.
+
+<Walk n={2} src="linkages/turn" caption="One turn of the crank. The crank goes right round; the rocker only swings." steps={[
+  { say: 'Crank at 0°, pointing along the ground. The rocker stands at 80°.', alt: 'The crank lies along the ground towards the second pivot.' },
+  { say: 'Crank at 90°. The rocker has moved to 89°.', alt: 'The crank points upwards.' },
+  { say: 'Crank at 180°. The rocker leans back to 124°.', alt: 'The crank points away from the second pivot.' },
+  { say: 'Crank at 270°. The coupler now crosses the ground line, and the rocker is at 126°.', alt: 'The crank points downwards and the coupler crosses the ground line.' },
+]} />
+
+Notice what you did not have to say. You chose one number, the crank angle, and the positions of the coupler and rocker were settled. That has a name.
+
+<Term name="Degrees of freedom">The number of independent ways a system can move.</Term>
+
+Four hinges, so four ways to move? No, because the bars form a closed loop. The loop has to meet itself, and that takes movements away. For bars moving in one flat plane there is a counting rule, called Grübler's formula:
+
+degrees of freedom = 3 × (links − 1 − joints) + total freedom of the joints
+
+A free flat piece can move in 3 ways (across, up and turning), the ground does not count, and each joint first removes all 3 and then gives back what it allows. A hinge allows 1. For the four-bar that is 3 × (4 − 1 − 4) + 4 = 1. **One motor controls the whole shape.** The formula assumes nothing special about the lengths; unusual lengths, such as two pairs of equal bars, can allow more than it says.
+
+<Predict q="You add a fifth bar to the loop, so there are five links and five hinges. You drive one hinge with a motor. Is the shape of the linkage now fixed?">
+
+**No.** The count is 3 × (5 − 1 − 5) + 5 = 2. Holding one angle still leaves one way for the rest to flop about. A five-bar needs two motors, which is why some drawing robots and legs use exactly that.
+
+</Predict>
+
+The positions can be calculated. From [trigonometry](/lessons/trigonometry), the end of the crank is at crank × cos(angle) across and crank × sin(angle) up. From there to the rocker's pivot is a known distance, so the coupler, the rocker and that line make a triangle with all three sides known, and a rule called the law of cosines, c² = a² + b² − 2ab cos C, where C is the angle opposite side c, gives its angles. The program does exactly that.
+
+<Run file="linkages/01_fourbar.py" title="Where the rocker points" />
+
+The rocker never goes beyond 130° or below 72°, so it swings through 58°. Change the lengths and you change that swing. This is how you design with a linkage: the motor stays simple and the geometry does the shaping.
+
+There is also a second way to assemble the same four bars, with joint B below the line instead of above it. A real linkage stays in whichever way you bolted it together, unless it passes through a pose where all the bars lie in one line, where it can fall either way. The program always picks the same side.
+
+<Example k="1.1" title="Counting a gripper's freedom" problem="A small gripper has a frame and two fingers, each finger joined to the frame by a hinge, and one bar joining the two fingers with a hinge at each end. Count its degrees of freedom." steps={[{ do: 'Count the links, frame included', math: 'frame + 2 fingers + 1 bar = 4' }, { do: 'Count the joints', math: '2 at the frame + 2 on the bar = 4' }, { do: 'Apply the formula', math: '3 × (4 − 1 − 4) + 4 = 1' }]} answer="One. A single motor on one finger moves both, which is why many grippers need only one motor." />
+
+<Turn id="linkages:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+In the lab, some settings ran round and some jammed. You can tell which before cutting any metal. Sort the four lengths and call the shortest s, the longest l and the other two p and q.
+
+<Term name="Grashof condition">The test for whether the shortest bar of a four-bar linkage can turn all the way round: s + l must be no more than p + q.</Term>
+
+If the condition holds, the shortest bar can make full turns relative to the bars beside it. **Which** bar is shortest then decides what you see:
+
+- shortest bar is the crank: the crank goes round and the rocker swings. This is a **crank-rocker**.
+- shortest bar is the ground: both bars on the ground pivots go round. This is a **double-crank**.
+- shortest bar is the coupler: neither grounded bar goes round, although the coupler can.
+- shortest bar is the rocker: the rocker can go round and the crank only swings.
+
+If s + l is greater than p + q, no bar can make a full turn against its neighbours. The linkage only rocks.
+
+<Figure n={3} src="linkages/kinds" alt="Three linkages side by side: a crank-rocker with a short crank, a double-crank with a very short ground, and a non-Grashof linkage in which no bar can turn fully." caption="The same idea, three outcomes. The lengths alone decide." />
+
+When s + l equals p + q exactly, the bars can all lie flat along one line. The condition still counts as met, but at that flat pose the linkage can carry on either way. Avoid building on that edge: with any slack in the holes, you cannot say what it will do.
+
+<Predict q="A linkage has crank 60, coupler 70, rocker 60 and ground 100. Turning the crank up from 0°, does it get all the way round?">
+
+**No.** The shortest and longest make 60 + 100 = 160, the other two 60 + 70 = 130. It stops at about 106°, where coupler and rocker have opened into a straight line and cannot reach any further.
+
+</Predict>
+
+<Walk n={4} src="linkages/jam" caption="A linkage that fails the test. As the crank goes up, the coupler and rocker have to stretch further to meet." steps={[
+  { say: 'At 30° there is plenty of bend between coupler and rocker.', alt: 'The linkage with the crank at a low angle and a clear corner at the far joint.' },
+  { say: 'At 75° the corner has opened.', alt: 'The crank is steeper and the coupler is nearly level.' },
+  { say: 'At 105° coupler and rocker are nearly one straight line. One more degree and they cannot reach.', alt: 'The crank leans back and the coupler and rocker are almost in line.' },
+]} />
+
+The program checks the rule against brute force: it turns each crank one degree at a time and reports the first angle at which the bars cannot close.
+
+<Run file="linkages/02_grashof.py" title="The rule against trying every angle" />
+
+The last row is a trap worth reading. The lengths satisfy the condition, 120 being less than 150, yet the crank is stuck from the start. The shortest bar there is the **coupler**, not the crank. The test promises that the shortest bar can turn, not the one your motor happens to be on.
+
+The last column of the output shows a second thing to check. At joint B the coupler pushes the rocker. If the two are at right angles, the whole push goes into turning the rocker. If they are nearly in line, most of the push squeezes or stretches the rocker along its own length, straight into its pivot, and hardly turns it.
+
+<Term name="Transmission angle">The angle between the coupler and the rocker, taken as 90° at its best and 0° at its worst. If the bars make more than 90°, subtract from 180°.</Term>
+
+<Figure n={5} src="linkages/transmission" alt="The same linkage in two poses: at a 90 degree crank angle the angle at joint B is 65 degrees, and at 0 degrees it is 36 degrees." caption="One linkage, two poses. Judge a design by its worst pose, not its best." />
+
+A common rule of thumb is to keep the transmission angle above about 40° everywhere in the motion. I have not checked that figure against a standard, so treat it as a starting point. Our 30, 100, 70, 90 linkage dips to 36°, a little under it. Below it, friction and slack in the pivots take over, and a printed or wooden linkage may stick even though the geometry says it can move.
+
+<Example k="2.1" title="Will the crank go round?" problem="Bars: crank 25, coupler 80, rocker 50, ground 70, all in mm. Does the crank turn fully?" steps={[{ do: 'Find shortest and longest', math: 's = 25, l = 80' }, { do: 'Add them', math: '25 + 80 = 105' }, { do: 'Add the other two', math: '50 + 70 = 120' }, { do: 'Compare, then check which bar is shortest', math: '105 ≤ 120, and s is the crank', why: 'Both parts of the answer matter.' }]} answer="Yes. It is a crank-rocker: the crank turns fully and the rocker swings." />
+
+<Turn id="linkages:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Sometimes you want a straight push instead of a swing: a latch, a piston, a sliding jaw. Replace the rocker with a block that runs in a straight guide. The crank turns, a **rod** takes the place of the coupler, and the block, the **slider**, goes back and forth.
+
+<Term name="Slider-crank">A crank and a rod that turn rotation into straight back-and-forth movement, or the reverse.</Term>
+
+The same mechanism sits inside a piston engine, run backwards: there the gas pushes the slider and the crank turns.
+
+<Walk n={6} src="linkages/slider" caption="Crank 30 mm, rod 90 mm. The pale circle is the path of the crank's end." steps={[
+  { say: 'Crank and rod in line, stretched out. The slider is furthest from the pivot, at 30 + 90 = 120 mm.', alt: 'The slider at the far end of its travel.' },
+  { say: 'At 60° the slider has come in to 101 mm.', alt: 'The crank points up and to the right.' },
+  { say: 'At 120° it is at 71 mm.', alt: 'The crank points up and to the left.' },
+  { say: 'Crank folded back along the rod. The slider is closest, at 90 − 30 = 60 mm.', alt: 'The slider at the near end of its travel.' },
+]} />
+
+The slider travels from 120 mm to 60 mm, a **stroke** of 60 mm, which is twice the crank length whatever the rod. In between, its distance from the pivot is
+
+x = r cos θ + √(l² − (r sin θ)²)
+
+where r is the crank, l the rod and θ (theta) the crank angle. The first term is how far across the crank's end is. The square root is how far across the rod reaches from there, by Pythagoras. The rod must be longer than the crank, or the square root fails at some angle and the mechanism locks.
+
+<Predict q="The motor gives a steady 0.6 N·m. Is the force on the slider also steady as the crank turns?">
+
+**No.** It changes with the angle, and grows very large near the two ends of the stroke. Near 90° the slider moves about 30 mm for each radian of crank, so 0.6 N·m gives about 20 N. At 5° it moves only 3.5 mm for each radian, and the same torque could push with about 170 N, if nothing bent and there were no friction.
+
+</Predict>
+
+Why? Power, the rate of doing work, is the same at both ends if we ignore friction. The motor puts in torque × angular speed. The slider gives out force × speed. So
+
+force = torque ÷ (slider movement for each radian of crank)
+
+This ratio is the **mechanical advantage** at that pose: how much force you get for a given torque. A [gearbox](/lessons/gearing-torque) has one ratio for the whole turn. A linkage has a different ratio at every angle, and you can place the strong part of the motion where the hard work is.
+
+<Run file="linkages/03_slider.py" title="Position, rate and torque" />
+
+The program finds the movement per radian by nudging the angle a thousandth of a degree each way and dividing, the same idea as a derivative. The last column turns it round: to hold back a steady 20 N, the motor needs the most torque in the middle of the stroke and none at all at the ends.
+
+<Figure n={7} src="linkages/torque" alt="A curve of motor torque against crank angle from 0 to 180 degrees, zero at both ends and highest at a little over 70 degrees." caption="Motor torque needed to hold back 20 N at the slider, without friction. The peak is what you size the motor for." />
+
+At 0° and 180° the crank and rod lie in one line with the slider's path. Push on the block there and the force goes straight through the crank's pivot, with no lever arm to turn it.
+
+<Term name="Dead point">A pose where pushing on the output cannot turn the input, because the forces line up with the pivot.</Term>
+
+Dead points cut both ways. They are useful in a clamp or a latch, which you push just past the line so that the load holds it shut. They are a nuisance when the slider is the driving side, as in an engine, which needs a heavy wheel to carry it through. And they are a hazard to fingers: close to a dead point, a small motor can squeeze far harder than you would guess from its rating. Keep hands out of a moving linkage and switch the power off before touching it. That advice is general workshop caution; I have not checked it against a particular safety standard, and nothing on this page has been built or tried.
+
+<Example k="3.1" title="How hard can it push?" problem="At one pose the slider moves 10.6 mm for each radian of crank, and the motor gives 0.6 N·m. What force reaches the slider, ignoring friction?" steps={[{ do: 'Put the movement in metres', math: '10.6 mm = 0.0106 m' }, { do: 'Divide the torque by it', math: '0.6 / 0.0106 = 56.6 N' }, { do: 'Compare with the middle of the stroke', math: '0.6 / 0.030 = 20 N', why: 'Same motor, nearly three times the force.' }]} answer="About 57 N, at 150° on our 30 mm crank." />
+
+<Turn id="linkages:t3" />
+
+</Part>
+
+<Meet interview="“Why would you use a linkage instead of putting a motor on the joint?” Say that the motor can sit where its mass does little harm, such as near a hip while the knee is driven through a rod, and that the ratio changes with angle, which you can shape. Then add the costs: play in several pivots, poses with poor transmission, and more parts." job="Before you machine or print a linkage, cut it from card with the hole spacing to scale and pin it to a board. A jam or a bar hitting another shows up in ten seconds, which is far cheaper than finding it in the finished parts.">
+
+Closed loops of bars turn up again in robots whose several arms hold one platform. The [next lesson](/lessons/loads-materials) asks whether a bar of the length you chose is stiff enough to hold its shape.
+
+</Meet>

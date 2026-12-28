@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="140" y="180" width="360" height="30" rx="0"/>
+<rect class="soft" x="140" y="150" width="40" height="30" rx="0"/>
+<rect class="fill-ink" x="140" y="140" width="40" height="12" rx="0"/>
+<rect class="soft" x="300" y="108.0" width="200" height="72.0" rx="0"/>
+<rect class="fill-ink" x="300" y="96.0" width="200" height="12" rx="0"/>
+<line class="line" x1="160.0" y1="30.0" x2="160.0" y2="130.0"/>
+<path class="line" d="M156.2 123.0 L160.0 130.0 L163.8 123.0"/>
+<text class="dim" x="186.0" y="44.0" text-anchor="start">F</text>
+<line class="line" x1="400.0" y1="80.0" x2="400.0" y2="30.0"/>
+<path class="line" d="M403.8 37.0 L400.0 30.0 L396.2 37.0"/>
+<text class="t-accent" x="420.0" y="44.0" text-anchor="start">5 F</text>
+<text class="dim" x="320.0" y="236.0" text-anchor="middle">the large one, 5 times the area, rises 12</text>
+</svg>

@@ -1,0 +1,6 @@
+stress: 6.25 MPa in every material
+material      strain      stretch
+steel        0.0031 %   0.0031 mm
+aluminium    0.0089 %   0.0089 mm
+hardwood     0.0417 %   0.0417 mm
+PLA print    0.1838 %   0.1838 mm

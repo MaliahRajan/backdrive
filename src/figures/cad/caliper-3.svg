@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="60" y="70" width="500" height="22" rx="2"/>
+<rect class="soft" x="230" y="70" width="120" height="32" rx="4"/>
+<text x="290.0" y="90.0" text-anchor="middle">22.00</text>
+<line class="accent" x1="560.0" y1="81.0" x2="610.0" y2="81.0"/>
+<path class="second" d="M520.0 120.0 L560.0 120.0 L560.0 190.0 L610.0 190.0 L610.0 120.0 L630.0 120.0"/>
+<line class="line dash" x1="610.0" y1="81.0" x2="610.0" y2="190.0"/>
+<text class="t-accent" x="440.0" y="160.0" text-anchor="middle">depth rod</text>
+<text class="dim" x="320.0" y="218.0" text-anchor="middle">hold the end of the bar flat on the face</text>
+</svg>

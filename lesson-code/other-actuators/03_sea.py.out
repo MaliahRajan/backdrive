@@ -1,0 +1,7 @@
+arm 0.5 kg, motor 2.0 kg, hitting at 0.5 m/s
+spring          peak force   own bounce   torque step
+rigid                95 N
+ 500 N·m/rad       74 N      25.2 Hz    0.767 N·m
+ 100 N·m/rad       41 N      11.3 Hz    0.153 N·m
+  20 N·m/rad       41 N       5.0 Hz    0.031 N·m
+   5 N·m/rad       41 N       2.5 Hz    0.008 N·m

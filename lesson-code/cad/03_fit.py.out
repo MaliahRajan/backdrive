@@ -1,0 +1,6 @@
+drawn   smallest gap   largest gap   verdict
+  8.0       -0.40 mm      -0.17 mm   never goes in by hand
+  8.2       -0.20 mm      +0.03 mm   some go in, some do not
+  8.4       +0.00 mm      +0.23 mm   goes in, snug at worst
+  8.5       +0.10 mm      +0.33 mm   slides
+  8.8       +0.40 mm      +0.63 mm   goes in, may rattle

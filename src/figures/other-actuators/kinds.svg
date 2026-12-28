@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="30" width="176" height="70" rx="8"/>
+<text x="108.0" y="65.0" text-anchor="middle">electric</text>
+<text class="dim" x="108.0" y="82.0" text-anchor="middle">motor and gears</text>
+<rect class="soft" x="232" y="30" width="176" height="70" rx="8"/>
+<text x="320.0" y="65.0" text-anchor="middle">pneumatic</text>
+<text class="dim" x="320.0" y="82.0" text-anchor="middle">air: springy</text>
+<rect class="box" x="444" y="30" width="176" height="70" rx="8"/>
+<text x="532.0" y="65.0" text-anchor="middle">hydraulic</text>
+<text class="dim" x="532.0" y="82.0" text-anchor="middle">oil: stiff, strong</text>
+<rect class="box" x="60.0" y="120" width="161.3" height="56" rx="8"/>
+<text x="140.7" y="152.0" text-anchor="middle">compressor or pump</text>
+<rect class="box" x="239.3" y="120" width="161.3" height="56" rx="8"/>
+<text x="320.0" y="152.0" text-anchor="middle">tank and valves</text>
+<line class="line" x1="223.3" y1="148.0" x2="237.3" y2="148.0"/>
+<path class="line" d="M232.9 150.4 L237.3 148.0 L232.9 145.6"/>
+<rect class="box" x="418.7" y="120" width="161.3" height="56" rx="8"/>
+<text x="499.4" y="152.0" text-anchor="middle">cylinder</text>
+<line class="line" x1="402.7" y1="148.0" x2="416.7" y2="148.0"/>
+<path class="line" d="M412.3 150.4 L416.7 148.0 L412.3 145.6"/>
+<text class="dim" x="320.0" y="20.0" text-anchor="middle">three ways to push, and what the fluid ones need behind them</text>
+</svg>

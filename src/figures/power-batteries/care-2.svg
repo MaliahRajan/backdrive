@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="12" width="600" height="40" rx="6"/>
+<text x="36.0" y="37.0" text-anchor="start">before</text>
+<text class="dim" x="130.0" y="37.0" text-anchor="start">look for swelling, cracks, leaks or damaged leads</text>
+<rect class="soft" x="20" y="60" width="600" height="40" rx="6"/>
+<text x="36.0" y="85.0" text-anchor="start">set up</text>
+<text class="dim" x="130.0" y="85.0" text-anchor="start">the charger made for this pack, on a surface that will not burn</text>
+<rect class="box" x="20" y="108" width="600" height="40" rx="6"/>
+<text x="36.0" y="133.0" text-anchor="start">during</text>
+<text class="dim" x="130.0" y="133.0" text-anchor="start"></text>
+<rect class="box" x="20" y="156" width="600" height="40" rx="6"/>
+<text x="36.0" y="181.0" text-anchor="start">after</text>
+<text class="dim" x="130.0" y="181.0" text-anchor="start"></text>
+</svg>

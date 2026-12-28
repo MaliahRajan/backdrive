@@ -1,0 +1,190 @@
+---
+full: true
+title: "Power"
+em: "and batteries"
+summary: "Watts are volts times amps, and a battery holds only so many watt hours. Estimate a run time and look after the pack."
+minutes: 35
+parts:
+  - { title: "Power", goal: "Work out how fast each part of a robot takes energy from its battery." }
+  - { title: "Energy and run time", goal: "Turn a battery's label into an honest estimate of how long a robot will run." }
+  - { title: "C rating and lithium care", goal: "Check that a pack can give the current you need, and charge and handle it with care." }
+remember:
+  - "Power in watts = voltage in volts × current in amps."
+  - "Energy in watt hours = volts × amp hours."
+  - "Plan on less than the label says, and measure the real run time."
+  - "A swollen, damaged or hot lithium battery is taken out of use."
+recap:
+  - { head: "Power", points: ["P = V × I", "Add the parts' powers", "A regulator loses some on the way"] }
+  - { head: "Energy", points: ["Wh = V × Ah", "Run time = usable Wh ÷ W"] }
+  - { head: "Care", points: ["Current limit = C × Ah", "Use the maker's charger", "Stop at swelling, heat, hissing or damage"] }
+glossary:
+  - { term: "Power", def: "The rate at which energy is transferred, measured in watts (W)." }
+  - { term: "Watt hour", def: "The energy used by one watt over one hour, written Wh." }
+  - { term: "Capacity", def: "How much charge a battery can deliver, usually stated in amp hours (Ah)." }
+  - { term: "C rating", def: "A current limit written as a multiple of a battery's capacity in amp hours." }
+  - { term: "Thermal runaway", def: "A chain reaction in which a failing cell's heat drives it, and its neighbours, to release more heat." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["Change USABLE to 0.6, as for an old or cold pack, and see what the run time becomes", "Add a 2 W sensor to the first program"]
+watch:
+  - { title: "Power and Energy - Watts vs Watt Hours, Energy Cost and Battery Capacity", url: "https://www.youtube.com/watch?v=MkENLF6hRRk", by: "John Ward (jwflame)", note: "The difference between watts and watt hours, which parts 1 and 2 rest on." }
+  - { title: "How to Take CHARGE of Battery Safety", url: "https://www.youtube.com/watch?v=LuVTtKVRG7Q", by: "Fire Safety Research Institute", note: "Watch before you handle a lithium pack." }
+links:
+  - { title: "OSHA: preventing fire and explosion injury from lithium battery powered devices", url: "https://www.osha.gov/sites/default/files/publications/shib011819.pdf", note: "The source of several of this lesson's battery warnings. Short and worth reading in full." }
+  - { title: "OSHA: lithium-ion battery safety, controls", url: "https://www.osha.gov/lithium-ion-battery-safety/control", note: "Charging, storage, training and disposal." }
+  - { title: "University Physics: electrical energy and power", url: "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power", note: "Where P = IV comes from." }
+  - { title: "University Physics: electromotive force", url: "https://openstax.org/books/university-physics-volume-2/pages/10-1-electromotive-force", note: "The resistance inside a battery and why its voltage sags under load." }
+---
+
+You have built a small wheeled robot. It carries a battery, a computer and two motors, and you want to know two things before you use it: how long it will run, and whether the battery can cope. The battery's label says 11.1 V and 2.2 Ah. Those figures, and all the others for this robot, are examples. Nothing here was built or measured by the author.
+
+<Lab id="el-runtime" title="Try it first: how long will it run?" note="A simplified estimate: an 11.1 V pack, 80% of its energy planned for use, and a voltage converter that passes on 85%. All are example figures." />
+
+Turning the computer or the motors up shortens the time. A bigger pack lengthens it. The limit on the current moves with both the capacity and the C rating. Here is what each of those means.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A current carries energy from the battery to the parts. **Energy** is what it takes to do anything at all: turn a wheel, run a calculation, warm a wire. It is measured in joules, J. **Power** is how fast energy is being moved, measured in watts, W. One watt is one joule each second.
+
+<Term name="Power">The rate at which energy is transferred, measured in watts (W).</Term>
+
+In a circuit the power taken by a part is the voltage across it times the current through it:
+
+power = voltage × current, or P = V × I
+
+A part with 5 V across it drawing 2 A takes 10 W. With a resistor all of that becomes heat, and since V = I × R the heat can also be written I × I × R. Double the current through the same wire and it gives off four times the heat.
+
+<Predict q="The robot's computer takes 2 A at 5 V. One motor takes 0.5 A at 11.1 V. Which of the two takes more power?">
+
+The **computer**: 5 × 2 = 10 W, against 11.1 × 0.5 = 5.55 W. A larger current or a larger voltage alone does not settle it; the product does.
+
+</Predict>
+
+The battery gives 11.1 V but the computer wants 5 V, so a part called a **regulator** sits between them and makes the lower voltage. It loses a little energy as heat on the way. The fraction that gets through is its **efficiency**. We take 85% as the example, so to deliver 10 W it draws 10 ÷ 0.85 = 11.76 W from the battery. The next lesson looks inside regulators.
+
+<Walk n={1} src="power-batteries/flow" caption="Power leaving the battery as parts switch on. Example figures. The fuse that belongs next to the battery is left out of this power sketch." steps={[
+  { say: 'Connected but idle in this sketch: no part is drawing anything.', alt: 'A battery feeding a regulator and computer, and motors, all at zero watts.' },
+  { say: 'The computer takes 1 A at 5 V. The battery supplies 5.88 W for its 5 W.', alt: 'The computer branch is lit at 5.88 watts.' },
+  { say: 'Busy, the computer takes 2 A: 11.76 W from the battery.', alt: 'The computer branch shows 11.76 watts.' },
+  { say: 'Two motors at 0.5 A each add 11.10 W. Powers in parallel branches simply add.', alt: 'Both branches are lit, totalling 22.86 watts.' },
+]} />
+
+<Run file="power-batteries/01_power.py" title="Three moments in the robot's day" />
+
+<Figure n={2} src="power-batteries/loads" alt="Bar chart to scale of battery power: 5.88 watts waiting, 22.86 watts driving and 45.06 watts with the motors stalled." caption="A stalled motor, one that has power but cannot turn, is the hungriest state here." />
+
+<Example k="1.1" title="Current from the battery" problem="Driving, the robot takes 22.86 W from an 11.1 V pack. What current leaves the pack?" steps={[{ do: 'Turn P = V × I round', math: 'I = P ÷ V' }, { do: 'Divide', math: '22.86 ÷ 11.1 = 2.06 A' }]} answer="About 2.06 A." />
+
+Make a list like this for any robot before choosing its battery: each part, its voltage, its usual current and its largest current. Take the figures from each part's data sheet or measure them, and add the powers, not the amps, when the voltages differ. Keep two totals. The usual total decides how long the robot runs. The largest total decides what the battery, wires and switch must be able to carry, even if it lasts only a moment.
+
+<Turn id="power-batteries:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A battery does not hold power. It holds energy, and power says how fast you empty it. Joules are small for this job, so batteries are counted in **watt hours**: one watt hour is one watt kept up for one hour, which is 3600 J.
+
+<Term name="Watt hour">The energy used by one watt over one hour, written Wh.</Term>
+
+Labels often give **capacity** instead, in amp hours. An amp hour is the charge that passes when one amp flows for an hour. A 2.2 Ah pack can, on paper, give 2.2 A for one hour or 1.1 A for two. Small packs are often marked in milliamp hours, mAh: 2200 mAh is 2.2 Ah.
+
+<Term name="Capacity">How much charge a battery can deliver, usually stated in amp hours (Ah).</Term>
+
+Amp hours alone do not tell you the energy, because they leave out the voltage. Multiply them:
+
+energy in Wh = voltage × capacity in Ah
+
+For our pack that is 11.1 × 2.2 = 24.42 Wh. The pack is made of three **cells**, single battery units, joined in series. Each has a nominal, or label, value of 3.7 V, and 3 × 3.7 = 11.1. A fully charged cell is higher, commonly 4.2 V, so this pack can be about 12.6 V when full; check your pack's data sheet. Series joining adds the voltages and leaves the amp hours as they were.
+
+<Predict q="The pack stores 24.42 Wh and the robot takes 22.86 W while driving. Will it drive for a full hour?">
+
+**No.** The sum 24.42 ÷ 22.86 suggests just over an hour, but you should not plan on using all of the stored energy, so the real figure is shorter.
+
+</Predict>
+
+Why not all of it? Running a lithium cell too low damages it, so the robot must stop while some charge remains. A battery also has resistance inside, which wastes energy and makes its voltage sag under a heavy load. Cold and age reduce what it gives. We plan on 80% as a round example, not a property of any pack.
+
+run time in hours = usable energy in Wh ÷ power in W
+
+<Walk n={3} src="power-batteries/tank" caption="The stored energy while driving at a steady 22.86 W, drawn to scale." steps={[
+  { say: 'Full: 24.42 Wh. The dashed line is where we plan to stop, with a fifth left.', alt: 'A full bar with a dashed line one fifth from its empty end.' },
+  { say: 'After 15 minutes, 5.7 Wh have gone.', alt: 'The bar is about three quarters full.' },
+  { say: 'After half an hour, about half remains.', alt: 'The bar is a little over half full.' },
+  { say: 'At 51.3 minutes the bar reaches the planned stop. That is the estimate.', alt: 'The bar ends at the dashed line.' },
+]} />
+
+<Run file="power-batteries/02_runtime.py" title="Run time for three loads" />
+
+<Figure n={4} src="power-batteries/runtime" alt="A curve of run time against power drawn, falling steeply at first and then slowly, with waiting at about 199 minutes and driving at about 51." caption="Twice the power gives half the time. Example pack with 80% planned for use." />
+
+The estimate assumes a steady load. A real robot starts, stops and pushes against things, so treat the figure as a first guess and then measure. Log the run time of the real machine with a low-battery warning in place, such as a small alarm board that beeps or a program that reads the battery voltage (take the lowest voltage from the pack maker), and use your own number afterwards.
+
+<Example k="2.1" title="Sizing a pack" problem="The robot takes 22.86 W and must run for 90 minutes. The voltage stays 11.1 V and 80% of the energy is usable. What capacity is needed?" steps={[{ do: 'Energy the robot will use', math: '22.86 × 1.5 = 34.29 Wh' }, { do: 'Energy the pack must hold', math: '34.29 ÷ 0.8 = 42.86 Wh' }, { do: 'Turn into amp hours', math: '42.86 ÷ 11.1 = 3.86 Ah' }]} answer="At least 3.9 Ah. A heavier pack also needs more motor power, so check again with the new weight." />
+
+The estimate also tells you where to save. Halving a load that is a small part of the total changes little. While driving, our computer takes about half the power and the motors the other half, so switching off unused cameras or sensors can help as much as driving more gently. Waiting with the motors off, the same pack lasts well over three hours by this estimate, which is why a parked robot can still flatten its battery if you forget it.
+
+<Turn id="power-batteries:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A pack also has a limit on how fast it may be emptied. Makers often give it as a **C rating**. 1C is the current that equals the capacity: 2.2 A for a 2.2 Ah pack. 5C is five times that.
+
+<Term name="C rating">A current limit written as a multiple of a battery's capacity in amp hours.</Term>
+
+maximum current = C rating × capacity in Ah
+
+There are often separate ratings for discharging and charging, and for short bursts and steady use. Read the data sheet for your pack and do not assume. A label's C figure that no data sheet supports deserves doubt, so keep a wide margin.
+
+<Predict q="With both motors stalled the robot draws 4.06 A. Is a 2.2 Ah pack rated 1C enough?">
+
+**No.** 1C of 2.2 Ah is 2.2 A. The robot would ask for nearly twice that, and the pack would be run outside its rating.
+
+</Predict>
+
+<Run file="power-batteries/03_c_rating.py" title="Which ratings are enough?" />
+
+<Figure n={5} src="power-batteries/c-limits" alt="Bar chart to scale of the current allowed at 1C, 2C and 5C: 2.2, 4.4 and 11 amps, with a line at the 4.06 amps the stalled motors need." caption="The ratings are invented. 2C only just clears the line, which is too little margin." />
+
+Lithium-ion cells pack a lot of energy into a small space, which is why robots use them and why they need care. The US safety agency OSHA says they are normally safe but can cause injury when badly made, used or charged wrongly, or damaged. A damaged or abused cell can heat itself and then its neighbours. This is **thermal runaway**, and it can bring smoke, fire or explosion.
+
+<Term name="Thermal runaway">A chain reaction in which a failing cell's heat drives it, and its neighbours, to release more heat.</Term>
+
+<Walk n={6} src="power-batteries/care" caption="Four moments of one charge, following the OSHA bulletin linked below and the pack maker's instructions." steps={[
+  { say: 'Before: inspect. Bulging, cracking, leaking or damaged leads mean the pack is not charged or used.', alt: 'A checklist with the first line, inspect the pack, lit.' },
+  { say: 'Set up: the charger the maker specifies for this pack, and nothing flammable round it.', alt: 'The second line, the right charger, is lit.' },
+  { say: 'During: stay nearby. Heat, hissing, smoke, smell or swelling mean stop.', alt: 'The third line, watch it, is lit.' },
+  { say: 'After: take it off the charger once full, and keep it somewhere cool and dry.', alt: 'The fourth line, unplug and store, is lit.' },
+]} />
+
+Lithium polymer packs, common in small robots, are a kind of lithium-ion pack. A pack of several cells needs a charger made for it that balances the cells, usually through a second, small plug. If your charger lets you set the battery type and number of cells, check both before every charge.
+
+<Note label="How far to trust this:">
+The OSHA pages listed below support following the maker's instructions, suitable chargers, not charging below freezing, avoiding damage and heat, taking damaged packs out of use, the sand container and recycling. The rest of this part, including C ratings, balance charging, full-charge and lowest voltages, alarms, and staying nearby, is advice we have not checked against a source. Follow your pack and charger makers' instructions and have a qualified person check your design and charging set-up.
+</Note>
+
+The rules behind those frames:
+
+- Follow the maker's instructions for charging, use and storage. A charger that does not suit the pack can overcharge it.
+- Do not charge a lithium-ion pack below freezing, which can damage it permanently, and keep packs away from heaters and flames.
+- Do not drop, crush or puncture a pack. After a knock or a crash, treat it as suspect.
+- Stop the robot at the lowest voltage the maker allows. Some packs have a protection board that enforces limits; do not assume yours does.
+- Recycle old or damaged packs through a battery recycling centre. They do not go in the household bin.
+
+<Note label="If a pack starts to fail:">
+Hissing, smoke, swelling or sudden heat: do not pick it up with bare hands or lean over it. Get people away, raise the alarm and call the fire service. Smoke from a failing pack can be harmful. Move a damaged pack that is not yet reacting only if the maker's or your workplace's procedure says you can do so safely, away from anything that burns; OSHA advises a fire-resistant container with sand or another extinguishing agent for damaged batteries. For a small battery fire follow the maker's guidance; if in doubt, leave and let the fire service handle it.
+</Note>
+
+<Example k="3.1" title="Checking a pack" problem="A 3.0 Ah pack is rated 10C for discharge. What current is that, and is it enough for 4.06 A?" steps={[{ do: 'Multiply', math: '10 × 3.0 = 30 A' }, { do: 'Compare', math: '30 A against 4.06 A' }, { do: 'Think about the rest of the path', why: 'A pack able to give 30 A can also push 30 A or more into a fault, so the wires need a fuse.' }]} answer="Yes, with a wide margin. That spare current is also why a short circuit on this pack is serious." />
+
+<Turn id="power-batteries:t3" />
+
+</Part>
+
+<Meet interview="“How long will your robot run on a 2.2 Ah, 11.1 V battery?” Start from watt hours, add up the powers of the parts, allow for regulator losses and for not draining the pack, give a range, and say you would then measure it." job="Charge where you can see the pack and on nothing that burns, never under a pillow, on a sofa or beside your only way out of a room. Write the date and any knocks on the pack so that a suspect one is not quietly reused.">
+
+Power figures come back when you choose regulators, motors and wire sizes. The same two sums, volts times amps and watt hours divided by watts, serve from a toy to a full-size robot.
+
+</Meet>

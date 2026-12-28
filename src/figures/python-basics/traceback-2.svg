@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text x="26" y="33" text-anchor="start" xml:space="preserve">Traceback (most recent call last):</text>
+<rect class="soft" x="14" y="44" width="612" height="26" rx="5"/>
+<text x="26" y="61" text-anchor="start" xml:space="preserve">  File "wall.py", line 4, in &lt;module&gt;</text>
+<text x="26" y="89" text-anchor="start" xml:space="preserve">    print("stopped at " + gap_cm)</text>
+<text x="26" y="117" text-anchor="start" xml:space="preserve">          ~~~~~~~~~~~~~~^~~~~~~~</text>
+<text x="26" y="145" text-anchor="start" xml:space="preserve">TypeError: can only concatenate str (not "int") to str</text>
+<text class="t-accent" x="320.0" y="190.0" text-anchor="middle">2. where</text>
+</svg>

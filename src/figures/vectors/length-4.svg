@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="82.0" y1="300.0" x2="370.0" y2="300.0"/>
+<line class="axis" x1="130.0" y1="324.0" x2="130.0" y2="28.0"/>
+<text class="dim" x="382.0" y="304.0" text-anchor="middle">x</text>
+<text class="dim" x="118.0" y="36.0" text-anchor="middle">y</text>
+<line class="accent" x1="130.0" y1="300.0" x2="268.6" y2="100.0"/>
+<path class="accent" d="M267.7 108.0 L268.6 100.0 L261.4 103.6"/>
+<line class="line dash" x1="130.0" y1="300.0" x2="268.6" y2="300.0"/>
+<line class="line dash" x1="268.6" y1="300.0" x2="268.6" y2="100.0"/>
+<path class="line" d="M170.0 300.0 L170.0 299.0 L170.0 298.1 L169.9 297.1 L169.8 296.1 L169.7 295.2 L169.6 294.2 L169.4 293.3 L169.3 292.3 L169.1 291.4 L168.8 290.4 L168.6 289.5 L168.3 288.6 L168.0 287.7 L167.7 286.7 L167.4 285.8 L167.1 284.9 L166.7 284.0 L166.3 283.2 L165.9 282.3 L165.4 281.4 L165.0 280.6 L164.5 279.7 L164.0 278.9 L163.5 278.1 L162.9 277.3 L162.4 276.5 L161.8 275.7 L161.2 275.0 L160.6 274.2 L160.0 273.5 L159.3 272.8 L158.7 272.1 L158.0 271.4 L157.3 270.7 L156.6 270.1 L155.8 269.5 L155.1 268.8 L154.3 268.3 L153.6 267.7 L152.8 267.1"/>
+<text x="440.0" y="40.0" text-anchor="start">hand = (0.173, 0.250)</text>
+<text x="440.0" y="64.0" text-anchor="start">sides 0.173 and 0.250</text>
+<text class="t-accent" x="440.0" y="88.0" text-anchor="start">length 0.304 m</text>
+<text class="t-accent" x="440.0" y="112.0" text-anchor="start">direction 55.3 deg</text>
+</svg>

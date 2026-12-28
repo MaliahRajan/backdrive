@@ -1,0 +1,13 @@
+light        thing   B   G   R     H   S   V   in range
+white 1.0   ball   30 130 230    15 222 230   yes
+white 1.0   box    70 170 190    25 161 190   no
+white 1.0   floor  95  95  95     0   0  95   no
+white 0.5   ball   15  65 115    15 222 115   no
+white 0.5   box    35  85  95    25 161  95   no
+white 0.5   floor  48  48  48     0   0  48   no
+warm  1.0   ball   18 104 230    12 235 230   yes
+warm  1.0   box    42 136 190    19 199 190   yes
+warm  1.0   floor  57  76  95    15 102  95   no
+cool  1.0   ball   30 117 161    20 207 161   yes
+cool  1.0   box    70 153 133    37 138 153   no
+cool  1.0   floor  95  86  67   100  75  95   no

@@ -1,0 +1,22 @@
+<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="14" y="30" width="108" height="56" rx="8"/>
+<text x="68.0" y="58.0" text-anchor="middle">battery</text>
+<text class="dim" x="68.0" y="75.0" text-anchor="middle">11.1 V</text>
+<rect class="soft" x="148" y="30" width="108" height="56" rx="8"/>
+<text x="202.0" y="58.0" text-anchor="middle">fuse</text>
+<text class="dim" x="202.0" y="75.0" text-anchor="middle">open</text>
+<line class="accent" x1="122.0" y1="58.0" x2="148.0" y2="58.0"/>
+<rect class="box" x="282" y="30" width="108" height="56" rx="8"/>
+<text x="336.0" y="58.0" text-anchor="middle">switch</text>
+<text class="dim" x="336.0" y="75.0" text-anchor="middle">on</text>
+<line class="line dash" x1="256.0" y1="58.0" x2="282.0" y2="58.0"/>
+<rect class="box" x="416" y="30" width="108" height="56" rx="8"/>
+<text x="470.0" y="58.0" text-anchor="middle">wire</text>
+<text class="dim" x="470.0" y="75.0" text-anchor="middle">8 A</text>
+<line class="line dash" x1="390.0" y1="58.0" x2="416.0" y2="58.0"/>
+<rect class="box" x="550" y="30" width="108" height="56" rx="8"/>
+<text x="604.0" y="58.0" text-anchor="middle">robot</text>
+<text class="dim" x="604.0" y="75.0" text-anchor="middle">off</text>
+<line class="line dash" x1="524.0" y1="58.0" x2="550.0" y2="58.0"/>
+<text class="dim" x="340.0" y="132.0" text-anchor="middle">the strip has melted: the wire after it carries nothing</text>
+</svg>

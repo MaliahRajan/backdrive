@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="66.0" y1="290.0" x2="418.0" y2="290.0"/>
+<circle class="box" cx="130.0" cy="290.0" r="6"/>
+<line class="accent" x1="130.0" y1="290.0" x2="268.6" y2="210.0"/>
+<path class="accent" d="M264.4 216.8 L268.6 210.0 L260.6 210.2"/>
+<line class="second" x1="268.6" y1="210.0" x2="268.6" y2="90.0"/>
+<path class="second" d="M272.4 97.0 L268.6 90.0 L264.7 97.0"/>
+<line class="line dash" x1="130.0" y1="290.0" x2="268.6" y2="90.0"/>
+<path class="line dash" d="M267.7 98.0 L268.6 90.0 L261.4 93.6"/>
+<circle class="fill-ink" cx="268.6" cy="90.0" r="5"/>
+<text class="t-accent" x="410.0" y="40.0" text-anchor="start">elbow = (0.173, 0.100)</text>
+<text class="t-second" x="410.0" y="64.0" text-anchor="start">add link 2: (0.000, 0.150)</text>
+<text x="410.0" y="88.0" text-anchor="start">hand = (0.173, 0.250)</text>
+</svg>

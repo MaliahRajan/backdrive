@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="120.0" y1="210.0" x2="520.0" y2="210.0"/>
+<rect class="soft" x="270" y="60.0" width="100" height="100" rx="0"/>
+<line class="line dash" x1="270.0" y1="210.0" x2="370.0" y2="210.0"/>
+<text x="390.0" y="115.0" text-anchor="start">centre 100.0 mm</text>
+<text class="dim" x="320.0" y="244.0" text-anchor="middle">0.100 s: falling</text>
+</svg>

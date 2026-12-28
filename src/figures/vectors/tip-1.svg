@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="82.0" y1="300.0" x2="370.0" y2="300.0"/>
+<line class="axis" x1="130.0" y1="324.0" x2="130.0" y2="28.0"/>
+<text class="dim" x="382.0" y="304.0" text-anchor="middle">x</text>
+<text class="dim" x="118.0" y="36.0" text-anchor="middle">y</text>
+<circle class="box" cx="130.0" cy="300.0" r="6"/>
+<line class="accent" x1="130.0" y1="300.0" x2="268.6" y2="220.0"/>
+<path class="accent" d="M264.4 226.8 L268.6 220.0 L260.6 220.2"/>
+<text x="440.0" y="40.0" text-anchor="start">link 1 = (0.173, 0.100)</text>
+</svg>

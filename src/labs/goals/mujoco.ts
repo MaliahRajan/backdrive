@@ -2,7 +2,7 @@ import type { Integrator } from '../logic/pendulum';
 
 export const tasks = [
   { id: 'hold', task: 'At a timestep of 0.02 s or more and no damping, keep the energy within 8% for 5 simulated seconds.' },
-  { id: 'damp', task: 'With a stable integrator, let damping remove more than half the energy.' },
+  { id: 'damp', task: 'With Semi-implicit Euler or RK4, let damping remove more than half the energy.' },
   { id: 'blow', task: 'Find what breaks it: explicit Euler at the largest timestep, over twice the energy.' },
 ];
 export function met(s: { kind: Integrator; dt: number; damping: number; t: number; ratio: number }): string[] {

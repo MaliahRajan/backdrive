@@ -25,7 +25,7 @@ export default function mount(el: HTMLElement) {
     <canvas width="${W}" height="${H}" style="image-rendering:pixelated;cursor:crosshair;touch-action:none" tabindex="0" aria-label="Camera image with a ball. Click or use arrow keys to move the ball."></canvas>
     ${seg('cv-view', 'View', [['raw', 'Camera'], ['blur', 'Blur'], ['mask', 'Threshold'], ['edges', 'Edges']], 'raw')}
     ${slider('cv-noise', 'Noise (%)', 0, 25, 1, 8)}
-    ${slider('cv-blur', 'Blur radius', 0, 3, 1, 1)}
+    ${slider('cv-blur', 'Blur radius (window width = 2 × radius + 1)', 0, 3, 1, 1)}
     ${slider('cv-th', 'Threshold', 0, 255, 1, 100)}
     <p class="status" role="status" id="cv-status"></p>`);
   const canvas = $<HTMLCanvasElement>('canvas');

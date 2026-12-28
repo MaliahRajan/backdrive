@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M120.0 96.0 L120.0 50.0 L295.0 50.0"/>
+<path class="line" d="M345.0 50.0 L520.0 50.0 L520.0 98.0"/>
+<path class="line" d="M520.0 142.0 L520.0 190.0 L120.0 190.0 L120.0 144.0"/>
+<line class="line" x1="295.0" y1="50.0" x2="345.0" y2="50.0"/>
+<rect class="box" x="96" y="96.0" width="48" height="48" rx="8"/>
+<text x="120.0" y="114.0" text-anchor="middle">+</text>
+<text x="120.0" y="136.0" text-anchor="middle">−</text>
+<circle class="soft" cx="520.0" cy="120.0" r="22"/>
+<text class="dim" x="68.0" y="124.0" text-anchor="end">battery</text>
+<text class="dim" x="572.0" y="124.0" text-anchor="start">lamp</text>
+<circle class="fill-accent" cx="136.7" cy="70.0" r="6"/>
+<circle class="fill-accent" cx="196.7" cy="50.0" r="6"/>
+<circle class="fill-accent" cx="303.3" cy="50.0" r="6"/>
+<circle class="fill-accent" cx="433.3" cy="50.0" r="6"/>
+<circle class="fill-accent" cx="493.3" cy="60.0" r="6"/>
+<circle class="fill-accent" cx="520.0" cy="110.0" r="6"/>
+<circle class="fill-accent" cx="490.0" cy="176.7" r="6"/>
+<circle class="fill-accent" cx="396.7" cy="190.0" r="6"/>
+<circle class="fill-accent" cx="296.7" cy="190.0" r="6"/>
+<circle class="fill-accent" cx="200.0" cy="190.0" r="6"/>
+<circle class="fill-accent" cx="133.3" cy="153.3" r="6"/>
+<text class="dim" x="320.0" y="225.0" text-anchor="middle">switch closed: charge moves all round</text>
+</svg>

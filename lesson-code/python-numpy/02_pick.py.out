@@ -1,0 +1,6 @@
+first: 92  last: 26
+items 1 to 3: [81 67 55]
+last three:   [34 28 26]
+[ True  True  True  True False  True  True  True]
+kept: [92 81 67 55 34 28 26]
+original now: [ 92  81  67  55   0 999  28  26]

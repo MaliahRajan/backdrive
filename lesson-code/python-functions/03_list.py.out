@@ -1,0 +1,5 @@
+first: 100
+last:  70
+how many: 4
+[100, 90, 80, 70, 60]
+closest: 60

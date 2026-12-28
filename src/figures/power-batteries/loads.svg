@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="24.0" text-anchor="start">power taken from the battery, to scale</text>
+<text x="140.0" y="63.0" text-anchor="end">waiting</text>
+<rect class="soft" x="152" y="46" width="50.0" height="24" rx="2"/>
+<text x="210.0" y="63.0" text-anchor="start">5.88 W</text>
+<text x="140.0" y="107.0" text-anchor="end">driving</text>
+<rect class="soft" x="152" y="90" width="194.3" height="24" rx="2"/>
+<text x="354.3" y="107.0" text-anchor="start">22.86 W</text>
+<text x="140.0" y="151.0" text-anchor="end">motors stalled</text>
+<rect class="soft" x="152" y="134" width="383.0" height="24" rx="2"/>
+<text x="543.0" y="151.0" text-anchor="start">45.06 W</text>
+</svg>

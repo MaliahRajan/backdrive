@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<circle class="fill-ink" cx="449.6" cy="260.0" r="6"/>
+<circle class="box" cx="209.0" cy="80.0" r="10"/>
+<text class="dim" x="461.6" y="280.0" text-anchor="start">start</text>
+<text class="dim" x="209.0" y="62.0" text-anchor="middle">cup</text>
+<line class="accent" x1="449.6" y1="260.0" x2="377.4" y2="206.0"/>
+<path class="accent" d="M385.3 207.1 L377.4 206.0 L380.8 213.3"/>
+<circle class="fill-accent" cx="377.4" cy="206.0" r="5"/>
+<text x="490.0" y="40.0" text-anchor="start">step 1</text>
+<text x="490.0" y="64.0" text-anchor="start">moved 0.03 m</text>
+<text class="t-accent" x="490.0" y="88.0" text-anchor="start">left 0.07 m</text>
+</svg>

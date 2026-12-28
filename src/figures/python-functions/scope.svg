@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="14" width="600" height="172" rx="8"/>
+<text class="dim" x="40.0" y="40.0" text-anchor="start">outside any function</text>
+<rect class="box" x="50" y="70" width="220" height="44" rx="8"/>
+<text x="160.0" y="96.0" text-anchor="middle">speed_cm_s = 20</text>
+<rect class="soft" x="330" y="56" width="260" height="108" rx="8"/>
+<text class="dim" x="460.0" y="80.0" text-anchor="middle">inside half_speed()</text>
+<rect class="box" x="350" y="96" width="220" height="44" rx="8"/>
+<text x="460.0" y="122.0" text-anchor="middle">speed_cm_s = 10</text>
+</svg>

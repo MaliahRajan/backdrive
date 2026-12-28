@@ -1,0 +1,32 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="120.0" y="24.0" text-anchor="middle">publisher offers</text>
+<text class="dim" x="400.0" y="24.0" text-anchor="middle">subscriber asks for</text>
+<text class="dim" x="572.0" y="24.0" text-anchor="middle">durability</text>
+<rect class="box" x="30" y="38" width="180" height="36" rx="8"/>
+<text x="120.0" y="60.0" text-anchor="middle">transient local</text>
+<rect class="box" x="310" y="38" width="180" height="36" rx="8"/>
+<text x="400.0" y="60.0" text-anchor="middle">transient local</text>
+<line class="accent" x1="214.0" y1="56.0" x2="306.0" y2="56.0"/>
+<path class="accent" d="M299.0 59.8 L306.0 56.0 L299.0 52.2"/>
+<text class="t-accent" x="572.0" y="61.0" text-anchor="middle">connects</text>
+<rect class="box" x="30" y="84" width="180" height="36" rx="8"/>
+<text x="120.0" y="106.0" text-anchor="middle">transient local</text>
+<rect class="box" x="310" y="84" width="180" height="36" rx="8"/>
+<text x="400.0" y="106.0" text-anchor="middle">volatile</text>
+<line class="accent" x1="214.0" y1="102.0" x2="306.0" y2="102.0"/>
+<path class="accent" d="M299.0 105.8 L306.0 102.0 L299.0 98.2"/>
+<text class="t-accent" x="572.0" y="107.0" text-anchor="middle">connects</text>
+<rect class="box" x="30" y="130" width="180" height="36" rx="8"/>
+<text x="120.0" y="152.0" text-anchor="middle">volatile</text>
+<rect class="box" x="310" y="130" width="180" height="36" rx="8"/>
+<text x="400.0" y="152.0" text-anchor="middle">volatile</text>
+<line class="accent" x1="214.0" y1="148.0" x2="306.0" y2="148.0"/>
+<path class="accent" d="M299.0 151.8 L306.0 148.0 L299.0 144.2"/>
+<text class="t-accent" x="572.0" y="153.0" text-anchor="middle">connects</text>
+<rect class="box" x="30" y="176" width="180" height="36" rx="8"/>
+<text x="120.0" y="198.0" text-anchor="middle">volatile</text>
+<rect class="soft" x="310" y="176" width="180" height="36" rx="8"/>
+<text x="400.0" y="198.0" text-anchor="middle">transient local</text>
+<line class="line dash" x1="214.0" y1="194.0" x2="306.0" y2="194.0"/>
+<text x="572.0" y="199.0" text-anchor="middle">nothing</text>
+</svg>

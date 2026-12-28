@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="50.0" y1="280.0" x2="430.0" y2="280.0"/>
+<line class="axis" x1="130.0" y1="300.0" x2="130.0" y2="20.0"/>
+<line class="accent" x1="130.0" y1="280.0" x2="330.0" y2="280.0"/>
+<path class="accent" d="M323.0 283.8 L330.0 280.0 L323.0 276.2"/>
+<line class="second" x1="330.0" y1="280.0" x2="330.0" y2="180.0"/>
+<path class="second" d="M333.8 187.0 L330.0 180.0 L326.2 187.0"/>
+<circle class="fill-ink" cx="330.0" cy="180.0" r="5"/>
+<text x="440.0" y="40.0" text-anchor="start">point (0.10, 0.05)</text>
+<text class="t-accent" x="440.0" y="64.0" text-anchor="start">0.10 along x</text>
+<text class="t-second" x="440.0" y="88.0" text-anchor="start">then 0.05 along y</text>
+</svg>

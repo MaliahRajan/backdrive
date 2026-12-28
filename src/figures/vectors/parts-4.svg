@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="82.0" y1="300.0" x2="370.0" y2="300.0"/>
+<line class="axis" x1="130.0" y1="324.0" x2="130.0" y2="28.0"/>
+<text class="dim" x="382.0" y="304.0" text-anchor="middle">x</text>
+<text class="dim" x="118.0" y="36.0" text-anchor="middle">y</text>
+<line class="line" x1="130.0" y1="300.0" x2="268.6" y2="220.0"/>
+<line class="line" x1="268.6" y1="220.0" x2="268.6" y2="100.0"/>
+<circle class="box" cx="130.0" cy="300.0" r="6"/>
+<circle class="box" cx="268.6" cy="220.0" r="5"/>
+<circle class="fill-ink" cx="268.6" cy="100.0" r="5"/>
+<line class="accent" x1="130.0" y1="300.0" x2="268.6" y2="100.0"/>
+<path class="accent" d="M267.7 108.0 L268.6 100.0 L261.4 103.6"/>
+<line class="line dash" x1="130.0" y1="300.0" x2="268.6" y2="300.0"/>
+<text x="199.3" y="318.0" text-anchor="middle">0.173</text>
+<line class="line dash" x1="268.6" y1="300.0" x2="268.6" y2="100.0"/>
+<text x="278.6" y="264.0" text-anchor="start">0.250</text>
+<text class="dim" x="440.0" y="40.0" text-anchor="start">shoulder is (0, 0)</text>
+<text class="t-accent" x="440.0" y="64.0" text-anchor="start">position of the hand</text>
+<text x="440.0" y="88.0" text-anchor="start">x part: 0.173 m</text>
+<text x="440.0" y="112.0" text-anchor="start">y part: 0.250 m</text>
+</svg>

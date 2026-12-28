@@ -1,0 +1,7 @@
+elbow   0 deg: 0.350 m from the shoulder
+elbow  60 deg: 0.304 m from the shoulder
+elbow  90 deg: 0.250 m from the shoulder
+elbow 120 deg: 0.180 m from the shoulder
+elbow 180 deg: 0.050 m from the shoulder
+1 deg extra at the shoulder: hand moves 5.3 mm
+1 deg extra at the elbow: hand moves 2.6 mm

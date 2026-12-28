@@ -1,0 +1,221 @@
+---
+full: true
+title: "Rotation"
+em: "in 2D"
+summary: "Four numbers, built from one angle, turn any point. They also translate between what a robot's arm sees and where things are on the table."
+minutes: 40
+parts:
+  - { title: "Where the two axes go", goal: "Build the rotation matrix for any angle by following two arrows." }
+  - { title: "Turning any point", goal: "Multiply a point by the matrix, and combine two turns." }
+  - { title: "Turning back", goal: "Undo a rotation with the transpose, and catch a wrong sign." }
+  - { title: "From the link to the table", goal: "Convert a point between a body frame and the world frame." }
+remember:
+  - "The columns of a rotation matrix are where the x and y unit arrows end up."
+  - "Rotation keeps lengths and the angles between arrows."
+  - "The transpose of a rotation matrix undoes it."
+  - "Table position = where the frame starts + R times the position in the frame."
+recap:
+  - { head: "The matrix", points: ["R = [cos θ, −sin θ; sin θ, cos θ]", "Anticlockwise is positive", "x' = x cos θ − y sin θ, y' = x sin θ + y cos θ"] }
+  - { head: "Combining", points: ["In 2D, turn by a then b = turn by a + b", "In 3D the order will matter", "Inverse of R is its transpose"] }
+  - { head: "Frames", points: ["World: fixed to the table", "Body: rides on the link", "p_world = t + R p_body"] }
+glossary:
+  - { term: "Matrix", def: "A grid of numbers arranged in rows and columns." }
+  - { term: "Rotation matrix", def: "A square grid of numbers that turns vectors without stretching them; its columns are where the unit axis arrows end up." }
+  - { term: "Transpose", def: "A matrix flipped over its diagonal, so that rows become columns." }
+  - { term: "Coordinate frame", def: "An origin with a set of axes, from which positions are measured." }
+tryIt:
+  need: ["Python 3 with NumPy", "The three programs shown on this page"]
+  look: ["Change the angle to 90 in the first program and read the columns", "Move the mark in the third program and predict its table position first"]
+watch:
+  - { title: "Linear transformations and matrices | Chapter 3, Essence of linear algebra", url: "https://www.youtube.com/watch?v=kYB8IZa5AuE", by: "3Blue1Brown", note: "Why the columns of a matrix say where the axes go." }
+  - { title: "Modern Robotics, Chapter 3.2.1: Rotation Matrices (Part 1 of 2)", url: "https://www.youtube.com/watch?v=OZucG1DY_sY", by: "Northwestern Robotics", note: "Goes on to three dimensions, a later lesson here." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 3.2.1 gives the planar rotation matrix and its properties." }
+  - { title: "OpenStax Algebra and Trigonometry 2e: rotation of axes", url: "https://openstax.org/books/algebra-and-trigonometry-2e/pages/12-4-rotation-of-axes", note: "The same two equations, used to read one point in turned axes." }
+  - { title: "numpy.matmul", url: "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html", note: "The @ operator used in the programs." }
+---
+
+Your arm has two straight pieces, called links: the first starts at the base and the second carries the hand. A small sensor is fixed to the second link. It reports a mark "10 cm ahead of me and 5 cm to my left". The link is pointing some other way across the table. Where is the mark on the table?
+
+"Ahead" and "left" turn with the arm. To answer, you need a way to turn a pair of numbers by an angle. Try turning one first.
+
+<Lab id="arm-rotate" title="Try it first: turn a point" note="Lengths in centimetres. The black line is a 10 cm piece of link turning about its start. The matrix is the rule that does the turning; the second choice has a deliberate bug. Set the sliders, then press the button." />
+
+The point swung round the dashed circle, keeping its distance from the middle. This lesson finds the rule that says exactly where it lands.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+To **rotate** a point is to swing it round a fixed centre without changing its distance from that centre. Here the centre is the origin, and positive angles turn anticlockwise.
+
+Working out where a general point goes looks fiddly. So do not start with a general point. Start with the two simplest vectors there are: the unit arrow along x, (1, 0), and the unit arrow along y, (0, 1). Turn both by the same angle θ, the Greek letter theta.
+
+<Walk n={1} src="rotation-2d/axes" caption="Turning the two unit arrows by 30 degrees." steps={[
+  { say: 'The first arrow is (1, 0), along x. The second is (0, 1), along y. Each has length 1.', alt: 'Two arrows at right angles along the axes.' },
+  { say: 'Turn the first by 30 degrees. It has length 1 at angle 30, so it is (cos 30, sin 30) = (0.866, 0.500).', alt: 'The x arrow is lifted 30 degrees above the x axis.' },
+  { say: 'Turn the second by the same 30 degrees. It now points at 120 degrees: (cos 120, sin 120) = (−0.500, 0.866).', alt: 'The y arrow leans 30 degrees to the left of the y axis.' },
+  { say: 'Write the two results side by side as columns. That grid is all we need to turn anything by 30 degrees.', alt: 'Both turned arrows, still at right angles to each other.' },
+]} />
+
+The second arrow's numbers can be read without angles past 90°. Turning (0, 1) by θ tips it to the left, so its x component is negative, −sin θ, and its height shrinks to cos θ. For any angle:
+
+- (1, 0) goes to (cos θ, sin θ)
+- (0, 1) goes to (−sin θ, cos θ)
+
+A grid of numbers in rows and columns is called a **matrix**. Put the two results in as its columns and you have the **rotation matrix** for θ:
+
+R = [ cos θ &nbsp; −sin θ ]<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ sin θ &nbsp;&nbsp;&nbsp; cos θ ]
+
+The first **row** is cos θ, −sin θ and the second is sin θ, cos θ. The first **column**, read downwards, is where the x arrow went.
+
+<Term name="Rotation matrix">A square grid of numbers that turns vectors without stretching them; its columns are where the unit axis arrows end up.</Term>
+
+<Predict q="Without computing any sines, what is the matrix for a turn of 90 degrees? Follow the two arrows.">
+
+The x arrow ends up pointing along y: (0, 1). The y arrow ends up pointing along negative x: (−1, 0). As columns, that is **first row 0, −1; second row 1, 0**. It agrees with cos 90° = 0 and sin 90° = 1.
+
+</Predict>
+
+This trick, asking where the axis arrows go, is worth keeping. If you ever forget which sine carries the minus sign, turn (0, 1) a little in your head. It moves left, so the minus belongs in the top of the second column.
+
+<Example k="1.1" title="The matrix for a half turn" problem="Write the rotation matrix for 180 degrees and check it with the formula." steps={[{ do: 'Follow (1, 0)', math: '(−1, 0)', why: 'It now points the opposite way.' }, { do: 'Follow (0, 1)', math: '(0, −1)' }, { do: 'Write them as columns', math: 'rows: −1, 0 and 0, −1' }, { do: 'Check', math: 'cos 180° = −1, sin 180° = 0' }]} answer="A half turn flips the sign of both components." />
+
+<Turn id="rotation-2d:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Now take a general point, p = (x, y) = (0.10, 0.05) in metres. The numbers are a recipe: "go 0.10 along the x arrow, then 0.05 along the y arrow". In symbols, p = x × (1, 0) + y × (0, 1).
+
+When everything turns, the recipe stays the same. Only the two arrows are new. So the turned point is
+
+p′ = x × (cos θ, sin θ) + y × (−sin θ, cos θ)
+
+where p′ is read "p prime" and just means "p after the turn".
+
+<Walk n={2} src="rotation-2d/point" caption="The same recipe, followed along the old arrows and then the turned ones." steps={[
+  { say: 'First instruction: go 0.10 along x.', alt: 'An arrow along the x axis.' },
+  { say: 'Second instruction: go 0.05 along y. You arrive at (0.10, 0.05).', alt: 'A second arrow goes up from the tip of the first to the point.' },
+  { say: 'Turn both directions by 30 degrees and follow the same two instructions. The point lands at (0.062, 0.093).', alt: 'The two arrows, both tipped by 30 degrees.' },
+  { say: 'Compare with the ring, where the point began. It has swung 30 degrees about the origin.', alt: 'The turned point with a ring marking the starting point.' },
+]} />
+
+Adding up component by component gives the two lines you will see in robot code:
+
+x′ = x cos θ − y sin θ<br />
+y′ = x sin θ + y cos θ
+
+<Term name="Matrix">A grid of numbers arranged in rows and columns.</Term>
+
+This pattern is how a **matrix times a vector** is defined, written p′ = R p. Take each row of R in turn, multiply its entries by the entries of p, and add. The top row gives x′ and the bottom row gives y′. In NumPy the `@` sign does this.
+
+<Predict q="The point (0.10, 0.05) is about 11 cm from the origin. After turning 30 degrees, how far from the origin is it? What about after 200 degrees?">
+
+**The same, 11.18 cm, both times.** A rotation changes direction only. If a calculation turns a point and its distance from the centre changes, the calculation is wrong.
+
+</Predict>
+
+<Run file="rotation-2d/01_axes.py" title="The matrix at 30 degrees" />
+
+NumPy, like most maths libraries, takes angles in radians, so the program converts with `np.radians`. Passing 30 straight to `np.cos` would turn by 30 radians, which is nearly five whole turns. No error appears, only a wrong answer.
+
+**Two turns in a row** are two multiplications. Write R(30°) for the matrix for 30°, and so on. Turning by 30° and then by 60° is written R(60°) R(30°) p. Read it from the right: the matrix next to p acts first. In the flat plane the result is a 90° turn, and you could swap the order with the same outcome, since angles just add. Do not carry that habit into three dimensions, where turning about one axis and then another is generally different from the reverse. The general rule for matrices is that order matters.
+
+<Example k="2.1" title="Turn a point by hand" problem="Turn (0.20, 0) by 60 degrees." steps={[{ do: 'Find the sine and cosine', math: 'cos 60° = 0.5, sin 60° = 0.866' }, { do: 'Top row', math: '0.5 × 0.20 − 0.866 × 0 = 0.10' }, { do: 'Bottom row', math: '0.866 × 0.20 + 0.5 × 0 = 0.173' }, { do: 'Check the length', math: '√(0.10² + 0.173²) = 0.20' }]} answer="(0.10, 0.173): still 20 cm out, now at 60 degrees." />
+
+<Turn id="rotation-2d:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Suppose you know where a point landed and want where it started. You could turn by −θ. Take the point (1, 0). Turning it by −θ instead of θ lands it the same distance across, but as far below the x axis as it was above. So cos(−θ) = cos θ and sin(−θ) = −sin θ, and the matrix for −θ is
+
+[ &nbsp;cos θ &nbsp;&nbsp; sin θ ]<br />
+[ −sin θ &nbsp;&nbsp; cos θ ]
+
+Compare it with R. It is R with its rows and columns exchanged: what ran along the top now runs down the side. That flip is called the **transpose**, written Rᵀ.
+
+<Term name="Transpose">A matrix flipped over its diagonal, so that rows become columns.</Term>
+
+So for a rotation matrix, undoing costs nothing. There is no equation to solve, just four numbers to rearrange. The matrix that undoes another is called its **inverse**, and for rotations the inverse is the transpose.
+
+<Walk n={3} src="rotation-2d/back" caption="Turning a point and turning it back." steps={[
+  { say: 'Start with p = (0.10, 0.05).', alt: 'One arrow from the origin.' },
+  { say: 'Multiply by R for 30 degrees to get q.', alt: 'A second arrow, 30 degrees further round, with an arc between them.' },
+  { say: 'Multiply q by the transpose. It swings back 30 degrees onto p.', alt: 'An arc returning, and a dot on the original arrow tip.' },
+]} />
+
+<Predict q="A colleague types the matrix with the minus sign on the wrong sine: rows cos, sin and then −sin, cos. They test it at 0 degrees and at 180 degrees, and both pass. Is the code correct?">
+
+**No.** What they typed is the transpose, so it turns the wrong way. At 0° and 180° the sine is zero, and the two matrices are identical there. A test at 90° would have caught it: the two answers then point in opposite directions.
+
+</Predict>
+
+<Figure n={4} src="rotation-2d/swapped" alt="One arrow for the starting point, and two results pointing in opposite directions: R p and R transposed p." caption="The correct and the sign-swapped matrix at 90 degrees." />
+
+The lesson is about testing as much as about rotation: choose test angles where a mistake shows. An angle such as 30° is good, since sine and cosine are different and neither is zero.
+
+<Run file="rotation-2d/02_undo.py" title="Four properties, checked" />
+
+`allclose` asks whether two arrays agree to within a tiny margin. Computers store these numbers with rounding, so demanding exact equality would often fail for results that are correct.
+
+That rounding also matters over long runs. Multiply thousands of small rotations together and the result can slowly start to stretch points slightly as well as turning them. One cure in 2D is to store the angle, add to that, and build a fresh matrix when needed.
+
+<Example k="3.1" title="Where did it start?" problem="After a 90 degree turn a point is at (−0.05, 0.10). Where was it before?" steps={[{ do: 'Write R for 90 degrees', math: 'rows: 0, −1 and 1, 0' }, { do: 'Transpose it', math: 'rows: 0, 1 and −1, 0' }, { do: 'Multiply', math: '(0 × −0.05 + 1 × 0.10, −1 × −0.05 + 0 × 0.10)' }]} answer="(0.10, 0.05)." />
+
+<Turn id="rotation-2d:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Now back to the sensor. Positions have to be measured from somewhere, along some directions. An origin together with its axes is a **coordinate frame**.
+
+<Term name="Coordinate frame">An origin with a set of axes, from which positions are measured.</Term>
+
+Two frames matter here. The **world frame** is fixed to the table, with its origin at the shoulder. A **body frame** rides on a moving part. Ours sits on the elbow, with its x axis along the second link and its y axis a quarter turn anticlockwise from that, so to the link's left.
+
+The sensor speaks in the body frame: the mark is at (0.10, 0.05). The motors and the cup live in the world frame. In the pose we have been using, the elbow is at (0.173, 0.100) and the second link (elbow to hand) points at 90° on the table.
+
+<Walk n={5} src="rotation-2d/frames" caption="One mark described in two frames." steps={[
+  { say: 'The arm and a mark on the table.', alt: 'The two link arm with a dot to the left of the second link.' },
+  { say: 'Attach axes to the elbow. They turn and travel with the second link.', alt: 'Two short arrows at the elbow, one along the link and one to its left.' },
+  { say: 'In the link frame the mark is 0.10 along the link and 0.05 to its left.', alt: 'Dashed lines measure along the link and then across to the mark.' },
+  { say: 'In the world frame the same mark is at (0.123, 0.200).', alt: 'An arrow from the shoulder to the mark.' },
+]} />
+
+The conversion takes two steps, in this order. **Turn** the body-frame numbers so that they are measured along the table's directions. Then **shift** by where the body frame's origin is:
+
+p<sub>world</sub> = t + R p<sub>body</sub>
+
+Here t is the position of the elbow, and R is the rotation matrix for the link's direction on the table.
+
+<Predict q="The second link points at 90 degrees and the mark is 10 cm ahead and 5 cm left of the elbow. Before calculating: from the elbow, is the mark up or down the table, and left or right?">
+
+**Up and left.** "Ahead" is now up the table, and the link's left is the table's negative x. So the mark is at (0.173 − 0.05, 0.100 + 0.10) = (0.123, 0.200).
+
+</Predict>
+
+Going the other way, from world to body, undo the two steps in reverse order: subtract t first, then turn back with the transpose.
+
+p<sub>body</sub> = Rᵀ (p<sub>world</sub> − t)
+
+<Run file="rotation-2d/03_body.py" title="From the link to the table and back" />
+
+The last line shows the transposed matrix used by mistake: the mark seems to be at (0.223, 0.000), to the right of the link instead of the left, and level with the shoulder.
+
+The mark does not move in any of this. Only the description changes. When a position looks wrong on a robot, the first question is "which frame is this number in?". Naming variables after their frame, such as `mark_body` and `mark_world`, prevents most of those mix-ups. These programs use made-up readings and have not been run with a sensor.
+
+<Example k="4.1" title="Where is the cup from the link's point of view?" problem="The cup is at (0.093, 0.310), the elbow at (0.173, 0.100) and the link points at 90 degrees. Find the cup in the link frame." steps={[{ do: 'Subtract the frame origin', math: '(−0.080, 0.210)' }, { do: 'Use the transpose for 90 degrees', math: 'rows: 0, 1 and −1, 0' }, { do: 'Multiply', math: '(0.210, 0.080)' }]} answer="21 cm ahead of the elbow and 8 cm to the link's left." />
+
+<Turn id="rotation-2d:t4" />
+
+</Part>
+
+<Meet interview="“Derive the 2D rotation matrix.” Turn the two unit axis vectors, write the results as columns, and add that the inverse is the transpose because the columns are unit length and at right angles." job="Test a new frame conversion on paper first with one easy pose, such as a link at 90 degrees, then on the robot with the motors off: put an object somewhere obvious, such as clearly to the left, and check that the printed table position is on that side.">
+
+Rotation and shifting appear together so often that robotics packs them into one larger matrix, called a homogeneous transform. It builds on the idea here. Later, in Forward kinematics, you will chain turned links to find the hand.
+
+</Meet>

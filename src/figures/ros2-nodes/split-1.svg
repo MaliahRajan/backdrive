@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="120" y="30" width="400" height="90" rx="8"/>
+<text x="320.0" y="62.0" text-anchor="middle">one big program</text>
+<text class="dim" x="320.0" y="90.0" text-anchor="middle">read sensor, decide, drive motors</text>
+<text class="dim" x="320.0" y="154.0" text-anchor="middle">a fault anywhere stops everything</text>
+</svg>

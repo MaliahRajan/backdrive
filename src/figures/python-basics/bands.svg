@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="40.0" y="30" width="168.0" height="36" rx="0"/>
+<text x="124.0" y="53.0" text-anchor="middle">stop</text>
+<rect class="box" x="208.0" y="30" width="112.0" height="36" rx="0"/>
+<text x="264.0" y="53.0" text-anchor="middle">speed 10</text>
+<rect class="box" x="320.0" y="30" width="280.0" height="36" rx="0"/>
+<text x="460.0" y="53.0" text-anchor="middle">speed 20</text>
+<line class="line" x1="40.0" y1="66.0" x2="40.0" y2="74.0"/>
+<text class="dim" x="40.0" y="92.0" text-anchor="middle">0 cm</text>
+<line class="line" x1="208.0" y1="66.0" x2="208.0" y2="74.0"/>
+<text class="dim" x="208.0" y="92.0" text-anchor="middle">30 cm</text>
+<line class="line" x1="320.0" y1="66.0" x2="320.0" y2="74.0"/>
+<text class="dim" x="320.0" y="92.0" text-anchor="middle">50 cm</text>
+<line class="line" x1="600.0" y1="66.0" x2="600.0" y2="74.0"/>
+<text class="dim" x="600.0" y="92.0" text-anchor="middle">100 cm</text>
+<text class="dim" x="320.0" y="114.0" text-anchor="middle">gap to the wall; 30 and 50 belong to the band on their left</text>
+</svg>

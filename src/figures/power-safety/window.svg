@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="186.07" y="60" width="69.93" height="30" rx="2"/>
+<line class="line" x1="40.0" y1="90.0" x2="607.0" y2="90.0"/>
+<line class="line" x1="121.0" y1="90.0" x2="121.0" y2="98.0"/>
+<text class="dim" x="121.0" y="114.0" text-anchor="middle">3 A</text>
+<line class="line" x1="175.0" y1="90.0" x2="175.0" y2="98.0"/>
+<text class="dim" x="175.0" y="114.0" text-anchor="middle">5 A</text>
+<line class="line" x1="242.5" y1="90.0" x2="242.5" y2="98.0"/>
+<text class="dim" x="242.5" y="114.0" text-anchor="middle">7.5 A</text>
+<line class="line" x1="310.0" y1="90.0" x2="310.0" y2="98.0"/>
+<text class="dim" x="310.0" y="114.0" text-anchor="middle">10 A</text>
+<line class="line" x1="580.0" y1="90.0" x2="580.0" y2="98.0"/>
+<text class="dim" x="580.0" y="114.0" text-anchor="middle">20 A</text>
+<circle class="fill-accent" cx="242.5" cy="75.0" r="8"/>
+<line class="line dash" x1="149.6" y1="44.0" x2="149.6" y2="90.0"/>
+<text class="dim" x="149.6" y="34.0" text-anchor="end">running 4.06 A</text>
+<line class="line dash" x1="256.0" y1="44.0" x2="256.0" y2="90.0"/>
+<text class="dim" x="256.0" y="34.0" text-anchor="start">wire 8 A</text>
+<text class="dim" x="320.0" y="150.0" text-anchor="middle">the shaded band is where a rating suits both load and wire</text>
+</svg>

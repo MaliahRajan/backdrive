@@ -1,0 +1,211 @@
+---
+full: true
+title: "Functions and data"
+em: "in Python"
+summary: "Name a piece of work once, and group the values that travel together. Call a function yourself and see what goes in and what comes out."
+minutes: 40
+parts:
+  - { title: "Name a piece of work", goal: "Define a function, pass it values and use what it returns." }
+  - { title: "Values that travel together", goal: "Keep many values in a list, a tuple or a dictionary, and loop over them." }
+  - { title: "Splitting a program up", goal: "Import a module and split your own program into named pieces." }
+remember:
+  - "def describes the work; nothing happens until the function is called."
+  - "return hands a value back to the caller; print only shows it."
+  - "A name made inside a function lives only inside that call."
+  - "Lists keep values in order, dictionaries find them by name."
+recap:
+  - { head: "Functions", points: ["def name(parameters):", "Arguments are matched by position or by name", "No return means the result is None"] }
+  - { head: "Containers", points: ["list: [ ] in order, can change", "tuple: ( ) in order, fixed", "dict: { } looked up by key"] }
+  - { head: "Modules", points: ["A module is a .py file", "import it, then use module.name", "The __name__ test keeps self tests apart"] }
+glossary:
+  - { term: "Function", def: "A named block of code that can be run from elsewhere, taking values in and handing a value back." }
+  - { term: "Argument", def: "A value you pass to a function when you call it." }
+  - { term: "List", def: "An ordered collection of values that you can change." }
+  - { term: "Dictionary", def: "A collection that stores each value under a key, so that you look it up by that key." }
+  - { term: "Module", def: "A file of Python code that another program can import." }
+tryIt:
+  need: ["Python 3, no extra packages", "The programs shown on this page, with wall_tools.py saved beside 05_import.py"]
+  look: ["Give drive a step of 25 and see where the robot ends", "Remove the word return from must_stop and run it: drive now never finishes, so press Ctrl and C straight away. Why does the loop think it never has to stop?"]
+watch:
+  - { title: "Python Dictionaries - Visually Explained", url: "https://www.youtube.com/watch?v=4t10v2QmTHU", by: "Visually Explained", note: "A second look at dictionaries, with pictures." }
+links:
+  - { title: "Python tutorial: defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions", note: "Parameters, defaults, return and local names." }
+  - { title: "Python tutorial: data structures", url: "https://docs.python.org/3/tutorial/datastructures.html", note: "Lists, tuples, dictionaries and ways to loop over them." }
+  - { title: "Python tutorial: modules", url: "https://docs.python.org/3/tutorial/modules.html", note: "How import works and what __name__ is for." }
+---
+
+In the last lesson the test "is the wall too close?" was one line. A real robot asks it in the driving loop, again before reversing, and again after a restart. Write it three times and one day you will change two of them and forget the third.
+
+The cure is to write the work once, give it a name and use the name. Try it before the explanation. The lab shows a two-line function, which is a named piece of code, and one line that uses it. Choose how to call it, press **Call**, and see what comes back. Some choices give a wrong answer without any complaint.
+
+<Lab id="py-call" title="Try it first: call a function" note="The function is modelled in your browser. Press Call to run it." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+You have already used functions. `print`, `type` and `range` are functions that come with Python. Now you make your own.
+
+<Term name="Function">A named block of code that can be run from elsewhere, taking values in and handing a value back.</Term>
+
+```python
+def must_stop(gap_cm, limit_cm=30):
+    return gap_cm <= limit_cm
+```
+
+The word `def`, short for "define", starts it. Then comes the name, then in brackets the **parameters**, which are names waiting for values. The colon and indented block work as they did for `if`. Defining a function does not run it. Python only files it away under its name.
+
+Running it is **calling** it: write the name followed by brackets, with values inside.
+
+<Term name="Argument">A value you pass to a function when you call it.</Term>
+
+In `must_stop(25)` the argument is 25. Python points the parameter `gap_cm` at it, runs the block, and `return` sends a result back to the place that called. The call then behaves like that value, so you can store it, print it or test it: `if must_stop(gap_cm):`.
+
+<Walk n={1} src="python-functions/call" caption="One call, followed there and back." steps={[
+  { say: 'The caller reaches must_stop(25) and pauses.', alt: 'The calling line is lit.' },
+  { say: 'The argument 25 goes in under the name gap_cm. limit_cm takes its default, 30.', alt: 'The function box is lit with gap_cm 25 and limit_cm 30.' },
+  { say: 'The block works out 25 <= 30, which is True.', alt: 'The function box shows the result True.' },
+  { say: 'return sends True back, and the caller carries on with it.', alt: 'The value True arrives at the calling line.' },
+]} />
+
+The `=30` in the definition is a **default**, used when the caller gives no second argument. Arguments are normally matched to parameters **by position**: first to first, second to second. You can also match them **by name**, and then the order does not matter.
+
+<Run file="python-functions/01_def.py" title="One definition, several calls" />
+
+<Example k="1.1" title="Matching arguments to parameters" problem="The function is def must_stop(gap_cm, limit_cm=30). What does must_stop(50, 40) return?" steps={[{ do: 'Match by position', math: 'gap_cm = 50, limit_cm = 40' }, { do: 'Ignore the default', why: 'A second argument was given, so 30 is not used.' }, { do: 'Run the line', math: '50 <= 40 is False' }]} answer="False. Written the other way round, must_stop(40, 50), it would return True." />
+
+That swapped call is the trap you may have found in the lab. Both arguments are numbers, so Python cannot know you put them in the wrong places. Naming them, `must_stop(gap_cm=40, limit_cm=50)`, makes the mistake much harder.
+
+Names made inside a function, including its parameters, are **local**: they exist only while that call runs. A local name can match one outside without disturbing it. This area where a name is known is called its **scope**.
+
+<Figure n={2} src="python-functions/scope" alt="An outer box holds speed_cm_s = 20 and an inner box, the function, holds its own speed_cm_s = 10." caption="Two different names that happen to be spelled the same." />
+
+A function may read a name from outside, but it is clearer to pass in everything it needs and return everything it produces. Then you can understand it, and test it, by looking at it alone.
+
+<Run file="python-functions/02_scope.py" title="Local names, and a missing return" />
+
+The last line of output matters. `forgot_return` printed an answer but returned nothing, so `result` holds `None`, Python's value for "no value". Text on the screen is for a person. A returned value is for the rest of the program.
+
+<Predict q="A function called safe_speed has no return on one of its paths. The caller writes speed = safe_speed(gap) and then speed * 0.5. What happens on that path?">
+
+**The program stops with a `TypeError`**, because `None` cannot be multiplied by a number. The fault is inside the function, but the traceback points at the multiplication. When you see `NoneType` in an error, look for a missing `return`.
+
+</Predict>
+
+Functions can use other functions, including the result of one as the argument of another. In `must_stop(int("25"))`, the built-in `int` first turns the text `"25"` into the number 25, and that number is what `must_stop` receives. This matters on robots, because data arriving over a cable is often text until you convert it. Python works from the inside of the brackets outwards.
+
+When is a piece of code worth a function? Write one when you are about to copy and paste, or when a few lines do something you can name. `if must_stop(gap_cm):` says what is meant, while `if gap_cm <= 30:` leaves the reader to work out why 30 matters. A good name is a verb or a question: `read_gap_cm`, `set_speed`, `is_valid`. Put the unit in the name of anything that returns a measurement.
+
+Definitions must come before use. Python reads a file from the top, so calling a function above the `def` that creates it gives a `NameError`.
+
+<Turn id="python-functions:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A robot rarely has one reading. It has the last hundred, or one for each of eight sensors. Making `reading1`, `reading2` and so on would be hopeless.
+
+<Term name="List">An ordered collection of values that you can change.</Term>
+
+A list is written with square brackets and commas. You pick out one item by its **index**, its position counted from **zero**. So `readings_cm[0]` is the first and `readings_cm[3]` is the fourth. A negative index counts from the end: `-1` is the last. `len` gives the number of items and `append` adds one.
+
+A `for` loop visits each item in turn. Here it finds the closest reading.
+
+<Walk n={3} src="python-functions/closest" caption="Looking for the smallest value, one item at a time." steps={[
+  { say: 'Start by supposing the first reading, 80, is the closest.', alt: 'A list 80, 55, 90, 40 with the first item lit. closest is 80.' },
+  { say: '55 is smaller than 80, so remember 55.', alt: 'The second item is lit. closest is 55.' },
+  { say: '90 is not smaller than 55. Keep 55.', alt: 'The third item is lit. closest is still 55.' },
+  { say: '40 is smaller, so remember 40. The list is finished.', alt: 'The fourth item is lit. closest is 40.' },
+]} />
+
+<Run file="python-functions/03_list.py" title="A list of readings" />
+
+Python has `min(readings_cm)` built in, and you should use it. The loop is shown because the same shape answers questions that have no ready-made function, such as "how many readings in a row were under 30?"
+
+<Predict q="readings_cm = [100, 90, 80, 70]. What happens at readings_cm[4]?">
+
+**An `IndexError`.** Four items have the indexes 0 to 3, so there is no item 4. The last index is always one less than the length. Writing `readings_cm[-1]` avoids working it out.
+
+</Predict>
+
+A **tuple** is like a list that cannot be changed, written with round brackets. It suits a few values that make up one thing, such as a position `(40, 25)`. You can unpack it into separate names in one line, and a function can return several results at once this way.
+
+A list is the right shape when order matters. When each value has its own meaning, look it up by name instead.
+
+<Term name="Dictionary">A collection that stores each value under a key, so that you look it up by that key.</Term>
+
+A **key** is usually a short piece of text. Write a dictionary with curly braces, each key followed by a colon and its value. `robot["limit_cm"]` fetches a value, and assigning to the same form changes it or adds it.
+
+<Figure n={4} src="python-functions/shapes" alt="Three rows: a list with numbered boxes, a tuple with two boxes, and a dictionary pairing each key with a value." caption="Three ways to group values: by position, as a fixed pair and by key." />
+
+<Run file="python-functions/04_dict.py" title="Settings by name, position as a pair" />
+
+The method `items()` hands the loop one key and its value on each trip. A **method** is a function that belongs to a value and is called with a dot after it, as `append` and `items` are.
+
+<Example k="2.1" title="Choosing a container" problem="You need: the last 50 distance readings; the colour of a marker as red, green and blue; the pin number of each named motor. Which container suits each?" steps={[{ do: 'Readings: order matters and the collection grows', math: 'list' }, { do: 'Colour: three values that are one thing', math: 'tuple', why: 'It should not gain a fourth by accident.' }, { do: 'Motors: looked up by name', math: 'dictionary', why: 'motor_pin["left"] says what it means; motor_pin[0] does not.' }]} answer="A list, a tuple and a dictionary." />
+
+One surprise: writing `b = a` for a list does not copy it. Both names point at the same list, so `b.append(5)` changes what `a` shows too. Write `b = a.copy()` when you want a separate one.
+
+Asking a dictionary for a key it does not have stops the program with a `KeyError`. You can ask first: `"limit_cm" in robot` is True or False. The same word `in` works on a list, where `30 in readings_cm` asks whether any item equals 30.
+
+Sometimes a loop needs the position as well as the value, for example to say *which* reading was bad. Write `for i, reading_cm in enumerate(readings_cm):` and each trip gives you the index in `i` and the value in `reading_cm`.
+
+Containers can hold other containers. A list of tuples can hold a path of positions, `[(0, 0), (10, 5), (20, 15)]`, and `path[1][0]` reads the x of the second point: first choose the item, then choose inside it. A dictionary can hold a dictionary for each motor. Keep the nesting shallow. If you need three or four pairs of brackets to reach a value, the data probably wants splitting into named pieces.
+
+<Turn id="python-functions:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Programs grow. A file of five hundred lines, all at one level, is hard to read and harder to change. You already have the first tool, the function. The second is putting functions in separate files.
+
+<Term name="Module">A file of Python code that another program can import.</Term>
+
+Python comes with many. `math` holds `pi`, `sqrt` for square roots and much more. The line `import math` makes it available, and a dot reaches inside: `math.pi`.
+
+Your own files work the same way. Here is `wall_tools.py`, holding the pieces of the wall robot.
+
+<Run file="python-functions/wall_tools.py" title="A module of your own" />
+
+A second file in the same folder imports it by its name without the `.py`.
+
+<Run file="python-functions/05_import.py" title="Using the module" />
+
+<Walk n={5} src="python-functions/import" caption="What happens at import wall_tools." steps={[
+  { say: 'Python finds wall_tools.py, here in the same folder as the program.', alt: 'Two files side by side, with wall_tools.py lit.' },
+  { say: 'It runs that file from the top, which defines must_stop and drive.', alt: 'The two functions in wall_tools are lit.' },
+  { say: 'The self test at the bottom is skipped, because the file was imported and not run.', alt: 'The self test is marked as skipped.' },
+  { say: 'The program now calls wall_tools.drive and gets a list back.', alt: 'An arrow goes from the program to drive.' },
+]} />
+
+The odd-looking test `if __name__ == "__main__":` is what makes that skip. Python sets the name `__name__` to `"__main__"` in the file you run directly, and to the module's own name in a file you import. So the lines under the test run only when the file is run by itself. It is a convenient home for a quick check.
+
+The text in triple quotes at the top of a file or function is a **docstring**, a description that tools can show to whoever uses it.
+
+<Predict q="You save your own experiment as random.py, in the same folder as a program that says import random, expecting Python's random-number module. What goes wrong?">
+
+**The program imports your file instead.** Python looks in the program's own folder before most of the standard library, so your `random.py` hides the real one, and the functions you expected are missing. The safe habit is never to name a file after a module you use.
+
+</Predict>
+
+How should you cut a program up? Give each function one job that you can say in a sentence without "and". For the wall robot: one function reads the sensor, one decides, one drives the motors, and a short loop calls the three. That is sense, think, act written down.
+
+<Example k="3.1" title="Cutting a loop into pieces" problem="A 40-line loop reads a sensor, ignores impossible readings, chooses a speed and sends it to two motors. Name the functions." steps={[{ do: 'List the jobs', why: 'Read, check, decide, drive.' }, { do: 'Give each inputs and a result', math: 'read_gap_cm() → gap; is_valid(gap) → bool; choose_speed(gap) → speed; set_motors(speed)' }, { do: 'See which touch hardware', why: 'Only read_gap_cm and set_motors do, so the other two can be tested at your desk.' }]} answer="Four small functions, and a loop of a few lines that reads like a description of the robot." />
+
+That split between functions that touch hardware and functions that only calculate is worth making early. The calculating ones can be called with any number you like, including the awkward ones: zero, a negative reading, exactly the limit.
+
+If the import itself fails with `ModuleNotFoundError`, Python did not find a file or library of that name. For your own module, check that it sits in the same folder as the program and that the spelling matches, including capitals. For a library that somebody else wrote, it may not be installed for the Python you are running.
+
+There are two common ways to write the import. After `import wall_tools` you write `wall_tools.drive(100)`, which shows where `drive` comes from. After `from wall_tools import drive` you write just `drive(100)`, which is shorter but hides the source. In a long program the first is usually easier to follow.
+
+One habit to build now: try a new function on a value whose answer you know before you use it in the robot. The self test at the bottom of a module is a good place to keep such trials, so that you can run them again after every change.
+
+<Turn id="python-functions:t3" />
+
+</Part>
+
+<Meet interview="“What is the difference between printing a value and returning it?” Say that printing shows text to a person, while returning gives the value to the calling code, and that a function without return gives None." job="Keep every command to the motors inside one function, and put the speed limit there. Then no other part of the program can send an unlimited speed by forgetting to check. Code that moves real hardware should be tried first with the wheels off the ground.">
+
+Robot libraries are modules like the one you wrote, only larger. The next lesson imports one, NumPy, which works on a whole list of numbers in a single line.
+
+</Meet>

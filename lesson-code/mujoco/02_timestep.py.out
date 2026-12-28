@@ -1,0 +1,5 @@
+energy as a multiple of the energy at release, lowest to highest
+dt 0.002 s  Euler: 0.952 to 1.053         RK4: 1.000 to 1.000
+dt 0.020 s  Euler: 0.664 to 2.018         RK4: 0.001 to 1.000
+dt 0.038 s  Euler: 0.512 to 23.299        RK4: 0.000 to 1.000
+dt 0.045 s  Euler: over 100 x at 0.14 s   RK4: 0.000 to 2.924

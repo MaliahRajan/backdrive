@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<text x="40.0" y="24.0" text-anchor="start">wall_bot/</text>
+<text class="dim" x="340.0" y="24.0" text-anchor="start">the package</text>
+<text x="76.0" y="56.0" text-anchor="start">package.xml</text>
+<text class="dim" x="340.0" y="56.0" text-anchor="start">name, licence, dependencies</text>
+<text x="76.0" y="88.0" text-anchor="start">setup.py</text>
+<text class="dim" x="340.0" y="88.0" text-anchor="start">which programs to install</text>
+<text x="76.0" y="120.0" text-anchor="start">setup.cfg</text>
+<text class="dim" x="340.0" y="120.0" text-anchor="start">where to put them</text>
+<text x="76.0" y="152.0" text-anchor="start">resource/wall_bot</text>
+<text class="dim" x="340.0" y="152.0" text-anchor="start">marker file</text>
+<text x="76.0" y="184.0" text-anchor="start">wall_bot/</text>
+<text class="dim" x="340.0" y="184.0" text-anchor="start">your Python code</text>
+<text class="t-accent" x="112.0" y="216.0" text-anchor="start">distance.py</text>
+<text class="dim" x="340.0" y="216.0" text-anchor="start">one node</text>
+<text class="t-accent" x="112.0" y="248.0" text-anchor="start">driver.py</text>
+<text class="dim" x="340.0" y="248.0" text-anchor="start">another node</text>
+</svg>

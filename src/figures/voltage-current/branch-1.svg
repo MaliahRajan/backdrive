@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="24.0" text-anchor="start">12 V source gives 0.0 A</text>
+<line class="line" x1="40.0" y1="50.0" x2="600.0" y2="50.0"/>
+<line class="line" x1="40.0" y1="170.0" x2="600.0" y2="170.0"/>
+<line class="line" x1="40.0" y1="50.0" x2="40.0" y2="100.0"/>
+<line class="line" x1="40.0" y1="120.0" x2="40.0" y2="170.0"/>
+<line class="line" x1="26.0" y1="100.0" x2="54.0" y2="100.0"/>
+<line class="line" x1="33.0" y1="120.0" x2="47.0" y2="120.0"/>
+<text class="dim" x="320.0" y="115.0" text-anchor="middle">no path yet</text>
+</svg>

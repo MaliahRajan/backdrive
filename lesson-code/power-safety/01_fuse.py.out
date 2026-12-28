@@ -1,0 +1,7 @@
+rating needed: at least 5.41 A, at most 8 A
+   3 A fuse: blows with nothing wrong
+   4 A fuse: blows with nothing wrong
+   5 A fuse: too little margin
+ 7.5 A fuse: suits this load and wire
+  10 A fuse: lets the wire overheat
+  20 A fuse: lets the wire overheat

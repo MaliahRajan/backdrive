@@ -48,8 +48,8 @@ const modules: Omit<Module, 'lessons'>[] = [
   { id: 'maths', name: 'Robot maths', tint: '#DDE5EC', line: 'Where things are, which way they point and how they change.',
     outcome: 'You can place any part of a robot in space and work out how fast it moves.', topics: [
     ['Directions', [
-      ['trigonometry', 'Trigonometry for robots', 'Sine and cosine turn an angle into how far across and how far up.'],
-      ['vectors', 'Vectors', 'An arrow with a length and a direction, written as numbers.', 'trigonometry'],
+      ['trigonometry', 'Trigonometry for robots', 'Sine and cosine turn an angle into how far across and how far up.', 'python-functions'],
+      ['vectors', 'Vectors', 'An arrow with a length and a direction, written as numbers.', 'trigonometry python-numpy'],
       ['dot-cross', 'Dot and cross products', 'One measures how much two arrows agree, the other gives the axis they turn about.', 'vectors'],
     ]],
     ['Rotating and placing', [
@@ -164,7 +164,7 @@ const modules: Omit<Module, 'lessons'>[] = [
     outcome: 'You can move a hand to a point, drive a wheeled base and describe a robot to ROS 2.', topics: [
     ['Arms', [
       ['joints-dof', 'Joints and degrees of freedom', 'Count the independent ways the robot can move.', 'what-is-a-robot'],
-      ['forward-kinematics', 'Forward kinematics', 'Joint angles in, hand position out.', 'trigonometry'],
+      ['forward-kinematics', 'Forward kinematics', 'Joint angles in, hand position out.', 'trigonometry vectors'],
       ['dh-parameters', 'Denavit-Hartenberg parameters', 'Four numbers per joint describe a whole arm.', 'forward-kinematics transforms'],
       ['inverse-geometry', 'Inverse kinematics by geometry', 'Triangles give the angles that reach a point, often two sets of them.', 'forward-kinematics'],
       ['jacobians', 'The robot Jacobian', 'It links joint speeds to hand speed.', 'forward-kinematics derivatives-jacobians'],
@@ -243,7 +243,7 @@ const modules: Omit<Module, 'lessons'>[] = [
   { id: 'perception', name: 'Vision and perception', tint: '#F4E2CF', line: 'Turn pixels into things and distances.',
     outcome: 'You can find an object in a camera image and say where it is in the room.', topics: [
     ['Images', [
-      ['images', 'Images as numbers', 'A picture is a grid of brightness values.', 'python-basics'],
+      ['images', 'Images as numbers', 'A picture is a grid of brightness values.', 'python-numpy'],
       ['opencv', 'Filtering and colour', 'Blur away noise, then pick out a colour.', 'images'],
       ['edges-features', 'Edges and features', 'Corners can be found again in the next picture.', 'opencv'],
     ]],

@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="150.0" y1="225.0" x2="395.1" y2="225.0"/>
+<line class="line" x1="395.1" y1="225.0" x2="395.1" y2="19.3"/>
+<line class="accent" x1="150.0" y1="225.0" x2="395.1" y2="19.3"/>
+<path class="line" d="M381.1 225.0 L381.1 211.0 L395.1 211.0"/>
+<path class="line" d="M192.0 225.0 L191.9 222.7 L191.8 220.5 L191.5 218.3 L191.0 216.0 L190.5 213.9 L189.8 211.7 L189.1 209.6 L188.2 207.5 L187.2 205.5 L186.1 203.5 L184.9 201.6 L183.6 199.8 L182.2 198.0"/>
+<text x="212.0" y="211.0" text-anchor="middle">40°</text>
+<text class="dim" x="272.6" y="249.0" text-anchor="middle">adjacent 0.153 m</text>
+<text class="dim" x="409.1" y="122.2" text-anchor="start">opposite 0.129 m</text>
+<text class="t-accent" x="252.6" y="106.2" text-anchor="end">hypotenuse 0.20 m</text>
+</svg>

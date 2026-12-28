@@ -1,0 +1,8 @@
+drive for 3.5 seconds
+7 / 2  gives 3.5
+7 // 2 gives 3
+7 % 2  gives 1
+2 ** 3 gives 8
+0.1 + 0.2 gives 0.30000000000000004
+to two places: 0.30
+is it exactly 0.3? False

@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="140.0" y1="125.0" x2="500.0" y2="125.0"/>
+<line class="axis" x1="320.0" y1="15.0" x2="320.0" y2="235.0"/>
+<circle class="fill-ink" cx="192.0" cy="29.0" r="7"/>
+<text x="180.0" y="19.0" text-anchor="end">(-0.16, 0.12)</text>
+<line class="accent" x1="320.0" y1="125.0" x2="448.0" y2="221.0"/>
+<path class="accent" d="M440.1 219.9 L448.0 221.0 L444.7 213.7"/>
+<path class="line" d="M354.0 125.0 L354.0 126.8 L353.8 128.6 L353.6 130.4 L353.2 132.2 L352.8 134.0 L352.3 135.8 L351.6 137.5 L350.9 139.1 L350.1 140.8 L349.2 142.4 L348.3 143.9 L347.2 145.4"/>
+<text class="dim" x="560.0" y="40.0" text-anchor="middle">atan(y / x)</text>
+<text class="t-accent" x="560.0" y="62.0" text-anchor="middle">-36.9°</text>
+</svg>

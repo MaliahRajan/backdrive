@@ -1,0 +1,8 @@
+publish before anyone listens:
+driver has subscribed:
+  driver: 0.50 m, so speed 0.20 m/s
+logger too:
+  driver: 0.25 m, so speed 0.00 m/s
+  logger: saw 0.25
+a misspelt topic name:
+  (nobody heard, and nothing complained)

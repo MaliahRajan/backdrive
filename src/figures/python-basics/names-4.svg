@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="24" width="220" height="34" rx="6"/>
+<text x="32.0" y="46.0" text-anchor="start">gap_cm = 100</text>
+<rect class="box" x="20" y="70" width="220" height="34" rx="6"/>
+<text x="32.0" y="92.0" text-anchor="start">speed_cm_s = 20</text>
+<rect class="soft" x="20" y="116" width="220" height="34" rx="6"/>
+<text x="32.0" y="138.0" text-anchor="start">gap_cm = gap_cm - 10</text>
+<text class="dim" x="350.0" y="20.0" text-anchor="middle">name</text>
+<text class="dim" x="540.0" y="20.0" text-anchor="middle">value</text>
+<rect class="box" x="290" y="30" width="120" height="36" rx="8"/>
+<text x="350.0" y="52.0" text-anchor="middle">gap_cm</text>
+<rect class="soft" x="500" y="30" width="80" height="36" rx="8"/>
+<text x="540.0" y="52.0" text-anchor="middle">90</text>
+<line class="line" x1="412.0" y1="48.0" x2="496.0" y2="48.0"/>
+<path class="line" d="M489.0 51.8 L496.0 48.0 L489.0 44.2"/>
+<rect class="box" x="290" y="92" width="120" height="36" rx="8"/>
+<text x="350.0" y="114.0" text-anchor="middle">speed_cm_s</text>
+<rect class="box" x="500" y="92" width="80" height="36" rx="8"/>
+<text x="540.0" y="114.0" text-anchor="middle">20</text>
+<line class="line" x1="412.0" y1="110.0" x2="496.0" y2="110.0"/>
+<path class="line" d="M489.0 113.8 L496.0 110.0 L489.0 106.2"/>
+<text class="dim" x="435.0" y="170.0" text-anchor="middle">the old 100 is no longer named</text>
+</svg>

@@ -1,13 +1,13 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "In OpenCV, a pure red pixel is stored as…", right: "(0, 0, 255)", wrong: ["(255, 0, 0)", "(0, 255, 0)", "(255, 255, 255)"], why: "The order is blue, green, red." },
-    { q: "Specks of noise appear in your mask. What should you try first?", right: "Blur the image before thresholding", wrong: ["Use a larger screen", "Lower the threshold to zero", "Convert the mask to colour"], why: "Averaging fades isolated bright pixels, so fewer of them pass the threshold." },
-    { q: "Image width 320, target at x = 80. The steering value is…", right: "−0.5", wrong: ["0.5", "80", "−80"], why: "(80 − 160) ÷ 160." },
+    { q: "Single bright specks appear in your mask. What should you try before thresholding?", right: "Blur the image", wrong: ["Raise the saturation of every pixel to 255", "Convert the mask to colour", "Set the lower threshold to zero"], why: "Averaging shares an isolated bright value with its dim neighbours, so it no longer passes." },
+    { q: "In OpenCV's 8-bit HSV, what is the range of hue?", right: "0 to 179", wrong: ["0 to 359", "0 to 100", "0 to 1"], why: "Degrees are halved so that hue fits in one byte." },
+    { q: "Image width 320, target at x = 80. The steering value is…", right: "−0.5", wrong: ["0.5", "0.25", "−80"], why: "(80 − 160) / 160." },
   ],
   check: [
-    { q: "What does a threshold produce?", right: "A black and white image", wrong: ["A sharper photo", "A 3D model", "A sound"], why: "Each pixel is above the cut-off or not." },
-    { q: "Why use HSV to find a coloured object?", right: "Hue changes less with brightness", wrong: ["It uses no memory", "Cameras cannot produce BGR", "It removes all noise"], why: "Separating colour from brightness makes ranges steadier." },
-    { q: "What does a larger blur radius cost?", right: "Fine detail and computation", wrong: ["Nothing at all", "Battery voltage rating", "Image width"], why: "Small objects can be blurred away." },
+    { q: "What does a threshold produce?", right: "A black and white mask", wrong: ["A sharper photo", "A list of contours", "A steering value"], why: "Each pixel is selected or not. Contours come from a later step." },
+    { q: "Why use HSV to find a coloured object?", right: "Dimming the light changes value far more than hue", wrong: ["It makes hue immune to the colour of the lamp", "Cameras cannot produce BGR", "It removes all noise"], why: "Brightness is separated from colour. A coloured lamp can still shift hue." },
+    { q: "What does a larger blur window cost?", right: "Fine detail and computing time", wrong: ["Nothing", "Colour channels", "Image width"], why: "Small objects can be blurred away, and more pixels go into each mean." },
   ],
 } satisfies LessonQuiz;

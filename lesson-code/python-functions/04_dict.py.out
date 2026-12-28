@@ -1,0 +1,5 @@
+Pip stops at 30 cm
+  name: Pip
+  speed_cm_s: 10
+  limit_cm: 30
+x = 40 cm, y = 25 cm

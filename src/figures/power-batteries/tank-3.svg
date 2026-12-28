@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="24.0" text-anchor="start">driving at 22.86 W for 30 minutes</text>
+<rect class="box" x="20" y="46" width="600" height="44" rx="4"/>
+<rect class="soft" x="20" y="46" width="319.2" height="44" rx="4"/>
+<line class="line dash" x1="139.9" y1="40.0" x2="139.9" y2="100.0"/>
+<text class="dim" x="139.9" y="118.0" text-anchor="middle">planned stop</text>
+<text x="620.0" y="118.0" text-anchor="end">12.99 Wh left of 24.42 Wh</text>
+</svg>

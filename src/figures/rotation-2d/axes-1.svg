@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="10.0" y1="270.0" x2="510.0" y2="270.0"/>
+<line class="axis" x1="260.0" y1="320.0" x2="260.0" y2="20.0"/>
+<text class="dim" x="522.0" y="274.0" text-anchor="middle">x</text>
+<text class="dim" x="248.0" y="24.0" text-anchor="middle">y</text>
+<line class="accent" x1="260.0" y1="270.0" x2="460.0" y2="270.0"/>
+<path class="accent" d="M453.0 273.8 L460.0 270.0 L453.0 266.2"/>
+<line class="second" x1="260.0" y1="270.0" x2="260.0" y2="70.0"/>
+<path class="second" d="M263.8 77.0 L260.0 70.0 L256.2 77.0"/>
+<text class="dim" x="420.0" y="30.0" text-anchor="start">start: (1, 0) and (0, 1)</text>
+</svg>

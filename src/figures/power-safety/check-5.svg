@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="8" width="600" height="40" rx="6"/>
+<text class="t-accent" x="40.0" y="33.0" text-anchor="middle">1</text>
+<text x="64.0" y="33.0" text-anchor="start">Wheels off the floor, arms resting, nothing loose on the bench</text>
+<rect class="box" x="20" y="56" width="600" height="40" rx="6"/>
+<text class="t-accent" x="40.0" y="81.0" text-anchor="middle">2</text>
+<text x="64.0" y="81.0" text-anchor="start">Battery out: check wiring, polarity, fuse rating and loose metal</text>
+<rect class="box" x="20" y="104" width="600" height="40" rx="6"/>
+<text class="t-accent" x="40.0" y="129.0" text-anchor="middle">3</text>
+<text x="64.0" y="129.0" text-anchor="start">Meter check: no short between plus and minus</text>
+<rect class="box" x="20" y="152" width="600" height="40" rx="6"/>
+<text class="t-accent" x="40.0" y="177.0" text-anchor="middle">4</text>
+<text x="64.0" y="177.0" text-anchor="start">Switch off, connect, then switch on with a hand on the switch</text>
+<rect class="soft" x="20" y="200" width="600" height="40" rx="6"/>
+<text class="t-accent" x="40.0" y="225.0" text-anchor="middle">5</text>
+<text x="64.0" y="225.0" text-anchor="start">Try the stop gently; releasing it must not restart the motors</text>
+</svg>

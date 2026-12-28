@@ -1,0 +1,259 @@
+---
+full: true
+title: "ROS 2"
+em: "nodes"
+summary: "Split a robot's software into one program per job, put the programs in a package, build it, and see what is running."
+minutes: 35
+parts:
+  - { title: "One program per job", goal: "Say what a node is and why a robot's software is split into several." }
+  - { title: "Packages, workspaces and colcon", goal: "Lay out a Python package in a workspace and build it." }
+  - { title: "Source, run and inspect", goal: "Make a terminal find your package, then list and inspect the running nodes." }
+remember:
+  - "A node is one participant with one job. Nodes find each other automatically."
+  - "Code lives in a package, packages live in the src folder of a workspace, and colcon builds them."
+  - "Each new terminal must be told where ROS 2 and your workspace are, by sourcing a setup file."
+  - "When something is missing, ask what is actually running: ros2 node list, then ros2 node info."
+recap:
+  - { head: "Words", points: ["Node: a running participant", "Package: code that can be built", "Workspace: a folder of packages"] }
+  - { head: "Build", points: ["Write code under src", "colcon build from the workspace root", "source install/setup.bash"] }
+  - { head: "Look", points: ["ros2 run package executable", "ros2 node list", "ros2 node info /name"] }
+glossary:
+  - { term: "ROS 2", def: "Robot Operating System 2, a set of libraries and tools for writing robot software as cooperating programs." }
+  - { term: "Node", def: "A participant in a ROS 2 system that handles a specific job, such as reading a sensor." }
+  - { term: "Package", def: "A folder of code and its description that ROS 2 tools can build, install and run." }
+  - { term: "Workspace", def: "A directory that holds ROS 2 packages, usually in a folder called src." }
+  - { term: "Sourcing", def: "Running a setup file inside the current terminal, so that the terminal can find the software it describes." }
+tryIt:
+  need: ["Python 3 for the two model programs", "Optional: a computer with ROS 2 Lyrical or Jazzy installed"]
+  look: ["Add a fourth node to 01_graph.py that also listens to distance", "In 02_sourcing.py, swap the order of the two spaces and see which copy of turtlesim, a small practice program that comes with ROS, wins"]
+watch:
+  - { title: "Making Your First ROS Package | Getting Ready to Build Robots with ROS #5", url: "https://www.youtube.com/watch?v=Y_SyQXTL2XU", by: "Articulated Robotics", note: "Watching someone create and build a package. Check which ROS 2 release it uses." }
+links:
+  - { title: "ROS 2 documentation source: installing on Ubuntu", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Get-Started/Installation/Ubuntu-Install-Debs.rst", note: "How to install ROS 2 before trying the commands." }
+  - { title: "ROS 2 documentation source: setting up your environment", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Get-Started/Configuring-ROS2-Environment.rst", note: "Sourcing, the domain ID and the discovery range." }
+  - { title: "ROS 2 documentation source: About nodes", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/About-Nodes.rst", note: "What nodes are, how they discover each other and why two may fail to connect." }
+  - { title: "ROS 2 documentation source: Creating a workspace", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.rst", note: "Workspaces, colcon build, overlays and underlays." }
+  - { title: "ROS 2 documentation source: Creating a package", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/client-libraries/Working-with-Client-Libraries/Creating-Your-First-ROS2-Package.rst", note: "The files in a Python package and the commands that make one." }
+  - { title: "ROS 2 documentation source: Learning about nodes", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/nodes/Working-with-nodes/Understanding-ROS2-Nodes/Understanding-ROS2-Nodes.rst", note: "ros2 run, ros2 node list and ros2 node info." }
+---
+
+Your wall robot has grown. One Python file now reads the distance sensor, decides the speed, drives two motors, blinks a light and writes a log. You swap the sensor for a better one and the motors start to stutter, because the new sensor takes longer to answer and everything else waits for it. To test the deciding part you need the real robot on the floor. A friend who wants to add a camera has to understand the whole file first.
+
+**ROS 2**, short for Robot Operating System 2, is a widely used answer. It is not an operating system like Linux. It is a set of libraries and tools that let you write a robot's software as several small programs which pass each other messages. Before the explanation, type the commands yourself. The terminal below is a model that runs in your browser, not a real ROS 2 installation.
+
+<Lab id="ros-graph" title="Try it first: get two nodes running" note="A simplified model of a terminal, a build and a list of nodes. Each button is one command. Real commands print much more, and real ros2 run keeps printing until you stop it." />
+
+You may have met two surprises: a terminal that does not know a command, and a package that was built but cannot be found. Both are among the first things that go wrong on a real system, and this lesson explains why.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+In ROS 2 each job is done by a **node**. The distance node reads the sensor and does nothing else. The driver node takes a distance and decides a speed. The motors node takes a speed and turns the wheels.
+
+<Walk n={1} src="ros2-nodes/split" caption="The same robot as one program, then as three nodes." steps={[
+  { say: 'One program does everything. A slow or crashing part takes the rest with it.', alt: 'A single large box labelled one big program.' },
+  { say: 'Three nodes, one for each job. Messages travel along named channels.', alt: 'Three boxes, distance, driver and motors, joined by arrows labelled distance and cmd_vel.' },
+  { say: 'Replace the distance node with a fake one that sends made-up readings. The driver cannot tell the difference.', alt: 'The first box now reads fake distance and is highlighted; the other two are unchanged.' },
+]} />
+
+<Term name="Node">A participant in a ROS 2 system that handles a specific job, such as reading a sensor.</Term>
+
+A node is not quite the same as a program. The file you run is called an **executable**, and one executable may start one node or several. In this lesson each starts one.
+
+The arrows in the picture are **topics**: named channels that one node sends messages into and another reads from. The next lesson is about them. What matters here is that the sender names a channel, not a receiver. The nodes and the connections between them are together called the **ROS graph**.
+
+Nobody has to tell the nodes where the others are. When a node starts, it announces itself, and the others answer. This is called **discovery**. It works between nodes on one computer and between computers on a network. Nodes must share a **domain ID**, a number that splits a network into separate groups. The default is 0.
+
+This model program writes a graph down and works out who is joined to whom.
+
+<Run file="ros2-nodes/01_graph.py" title="A model of three nodes" />
+
+<Predict q="The driver node crashes. The distance node and the motors node keep running. What happens to the distance node's work?">
+
+It carries on. It still reads the sensor and still sends readings, although nothing is using them. The motors node is the worrying one: it receives no new speed. If it simply keeps the last speed it was given, the robot keeps driving. A motors node should stop the wheels when commands stop arriving.
+
+</Predict>
+
+Splitting has costs. There are more things to start, messages take a little time to travel, and a mistake in a name leaves two nodes that run happily and never talk. In return you can restart one part, test one part with fake input, and reuse a node that somebody else wrote.
+
+How small should a node be? A useful test is whether you would ever want to replace, restart or test it on its own. Reading one sensor passes that test. Adding two numbers does not: keep that as an ordinary function inside a node. A camera, a motor board and a planner are usually separate nodes; the small calculations each needs live inside it.
+
+<Example k="1.1" title="What has to change?" problem="You replace the sonar sensor with a laser sensor that reports distance in millimetres. Which of the three nodes must change?" steps={[{ do: 'Find the node that talks to the sensor', math: 'distance' }, { do: 'Decide what it should send', why: 'The other nodes expect metres, so this node converts.', math: '450 mm / 1000 = 0.45 m' }, { do: 'Check the other two', why: 'They receive the same kind of message, in the same unit, on the same channel.' }]} answer="Only the distance node. The message is the agreement between nodes, so keep it the same and the rest does not notice." />
+
+<Turn id="ros2-nodes:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A node is code, and ROS 2 needs that code organised. A **package** is a folder with your source files and a description of them. A **workspace** is a folder that holds packages, by convention inside a sub-folder called `src`.
+
+<Term name="Package">A folder of code and its description that ROS 2 tools can build, install and run.</Term>
+
+<Term name="Workspace">A directory that holds ROS 2 packages, usually in a folder called src.</Term>
+
+The commands from here on are for **Ubuntu Linux with ROS 2 and colcon already installed**; the installation guide is in the sources at the end. In them `~` means your home folder, and `mkdir -p` makes a folder together with any missing folders above it. These commands make a workspace and, inside it, a Python package called `wall_bot`. They are copied in form from the official tutorials and were **not run here**, because ROS 2 is not available where this course is built.
+
+```bash
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_python --license Apache-2.0 wall_bot
+```
+
+The words `ament_python` say that this is a Python package. The other common choice, `ament_cmake`, is for C++. The command writes the files you need.
+
+<Figure n={2} src="ros2-nodes/package" alt="The files of a Python package called wall_bot: package.xml, setup.py, setup.cfg, a resource marker file and a folder of Python code with distance.py and driver.py." caption="A Python package. The command creates everything except distance.py and driver.py, which you write." />
+
+Two files matter most to you. `package.xml` names the package and lists what it depends on, meaning other packages it cannot run without. `setup.py` says which commands the package provides. Open `setup.py`, find `console_scripts` and add the two lines inside its brackets. The first makes `ros2 run wall_bot distance` call the function `main` in `distance.py`:
+
+```python
+entry_points={
+    'console_scripts': [
+        'distance = wall_bot.distance:main',
+        'driver = wall_bot.driver:main',
+    ],
+},
+```
+
+Then open `package.xml` and add the line `<exec_depend>rclpy</exec_depend>` under the licence, to say that your code needs `rclpy`, the ROS 2 library for Python.
+
+Now create the two code files in `~/ros2_ws/src/wall_bot/wall_bot/`. Here is the smallest useful `distance.py`, not run here. It uses a **class**, which is a template for an object that keeps its own values and functions. `Distance(Node)` means that our class starts with everything a ROS 2 node can already do and adds to it. Inside the class, `self` means this particular node, and `__init__` runs once, when the node is created. A **callback** is a function you hand over to be called later. `from ... import` fetches one name from a library. `try ... except` lets Ctrl+C end the program without an error message, and `with` shuts ROS down when the block ends. You do not need to master these to go on: copy the shape, and change only the names and what `tick` does.
+
+```python
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+
+class Distance(Node):
+    def __init__(self):
+        super().__init__('distance')          # the node's name
+        self.create_timer(0.5, self.tick)     # call tick every 0.5 s
+
+    def tick(self):
+        self.get_logger().info('reading the sensor')
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(Distance())            # wait, and run callbacks
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+```
+
+`super().__init__` sets up the ordinary node inside ours, and the timer asks ROS to call `tick` twice a second. The logger prints a line with the node's name and the time. `spin` keeps the program alive and runs each callback when its moment comes. Without it, the node would be created and the program would end at once. The `with` form is the one in the current documentation. The Jazzy tutorials, for the earlier long-term release, call `rclpy.init`, then `spin`, then `rclpy.shutdown` as separate lines.
+
+For now `driver.py` has the same shape, with its own name. The next lesson gives both files real work.
+
+```python
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+
+class Driver(Node):
+    def __init__(self):
+        super().__init__('driver')
+        self.create_timer(0.5, self.tick)
+
+    def tick(self):
+        self.get_logger().info('deciding the speed')
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(Driver())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+```
+
+Turning source into something runnable is called **building**, and the tool for it is **colcon**. Run it from the top of the workspace, not from inside `src`.
+
+```bash
+cd ~/ros2_ws
+colcon build --packages-select wall_bot
+```
+
+Without `--packages-select`, colcon builds every package in `src`, using the dependencies listed in each `package.xml` to choose an order. If a build fails, read the first error rather than the last: later messages are often only consequences of it.
+
+<Walk n={3} src="ros2-nodes/build" caption="What colcon build adds to a workspace." steps={[
+  { say: 'Before building, the workspace holds only src, which you wrote.', alt: 'A box ros2_ws with one child, src.' },
+  { say: 'colcon reads each package in src and builds it.', alt: 'An arrow labelled colcon build starts from src.' },
+  { say: 'Three folders appear. build holds working files, install holds the result, log records what happened.', alt: 'Three new child boxes, build, install and log, are highlighted beside src.' },
+  { say: 'You run what is in install, after telling your terminal about it.', alt: 'The install box alone is highlighted.' },
+]} />
+
+<Predict q="You edit distance.py and run the node again without building. Do you see your change?">
+
+With a plain `colcon build`, **no**: `ros2 run` uses the copy in `install`, made at the last build. The option `--symlink-install` links the installed files back to your sources, so edits to Python files are picked up the next time the node starts. A new entry in `setup.py` still needs a build.
+
+</Predict>
+
+<Turn id="ros2-nodes:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A terminal does not know where ROS 2 is until you tell it. You do that by running a **setup file** inside the terminal.
+
+<Term name="Sourcing">Running a setup file inside the current terminal, so that the terminal can find the software it describes.</Term>
+
+The first file comes with ROS 2 itself. The second is written by colcon for your workspace.
+
+```bash
+source /opt/ros/lyrical/setup.bash
+source ~/ros2_ws/install/setup.bash
+```
+
+Lyrical is the long-term release of May 2026, supported until May 2031. On a machine with Jazzy, write `jazzy` in the first path. The installation is called the **underlay** and your workspace the **overlay**: it lies on top, and where both contain a package of the same name, yours is used.
+
+<Figure n={4} src="ros2-nodes/layers" alt="Two stacked boxes. The upper one, the overlay in ros2_ws/install, is searched before the lower one, the underlay in /opt/ros/lyrical." caption="Sourcing adds places to search. The workspace is searched first." />
+
+The workspace's `setup.bash` also brings in the underlay it was built on. A file next to it, `local_setup.bash`, adds only the workspace. The documentation also advises building in one terminal and running from a fresh one.
+
+<Run file="ros2-nodes/02_sourcing.py" title="A model of where packages are found" />
+
+<Predict q="You sourced everything, started a node, then opened a second terminal and typed ros2 node list. What do you see?">
+
+`ros2: command not found`, unless the file your terminal runs when it opens (`~/.bashrc`) sources ROS for you. Sourcing changes one terminal only. It is not a setting of the computer, and it is gone when the terminal closes.
+
+</Predict>
+
+Now run the nodes, each in its own terminal, because a running node holds its terminal until you press Ctrl+C.
+
+```bash
+ros2 run wall_bot distance
+ros2 run wall_bot driver
+ros2 node list
+ros2 node info /distance
+```
+
+The words after `ros2 run` are the package and then the executable. The last two commands are how you find out what is really there. `ros2 node list` prints the names of running nodes. `ros2 node info` shows one node's connections: what it publishes (sends), what it subscribes to (receives), and some other kinds of connection covered in later lessons.
+
+<Walk n={5} src="ros2-nodes/look" caption="Three terminals. The third one only looks." steps={[
+  { say: 'The first terminal starts the distance node and stays busy.', alt: 'One terminal box running /distance.' },
+  { say: 'The second starts the driver. The two discover each other without any setting from you.', alt: 'A second terminal box running /driver is highlighted.' },
+  { say: 'The third asks which nodes exist and gets both names back.', alt: 'A third terminal runs ros2 node list and an arrow leads to a box listing /distance and /driver.' },
+]} />
+
+A node's name comes from its code, but you can change it at start with a **remap**, a replacement given on the command line:
+
+```bash
+ros2 run wall_bot distance --ros-args --remap __node:=front_distance
+```
+
+That is how you run the same executable twice for two sensors. If you forget, you get two nodes with one name. ROS 2 starts them, and `ros2 node list` warns that nodes share an exact name, "which can have unintended side effects". Commands that address a node by name can no longer say which one they mean.
+
+<Example k="3.1" title="Package not found" problem="colcon build finished without errors. In a new terminal you sourced /opt/ros/lyrical/setup.bash, and ros2 run wall_bot distance says Package 'wall_bot' not found. Why?" steps={[{ do: 'Ask what the terminal can see', why: 'It has the underlay only.' }, { do: 'Ask where wall_bot was installed', math: '~/ros2_ws/install' }, { do: 'Add it', math: 'source ~/ros2_ws/install/setup.bash' }]} answer="The terminal was never told about the workspace. Source the workspace's setup file, then run the command again." />
+
+<Turn id="ros2-nodes:t3" />
+
+</Part>
+
+<Meet interview="“What is the difference between a node, an executable and a package?” A package is the unit you build and share, an executable is a program it installs, and a node is a participant that a running program creates. One executable can create several nodes." job="Two people with robots on the same network and the default domain ID 0 will have nodes that discover each other, and one robot can obey the other's commands. Give each robot its own ROS_DOMAIN_ID, a number from 0 to 101, or limit discovery to the local machine. Both are environment variables, named values that a terminal passes to the programs it starts. Set one in every terminal before starting nodes: export ROS_DOMAIN_ID=5, or export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST. None of the commands on this page was tried on hardware here.">
+
+The wall robot is now several jobs with names. Services, launch files and recorded data all build on the same three ideas: a package to hold the code, a sourced terminal to find it, and nodes you can list.
+
+</Meet>

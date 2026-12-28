@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="20" y="24" width="220" height="34" rx="6"/>
+<text x="32.0" y="46.0" text-anchor="start">gap_cm = 100</text>
+<rect class="box" x="20" y="70" width="220" height="34" rx="6"/>
+<text x="32.0" y="92.0" text-anchor="start">speed_cm_s = 20</text>
+<rect class="box" x="20" y="116" width="220" height="34" rx="6"/>
+<text x="32.0" y="138.0" text-anchor="start">gap_cm = gap_cm - 10</text>
+<text class="dim" x="350.0" y="20.0" text-anchor="middle">name</text>
+<text class="dim" x="540.0" y="20.0" text-anchor="middle">value</text>
+<rect class="box" x="290" y="30" width="120" height="36" rx="8"/>
+<text x="350.0" y="52.0" text-anchor="middle">gap_cm</text>
+<rect class="soft" x="500" y="30" width="80" height="36" rx="8"/>
+<text x="540.0" y="52.0" text-anchor="middle">100</text>
+<line class="line" x1="412.0" y1="48.0" x2="496.0" y2="48.0"/>
+<path class="line" d="M489.0 51.8 L496.0 48.0 L489.0 44.2"/>
+</svg>

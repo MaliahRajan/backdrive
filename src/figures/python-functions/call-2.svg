@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="40" width="220" height="80" rx="8"/>
+<text x="130.0" y="72.0" text-anchor="middle">the caller</text>
+<text class="t-accent" x="130.0" y="98.0" text-anchor="middle">must_stop(25)</text>
+<rect class="soft" x="400" y="40" width="220" height="80" rx="8"/>
+<text x="510.0" y="62.0" text-anchor="middle">must_stop</text>
+<text class="dim" x="510.0" y="88.0" text-anchor="middle">gap_cm = 25</text>
+<text class="dim" x="510.0" y="108.0" text-anchor="middle">limit_cm = 30</text>
+<line class="accent" x1="244.0" y1="66.0" x2="396.0" y2="66.0"/>
+<path class="accent" d="M389.0 69.8 L396.0 66.0 L389.0 62.2"/>
+<text x="320.0" y="56.0" text-anchor="middle">25</text>
+</svg>

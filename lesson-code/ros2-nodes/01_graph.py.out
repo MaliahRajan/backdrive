@@ -1,0 +1,7 @@
+node list:
+  /distance
+  /driver
+  /motors
+who is joined to whom:
+  /distance --distance--> /driver
+  /driver --cmd_vel--> /motors

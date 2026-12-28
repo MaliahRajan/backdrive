@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="50.0" y1="280.0" x2="430.0" y2="280.0"/>
+<line class="axis" x1="130.0" y1="300.0" x2="130.0" y2="20.0"/>
+<line class="accent" x1="130.0" y1="280.0" x2="303.2" y2="180.0"/>
+<path class="accent" d="M299.0 186.8 L303.2 180.0 L295.2 180.2"/>
+<line class="second" x1="303.2" y1="180.0" x2="253.2" y2="93.4"/>
+<path class="second" d="M260.0 97.6 L253.2 93.4 L253.4 101.4"/>
+<circle class="fill-ink" cx="253.2" cy="93.4" r="5"/>
+<circle class="box" cx="330.0" cy="180.0" r="6"/>
+<path class="line" d="M201.6 244.2 L201.1 243.3 L200.6 242.4 L200.1 241.4 L199.6 240.5 L199.1 239.6 L198.5 238.7 L198.0 237.8 L197.4 236.9 L196.8 236.1 L196.3 235.2 L195.7 234.3 L195.1 233.5 L194.5 232.6 L193.8 231.8 L193.2 230.9 L192.5 230.1 L191.9 229.3 L191.2 228.5 L190.5 227.7 L189.9 226.9 L189.2 226.1 L188.4 225.4 L187.7 224.6 L187.0 223.9 L186.3 223.1 L185.5 222.4 L184.7 221.7 L184.0 221.0 L183.2 220.3 L182.4 219.6 L181.6 218.9 L180.8 218.2 L180.0 217.5 L179.2 216.9 L178.3 216.3 L177.5 215.6 L176.7 215.0 L175.8 214.4 L174.9 213.8 L174.1 213.2"/>
+<text x="440.0" y="40.0" text-anchor="start">point (0.10, 0.05)</text>
+<text class="t-accent" x="440.0" y="64.0" text-anchor="start">0.10 along new x</text>
+<text class="t-second" x="440.0" y="88.0" text-anchor="start">then 0.05 along new y</text>
+<text x="440.0" y="112.0" text-anchor="start">(0.062, 0.093)</text>
+<text class="dim" x="440.0" y="136.0" text-anchor="start">ring: before turning</text>
+</svg>

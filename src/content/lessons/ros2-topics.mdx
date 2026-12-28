@@ -1,0 +1,253 @@
+---
+full: true
+title: "ROS 2"
+em: "topics"
+summary: "Send a stream of readings from one node to another, and learn the settings that can stop it arriving."
+minutes: 40
+parts:
+  - { title: "Publish and subscribe", goal: "Connect a sender and a receiver through a named topic with one message type." }
+  - { title: "Rates, queues and the command line", goal: "Predict what a slow subscriber receives, and measure a topic from a terminal." }
+  - { title: "Quality of service", goal: "Choose reliability, durability and depth, and find a mismatch that stops all data." }
+remember:
+  - "A topic is a named channel. Publishers and subscribers name the channel, not each other."
+  - "Both sides must use the same topic name and the same message type."
+  - "A subscriber that is too slow loses messages from its queue, even when delivery is reliable."
+  - "If a subscriber asks for more than a publisher offers, they do not connect and no data flows."
+recap:
+  - { head: "Parts", points: ["Publisher sends", "Topic carries one message type", "Subscriber's callback receives"] }
+  - { head: "Look", points: ["ros2 topic list -t", "ros2 topic echo and hz", "ros2 topic info --verbose"] }
+  - { head: "QoS", points: ["Reliability: reliable or best effort", "Durability: volatile or transient local", "History: keep the last N"] }
+glossary:
+  - { term: "Topic", def: "A named channel that nodes publish messages to and subscribe to." }
+  - { term: "Publisher", def: "The part of a node that sends messages on a topic." }
+  - { term: "Subscriber", def: "The part of a node that receives messages from a topic and runs a callback for each." }
+  - { term: "Message type", def: "The agreed list of fields, with their data types, that every message on a topic has." }
+  - { term: "Queue depth", def: "How many waiting messages are kept before the oldest is thrown away." }
+  - { term: "Quality of service", def: "The delivery settings of a publisher or subscriber, such as reliability, durability and queue depth. Often shortened to QoS." }
+tryIt:
+  need: ["Python 3 for the three model programs", "Optional: a computer with ROS 2 Lyrical or Jazzy installed"]
+  look: ["In 02_queue.py set busy to 90 and see whether any depth still loses messages", "In 01_bus.py correct the misspelt name and watch both subscribers hear it"]
+watch:
+  - { title: "ROS2 Tutorials #2: How to Publish & Subscribe to a ROS2 Topic [UPDATED]", url: "https://www.youtube.com/watch?v=5DlrkkH3LS4", by: "The Construct Robotics Institute", note: "The command line tools in use. Check which ROS 2 release it shows." }
+links:
+  - { title: "ROS 2 documentation source: Learning about topics", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/interfaces/topics/Understanding-ROS2-Topics/Understanding-ROS2-Topics.rst", note: "The ros2 topic commands, with example output." }
+  - { title: "ROS 2 documentation source: Quality of Service settings", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/interfaces/topics/About-Quality-of-Service-Settings.rst", note: "The policies, the profiles and the compatibility tables." }
+  - { title: "ROS 2 documentation source: A simple publisher and subscriber (Python)", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/client-libraries/Working-with-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.rst", note: "The full tutorial, including package.xml and setup.py." }
+  - { title: "rmw: the predefined QoS profiles", url: "https://raw.githubusercontent.com/ros2/rmw/lyrical/rmw/include/rmw/qos_profiles.h", note: "The exact values of the default and sensor data profiles." }
+---
+
+Your distance node reads the sensor ten times a second. The driver node needs those readings. So might a logger, and next month a screen that draws them. You do not want to edit the distance node every time somebody new wants its numbers. And one day you will connect everything, start it, see no error, and find that not a single reading arrives.
+
+The lab below is a model of one sender and one receiver. The sender sends twenty numbered messages, a tenth of a second apart. You choose the settings. The words on the buttons are explained further down; try them first and see what they do.
+
+<Lab id="ros-qos" title="Try it first: get twenty messages across" note="A simplified model in your browser, not ROS. The lossy link loses every fourth message on its first try. The model ignores travel time, and a real reliable link can also run out of room to resend." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+ROS 2 nodes pass streams of data over **topics**. A node that sends on a topic has a **publisher** for it. A node that receives has a **subscriber**, also called a subscription, with a callback that runs once for each message that arrives.
+
+<Term name="Publisher">The part of a node that sends messages on a topic.</Term>
+
+The publisher names the topic, not the receivers. It does not know how many there are, or whether there are any. That is why you can add a logger without touching the sensor code.
+
+<Walk n={1} src="ros2-topics/bus" caption="One publisher and a changing set of subscribers." steps={[
+  { say: 'The sensor node publishes on distance. Nobody subscribes yet, and that is not an error.', alt: 'A sensor node box with an arrow to a topic box named distance.' },
+  { say: 'The driver subscribes. From now on it receives each reading.', alt: 'An arrow leads from the topic to a driver box.' },
+  { say: 'A logger subscribes to the same topic. Each subscriber gets every message.', alt: 'Arrows lead from the topic to both driver and logger.' },
+  { say: 'If the publisher uses a misspelt name, it has made a different topic. The subscribers wait in silence.', alt: 'The sensor node now points to a second box named distence, which has no arrows to the subscribers.' },
+]} />
+
+Topics suit data that flows all the time, where the newest value matters and nobody needs to answer: sensor readings, the angles of the joints, speed commands, the state of the battery. Several publishers may also send to one topic, but be careful with commands. If a joystick node and your driver both publish speeds, the motors receive both, mixed in the order they arrive, and the robot may jerk between them.
+
+This model is a few lines long. Read `publish`: it loops over whoever is listening.
+
+<Run file="ros2-topics/01_bus.py" title="A tiny bus, not ROS" />
+
+Every topic has one **message type**, which lists the fields a message holds. A single number uses `std_msgs/msg/Float32`, with one field, `data`. A speed command for a mobile robot is usually a `geometry_msgs/msg/Twist`, with a linear velocity (how fast it moves) and an angular velocity (how fast it turns), each having x, y and z parts.
+
+The type is a promise about structure, and the meaning comes with it. A field of type `float32` does not say whether it holds metres or millimetres. By convention ROS uses metres, seconds and radians, so a publisher that sends 450 for 450 mm will be read as 450 metres by everyone else, without any error. Convert at the node that talks to the hardware, and write the unit in a comment.
+
+<Term name="Message type">The agreed list of fields, with their data types, that every message on a topic has.</Term>
+
+<Figure n={2} src="ros2-topics/message" alt="A tree showing a Twist message with two parts, linear and angular, each containing x, y and z." caption="A Twist message. A two-wheeled robot normally uses only linear x, forwards, and angular z, turning." />
+
+Here are the two nodes for the wall robot, as whole files. They replace the two files you wrote in [ROS 2 nodes](/lessons/ros2-nodes), in the same folder, `~/ros2_ws/src/wall_bot/wall_bot/`. They were **not run here**. The reading is faked, so that no sensor is needed.
+
+```python
+# distance.py
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from std_msgs.msg import Float32
+
+
+class Distance(Node):
+    def __init__(self):
+        super().__init__('distance')
+        self.pub = self.create_publisher(Float32, 'distance', 10)
+        self.create_timer(0.1, self.tick)        # ten times a second
+
+    def tick(self):
+        msg = Float32()
+        msg.data = 0.50                          # metres; a real node reads the sensor
+        self.pub.publish(msg)
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(Distance())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+```
+
+```python
+# driver.py
+import rclpy
+from geometry_msgs.msg import Twist
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from std_msgs.msg import Float32
+
+
+class Driver(Node):
+    def __init__(self):
+        super().__init__('driver')
+        self.pub = self.create_publisher(Twist, 'cmd_vel', 10)
+        self.create_subscription(Float32, 'distance', self.on_distance, 10)
+
+    def on_distance(self, msg):
+        command = Twist()                        # all zeros: stopped
+        if msg.data > 0.30:
+            command.linear.x = 0.20              # metres per second
+        self.pub.publish(command)
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(Driver())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+```
+
+In `package.xml`, add two lines beside the one for `rclpy`: `<exec_depend>std_msgs</exec_depend>` and `<exec_depend>geometry_msgs</exec_depend>`. Then run `colcon build --packages-select wall_bot` again from `~/ros2_ws`, and run each node in its own sourced terminal. The last number in the publisher and subscriber calls, 10, is the queue depth, which Part 2 explains. ROS also has a richer `sensor_msgs/msg/Range` for distance sensors; one plain number keeps this example short.
+
+<Predict q="The distance node starts first and publishes for five seconds. Then the driver starts. With the code above, how many of the first fifty readings does the driver get?">
+
+**None.** With these settings a message goes to the subscribers that are connected when it is sent. Nothing is stored for latecomers. For a sensor that is right: an old distance is no use. Part 3 shows the setting for data that a latecomer does need.
+
+</Predict>
+
+<Example k="1.1" title="How much data is on a topic?" problem="A Float32 carries 4 bytes of data and is sent 10 times a second. A 640 by 480 colour camera sends 3 bytes per pixel, 30 times a second. Compare the data rates, ignoring packaging." steps={[{ do: 'Distance topic', math: '4 × 10 = 40 bytes per second' }, { do: 'One camera image', math: '640 × 480 × 3 = 921,600 bytes' }, { do: 'Camera topic', math: '921,600 × 30 = 27,648,000 bytes per second' }]} answer="About 28 MB a second against 40 bytes. The same mechanism carries both, but the camera needs far more care." />
+
+<Turn id="ros2-topics:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A topic's **rate** is how many messages arrive each second, measured in hertz (Hz). Nothing forces a subscriber to keep up. In the simple programs here, a node runs one callback at a time. While it is busy, new messages wait in a queue, and the queue has a limit.
+
+<Term name="Queue depth">How many waiting messages are kept before the oldest is thrown away.</Term>
+
+<Walk n={3} src="ros2-topics/queue" caption="A depth of 3. Messages arrive every 100 ms and each takes 250 ms to handle." steps={[
+  { say: 'Message 1 finds the callback idle and is handled at once.', alt: 'An empty queue of three places; the callback is busy with 1.' },
+  { say: 'Messages 2 and 3 arrive while it is busy and wait in the queue.', alt: 'The queue holds 2 and 3.' },
+  { say: 'The callback cannot keep up, so the queue fills.', alt: 'The queue holds 4, 5 and 6 and the callback is busy with 3.' },
+  { say: 'Each new message now pushes out the oldest one waiting. Messages 4 and 5 are never handled.', alt: 'The queue holds 6, 7 and 8; 4 and 5 are listed as thrown away.' },
+]} />
+
+<Predict q="The callback takes 250 ms and messages arrive every 100 ms. Does a queue of depth 10 mean nothing is lost?">
+
+Only for a while. A bigger queue delays the first loss. If messages keep arriving faster than they are handled, any limited queue fills and then drops. It also means the message being handled is older: with a full queue of ten, the message being started arrived about a second ago.
+
+</Predict>
+
+<Run file="ros2-topics/02_queue.py" title="Three depths, one slow callback" />
+
+<Figure n={4} src="ros2-topics/handled" alt="Three rows of twenty squares for queue depths 1, 3 and 10. Depth 1 handles 9 messages, depth 3 handles 11 and depth 10 handles 18." caption="Which of the twenty messages were handled. The run is short, so a deep queue hides most of the problem." />
+
+With depth 1 the subscriber skips the most, but what it handles is fresh. For a driver avoiding a wall, fresh is what matters.
+
+A slow callback usually has an ordinary cause: it waits for a slow device, prints far too much, or does heavy work such as processing a whole image. Before raising the depth, ask why it is slow. You can time a callback by reading a clock at its start and end and logging the difference.
+
+<Example k="2.1" title="The long run" problem="Readings arrive at 10 Hz and the callback takes 250 ms. Over a long time, what share is handled?" steps={[{ do: 'How many can the callback finish each second?', math: '1000 / 250 = 4' }, { do: 'How many arrive each second?', math: '10' }, { do: 'Divide', math: '4 / 10 = 40%', why: 'Queue depth does not appear: it changes which messages survive and how old they are.' }]} answer="About 40%. To handle them all, make the callback take less than 100 ms or publish less often." />
+
+You can see all of this from a terminal, without changing any code. These commands were **not run here**.
+
+```bash
+ros2 topic list -t                  # every topic, with its message type
+ros2 topic echo /distance           # print messages as they arrive
+ros2 topic hz /distance             # measure the rate
+ros2 topic info /distance --verbose # who publishes, who subscribes, with what settings
+ros2 interface show std_msgs/msg/Float32
+ros2 topic pub --rate 10 /distance std_msgs/msg/Float32 "{data: 0.25}"
+```
+
+The last one makes the terminal itself a publisher, so you can test the driver with a distance you choose. Stop the distance node first (Ctrl+C in its terminal), or the driver gets both sets of readings mixed. Do this only with the wheels off the ground. `ros2 topic hz` reports what its own subscriber receives, which can be less than what was sent.
+
+Read the output of `ros2 topic hz` against what you meant. A rate far below the timer's setting can mean that the publisher's callback is itself too slow, or that messages are being lost on a poor link. `ros2 topic echo` shows whether the values make sense: a distance that never changes while you move your hand points at the sensor code, not at ROS.
+
+<Turn id="ros2-topics:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Each publisher and subscriber has delivery settings, called **quality of service**, or QoS.
+
+<Term name="Quality of service">The delivery settings of a publisher or subscriber, such as reliability, durability and queue depth. Often shortened to QoS.</Term>
+
+Three of them matter first.
+
+| Setting | Choices | Meaning |
+| --- | --- | --- |
+| Reliability | reliable, best effort | Resend what is lost, or send once and move on |
+| Durability | volatile, transient local | Forget sent messages, or keep them for late subscribers |
+| History and depth | keep last N, keep all | How many messages are kept waiting |
+
+The plain number 10 in the code means: keep the last 10, reliable, volatile. There is also a ready-made **sensor data** profile: best effort, volatile, keep the last 5. It suits readings where a fresh one is worth more than every one, especially over Wi-Fi.
+
+The two sides choose separately. A publisher **offers** a quality and a subscriber **requests** one. They are connected only if the offer is at least as strong as the request.
+
+<Walk n={5} src="ros2-topics/qos" caption="Which pairs connect." steps={[
+  { say: 'Reliable offered and reliable asked for: they connect.', alt: 'A reliable publisher joined to a reliable subscriber.' },
+  { say: 'A subscriber may ask for less than is offered. Best effort asked of a reliable publisher is fine.', alt: 'Three pairs, all connected.' },
+  { say: 'Asking for more than is offered fails. A best effort publisher and a reliable subscriber get nothing at all.', alt: 'A fourth pair, best effort offering and reliable asking, is marked nothing.' },
+  { say: 'Durability follows the same rule. A volatile publisher cannot satisfy a subscriber that asks for transient local.', alt: 'Four durability pairs; only volatile offered with transient local asked is marked nothing.' },
+]} />
+
+<Predict q="A camera driver publishes with the sensor data profile. Your node subscribes with the plain number 10. The names and types match. What arrives?">
+
+**Nothing.** The number 10 asks for reliable delivery and the camera offers best effort. Neither program stops or raises an error. In `rclpy` the sign is a warning in the log saying that a publisher offers incompatible QoS and no messages will be received from it, which is easy to miss among other lines.
+
+</Predict>
+
+<Run file="ros2-topics/03_qos.py" title="The two rules, as a table" />
+
+To subscribe to sensor data, ask with the matching profile:
+
+```python
+from rclpy.qos import qos_profile_sensor_data
+
+self.create_subscription(Float32, 'distance', self.on_distance, qos_profile_sensor_data)
+```
+
+This too was not run here. **Transient local** is for data sent rarely that everyone needs, such as a map. The publisher keeps its last messages, up to its depth, and hands them to a subscriber that joins late. Both sides must ask for it: a volatile subscriber connects to such a publisher but receives only new messages.
+
+Choosing is mostly a matter of asking what a loss costs. A missed sensor reading is replaced by the next one a moment later, so best effort and a small depth are reasonable. A command that is sent only once, such as switching a mode, should not rely on luck: use reliable delivery, or better, a service, which answers back.
+
+<Example k="3.1" title="No data: a fixed order of checks" problem="The driver receives nothing, although the distance node is running." steps={[{ do: 'Is the topic there, with the type you expect?', math: 'ros2 topic list -t' }, { do: 'Is data being published?', math: 'ros2 topic echo /distance', why: 'echo picks settings that fit the publisher, so it can receive when your node cannot.' }, { do: 'Are there a publisher and a subscriber on the same name?', math: 'ros2 topic info /distance --verbose' }, { do: 'Compare the QoS profiles listed for each', why: 'Look for best effort offered and reliable asked, or volatile offered and transient local asked.' }]} answer="Name, type, data, counts, then QoS. If echo shows readings and your node gets none, suspect QoS or a wrong name in your code." />
+
+Reliable does not mean that nothing is ever skipped. It deals with losses on the way. A full keep-last queue in front of a slow callback still throws messages away, as you can produce in the lab.
+
+<Turn id="ros2-topics:t3" />
+
+</Part>
+
+<Meet interview="“A subscriber receives nothing, but ros2 topic echo shows data. What do you check?” Say that echo adapts its QoS to the publisher, so compare profiles with ros2 topic info --verbose, then check the exact topic name and type in your own code." job="A subscriber that hears nothing keeps whatever it decided last. Make the motors node stop the wheels if no command has arrived for a short time, so that a broken connection ends in a stopped robot. Try new nodes with the wheels off the ground. The ROS code on this page was not run on a robot.">
+
+Topics carry streams: sensor readings, speed commands, camera frames. Where you need one question answered, or a long job with progress reports, ROS 2 has two other tools, called services and actions.
+
+</Meet>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<circle class="fill-ink" cx="449.6" cy="260.0" r="6"/>
+<circle class="box" cx="209.0" cy="80.0" r="10"/>
+<text class="dim" x="461.6" y="280.0" text-anchor="start">start</text>
+<text class="dim" x="209.0" y="62.0" text-anchor="middle">cup</text>
+<line class="line" x1="449.6" y1="260.0" x2="377.4" y2="206.0"/>
+<path class="line" d="M385.3 207.1 L377.4 206.0 L380.8 213.3"/>
+<line class="line" x1="377.4" y1="206.0" x2="305.2" y2="152.0"/>
+<path class="line" d="M313.2 153.1 L305.2 152.0 L308.6 159.3"/>
+<line class="accent" x1="305.2" y1="152.0" x2="233.1" y2="98.0"/>
+<path class="accent" d="M241.0 99.1 L233.1 98.0 L236.4 105.3"/>
+<circle class="fill-accent" cx="233.1" cy="98.0" r="5"/>
+<text x="490.0" y="40.0" text-anchor="start">step 3</text>
+<text x="490.0" y="64.0" text-anchor="start">moved 0.09 m</text>
+<text class="t-accent" x="490.0" y="88.0" text-anchor="start">left 0.01 m</text>
+</svg>

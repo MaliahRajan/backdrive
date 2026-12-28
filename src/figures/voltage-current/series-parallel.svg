@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="160.0" y="24.0" text-anchor="middle">series: one path</text>
+<text class="dim" x="480.0" y="24.0" text-anchor="middle">parallel: two paths</text>
+<path class="line" d="M40.0 100.0 L40.0 60.0 L280.0 60.0 L280.0 160.0 L40.0 160.0 L40.0 120.0"/>
+<rect class="soft" x="76" y="46" width="68" height="28" rx="4"/>
+<text x="110.0" y="65.0" text-anchor="middle">20 Ω</text>
+<rect class="soft" x="176" y="46" width="68" height="28" rx="4"/>
+<text x="210.0" y="65.0" text-anchor="middle">30 Ω</text>
+<path class="line" d="M360.0 100.0 L360.0 60.0 L600.0 60.0 L600.0 160.0 L360.0 160.0 L360.0 120.0"/>
+<line class="line" x1="480.0" y1="60.0" x2="480.0" y2="160.0"/>
+<rect class="soft" x="446" y="96" width="68" height="28" rx="4"/>
+<text x="480.0" y="115.0" text-anchor="middle">20 Ω</text>
+<rect class="soft" x="566" y="96" width="68" height="28" rx="4"/>
+<text x="600.0" y="115.0" text-anchor="middle">30 Ω</text>
+<line class="line" x1="26.0" y1="100.0" x2="54.0" y2="100.0"/>
+<line class="line" x1="33.0" y1="120.0" x2="47.0" y2="120.0"/>
+<text class="dim" x="62.0" y="114.0" text-anchor="start">12 V</text>
+<line class="line" x1="346.0" y1="100.0" x2="374.0" y2="100.0"/>
+<line class="line" x1="353.0" y1="120.0" x2="367.0" y2="120.0"/>
+<text class="dim" x="382.0" y="114.0" text-anchor="start">12 V</text>
+<text x="160.0" y="195.0" text-anchor="middle">0.24 A everywhere</text>
+<text x="480.0" y="195.0" text-anchor="middle">0.60 A + 0.40 A = 1.00 A</text>
+</svg>

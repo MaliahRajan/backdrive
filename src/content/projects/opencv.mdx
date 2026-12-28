@@ -3,7 +3,7 @@ lesson: opencv
 title: "Follow a coloured object"
 summary: "Use a webcam to print a steering value toward something brightly coloured."
 time: "1 to 2 hours"
-needs: ["A webcam", "Python 3", "A bright object"]
+needs: ["A webcam", "Python 3", "A bright orange object"]
 done: "The value is negative when the object is on the left of the camera's picture and positive when it is on the right (facing the webcam, it falls as you move the object to your own right). After step 4, nothing is printed when the object is gone."
 ---
 ## Steps
@@ -14,7 +14,11 @@ done: "The value is negative when the object is on the left of the camera's pict
 pip install opencv-python numpy
 ```
 
-2. Run the tracker from the lesson.
+2. Copy the program near the end of the lesson, save it as `tracker.py` and run `python tracker.py`. Click the mask window and press q to stop.
 3. Tune the HSV bounds until only your object is white in the mask.
-4. Ignore tiny blobs: require a minimum `cv.contourArea`.
+4. Ignore tiny blobs. Under the line that starts `contours, _ =`, add this line, then raise or lower 200 to suit your object:
+
+```python
+    contours = [c for c in contours if cv.contourArea(c) > 200]
+```
 5. Test by daylight and by lamp light, and note what changed.

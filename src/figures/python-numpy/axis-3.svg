@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="208.0" y="22.0" text-anchor="middle">sensor 0</text>
+<text class="dim" x="288.0" y="22.0" text-anchor="middle">sensor 1</text>
+<text class="dim" x="368.0" y="22.0" text-anchor="middle">sensor 2</text>
+<text class="dim" x="160.0" y="55.0" text-anchor="end">t0</text>
+<rect class="box" x="176" y="32" width="64" height="36" rx="8"/>
+<text x="208.0" y="54.0" text-anchor="middle">80</text>
+<rect class="box" x="256" y="32" width="64" height="36" rx="8"/>
+<text x="288.0" y="54.0" text-anchor="middle">95</text>
+<rect class="box" x="336" y="32" width="64" height="36" rx="8"/>
+<text x="368.0" y="54.0" text-anchor="middle">90</text>
+<text class="dim" x="160.0" y="95.0" text-anchor="end">t1</text>
+<rect class="box" x="176" y="72" width="64" height="36" rx="8"/>
+<text x="208.0" y="94.0" text-anchor="middle">70</text>
+<rect class="box" x="256" y="72" width="64" height="36" rx="8"/>
+<text x="288.0" y="94.0" text-anchor="middle">85</text>
+<rect class="box" x="336" y="72" width="64" height="36" rx="8"/>
+<text x="368.0" y="94.0" text-anchor="middle">88</text>
+<text class="dim" x="160.0" y="135.0" text-anchor="end">t2</text>
+<rect class="box" x="176" y="112" width="64" height="36" rx="8"/>
+<text x="208.0" y="134.0" text-anchor="middle">60</text>
+<rect class="box" x="256" y="112" width="64" height="36" rx="8"/>
+<text x="288.0" y="134.0" text-anchor="middle">75</text>
+<rect class="box" x="336" y="112" width="64" height="36" rx="8"/>
+<text x="368.0" y="134.0" text-anchor="middle">86</text>
+<text class="dim" x="160.0" y="175.0" text-anchor="end">t3</text>
+<rect class="box" x="176" y="152" width="64" height="36" rx="8"/>
+<text x="208.0" y="174.0" text-anchor="middle">50</text>
+<rect class="box" x="256" y="152" width="64" height="36" rx="8"/>
+<text x="288.0" y="174.0" text-anchor="middle">65</text>
+<rect class="box" x="336" y="152" width="64" height="36" rx="8"/>
+<text x="368.0" y="174.0" text-anchor="middle">84</text>
+<line class="accent" x1="420.0" y1="50.0" x2="460.0" y2="50.0"/>
+<path class="accent" d="M455.6 52.4 L460.0 50.0 L455.6 47.6"/>
+<rect class="soft" x="470" y="32" width="64" height="34" rx="8"/>
+<text x="502.0" y="53.0" text-anchor="middle">80</text>
+<line class="accent" x1="420.0" y1="90.0" x2="460.0" y2="90.0"/>
+<path class="accent" d="M455.6 92.4 L460.0 90.0 L455.6 87.6"/>
+<rect class="soft" x="470" y="72" width="64" height="34" rx="8"/>
+<text x="502.0" y="93.0" text-anchor="middle">70</text>
+<line class="accent" x1="420.0" y1="130.0" x2="460.0" y2="130.0"/>
+<path class="accent" d="M455.6 132.4 L460.0 130.0 L455.6 127.6"/>
+<rect class="soft" x="470" y="112" width="64" height="34" rx="8"/>
+<text x="502.0" y="133.0" text-anchor="middle">60</text>
+<line class="accent" x1="420.0" y1="170.0" x2="460.0" y2="170.0"/>
+<path class="accent" d="M455.6 172.4 L460.0 170.0 L455.6 167.6"/>
+<rect class="soft" x="470" y="152" width="64" height="34" rx="8"/>
+<text x="502.0" y="173.0" text-anchor="middle">50</text>
+</svg>

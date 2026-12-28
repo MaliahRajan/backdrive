@@ -14,8 +14,8 @@ done: "You have a table of timestep, integrator and energy drift, and can explai
 pip install mujoco
 ```
 
-2. Run the pendulum script from the lesson.
-3. The script already enables energy reporting. Record `data.energy.sum()` after `mj_forward`, then after every step, and note the largest change from the start. To change the settings, replace the script's `<option>` element with one like this:
+2. Run the first pendulum script from the lesson.
+3. The script already enables energy reporting. Record `data.energy.sum()` after `mj_forward`, then after every step, and note the largest change from the start: set `worst = 0` and `start = data.energy.sum()` after `mj_forward`, then put `worst = max(worst, abs(data.energy.sum() - start))` inside the loop. To change the settings, replace the script's `<option>` element with one like this:
 
 ```xml
 <option timestep="0.02" integrator="RK4">
@@ -23,5 +23,5 @@ pip install mujoco
 </option>
 ```
 
-4. Try timesteps 0.001, 0.01 and 0.05 with `Euler` and `RK4`. Expect small drift here: the Explicit Euler in the lesson's lab is a method MuJoCo does not use.
-5. Add a floor with `<geom type="plane" size="2 2 0.1"/>` and lower the pivot so the pendulum hits it.
+4. Try timesteps 0.001, 0.01 and 0.05 with `Euler` and `RK4`. Expect the drift to grow with the timestep and to be much smaller with `RK4` on this model. The explicit Euler in the lesson's lab is a method MuJoCo does not use.
+5. Add a floor with `<geom type="plane" size="2 2 0.1"/>` inside `<worldbody>` and lower the pivot to `pos="0 0 0.15"`, so the pendulum hits it.

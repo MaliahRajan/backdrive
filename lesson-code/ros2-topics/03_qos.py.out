@@ -1,0 +1,11 @@
+publisher    subscriber   connect?
+reliable     reliable     yes
+reliable     best effort  yes
+best effort  reliable     NO
+best effort  best effort  yes
+
+publisher        subscriber       connect?
+transient local  transient local  yes
+transient local  volatile         yes
+volatile         transient local  NO
+volatile         volatile         yes

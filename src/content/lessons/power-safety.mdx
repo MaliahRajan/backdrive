@@ -1,0 +1,194 @@
+---
+full: true
+title: "Fuses, switches and"
+em: "emergency stops"
+summary: "Decide how the power gets cut before you ever switch it on: by a fuse, by a switch and by a stop button."
+minutes: 35
+parts:
+  - { title: "Fuses protect the wire", goal: "Choose a fuse that carries the robot's current and gives up before the wire does." }
+  - { title: "Switches and emergency stops", goal: "Cut motor power with a button that does not depend on any program." }
+  - { title: "Polarity and the first power-on", goal: "Catch wiring mistakes before and during the first time power is applied." }
+remember:
+  - "A fuse protects the wire and what follows it from too much current. It does not make touching things safe."
+  - "Its rating is above the normal current and no more than the wire can carry."
+  - "An emergency stop must work when the program does not, and stay off until deliberately reset."
+  - "Releasing a stop must not restart the motion."
+recap:
+  - { head: "Fuse", points: ["Close to the battery", "Above the running current, not above the wire", "Find the fault before replacing"] }
+  - { head: "Stopping", points: ["Red, easy to reach", "Latches off without the program", "Deliberate reset, then a new start"] }
+  - { head: "Power-on", points: ["Wheels up", "Check polarity and shorts with the battery out", "Hand on the switch"] }
+glossary:
+  - { term: "Fuse", def: "A part that breaks the circuit when too much current passes through it." }
+  - { term: "Emergency stop", def: "A stop that a person triggers by hand in an emergency. It is a backup, not the main protection." }
+  - { term: "Polarity", def: "Which side of a supply or part is positive and which is negative." }
+  - { term: "Interrupting rating", def: "The largest fault current a fuse or breaker is made to stop safely." }
+tryIt:
+  need: ["Python 3, no extra packages", "The two programs shown on this page"]
+  look: ["Give the first program a thinner wire, say 5 A, and see whether any rating is left", "In the second, freeze the program later than the button press and compare the two results"]
+watch:
+  - { title: "How the Emergency Stop Button Works", url: "https://www.youtube.com/watch?v=mQaQmdq2QtU", by: "Electrical Simulation", note: "The inside of a stop button and its contacts." }
+links:
+  - { title: "OSHA 29 CFR 1910.304: overcurrent protection", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.304", note: "Paragraph (f): protect conductors according to the current they can safely carry. A workplace wiring rule, used here as a principle." }
+  - { title: "OSHA 29 CFR 1910.303: general requirements", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.303", note: "Paragraph (b)(4): parts that interrupt fault current need a sufficient interrupting rating." }
+  - { title: "OSHA 29 CFR 1910.334: use of equipment", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.334", note: "Do not keep replacing fuses to force power back on." }
+  - { title: "OSHA: guidelines for robotics safety", url: "https://www.osha.gov/enforcement/directives/std-01-12-002", note: "An older directive on industrial robots: stops within easy reach that override other controls." }
+  - { title: "OSHA: control circuits are not energy isolation", url: "https://www.osha.gov/etools/lockout-tagout/hot-topics/energy-control-program/energy-control-circuitry-prohibition", note: "Why a push button is not enough to make a machine safe to work on." }
+  - { title: "OSHA 29 CFR 1910.144: safety colour code", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.144", note: "Red for emergency stopping controls." }
+  - { title: "OSHA interpretation: restarting and stop devices", url: "https://www.osha.gov/laws-regs/standardinterpretations/1999-04-28", note: "Automatic restart after power returns as a hazard." }
+---
+
+Your robot's wheels are about to get power for the first time. A wire may be on the wrong terminal. The program may be wrong. A motor may jam. Ask one question now, while everything is still off: when something goes wrong, what will cut the power?
+
+There are three answers, and a robot wants all of them. Something automatic for too much current, something for a person to use, and a careful first start. Nothing described here was built or tried by the author, and the figures are examples. This is an introduction for small battery robots. It is not enough for mains wiring, large batteries or a machine used at work, which need a qualified person and the rules that apply where you are.
+
+<Note label="How far to trust this lesson:">
+The OSHA pages listed below support only these points: protect a wire according to what it can carry, give fault-interrupting parts a high enough rating, do not force power back on, make stops red, easy to reach, overriding and unable to restart things by themselves, and do not treat a button as isolation. They are workplace rules for other equipment. All the other hardware advice here, including the fuse margin, DC ratings, the stop circuit and the checklist, is **unverified design advice**. Have a qualified person check your design before you rely on it.
+</Note>
+
+<Lab id="el-fuse" title="Try it first: what gives way?" note="A simplified fuse that blows the instant the current passes its rating. A real fuse takes time, longer for a small overload than a large one." />
+
+Too small a fuse stops a healthy robot. Too large a fuse lets the wire cook. The right one sits between, and part 1 finds that gap.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **fuse** is a deliberately weak link: a thin strip of metal that the current passes through. Too much current heats it until it melts, and the circuit is broken.
+
+<Term name="Fuse">A part that breaks the circuit when too much current passes through it.</Term>
+
+What is it protecting? Above all the **wire**. From the lessons on voltage and on batteries, a battery can push far more current into a fault than any thin wire can carry, and the heat grows with the square of the current. OSHA's workplace wiring rule puts the principle plainly: conductors are protected according to the current they can safely carry. A fuse does not promise to save a chip, which can be destroyed long before a fuse reacts, and it does not protect a person who touches something.
+
+<Walk n={1} src="power-safety/blow" caption="A fault on the example robot. The fuse sits first in the line from the battery." steps={[
+  { say: 'Running normally: at most 4.06 A through a 7.5 A fuse and a wire good for 8 A.', alt: 'Battery, fuse, switch, wire and robot joined by live links.' },
+  { say: 'Something fails in the robot and the current starts to climb.', alt: 'The robot box is lit and marked fault.' },
+  { say: 'The fuse strip heats faster than it can cool.', alt: 'The fuse box is lit and marked melting.' },
+  { say: 'The fuse opens. Everything after it is dead and stays dead until someone replaces it.', alt: 'The links after the fuse are dashed and the robot is off.' },
+]} />
+
+A fuse only protects what comes after it. So it goes as close to the battery's positive terminal as is practical. The short piece of lead before it has no protection, and must be well insulated and unable to rub against anything.
+
+<Figure n={2} src="power-safety/placement" alt="A battery, a short lead, a fuse close to the battery, then a long protected wire with a branch showing where damaged insulation could touch metal." caption="Put the fuse first." />
+
+<Predict q="The robot takes at most 4.06 A and its wire can carry 8 A. Someone fits a 20 A fuse because the small ones kept blowing. A fault draws 12 A. What happens?">
+
+**The wire overheats and the fuse does nothing.** 12 A is below 20 A, so as far as the fuse knows all is well.
+
+</Predict>
+
+Choosing has four steps.
+
+1. Find the largest current in normal use, including motors stalling.
+2. Find what the thinnest wire after the fuse can safely carry, from its maker's figure.
+3. Pick a rating above the first and no higher than the second. Leave room, because a fuse run near its rating can blow in time. This lesson's rule is that the running current is at most three quarters of the rating. Your fuse's data sheet gives the real margin.
+4. Check the other two ratings, using the figures for **DC**, the one-way current that batteries give. Figures for AC, the alternating current of the mains, do not carry over and are often higher. The DC **voltage rating** must be at least the pack's fully charged voltage, about 12.6 V for our 11.1 V pack. The DC **interrupting rating** must exceed the current the pack can push into a short. If you cannot find that current in the pack's data sheet, ask its supplier or a qualified person; do not guess.
+
+<Term name="Interrupting rating">The largest fault current a fuse or breaker is made to stop safely.</Term>
+
+A real fuse can pass somewhat more than its rating for a long time. So a rating right at the wire's limit is not safe just because the numbers fit: compare the fuse's time curve with what the wire can stand, or use thicker wire. The 7.5 A fuse on 8 A wire in this example is that close, so on a real robot you would choose the thicker wire.
+
+<Run file="power-safety/01_fuse.py" title="Six ratings for one robot" />
+
+<Figure n={3} src="power-safety/window" alt="A number line of fuse ratings. A shaded band runs from 5.41 to 8 amps and contains the 7.5 amp fuse." caption="Drawn to scale. If the band is empty, use a thicker wire or reduce the load; do not move the fuse past the wire." />
+
+<Example k="1.1" title="A rating for one motor lead" problem="A motor takes at most 1.5 A and its thin lead can carry 3 A. Which of 1 A, 2 A and 5 A suits this lesson's rule?" steps={[{ do: 'Least rating that leaves margin', math: '1.5 ÷ 0.75 = 2 A' }, { do: 'Most the lead allows', math: '3 A' }, { do: 'Pick from the list', math: '2 A', why: '1 A would blow in use; 5 A is more than the lead can carry.' }]} answer="2 A." />
+
+A blown fuse is a message. Find out why before fitting another, and fit the same type and rating. Never bridge it with wire or foil. OSHA forbids forcing power back on by repeatedly resetting or re-fusing at work, and the same sense applies on your bench. Some robots use a **circuit breaker**, a switch that trips on too much current and can be reset; the same care applies.
+
+Fuses also differ in how quickly they act. A fast type opens soon after an overload. A slow, or time-delay, type rides through the brief surge that motors draw as they start and still opens if the overload lasts. Choose from the maker's curve of current against time, which shows how long each rating takes to open. A fuse holder and its leads must be rated for the current too, since a loose or undersized holder gets hot without ever troubling the fuse.
+
+<Turn id="power-safety:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A fuse acts on current. It does nothing about a healthy robot driving steadily towards the stairs. For that a person needs a way to stop it.
+
+A **switch** opens or closes a path. A main switch, after the fuse and with a DC rating high enough for the current it breaks, turns the whole robot off and on. An **emergency stop** is a button for the bad moment.
+
+<Term name="Emergency stop">A stop that a person triggers by hand in an emergency. It is a backup, not the main protection.</Term>
+
+The tempting design wires the button to the computer and lets the program stop the motors. The trouble is that the program may be the thing that has failed.
+
+The second design lets the button break the motor supply itself. That is better, and still not enough: if letting go of the button reconnects the motors, and the frozen program's last command is still in force, they run again. So the stop must **latch**: once pressed, motor power stays off until a person deliberately resets it.
+
+<Predict q="The button is read by the program. The program hangs while the motors are running. You press the button. What do the motors do?">
+
+They **carry on**. Nothing is reading the button, and the last command is still in force.
+
+</Predict>
+
+<Run file="power-safety/02_stop.py" title="Three stop designs and a frozen program" />
+
+One way to do it uses two things. The first is a stop button that stays pressed in until you twist or pull it. The second is a **relay**, an electrically operated switch, in the motor supply. A separate reset button turns the relay on, and the relay then holds itself on through the stop button. Pressing stop, or losing power, lets the relay drop out. Twisting the stop button free does not turn it on again; only the reset button does. No program is in that path. The program may watch the button, but the stopping does not rely on it.
+
+Contacts that break a battery's current can arc, wear or weld shut. Switches, buttons and relays have their own **DC** current and voltage ratings, often far below the AC figure printed large on the part. Check the DC rating at your full voltage, for a motor load, for the main switch, the relay and any contact that breaks motor current. Many stop buttons cannot break that current, which is another reason to let the button control a suitable relay. This circuit is unverified design advice: have a qualified person check it.
+
+<Walk n={4} src="power-safety/stop" caption="A latching stop for a small robot: the button drops out a relay in the motor supply and leaves the computer running. A simplified sketch, not a wiring diagram." steps={[
+  { say: 'Driving. Reset has been pressed, so the relay is on and the motors have power.', alt: 'Battery, fuse, relay and motors are live, and the computer is on.' },
+  { say: 'Stop pressed. The button stays in, the relay drops out and the motor supply is broken.', alt: 'The stop button is latched in, the relay is off and the motor path is dashed.' },
+  { say: 'The computer stays on, can see that the stop is pressed and can record what went on.', alt: 'The computer shows a message saying stop pressed.' },
+  { say: 'The button is twisted free. The relay stays off and so do the motors.', alt: 'The stop button is released but the relay is still off and the motors have no power.' },
+  { say: 'A person presses reset. Power returns; the program must still wait for a new command.', alt: 'The relay is on again and the motors are marked waiting.' },
+]} />
+
+Some practical points, drawn from OSHA's robot and machine guidance:
+
+- Make it **red**, large and where a hand can reach it without passing moving parts.
+- It overrides every other control.
+- Releasing it, or power returning, must not restart the movement by itself.
+
+A latch protects only if the reset works too, so press reset only once you know why the stop was used and nobody is near the moving parts.
+
+Cutting power is not always the safest state. A raised arm with no power can fall, and a fast wheel can coast. Larger robots may brake under control first. For your own machine, work out what happens at the moment the power goes, and support or lower anything that would drop.
+
+A stop button is also no lock. It is a control, and controls can be released by someone else or fail. Before putting your hands into the wiring or mechanism, disconnect the battery. Parts called capacitors store charge for a while afterwards, and springs and raised weights still hold energy.
+
+<Example k="2.1" title="Where should the button go?" problem="A robot's battery feeds a main switch, then splits to a regulator for the computer and to the motor drivers. Where do the fuse and the stop button go?" steps={[{ do: 'Fuse first, next to the battery', why: 'It then protects every wire after it.' }, { do: 'Main switch next', why: 'It turns everything off.' }, { do: 'Stop button and its latching relay in the motor branch only', why: 'The motors stay off until reset while the computer stays on to report.' }]} answer="Battery, fuse, switch, then the split, with the latching relay, controlled by the stop and reset buttons, between the split and the motor drivers." />
+
+Test the stop as you would test anything you might depend on. Try it at the start of each session, with the motors barely moving, check that twisting it free does not restart them, and try it again after any wiring change. A contact can stick, a connector can work loose, and a later change can quietly route power round the button. If it ever fails to stop the motors, the robot is not used until the cause is found and fixed. Tell anyone nearby where the button is before you start.
+
+<Turn id="power-safety:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Power connected the wrong way round can destroy parts at once.
+
+**Polarity** is which side is which. By habit, though not by guarantee, red wire is positive and black is negative. Check the markings at both ends instead of trusting the colour.
+
+<Term name="Polarity">Which side of a supply or part is positive and which is negative.</Term>
+
+<Figure n={5} src="power-safety/polarity" alt="A battery and electronics wired correctly with plus to plus, and then reversed with minus feeding the plus input." caption="Reversed power: the same two wires, swapped." />
+
+Use connectors that fit only one way, keyed so that they cannot be turned round. Some boards include reverse protection, a circuit that blocks or survives a swapped supply. Do not assume yours has it unless its document says so. A fuse is not reliable protection here, since a chip can fail before the fuse reacts.
+
+<Predict q="Your board has a fuse. You connect the battery backwards for a second. Is the board safe?">
+
+**Not necessarily.** The fuse may blow only after parts have been damaged, or not at all if the wrong current stays below its rating.
+
+</Predict>
+
+Make the first power-on a routine, the same every time you change the wiring.
+
+<Walk n={6} src="power-safety/check" caption="A power-on checklist for a small battery robot." steps={[
+  { say: 'Make motion harmless: wheels off the floor, an arm resting on something, loose metal cleared away.', alt: 'A list with the first line lit: make motion harmless.' },
+  { say: 'With the battery out, trace each wire. Check polarity, the fuse rating and that no strand is loose.', alt: 'The second line is lit: check the wiring.' },
+  { say: 'With a meter, check that plus and minus are not joined. The bench tools lesson shows how.', alt: 'The third line is lit: meter check.' },
+  { say: 'With the main switch off, connect the battery. Keep a hand on the switch as you turn it on. Watch, listen and smell, and switch off at the first heat, smoke or odd noise.', alt: 'The fourth line is lit: connect and watch.' },
+  { say: 'Command a very small movement and press the stop. Do not trust a stop you have not seen work.', alt: 'The fifth line is lit: test the stop.' },
+]} />
+
+A bench power supply with a current limit, a setting that holds the current down, is gentler than a battery for a first test. You will use one in the bench tools lesson.
+
+<Example k="3.1" title="Something is wrong" problem="You connect the battery and the regulator becomes too hot to touch within seconds. The fuse has not blown. What now?" steps={[{ do: 'Disconnect the battery', why: 'Heat that fast means something is wrong. Do not wait to see whether the fuse acts.' }, { do: 'Let it cool and keep your fingers off it' }, { do: 'With power off, look for reversed polarity, a short or too heavy a load' }]} answer="Power off first, then find the cause. A fuse that has not blown does not mean the circuit is healthy." />
+
+<Turn id="power-safety:t3" />
+
+</Part>
+
+<Meet interview="“Why should an emergency stop not be a software function?” Say that it has to work when the software, the computer or its link has failed, so it acts on the motor power in hardware and stays off until deliberately reset; then mention no automatic restart and what gravity does when power goes." job="Before every power-on, say out loud how you will cut the power, and check that the switch or plug really is within reach. If you cannot answer at once, do not connect.">
+
+The later lessons on motors, soldering and the first build all assume that there is a fuse near the battery and a way to stop that you have tested.
+
+</Meet>

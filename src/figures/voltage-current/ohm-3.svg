@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text x="40.0" y="32.0" text-anchor="start">10 V across 20 Ω</text>
+<text class="dim" x="120.0" y="71.0" text-anchor="end">voltage</text>
+<rect class="box" x="132" y="56" width="333.3" height="20" rx="3"/>
+<text x="475.3" y="71.0" text-anchor="start">10 V</text>
+<text class="dim" x="120.0" y="113.0" text-anchor="end">resistance</text>
+<rect class="box" x="132" y="98" width="333.3" height="20" rx="3"/>
+<text x="475.3" y="113.0" text-anchor="start">20 Ω</text>
+<text class="dim" x="120.0" y="155.0" text-anchor="end">current</text>
+<rect class="soft" x="132" y="140" width="83.3" height="20" rx="3"/>
+<text x="225.3" y="155.0" text-anchor="start">0.5 A</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="189.3" x2="624.0" y2="189.3"/>
+<text class="dim" x="48.0" y="193.3" text-anchor="end">100</text>
+<line class="axis" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<text class="dim" x="48.0" y="106.7" text-anchor="end">200</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">300</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">3</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">9</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">12</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">15</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">column</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">grey level along row 6</text>
+<path class="line dash" d="M56.0 197.5 L93.9 193.8 L131.7 225.4 L169.6 187.3 L207.5 208.6 L245.3 175.8 L283.2 197.3 L321.1 155.8 L358.9 136.9 L396.8 147.2 L434.7 165.8 L472.5 188.3 L510.4 125.3 L548.3 172.7 L586.1 209.5 L624.0 191.4"/>
+<path class="accent" d="M56.0 194.5 L93.9 194.5 L131.7 194.5 L169.6 194.5 L207.5 194.5 L245.3 194.5 L283.2 194.5 L321.1 170.3 L358.9 163.3 L396.8 155.5 L434.7 146.9 L472.5 155.5 L510.4 163.3 L548.3 170.3 L586.1 194.5 L624.0 194.5"/>
+<text class="t-accent" x="74.9" y="42.0" text-anchor="start">solid: no noise</text>
+<text class="dim" x="74.9" y="76.7" text-anchor="start">dashed: one noisy shot</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="140.0" y1="125.0" x2="500.0" y2="125.0"/>
+<line class="axis" x1="320.0" y1="15.0" x2="320.0" y2="235.0"/>
+<circle class="fill-ink" cx="192.0" cy="29.0" r="7"/>
+<text x="180.0" y="19.0" text-anchor="end">(-0.16, 0.12)</text>
+</svg>

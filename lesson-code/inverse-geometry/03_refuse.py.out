@@ -1,0 +1,4 @@
+arm straight, cos(t2) = 1.0000000000000002
+acos refuses it
+(0.35, 0.01)  accept  a clamped answer ends 0.000 m short
+(0.45, 0.20)  REFUSE  a clamped answer ends 0.142 m short

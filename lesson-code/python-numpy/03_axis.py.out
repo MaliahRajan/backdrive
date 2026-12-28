@@ -1,0 +1,7 @@
+shape: (4, 3)
+row 1:         [70 85 88]
+column 2:      [90 88 86 84]
+closest of all:      50
+closest per sensor:  [50 65 84]
+closest per moment:  [80 70 60 50]
+mean per sensor:     [65. 80. 87.]

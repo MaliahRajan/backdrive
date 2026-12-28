@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="250.0" y1="60.0" x2="250.0" y2="200.0"/>
+<circle class="box" cx="250.0" cy="200.0" r="12"/>
+<line class="accent" x1="250.0" y1="60.0" x2="389.6" y2="69.9"/>
+<circle class="soft" cx="389.6" cy="69.9" r="14"/>
+<circle class="fill-ink" cx="250.0" cy="60.0" r="6"/>
+<text class="dim" x="250.0" y="36.0" text-anchor="middle">hinge: the only joint</text>
+<text class="dim" x="250.0" y="240.0" text-anchor="middle">hanging: angle 0</text>
+<text x="413.6" y="74.9" text-anchor="start">0.5 kg</text>
+<text class="dim" x="330.0" y="44.0" text-anchor="start">rod 0.2 m, weightless</text>
+<text class="dim" x="330.0" y="115.0" text-anchor="start">release angle 1.5 rad</text>
+</svg>

@@ -1,0 +1,8 @@
+shape: (2, 3, 3)
+orange pixel, blue green red: [ 30 130 230]
+red channel alone:
+[[230   0 255]
+ [ 90  90  90]]
+as grey:
+[[149  29  76]
+ [ 90  90  90]]

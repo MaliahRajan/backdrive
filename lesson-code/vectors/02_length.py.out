@@ -1,0 +1,5 @@
+link 1       length 0.200 m   direction   30.0 deg
+link 2       length 0.150 m   direction   90.0 deg
+hand         length 0.304 m   direction   55.3 deg
+hand to cup  length 0.100 m   direction  143.1 deg
+0.20 m at 30 deg is (0.173, 0.100)

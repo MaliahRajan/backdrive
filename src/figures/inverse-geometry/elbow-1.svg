@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="66.0" y1="290.0" x2="418.0" y2="290.0"/>
+<line class="line" x1="130.0" y1="290.0" x2="268.6" y2="210.0"/>
+<line class="line" x1="268.6" y1="210.0" x2="268.6" y2="90.0"/>
+<circle class="box" cx="130.0" cy="290.0" r="6"/>
+<circle class="box" cx="268.6" cy="210.0" r="5"/>
+<circle class="fill-ink" cx="268.6" cy="90.0" r="5"/>
+<line class="accent" x1="130.0" y1="290.0" x2="268.6" y2="90.0"/>
+<text class="t-accent" x="410.0" y="40.0" text-anchor="start">r = 0.304 m</text>
+</svg>

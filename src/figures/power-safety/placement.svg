@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="60" width="110" height="56" rx="8"/>
+<text x="75.0" y="92.0" text-anchor="middle">battery</text>
+<rect class="soft" x="170" y="60" width="80" height="56" rx="8"/>
+<text x="210.0" y="92.0" text-anchor="middle">fuse</text>
+<line class="accent" x1="130.0" y1="88.0" x2="170.0" y2="88.0"/>
+<line class="accent" x1="250.0" y1="88.0" x2="600.0" y2="88.0"/>
+<path class="line dash" d="M330.0 88.0 L360.0 128.0 L600.0 128.0"/>
+<text class="dim" x="150.0" y="46.0" text-anchor="middle">short lead</text>
+<text class="dim" x="470.0" y="74.0" text-anchor="middle">long wire, protected</text>
+<text class="dim" x="470.0" y="150.0" text-anchor="middle">damaged insulation can touch metal here</text>
+<text class="dim" x="320.0" y="188.0" text-anchor="middle">put the fuse as close to the battery’s positive terminal as you can</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M170.0 96.0 L170.0 50.0 L305.0 50.0"/>
+<path class="line" d="M355.0 50.0 L490.0 50.0 L490.0 98.0"/>
+<path class="line" d="M490.0 142.0 L490.0 190.0 L170.0 190.0 L170.0 144.0"/>
+<line class="line" x1="305.0" y1="50.0" x2="355.0" y2="50.0"/>
+<rect class="box" x="146" y="96.0" width="48" height="48" rx="8"/>
+<text x="170.0" y="114.0" text-anchor="middle">+</text>
+<text x="170.0" y="136.0" text-anchor="middle">−</text>
+<circle class="soft" cx="490.0" cy="120.0" r="22"/>
+<text class="dim" x="118.0" y="112.0" text-anchor="end">pushes</text>
+<text class="dim" x="118.0" y="130.0" text-anchor="end">(voltage)</text>
+<text class="dim" x="330.0" y="28.0" text-anchor="middle">what moves past here each second (current)</text>
+<line class="accent" x1="290.0" y1="74.0" x2="370.0" y2="74.0"/>
+<path class="accent" d="M363.0 77.8 L370.0 74.0 L363.0 70.2"/>
+<text class="dim" x="526.0" y="112.0" text-anchor="start">holds it back</text>
+<text class="dim" x="526.0" y="130.0" text-anchor="start">(resistance)</text>
+<text class="dim" x="330.0" y="224.0" text-anchor="middle">conventional current leaves + and returns to −</text>
+</svg>

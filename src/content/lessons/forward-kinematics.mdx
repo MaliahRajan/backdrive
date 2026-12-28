@@ -1,0 +1,211 @@
+---
+full: true
+title: "Forward"
+em: "kinematics"
+summary: "You know the two motor angles. Where is the hand? Add one turned arrow to another and you have it, for two links or twenty."
+minutes: 35
+parts:
+  - { title: "Links, joints and two angles", goal: "Name the parts of a two-link arm and measure its angles the standard way." }
+  - { title: "Chaining the links", goal: "Calculate the elbow and hand positions from the joint angles." }
+  - { title: "Everywhere the hand can go", goal: "Find the reachable ring and see which parts of it a table removes." }
+  - { title: "Longer chains and real arms", goal: "Add a third link, and match the angles in the maths to the motors." }
+remember:
+  - "The elbow angle is measured from the first link, so the second link points at θ1 + θ2."
+  - "Hand = first link vector + second link vector."
+  - "Without other limits, the hand reaches from L1 − L2 to L1 + L2 from the shoulder."
+  - "Check the elbow as well as the hand: any part of the arm can hit something."
+recap:
+  - { head: "Names", points: ["Link: rigid piece", "Joint: where links move", "End effector: the working end"] }
+  - { head: "The sum", points: ["x = L1 cos θ1 + L2 cos(θ1 + θ2)", "y = L1 sin θ1 + L2 sin(θ1 + θ2)", "A third link adds a term with θ1 + θ2 + θ3"] }
+  - { head: "Reach", points: ["Distance depends on θ2 only", "A ring from 5 cm to 35 cm on our arm", "A table and joint limits remove parts"] }
+glossary:
+  - { term: "Link", def: "One rigid piece of a robot, between two joints or at its end." }
+  - { term: "Joint", def: "The connection that lets one link move against another, such as a hinge." }
+  - { term: "End effector", def: "The working end of an arm, such as a gripper or a tool." }
+  - { term: "Forward kinematics", def: "Working out where the hand or foot is from the joint angles." }
+  - { term: "Reachable workspace", def: "Every position the end of the arm can reach." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["Add your own angle pairs to the first program and sketch each pose before running it", "Give the third program a fourth link"]
+watch:
+  - { title: "Forward Kinematics of Planar, Two Link Robots", url: "https://www.youtube.com/watch?v=k3imz7npI08", by: "High Water Studio", note: "The same two-link sum worked through on video." }
+  - { title: "Modern Robotics, Chapter 4: Forward Kinematics Example", url: "https://www.youtube.com/watch?v=cKHsil0V6Qk", by: "Northwestern Robotics", note: "A step up: a general method for arms in three dimensions." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapter 4 opens with the planar three-link equations." }
+  - { title: "Modern Robotics wiki", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "The book's home page, with its videos and software." }
+  - { title: "Python math module", url: "https://docs.python.org/3/library/math.html", note: "cos, sin, radians, hypot and dist." }
+---
+
+Your arm has two motors, one at the base and one halfway along. Each can report its own angle. Neither knows where the hand is. Yet "where is the hand?" is the question you care about, because the cup is at a place, not at an angle.
+
+Turn the two angles yourself and watch the answer.
+
+<Lab id="arm-reach" title="Try it first: drive the two joints" note="An arm with 20 cm and 15 cm links standing upright on a table, with no limits on its joints. Set the angles, then press the button." />
+
+Each pair of angles gave one hand position. Working that position out from the angles is called **forward kinematics**. Kinematics is the study of motion and position without asking about the forces that cause it.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+An arm is a chain of rigid pieces joined so that they can move. Each rigid piece is a **link**. Each connection is a **joint**. The tool or gripper at the far end is the **end effector**; in these lessons it is simply called the hand.
+
+<Term name="End effector">The working end of an arm, such as a gripper or a tool.</Term>
+
+<Term name="Link">One rigid piece of a robot, between two joints or at its end.</Term>
+
+<Term name="Joint">The connection that lets one link move against another, such as a hinge.</Term>
+
+Our joints are hinges, which only rotate. Robotics books call them revolute joints. There are sliding joints too, but this arm has none. Its two links lie flat over the table and are L1 = 0.20 m and L2 = 0.15 m long, measured from joint centre to joint centre. Those lengths are fixed. Only the two angles change.
+
+The drawings in the first two parts show the arm lying flat over the table, seen from above. In the lab, and from Part 3 on wherever a table is something to hit, the same arm is stood upright: y is then height, and the line y = 0 is the table top. The arithmetic is the same either way.
+
+The base of the first link is the **shoulder**, at the origin. The joint between the links is the **elbow**. Now the important convention, which you should be able to draw from memory.
+
+<Walk n={1} src="forward-kinematics/angles" caption="How the two joint angles are measured." steps={[
+  { say: 'The arm seen from above, with x to the right and y up the page.', alt: 'A two link arm with open circles at the shoulder and elbow.' },
+  { say: 'θ1, the shoulder angle, is measured from the x axis to the first link. Anticlockwise is positive. Here it is 30 degrees.', alt: 'An arc at the shoulder between the table line and link 1.' },
+  { say: 'θ2, the elbow angle, is measured from the straight-on continuation of link 1 to link 2. Here it is 60 degrees.', alt: 'A dashed line continues link 1, with an arc up to link 2.' },
+  { say: 'So on the table, link 2 points at θ1 + θ2 = 90 degrees, straight up the page.', alt: 'A large arc at the elbow from a horizontal line to link 2.' },
+]} />
+
+The elbow angle is **relative**: it says how link 2 is bent compared with link 1. This matches the hardware, because the elbow motor is carried on the first link and can only sense its angle against that link. Turn the shoulder alone and θ2 stays the same, while link 2 still swings across the table.
+
+<Predict q="θ1 is 80 degrees and θ2 is −80 degrees. Which way does the second link point on the table?">
+
+**Along the x axis.** 80 + (−80) = 0. The negative elbow angle bends the second link clockwise from the first by exactly as much as the first was raised.
+
+</Predict>
+
+With θ2 = 0 the arm is straight. With θ2 = 180° the second link folds back along the first.
+
+<Example k="1.1" title="From the table angle back to the joint angle" problem="The first link is at 50 degrees from the x axis, and a protractor shows the second link at 20 degrees from the x axis. What is θ2?" steps={[{ do: 'Write the rule', math: 'table angle of link 2 = θ1 + θ2' }, { do: 'Solve for θ2', math: 'θ2 = 20° − 50° = −30°' }, { do: 'Read the sign', why: 'Negative means link 2 is bent clockwise from link 1.' }]} answer="θ2 = −30 degrees." />
+
+<Turn id="forward-kinematics:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Each link is a vector: an arrow with a known length and a known direction. You know from trigonometry how to turn those into components.
+
+The first link has length L1 and direction θ1, so the elbow is at
+
+(L1 cos θ1, L1 sin θ1)
+
+The second link has length L2 and direction θ1 + θ2. Add its vector to the elbow position to get the hand:
+
+x = L1 cos θ1 + L2 cos(θ1 + θ2)<br />
+y = L1 sin θ1 + L2 sin(θ1 + θ2)
+
+Those two lines are the forward kinematics of this arm.
+
+<Walk n={2} src="forward-kinematics/chain" caption="Two link vectors added tip to tail." steps={[
+  { say: 'Link 1: 0.20 m at 30 degrees. Its tip is the elbow, at (0.173, 0.100).', alt: 'An arrow from the shoulder up to the elbow.' },
+  { say: 'Link 2: 0.15 m at 90 degrees on the table, which is (0.000, 0.150). Start it at the elbow.', alt: 'A second arrow goes straight up from the elbow.' },
+  { say: 'The sum reaches from the shoulder to the hand: (0.173, 0.250).', alt: 'A dashed arrow from the shoulder to the hand.' },
+]} />
+
+<Predict q="A common slip is to use θ2 alone for the second link, not θ1 + θ2. With θ1 = 30 and θ2 = 60 degrees, where would that put the hand?">
+
+At (0.248, 0.230) instead of (0.173, 0.250), about **7.8 cm** wrong. The slip has no effect when θ1 is zero, so a test with the shoulder at zero cannot find it.
+
+</Predict>
+
+<Run file="forward-kinematics/01_hand.py" title="Five poses" />
+
+Read the rows against pictures in your head. At (0, 0) the arm lies straight along x and the hand is 0.35 m away. At (90, −90) the first link points up the page and the second points right. In the last row the elbow has a negative y: it is below the x axis, even though the hand is well above it.
+
+You will also see the sum written with rotation matrices: hand = R(θ1) (L1, 0) + R(θ1 + θ2) (L2, 0). It is the same arithmetic. Each link is described as lying along its own x axis, then turned into the table's directions, as in the rotation lesson.
+
+Forward kinematics has a comfortable property: **one set of angles gives exactly one hand position**. There is nothing to choose and nothing that can fail. The reverse question, from position to angles, is not like that, and it gets the next lesson.
+
+<Example k="2.1" title="One pose by hand" problem="Find the hand for θ1 = 90 degrees and θ2 = −30 degrees." steps={[{ do: 'Elbow: link 1 points straight up', math: '(0, 0.20)' }, { do: 'Direction of link 2', math: '90° − 30° = 60°' }, { do: 'Link 2 vector', math: '0.15 × (cos 60°, sin 60°) = (0.075, 0.130)' }, { do: 'Add', math: '(0.075, 0.330)' }]} answer="The hand is at (0.075, 0.330) m." />
+
+<Turn id="forward-kinematics:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Which places can the hand reach at all? The set of them is the arm's **reachable workspace**, often just called its workspace.
+
+<Term name="Reachable workspace">Every position the end of the arm can reach.</Term>
+
+Start with the distance from the shoulder. Turning the shoulder swings the whole arm as one rigid shape, so it cannot change how far away the hand is. **Only the elbow sets the distance.**
+
+To find it, measure along link 1. In that direction the hand is L1 + L2 cos θ2 from the shoulder, and sideways it is L2 sin θ2. Pythagoras gives
+
+r² = (L1 + L2 cos θ2)² + (L2 sin θ2)² = L1² + L2² + 2 L1 L2 cos θ2
+
+where r is the distance from shoulder to hand. To simplify, multiply out the brackets and use cos² θ + sin² θ = 1, which is Pythagoras on a circle of radius 1.
+
+<Walk n={3} src="forward-kinematics/reach" caption="Folding the elbow pulls the hand in. The shoulder stays at 45 degrees." steps={[
+  { say: 'θ2 = 0: the arm is straight and r = L1 + L2 = 0.35 m. This is as far as it gets.', alt: 'A straight arm touching a large dashed half circle.' },
+  { say: 'θ2 = 90 degrees: r = 0.25 m, the long side of a 20 by 15 right-angled triangle.', alt: 'The arm bent at a right angle, the hand inside the half circle.' },
+  { say: 'θ2 = 180 degrees: the second link lies on top of the first, folded back, and r = L1 − L2 = 0.05 m. It can come no closer.', alt: 'The second link lies back along the first, with a small dashed circle.' },
+]} />
+
+Sweep the shoulder through a full turn and the reachable points fill a flat ring: everything between 5 cm and 35 cm from the shoulder.
+
+<Predict q="Suppose the two links were the same length, 0.175 m each. The total reach is still 0.35 m. What happens to the hole in the middle of the ring?">
+
+**It closes.** The inner edge is L1 − L2, which is now zero: folded right back, the hand sits over the shoulder. On a real machine the two links would have to pass each other without colliding.
+
+</Predict>
+
+<Run file="forward-kinematics/02_reach.py" title="Distance, and sensitivity" />
+
+The last two lines answer a practical question. If one joint is off by one degree, how far does the hand miss? A shoulder error moves the whole 30 cm arm and costs 5.3 mm; an elbow error moves only the 15 cm link and costs 2.6 mm. Errors nearer the base matter more.
+
+Now stand the arm upright, as in the lab: it moves in a vertical plane, with the shoulder at table height and y pointing up. Everything with y below zero is solid wood, so about half of the ring is gone. Joint limits, the end stops that keep a real joint from turning all the way round, remove more.
+
+<Figure n={4} src="forward-kinematics/ring" alt="A ring with outer radius 0.35 metres and a small inner circle, cut in half by the table line." caption="The workspace of the model, and the half that a table takes away." />
+
+A hand inside the workspace is not enough. With θ1 = −10° and θ2 = 90°, the hand is 11 cm above the table and the elbow is 3.5 cm below it. Code that checks only the final point would command that pose. Check the elbow, and on a real arm the thickness of the links and the path taken between poses too.
+
+<Example k="3.1" title="How bent must the elbow be?" problem="Find r when θ2 = 120 degrees." steps={[{ do: 'Use the formula', math: 'r² = 0.04 + 0.0225 + 2 × 0.20 × 0.15 × cos 120°' }, { do: 'cos 120° is −0.5', math: 'r² = 0.0625 − 0.03 = 0.0325' }, { do: 'Take the square root', math: 'r = 0.180 m' }]} answer="0.180 m, matching the program." />
+
+<Turn id="forward-kinematics:t3" />
+
+</Part>
+
+<Part n={4} {...frontmatter.parts[3]}>
+
+Many arms have a third joint, a wrist, so that the tool can be tilted independently of where it is. The method does not change. Keep a running total of the angle, and add one vector per link:
+
+x = L1 cos θ1 + L2 cos(θ1 + θ2) + L3 cos(θ1 + θ2 + θ3)
+
+and the same with sines for y. The running total for the last link is the direction the tool points.
+
+<Walk n={5} src="forward-kinematics/three" caption="Adding a 5 cm third link." steps={[
+  { say: 'The arm as before, hand at (0.173, 0.250), with link 2 pointing at 90 degrees.', alt: 'The two link arm.' },
+  { say: 'Add a third link of 0.05 m with θ3 = −90 degrees. It points at 30 + 60 − 90 = 0 degrees.', alt: 'A short third link points to the right.' },
+  { say: 'Its tip is 5 cm to the right of the old hand: (0.223, 0.250).', alt: 'The same arm with the tip position noted.' },
+]} />
+
+<Predict q="On the three-link arm you turn only the elbow by 10 degrees. Which changes: the position of the tool tip, the direction the tool points, or both?">
+
+**Both.** θ2 is inside every running total after the elbow, so it moves the tip and also tilts the tool by 10 degrees. To keep the tool level, the wrist must turn by −10 degrees at the same time.
+
+</Predict>
+
+<Run file="forward-kinematics/03_chain.py" title="One loop for any number of links" />
+
+This loop works for any chain of hinges in one plane. Arms in three dimensions need matrices that turn and shift together, called homogeneous transforms.
+
+On hardware, the hardest part is often not the sum but the angles that go into it. A motor's zero is wherever it was built or mounted, which is rarely "link along x". Its positive direction may be clockwise. So code usually converts each reading first:
+
+joint angle = sign × (motor reading − reading at zero)
+
+where sign is +1 or −1. Find both values for each joint by posing the arm where you know the true angle, and write them down. Then compare the computed hand position with a ruler in several quite different poses. A model that agrees in one pose only may still have a sign or a zero wrong. No program here has been run on a physical arm.
+
+<Example k="4.1" title="Correcting a motor reading" problem="The elbow motor reads 150 degrees when the arm is straight, and its reading falls as the elbow bends anticlockwise. It now reads 105. What is θ2?" steps={[{ do: 'Subtract the zero reading', math: '105 − 150 = −45°' }, { do: 'Apply the sign', math: '−1 × −45° = +45°', why: 'The motor counts the opposite way to our convention.' }]} answer="θ2 = +45 degrees." />
+
+<Turn id="forward-kinematics:t4" />
+
+</Part>
+
+<Meet interview="“Write the forward kinematics of a planar two-link arm.” State your angle convention first, write the two lines, and mention that the workspace is a ring from L1 − L2 to L1 + L2." job="When you first drive a real arm from a model, support it, limit the motor torque and speed, and move one joint a few degrees at a time. Watch that the real joint turns the same way as the drawing. A wrong sign sends the arm the opposite way, possibly into the table.">
+
+Forward kinematics is used constantly, even by robots that are commanded by position. It turns encoder readings into "where is my hand now", checks a planned pose before it is sent, and provides the test for the reverse calculation in the next lesson.
+
+</Meet>

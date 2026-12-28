@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="70" width="130" height="56" rx="8"/>
+<text x="85.0" y="98.0" text-anchor="middle">sensor node</text>
+<text class="dim" x="85.0" y="115.0" text-anchor="middle">publisher</text>
+<rect class="soft" x="250" y="70" width="140" height="56" rx="8"/>
+<text x="320.0" y="98.0" text-anchor="middle">distance</text>
+<text class="dim" x="320.0" y="115.0" text-anchor="middle">topic</text>
+<line class="accent" x1="152.0" y1="98.0" x2="248.0" y2="98.0"/>
+<path class="accent" d="M241.0 101.8 L248.0 98.0 L241.0 94.2"/>
+<rect class="box" x="490" y="20" width="130" height="56" rx="8"/>
+<text x="555.0" y="48.0" text-anchor="middle">driver</text>
+<text class="dim" x="555.0" y="65.0" text-anchor="middle">subscriber</text>
+<line class="accent" x1="392.0" y1="90.0" x2="488.0" y2="48.0"/>
+<path class="accent" d="M483.1 54.3 L488.0 48.0 L480.0 47.3"/>
+<rect class="box" x="490" y="120" width="130" height="56" rx="8"/>
+<text x="555.0" y="148.0" text-anchor="middle">logger</text>
+<text class="dim" x="555.0" y="165.0" text-anchor="middle">subscriber</text>
+<line class="accent" x1="392.0" y1="106.0" x2="488.0" y2="148.0"/>
+<path class="accent" d="M480.0 148.7 L488.0 148.0 L483.1 141.7"/>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">a second joins; the publisher does not change</text>
+</svg>

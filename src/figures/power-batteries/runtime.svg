@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">60</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">120</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">180</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">240</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="119.1" y="294.0" text-anchor="middle">5</text>
+<text class="dim" x="182.2" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="245.3" y="294.0" text-anchor="middle">15</text>
+<text class="dim" x="308.4" y="294.0" text-anchor="middle">20</text>
+<text class="dim" x="371.6" y="294.0" text-anchor="middle">25</text>
+<text class="dim" x="434.7" y="294.0" text-anchor="middle">30</text>
+<text class="dim" x="497.8" y="294.0" text-anchor="middle">35</text>
+<text class="dim" x="560.9" y="294.0" text-anchor="middle">40</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">45</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">power drawn (W)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">minutes</text>
+<path class="accent" d="M125.4 45.1 L131.7 64.3 L138.0 80.6 L144.4 94.6 L150.7 106.7 L157.0 117.2 L163.3 126.6 L169.6 134.9 L175.9 142.3 L182.2 149.0 L188.5 155.0 L194.8 160.5 L201.2 165.6 L207.5 170.2 L213.8 174.4 L220.1 178.3 L226.4 181.9 L232.7 185.3 L239.0 188.4 L245.3 191.3 L251.6 194.1 L258.0 196.6 L264.3 199.0 L270.6 201.3 L276.9 203.4 L283.2 205.4 L289.5 207.3 L295.8 209.2 L302.1 210.9 L308.4 212.5 L314.8 214.0 L321.1 215.5 L327.4 216.9 L333.7 218.3 L340.0 219.6 L346.3 220.8 L352.6 222.0 L358.9 223.1 L365.2 224.2 L371.6 225.2 L377.9 226.2 L384.2 227.2 L390.5 228.1 L396.8 229.0 L403.1 229.8 L409.4 230.6 L415.7 231.4 L422.0 232.2 L428.4 232.9 L434.7 233.7 L441.0 234.4 L447.3 235.0 L453.6 235.7 L459.9 236.3 L466.2 236.9 L472.5 237.5 L478.8 238.1 L485.2 238.6 L491.5 239.2 L497.8 239.7 L504.1 240.2 L510.4 240.7 L516.7 241.2 L523.0 241.7 L529.3 242.1 L535.6 242.6 L542.0 243.0 L548.3 243.4 L554.6 243.8 L560.9 244.2 L567.2 244.6 L573.5 245.0 L579.8 245.4 L586.1 245.8 L592.4 246.1 L598.8 246.5 L605.1 246.8 L611.4 247.1 L617.7 247.5 L624.0 247.8"/>
+<circle class="fill-accent" cx="130.2" cy="60.1" r="5"/>
+<circle class="fill-accent" cx="344.5" cy="220.4" r="5"/>
+<text class="t-accent" x="144.4" y="60.4" text-anchor="start">waiting</text>
+<text class="t-accent" x="344.5" y="202.3" text-anchor="start">driving</text>
+</svg>

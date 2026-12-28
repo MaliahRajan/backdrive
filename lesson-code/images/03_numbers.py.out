@@ -1,0 +1,8 @@
+plain addition: [110 210   4]
+add, then clip: [110 210 255]
+exposure 0.5: [ 20  60  80 100]
+exposure 1.0: [ 40 120 160 200]
+exposure 2.0: [ 80 240 255 255]
+average of  1 shots: typical error 8.0
+average of  4 shots: typical error 4.0
+average of 16 shots: typical error 2.0

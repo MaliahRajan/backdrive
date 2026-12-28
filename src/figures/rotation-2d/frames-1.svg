@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="75.0" y1="300.0" x2="390.0" y2="300.0"/>
+<line class="axis" x1="120.0" y1="318.0" x2="120.0" y2="3.0"/>
+<line class="line" x1="120.0" y1="300.0" x2="275.9" y2="210.0"/>
+<line class="line" x1="275.9" y1="210.0" x2="275.9" y2="75.0"/>
+<circle class="box" cx="120.0" cy="300.0" r="6"/>
+<circle class="box" cx="275.9" cy="210.0" r="5"/>
+<circle class="fill-ink" cx="275.9" cy="75.0" r="5"/>
+<circle class="fill-accent" cx="230.9" cy="120.0" r="6"/>
+<text class="dim" x="218.9" y="124.0" text-anchor="end">mark</text>
+<text class="dim" x="410.0" y="40.0" text-anchor="start">the arm on the table</text>
+</svg>

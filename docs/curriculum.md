@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 25 of 173 lessons pass · 9 short drafts · 0 failing · 139 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 41 of 173 lessons pass · 7 short drafts · 0 failing · 125 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -18,9 +18,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Python from zero | `python-basics` | not started |
-| 2 | Functions and data in Python | `python-functions` | not started |
-| 3 | Python with NumPy | `python-numpy` | not started |
+| 1 | Python from zero | `python-basics` | passes |
+| 2 | Functions and data in Python | `python-functions` | passes |
+| 3 | Python with NumPy | `python-numpy` | passes |
 | 4 | Plotting and logs | `plotting-logs` | not started |
 | 5 | State machines | `state-machines` | not started |
 | 6 | Shell and Linux | `shell-linux` | not started |
@@ -33,11 +33,11 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Trigonometry for robots | `trigonometry` | not started |
-| 2 | Vectors | `vectors` | not started |
+| 1 | Trigonometry for robots | `trigonometry` | passes |
+| 2 | Vectors | `vectors` | passes |
 | 3 | Dot and cross products | `dot-cross` | not started |
 | 4 | Matrices | `matrices` | not started |
-| 5 | Rotation in 2D | `rotation-2d` | not started |
+| 5 | Rotation in 2D | `rotation-2d` | passes |
 | 6 | Rotation in 3D | `rotation-3d` | not started |
 | 7 | Quaternions | `quaternions` | not started |
 | 8 | Homogeneous transforms | `transforms` | not started |
@@ -50,10 +50,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Voltage and current | `voltage-current` | not started |
-| 2 | Power and batteries | `power-batteries` | not started |
+| 1 | Voltage and current | `voltage-current` | passes |
+| 2 | Power and batteries | `power-batteries` | passes |
 | 3 | Regulators | `regulators` | not started |
-| 4 | Fuses, switches and emergency stops | `power-safety` | not started |
+| 4 | Fuses, switches and emergency stops | `power-safety` | passes |
 | 5 | Choosing a robot computer | `robot-computers` | not started |
 | 6 | GPIO and PWM | `gpio-pwm` | not started |
 | 7 | Analogue signals and sampling | `analogue-signals` | not started |
@@ -98,8 +98,8 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 1 | Real-time loops | `realtime-loops` | not started |
 | 2 | Microcontroller firmware | `firmware` | not started |
 | 3 | Interrupts and timers | `interrupts-timers` | not started |
-| 4 | ROS 2 nodes | `ros2-nodes` | not started |
-| 5 | ROS 2 topics | `ros2-topics` | not started |
+| 4 | ROS 2 nodes | `ros2-nodes` | passes |
+| 5 | ROS 2 topics | `ros2-topics` | passes |
 | 6 | Services and actions | `ros2-services-actions` | not started |
 | 7 | Transforms in ROS 2 | `ros2-transforms` | not started |
 | 8 | Launch and parameters | `ros2-launch` | not started |
@@ -127,9 +127,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | # | Lesson | Slug | Status |
 |---|---|---|---|
 | 1 | Joints and degrees of freedom | `joints-dof` | not started |
-| 2 | Forward kinematics | `forward-kinematics` | not started |
+| 2 | Forward kinematics | `forward-kinematics` | passes |
 | 3 | Denavit-Hartenberg parameters | `dh-parameters` | not started |
-| 4 | Inverse kinematics by geometry | `inverse-geometry` | not started |
+| 4 | Inverse kinematics by geometry | `inverse-geometry` | passes |
 | 5 | The robot Jacobian | `jacobians` | not started |
 | 6 | Numerical inverse kinematics | `numerical-ik` | not started |
 | 7 | Singularities | `singularities` | not started |
@@ -194,8 +194,8 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Images as numbers | `images` | not started |
-| 2 | Filtering and colour | `opencv` | short draft |
+| 1 | Images as numbers | `images` | passes |
+| 2 | Filtering and colour | `opencv` | passes |
 | 3 | Edges and features | `edges-features` | not started |
 | 4 | The camera model | `camera-model` | not started |
 | 5 | Calibration | `calibration` | not started |
@@ -226,7 +226,7 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Simulation and timesteps | `mujoco` | short draft |
+| 1 | Simulation and timesteps | `mujoco` | passes |
 | 2 | Contacts in simulation | `sim-contacts` | not started |
 | 3 | GPU simulation | `gpu-simulation` | not started |
 | 4 | The reinforcement learning loop | `rl-loop` | not started |

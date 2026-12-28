@@ -1,0 +1,12 @@
+nothing sourced
+  std_msgs  -> not found
+  wall_bot  -> not found
+  turtlesim -> not found
+ROS sourced
+  std_msgs  -> /opt/ros
+  wall_bot  -> not found
+  turtlesim -> /opt/ros
+ROS, then workspace
+  std_msgs  -> /opt/ros
+  wall_bot  -> ~/ros2_ws/install
+  turtlesim -> ~/ros2_ws/install

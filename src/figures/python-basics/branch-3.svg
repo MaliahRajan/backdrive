@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="22.0" text-anchor="middle">gap_cm = 20</text>
+<rect class="box" x="130" y="40" width="180" height="40" rx="8"/>
+<text x="220.0" y="64.0" text-anchor="middle">gap_cm &lt;= 30 ?</text>
+<rect class="soft" x="420" y="40" width="130" height="40" rx="8"/>
+<text x="485.0" y="64.0" text-anchor="middle">speed 0</text>
+<line class="accent" x1="312.0" y1="60.0" x2="416.0" y2="60.0"/>
+<path class="accent" d="M409.0 63.8 L416.0 60.0 L409.0 56.2"/>
+<text class="t-accent" x="364.0" y="52.0" text-anchor="middle">yes</text>
+<line class="line" x1="220.0" y1="82.0" x2="220.0" y2="102.0"/>
+<path class="line" d="M216.2 95.0 L220.0 102.0 L223.8 95.0"/>
+<text class="dim" x="232.0" y="97.0" text-anchor="start">no</text>
+<rect class="box" x="130" y="104" width="180" height="40" rx="8"/>
+<text x="220.0" y="128.0" text-anchor="middle">gap_cm &lt;= 50 ?</text>
+<rect class="box" x="420" y="104" width="130" height="40" rx="8"/>
+<text x="485.0" y="128.0" text-anchor="middle">speed 10</text>
+<line class="line" x1="312.0" y1="124.0" x2="416.0" y2="124.0"/>
+<path class="line" d="M409.0 127.8 L416.0 124.0 L409.0 120.2"/>
+<text class="dim" x="364.0" y="116.0" text-anchor="middle">yes</text>
+<line class="line" x1="220.0" y1="146.0" x2="220.0" y2="166.0"/>
+<path class="line" d="M216.2 159.0 L220.0 166.0 L223.8 159.0"/>
+<text class="dim" x="232.0" y="161.0" text-anchor="start">no</text>
+<rect class="box" x="130" y="168" width="180" height="40" rx="8"/>
+<text x="220.0" y="192.0" text-anchor="middle">else</text>
+<rect class="box" x="420" y="168" width="130" height="40" rx="8"/>
+<text x="485.0" y="192.0" text-anchor="middle">speed 20</text>
+<line class="line" x1="312.0" y1="188.0" x2="416.0" y2="188.0"/>
+<path class="line" d="M409.0 191.8 L416.0 188.0 L409.0 184.2"/>
+</svg>

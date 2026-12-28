@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<text x="96.0" y="55.0" text-anchor="end">controller</text>
+<rect class="box" x="110" y="30" width="42" height="40" rx="4"/>
+<text x="131.0" y="55.0" text-anchor="middle">0</text>
+<rect class="box" x="156" y="30" width="42" height="40" rx="4"/>
+<text x="177.0" y="55.0" text-anchor="middle">1</text>
+<rect class="box" x="202" y="30" width="42" height="40" rx="4"/>
+<text x="223.0" y="55.0" text-anchor="middle">1</text>
+<rect class="box" x="248" y="30" width="42" height="40" rx="4"/>
+<text x="269.0" y="55.0" text-anchor="middle">0</text>
+<rect class="box" x="294" y="30" width="42" height="40" rx="4"/>
+<text x="315.0" y="55.0" text-anchor="middle">1</text>
+<rect class="box" x="340" y="30" width="42" height="40" rx="4"/>
+<text x="361.0" y="55.0" text-anchor="middle">0</text>
+<rect class="box" x="386" y="30" width="42" height="40" rx="4"/>
+<text x="407.0" y="55.0" text-anchor="middle">0</text>
+<rect class="soft" x="432" y="30" width="42" height="40" rx="4"/>
+<text x="453.0" y="55.0" text-anchor="middle">0</text>
+<text x="96.0" y="135.0" text-anchor="end">chip</text>
+<rect class="box" x="110" y="110" width="42" height="40" rx="4"/>
+<text x="131.0" y="135.0" text-anchor="middle">0</text>
+<rect class="box" x="156" y="110" width="42" height="40" rx="4"/>
+<text x="177.0" y="135.0" text-anchor="middle">1</text>
+<rect class="box" x="202" y="110" width="42" height="40" rx="4"/>
+<text x="223.0" y="135.0" text-anchor="middle">0</text>
+<rect class="box" x="248" y="110" width="42" height="40" rx="4"/>
+<text x="269.0" y="135.0" text-anchor="middle">1</text>
+<rect class="box" x="294" y="110" width="42" height="40" rx="4"/>
+<text x="315.0" y="135.0" text-anchor="middle">1</text>
+<rect class="box" x="340" y="110" width="42" height="40" rx="4"/>
+<text x="361.0" y="135.0" text-anchor="middle">0</text>
+<rect class="box" x="386" y="110" width="42" height="40" rx="4"/>
+<text x="407.0" y="135.0" text-anchor="middle">1</text>
+<rect class="soft" x="432" y="110" width="42" height="40" rx="4"/>
+<text x="453.0" y="135.0" text-anchor="middle">1</text>
+<text class="dim" x="320.0" y="165.0" text-anchor="middle">clocks so far: 1. shaded bits came from the other side</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="70.0" y1="30.0" x2="600.0" y2="30.0"/>
+<text class="dim" x="36.0" y="34.0" text-anchor="middle">3.3 V</text>
+<line class="line" x1="250.0" y1="30.0" x2="250.0" y2="45.0"/>
+<rect class="box" x="241" y="45" width="18" height="36" rx="3"/>
+<line class="line" x1="250.0" y1="81.0" x2="250.0" y2="100.0"/>
+<circle class="fill-ink" cx="250.0" cy="100.0" r="4"/>
+<line class="line" x1="285.0" y1="30.0" x2="285.0" y2="45.0"/>
+<rect class="box" x="276" y="45" width="18" height="36" rx="3"/>
+<line class="line" x1="285.0" y1="81.0" x2="285.0" y2="140.0"/>
+<circle class="fill-ink" cx="285.0" cy="140.0" r="4"/>
+<line class="accent" x1="70.0" y1="100.0" x2="600.0" y2="100.0"/>
+<line class="second" x1="70.0" y1="140.0" x2="600.0" y2="140.0"/>
+<text x="40.0" y="104.0" text-anchor="middle">SDA</text>
+<text x="40.0" y="144.0" text-anchor="middle">SCL</text>
+<rect class="box" x="100" y="190" width="120" height="50" rx="8"/>
+<text x="160.0" y="215.0" text-anchor="middle">controller</text>
+<text class="dim" x="160.0" y="232.0" text-anchor="middle">starts</text>
+<line class="line" x1="140.0" y1="100.0" x2="140.0" y2="190.0"/>
+<line class="line" x1="180.0" y1="140.0" x2="180.0" y2="190.0"/>
+<circle class="fill-ink" cx="140.0" cy="100.0" r="3"/>
+<circle class="fill-ink" cx="180.0" cy="140.0" r="3"/>
+<rect class="box" x="290" y="190" width="120" height="50" rx="8"/>
+<text x="350.0" y="215.0" text-anchor="middle">IMU</text>
+<text class="dim" x="350.0" y="232.0" text-anchor="middle">address 0x6A</text>
+<line class="line" x1="330.0" y1="100.0" x2="330.0" y2="190.0"/>
+<line class="line" x1="370.0" y1="140.0" x2="370.0" y2="190.0"/>
+<circle class="fill-ink" cx="330.0" cy="100.0" r="3"/>
+<circle class="fill-ink" cx="370.0" cy="140.0" r="3"/>
+<rect class="box" x="470" y="190" width="120" height="50" rx="8"/>
+<text x="530.0" y="215.0" text-anchor="middle">audio chip</text>
+<text class="dim" x="530.0" y="232.0" text-anchor="middle">address 0x18</text>
+<line class="line" x1="510.0" y1="100.0" x2="510.0" y2="190.0"/>
+<line class="line" x1="550.0" y1="140.0" x2="550.0" y2="190.0"/>
+<circle class="fill-ink" cx="510.0" cy="100.0" r="3"/>
+<circle class="fill-ink" cx="550.0" cy="140.0" r="3"/>
+<text class="dim" x="310.0" y="66.0" text-anchor="start">pull-up resistors</text>
+</svg>

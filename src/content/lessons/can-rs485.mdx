@@ -1,0 +1,181 @@
+---
+full: true
+title: "CAN and"
+em: "RS-485"
+summary: "Long wires beside motors pick up noise. Send each signal as the gap between two wires, then decide who may speak."
+minutes: 40
+parts:
+  - { title: "A signal as a difference", goal: "Explain why a pair of wires shrugs off noise that ruins a single wire." }
+  - { title: "RS-485: one pair, taking turns", goal: "Wire and terminate a shared pair, and avoid two drivers talking at once." }
+  - { title: "CAN: the bus decides who speaks", goal: "Predict which message wins when several start together, and whether the bus is fast enough." }
+remember:
+  - "A receiver on a differential pair reads the difference, so noise that hits both wires alike cancels."
+  - "Put a 120 Ω terminating resistor at each of the two ends of the cable, and nowhere else."
+  - "On RS-485 your software or hardware must arrange who talks. On CAN the lower identifier wins."
+  - "Run a ground wire along with the pair, and count the time your messages take."
+recap:
+  - { head: "Differential pair", points: ["Two wires, opposite signals", "Twisted, so noise hits both", "Ground still connected"] }
+  - { head: "RS-485", points: ["Electrical standard only", "One driver at a time", "Protocol chosen separately"] }
+  - { head: "CAN", points: ["Frames with identifiers", "Lower identifier wins", "Errors counted, bad nodes drop off"] }
+glossary:
+  - { term: "Differential signalling", def: "Sending a signal as the voltage difference between two wires driven in opposite directions." }
+  - { term: "Transceiver", def: "A chip that turns a controller’s one-wire logic signals into the signals on a cable, and back." }
+  - { term: "Termination resistor", def: "A resistor across the two wires at an end of a cable, which soaks up the signal so that it does not bounce back." }
+  - { term: "Arbitration", def: "The rule that settles which node goes on sending when several start at the same moment." }
+tryIt:
+  need: ["Python 3, no extra packages", "The two programs shown on this page"]
+  look: ["In 01_noise.py, raise the twisted pair's mismatch until errors appear at 6 V", "In 02_arbitrate.py, change the identifiers and predict the order before running it"]
+watch:
+  - { title: "Yes you CAN ! Understanding  the CAN BUS   Part 2 -  Electrical Signals", url: "https://www.youtube.com/watch?v=-yFOuBAFBGQ", by: "D3Sshooter", note: "About the electrical signals on a CAN bus. Not checked line by line against this page." }
+links:
+  - { title: "Arduino: sending data between two MKR 485 shields", url: "https://docs.arduino.cc/tutorials/mkr-485-shield/mkr-485-communication/", note: "Differential signals, speed against distance, termination, half duplex and the shared reference wire." }
+  - { title: "Linux kernel: SocketCAN", url: "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/networking/can.rst", note: "How Linux handles CAN: identifiers, bit rates, termination and bus-off." }
+  - { title: "Espressif ESP-IDF: the TWAI (CAN) driver", url: "https://raw.githubusercontent.com/espressif/esp-idf/v5.1/docs/en/api-reference/peripherals/twai.rst", note: "A short summary of the protocol: dominant and recessive bits, arbitration, acknowledgement and error counters." }
+  - { title: "Linux kernel: RS-485 serial ports", url: "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/driver-api/serial/serial-rs485.rst", note: "How a serial port can switch an RS-485 driver on and off by itself." }
+  - { title: "can-utils: command line tools for CAN", url: "https://raw.githubusercontent.com/linux-can/can-utils/master/README.md", note: "candump, cansend and friends, used at the end of this page." }
+---
+
+The sensor on your robot's bench worked perfectly on 10 cm of wire. Now the same kind of signal has to travel along a metre of cable, through an arm, beside wires carrying motor current that switches on and off thousands of times a second. The motor wires act on their neighbours like small radio transmitters. Some of their changes appear on your signal wire as **noise**: voltage you did not send.
+
+Before the explanation, try to get 24 bits through.
+
+<Lab id="bus-diff" title="Try it first: send bits through noise" note="A made-up, repeatable noise pattern. The mismatch figures for the two kinds of pair are invented to show the effect, not measured." />
+
+One wire failed once the noise grew large. Two wires survived, provided they stayed close together. This lesson is about why, and about the two systems built on that idea which you will meet on robots: **RS-485** and **CAN**.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+On the wires you met in [I2C, SPI and UART](/lessons/serial-buses), a bit is a voltage measured against ground. A receiver with a 3.3 V signal might call anything above about half of that a 1. Add 2 V of noise in the wrong direction and a 0 looks like a 1.
+
+Now use two signal wires, called A and B. To send a 1, the sender puts A high and B low. To send a 0, it swaps them. The receiver ignores what either wire is doing on its own and looks only at **A minus B**: positive is a 1, negative is a 0. This is **differential signalling**.
+
+<Term name="Differential signalling">Sending a signal as the voltage difference between two wires driven in opposite directions.</Term>
+
+Noise from outside, if it reaches both wires equally, raises both by the same amount. Subtract one from the other and it vanishes.
+
+<Walk n={1} src="can-rs485/pair" caption="Eight bits on a pair, with a burst of noise in the middle. The wire B trace is orange." steps={[
+  { say: 'The sender drives A and B in opposite directions.', alt: 'Two square waves that mirror each other.' },
+  { say: 'A burst of noise bends both traces the same way at the same time.', alt: 'Both traces carry the same wobble in the middle.' },
+  { say: 'The receiver subtracts B from A. The wobble is identical on both, so it cancels.', alt: 'A third trace, the difference, is a clean square wave.' },
+  { say: 'The sign of the difference gives back the eight bits.', alt: 'The bits 1, 0, 1, 1, 0, 1, 0, 0 are written below the clean trace.' },
+]} />
+
+The catch is the word **equally**. If one wire runs nearer the motor cable than the other, it picks up more, and the difference keeps the extra. **Twisting** the two wires together solves most of this. Each wire takes turns being nearer the source, so both collect almost the same amount.
+
+<Predict q="The noise is 4 V. Which arrives intact: one signal wire, two wires run separately through the arm, or a twisted pair?">
+
+In the lesson's model only the **twisted pair**. The single wire makes 10 errors in 24 bits and the separated pair 4. The program below shows the whole table. Real figures depend on the cable and its route, but the order is the same.
+
+</Predict>
+
+<Run file="can-rs485/01_noise.py" title="Noise against three kinds of wiring" />
+
+<Example k="1.1" title="What the receiver sees" problem="A sends 3.0 V and B sends 1.0 V for a 1. A burst adds 2.5 V to A and 2.4 V to B. What does the receiver measure?" steps={[{ do: "Voltages with noise", math: "A = 5.5 V, B = 3.4 V" }, { do: "Subtract", math: "5.5 − 3.4 = 2.1 V" }, { do: "Compare with the clean difference", math: "3.0 − 1.0 = 2.0 V", why: "Only the 0.1 V by which the noise differed got through." }]} answer="+2.1 V, clearly a 1, although each wire on its own moved by more than the signal." />
+
+A transceiver has limits. It tolerates noise shared by both wires only within a voltage range given in its datasheet, measured against its own ground. So the two ends must not drift far apart, and you should run a **ground wire** (a common reference) along with the pair. "Differential" does not mean "needs no ground".
+
+<Turn id="can-rs485:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A computer's pins cannot drive such a pair directly. Between them sits a **transceiver** (transmitter and receiver in one chip).
+
+Never wire a bus wire (CAN_H, CAN_L, A or B) to a computer pin. Check what voltage your transceiver's receive output gives: many modules run from 5 V, and a Raspberry Pi pin only takes 3.3 V. Choose a 3.3 V transceiver or add a level shifter, and wire it with the power off.
+
+<Term name="Transceiver">A chip that turns a controller’s one-wire logic signals into the signals on a cable, and back.</Term>
+
+<Figure n={2} src="can-rs485/transceiver" alt="A computer connected by a transmit and a receive wire to a transceiver, which connects to a pair of bus wires." caption="The same arrangement serves CAN, shown here, and RS-485. The chips differ." />
+
+**RS-485** is a standard for the electrical side only. It says how the pair is driven and read, and nothing about what the bytes mean. On top you choose a **protocol**, an agreed format for messages: industrial devices often use one called Modbus, and some smart servos run their own over RS-485. The bytes usually come from a UART, so both ends still need the same baud rate. Its reach is good: the Arduino tutorial linked below gives up to 10 million bits a second over about 15 m, or about 100,000 over 1200 m.
+
+The usual RS-485 wiring is **half duplex**: there is one pair, so the devices take turns. If two drive it at once, their signals fight and neither message survives. A common design has one controller that asks, while every other device only answers when its own address is named.
+
+Fast edges travelling down a cable also bounce off an open end and come back to disturb later bits. A **termination resistor** across A and B, about 120 Ω to match the usual cable, absorbs them.
+
+<Term name="Termination resistor">A resistor across the two wires at an end of a cable, which soaks up the signal so that it does not bounce back.</Term>
+
+<Figure n={3} src="can-rs485/bus485" alt="A long pair of wires with a 120 ohm resistor across each end and three devices connected along it." caption="A terminator at each of the two physical ends. Devices in the middle have none. Keep the branches to each device short." />
+
+<Predict q="With the power off, you measure the resistance between A and B on a finished cable. Each end has a 120 Ω terminator. What should the meter show?">
+
+About **60 Ω**, because two 120 Ω resistors side by side halve. A reading near 120 Ω means one terminator is missing, and about 40 Ω means there are three. The transceivers add little to this.
+
+</Predict>
+
+Measure only with every supply off, using the meter's ohms setting. It is a quick test that finds a great share of wiring mistakes before they cost you an evening.
+
+The other difficulty is handing the pair over. The sender's transceiver has an **enable** pin that switches its driver on. It must be on for the whole message and off again before the reply begins. Some serial ports and Linux drivers switch it automatically, and some boards derive it from the transmit signal. Otherwise your program must do it, and timing matters.
+
+<Walk n={4} src="can-rs485/turn" caption="Handing the pair from computer to device." steps={[
+  { say: 'The computer enables its driver and sends a request.', alt: 'A request block on the computer’s line.' },
+  { say: 'As the last bit leaves, it must switch its driver off.', alt: 'The request block ends.' },
+  { say: 'The device waits a moment, enables its own driver and replies.', alt: 'A reply block on the device’s line, after a short gap.' },
+  { say: 'A program that lets go late is still driving when the reply arrives. The first bytes are destroyed.', alt: 'The computer is still driving while the reply starts, marked collision.' },
+]} />
+
+<Example k="2.1" title="A late release" problem="An RS-485 link runs at 1,000,000 baud with 10 bits per byte. A device replies 20 µs after the request ends. Your program switches its driver off 500 µs after the request ends. How much of the reply is damaged?" steps={[{ do: "Time for one byte", math: "10 ÷ 1000000 = 10 µs" }, { do: "Time the two overlap", math: "500 − 20 = 480 µs" }, { do: "Bytes sent during the overlap", math: "480 ÷ 10 = 48" }]} answer="Up to the first 48 bytes, which is more than a typical short reply. The reply is lost entirely." />
+
+That failure looks like a dead device. So when a half-duplex device never answers, check the timing of the enable signal, then the baud rate and address, then whether A and B are swapped. Makers do not all label A and B the same way, so follow each datasheet.
+
+<Turn id="can-rs485:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+**CAN**, the controller area network, was designed for cars, where many small computers share one cable and none is in charge. It also uses a twisted pair with a terminator at each end, with wires named CAN_H and CAN_L. Unlike RS-485, CAN specifies the messages too.
+
+Every message is a **frame**. It begins with an **identifier** of 11 bits (or 29 in the extended form) and carries up to 8 data bytes. The identifier does not name a receiver. It says what the message is, such as "left wheel speed", and every node hears every frame and keeps those it cares about. A **node** is any device on the bus. A newer variant, CAN FD, carries more data and sends it faster.
+
+<Figure n={5} src="can-rs485/frame" alt="The fields of a CAN data frame in order: start, identifier, length, data, check, acknowledge and end." caption="Any node that received the frame correctly marks the ACK slot. A node alone on a bus gets no acknowledgement and reports errors." />
+
+The clever part is what happens when two nodes start together. A CAN bus has two states that are not equals. A node sending a **dominant** bit, a 0, actively drives the pair apart. A node sending a **recessive** bit, a 1, leaves it alone. So if any node sends 0, the bus reads 0. CAN does not follow the plus and minus rule of Part 1: for a 0 it pulls the wires apart, and for a 1 it lets them sit at almost the same voltage.
+
+Each node sends its identifier one bit at a time and listens to the bus as it goes. A node that sent 1 and hears 0 knows that someone else has a smaller number. It stops at once and waits. This is **arbitration**, and the winner's frame is not damaged at all.
+
+<Term name="Arbitration">The rule that settles which node goes on sending when several start at the same moment.</Term>
+
+Identifiers are usually written in **hexadecimal**, base 16, marked 0x: 0x101 is 1 × 256 + 0 × 16 + 1 = 257. The pictures and the lab show the eleven bits.
+
+<Walk n={6} src="can-rs485/race" caption="Three nodes start together with the identifiers of the program below. A shaded box marks the bit where a node gives up; dots mean it is silent." steps={[
+  { say: 'Bit 1: the battery monitor sends 1, the bus shows 0. It drops out.', alt: 'One column of bits with the battery row shaded.' },
+  { say: 'Bit 2: the two wheels agree, and carry on.', alt: 'Two columns of bits.' },
+  { say: 'Up to bit 10 the two wheel identifiers are the same, so neither knows of the other.', alt: 'Ten columns of bits.' },
+  { say: 'Bit 11: the left wheel sends 1 and hears 0. It drops out, and the right wheel continues with its frame.', alt: 'Eleven columns with the left row shaded in the last one.' },
+]} />
+
+<Predict q="A robot has an emergency message and a temperature message. Which should get the smaller identifier?">
+
+The **emergency** message. The lower identifier wins arbitration, so it goes ahead of anything else waiting. It still has to wait for a frame already on the bus to finish.
+
+</Predict>
+
+Now choose identifiers yourself.
+
+<Lab id="bus-arb" title="Three nodes start at once" note="Arbitration on the 11-bit identifier only. A real frame goes on with length, data and checks." />
+
+<Run file="can-rs485/02_arbitrate.py" title="Who gets the bus" />
+
+CAN also looks after its own health. Frames carry a check value, and each node counts errors. A node whose sending error count passes a limit goes **bus-off** and stays silent until it is restarted, so that one faulty part cannot jam the rest. All nodes must be set to the same bit rate, at most 1 million bits a second in classic CAN, and faster bit rates allow only shorter cables.
+
+<Example k="3.1" title="Does it fit in the loop?" problem="Twelve motors on one CAN bus at 1 Mbit/s each receive one command frame and return one reply frame every control cycle of 1 ms. Assume 130 bit times per frame. Can the bus do it?" steps={[{ do: "Count frames per cycle", math: "12 × 2 = 24" }, { do: "Count bit times", math: "24 × 130 = 3120" }, { do: "Turn into time", math: "3120 ÷ 1000000 = 3.12 ms", why: "A millionth of a second for each bit." }]} answer="No. It needs about three times the cycle. Use several buses, say four with three motors each (0.78 ms), or a slower control cycle." />
+
+So on a legged robot you will often see one CAN bus for each leg. CAN suits motor drives that must share a cable and report faults. RS-485 suits a simple chain where one computer asks and the devices answer. SPI or I²C stay the choice for chips a few centimetres apart.
+
+<Turn id="can-rs485:t3" />
+
+</Part>
+
+<Meet interview="“Your CAN bus works with two nodes on the bench and throws errors on the robot. What do you check?” Termination of exactly two ends, measured with power off; the same bit rate everywhere; a ground reference; twisted pair and short branches; and where the cable runs compared with motor wires." job="To practise without hardware, Linux offers a virtual CAN bus. The commands below create one, listen on it and send a frame: run the last line in a second terminal. They change your computer’s network settings until the next restart and need sudo. Install can-utils first. On Windows use a Linux computer: WSL may not include the virtual CAN module. Not run for this course.">
+
+```bash
+sudo apt install can-utils
+sudo ip link add dev vcan0 type vcan
+sudo ip link set vcan0 up
+candump vcan0
+cansend vcan0 123#11223344
+```
+
+</Meet>

@@ -1,0 +1,5 @@
+one lithium cell   3.7 V: too low for Robot HAT power input
+5 V supply         5.0 V: fits both
+2 cells, full      8.4 V: too high for XL330-M288 servo
+3 cells, full     12.6 V: too high for XL330-M288 servo
+36 V supply       36.0 V: too high for Robot HAT power input; too high for XL330-M288 servo

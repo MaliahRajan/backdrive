@@ -19,4 +19,6 @@ git clone https://github.com/pollen-robotics/elec_RPI_Robot_HAT
 4. On the servo sheet, find the chips that switch the direction of the data line.
 5. Write one paragraph per sheet in your own words.
 
+**Before you connect power:** the board has no protection against a reversed supply. Check that your lead has ground on pin 1 and plus on pin 2, and fit the HAT with all power off.
+
 If you have the board and a Pi Zero 2 W: unplug the servos and check the supply voltage (the servo connectors carry it unregulated, and XL330 servos take 3.7 to 6 V). Power the board and check that the Pi starts, then add the sensor, one servo and audio, one at a time, with the power off while you connect. The README covers only the audio setup.

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="82" y="108" width="46" height="26" rx="4"/>
+<text x="105.0" y="126.0" text-anchor="middle">0</text>
+<text class="dim" x="105.0" y="152.0" text-anchor="middle">start</text>
+<line class="accent" x1="80.0" y1="40.0" x2="80.0" y2="88.0"/>
+<path class="accent" d="M80.0 88.0 L130.0 88.0"/>
+<path class="accent" d="M30.0 40.0 L80.0 40.0"/>
+<text class="dim" x="20.0" y="34.0" text-anchor="start">3.3 V</text>
+<text class="dim" x="20.0" y="92.0" text-anchor="start">0 V</text>
+</svg>

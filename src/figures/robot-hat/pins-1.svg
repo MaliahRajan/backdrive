@@ -1,0 +1,62 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="26" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="45.0" y="64.0" text-anchor="middle">0</text>
+<rect class="box" x="69" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="88.0" y="64.0" text-anchor="middle">1</text>
+<rect class="soft" x="112" y="40" width="38" height="38" rx="4"/>
+<text x="131.0" y="64.0" text-anchor="middle">2</text>
+<circle class="fill-accent" cx="131.0" cy="86.0" r="3"/>
+<rect class="soft" x="155" y="40" width="38" height="38" rx="4"/>
+<text x="174.0" y="64.0" text-anchor="middle">3</text>
+<circle class="fill-accent" cx="174.0" cy="86.0" r="3"/>
+<rect class="box" x="198" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="217.0" y="64.0" text-anchor="middle">4</text>
+<rect class="box" x="241" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="260.0" y="64.0" text-anchor="middle">5</text>
+<rect class="box" x="284" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="303.0" y="64.0" text-anchor="middle">6</text>
+<rect class="box" x="327" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="346.0" y="64.0" text-anchor="middle">7</text>
+<rect class="box" x="370" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="389.0" y="64.0" text-anchor="middle">8</text>
+<rect class="box" x="413" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="432.0" y="64.0" text-anchor="middle">9</text>
+<rect class="box" x="456" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="475.0" y="64.0" text-anchor="middle">10</text>
+<rect class="box" x="499" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="518.0" y="64.0" text-anchor="middle">11</text>
+<rect class="box" x="542" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="561.0" y="64.0" text-anchor="middle">12</text>
+<rect class="box" x="585" y="40" width="38" height="38" rx="4"/>
+<text class="dim" x="604.0" y="64.0" text-anchor="middle">13</text>
+<rect class="box" x="26" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="45.0" y="124.0" text-anchor="middle">14</text>
+<rect class="box" x="69" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="88.0" y="124.0" text-anchor="middle">15</text>
+<rect class="box" x="112" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="131.0" y="124.0" text-anchor="middle">16</text>
+<rect class="box" x="155" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="174.0" y="124.0" text-anchor="middle">17</text>
+<rect class="box" x="198" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="217.0" y="124.0" text-anchor="middle">18</text>
+<rect class="box" x="241" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="260.0" y="124.0" text-anchor="middle">19</text>
+<rect class="box" x="284" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="303.0" y="124.0" text-anchor="middle">20</text>
+<rect class="box" x="327" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="346.0" y="124.0" text-anchor="middle">21</text>
+<rect class="box" x="370" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="389.0" y="124.0" text-anchor="middle">22</text>
+<rect class="box" x="413" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="432.0" y="124.0" text-anchor="middle">23</text>
+<rect class="box" x="456" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="475.0" y="124.0" text-anchor="middle">24</text>
+<rect class="box" x="499" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="518.0" y="124.0" text-anchor="middle">25</text>
+<rect class="box" x="542" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="561.0" y="124.0" text-anchor="middle">26</text>
+<rect class="box" x="585" y="100" width="38" height="38" rx="4"/>
+<text class="dim" x="604.0" y="124.0" text-anchor="middle">27</text>
+<text class="dim" x="320.0" y="22.0" text-anchor="middle">GPIO numbers. shaded now: I²C sensors and audio</text>
+<text class="dim" x="320.0" y="176.0" text-anchor="middle">a dot marks a pin that is taken</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="30" y="40" width="150" height="70" rx="8"/>
+<text x="105.0" y="79.0" text-anchor="middle">computer</text>
+<rect class="box" x="460" y="40" width="150" height="70" rx="8"/>
+<text x="535.0" y="79.0" text-anchor="middle">sensor board</text>
+<line class="accent" x1="180.0" y1="60.0" x2="460.0" y2="60.0"/>
+<text class="t-accent" x="320.0" y="50.0" text-anchor="middle">signal</text>
+<line class="line" x1="180.0" y1="95.0" x2="460.0" y2="95.0"/>
+<text class="dim" x="320.0" y="116.0" text-anchor="middle">ground wire</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="30" width="60" height="56" rx="8"/>
+<text x="50.0" y="58.0" text-anchor="middle">start</text>
+<text class="dim" x="50.0" y="75.0" text-anchor="middle">1 bit</text>
+<rect class="soft" x="80" y="30" width="130" height="56" rx="8"/>
+<text x="145.0" y="58.0" text-anchor="middle">identifier</text>
+<text class="dim" x="145.0" y="75.0" text-anchor="middle">11 or 29 bits</text>
+<rect class="box" x="210" y="30" width="80" height="56" rx="8"/>
+<text x="250.0" y="58.0" text-anchor="middle">length</text>
+<text class="dim" x="250.0" y="75.0" text-anchor="middle">0 to 8</text>
+<rect class="box" x="290" y="30" width="150" height="56" rx="8"/>
+<text x="365.0" y="58.0" text-anchor="middle">data</text>
+<text class="dim" x="365.0" y="75.0" text-anchor="middle">0 to 8 bytes</text>
+<rect class="box" x="440" y="30" width="70" height="56" rx="8"/>
+<text x="475.0" y="58.0" text-anchor="middle">check</text>
+<text class="dim" x="475.0" y="75.0" text-anchor="middle">CRC</text>
+<rect class="soft" x="510" y="30" width="60" height="56" rx="8"/>
+<text x="540.0" y="58.0" text-anchor="middle">ACK</text>
+<text class="dim" x="540.0" y="75.0" text-anchor="middle">others</text>
+<rect class="box" x="570" y="30" width="50" height="56" rx="8"/>
+<text x="595.0" y="62.0" text-anchor="middle">end</text>
+<text class="dim" x="320.0" y="112.0" text-anchor="middle">one CAN data frame, simplified and not to scale</text>
+</svg>

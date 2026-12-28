@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<path class="accent" d="M"/>
+<path class="accent" d="M30.0 40.0 L80.0 40.0"/>
+<path class="accent" d="M80.0 40.0 L600.0 40.0"/>
+<text class="dim" x="20.0" y="34.0" text-anchor="start">3.3 V</text>
+<text class="dim" x="20.0" y="92.0" text-anchor="start">0 V</text>
+</svg>

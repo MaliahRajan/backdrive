@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="12" y="40" width="84" height="56" rx="8"/>
+<text x="54.0" y="68.0" text-anchor="middle">start</text>
+<text class="dim" x="54.0" y="85.0" text-anchor="middle">SDA falls</text>
+<text class="dim" x="320.0" y="22.0" text-anchor="middle">shaded: the chip pulls SDA low. plain: the controller drives</text>
+</svg>

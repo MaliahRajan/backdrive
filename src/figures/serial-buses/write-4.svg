@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="12" y="40" width="84" height="56" rx="8"/>
+<text x="54.0" y="68.0" text-anchor="middle">start</text>
+<text class="dim" x="54.0" y="85.0" text-anchor="middle">SDA falls</text>
+<rect class="box" x="100" y="40" width="84" height="56" rx="8"/>
+<text x="142.0" y="68.0" text-anchor="middle">address</text>
+<text class="dim" x="142.0" y="85.0" text-anchor="middle">7 bits</text>
+<rect class="box" x="188" y="40" width="84" height="56" rx="8"/>
+<text x="230.0" y="68.0" text-anchor="middle">W</text>
+<text class="dim" x="230.0" y="85.0" text-anchor="middle">write</text>
+<rect class="soft" x="276" y="40" width="84" height="56" rx="8"/>
+<text x="318.0" y="68.0" text-anchor="middle">ACK</text>
+<text class="dim" x="318.0" y="85.0" text-anchor="middle">“here”</text>
+<rect class="box" x="364" y="40" width="84" height="56" rx="8"/>
+<text x="406.0" y="68.0" text-anchor="middle">data</text>
+<text class="dim" x="406.0" y="85.0" text-anchor="middle">8 bits</text>
+<rect class="soft" x="452" y="40" width="84" height="56" rx="8"/>
+<text x="494.0" y="68.0" text-anchor="middle">ACK</text>
+<text class="dim" x="494.0" y="85.0" text-anchor="middle">“got it”</text>
+<rect class="box" x="540" y="40" width="84" height="56" rx="8"/>
+<text x="582.0" y="68.0" text-anchor="middle">stop</text>
+<text class="dim" x="582.0" y="85.0" text-anchor="middle">SDA rises</text>
+<text class="dim" x="320.0" y="22.0" text-anchor="middle">shaded: the chip pulls SDA low. plain: the controller drives</text>
+</svg>

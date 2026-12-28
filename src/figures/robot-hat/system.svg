@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="245" y="105" width="150" height="70" rx="8"/>
+<text x="320.0" y="140.0" text-anchor="middle">Robot HAT</text>
+<text class="dim" x="320.0" y="157.0" text-anchor="middle">one add-on board</text>
+<rect class="box" x="20" y="30" width="150" height="56" rx="8"/>
+<text x="95.0" y="58.0" text-anchor="middle">battery</text>
+<text class="dim" x="95.0" y="75.0" text-anchor="middle">motor connector</text>
+<rect class="box" x="470" y="30" width="150" height="56" rx="8"/>
+<text x="545.0" y="58.0" text-anchor="middle">computer</text>
+<text class="dim" x="545.0" y="75.0" text-anchor="middle">Raspberry Pi</text>
+<rect class="box" x="20" y="210" width="150" height="56" rx="8"/>
+<text x="95.0" y="238.0" text-anchor="middle">servo chain</text>
+<text class="dim" x="95.0" y="255.0" text-anchor="middle">one data wire</text>
+<rect class="box" x="245" y="220" width="150" height="56" rx="8"/>
+<text x="320.0" y="248.0" text-anchor="middle">motion sensor</text>
+<text class="dim" x="320.0" y="265.0" text-anchor="middle">I²C</text>
+<rect class="box" x="470" y="210" width="150" height="56" rx="8"/>
+<text x="545.0" y="238.0" text-anchor="middle">sound</text>
+<text class="dim" x="545.0" y="255.0" text-anchor="middle">I²S</text>
+<line class="accent" x1="170.0" y1="62.0" x2="245.0" y2="118.0"/>
+<path class="accent" d="M237.1 116.9 L245.0 118.0 L241.7 110.7"/>
+<line class="accent" x1="395.0" y1="118.0" x2="470.0" y2="62.0"/>
+<path class="accent" d="M466.7 69.3 L470.0 62.0 L462.1 63.1"/>
+<line class="line" x1="245.0" y1="160.0" x2="170.0" y2="228.0"/>
+<line class="line" x1="320.0" y1="175.0" x2="320.0" y2="220.0"/>
+<line class="line" x1="395.0" y1="160.0" x2="470.0" y2="228.0"/>
+<text class="dim" x="320.0" y="40.0" text-anchor="middle">blue arrows carry power</text>
+</svg>

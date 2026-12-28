@@ -1,0 +1,10 @@
+start:   controller 10110100   chip 00101101
+clock 1: controller 01101000   chip 01011011
+clock 2: controller 11010000   chip 10110110
+clock 3: controller 10100001   chip 01101101
+clock 4: controller 01000010   chip 11011011
+clock 5: controller 10000101   chip 10110110
+clock 6: controller 00001011   chip 01101101
+clock 7: controller 00010110   chip 11011010
+clock 8: controller 00101101   chip 10110100
+after 8 clocks the two bytes have changed places: 0x2d and 0xb4

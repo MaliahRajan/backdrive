@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 78 of 173 lessons pass · 7 short drafts · 0 failing · 88 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 82 of 173 lessons pass · 5 short drafts · 0 failing · 86 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -57,10 +57,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 5 | Choosing a robot computer | `robot-computers` | passes |
 | 6 | GPIO and PWM | `gpio-pwm` | passes |
 | 7 | Analogue signals and sampling | `analogue-signals` | passes |
-| 8 | I2C, SPI and UART | `serial-buses` | not started |
-| 9 | CAN and RS-485 | `can-rs485` | not started |
-| 10 | Board design with KiCad | `kicad` | short draft |
-| 11 | Wiring the robot computer | `robot-hat` | short draft |
+| 8 | I2C, SPI and UART | `serial-buses` | passes |
+| 9 | CAN and RS-485 | `can-rs485` | passes |
+| 10 | Board design with KiCad | `kicad` | passes |
+| 11 | Wiring the robot computer | `robot-hat` | passes |
 
 ## Motors and actuators
 

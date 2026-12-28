@@ -21,7 +21,7 @@ recap:
   - { head: "X-series addresses", points: ["11 operating mode", "64 torque enable", "100 goal PWM, 112 profile velocity", "116 goal position, 132 present position"] }
 glossary:
   - { term: "Smart servo", def: "A motor, gearbox, position sensor and controller in one case, commanded with digital messages." }
-  - { term: "Half duplex", def: "Both directions share one wire, so only one device talks at a time." }
+  - { term: "Half duplex", def: "Both directions share one path, so only one side talks at a time." }
   - { term: "Packet", def: "One complete message, with a start marker, a length and a check value." }
   - { term: "CRC", def: "A check value computed from the bytes, so damage on the wire is noticed." }
   - { term: "Little-endian", def: "The low byte of a number is sent first." }
@@ -60,7 +60,7 @@ Inside the XL330-M288 the manual lists a small motor, a gear train of 288.4 to 1
 
 The connector has three pins: ground, power and data. That single data wire carries messages both ways.
 
-<Term name="Half duplex">Both directions share one wire, so only one device may talk at a time. The others listen.</Term>
+<Term name="Half duplex">Both directions share one path, so only one side talks at a time. The others listen.</Term>
 
 Because the servos only listen until spoken to, several can hang on the same wire. Each one has a number, its **ID**, and each message says which ID it is for. You plug one servo into the next, which is often called a daisy chain.
 

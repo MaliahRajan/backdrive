@@ -1,0 +1,9 @@
+left wheel   0x101 = 00100000001
+right wheel  0x100 = 00100000000
+battery      0x400 = 10000000000
+  bit  1: battery sent 1, saw 0, stops
+  bit 11: left wheel sent 1, saw 0, stops
+right wheel sends its frame
+  bit  1: battery sent 1, saw 0, stops
+left wheel sends its frame
+battery sends its frame

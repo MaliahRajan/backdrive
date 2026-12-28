@@ -1,0 +1,203 @@
+---
+full: true
+title: "I2C, SPI and"
+em: "UART"
+summary: "Chips pass bytes to each other one bit at a time. Learn the three common ways of doing it, and why each one fails."
+minutes: 40
+parts:
+  - { title: "UART: two sides agree on a speed", goal: "Read a byte off a wire and explain what happens when the speeds differ." }
+  - { title: "I2C: many chips on two wires", goal: "Follow an address and its reply, and choose pull-up resistors that work." }
+  - { title: "SPI: a clock and a wire to pick", goal: "Trace a byte through SPI and choose a bus for a new part." }
+remember:
+  - "UART has no clock wire, so both ends must be set to the same speed and share a ground."
+  - "An I2C line is only ever pulled low. A resistor pulls it back up, and its value matters."
+  - "SPI sends and receives at the same time, and needs one select wire for each chip."
+  - "A bus that works on the bench can fail when the wires grow longer."
+recap:
+  - { head: "UART", points: ["TX to RX, RX to TX, and ground", "Start bit, eight data bits, stop bit", "Same baud rate at both ends"] }
+  - { head: "I²C", points: ["SDA and SCL with pull-ups", "Every chip has an address", "Longer wires need stronger pull-ups, within limits"] }
+  - { head: "SPI", points: ["SCK, COPI, CIPO and a chip select each", "Four clock modes: read the datasheet", "Fast, but uses more wires"] }
+glossary:
+  - { term: "Byte", def: "A group of eight bits, which can hold a whole number from 0 to 255." }
+  - { term: "Bus", def: "A set of wires that several parts share to send data." }
+  - { term: "UART", def: "A circuit that sends and receives bytes one bit at a time over a wire, with no clock wire." }
+  - { term: "Baud rate", def: "How many signal slots are sent each second. On a UART each slot holds one bit." }
+  - { term: "I²C", def: "A two-wire bus where each device has an address." }
+  - { term: "SPI", def: "A bus with a clock wire, one data wire in each direction and a select wire for each chip." }
+  - { term: "Capacitance", def: "How much charge a wire or part must take in to change its voltage by one volt, measured in farads (F)." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["In 01_uart.py, add your own pair of speeds to the list and predict the result first", "In 02_pullup.py, find how many modules a Raspberry Pi can take before the current passes 3 mA"]
+watch:
+  - { title: "Serial Communications Explained: UART, I2C, and SPI", url: "https://www.youtube.com/watch?v=IyGwvGzrqp8", by: "Electronoobs", note: "A second walk through all three. Not checked line by line against this page." }
+links:
+  - { title: "Arduino: Universal Asynchronous Receiver-Transmitter", url: "https://docs.arduino.cc/learn/communication/uart/", note: "Start, data and stop bits, baud rate and the shared ground." }
+  - { title: "Arduino: the I2C protocol", url: "https://docs.arduino.cc/learn/communication/wire/", note: "SDA, SCL, addresses and acknowledgements, with working Arduino programs." }
+  - { title: "Linux kernel: I2C transactions", url: "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/i2c/i2c-protocol.rst", note: "The exact order of start, address, acknowledge and stop." }
+  - { title: "Linux kernel: SPI overview", url: "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/spi/spi-summary.rst", note: "The four wires, chip selects and the four clock modes." }
+  - { title: "Linux kernel: open-drain outputs", url: "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/driver-api/gpio/driver.rst", note: "See the section on open drain, and why it needs a pull-up resistor." }
+  - { title: "Raspberry Pi documentation: GPIO header", url: "https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/computers/raspberry-pi/gpio-on-raspberry-pi.adoc", note: "3.3 V pins, the fixed 1.8 kΩ pull-ups on the I2C pins, and the warning about 5 V." }
+---
+
+Your robot's computer needs to ask a motion sensor which way is down, and the sensor has the answer as numbers. Chips send numbers **one bit at a time** over very few wires.
+
+Both ends must agree how. Choose a speed for each end and send a letter.
+
+<Lab id="bus-uart" title="Try it first: send one byte" note="One frame read by a simplified receiver that samples the middle of each bit. Real receivers sample more often, and may make something different of a mismatched signal." />
+
+When the speeds did not match, you got a different number, sometimes with no warning. This lesson explains why, then looks at two other agreements.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Computers store numbers as rows of **bits**, each a 0 or a 1. Eight bits make a **byte**. The places in a byte are worth 128, 64, 32, 16, 8, 4, 2 and 1, so 01000001 means 64 + 1 = 65. By a long-standing convention called ASCII, 65 stands for the letter "A".
+
+<Term name="Byte">A group of eight bits, which can hold a whole number from 0 to 255.</Term>
+
+To send that byte down one wire, a chip sets the wire high for a 1 and low for a 0, one after another, each for the same length of time. The part of the chip that does this is a **UART**, short for universal asynchronous receiver-transmitter. **Asynchronous** means there is no separate wire that says "read now". The receiver has only the data wire, and its own sense of time.
+
+<Term name="UART">A circuit that sends and receives bytes one bit at a time over a wire, with no clock wire.</Term>
+
+So each byte is wrapped in two extra bits. When nothing is being sent, the wire rests high. A **start bit**, always low, announces that a byte is coming. Then come the eight data bits, the lowest place first. A **stop bit**, always high, ends the byte and returns the wire to rest. Step through the letter "A".
+
+<Walk n={1} src="serial-buses/frame" caption="The frame for the letter A on a 3.3 V wire. d0 is the bit worth 1 and d7 the bit worth 128." steps={[
+  { say: 'At rest the wire is high. The receiver is waiting for it to fall.', alt: 'A flat line at 3.3 volts.' },
+  { say: 'The start bit pulls the wire low. The receiver starts timing from this falling edge.', alt: 'The line falls to 0 volts for one bit, marked start.' },
+  { say: 'Eight data bits follow, lowest first: 1, 0, 0, 0, 0, 0, 1, 0.', alt: 'Eight bits follow the start bit, with highs at d0 and d6.' },
+  { say: 'The stop bit is high. The wire is back at rest, ready for the next start bit.', alt: 'A final high bit marked stop.' },
+]} />
+
+The receiver waits for the falling edge, then reads the wire in the middle of where each bit should be. How long a bit lasts comes from the **baud rate**, which both ends must be given in advance. At 9600 baud a bit lasts 1 ÷ 9600 seconds, about 104 µs (microseconds, millionths of a second).
+
+<Term name="Baud rate">How many signal slots are sent each second. On a UART each slot holds one bit.</Term>
+
+<Example k="1.1" title="How fast is 115200 baud?" problem="A sensor sends readings of 20 bytes over a UART at 115200 baud, with one start bit and one stop bit. How long does one reading take, and how many fit in a second?" steps={[{ do: "Count the bits for one byte", math: "1 start + 8 data + 1 stop = 10" }, { do: "Count the bits for one reading", math: "20 × 10 = 200" }, { do: "Divide by the speed", math: "200 ÷ 115200 = 0.0017 s", why: "About 1.7 milliseconds." }, { do: "Turn it round", math: "115200 ÷ 200 = 576" }]} answer="About 1.7 ms each, so at most 576 readings a second, if the line is never idle." />
+
+Some settings add a **parity bit** after the data, chosen so that the count of ones is always even (or always odd). One flipped bit then shows up, and two flipped bits do not. The usual setting is written **8N1**: eight data bits, no parity, one stop bit.
+
+<Predict q="The sender runs at 9600 baud and the receiver at 19200 baud. The receiver reads twice as often as it should. What does it make of the letter A?">
+
+It reads the first part of the signal stretched to twice its length. Its eight "data bits" come from only the sender's start bit and first few data bits, and where it expects the stop bit the wire is low. It reports a **framing error**, and the data it read is the number 6, not 65.
+
+</Predict>
+
+A **framing error** means a start or stop bit was not where it should be. It is a useful alarm, but not a reliable one. The program below tries several pairs of speeds. In the last pair the receiver gets the wrong number and every check passes.
+
+<Run file="serial-buses/01_uart.py" title="Matched and mismatched speeds" />
+
+Wiring a UART takes three wires, and two of them cross. The pin that transmits, **TX**, must reach the other side's receiving pin, **RX**. The third wire is **ground**: without it the receiver has nothing to measure "high" against.
+
+<Figure n={2} src="serial-buses/wiring" alt="A computer and a sensor board. Each TX pin connects to the other board's RX pin, and the two ground pins are joined." caption="Three wires. TX to TX is the classic mistake: two outputs are joined and both inputs hear nothing." />
+
+Check voltages before you connect. A Raspberry Pi's pins work at 3.3 V and its documentation warns that they are not tolerant of 5 V: applying 5 V to one can permanently damage the main chip. Connect with the power off, and if the other board uses 5 V signals, put a level shifter (a small board that translates between the two voltages) between them.
+
+On its own a UART joins two devices: it has no addresses. Extra circuits and an agreed message format can put several on one line, as smart servos do (a later lesson). Chips built to share wires use a **bus**.
+
+<Term name="Bus">A set of wires that several parts share to send data.</Term>
+
+<Turn id="serial-buses:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+**I²C** (said "I squared C", often written I2C) puts many chips on two wires. **SCL** is a clock and **SDA** carries data. One chip, the **controller**, runs the clock and starts every exchange. The others, the **targets**, answer when called. Older documents call them master and slave.
+
+<Term name="I²C">A two-wire bus where each device has an address.</Term>
+
+Sharing a wire raises a problem. If one chip drove it high while another drove it low, that would be a short circuit through the two chips. I²C avoids this with a rule: **a chip may pull a line low, or let go. It never drives it high.** An output built like this is called **open drain**. When every chip lets go, a **pull-up resistor** to the positive supply brings the line back up. So a line is high only when everyone agrees to leave it alone.
+
+On a Raspberry Pi the pull-ups must go to **3.3 V, never 5 V**. Many sensor modules pull SDA and SCL up to whatever voltage powers them, so power them from a 3.3 V pin, or check the module's schematic and put a level shifter in between. Connect them with the power off.
+
+<Figure n={3} src="serial-buses/i2c-bus" alt="Two lines, SDA and SCL, each with a resistor up to 3.3 volts. A controller, a motion sensor and an audio chip connect to both." caption="One pair of wires, one pair of pull-ups, several chips. The addresses are those of two chips on a board you will meet in the wiring lesson." />
+
+Every target has an **address**, a 7-bit number set by its maker, sometimes with a pin or two that let you change it. Addresses are usually written in **hexadecimal**, counting in sixteens, and marked 0x. The digits run 0 to 9 and then A to F for ten to fifteen, so 0x6A is 6 × 16 + 10 = 106. A write goes like this. The controller pulls SDA low while SCL is high, which is the **start** condition. It sends the address, then one bit saying whether it wants to write or read. In the next clock tick the controller lets go of SDA, and the chip with that address pulls it low. That is an **acknowledge**, or ACK. Data bytes follow, each acknowledged, and a **stop** condition ends the exchange.
+
+<Walk n={4} src="serial-buses/write" caption="Writing one byte to a chip. A missing ACK, called a NACK, means that nothing at that address answered." steps={[
+  { say: 'Start: SDA falls while SCL is high. Every chip on the bus now listens.', alt: 'A single box marked start.' },
+  { say: 'The controller sends seven address bits and a write bit.', alt: 'Start, address and write boxes.' },
+  { say: 'The chip with that address pulls SDA low for one tick. The others stay silent.', alt: 'A shaded acknowledge box is added.' },
+  { say: 'The data byte, the chip’s acknowledge and the stop condition finish the write.', alt: 'The whole exchange: start, address, write, acknowledge, data, acknowledge, stop.' },
+]} />
+
+Reading a sensor's value usually takes two steps in one exchange: write the number of the **register** you want (a numbered storage place inside the chip), then start again with the read bit and clock the value in. The datasheet lists the registers.
+
+Many I²C faults come from the pull-up resistor. Wires and pins have **capacitance**: they must soak up some charge before their voltage can rise, much like filling a small tank. The resistor is the narrow pipe that fills it. More resistance or more wire fills more slowly.
+
+<Term name="Capacitance">How much charge a wire or part must take in to change its voltage by one volt, measured in farads (F).</Term>
+
+<Figure n={5} src="serial-buses/rise" alt="Two curves of voltage against time on a wire with 200 picofarads. With 1 kilohm it passes 70 percent of 3.3 volts after about 240 nanoseconds; with 4.7 kilohms only after about 1100." caption="The same wire, 200 pF, let go at time zero with two different pull-ups. Times here start at 0 V; the limit is measured from 30% to 70%, which is shorter (about 800 ns for 4.7 kΩ). A pF is a million-millionth of a farad, and a ns is a thousandth of a µs." />
+
+The rise from 30% to 70% of the supply takes about **0.85 × R × C**. The limits used here are the ones Linux assumes: 1000 ns at 100 kHz (kHz means thousands of ticks a second) and 300 ns at 400 kHz.
+
+<Predict q="Slow edges are cured by a smaller resistor. So why not use 10 Ω and be done?">
+
+Because a chip that pulls the line low must then swallow the current through that resistor. At 3.3 V, 10 Ω would pass about a third of an amp. The chip's small transistor cannot hold the line down against that, and may be damaged. There is a smallest usable resistance as well as a largest.
+
+</Predict>
+
+The lab assumes that a chip can sink 3 mA while holding a line at 0.4 V, a figure to check against your own datasheets. A Raspberry Pi already has 1.8 kΩ pull-ups on its I²C data and clock pins. Many sensor modules add their own, and resistors side by side add up to a **smaller** resistance.
+
+<Lab id="bus-i2c" title="Choose the pull-ups" note="An ideal model: one resistor charging one capacitor. The 3 mA sink limit and the 4.7 kΩ on each module are example figures." />
+
+<Run file="serial-buses/02_pullup.py" title="Rise time and sink current" />
+
+<Example k="2.1" title="Three modules on a Raspberry Pi" problem="A Pi has 1.8 kΩ pull-ups on its I²C pins. You add three sensor modules, each with its own 4.7 kΩ pull-ups. What pull-up does each line now have, and what current must a chip sink at 3.3 V, holding the line at 0.4 V?" steps={[{ do: "Add the reciprocals, because the resistors are in parallel", math: "1/R = 1/1800 + 3/4700 = 0.001194" }, { do: "Invert", math: "R = 838 Ω" }, { do: "Ohm’s law across the resistor", math: "(3.3 − 0.4) ÷ 838 = 0.0035 A" }]} answer="838 Ω and about 3.5 mA, over the 3 mA assumed. Remove the extra resistors from some modules, if the maker says how." />
+
+When an I²C part does not answer, list what is on the bus. On Linux the tool `i2cdetect` does this, shown at the end of this page. No address at all suggests power, ground, swapped SDA and SCL, or missing pull-ups. Two identical chips with the same fixed address cannot share one bus, because both answer together.
+
+<Turn id="serial-buses:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+**SPI**, the serial peripheral interface, spends more wires to gain speed and simplicity. The controller sends a clock on **SCK**. Data goes out on **COPI** (controller out, peripheral in) and comes back on **CIPO**. Older names are MOSI and MISO. A chip running from 5 V sends 5 V back on CIPO, so put a level shifter before a Pi. Each chip also has its own **chip select** wire, usually called CS. The controller pulls one CS low to say "I mean you", and every other chip ignores the clock.
+
+<Term name="SPI">A bus with a clock wire, one data wire in each direction and a select wire for each chip.</Term>
+
+<Figure n={6} src="serial-buses/spi-bus" alt="A controller with clock and two data lines running to two chips, and a separate dashed select line to each chip." caption="Three wires are shared. The dashed chip-select wires are not: a third chip costs one more pin." />
+
+There are no addresses and no acknowledge. Both ends usually hold a byte in a row of bits that can shift along, and the two rows are joined in a ring. On each clock tick each side pushes one bit out of one end and takes one bit in at the other. After eight ticks the bytes have changed places.
+
+<Walk n={7} src="serial-buses/shift" caption="One byte each way at once, highest bit first. These are the values printed by the program below." steps={[
+  { say: 'Before the first tick each side holds its own byte.', alt: 'Two rows of eight bits, none shaded.' },
+  { say: 'One tick: each sends its top bit to the other, which adds it at the bottom.', alt: 'Each row has shifted left and gained one shaded bit.' },
+  { say: 'Four ticks: each row is half its own and half the other’s.', alt: 'Four shaded bits in each row.' },
+  { say: 'Eight ticks: the two bytes have swapped. Sending and receiving happened together.', alt: 'Every bit in both rows is shaded.' },
+]} />
+
+<Run file="serial-buses/03_spi.py" title="Two bytes changing places" />
+
+<Predict q="You only want to read a sensor over SPI, not send it anything. Do you still have to send bytes?">
+
+**Yes.** The clock only runs while the controller is shifting, and data moves in both directions on the same ticks. To read, the controller sends bytes, often zeros, and keeps what comes back.
+
+</Predict>
+
+SPI is a loose standard, and chips differ. The clock may rest low or high, and data may be read on the first or the second edge of each pulse. That gives **four modes**, numbered 0 to 3. The wrong mode often gives values that look nearly right, shifted by one place, so read the datasheet rather than guess.
+
+<Example k="3.1" title="Reading the motion sensor fast enough" problem="You want 6 two-byte values from a sensor 1000 times a second. Is I²C at 400 kHz enough? Count roughly 9 clock ticks per byte, plus 3 bytes to address the chip and name the register." steps={[{ do: "Count the data bytes", math: "6 × 2 = 12" }, { do: "Add the overhead", math: "12 + 3 = 15 bytes" }, { do: "Count clock ticks", math: "15 × 9 = 135" }, { do: "Time them", math: "135 ÷ 400000 = 0.34 ms", why: "You have 1 ms between readings." }]} answer="Yes, it uses about a third of the time. At 100 kHz it would take 1.35 ms, which is too long." />
+
+For a new part, start with what it offers.
+
+| | UART | I²C | SPI |
+| --- | --- | --- | --- |
+| Wires besides ground | 2 | 2 | 3, plus 1 per chip |
+| Clock wire | No | Yes | Yes |
+| How a device is picked | Normally only one at the other end | Address | Chip select |
+| Typical use | GPS receivers, serial servos, a second computer | Small sensors and settings | Fast sensors, screens, memory |
+
+All three were designed for short connections. Their signals are single voltages measured against ground, so a motor's noisy current can corrupt them. A long cable through a robot's arm calls for the methods of the [next lesson](/lessons/can-rs485).
+
+<Turn id="serial-buses:t3" />
+
+</Part>
+
+<Meet interview="“Your I²C sensor works on the bench and fails once it is mounted on the robot. Why?” Talk about longer wires adding capacitance, pull-ups chosen without them in mind, motor noise on a signal measured against ground, and a ground that moves when the motors draw current." job="Change wiring only with the power off. On a Raspberry Pi, first switch I²C on with sudo raspi-config (Interface Options, then I2C). To list the I²C chips on bus 1, run the commands below. UU at an address means a driver is already using that chip. Scanning touches every address, so do it on a bench. On Windows you would run it on the robot’s Linux computer over SSH, not in WSL. These commands were not tried on hardware for this course.">
+
+```bash
+sudo apt install i2c-tools
+sudo i2cdetect -y 1
+```
+
+</Meet>

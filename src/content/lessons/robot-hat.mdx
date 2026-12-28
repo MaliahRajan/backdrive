@@ -1,54 +1,89 @@
 ---
+full: true
 title: "Wiring the robot"
 em: "computer"
-summary: "How a small computer talks to a motion sensor, a chain of servos and a speaker, using one real board."
-minutes: 25
-repo: { name: "Robot HAT", url: "https://github.com/pollen-robotics/elec_RPI_Robot_HAT", license: "Apache-2.0" }
+summary: "Every part needs the right voltage, a shared ground and its own pins. Follow all three through a real robot board."
+minutes: 40
+repo: { name: "Robot HAT", url: "https://raw.githubusercontent.com/pollen-robotics/elec_RPI_Robot_HAT/main/README.md", license: "Apache-2.0" }
 parts:
-  - { title: "What a HAT adds", goal: "Name the jobs a bare computer can't do for a robot." }
-  - { title: "Three kinds of link", goal: "Choose the bus for a sensor, a servo chain and audio." }
-  - { title: "Power and bring-up", goal: "Check a supply against every part it feeds, then test one thing at a time." }
+  - { title: "The right voltage for each part", goal: "Trace power from the input to every part and check each limit." }
+  - { title: "A shared ground", goal: "Explain why parts need a common ground, and how motor current disturbs it." }
+  - { title: "Its own pins", goal: "Read a pin map and choose a free pin and the right link for each part." }
+  - { title: "Bring-up, one thing at a time", goal: "Power and test a new board in an order that protects it and points to faults." }
 remember:
-  - "A computer's pins can't power motors. The board separates power from signals."
-  - "I²C for small sensors, a serial bus for smart servos, I²S for audio samples."
-  - "A supply must suit every part it reaches, not only the board."
-  - "Bring up one subsystem at a time, starting with power."
+  - "A supply must suit every part it reaches, not only the board it plugs into."
+  - "Signals are measured against ground, so keep motor current out of the signal’s ground path."
+  - "Check the pin map before adding anything: two jobs cannot share an ordinary pin."
+  - "Bring up one subsystem at a time, starting with power, and switch off before you change wiring."
 recap:
-  - { head: "The board", points: ["IMU, servo connectors, audio, Qwiic", "Sized for a Raspberry Pi Zero"] }
-  - { head: "Links", points: ["I²C: two shared wires with addresses", "DYNAMIXEL: one serial chain, TTL or RS-485", "I²S: a stream of audio samples"] }
-  - { head: "Power", points: ["5 to 28 V into the board", "XL330 servos want 3.7 to 6 V"] }
+  - { head: "Power", points: ["5 to 28 V into the board", "A regulator makes 5 V for the Pi", "The servos get the input voltage directly"] }
+  - { head: "Ground and pins", points: ["All parts share one reference", "I²C on GPIO 2 and 3, servo serial on 14 and 15", "Audio on 18 to 21"] }
+  - { head: "Bring-up", points: ["Meter before power", "Then sensor, one servo, audio"] }
 glossary:
-  - { term: "HAT", def: "An add-on board that sits on a Raspberry Pi's pin header." }
+  - { term: "HAT", def: "An add-on board that sits on a Raspberry Pi’s pin header." }
   - { term: "IMU", def: "Inertial measurement unit: senses acceleration and rotation." }
   - { term: "I²C", def: "A two-wire bus where each device has an address." }
   - { term: "I²S", def: "A link made for carrying digital audio." }
+  - { term: "Common ground", def: "A ground connection shared by parts that exchange signals, so that they measure voltage from the same reference." }
+  - { term: "Half duplex", def: "Both directions share one path, so only one side talks at a time." }
   - { term: "Device tree overlay", def: "A file that tells Linux what hardware is attached." }
+  - { term: "Bring-up", def: "Testing a new board one function at a time, so each fault has only one likely cause." }
 tryIt:
-  need: ["The Robot HAT repository (schematics open in KiCad)", "Optional: a Raspberry Pi Zero 2 W and the board"]
-  look: ["Which sheet holds the servo driver, and which parts switch the direction of the bus", "The audio codec, and the lines it needs in config.txt"]
+  need: ["Python 3, no extra packages, for the two programs on this page", "Optional: the Robot HAT repository, KiCad 9 to open its schematics, a Raspberry Pi Zero 2 W and the board"]
+  look: ["In 01_supply.py, add a part of your own with its limits and see which supplies still fit", "In 02_pins.py, add three jobs you want for your robot and find them free pins"]
+watch:
+  - { title: "How to use I2C Sensors and Python Library on Raspberry PI", url: "https://www.youtube.com/watch?v=3GlAV1S6D6M", by: "IOT Connectivity Simplified", note: "Wiring a sensor to a Pi. It is not about this board, and was not checked against this page." }
 links:
-  - { title: "Robot HAT README and schematics", url: "https://github.com/pollen-robotics/elec_RPI_Robot_HAT" }
-  - { title: "config.txt (Raspberry Pi documentation)", url: "https://www.raspberrypi.com/documentation/computers/config_txt.html" }
-  - { title: "XL330-M288 voltage rating (ROBOTIS)", url: "https://emanual.robotis.com/docs/en/dxl/x/xl330-m288/" }
+  - { title: "Robot HAT: README", url: "https://raw.githubusercontent.com/pollen-robotics/elec_RPI_Robot_HAT/main/README.md", note: "What the board carries, its input range and the audio set-up." }
+  - { title: "Robot HAT: the config.txt it uses", url: "https://raw.githubusercontent.com/pollen-robotics/elec_RPI_Robot_HAT/main/firmware/config.txt", note: "The lines that switch on I²C, I²S and the audio overlay." }
+  - { title: "Robot HAT: root schematic file, with the pin map as text", url: "https://raw.githubusercontent.com/pollen-robotics/elec_RPI_Robot_HAT/main/elec_RPI_Robot_HAT.kicad_sch", note: "A large KiCad file. Open it in KiCad, or search it for “Cabled GPIOs”." }
+  - { title: "Raspberry Pi documentation: GPIO header", url: "https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/computers/raspberry-pi/gpio-on-raspberry-pi.adoc", note: "3.3 V logic, current limits and the fixed pull-ups on the I²C pins." }
+  - { title: "ROBOTIS e-Manual data: X-series specifications", url: "https://raw.githubusercontent.com/ROBOTIS-GIT/emanual/master/_data/dxl_x_info.yml", note: "Search for xl330-m288. Its supply range is given as 3.7 to 6.0 V." }
+  - { title: "Raspberry Pi documentation: config.txt", url: "https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/computers/config_txt/what_is_config_txt.adoc", note: "What the file is, where it lives and that changes need a restart." }
 ---
 
-A Raspberry Pi can think, but it has no motion sensor, no motor bus and no amplifier. The Robot HAT from Pollen Robotics adds them on one small board drawn in KiCad, so it's a good real example to read after [Board design with KiCad](/lessons/kicad).
+A Raspberry Pi can run your robot's program, but on its own it has no motion sensor, no connector for smart servos and no amplifier. You could wire each one on with loose leads. Then you must get the voltage right for each, join the grounds and keep track of which pin does what, and one slip can destroy a board.
+
+The **Robot HAT** from Pollen Robotics is one team's answer: a small board, drawn in KiCad and published openly, that adds those parts to a Pi. It makes a good worked example. Start by taking it apart.
+
+<Lab id="board-3d" title="Try it first: take the board apart" note="A simplified drawing of the jobs on this board. It does not show the real layout or every part; the schematic does." />
+
+<Figure n={1} src="robot-hat/system" alt="The Robot HAT in the middle. A battery supplies it and it supplies the Raspberry Pi. It connects to a servo chain, a motion sensor and sound." caption="The board sits between the battery, the computer and the parts of the body." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-The board gathers four things: an **IMU**, connectors for DYNAMIXEL-style servos, audio in and out with a microphone, and Qwiic sensor sockets (small four-wire I²C plugs; which of them work depends on the Pi model). It also takes power from the motor connector and makes 5 V for the computer (the Pi then supplies 3.3 V to most of the chips).
+A **HAT** is an add-on board that plugs onto the Pi's 40-pin header. This one carries an **IMU** (a motion sensor), connectors for DYNAMIXEL-style smart servos (motors that take messages over a data wire), audio in and out, and small four-wire sensor sockets called Qwiic.
 
-<Flow n="1" caption="The board sits between the battery, the Raspberry Pi and the body’s parts." items={[{t:"Battery",s:"motor connector"},{t:"Robot HAT",s:"regulate and translate",hot:true},{t:"IMU · servos · audio",s:"the body"}]} />
+Fit or remove a HAT only with **all power off**, including the Pi's USB supply, and check before you switch on that it is not shifted along by a pin or turned round. The Raspberry Pi documentation warns that wrong wiring on the header can do irreversible damage. The board is sized for a Pi Zero: its 5 V regulator is marked 2 A on the schematic and also feeds the amplifier, and larger Pis can need more. As a precaution we have not checked on hardware, do not power the Pi from USB while the board is powered.
 
-<Note label="Worth knowing:">
-Microduck, the robot in [A whole robot](/lessons/microduck), runs on a different computer (a Rockchip RK3566). Treat this board as a worked example of the same wiring problem, not as a promise that it is the exact board inside that robot.
-</Note>
+<Term name="HAT">An add-on board that sits on a Raspberry Pi’s pin header.</Term>
 
-<Term name="Regulator">
-A part that turns a changing input voltage into a steady lower one. This board’s main regulator makes 5 V for the Pi, which holds as the battery sags, as long as the battery stays above 5 V by a margin.
-</Term>
+Start every wiring job with the power. The board takes it from the motor connector (any of its servo connectors) and accepts **5 to 28 V**. On these connectors **pin 1 is ground and pin 2 is plus**. A switching regulator turns that into **5 V** for the Pi, and the Pi in turn supplies 3.3 V to most of the small chips. Follow it through.
 
-<Lab id="board-3d" title="Take the board apart" note="A simplified drawing of the jobs on this board. It does not show the real layout or every part; the schematic does." />
+<Walk n={2} src="robot-hat/power" caption="Three voltages from one input. The orange branch goes around the regulator." steps={[
+  { say: 'The supply arrives on the motor connector.', alt: 'A supply of 5 to 6 volts connected towards a regulator.' },
+  { say: 'The regulator makes 5 V and sends it to the Pi through the header.', alt: 'A 5 volt wire from the regulator to the Raspberry Pi.' },
+  { say: 'The Pi makes 3.3 V for the sensor and other chips.', alt: 'A dashed line labelled 3.3 volts leaves the Pi.' },
+  { say: 'The servo connectors are fed straight from the input. No regulator protects them.', alt: 'An orange wire from the input goes directly to the servos.' },
+]} />
+
+**The board has no protection against a supply connected backwards.** One reversed plug is likely to destroy it and the servos. Find pin 1 in the schematic and on the board, and check your lead with a meter before you plug it in.
+
+Another maker's servo may fit the plug with its wires in a different order. Check the pin order and voltage, and adapt the cable.
+
+The last step is the trap. The board is happy from 5 to 28 V, but an XL330-M288, a common small servo, accepts **3.7 to 6 V**. The voltage must suit **every part it reaches**. The program checks a few supplies against both limits.
+
+<Run file="robot-hat/01_supply.py" title="Which supply fits?" />
+
+<Predict q="You power the board from a fully charged 2-cell lithium pack, 8.4 V. The Pi starts happily. Is all well?">
+
+**No.** 8.4 V is inside the board's range but well above the servo's 6 V limit, and it goes straight to the servo connectors. The Pi working tells you nothing about the servos.
+
+</Predict>
+
+With XL330 servos plugged in, the window left is 5 to 6 V. The bottom of it has a catch from the [regulators lesson](/lessons/regulators): a regulator needs some voltage to spare. At exactly 5.0 V in, expect a little less than 5 V out, so test that the Pi stays up when the servos move. 5 V logic is not allowed on the Pi's pins either: its documentation says they work at 3.3 V and are not tolerant of 5 V.
+
+<Example k="1.1" title="Current from the servos" problem="At 5 V a stalled XL330-M288 draws about 1.47 A. The servo sheet of the schematic notes 3 A maximum. How many stalled servos can it take without passing 3 A?" steps={[{ do: "Divide the limit by one servo", math: "3 ÷ 1.47 = 2.04" }, { do: "Check the next number up", math: "3 × 1.47 = 4.41 A", why: "Three stalled servos ask for much more than the note allows." }]} answer="Two. Do not add a second supply to the servo chain: pin 2 is the board’s own power input, so the two supplies would be joined together. For more servos, use a board rated for them, or have someone experienced design separate servo power." />
 
 <Turn id="robot-hat:t1" />
 
@@ -56,19 +91,30 @@ A part that turns a changing input voltage into a steady lower one. This board�
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Different jobs need different links. A motion sensor sends a few numbers: **I²C** does that on two shared wires. Smart servos sit on one long **serial bus**, driven by the computer’s serial port (its UART), and are addressed by ID. Sound is a continuous stream of samples, which goes over **I²S**, while I²C is used only to configure the audio chip, called the codec.
+A voltage is a difference between two points. When the computer says "this signal is high", it means high compared with its own ground. A sensor on another board reads the same wire against *its* ground. Unless the two grounds are joined, the words high and low have no shared meaning. That join is a **common ground**.
 
-| Job | Link | Why |
-| --- | --- | --- |
-| Read the IMU | I²C | Few wires, small messages, several devices |
-| Command servos | Serial: TTL (one data wire) or RS-485 (a pair) | One cable chain, each servo has an ID |
-| Play sound | I²S + I²C | Samples on one, settings on the other |
+<Term name="Common ground">A ground connection shared by parts that exchange signals, so that they measure voltage from the same reference.</Term>
 
-<Example k="2.1" title="One wire, two directions" problem="The computer's serial port has separate send and receive pins. A TTL servo bus has a single data wire. How can they share it?" steps={[{do:"Only one side may speak at a time",math:"half duplex"},{do:"Buffers connect the send pin to the wire only while it is needed",why:"Otherwise the computer's idle output would fight the servo's reply."},{do:"Let the send line itself choose the direction",why:"On this board a low bit switches the transmit buffer on. A high bit, or silence, switches it off: a resistor holds the wire high and the receiver listens."}]} answer="Two small buffers and a transistor turn the wire round automatically. Some other boards use a separate direction pin, which software must release promptly after the last byte." />
+A wire is not perfect. It has a small resistance, so by Ohm's law a current along it makes a voltage between its ends. If motor current returns through the same ground wire that your signals rely on, the two boards' grounds move apart every time the motors pull.
 
-<Term name="Half duplex">
-Both directions share one wire, so only one device may talk at a time. The others listen.
-</Term>
+<Walk n={3} src="robot-hat/ground" caption="A shared return path. The resistance and current are example figures." steps={[
+  { say: 'A signal wire and a ground wire join two boards. With no current in the ground, both agree on zero.', alt: 'A computer and a sensor board joined by a signal and a ground wire.' },
+  { say: 'The ground wire has a small resistance, here 0.05 Ω.', alt: 'The ground wire is labelled 0.05 ohms.' },
+  { say: 'Now the motors’ return current is routed through that same wire.', alt: 'An orange path takes motor current through the ground wire to the battery.' },
+  { say: 'By Ohm’s law the two ends differ by 0.15 V, changing as the current changes.', alt: 'A note reads 3 times 0.05 equals 0.15 volts.' },
+]} />
+
+A shift of 0.15 V rarely flips a 3.3 V logic signal, but it spoils an analogue reading, and a longer or thinner wire, or a bigger motor, makes it several times worse. The cure is layout, not software: give motor current its own thick return straight to the battery, so it does not pass through the signal ground. A board helps here by using a **ground plane**, the large copper area from [the KiCad lesson](/lessons/kicad), whose resistance is very low.
+
+<Predict q="A sensor works while the robot stands still and gives garbage when it walks. The wiring has not moved. What do you suspect?">
+
+A **ground or power problem caused by motor current**: the ground shifting, or the supply dipping. Both appear only when the motors draw current. Measure between the two grounds, or look at the supply, while the motors are loaded.
+
+</Predict>
+
+<Example k="2.1" title="A thinner ground wire" problem="A 30 cm ground wire has 0.1 Ω including its connectors. It also carries 2 A of motor current. An analogue sensor at the far end is read with 3.3 V covering 4096 steps. How many steps of error?" steps={[{ do: "Voltage along the wire", math: "2 × 0.1 = 0.2 V" }, { do: "Size of one step", math: "3.3 ÷ 4096 = 0.000806 V" }, { do: "Divide", math: "0.2 ÷ 0.000806 = 248" }]} answer="About 248 steps, which is 6% of the whole range, appearing and vanishing with the motors." />
+
+Never make or break a ground connection with the power on. If the ground of a signal cable comes off first, current may look for another way home through a signal pin.
 
 <Turn id="robot-hat:t2" />
 
@@ -76,21 +122,78 @@ Both directions share one wire, so only one device may talk at a time. The other
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The board accepts **5 to 28 V** and uses the motor connector as its input. That same connector feeds the servos, and they have their own limits: the XL330 is rated **3.7 to 6 V**. A voltage that is fine for the board can still be wrong for what hangs off it.
+A pin can do one job at a time. The board's schematic lists who has what, using the Pi's **GPIO numbers**, which are not the same as the positions 1 to 40 on the header. Watch the header fill up.
 
-<Lab id="robot-hat" title="Wire it, then switch on" note="A simplified model of the board's rules. Before powering real hardware, check the schematic and every datasheet." />
+<Walk n={4} src="robot-hat/pins" caption="The pins this board uses, taken from the text on its schematic. Power and ground pins are not shown." steps={[
+  { say: 'GPIO 2 and 3 form one I²C bus: the IMU, the audio chip and one Qwiic socket share it.', alt: 'Pins 2 and 3 are shaded.' },
+  { say: 'GPIO 14 and 15 are the serial port, the UART, that drives the servo chain.', alt: 'Pins 14 and 15 are shaded.' },
+  { say: 'GPIO 18 to 21 carry audio samples over I²S.', alt: 'Pins 18 to 21 are shaded.' },
+  { say: 'The other Qwiic sockets, the identity chip, the switch-off detector and the IMU’s interrupt line take more.', alt: 'Pins 0, 1, 4, 5, 6, 8 to 11 and 22 are shaded.' },
+]} />
 
-Then bring the system up in order: power, then the sensor, then one servo, then audio. When something fails you know which step broke it.
+Three kinds of link appear, each suited to its job. The IMU and the audio chip's settings use **I²C**, two shared wires where each chip has an address: the schematic gives 0x6A for the IMU and 0x18 for the audio chip. (0x marks a number written in base 16.) The sound itself is a steady stream of samples, which uses **I²S**, a link made for audio.
 
-<Term name="Bring-up">
-Testing a new board one function at a time, so each fault has only one likely cause.
-</Term>
+<Term name="I²S">A link made for carrying digital audio.</Term>
+
+The servos share **one data wire** in a chain, and each servo answers only to its own ID number. This is **half duplex**: one side talks at a time. The Pi's serial port has separate send and receive pins, so the board has small buffer chips between them and the single wire, and its release notes say the direction is taken from the send line itself. The board also carries an RS-485 driver for servos that use a [differential pair](/lessons/can-rs485) instead.
+
+<Term name="Half duplex">Both directions share one path, so only one side talks at a time.</Term>
+
+<Run file="robot-hat/02_pins.py" title="Who already has that pin?" />
+
+<Predict q="You want a second serial device and wire it to GPIO 14 and 15, next to the servo chain. What happens?">
+
+**Both suffer.** Those pins already belong to the servo serial port. The new device hears servo packets, and its replies collide with the port's receive side. Use a USB serial adapter or another free serial port instead.
+
+</Predict>
+
+<Example k="3.1" title="Adding a bumper switch" problem="You want a bumper switch that closes when the robot touches a wall. Which pin, and how is it wired?" steps={[{ do: "Pick a pin with no other job", math: "GPIO 17" }, { do: "With the power off, set the pin as an input with its pull-up in the program", why: "An output driven high would be shorted by the switch." }, { do: "Wire the pin through a 1 kΩ resistor to the switch, and the switch to ground", why: "The resistor limits the current if a program makes the pin an output by mistake, as in the GPIO lesson." }]} answer="GPIO 17, through a 1 kΩ resistor, to the switch, to a ground pin, with the pin an input and its internal pull-up on. Touching reads low." />
 
 <Turn id="robot-hat:t3" />
 
 </Part>
 
-<Meet interview="'Your servo bus works with one servo but not with five.' Talk about shared IDs, supply sag under load and cable quality." job="On a Pi, audio needs I²C and I²S switched on, the codec’s overlay loaded and the codec’s clock set at start-up. Compile and copy tlv320aic3104.dts as the README describes, add these lines to /boot/firmware/config.txt, and run firmware/aic3104-init.sh at start-up. (The README prints tlv320aic3x; the file it builds, and the repository’s own config.txt, use tlv320aic3104.) Not tested on hardware for this course.">
+<Part n={4} {...frontmatter.parts[3]}>
+
+**Bring-up** is the careful first hour with a new board. Test one function at a time, so each failure has one likely cause.
+
+<Term name="Bring-up">Testing a new board one function at a time, so each fault has only one likely cause.</Term>
+
+<Figure n={5} src="robot-hat/order" alt="Five steps in a row: meter check with power off, power with no servos, the sensor, one servo, then audio." caption="Each step adds one thing to what already works." />
+
+Before power, with the battery or supply **disconnected**, set the meter to resistance and check that pin 1 and pin 2 of the lead you will plug in are not shorted while it is in the board. A reading that climbs as the board’s capacitors charge is normal; one that stays near zero is not. Never use the resistance or current settings across a battery. Then, with the lead out of the board, connect the supply to it alone and use the DC volts setting to confirm that pin 2 is plus and pin 1 is ground. Do not let the probes touch each other. Disconnect the supply before you plug the lead into the board. Put a fuse in the supply lead and keep a hand near the switch, as the [power safety lesson](/lessons/power-safety) describes. Then decide the wiring below and switch on.
+
+<Lab id="robot-hat" title="Wire it, then switch on" note="A simplified model of the board’s rules. Before powering real hardware, check the schematic and every datasheet." />
+
+On the real board, the software needs to know what is there. A **device tree overlay** is a file that tells Linux about attached hardware. On a Raspberry Pi you name overlays in the start-up file `config.txt`, and they take effect after a restart.
+
+<Term name="Device tree overlay">A file that tells Linux what hardware is attached.</Term>
+
+The audio chip needs I²C and I²S switched on, its overlay built and copied into place, and a script that sets its clock at each start. The README's last configuration line names `tlv320aic3x`, while the file it builds and the repository's own `config.txt` use `tlv320aic3104`. The commands at the end of this page follow the latter.
+
+<Predict q="After set-up, i2cdetect shows UU at address 0x18 (a driver is using that chip) and nothing at 0x6A. Where do you look?">
+
+The bus itself works, because one chip answered. So look at what is particular to the **IMU**: its power, its soldering, or a board option that disconnects it, which this board's release notes mention.
+
+</Predict>
+
+<Turn id="robot-hat:t4" />
+
+</Part>
+
+<Meet interview="“Your servo bus works with one servo but not with five.” Talk about two servos with the same ID, the supply sagging under load, the current limit of the board and the quality of the cable." job="These commands change how the Pi starts. They do not set up the servo port: for that, run sudo raspi-config, choose Interface Options, then Serial Port, and answer No to a login shell and Yes to the serial hardware, or the Pi’s console sends text onto the servo bus. Switch I²C on there too (Interface Options, then I2C), which also loads the module i2cdetect needs. Keep a copy of config.txt first, so you can put it back. They are for the Pi itself, over its terminal or SSH, and were not tested on hardware for this course. After restarting, the last command lists the I²C devices, showing UU where a driver is using an address; it may need sudo apt install i2c-tools first.">
+
+```bash
+git clone https://github.com/pollen-robotics/elec_RPI_Robot_HAT
+cd elec_RPI_Robot_HAT/firmware
+sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.bak
+sudo apt install device-tree-compiler
+dtc -@ -I dts -O dtb -o tlv320aic3104.dtbo tlv320aic3104.dts
+sudo cp tlv320aic3104.dtbo /boot/firmware/overlays/
+sudo nano /boot/firmware/config.txt
+```
+
+Add these lines in the editor, save, restart, then run the script <code>aic3104-init.sh</code> from the same folder at each start, as the README advises.
 
 ```ini
 dtparam=i2c_arm=on
@@ -100,8 +203,7 @@ dtoverlay=tlv320aic3104
 ```
 
 ```bash
-# list the I²C devices that answer on bus 1 (your board may use another bus)
-i2cdetect -y 1
+sudo i2cdetect -y 1
 ```
 
 </Meet>

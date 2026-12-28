@@ -1,0 +1,10 @@
+'A' is 65 = 01000001 in binary
+on the wire: [0, 1, 0, 0, 0, 0, 0, 1, 0, 1]
+9600 baud: 104.2 us per bit, 960 bytes per second at most
+115200 baud: 8.7 us per bit, 11520 bytes per second at most
+
+sent at 9600, read at 9600: got  65, no error reported
+sent at 115200, read at 115200: got  65, no error reported
+sent at 9600, read at 19200: got   6, framing error
+sent at 19200, read at 9600: got 252, framing error
+sent at 57600, read at 38400: got 224, no error reported

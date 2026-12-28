@@ -1,0 +1,5 @@
+free GPIO numbers: [7, 12, 13, 16, 17, 23, 24, 25, 26, 27]
+status LED: GPIO17 is free on this board
+bumper switch: GPIO4 is taken by Qwiic data
+second serial device: GPIO14 is taken by servo UART send
+fan control: GPIO12 is free on this board

@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="20" width="360" height="130" rx="6"/>
+<line class="second" x1="70.0" y1="70.0" x2="370.0" y2="70.0"/>
+<line class="accent" x1="70.0" y1="120.0" x2="370.0" y2="120.0"/>
+<text class="dim" x="320.0" y="185.0" text-anchor="middle">move the track and run DRC again</text>
+</svg>

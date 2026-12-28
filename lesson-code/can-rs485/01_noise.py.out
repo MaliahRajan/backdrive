@@ -1,0 +1,8 @@
+bit errors out of 24
+noise V   single   flat pair   twisted pair
+    0.5        0           0              0
+    1.5        0           0              0
+    2.0        4           0              0
+    3.0        8           0              0
+    4.0       10           4              0
+    6.0       11           8              0

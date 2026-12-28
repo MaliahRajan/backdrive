@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="10" y="35" width="108" height="56" rx="8"/>
+<text x="64.0" y="63.0" text-anchor="middle">meter check</text>
+<text class="dim" x="64.0" y="80.0" text-anchor="middle">power off</text>
+<rect class="box" x="137" y="35" width="108" height="56" rx="8"/>
+<text x="191.0" y="63.0" text-anchor="middle">power</text>
+<text class="dim" x="191.0" y="80.0" text-anchor="middle">no servos</text>
+<line class="line" x1="119.0" y1="63.0" x2="135.0" y2="63.0"/>
+<path class="line" d="M130.6 65.4 L135.0 63.0 L130.6 60.6"/>
+<rect class="box" x="264" y="35" width="108" height="56" rx="8"/>
+<text x="318.0" y="63.0" text-anchor="middle">sensor</text>
+<text class="dim" x="318.0" y="80.0" text-anchor="middle">I²C</text>
+<line class="line" x1="246.0" y1="63.0" x2="262.0" y2="63.0"/>
+<path class="line" d="M257.6 65.4 L262.0 63.0 L257.6 60.6"/>
+<rect class="box" x="391" y="35" width="108" height="56" rx="8"/>
+<text x="445.0" y="63.0" text-anchor="middle">one servo</text>
+<text class="dim" x="445.0" y="80.0" text-anchor="middle">serial</text>
+<line class="line" x1="373.0" y1="63.0" x2="389.0" y2="63.0"/>
+<path class="line" d="M384.6 65.4 L389.0 63.0 L384.6 60.6"/>
+<rect class="box" x="518" y="35" width="108" height="56" rx="8"/>
+<text x="572.0" y="63.0" text-anchor="middle">audio</text>
+<text class="dim" x="572.0" y="80.0" text-anchor="middle">I²S</text>
+<line class="line" x1="500.0" y1="63.0" x2="516.0" y2="63.0"/>
+<path class="line" d="M511.6 65.4 L516.0 63.0 L511.6 60.6"/>
+<text class="dim" x="320.0" y="120.0" text-anchor="middle">pass each step before starting the next</text>
+</svg>

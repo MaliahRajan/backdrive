@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="280.0" y="28.0" text-anchor="middle">senses</text>
+<text class="dim" x="400.0" y="28.0" text-anchor="middle">decides</text>
+<text class="dim" x="520.0" y="28.0" text-anchor="middle">moves itself</text>
+<rect class="box" x="20" y="52" width="600" height="34" rx="6"/>
+<text x="40.0" y="74.0" text-anchor="start">toaster</text>
+<text class="t-accent" x="280.0" y="74.0" text-anchor="middle">yes</text>
+<text class="dim" x="400.0" y="74.0" text-anchor="middle">no</text>
+<text class="dim" x="520.0" y="74.0" text-anchor="middle">no</text>
+<rect class="box" x="20" y="94" width="600" height="34" rx="6"/>
+<text x="40.0" y="116.0" text-anchor="start">radio-control car</text>
+<text class="dim" x="280.0" y="116.0" text-anchor="middle">no</text>
+<text class="dim" x="400.0" y="116.0" text-anchor="middle">no</text>
+<text class="t-accent" x="520.0" y="116.0" text-anchor="middle">yes</text>
+<rect class="box" x="20" y="136" width="600" height="34" rx="6"/>
+<text x="40.0" y="158.0" text-anchor="start">washing machine</text>
+<text class="t-accent" x="280.0" y="158.0" text-anchor="middle">yes</text>
+<text class="t-accent" x="400.0" y="158.0" text-anchor="middle">yes</text>
+<text class="t-accent" x="520.0" y="158.0" text-anchor="middle">yes</text>
+<rect class="soft" x="20" y="178" width="600" height="34" rx="6"/>
+<text x="40.0" y="200.0" text-anchor="start">vacuum robot</text>
+<text class="t-accent" x="280.0" y="200.0" text-anchor="middle">yes</text>
+<text class="t-accent" x="400.0" y="200.0" text-anchor="middle">yes</text>
+<text class="t-accent" x="520.0" y="200.0" text-anchor="middle">yes</text>
+</svg>

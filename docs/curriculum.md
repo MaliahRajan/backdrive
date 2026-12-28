@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 20 of 173 lessons pass · 9 short drafts · 0 failing · 144 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 25 of 173 lessons pass · 9 short drafts · 0 failing · 139 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -8,11 +8,11 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | What a robot is | `what-is-a-robot` | not started |
-| 2 | Sense, think, act | `sense-think-act` | not started |
-| 3 | Speed, force and torque in plain words | `force-speed-torque` | not started |
-| 4 | Make a simulated robot move | `first-simulation` | not started |
-| 5 | How to find a fault | `fault-finding` | not started |
+| 1 | What a robot is | `what-is-a-robot` | passes |
+| 2 | Sense, think, act | `sense-think-act` | passes |
+| 3 | Speed, force and torque in plain words | `force-speed-torque` | passes |
+| 4 | Make a simulated robot move | `first-simulation` | passes |
+| 5 | How to find a fault | `fault-finding` | passes |
 
 ## Programming
 

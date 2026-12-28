@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="34.0" text-anchor="start">steering</text>
+<rect class="box" x="110" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="160" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="210" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="260" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="310" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="360" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="410" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="460" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="510" y="14" width="22" height="34" rx="4"/>
+<rect class="box" x="560" y="14" width="22" height="34" rx="4"/>
+<text x="20.0" y="94.0" text-anchor="start">camera</text>
+<rect class="soft" x="110" y="74" width="240" height="34" rx="4"/>
+<text class="dim" x="230.0" y="96.0" text-anchor="middle">camera, 0.5 s</text>
+<rect class="soft" x="360" y="74" width="240" height="34" rx="4"/>
+<text class="dim" x="480.0" y="96.0" text-anchor="middle">camera, 0.5 s</text>
+<text class="dim" x="320.0" y="150.0" text-anchor="middle">Give the camera its own loop.</text>
+</svg>

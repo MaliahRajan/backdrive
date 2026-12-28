@@ -1,0 +1,167 @@
+---
+full: true
+title: "How to find"
+em: "a fault"
+summary: "Robots stop working. Find out why in a few tests instead of an afternoon of guessing."
+minutes: 35
+parts:
+  - { title: "Say what is wrong", goal: "Describe a fault as the gap between what you expected and what happened." }
+  - { title: "Halve it", goal: "Find a broken part in a chain with as few tests as possible." }
+  - { title: "One change at a time", goal: "Keep a log, and catch faults that come and go." }
+remember:
+  - "Write down what you expected and what happened before touching anything."
+  - "Test in the middle of the chain, and each answer rules out half of it."
+  - "Change one thing at a time, or you will not know what fixed it."
+  - "Cut the power before you unplug, rewire or reach into a robot."
+recap:
+  - { head: "Describe", points: ["Expected", "Happened", "What changed since it worked"] }
+  - { head: "Halve", points: ["Picture the chain", "Test the middle", "Keep the half with the fault"] }
+  - { head: "Confirm", points: ["One change at a time", "Retest after each", "Write it down"] }
+glossary:
+  - { term: "Symptom", def: "What you can see going wrong, as opposed to its cause." }
+  - { term: "Fault", def: "The thing that is actually broken or mistaken." }
+  - { term: "Intermittent fault", def: "A fault that appears and disappears, often with movement, heat or timing." }
+  - { term: "Half-splitting", def: "Testing near the middle of a chain so that each result rules out about half of it." }
+tryIt:
+  need: ["Python 3, no extra packages", "Something with a chain of parts, such as a torch"]
+  look: ["Add two parts to CHAIN and see how little halving grows", "List the chain for a lamp that will not light, then the order you would test it"]
+watch:
+  - { title: "Electrical Troubleshooting Basics - Isolation", url: "https://www.youtube.com/watch?v=c6V8EKrJX28", by: "RSP Supply", note: "Narrowing a fault down on real equipment." }
+links:
+  - { title: "git bisect", url: "https://git-scm.com/docs/git-bisect", note: "The same halving, done on a program's history to find the change that broke it." }
+  - { title: "Python: errors and exceptions", url: "https://docs.python.org/3/tutorial/errors.html", note: "How to read what a program tells you when it fails." }
+  - { title: "pdb, the Python debugger", url: "https://docs.python.org/3/library/pdb.html", note: "Stop a program partway and look at what it believes." }
+---
+
+Yesterday your robot drove. Today you switch it on, send it forwards, and it goes round in a circle: the right wheel is not turning. There are a battery, a switch, a power circuit, a computer, a motor driver, a motor, a wheel and a dozen wires between them. Where do you start?
+
+Most people start by wiggling whatever is nearest. There is a much faster way. Try to beat it first.
+
+<Lab id="rb-fault" title="Try it first: find the broken part" note="One part in the chain has failed. Each test tells you whether the signal is still good at that point." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **symptom** is what you see: a wheel that will not turn. A **fault** is what is actually wrong: a dead driver, a loose plug, a mistake in one line. One fault can produce several symptoms, and one symptom can have many possible faults.
+
+<Term name="Symptom">What you can see going wrong, as opposed to its cause.</Term>
+
+Before touching anything, write two sentences. What did I expect? What happened instead? "It is broken" helps nobody. "I commanded both wheels forwards at the same speed; the left turned and the right did not" already rules out the battery, since the left wheel is running from it.
+
+<Walk n={1} src="fault-finding/symptom" caption="From symptom to suspects." steps={[
+  { say: 'Start from what you can see: the right wheel is still.', alt: 'A chain of seven parts with the wheel lit.' },
+  { say: 'Add what you expected. The program asked for forward, so trace from the program to the wheel.', alt: 'The computer and wheel are lit.' },
+  { say: 'Every part on the way is a suspect until a test clears it.', alt: 'All seven parts are lit.' },
+]} />
+
+<Predict q="The robot stopped working this morning. What is the single most useful question to ask?">
+
+**What changed since it last worked?** A new line of code, a re-plugged wire, a fresh battery, a knock. Faults rarely appear from nowhere, and the last change is the first suspect.
+
+</Predict>
+
+Then make sure the fault happens again. A fault you can reproduce is one you can test against, and one you can later prove you fixed. If you cannot make it happen, you do not yet know enough; note the conditions when it does.
+
+<Example k="1.1" title="Sharpening a report" problem="“The robot does not work.” Turn this into something you can act on." steps={[{ do: 'What did you command?', math: 'drive straight for two seconds' }, { do: 'What happened?', math: 'it turned right on the spot' }, { do: 'What still works?', math: 'left wheel, power light, the program printing readings', why: 'Everything that works clears suspects for free.' }]} answer="Commanded straight, got a spin: the right wheel's side of the chain is suspect, and the battery and program are probably fine." />
+
+Read messages before theorising. A program that stops usually prints where and why, and the last line of a Python error names the kind of problem. It takes ten seconds to read and is often the whole answer.
+
+Look, listen and smell as well. A light that is off, a motor that hums without turning, a connector sitting crooked or a smell of hot plastic each point at one part of the chain. A burning smell or a part too hot to touch means switch off first and investigate afterwards. Never keep testing something that is heating up.
+
+It is worth asking too whether the thing you expected was right. A surprising number of "faults" are a robot doing exactly what it was told. If the program sends the right wheel a speed of zero, nothing is broken in the hardware at all, and no amount of checking wires will help. Print the command you are sending, and believe what it says over what you meant to write.
+
+<Turn id="fault-finding:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Picture the path the robot's intention takes: battery, switch, power circuit, computer, driver, motor, wheel. Somewhere along it, good becomes bad. Your job is to find where.
+
+You could test after the battery, then after the switch, and so on down the line. Or you could test in the **middle**. If the signal is good there, every part before it is cleared in one go. If it is bad, every part after it is. This is called **half-splitting**.
+
+<Term name="Half-splitting">Testing near the middle of a chain so that each result rules out about half of it.</Term>
+
+<Walk n={2} src="fault-finding/halve" caption="Two tests take seven suspects down to one." steps={[
+  { say: 'Seven suspects. Any one of them would stop the wheel.', alt: 'All seven parts are lit.' },
+  { say: 'Test the computer’s output. It is good, so four parts are cleared at once. Three remain.', alt: 'Only the driver, motor and wheel stay lit.' },
+  { say: 'Test the driver’s output. It is bad. The driver is the fault.', alt: 'Only the driver stays lit.' },
+]} />
+
+<Predict q="A chain has 100 parts and one is broken. Testing from one end could take 99 tests. About how many does halving need?">
+
+**7.** Each test halves the suspects: 100, 50, 25, 13, 7, 4, 2, 1. Doubling the length of the chain adds only one more test.
+
+</Predict>
+
+<Run file="fault-finding/01_halving.py" title="Two ways through the same chain" />
+
+Look at the first row. When the battery is broken, testing one by one gets lucky and halving does worse. Halving is not the fastest every single time. It is the method that never does badly, and since you do not know where the fault is, that is what you want.
+
+<Run file="fault-finding/02_big.py" title="Longer chains" />
+
+The middle is not the only thing to weigh. A test that takes five seconds is worth doing before one that means taking the robot apart, even if it splits less evenly. And if one part fails far more often than the rest, such as a connector on a moving joint, look there early.
+
+<Example k="2.1" title="Planning the tests" problem="A torch does not light. Its chain is battery, spring contact, switch, wire, bulb. Where would you test first?" steps={[{ do: 'Count the suspects', math: '5 parts' }, { do: 'Find a middle point you can reach', math: 'at the switch' }, { do: 'But weigh the effort', why: 'Swapping in a known good battery takes seconds and batteries fail often, so it is a sensible first move.' }]} answer="Try a good battery first because it is cheap and likely; then split the rest at the switch." />
+
+Testing needs something to compare against. Know what "good" looks like before you measure, or a reading tells you nothing. When you have two of something, such as two wheels, use the working side as the reference.
+
+<Figure n={3} src="fault-finding/compare" alt="Two boxes, a working part and a suspect, with arrows from the same test on each meeting at a comparison." caption="A working twin is the best reference there is." />
+
+A robot also has parts that form loops, not straight chains. The sensor tells the computer, the computer drives the motor and the motor changes what the sensor reads, so a fault anywhere can make everything look wrong at once. The answer is to **cut the loop** somewhere and test each piece alone. Command the motor a fixed speed with the sensor ignored. Then turn the wheel by hand with the motor off and watch what the sensor reports. Each half can now be judged on its own.
+
+The same cut works in software. Replace the sensor reading with a number you type in, and see whether the program makes the right decision. If it does, the fault is on the sensing side. If it does not, you have found it without touching a single wire, and you can repeat the test as often as you like.
+
+Two faults at once are rarer and more confusing: you fix one and the symptom only changes. That is still progress. Write down the new symptom and start the halving again from there, instead of undoing the repair that revealed it.
+
+<Turn id="fault-finding:t2" />
+
+
+If you are stuck after several tests, stop and check the tests themselves. Is the meter or the printout telling the truth? Try it on something you know is good. An hour can easily be lost to a broken test lead or to reading last week's log. And explaining the problem out loud, to a friend or to an empty chair, often exposes the assumption you never checked.
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Testing tells you where. Changing something proves it. The rule is one change at a time, then test again.
+
+Change three things at once and if the robot works you will not know which change did it, or whether one of the other two has planted a new fault. If it still does not work, you cannot tell whether one change fixed the first problem while another broke something else.
+
+<Walk n={4} src="fault-finding/log" caption="A short log of one repair. Each line has one change and what it taught." steps={[
+  { say: 'Start the log with the symptom.', alt: 'A table with one row: wheel dead.' },
+  { say: 'Move the motor to the other side’s output. It turns there, so the motor is fine.', alt: 'A second row clears the motor.' },
+  { say: 'Swap driver channels. The fault follows the channel, which points at the driver.', alt: 'A third row blames the driver.' },
+  { say: 'Refit, and test both wheels again, including the one that was never broken.', alt: 'A fourth row: fixed.' },
+]} />
+
+Swapping is a powerful test: move the suspect part to where a good one was. If the fault moves with it, you have found it. Do this only with parts that are identical and only with the power off.
+
+<Predict q="The wheel works when the robot sits on the bench but stops now and then as it drives. What kind of fault is likely?">
+
+Something that depends on **movement**: a loose connector, or a wire broken inside its insulation that only opens when flexed. Vibration and bending make and break the contact.
+
+</Predict>
+
+A fault that comes and goes is an **intermittent fault**. These are the hard ones, because a test can pass while the fault is still there.
+
+<Term name="Intermittent fault">A fault that appears and disappears, often with movement, heat or timing.</Term>
+
+<Figure n={5} src="fault-finding/intermittent" alt="A signal over time that is mostly good with two brief drops to bad." caption="Test at the wrong moment and everything looks fine." />
+
+To catch one, provoke it. Flex one cable at a time while watching the signal. Warm up the robot and test again. Have the program record what it sees with the time, so that you can look back at the instant it failed. And do not declare victory because it has worked for a minute: run it the way it failed, for longer than it took to fail before.
+
+<Example k="3.1" title="Is it fixed?" problem="A robot used to stop about once every five minutes of driving. You reseat a plug and it runs for one minute without stopping. Are you done?" steps={[{ do: 'Compare the test with the fault', why: 'One minute is much shorter than the usual five between failures, so a still-broken robot would probably pass.' }, { do: 'Test longer', math: 'say 20 minutes, about four usual intervals', why: 'Passing this is far stronger evidence.' }]} answer="Not yet. Drive it for several times longer than it used to take to fail." />
+
+Finally, keep the log. The same robot will fail again, and future you will not remember that the right motor plug works loose.
+
+When you have found the cause, ask one more question: why did it happen? A plug that worked loose will work loose again unless something holds it. A wire that broke at a joint needs a different route, not just a new wire. A program that crashed on an unexpected reading needs to cope with that reading. The repair gets the robot going; the second question stops you repairing the same thing next week.
+
+It also helps to be able to get back to a version that worked. Save your program whenever it behaves, with a note of what it does. When it stops behaving, you can compare the two and see exactly what changed, or go back and confirm that the old one still works. If the old program fails too, the fault is probably not in the code.
+
+<Turn id="fault-finding:t3" />
+
+</Part>
+
+<Meet interview="“A motor on your robot has stopped turning. Walk me through what you do.” Say what you would confirm first, draw the chain from command to wheel, test near the middle, then change one thing and retest." job="Cut the power before unplugging, rewiring or swapping anything, and lift the wheels off the table before testing a drive motor. A short circuit across a battery can burn you and start a fire; if you are unsure of a measurement, do not probe live circuits until the bench tools lesson.">
+
+The same method works on software. `git bisect` halves a program's history to find the change that broke it, and reading the data midway through a program halves the program.
+
+</Meet>

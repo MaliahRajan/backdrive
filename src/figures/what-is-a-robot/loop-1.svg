@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="110.0" y="12" width="128.0" height="56" rx="8"/>
+<text x="174.0" y="40.0" text-anchor="middle">sense</text>
+<text class="dim" x="174.0" y="57.0" text-anchor="middle">read</text>
+<rect class="box" x="256.0" y="12" width="128.0" height="56" rx="8"/>
+<text x="320.0" y="40.0" text-anchor="middle">think</text>
+<text class="dim" x="320.0" y="57.0" text-anchor="middle">decide</text>
+<line class="line" x1="240.0" y1="40.0" x2="254.0" y2="40.0"/>
+<path class="line" d="M249.6 42.4 L254.0 40.0 L249.6 37.6"/>
+<rect class="box" x="402.0" y="12" width="128.0" height="56" rx="8"/>
+<text x="466.0" y="40.0" text-anchor="middle">act</text>
+<text class="dim" x="466.0" y="57.0" text-anchor="middle">move</text>
+<line class="line" x1="386.0" y1="40.0" x2="400.0" y2="40.0"/>
+<path class="line" d="M395.6 42.4 L400.0 40.0 L395.6 37.6"/>
+<line class="line" x1="560.0" y1="90.0" x2="560.0" y2="184.0"/>
+<text class="dim" x="590.0" y="140.0" text-anchor="middle">wall</text>
+<rect class="soft" x="330" y="120" width="70" height="44" rx="8"/>
+<circle class="box" cx="346.0" cy="172.0" r="10"/>
+<circle class="box" cx="384.0" cy="172.0" r="10"/>
+<circle class="fill-accent" cx="392.0" cy="134.0" r="5"/>
+<line class="line dash" x1="400.0" y1="134.0" x2="560.0" y2="134.0"/>
+<text class="t-accent" x="480.0" y="124.0" text-anchor="middle">40 cm</text>
+<line class="axis" x1="20.0" y1="184.0" x2="620.0" y2="184.0"/>
+<text class="dim" x="320.0" y="204.0" text-anchor="middle">the sensor says 40 cm</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="50.0" cy="110.0" r="9"/>
+<line class="line" x1="50.0" y1="110.0" x2="250.0" y2="110.0"/>
+<line class="accent" x1="90.0" y1="180.0" x2="90.0" y2="116.0"/>
+<path class="accent" d="M93.8 123.0 L90.0 116.0 L86.2 123.0"/>
+<text class="dim" x="150.0" y="210.0" text-anchor="middle">push near the hinge: hard</text>
+<line class="line dash" x1="50.0" y1="92.0" x2="90.0" y2="92.0"/>
+<text class="dim" x="70.0" y="82.0" text-anchor="middle">lever arm</text>
+<circle class="box" cx="370.0" cy="110.0" r="9"/>
+<line class="line" x1="370.0" y1="110.0" x2="570.0" y2="110.0"/>
+<line class="accent" x1="560.0" y1="180.0" x2="560.0" y2="116.0"/>
+<path class="accent" d="M563.8 123.0 L560.0 116.0 L556.2 123.0"/>
+<text class="dim" x="470.0" y="210.0" text-anchor="middle">push at the handle: easy</text>
+<line class="line dash" x1="370.0" y1="92.0" x2="560.0" y2="92.0"/>
+<text class="dim" x="465.0" y="82.0" text-anchor="middle">lever arm</text>
+</svg>

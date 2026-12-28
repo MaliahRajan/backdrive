@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="110.0" x2="600.0" y2="110.0"/>
+<line class="line" x1="40.0" y1="106.0" x2="40.0" y2="114.0"/>
+<text class="dim" x="40.0" y="134.0" text-anchor="middle">0 m</text>
+<line class="line" x1="180.0" y1="106.0" x2="180.0" y2="114.0"/>
+<text class="dim" x="180.0" y="134.0" text-anchor="middle">0.25 m</text>
+<line class="line" x1="320.0" y1="106.0" x2="320.0" y2="114.0"/>
+<text class="dim" x="320.0" y="134.0" text-anchor="middle">0.5 m</text>
+<line class="line" x1="460.0" y1="106.0" x2="460.0" y2="114.0"/>
+<text class="dim" x="460.0" y="134.0" text-anchor="middle">0.75 m</text>
+<line class="line" x1="600.0" y1="106.0" x2="600.0" y2="114.0"/>
+<text class="dim" x="600.0" y="134.0" text-anchor="middle">1 m</text>
+<circle class="fill-ink" cx="40.0" cy="110.0" r="6"/>
+<circle class="fill-ink" cx="180.0" cy="110.0" r="6"/>
+<path class="line dash" d="M40.0 100.0 L110.0 66.0 L180.0 100.0"/>
+<circle class="fill-ink" cx="320.0" cy="110.0" r="6"/>
+<path class="line dash" d="M180.0 100.0 L250.0 66.0 L320.0 100.0"/>
+<circle class="fill-accent" cx="460.0" cy="110.0" r="6"/>
+<path class="accent" d="M320.0 100.0 L390.0 66.0 L460.0 100.0"/>
+<text x="320.0" y="30.0" text-anchor="middle">time 1.5 s, position 0.75 m</text>
+<text class="dim" x="320.0" y="160.0" text-anchor="middle">each step adds 0.5 m/s × 0.5 s = 0.25 m</text>
+</svg>

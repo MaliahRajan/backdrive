@@ -169,6 +169,11 @@ a.mod:hover .vis .folder { transform: rotate(1deg) translateY(-4px); }
 .lab .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lab .slider { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr) minmax(64px, auto); gap: 12px; align-items: center; }
 .lab .slider input { width: 100%; accent-color: var(--orange); }
+/* On a phone a long label would squeeze its slider to nothing, so it gets its own line. */
+@media (max-width: 620px) {
+  .lab .slider { grid-template-columns: minmax(0, 1fr) minmax(56px, auto); row-gap: 4px; }
+  .lab .slider label { grid-column: 1 / -1; }
+}
 .lab output, .readout { font: 500 13.5px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
 .lab output { text-align: right; }
 .readout { margin: 0; color: var(--ink-2); }

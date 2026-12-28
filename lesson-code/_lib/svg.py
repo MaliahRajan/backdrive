@@ -86,3 +86,15 @@ class Plot(Fig):
 
     def label(self, x, y, s, cls="t-accent", anchor="start"):
         return self.text(self.X(x), self.Y(y), s, cls, anchor)
+
+
+def chain(f, y, items, hot=(), x0=8, width=624, h=56):
+    """A row of boxes joined by arrows; `hot` lists the ones to light up. Items are (title, note)."""
+    n, gap = len(items), 18
+    w = (width - gap * (n - 1)) / n
+    for i, (title, note) in enumerate(items):
+        x = x0 + i * (w + gap)
+        f.box(round(x, 1), y, round(w, 1), h, title, note, "soft" if i in hot else "box")
+        if i:
+            f.arrow(x - gap + 2, y + h / 2, x - 2, y + h / 2, head=5)
+    return f

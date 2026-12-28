@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="280" y="90" width="80" height="50" rx="8"/>
+<text x="320.0" y="120.0" text-anchor="middle">0.5 kg</text>
+<line class="line" x1="320.0" y1="140.0" x2="320.0" y2="198.8"/>
+<path class="line" d="M316.2 191.8 L320.0 198.8 L323.8 191.8"/>
+<text x="334.0" y="184.1" text-anchor="start">weight 4.9 N</text>
+<line class="accent" x1="320.0" y1="90.0" x2="320.0" y2="18.0"/>
+<path class="accent" d="M323.8 25.0 L320.0 18.0 L316.2 25.0"/>
+<text class="t-accent" x="334.0" y="48.0" text-anchor="start">support 6.0 N</text>
+<text class="dim" x="320.0" y="232.0" text-anchor="middle">more up than down: it speeds up upwards</text>
+</svg>

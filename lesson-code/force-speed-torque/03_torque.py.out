@@ -1,0 +1,9 @@
+arm level, 0.5 kg cup
+  0.1 m arm needs 0.49 N·m  holds
+  0.2 m arm needs 0.98 N·m  holds
+  0.3 m arm needs 1.47 N·m  drops
+0.3 m arm, raised
+   0 degrees needs 1.47 N·m  drops
+  45 degrees needs 1.04 N·m  drops
+  60 degrees needs 0.74 N·m  holds
+  90 degrees needs 0.00 N·m  holds

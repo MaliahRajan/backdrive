@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="146" y="200" width="34" height="70" rx="4"/>
+<line class="accent" x1="180.0" y1="230.0" x2="353.2" y2="130.0"/>
+<circle class="box" cx="180.0" cy="230.0" r="10"/>
+<circle class="soft" cx="353.2" cy="130.0" r="15"/>
+<line class="line" x1="353.2" y1="147.0" x2="353.2" y2="178.0"/>
+<path class="line" d="M349.4 171.0 L353.2 178.0 L357.0 171.0"/>
+<line class="line" x1="180.0" y1="282.0" x2="353.2" y2="282.0"/>
+<line class="line" x1="180.0" y1="276.0" x2="180.0" y2="288.0"/>
+<line class="line" x1="353.2" y1="276.0" x2="353.2" y2="288.0"/>
+<line class="line dash" x1="353.2" y1="182.0" x2="353.2" y2="276.0"/>
+<text x="420.0" y="120.0" text-anchor="start">raised 30 degrees</text>
+<text class="dim" x="420.0" y="146.0" text-anchor="start">sideways: 0.17 m</text>
+<text class="t-accent" x="420.0" y="172.0" text-anchor="start">torque: 0.85 N·m</text>
+</svg>

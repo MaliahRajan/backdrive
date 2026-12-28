@@ -13,6 +13,11 @@ const both = [true, false];
 const picks = (a: Assembly): Lab => ({ start: { task: a.challenges[0]!.id, picked: [] }, grid: { task: a.challenges.map((c) => c.id), picked: a.challenges.map((c) => c.answer) } });
 
 const labs: Record<string, Lab> = {
+  'rb-wall': { start: { stopAt: 30, speed: 20, stuck: false }, grid: { stopAt: range(5, 80, 1), speed: range(10, 60, 2), stuck: both } },
+  'rb-loop': { start: { speed: 20, period: 0.5, delay: 0 }, grid: { speed: range(10, 60, 5), period: range(0.05, 1.5, 0.05), delay: range(0, 1, 0.1) } },
+  'rb-arm': { start: { mass: 0.5, length: 0.2, angle: 0 }, grid: { mass: range(0.1, 2, 0.05), length: range(0.05, 0.4, 0.01), angle: range(0, 90, 5) } },
+  'rb-sim': { start: { steps: 20, acceleration: 0.5 }, grid: { steps: range(2, 400, 2), acceleration: range(0.1, 1, 0.1) } },
+  'rb-fault': { start: { correct: false, tests: 0, loose: false }, grid: { correct: both, tests: [0, 2, 5], loose: both } },
   'actuator-3d': picks(actuator),
   'board-3d': picks(board),
   'p-step': { start: { kp: 2, friction: 0.05 }, grid: { kp: [2, 6, 12], friction: [0.01, 0.3, 0.6, 0.8] } },

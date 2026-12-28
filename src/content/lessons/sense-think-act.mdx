@@ -1,0 +1,184 @@
+---
+full: true
+title: "Sense, think,"
+em: "act"
+summary: "Every robot program is a loop. How often it goes round decides whether the same rule works or crashes."
+minutes: 35
+parts:
+  - { title: "The loop and its beat", goal: "Describe a control loop and what one tick does." }
+  - { title: "Blind between readings", goal: "Work out how far a robot travels before it can react." }
+  - { title: "More than one loop", goal: "Explain why slow jobs get their own loop." }
+remember:
+  - "A robot program reads, decides and commands, then waits and repeats."
+  - "Between two readings the robot knows nothing new."
+  - "Distance travelled unseen is speed times time, so faster robots need faster loops."
+  - "A slow job must not hold up a quick one."
+recap:
+  - { head: "One tick", points: ["Read the sensors", "Run the rule", "Command the motors", "Wait for the next tick"] }
+  - { head: "Timing", points: ["Period is seconds per tick", "Rate is ticks per second", "Delay is reading to action"] }
+  - { head: "Design", points: ["Quick loops near the motors", "Slow loops for planning", "Slow work never blocks quick work"] }
+glossary:
+  - { term: "Control loop", def: "The part of a robot program that repeats: read, decide, command." }
+  - { term: "Loop period", def: "The time from the start of one trip round the loop to the start of the next." }
+  - { term: "Loop rate", def: "How many times the loop runs each second, measured in hertz (Hz)." }
+  - { term: "Latency", def: "Time from input to output." }
+  - { term: "Blocking", def: "When one job makes others wait until it has finished." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page"]
+  look: ["Find the longest period that still stops within 2 cm of the mark", "Make the camera job 0.05 s and see how much the single loop recovers"]
+watch:
+  - { title: "What Makes a Machine a Robot? Sense, Think, Act and Autonomy", url: "https://www.youtube.com/watch?v=5c6v3pnE8l0", by: "HSM Learning", note: "The same three words, with more examples of autonomy." }
+links:
+  - { title: "ros2_control: getting started", url: "https://control.ros.org/master/doc/getting_started/getting_started.html", note: "A real control loop: read the hardware, update the controllers, write the commands." }
+  - { title: "Python: the time module", url: "https://docs.python.org/3/library/time.html", note: "The clock functions a simple loop uses to keep its beat." }
+  - { title: "University Physics, speed", url: "https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed", note: "Where speed times time comes from." }
+---
+
+Your wall robot stopped neatly in the last lesson. Now you want it to be quicker, so you double its speed and change nothing else. It stops later than you asked. You push the speed higher and it hits the wall, running a rule that was fine a minute ago.
+
+The rule did not change. What changed is how far the robot gets between one look and the next.
+
+<Lab id="rb-loop" title="Try it first: looks and delays" note="The mark is 30 cm from the wall. A made-up robot, calculated in your browser." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A robot program is not a list of instructions that runs from top to bottom and finishes. It goes round and round for as long as the robot is on. That repeating part is the **control loop**, and one trip round it is often called a **tick**, like a clock.
+
+<Figure n={1} src="sense-think-act/loop" alt="Three boxes, sense, think and act, joined by arrows, with an arrow leading from act back to sense." caption="One tick of the loop, and the wait before the next." />
+
+<Term name="Control loop">The part of a robot program that repeats: read, decide, command.</Term>
+
+Written out, the shape of nearly every robot program is this.
+
+```python
+while robot_is_on():
+    distance = read_sensor()        # sense
+    speed = choose_speed(distance)  # think
+    set_motors(speed)               # act
+    wait_for_next_tick()
+```
+
+The four names inside are stand-ins for whatever your hardware provides. These lines have not been run on a real robot.
+
+The last line is easy to skip over, and it does real work. Without it the loop would run as fast as the computer can manage, which changes from moment to moment as other programs come and go. Waiting for a fixed beat makes the robot behave the same way every time, and that makes its behaviour something you can reason about.
+
+How long one beat lasts is the **loop period**. Turned upside down it is the **loop rate**: a period of 0.1 seconds means ten ticks every second, written 10 hertz or 10 Hz.
+
+<Term name="Loop period">The time from the start of one trip round the loop to the start of the next.</Term>
+
+Step through a single tick. The robot is busy for only a small slice of it.
+
+<Walk n={2} src="sense-think-act/tick" caption="One tick at 10 Hz. The widths are not to scale with any particular computer." steps={[
+  { say: 'Sense first, so that everything after it works from the newest reading available.', alt: 'A bar divided into sense, think, act and wait, with sense lit.' },
+  { say: 'Think. For our wall robot this is one comparison. For a walking robot it may be a neural network.', alt: 'The think section is lit.' },
+  { say: 'Act. The command stays in force until the next one replaces it.', alt: 'The act section is lit.' },
+  { say: 'Wait. This spare time is your safety margin. If the work ever takes longer than the tick, the beat is broken.', alt: 'The long wait section is lit.' },
+]} />
+
+One detail in the third step matters. Motors do not stop when your program finishes thinking about them. The last command **stays in force** until a new one arrives. A robot told "forwards" keeps going forwards through every moment your program spends elsewhere, and if the program stops with an error, the motors may simply carry on. Later lessons add a guard for that, called a watchdog, which cuts the motors when commands stop arriving.
+
+The order of the three jobs matters too. Suppose you act before you sense: each command is then based on the reading from the previous tick, a whole period old. The program still looks correct, and every line still runs, but the robot reacts later than it needs to.
+
+<Predict q="A loop runs 50 times a second. How long is one tick?">
+
+**0.02 seconds**, or 20 milliseconds. Period and rate are each one divided by the other: 1 ÷ 50 = 0.02.
+
+</Predict>
+
+<Example k="1.1" title="Rate and period" problem="A sensor gives a new reading every 0.25 s. What is its rate, and how many readings arrive in one minute?" steps={[{ do: 'Divide one by the period', math: '1 ÷ 0.25 = 4 Hz' }, { do: 'Multiply by 60 seconds', math: '4 × 60 = 240', why: 'Hertz means per second, so a minute holds sixty times as many.' }]} answer="4 Hz, which is 240 readings a minute." />
+
+What if the work does not fit in the tick? Say the period is 0.1 s and one trip takes 0.13 s. The loop cannot wait a negative amount of time, so it starts the next tick late, and every tick after that. The robot still runs, but slower than you think it does, and any calculation that assumes 0.1 s is now wrong. It is worth measuring how long your loop really takes and printing a warning when it overruns.
+
+<Turn id="sense-think-act:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Here is the robot doing 40 cm each second, reading twice a second, with the wall 100 cm away and the mark at 30 cm. Step along the time line.
+
+<Walk n={3} src="sense-think-act/ticks" caption="Each dot is a reading. The robot knows the distance only at the dots." steps={[
+  { say: 'After half a second it has moved 20 cm. It reads 80 and keeps going.', alt: 'A time line with two readings, 100 cm and 80 cm.' },
+  { say: 'Another half second, another 20 cm. It reads 60.', alt: 'Three readings: 100, 80 and 60 cm.' },
+  { say: 'It reads 40. That is still more than 30, so it drives on for another whole tick.', alt: 'Four readings ending at 40 cm.' },
+  { say: 'It reads 20 and stops. It never saw 30, and it is 10 cm past the mark.', alt: 'Five readings ending at 20 cm, where the robot stops.' },
+]} />
+
+The robot did not misjudge anything. When it read 40 cm the right answer was "keep going". By the next chance to answer, it was already past.
+
+The distance covered between readings is simply **speed × period**. Here that is 40 × 0.5 = 20 cm. In the worst case the robot crosses the mark just after a reading and travels nearly that whole distance before noticing.
+
+<Example k="2.1" title="The blind distance" problem="A delivery robot moves at 150 cm each second and reads its sensor at 10 Hz. How far can it travel between readings?" steps={[{ do: 'Turn the rate into a period', math: '1 ÷ 10 = 0.1 s' }, { do: 'Multiply speed by period', math: '150 × 0.1 = 15 cm' }, { do: 'Say what it means', why: 'If it must stop within 5 cm of a mark, this loop is three times too slow at that speed.' }]} answer="Up to 15 cm." />
+
+<Predict q="You halve the loop period. Does the robot always stop closer to the mark?">
+
+**Not always.** It can never be worse than the old worst case, and the worst case halves. But where the readings happen to fall matters: a slow loop can get lucky and read exactly at the mark. Design for the worst case, not the lucky one.
+
+</Predict>
+
+<Run file="sense-think-act/01_period.py" title="The same robot with five loop periods" />
+
+<Figure n={4} src="sense-think-act/period" alt="Gap left to the wall against seconds between readings. The line is jagged, stays near 30 cm for short periods and drops to zero for long ones." caption="Gap left at 40 cm/s. The jagged shape is the luck of where readings fall. The floor under the teeth keeps falling." />
+
+There is a second delay hiding here. Reading is not the same as acting. The sensor takes time to measure, the program takes time to decide and the motors take time to respond. The total from the world changing to the robot doing something about it is called **latency**.
+
+<Term name="Latency">Time from input to output.</Term>
+
+A robot can read often and still react late. Picture readings arriving every 0.1 seconds, each one 0.5 seconds old by the time the motors hear about it.
+
+<Run file="sense-think-act/02_delay.py" title="Gap left when the decision arrives late" />
+
+<Figure n={5} src="sense-think-act/delay" alt="Gap left against delay for two speeds. Both fall as the delay grows; the faster robot reaches zero, meaning a crash, at half a second." caption="Delay costs speed × delay centimetres, so it hurts a fast robot more." />
+
+So how short should a period be? Work backwards from what the robot must not do. Decide how far it may travel unseen, then divide by its top speed. A robot allowed 2 cm that moves at 40 cm/s needs a period of 2 ÷ 40 = 0.05 s, or 20 Hz. Faster than that costs computing and battery for little gain. Slower breaks the promise.
+
+The other choice is to slow down as you approach. Many robots drive quickly in open space and creep near obstacles, which gets the best of both: the blind distance is large only where there is room for it. Your rule then has two limits in place of one, and the loop period stays the same.
+
+<Turn id="sense-think-act:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Real robots have quick jobs and slow jobs. Keeping a wheel at its speed takes almost no time and must happen very often. Finding a chair in a camera picture takes much longer and can happen less often. What if they share one loop?
+
+<Walk n={6} src="sense-think-act/block" caption="Each small box is one quick steering job. The wide boxes are the camera work." steps={[
+  { say: 'On its own, the steering job runs often and on time.', alt: 'A row of ten evenly spaced small boxes.' },
+  { say: 'Put the slow camera job in the same loop and steering has to wait for it every time.', alt: 'Two small steering boxes, each followed by a wide camera box.' },
+  { say: 'Move the camera work into a second loop that runs alongside.', alt: 'A row of small steering boxes above a row of wide camera boxes.' },
+  { say: 'Steering stays quick, and uses whatever the camera last reported.', alt: 'Arrows carry each camera result up to the steering loop.' },
+]} />
+
+<Predict q="Steering takes 0.01 s and the camera job takes 0.5 s. In one shared loop, how many times a second can the robot steer?">
+
+**Fewer than two.** Each trip takes 0.51 seconds, however quick the steering part is. The slow job sets the pace for everything that waits behind it.
+
+</Predict>
+
+<Run file="sense-think-act/03_blocking.py" title="One loop against two" />
+
+<Term name="Blocking">When one job makes others wait until it has finished.</Term>
+
+Splitting the work has a price. The steering loop now uses a camera answer that may be half a second old. That is fine for "there is a chair ahead, somewhere over there". It is not fine for "stop now". So the job that keeps the robot safe should rely on a quick sensor read inside a quick loop, and never wait on the slow one.
+
+Put this way, a robot is usually a stack of loops, each running at the pace its job needs.
+
+<Figure n={7} src="sense-think-act/layers" alt="Three stacked bars: motor control running a thousand times a second, driving twenty times a second, and planning once a second." caption="Typical orders of magnitude, not rules. Lower layers are quick and simple, upper ones slow and clever." />
+
+The planner says where to go. The driving loop steers there and avoids what is in the way. The motor loop makes each wheel do as it is told. Each layer trusts the one below to be quicker than it is.
+
+<Example k="3.1" title="Who belongs where?" problem="A robot must (a) keep a wheel turning at a set speed, (b) recognise a person in a picture, (c) stop if something is very close. Which should be in the quickest loop?" steps={[{ do: 'Ask what goes wrong if it is late', why: 'A late wheel correction makes motion rough. A late stop causes a collision. A late recognition is merely slow.' }, { do: 'Ask how long it takes', why: 'Recognising a person is heavy work; the other two are tiny.' }]} answer="(a) and (c) go in quick loops. (b) gets its own slower loop." />
+
+The stack also tells you where to look when something goes wrong. If a robot drives in a jerky way but goes to the right places, suspect the quick loops near the motors. If it moves smoothly to the wrong place, suspect the slow ones that choose where to go.
+
+It also explains a common surprise when a project grows. The program worked, then someone added a camera, and now the robot bumps into things. Nothing in the driving code changed. The new work simply made each tick longer, which is the same as turning the loop rate down, and you have seen what that does. Whenever you add a job to a robot, ask which loop it will live in and what else is waiting behind it.
+
+<Turn id="sense-think-act:t3" />
+
+</Part>
+
+<Meet interview="“Your robot works when slow and hits things when fast. Why?” Say that between readings and reactions it travels speed × time, then name the two cures: react sooner, or slow down." job="When you first raise a robot's speed, raise it in small steps with plenty of clear floor ahead, and keep a hand near the power switch. Do not test a new speed next to stairs or feet.">
+
+You will meet this loop again as a timer in microcontroller firmware, as a callback in ROS 2 and as the time step of a simulator. The names change; the three jobs and the clock do not.
+
+</Meet>

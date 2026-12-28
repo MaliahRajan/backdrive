@@ -1,0 +1,9 @@
+time   sensor reads   motors
+ 0.0         100 cm   on
+ 0.5          90 cm   on
+ 1.0          80 cm   on
+ 1.5          70 cm   on
+ 2.0          60 cm   on
+ 2.5          50 cm   on
+ 3.0          40 cm   on
+ 3.5          30 cm   off

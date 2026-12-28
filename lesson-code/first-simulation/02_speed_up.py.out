@@ -1,0 +1,6 @@
+exact answer 1.000 m
+steps   dt       simulated   error
+    4   0.500 s   1.250 m    25.0 cm
+   20   0.100 s   1.050 m     5.0 cm
+  100   0.020 s   1.010 m     1.0 cm
+  400   0.005 s   1.002 m     0.2 cm

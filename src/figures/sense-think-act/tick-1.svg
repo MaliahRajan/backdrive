@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="30.0" text-anchor="start">one tick of 0.1 s</text>
+<rect class="soft" x="20" y="44" width="56" height="40" rx="4"/>
+<text x="48.0" y="69.0" text-anchor="middle">sense</text>
+<rect class="box" x="80" y="44" width="56" height="40" rx="4"/>
+<text class="dim" x="108.0" y="69.0" text-anchor="middle">think</text>
+<rect class="box" x="140" y="44" width="56" height="40" rx="4"/>
+<text class="dim" x="168.0" y="69.0" text-anchor="middle">act</text>
+<rect class="box" x="200" y="44" width="416" height="40" rx="4"/>
+<text class="dim" x="408.0" y="69.0" text-anchor="middle">wait</text>
+<text class="dim" x="320.0" y="116.0" text-anchor="middle">The tick starts. Read the sensor.</text>
+</svg>

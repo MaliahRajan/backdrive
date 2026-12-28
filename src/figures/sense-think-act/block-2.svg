@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="34.0" text-anchor="start">steering</text>
+<rect class="box" x="110" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="134" y="14" width="225" height="34" rx="4"/>
+<text class="dim" x="246.5" y="36.0" text-anchor="middle">camera, 0.5 s</text>
+<rect class="box" x="365" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="389" y="14" width="225" height="34" rx="4"/>
+<text class="dim" x="501.5" y="36.0" text-anchor="middle">camera, 0.5 s</text>
+<text class="dim" x="320.0" y="150.0" text-anchor="middle">Add the camera to the same loop: everything waits for it.</text>
+</svg>

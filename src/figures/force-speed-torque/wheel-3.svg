@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="20.0" y1="120.0" x2="620.0" y2="120.0"/>
+<line class="accent" x1="90.0" y1="132.0" x2="297.3" y2="132.0"/>
+<circle class="soft" cx="297.3" cy="80.0" r="40"/>
+<line class="line" x1="297.3" y1="80.0" x2="297.3" y2="40.0"/>
+<circle class="fill-accent" cx="297.3" cy="40.0" r="6"/>
+<text class="t-accent" x="320.0" y="160.0" text-anchor="middle">0.5 of a turn, rolled 9.4 cm</text>
+</svg>

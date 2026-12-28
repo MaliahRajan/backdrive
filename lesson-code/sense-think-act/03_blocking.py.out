@@ -1,0 +1,4 @@
+one loop doing both: 0.51 s, so 2.0 readings a second
+a loop for steering alone, every 0.05 s: 20 readings a second
+both together: at 40 cm/s the robot moves 20.4 cm between readings
+split in two: at 40 cm/s the robot moves 2.0 cm between readings

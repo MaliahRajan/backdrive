@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="40.0" y="24.0" text-anchor="start">#</text>
+<text class="dim" x="70.0" y="24.0" text-anchor="start">change made</text>
+<text class="dim" x="330.0" y="24.0" text-anchor="start">what happened</text>
+<text class="dim" x="530.0" y="24.0" text-anchor="start">learned</text>
+<rect class="box" x="20" y="38" width="600" height="34" rx="6"/>
+<text x="40.0" y="60.0" text-anchor="start">1</text>
+<text class="dim" x="70.0" y="60.0" text-anchor="start">wheel dead</text>
+<text class="dim" x="330.0" y="60.0" text-anchor="start">nothing yet</text>
+<text class="dim" x="530.0" y="60.0" text-anchor="start"></text>
+<rect class="soft" x="20" y="80" width="600" height="34" rx="6"/>
+<text x="40.0" y="102.0" text-anchor="start">2</text>
+<text class="dim" x="70.0" y="102.0" text-anchor="start">swapped motor leads to left side</text>
+<text class="dim" x="330.0" y="102.0" text-anchor="start">right motor turns</text>
+<text class="dim" x="530.0" y="102.0" text-anchor="start">motor fine</text>
+</svg>

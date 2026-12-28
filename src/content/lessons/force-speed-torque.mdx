@@ -1,0 +1,177 @@
+---
+full: true
+title: "Speed, force and torque"
+em: "in plain words"
+summary: "Three quantities decide what a robot can do. Learn them with a wheel, a cup and a door."
+minutes: 35
+parts:
+  - { title: "Speed", goal: "Turn wheel turns into metres each second." }
+  - { title: "Force and weight", goal: "Say what a newton is and add up forces on an object." }
+  - { title: "Torque", goal: "Work out whether a motor can hold a load on an arm." }
+remember:
+  - "Speed is distance divided by time."
+  - "A wheel moves the robot one circumference for each turn."
+  - "Weight is a force: about 9.81 newtons for each kilogram."
+  - "Torque is force times lever arm, so a load further out is harder to hold."
+recap:
+  - { head: "Speed", points: ["speed = distance ÷ time", "wheel speed = 2πr × turns each second"] }
+  - { head: "Force", points: ["Measured in newtons (N)", "weight = mass × 9.81", "Balanced forces: no change in motion"] }
+  - { head: "Torque", points: ["torque = force × lever arm", "Measured in newton metres (N·m)", "Largest when an arm is level"] }
+glossary:
+  - { term: "Speed", def: "Distance travelled divided by the time it took." }
+  - { term: "Force", def: "A push or a pull, measured in newtons (N)." }
+  - { term: "Mass", def: "How much matter something holds, measured in kilograms." }
+  - { term: "Weight", def: "The force of gravity on a mass." }
+  - { term: "Torque", def: "A turning push: force multiplied by its distance from the pivot, measured in newton metres (N·m)." }
+  - { term: "Lever arm", def: "The distance from the pivot to the line along which a force acts, measured at right angles to that line." }
+tryIt:
+  need: ["Python 3, no extra packages", "A door, a kitchen scale if you have one"]
+  look: ["Push a door near the hinge and then at the handle", "Hold a full bottle close to your body and then at arm's length"]
+watch:
+  - { title: "What is Torque? Torque basics explained", url: "https://www.youtube.com/watch?v=T99yH_gw3p8", by: "The Engineering Mindset", note: "Animated spanners and levers." }
+links:
+  - { title: "University Physics: torque", url: "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque", note: "The full treatment, including angles and direction." }
+  - { title: "University Physics: speed", url: "https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed", note: "Average speed, speed at an instant and velocity." }
+  - { title: "University Physics: rotational variables", url: "https://openstax.org/books/university-physics-volume-1/pages/10-1-rotational-variables", note: "How turning speed links to the speed of a point on a wheel." }
+---
+
+Your robot is to carry a cup of water to you. It has two wheels and one short arm. Before buying a single motor you need answers to three questions. How fast will it go? How hard must things push? And can the arm hold the cup without sagging?
+
+The last one surprises people. Start with it.
+
+<Lab id="rb-arm" title="Try it first: hold the cup" note="An example motor that can give 1 N·m at most. The arm itself is treated as weighing nothing." />
+
+The same cup is easy to hold on a short arm and impossible on a long one. By the end of this lesson you will be able to say exactly where the change happens.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+**Speed** is how far something goes divided by how long it takes. A robot that covers 3 metres in 6 seconds averages 0.5 metres each second, written 0.5 m/s.
+
+<Term name="Speed">Distance travelled divided by the time it took.</Term>
+
+A motor does not give you metres each second. It turns. The wheel on the end turns that spinning into travel, and how much travel depends on the wheel's size. Roll a wheel through one turn.
+
+<Walk n={1} src="force-speed-torque/wheel" caption="A wheel of radius 3 cm. The dot marks one spot on the rim." steps={[
+  { say: 'Start with the marked spot on the ground.', alt: 'A wheel with its marked spot touching the floor.' },
+  { say: 'A quarter turn lays a quarter of the rim on the floor.', alt: 'The wheel has moved right; the spot has turned a quarter.' },
+  { say: 'Half a turn: the spot is at the top.', alt: 'The spot is at the top of the wheel.' },
+  { say: 'Three quarters of a turn.', alt: 'The spot is three quarters round.' },
+  { say: 'One whole turn. The wheel has rolled exactly the length of its rim.', alt: 'The spot is back on the floor, 18.8 cm to the right of where it began.' },
+]} />
+
+The length of the rim is the **circumference**: 2 × π × radius, where π is about 3.14. So each turn carries the robot one circumference forwards, as long as the wheel grips and does not slip.
+
+<Predict q="Two robots have motors that turn equally fast. One has wheels twice as wide as the other's. Which is faster, and by how much?">
+
+The one with the bigger wheels, **twice as fast**: each turn lays down twice as much rim. Bigger wheels are not free, as you will see in Part 3, because the motor finds them harder to turn.
+
+</Predict>
+
+<Run file="force-speed-torque/01_speed.py" title="From turns to metres" />
+
+<Example k="1.1" title="Choosing a wheel" problem="A motor turns 2 times each second. What wheel radius gives the robot a speed of 0.5 m/s?" steps={[{ do: 'Find the distance needed per turn', math: '0.5 ÷ 2 = 0.25 m' }, { do: 'That distance is the circumference', math: '2 × π × r = 0.25' }, { do: 'Solve for the radius', math: 'r = 0.25 ÷ 6.283 = 0.040 m', why: 'A check: 6.283 × 0.040 is 0.251.' }]} answer="A radius of about 4 cm." />
+
+Motor data often says **rpm**, revolutions per minute. Divide by 60 to get turns each second: 120 rpm is 2 turns a second. Forgetting that factor of 60 is one of the commonest slips in robotics.
+
+Speed also has a direction. Forwards and backwards at 0.5 m/s are the same speed and opposite motions, and we tell them apart with a sign: plus for forwards, minus for back. Speed with a direction is called **velocity**. When the two wheels of a robot have different velocities it turns, which is how most small robots steer.
+
+A single average hides a lot. A robot that averages 0.5 m/s may have crawled for a while and then dashed. When it matters, for stopping or for steering, what you want is the speed **right now**, which you estimate from two readings taken close together: how far it moved, divided by the short time between them. That is exactly what a robot does with the sensor on its wheel, many times a second.
+
+It pays to carry units through every sum. Metres divided by seconds gives metres per second. Metres per turn multiplied by turns per second also gives metres per second, because the turns cancel. If your units come out as something strange, such as metres times seconds, the sum is wrong, and you have found out before the robot did.
+
+<Turn id="force-speed-torque:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A **force** is a push or a pull. It is measured in **newtons**, written N. One newton is a small push: roughly what a small apple presses into your hand with.
+
+<Term name="Force">A push or a pull, measured in newtons (N).</Term>
+
+Two words are used loosely at home and carefully here. **Mass** is how much stuff there is, in kilograms. It is the same on the Moon. **Weight** is how hard gravity pulls on that stuff. It is a force, so it is in newtons. Near the Earth's surface every kilogram is pulled with about 9.81 N.
+
+<Term name="Weight">The force of gravity on a mass.</Term>
+
+<Run file="force-speed-torque/02_weight.py" title="Mass to weight" />
+
+Forces on one object add up, taking their direction into account. What matters is what is left over. Step through a cup.
+
+<Walk n={2} src="force-speed-torque/forces" caption="The same 0.5 kg cup with three different pushes from underneath." steps={[
+  { say: 'Only gravity acts. The leftover force points down, so the cup speeds up downwards: it falls.', alt: 'A cup with a single downward arrow.' },
+  { say: 'A hand pushes up with exactly 4.9 N. The two cancel and nothing changes: a cup at rest stays at rest.', alt: 'Equal arrows up and down.' },
+  { say: 'Push up harder than the weight and the leftover points up: the cup starts to rise.', alt: 'A longer arrow up than down.' },
+]} />
+
+<Predict q="A robot rolls across a perfectly flat floor at a steady speed. Is there any leftover force on it?">
+
+**No.** Leftover force changes motion: it speeds things up, slows them or bends their path. Steady speed in a straight line means everything balances. The motors still push, but only as much as friction and air push back.
+
+</Predict>
+
+The link between leftover force and change in speed is **Newton's second law**: force = mass × acceleration, where **acceleration** is how quickly velocity changes, in metres per second each second (m/s²). A heavier robot needs more force to get going just as quickly.
+
+<Example k="2.1" title="Getting going" problem="A 2 kg robot must go from rest to 0.5 m/s in one second. What leftover force does it need?" steps={[{ do: 'Find the acceleration', math: '0.5 m/s ÷ 1 s = 0.5 m/s²' }, { do: 'Multiply by the mass', math: '2 × 0.5 = 1 N', why: 'This is on top of whatever is needed to overcome friction.' }]} answer="1 N more than friction takes." />
+
+**Friction** is the force that resists sliding. It is a nuisance inside a gearbox, where it wastes effort, and essential under a wheel, where it is the only thing that lets the wheel push the robot along. On a smooth wet floor the wheels spin and the robot stays put, however strong its motors are.
+
+Forces also explain why a robot cannot start or stop at once. Its motors and wheels can only deliver so much push, and by the second law a limited force gives a limited acceleration. Stopping takes distance as well as time, on top of the distance travelled before the robot noticed, which you met in the last lesson. A heavy, fast robot needs room.
+
+Where the weight sits matters too. A tall robot that brakes hard may tip forwards, because the wheels push at floor level while the mass carries on higher up. Builders keep heavy things such as batteries low for that reason.
+
+<Turn id="force-speed-torque:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Open a door by pushing next to the hinge. Now push at the handle. The same force does far more at the handle.
+
+<Figure n={3} src="force-speed-torque/door" alt="Two doors seen from above. A push close to the hinge has a short lever arm; a push at the far end has a long one." caption="The same push, two lever arms." />
+
+What turns things is **torque**: the force multiplied by the **lever arm**, the distance from the pivot to the line the force acts along. Its unit is the newton metre, N·m.
+
+<Term name="Torque">A turning push: force multiplied by its distance from the pivot, measured in newton metres (N·m).</Term>
+
+A joint motor is judged by torque, not force. The cup pulls down with its weight, at the end of the arm, and the motor at the shoulder has to turn back against it with at least as much torque.
+
+torque = mass × 9.81 × lever arm
+
+<Predict q="The cup weighs 4.9 N and the arm is level. How much torque does a 0.2 m arm need, and a 0.3 m arm, if the motor can give 1 N·m?">
+
+4.9 × 0.2 = **0.98 N·m**, which just holds. 4.9 × 0.3 = **1.47 N·m**, which does not. Ten more centimetres of arm turns a working robot into one that drops the cup.
+
+</Predict>
+
+<Run file="force-speed-torque/03_torque.py" title="Can the shoulder hold it?" />
+
+The second table shows something useful. Raise the arm and it needs less torque, although it is no shorter. The lever arm is measured at right angles to the force. Gravity pulls straight down, so what counts is how far the cup is from the shoulder **sideways**.
+
+<Walk n={4} src="force-speed-torque/raise" caption="A 0.5 kg load on a 0.2 m arm, raised in steps. The bar underneath is the lever arm." steps={[
+  { say: 'Level: the load is the full 0.2 m sideways from the joint. This is the worst case.', alt: 'A level arm; the lever arm is its whole length.' },
+  { say: 'Raised 30 degrees, the sideways distance has only shrunk a little.', alt: 'The arm raised 30 degrees with a slightly shorter lever arm.' },
+  { say: 'At 60 degrees the lever arm is half the length, so half the torque is needed.', alt: 'The arm raised 60 degrees with a lever arm half as long.' },
+  { say: 'Straight up, the load sits over the joint. Gravity pulls through the pivot and turns nothing.', alt: 'A vertical arm with no lever arm.' },
+]} />
+
+The factor that shrinks the lever arm as the arm rises is called the **cosine** of the angle. It is 1 when level and 0 when straight up. The trigonometry lesson in the maths module takes it apart; here it is enough to read it off the walk above.
+
+<Figure n={5} src="force-speed-torque/limit" alt="Torque needed against arm length for 0.5 kg and 1 kg loads, with a line at the motor's limit of 1 N·m. The heavier load crosses it at half the length." caption="Double the load and you must halve the arm to stay under the same limit." />
+
+<Example k="3.1" title="The longest arm that works" problem="The motor gives 1 N·m. What is the longest level arm that can hold 0.5 kg?" steps={[{ do: 'Find the weight', math: '0.5 × 9.81 = 4.905 N' }, { do: 'Divide the torque by the force', math: '1 ÷ 4.905 = 0.204 m' }, { do: 'Leave some in hand', why: 'A real arm has weight of its own, and lifting needs more torque than holding.' }]} answer="About 20 cm in theory. Build it shorter." />
+
+This also answers the question about big wheels. A wheel is a lever: the ground pushes back at the rim, one radius from the axle. Double the radius and the motor needs twice the torque to push the robot just as hard. Speed gained is push lost.
+
+Motors alone rarely give enough torque for an arm. A small electric motor spins very fast and twists very weakly, so it is fitted with a **gearbox**: a set of toothed wheels that trades speed for torque. Ten turns of the motor for one turn of the arm gives about ten times the torque at a tenth of the speed, less what friction in the teeth wastes. A later lesson is all about that trade.
+
+Two cautions before you rely on a number from a calculation. First, it covers holding still. Starting the load moving needs extra torque, by the same second law as before. Second, the figure a maker prints as the largest torque is usually the one at which the motor is stalled and heating quickly. Plan to use much less than that for anything that lasts more than a moment.
+
+<Turn id="force-speed-torque:t3" />
+
+</Part>
+
+<Meet interview="“Your arm can hold the part close in but drops it when stretched out. Why?” Say that the holding torque is the weight times the sideways distance from the joint, so stretching out raises it past what the motor can give." job="An arm that is powered off, or overloaded, can drop without warning. Keep fingers out from under it and from between its links, and support it before you cut the power.">
+
+Every motor you meet later is described by how much torque it gives and how fast it turns. Those two, with the lever arm and wheel radius, are most of what it takes to size a small robot.
+
+</Meet>

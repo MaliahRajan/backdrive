@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="34.0" text-anchor="start">steering</text>
+<rect class="soft" x="110" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="160" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="210" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="260" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="310" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="360" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="410" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="460" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="510" y="14" width="22" height="34" rx="4"/>
+<rect class="soft" x="560" y="14" width="22" height="34" rx="4"/>
+<text x="20.0" y="94.0" text-anchor="start">camera</text>
+<rect class="soft" x="110" y="74" width="240" height="34" rx="4"/>
+<text class="dim" x="230.0" y="96.0" text-anchor="middle">camera, 0.5 s</text>
+<rect class="soft" x="360" y="74" width="240" height="34" rx="4"/>
+<text class="dim" x="480.0" y="96.0" text-anchor="middle">camera, 0.5 s</text>
+<line class="accent" x1="350.0" y1="72.0" x2="350.0" y2="52.0"/>
+<path class="accent" d="M353.8 59.0 L350.0 52.0 L346.2 59.0"/>
+<line class="accent" x1="600.0" y1="72.0" x2="600.0" y2="52.0"/>
+<path class="accent" d="M603.8 59.0 L600.0 52.0 L596.2 59.0"/>
+<text class="dim" x="320.0" y="150.0" text-anchor="middle">Steering is on time again, and uses the latest camera answer.</text>
+</svg>

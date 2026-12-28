@@ -1,0 +1,242 @@
+---
+full: true
+title: "Failure and"
+em: "recovery"
+summary: "Things go wrong all day. A useful robot notices, chooses a sensible next move, knows when to give up, and does not make it worse on the way."
+minutes: 45
+parts:
+  - { title: "Notice it went wrong", goal: "Turn each way a job can fail into a test that the software can make." }
+  - { title: "Choose what to try next", goal: "Match the recovery to the cause, set a retry limit and count what happens." }
+  - { title: "Recover without making it worse", goal: "Decide what the robot holds, where it goes and what it records after a failure." }
+remember:
+  - "A failure nobody notices is worse than one that stops the line."
+  - "Retrying the same action helps only when the cause changes by itself."
+  - "Every retry needs a limit, and every limit needs somewhere to go."
+  - "After a fault, holding still is often safer than tidying up."
+recap:
+  - { head: "Notice", points: ["Check the result", "Tolerance on the way", "Time limit"] }
+  - { head: "Respond", points: ["Retry, then change something", "Then ask a person", "Count every case"] }
+  - { head: "Safety", points: ["Hold or set down", "No surprise motion", "Restart is deliberate"] }
+glossary:
+  - { term: "Silent failure", def: "A failure that the system does not notice, so it carries on as if the step had worked." }
+  - { term: "Retry limit", def: "The largest number of times a robot tries an action again before it does something else." }
+  - { term: "Escalation", def: "Passing a problem to a stronger response, such as a different method and then a person, when a weaker one has not worked." }
+tryIt:
+  need: ["Python 3, no extra packages", "The shared file _jobs.py and the three programs shown on this page, in one folder"]
+  look: ["Set BAD_VIEW to 0 in _jobs.py and see whether looking again still beats retrying", "Give the third program a readings list that lags 4 degrees behind for the whole move"]
+watch:
+  - { title: "When Your Robot Gets Stuck: Behavior Tree Fallbacks That Recover (BehaviorTree.CPP)", url: "https://www.youtube.com/watch?v=RzkGyUDSYQc", by: "Frank Robotics Lab", note: "Fallback branches used as recoveries." }
+links:
+  - { title: "ros2_controllers: joint trajectory controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/joint_trajectory_controller/doc/userdoc.html", note: "Path and goal tolerances, and what happens when they are broken." }
+  - { title: "Nav2: the default tree for going to a pose", url: "https://docs.nav2.org/rolling/getting_started/nav2_behavior_trees/trees/nav_to_pose_recovery/", note: "A real, layered set of recoveries with a limit on the number of tries." }
+  - { title: "Nav2: behaviour tree nodes", url: "https://docs.nav2.org/rolling/getting_started/nav2_behavior_trees/nav2_specific_nodes/nav2_specific_nodes/", note: "The RecoveryNode, which runs a remedy and tries again a set number of times." }
+---
+
+In a demonstration the arm picks the box and places it, once, while everyone watches. In real use it does that thousands of times. A box arrives a little askew, another is missing, dust upsets the camera, a cable snags. None of these is rare over a long day.
+
+The question is not how to stop every failure. It is what the machine does next. Try it: two hundred jobs, with choices about what to check and what to do when a check fails.
+
+<Lab id="arm-recover" title="Try it first: run a shift" note="A made-up picking station. In 5% of jobs the box is missing, in 20% the stored position is wrong, any grasp slips 10% of the time, and looking again fixes a wrong position 80% of the time. These rates are invented to make the effects visible; they describe no real robot." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Start with why this matters more than it seems. A job made of several steps works only if every step works. If the steps fail independently, you multiply their chances.
+
+<Figure n={1} src="failure-recovery/chain" alt="Three falling curves of the share of successful jobs against the number of steps, for steps that succeed 99, 95 and 90 times in 100." caption="Small failure rates add up over a chain of steps." />
+
+<Predict q="Each of six steps works 95 times in 100. About how often does the whole job work: 95, 90 or 74 times in 100?">
+
+**About 74.** 0.95 multiplied by itself six times is 0.735. One job in four goes wrong somewhere, although each step looks good on its own.
+
+</Predict>
+
+The worst kind of failure is the one the software does not see. The gripper closes on air, the program moves on, and an empty hand carries nothing to the tray. The log says the job was done. This is a **silent failure**.
+
+<Term name="Silent failure">A failure that the system does not notice, so it carries on as if the step had worked.</Term>
+
+In the lab with no checks, 54 jobs of 200 are reported done and are not. Noticing comes in three forms, and a good machine uses all of them.
+
+<Walk n={2} src="failure-recovery/notice" caption="Three ways to notice." steps={[
+  { say: 'Check the result: after a step, ask a sensor whether the thing really happened.', alt: 'Three boxes with the check box lit.' },
+  { say: 'Watch on the way: compare where the arm is with where the plan says it should be.', alt: 'The tolerance box lit.' },
+  { say: 'Limit the time: if the step has not finished when it should, treat that as a failure.', alt: 'The timeout box lit.' },
+]} />
+
+The result check is the one from [pick and place](/lessons/pick-place): jaw width after closing and again after lifting. In the lab, checking the width alone still leaves 16 false reports. Those are boxes that slipped out during the lift, after the check had passed. Each check can only see what has happened by the time it runs.
+
+Watching on the way needs a **tolerance**, the largest gap you will accept between planned and real. ROS 2's joint trajectory controller can be given path and goal tolerances. **Both are off (zero) unless you set them**, per joint, under `constraints`; until then a blocked arm is not stopped by this. Its documentation says that if they are broken during a move, the goal is aborted, the client is told and the current position is held. Here is the idea in a few lines.
+
+<Run file="failure-recovery/03_watch.py" title="A tolerance and a timeout" />
+
+To run the programs, save them to files and type `python` followed by the file name (`python3` on many Linux and Mac systems). The third one stands alone.
+
+The blocked arm is caught in 0.6 s. The sagging arm never breaks the tolerance, since 3° is less than 5°, and never reaches the goal either. Only the time limit ends it. Without a [timeout](/lessons/state-machines) that program would wait for ever.
+
+<Example k="1.1" title="Set the thresholds" problem="On good moves the arm lags its plan by up to 3°. A move takes 2.0 s, and on a warm day up to 2.3 s. Choose a tolerance and a time limit." steps={[{ do: 'Tolerance above the normal lag, with margin', math: '3° + 2° = 5°' }, { do: 'Time limit above the slowest good move', math: '2.3 s + margin, say 3 s' }, { do: 'Check what each costs', why: 'A tighter tolerance catches a collision sooner but aborts good moves.' }]} answer="About 5° and 3 s. Measure your own arm's normal lag before trusting either." />
+
+Some failures show up before anything moves, and they are the cheapest to catch. The planner can return no path. The inverse kinematics can have no answer. The camera can send a picture that is seconds old. Treat each as a failure with a name. A program that carries on with the last value it happened to have is building a silent failure into itself, so record when each reading arrived and refuse stale ones.
+
+Force or motor current adds a further witness. A sudden rise while the gripper is moving through free space means that it has met something, and a descent that reaches its lowest allowed height without any rise means that the thing expected there is missing.
+
+A threshold that triggers on healthy moves gets switched off by a tired person within a week. Set it from measurements of good runs.
+
+<Turn id="failure-recovery:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Noticed, a failure needs a response. The simplest is to try again. Whether that helps depends entirely on the cause.
+
+A box that slipped because the fingers caught a corner may well be held next time: something changed by chance. A grasp that missed because the robot has the wrong position for the box will miss again, because nothing about the next attempt is different.
+
+<Predict q="Suppose a grasp fails 20 times in 100 and you allow 5 tries. If failures were unrelated chance, 0.2⁵ would leave almost none. In the lab, with a retry limit of 5 and the same motion each time, about a fifth of the jobs still need help. Why?">
+
+**Because many failures repeat.** A wrong stored position or a missing box is just as wrong on the last try. Only the slips are fresh chances.
+
+</Predict>
+
+It helps to sort failures into three kinds before writing any response. A **passing** failure goes away on its own, such as a slip or one noisy picture: try again. A **stuck** failure stays until something is changed, such as a stored position that is wrong or a path that is blocked: change that thing. A failure the robot **cannot mend**, such as an empty supply tray or a broken finger, should go straight to a person, because every retry only adds wear and delay. When you cannot tell which kind you have, allow one plain retry and then treat it as stuck.
+
+<Run file="failure-recovery/01_chain.py" title="Chains of steps, and what retries are worth" />
+
+The last column shows a ceiling. When 30% of failures always repeat, which is 6% of all jobs, no number of tries gets past 94%.
+
+So the better response changes something first. Look again with the camera. Approach from another side. Choose a different grasp. Clear the obstacle. Retries without a limit are how a robot spends an afternoon pecking at an empty table, so there is always a **retry limit**.
+
+<Term name="Retry limit">The largest number of times a robot tries an action again before it does something else.</Term>
+
+And when the limit is reached, the problem goes up a level, ending with a person. That is **escalation**.
+
+<Term name="Escalation">Passing a problem to a stronger response, such as a different method and then a person, when a weaker one has not worked.</Term>
+
+<Walk n={3} src="failure-recovery/ladder" caption="A ladder of responses." steps={[
+  { say: 'First, the cheap response: try the same action again.', alt: 'Three boxes with retry lit.' },
+  { say: 'If that fails, do something that could remove the cause, such as looking again.', alt: 'Look again lit.' },
+  { say: 'If the limit is reached, stop safely and ask for help, saying what was tried.', alt: 'Ask for help lit.' },
+]} />
+
+The shared file holds the station's model. Save it as `_jobs.py` next to the next program. `draw` fixes the luck of each job before any policy is tried, so every policy meets the same boxes and the same slips. The `job` function is the whole policy in about a dozen lines. `seen` says whether a check caught the failure; a failure not seen is reported as done.
+
+```python
+"""A made-up picking station: what goes wrong, what is noticed and what is tried next."""
+
+
+class Random:
+    """The same numbers on every computer."""
+
+    def __init__(self, seed):
+        self.state = seed * 1000003 % 2147483647
+        for _ in range(5):
+            self.next()
+
+    def next(self):
+        self.state = self.state * 48271 % 2147483647
+        return self.state / 2147483647
+
+
+MISSING = 0.05    # the box is not there at all
+BAD_VIEW = 0.20   # the stored box position is wrong: every grasp from it misses
+FIX = 0.80        # chance that looking again gives a good position
+SLIP = 0.10       # any grasp can let the box slip out on the way up
+
+
+MOST = 5          # the largest retry limit the model allows
+
+
+def draw(random):
+    """The luck of one job, fixed before any policy is tried, so that every policy
+    meets the same boxes and the same slips."""
+    present = random.next() >= MISSING
+    good_view = random.next() >= BAD_VIEW
+    tries = [(random.next() < SLIP, random.next() < FIX) for _ in range(MOST + 1)]
+    return present, good_view, tries
+
+
+def job(luck, check, recovery, limit):
+    """One box. check: 'none', 'width' or 'both'. recovery: 'stop', 'same' or 'look'.
+    Returns (outcome, grasp attempts); outcome is 'placed', 'help' or 'false done'."""
+    present, good_view, tries = luck
+    attempts = 0
+    while True:
+        slipped, looked = tries[attempts]
+        attempts += 1
+        missed = not (present and good_view)
+        placed = not missed and not slipped
+        seen = (check != "none" and missed) or (check == "both" and not placed)
+        if not seen:
+            return ("placed" if placed else "false done"), attempts
+        if recovery == "stop" or attempts > limit:
+            return "help", attempts
+        if recovery == "look":
+            good_view = good_view or looked
+
+
+def shift(check, recovery, limit, jobs=200, seed=1):
+    random = Random(seed)
+    count = {"placed": 0, "help": 0, "false done": 0, "attempts": 0}
+    for _ in range(jobs):
+        outcome, attempts = job(draw(random), check, recovery, limit)
+        count[outcome] += 1
+        count["attempts"] += attempts
+    return count
+```
+
+<Run file="failure-recovery/02_shift.py" title="Two hundred jobs under six policies" />
+
+<Figure n={4} src="failure-recovery/policies" alt="Four stacked bars. With no checks many jobs are falsely reported done. With checks they become requests for help. Retrying the same way gains a little. Looking again places almost all." caption="The same 200 jobs under four policies." />
+
+Read the rows in order. Adding checks places no more boxes: it turns lies into requests for help. That is already worth having. Retrying the same way adds a few. Looking again places 196, and uses fewer grasps than a limit of five blind retries.
+
+<Example k="2.1" title="What does a retry cost?" problem="Using the output: retrying the same way with a limit of 5 used 409 grasps for 200 jobs, and looking again with a limit of 2 used 271. A grasp takes 6 s. How much time do the grasps take in each?" steps={[{ do: 'Blind retries, limit 5', math: '409 × 6 = 2454 s' }, { do: 'Fresh look, limit 2', math: '271 × 6 = 1626 s, plus the time to look' }, { do: 'Compare', why: 'Even at 4 s per extra look, with at most 71 looks, the total stays near 1910 s.' }]} answer="About 41 minutes against at most about 32, and the second places 34 more boxes." />
+
+In a [behaviour tree](/lessons/behaviour-trees) the ladder is a fallback: the normal action first, then a sequence of remedy and second try, then the call for help. Nav2, the navigation stack, does this. Its default tree tries the whole navigation task several times; a failing planner or controller first gets its own costmap cleared, and if that is not enough, the robot clears costmaps, spins, waits or backs up in turn. Its RecoveryNode is the retry limit in node form. This fragment shows the shape for an arm, in which RecoveryNode is Nav2's and the other three names are invented. It has **not been run**:
+
+```xml
+<RecoveryNode number_of_retries="2">
+  <Sequence>
+    <Grasp/>
+    <CheckHeld/>
+  </Sequence>
+  <LookAgain/>
+</RecoveryNode>
+```
+
+<Turn id="failure-recovery:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A recovery is movement, made at the moment when the software knows least. Something has just happened that it did not expect. So the first question after a failure is not "how do I finish?" but "what could moving do now?"
+
+<Predict q="The arm's tolerance check aborts a move while it is carrying a box high over the bench. The program's recovery is to open the gripper and go back to the start pose. What is wrong?">
+
+**Two things.** Opening drops the box from height. And driving back to the start pushes through whatever just stopped the arm, along a path nobody planned from this pose.
+
+</Predict>
+
+<Walk n={5} src="failure-recovery/hold" caption="What to do with what is in the hand." steps={[
+  { say: 'A move is aborted while the gripper holds a box well above the bench.', alt: 'Jaws holding a box high above a line.' },
+  { say: 'Opening the jaws as a way of resetting lets the box fall.', alt: 'Open jaws with the box falling.' },
+  { say: 'Holding still changes nothing and gives a person time to look.', alt: 'The box still held.' },
+  { say: 'If it is known to be clear below, lower slowly to a known place and release.', alt: 'The box set down with the jaws open.' },
+]} />
+
+Useful habits follow. Make each recovery step safe to run from any state it can be reached from. Back out along the way you came in, which was clear a moment ago, rather than planning a shortcut through the unknown. Do not restart by itself after a fault that stopped the machine: require a person to reset it, the [fault state](/lessons/state-machines) from the state machines lesson. And check that the world is still as recorded, because a person may have moved the box while helping.
+
+**A recovering arm moves without warning to anyone standing by.** Do not count on the trajectory controller to stop it: its tolerances are off unless you have set them. A person who sees it stop will often reach in to fix the box, and an automatic retry at that moment can trap or crush their hand. Recovery software is not a safety system. On a real arm, anything that lets people reach in needs guarding or a safety function from the hardware that stops motion however confused the program is, a stop button within reach, reduced speed for retries, and motor power removed before hands go in, with the arm supported so it cannot drop. This is general caution, not checked against a safety standard, and nothing here was tried on hardware.
+
+Finally, write it down. For every failure record the time, the step, what the sensors read, what was tried and how it ended. Counts turn annoyance into a list of work: if 40 of 60 help requests are bad camera views, fix the camera or the lighting, not the retry logic. [Logs and plots](/lessons/plotting-logs) show how.
+
+<Example k="3.1" title="Which cause first?" problem="In a week a station asks for help 90 times: 54 bad views, 27 missing boxes and 9 slips that used up their retries. A better light would halve the bad-view calls; a new fingertip would remove the slips. Which saves more?" steps={[{ do: 'Light', math: '54 / 2 = 27 calls saved' }, { do: 'Fingertip', math: '9 calls saved' }, { do: 'The rest', why: 'Missing boxes are upstream: the robot can only report them.' }]} answer="The light, by three to one. Without counts, the slips might have looked like the problem, since they are the failures you watch happen." />
+
+<Turn id="failure-recovery:t3" />
+
+</Part>
+
+<Meet interview="“Your pick-and-place station fails one time in fifty. What do you do?” Ask how failures are detected, group them by cause from logs, give each cause its own response with a limit, and say what the robot does when it runs out: hold safely and call someone." job="Before trusting a recovery, cause each failure on purpose at low speed: remove the box, move it, block the path with something soft. Stand outside the arm's reach and keep the stop button in hand. Never reach in while the motors have power.">
+
+Much of the work in a real working robot is this part. The path where nothing goes wrong is written in a day; the responses to everything else take far longer and decide whether people trust the machine.
+
+</Meet>

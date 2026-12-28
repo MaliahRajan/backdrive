@@ -1,0 +1,6 @@
+heading  1 deg, box 0.3 m away: moves   5.2 mm
+heading  1 deg, box 1.0 m away: moves  17.5 mm
+heading  3 deg, box 0.3 m away: moves  15.7 mm
+heading  3 deg, box 1.0 m away: moves  52.4 mm
+heading 10 deg, box 0.3 m away: moves  52.3 mm
+heading 10 deg, box 1.0 m away: moves 174.3 mm

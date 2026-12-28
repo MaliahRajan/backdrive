@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="200.0" y1="220.0" x2="440.0" y2="220.0"/>
+<text class="dim" x="450.0" y="224.0" text-anchor="start">target</text>
+<circle class="soft" cx="320.0" cy="130.0" r="16"/>
+<text x="295.0" y="112.0" text-anchor="end">hand</text>
+<path class="accent" d="M320.0 146.0 L334.0 152.2 L306.0 158.3 L334.0 164.5 L306.0 170.7 L334.0 176.8 L306.0 183.0 L334.0 189.2 L306.0 195.3 L334.0 201.5 L306.0 207.7 L334.0 213.8 L320.0 220.0"/>
+<line class="second" x1="260.0" y1="130.0" x2="260.0" y2="190.0"/>
+<path class="second" d="M256.2 183.0 L260.0 190.0 L263.8 183.0"/>
+<text class="t-second" x="250.0" y="160.0" text-anchor="end">force</text>
+<line class="line" x1="200.0" y1="148.0" x2="440.0" y2="148.0"/>
+<text class="dim" x="190.0" y="152.0" text-anchor="end">table</text>
+<text class="dim" x="320.0" y="262.0" text-anchor="middle">a table stops the hand: the force is what the stretch asks for</text>
+</svg>

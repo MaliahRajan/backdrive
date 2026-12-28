@@ -1,0 +1,6 @@
+arm stiffness   table 5 mm low   as expected   5 mm high
+      100 N/m           0.5 N        1.0 N      1.5 N
+      400 N/m           2.0 N        3.9 N      5.9 N
+     1000 N/m           4.8 N        9.5 N     14.3 N
+     4000 N/m          16.7 N       33.3 N     50.0 N
+    20000 N/m          50.0 N      100.0 N    150.0 N

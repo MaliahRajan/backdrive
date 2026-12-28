@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text x="150.0" y="43.0" text-anchor="end">no checks</text>
+<rect class="box" x="165" y="24" width="321.20000000000005" height="28" rx="0"/>
+<rect class="fill-ink" x="486.20000000000005" y="24" width="118.80000000000001" height="28" rx="0"/>
+<text x="150.0" y="93.0" text-anchor="end">checks, stop</text>
+<rect class="box" x="165" y="74" width="321.20000000000005" height="28" rx="0"/>
+<rect class="soft" x="486.20000000000005" y="74" width="118.80000000000001" height="28" rx="0"/>
+<text x="150.0" y="143.0" text-anchor="end">retry same, 5</text>
+<rect class="box" x="165" y="124" width="356.40000000000003" height="28" rx="0"/>
+<rect class="soft" x="521.4000000000001" y="124" width="83.60000000000001" height="28" rx="0"/>
+<text x="150.0" y="193.0" text-anchor="end">look again, 2</text>
+<rect class="box" x="165" y="174" width="431.20000000000005" height="28" rx="0"/>
+<rect class="soft" x="596.2" y="174" width="8.8" height="28" rx="0"/>
+<rect class="box" x="165" y="222" width="16" height="14" rx="0"/>
+<text class="dim" x="188.0" y="234.0" text-anchor="start">placed</text>
+<rect class="soft" x="280" y="222" width="16" height="14" rx="0"/>
+<text class="dim" x="303.0" y="234.0" text-anchor="start">asked for help</text>
+<rect class="fill-ink" x="440" y="222" width="16" height="14" rx="0"/>
+<text class="dim" x="463.0" y="234.0" text-anchor="start">false done</text>
+</svg>

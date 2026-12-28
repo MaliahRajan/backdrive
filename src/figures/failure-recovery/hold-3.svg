@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="100.0" y1="200.0" x2="540.0" y2="200.0"/>
+<rect class="soft" x="290" y="80" width="60" height="50" rx="2"/>
+<rect class="box" x="279.0" y="40" width="10" height="80" rx="3"/>
+<rect class="box" x="351.0" y="40" width="10" height="80" rx="3"/>
+<line class="line" x1="279.0" y1="40.0" x2="361.0" y2="40.0"/>
+<text class="dim" x="320.0" y="228.0" text-anchor="middle">holding still keeps it until a person decides</text>
+</svg>

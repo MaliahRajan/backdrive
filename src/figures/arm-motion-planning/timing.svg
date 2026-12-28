@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="200.0" x2="600.0" y2="200.0"/>
+<line class="line" x1="60.0" y1="30.0" x2="60.0" y2="200.0"/>
+<path class="second" d="M60.0 200.0 L225.0 56.0 L402.2 56.0 L567.2 200.0"/>
+<path class="accent" d="M60.0 200.0 L225.0 148.6 L402.2 148.6 L567.2 200.0"/>
+<text class="t-second" x="324.0" y="70.0" text-anchor="middle">elbow, 70 degrees</text>
+<text class="t-accent" x="324.0" y="135.0" text-anchor="middle">shoulder, 25 degrees</text>
+<text class="dim" x="60.0" y="218.0" text-anchor="middle">0 s</text>
+<text class="dim" x="280.0" y="218.0" text-anchor="middle">0.5 s</text>
+<text class="dim" x="500.0" y="218.0" text-anchor="middle">1 s</text>
+<text class="dim" x="68.0" y="24.0" text-anchor="start">joint speed</text>
+</svg>

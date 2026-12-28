@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="20" y="50" width="105" height="60" rx="8"/>
+<text x="72.5" y="80.0" text-anchor="middle">force sensor</text>
+<text class="dim" x="72.5" y="97.0" text-anchor="middle">at the wrist</text>
+<rect class="box" x="185" y="50" width="105" height="60" rx="8"/>
+<text x="237.5" y="80.0" text-anchor="middle">spring model</text>
+<text class="dim" x="237.5" y="97.0" text-anchor="middle">M, D, K</text>
+<line class="line" x1="127.0" y1="80.0" x2="183.0" y2="80.0"/>
+<path class="line" d="M177.7 82.9 L183.0 80.0 L177.7 77.1"/>
+<rect class="box" x="350" y="50" width="105" height="60" rx="8"/>
+<text x="402.5" y="80.0" text-anchor="middle">position</text>
+<text class="dim" x="402.5" y="97.0" text-anchor="middle">controller</text>
+<line class="line" x1="292.0" y1="80.0" x2="348.0" y2="80.0"/>
+<path class="line" d="M342.7 82.9 L348.0 80.0 L342.7 77.1"/>
+<rect class="box" x="515" y="50" width="105" height="60" rx="8"/>
+<text x="567.5" y="80.0" text-anchor="middle">arm</text>
+<text class="dim" x="567.5" y="97.0" text-anchor="middle">and world</text>
+<line class="line" x1="457.0" y1="80.0" x2="513.0" y2="80.0"/>
+<path class="line" d="M507.7 82.9 L513.0 80.0 L507.7 77.1"/>
+<path class="line" d="M567.0 112.0 L567.0 160.0 L72.0 160.0 L72.0 112.0"/>
+<line class="line" x1="72.0" y1="130.0" x2="72.0" y2="112.0"/>
+<path class="line" d="M74.9 117.3 L72.0 112.0 L69.1 117.3"/>
+<text class="dim" x="320.0" y="205.0" text-anchor="middle">a sensor at the wrist measures the force on the hand</text>
+</svg>

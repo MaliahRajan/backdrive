@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M220.0 235.0 L341.2 165.0 L341.2 60.0"/>
+<circle class="box" cx="220.0" cy="235.0" r="7"/>
+<circle class="box" cx="341.2" cy="165.0" r="7"/>
+<circle class="box" cx="341.2" cy="60.0" r="7"/>
+<circle class="box" cx="376.2" cy="25.0" r="6"/>
+<text class="dim" x="389.2" y="29.0" text-anchor="start">target</text>
+<text class="dim" x="320.0" y="268.0" text-anchor="middle">the hand is 1 cm from its target in x and in y</text>
+</svg>

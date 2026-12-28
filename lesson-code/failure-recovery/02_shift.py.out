@@ -1,0 +1,7 @@
+check  recovery limit  placed  help  false done  attempts
+none   stop         0     146     0          54       200
+width  stop         0     146    38          16       200
+both   stop         0     146    54           0       200
+both   same         2     162    38           0       295
+both   same         5     162    38           0       409
+both   look         2     196     4           0       271

@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M220.0 235.0 L341.2 165.0 L341.2 60.0"/>
+<circle class="box" cx="220.0" cy="235.0" r="7"/>
+<circle class="box" cx="341.2" cy="165.0" r="7"/>
+<circle class="box" cx="341.2" cy="60.0" r="7"/>
+<circle class="box" cx="376.2" cy="25.0" r="6"/>
+<text class="dim" x="389.2" y="29.0" text-anchor="start">target</text>
+<line class="second" x1="341.2" y1="60.0" x2="345.2" y2="0.0"/>
+<path class="second" d="M348.6 7.3 L345.2 0.0 L340.9 6.7"/>
+<text class="t-second" x="329.2" y="30.0" text-anchor="end">force</text>
+<text class="t-accent" x="206.0" y="239.0" text-anchor="end">shoulder torque</text>
+<text class="t-accent" x="357.2" y="169.0" text-anchor="start">elbow torque</text>
+<text class="dim" x="320.0" y="268.0" text-anchor="middle">J transposed turns the force into two joint torques</text>
+</svg>

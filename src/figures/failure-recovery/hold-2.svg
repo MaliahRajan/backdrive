@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="100.0" y1="200.0" x2="540.0" y2="200.0"/>
+<rect class="soft" x="290" y="140" width="60" height="50" rx="2"/>
+<rect class="box" x="268.0" y="40" width="10" height="80" rx="3"/>
+<rect class="box" x="362.0" y="40" width="10" height="80" rx="3"/>
+<line class="line" x1="268.0" y1="40.0" x2="372.0" y2="40.0"/>
+<line class="second" x1="420.0" y1="110.0" x2="420.0" y2="190.0"/>
+<path class="second" d="M416.2 183.0 L420.0 190.0 L423.8 183.0"/>
+<text class="t-second" x="434.0" y="150.0" text-anchor="start">falls</text>
+<text class="dim" x="320.0" y="228.0" text-anchor="middle">opening now would drop it</text>
+</svg>

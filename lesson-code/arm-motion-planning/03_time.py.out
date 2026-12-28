@@ -1,0 +1,4 @@
+(15, 30) to (40, 100): alone 0.913 and 1.153 s, in step 1.153 s
+(40, 100) to (82, 105): alone 1.200 and 0.289 s, in step 1.200 s
+(0, 0) to (40, 70): alone 1.167 and 1.153 s, in step 1.206 s
+planned path (first two legs), stopping at the middle pose: 2.35 s

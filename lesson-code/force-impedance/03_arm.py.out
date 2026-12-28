@@ -1,0 +1,9 @@
+pose: shoulder 30 deg, elbow 60 deg
+gravity alone:     shoulder 0.595  elbow 0.000 N m
+soft in x, 1 cm off both ways: shoulder 1.856  elbow -0.075 N m
+soft in y, 1 cm off both ways: shoulder -1.318  elbow -1.200 N m
+
+model error 0.1 N m at the shoulder, so the hand sags:
+  stiffness  50 N/m: about 11.5 mm
+  stiffness 200 N/m: about 2.9 mm
+  stiffness 800 N/m: about 0.7 mm

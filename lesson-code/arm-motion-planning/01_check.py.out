@@ -1,0 +1,15 @@
+start and goals clear: True True True
+goal A (82, 105)
+  step  1 deg: hits at (43, 61)
+  step  2 deg: hits at (43, 62)
+  step  5 deg: hits at (46, 65)
+  step 10 deg: clear
+  step 20 deg: clear
+  step 45 deg: clear
+goal B (166, -105)
+  step  1 deg: hits at (76, -25)
+  step  2 deg: hits at (77, -25)
+  step  5 deg: hits at (78, -27)
+  step 10 deg: hits at (81, -29)
+  step 20 deg: clear
+  step 45 deg: clear

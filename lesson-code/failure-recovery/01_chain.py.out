@@ -1,0 +1,10 @@
+ 1 steps at 95%: 95%
+ 3 steps at 95%: 86%
+ 6 steps at 95%: 74%
+10 steps at 95%: 60%
+
+tries  if failures are unrelated  if 30% of failures always repeat
+    1                      80.0%                             80.0%
+    2                      96.0%                             91.9%
+    3                      99.2%                             93.7%
+    5                     100.0%                             94.0%

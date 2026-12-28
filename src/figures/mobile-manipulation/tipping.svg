@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="80.0" y1="230.0" x2="560.0" y2="230.0"/>
+<rect class="box" x="220" y="170" width="150" height="45" rx="6"/>
+<circle class="box" cx="240.0" cy="215.0" r="15"/>
+<circle class="box" cx="350.0" cy="215.0" r="15"/>
+<path class="accent" d="M295.0 170.0 L330.0 70.0 L480.0 90.0"/>
+<rect class="soft" x="470" y="90" width="26" height="26" rx="2"/>
+<line class="line dash" x1="350.0" y1="110.0" x2="350.0" y2="262.0"/>
+<text class="dim" x="344.0" y="258.0" text-anchor="end">front wheel</text>
+<line class="second" x1="483.0" y1="122.0" x2="483.0" y2="185.0"/>
+<path class="second" d="M479.2 178.0 L483.0 185.0 L486.8 178.0"/>
+<text class="t-second" x="495.0" y="160.0" text-anchor="start">load</text>
+<line class="line" x1="270.0" y1="185.0" x2="270.0" y2="250.0"/>
+<path class="line" d="M266.2 243.0 L270.0 250.0 L273.8 243.0"/>
+<text class="dim" x="258.0" y="248.0" text-anchor="end">base weight</text>
+</svg>

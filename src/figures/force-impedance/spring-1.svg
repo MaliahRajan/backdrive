@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="200.0" y1="100.0" x2="440.0" y2="100.0"/>
+<text class="dim" x="450.0" y="104.0" text-anchor="start">target</text>
+<circle class="soft" cx="320.0" cy="100.0" r="16"/>
+<text x="295.0" y="82.0" text-anchor="end">hand</text>
+<text class="dim" x="320.0" y="262.0" text-anchor="middle">hand on the target: no force</text>
+</svg>

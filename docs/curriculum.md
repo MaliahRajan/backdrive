@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 145 of 173 lessons pass · 4 short drafts · 0 failing · 24 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 149 of 173 lessons pass · 4 short drafts · 0 failing · 20 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -217,10 +217,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 2 | Grasp geometry | `grasp-geometry` | passes |
 | 3 | Grasp detection | `grasp-detection` | passes |
 | 4 | Pick and place | `pick-place` | passes |
-| 5 | Force and impedance | `force-impedance` | not started |
-| 6 | Motion planning for arms | `arm-motion-planning` | not started |
-| 7 | Failure and recovery | `failure-recovery` | not started |
-| 8 | Mobile manipulation | `mobile-manipulation` | not started |
+| 5 | Force and impedance | `force-impedance` | passes |
+| 6 | Motion planning for arms | `arm-motion-planning` | passes |
+| 7 | Failure and recovery | `failure-recovery` | passes |
+| 8 | Mobile manipulation | `mobile-manipulation` | passes |
 
 ## Simulation and reinforcement learning
 

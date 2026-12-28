@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="30" width="160" height="70" rx="8"/>
+<text x="120.0" y="65.0" text-anchor="middle">check</text>
+<text class="dim" x="120.0" y="82.0" text-anchor="middle">jaw width, camera</text>
+<rect class="box" x="240" y="30" width="160" height="70" rx="8"/>
+<text x="320.0" y="65.0" text-anchor="middle">tolerance</text>
+<text class="dim" x="320.0" y="82.0" text-anchor="middle">planned against real</text>
+<rect class="soft" x="440" y="30" width="160" height="70" rx="8"/>
+<text x="520.0" y="65.0" text-anchor="middle">timeout</text>
+<text class="dim" x="520.0" y="82.0" text-anchor="middle">a time limit</text>
+<text class="dim" x="320.0" y="150.0" text-anchor="middle">nothing has happened for too long</text>
+</svg>

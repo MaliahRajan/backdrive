@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="260.0" x2="580.0" y2="260.0"/>
+<circle class="fill-ink" cx="334.0" cy="74.4" r="12.8"/>
+<text class="dim" x="354.0" y="78.4" text-anchor="start">post</text>
+<path class="accent" d="M270.0 260.0 L287.8 133.2 L192.5 144.9"/>
+<circle class="box" cx="270.0" cy="260.0" r="4"/>
+<circle class="box" cx="287.8" cy="133.2" r="4"/>
+<circle class="box" cx="192.5" cy="144.9" r="4"/>
+<path class="second" d="M270.0 260.0 L145.8 229.0 L192.3 145.1"/>
+<circle class="box" cx="270.0" cy="260.0" r="4"/>
+<circle class="box" cx="145.8" cy="229.0" r="4"/>
+<circle class="box" cx="192.3" cy="145.1" r="4"/>
+<text class="t-accent" x="299.8" y="137.2" text-anchor="start">goal A</text>
+<text class="t-second" x="141.8" y="251.0" text-anchor="end">goal B</text>
+</svg>

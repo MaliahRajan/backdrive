@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8.0" y="30" width="110.4" height="56" rx="8"/>
+<text x="63.2" y="58.0" text-anchor="middle">tuck</text>
+<text class="dim" x="63.2" y="75.0" text-anchor="middle">arm in</text>
+<rect class="box" x="136.4" y="30" width="110.4" height="56" rx="8"/>
+<text x="191.6" y="58.0" text-anchor="middle">drive</text>
+<text class="dim" x="191.6" y="75.0" text-anchor="middle">Nav2</text>
+<line class="line" x1="120.4" y1="58.0" x2="134.4" y2="58.0"/>
+<path class="line" d="M130.0 60.4 L134.4 58.0 L130.0 55.6"/>
+<rect class="box" x="264.8" y="30" width="110.4" height="56" rx="8"/>
+<text x="320.0" y="58.0" text-anchor="middle">look</text>
+<text class="dim" x="320.0" y="75.0" text-anchor="middle">camera</text>
+<line class="line" x1="248.8" y1="58.0" x2="262.8" y2="58.0"/>
+<path class="line" d="M258.4 60.4 L262.8 58.0 L258.4 55.6"/>
+<rect class="soft" x="393.2" y="30" width="110.4" height="56" rx="8"/>
+<text x="448.4" y="58.0" text-anchor="middle">reach</text>
+<text class="dim" x="448.4" y="75.0" text-anchor="middle">MoveIt</text>
+<line class="line" x1="377.2" y1="58.0" x2="391.2" y2="58.0"/>
+<path class="line" d="M386.8 60.4 L391.2 58.0 L386.8 55.6"/>
+<rect class="box" x="521.6" y="30" width="110.4" height="56" rx="8"/>
+<text x="576.8" y="58.0" text-anchor="middle">tuck</text>
+<text class="dim" x="576.8" y="75.0" text-anchor="middle">then go</text>
+<line class="line" x1="505.6" y1="58.0" x2="519.6" y2="58.0"/>
+<path class="line" d="M515.2 60.4 L519.6 58.0 L515.2 55.6"/>
+<text class="dim" x="320.0" y="130.0" text-anchor="middle">plan and reach with the base still</text>
+</svg>

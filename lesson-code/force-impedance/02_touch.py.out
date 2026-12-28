@@ -1,0 +1,7 @@
+stiffness ratio delay   peak   final  still moving?
+   400     1.0    0 ms    6.9 N    3.9 N  no
+  4000     1.0    0 ms   31.1 N   30.0 N  no
+   400     0.1    0 ms    6.2 N    3.9 N  no
+   400     1.0   10 ms    6.4 N    3.9 N  no
+  2000     0.2   10 ms   41.8 N   18.2 N  yes
+  4000     1.0   10 ms   53.5 N   30.0 N  yes

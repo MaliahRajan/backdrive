@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="260.0" x2="580.0" y2="260.0"/>
+<circle class="fill-ink" cx="334.0" cy="74.4" r="12.8"/>
+<text class="dim" x="354.0" y="78.4" text-anchor="start">post</text>
+<path class="line dash" d="M270.0 260.0 L393.6 226.9 L461.5 159.0"/>
+<circle class="box" cx="270.0" cy="260.0" r="4"/>
+<circle class="box" cx="393.6" cy="226.9" r="4"/>
+<circle class="box" cx="461.5" cy="159.0" r="4"/>
+<path class="accent" d="M270.0 260.0 L287.8 133.2 L192.5 144.9"/>
+<circle class="box" cx="270.0" cy="260.0" r="4"/>
+<circle class="box" cx="287.8" cy="133.2" r="4"/>
+<circle class="box" cx="192.5" cy="144.9" r="4"/>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">the goal pose is clear</text>
+</svg>

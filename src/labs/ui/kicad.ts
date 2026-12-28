@@ -18,12 +18,12 @@ export default function mount(el: HTMLElement) {
     ${slider('kc-sw', 'Signal width (mm)', 0.15, 1, 0.05, 0.25)}
     ${slider('kc-amps', 'Power trace current (A)', 0.1, 3.9, 0.1, 1.5)}
     <p class="label">Orange is power, cream is signal. Drag the white points, or focus one and use the arrow keys.</p>
-    <p class="status" role="status" id="kc-status"></p>
-    <p><button class="btn dark small" type="button" id="kc-drc">Run DRC</button></p>`);
+    <p class="status" role="status" id="kc-status"></p>`);
   const power: Pt[] = [{ x: 2, y: 8 }, { x: 10, y: 4.5 }, { x: 18, y: 8 }];
   const signal: Pt[] = [{ x: 2, y: 4 }, { x: 10, y: 4 }, { x: 18, y: 4 }];
   const val = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
   const svg = $<SVGSVGElement>('svg');
+  let touched = false;
   const pass = missions(el, 'kicad', tasks);
   const NS = 'http://www.w3.org/2000/svg';
   const circle = (parent: string, p: Pt, r: number, fill: string) => {
@@ -62,18 +62,13 @@ export default function mount(el: HTMLElement) {
     return h;
   });
 
-  function measure() {
-    const pw = val('kc-pw'), sw = val('kc-sw'), amps = val('kc-amps');
-    const gap = Math.min(gapMm(power, pw, signal, sw), padGapMm(power, pw, [signal[0]!, signal[2]!], 0.5), padGapMm(signal, sw, [power[0]!, power[2]!], 0.5));
-    return { pw, sw, amps, width: pw, need: minWidthMm(amps), gap };
-  }
-
   function paint() {
-    const { pw, sw, amps, need, gap } = measure();
+    const pw = val('kc-pw'), sw = val('kc-sw'), amps = val('kc-amps');
     const pts = (t: Pt[]) => t.map((p) => `${p.x * 30},${p.y * 30}`).join(' ');
     $('#kc-power').setAttribute('points', pts(power)); $('#kc-power').setAttribute('stroke-width', String(pw * 30));
     $('#kc-signal').setAttribute('points', pts(signal)); $('#kc-signal').setAttribute('stroke-width', String(sw * 30));
     handles.forEach((h, i) => { const p = i ? signal[1]! : power[1]!; h.setAttribute('cx', String(p.x * 30)); h.setAttribute('cy', String(p.y * 30)); });
+    const need = minWidthMm(amps), gap = Math.min(gapMm(power, pw, signal, sw), padGapMm(power, pw, [signal[0]!, signal[2]!], 0.5), padGapMm(signal, sw, [power[0]!, power[2]!], 0.5));
     const errors: string[] = [];
     if (pw < need) errors.push(`Power trace too thin: ${amps} A needs at least ${need.toFixed(2)} mm.`);
     if (gap <= 0) errors.push('Short circuit: copper from the two nets touches.');
@@ -82,12 +77,9 @@ export default function mount(el: HTMLElement) {
     status.className = `status ${errors.length ? 'bad' : 'good'}`;
     status.textContent = errors.length ? `Check: ${errors.join(' ')}` : `Check passes. Needed width ${need.toFixed(2)} mm, closest gap ${gap.toFixed(2)} mm.`;
     for (const id of ['kc-pw', 'kc-sw', 'kc-amps']) $(`#${id}-out`).textContent = String(val(id));
+    if (touched) met({ amps, width: pw, need, gap }).forEach(pass);
   }
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));
-  // Missions are judged only when the learner runs the check.
-  $('#kc-drc').addEventListener('click', () => {
-    const { amps, width, need, gap } = measure();
-    met({ amps, width, need, gap }).forEach(pass);
-  });
   paint();
+  touched = true;
 }

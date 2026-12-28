@@ -1,6 +1,0 @@
-amps   min width mm   drop over 50 mm   heat
- 0.5           0.12            105 mV   0.05 W
- 1.0           0.30             81 mV   0.08 W
- 1.5           0.53             69 mV   0.10 W
- 3.0           1.37             53 mV   0.16 W
-1.5 A in a 0.25 mm track: 146 mV and 0.22 W

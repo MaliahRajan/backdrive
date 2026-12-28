@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 71 of 173 lessons pass · 6 short drafts · 0 failing · 96 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 70 of 173 lessons pass · 7 short drafts · 0 failing · 96 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -59,7 +59,7 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 7 | Analogue signals and sampling | `analogue-signals` | passes |
 | 8 | I2C, SPI and UART | `serial-buses` | not started |
 | 9 | CAN and RS-485 | `can-rs485` | not started |
-| 10 | Board design with KiCad | `kicad` | passes |
+| 10 | Board design with KiCad | `kicad` | short draft |
 | 11 | Wiring the robot computer | `robot-hat` | short draft |
 
 ## Motors and actuators

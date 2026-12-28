@@ -1,0 +1,255 @@
+---
+full: true
+title: "Robot"
+em: "datasets"
+summary: "Cameras, joints and commands on one clock. Line them up, check them and split them so that the test means something."
+minutes: 40
+parts:
+  - { title: "One row for each moment", goal: "Read the columns of a robot dataset and say where each is stored." }
+  - { title: "Lining up in time", goal: "Pair pictures with joint readings and measure the error of doing it badly." }
+  - { title: "Check before you train", goal: "Find broken episodes, scale the numbers and hold data out honestly." }
+remember:
+  - "A robot dataset is episodes of rows: observation, action and time."
+  - "Stamp data with the time it was measured, not the time it arrived."
+  - "A time worked out from the row number is only true if the loop kept its rate."
+  - "Hold out whole episodes, never random rows."
+recap:
+  - { head: "Row", points: ["State and pictures", "Action", "Time, frame and episode numbers"] }
+  - { head: "Time", points: ["Delay", "Nearest or interpolated", "Dropped ticks"] }
+  - { head: "Before training", points: ["Lengths and dead sensors", "Units", "Mean and spread", "Episode split"] }
+glossary:
+  - { term: "Dataset", def: "Many episodes of synchronised camera images, joint positions and actions." }
+  - { term: "Timestamp", def: "The time attached to a piece of data, saying when it was true or measured." }
+  - { term: "Interpolation", def: "Estimating a value between two measurements, here along a straight line." }
+  - { term: "Normalisation", def: "Shifting and scaling each number so that across the data its mean is 0 and its standard deviation is 1." }
+  - { term: "Data leakage", def: "Test data that shares information with the training data, so the test score is too good." }
+tryIt:
+  need: ["Python 3 with NumPy (pip install numpy)", "The programs on this page, with _streams.py and _episodes.py saved beside them"]
+  look: ["Change delay_ms in 02_align.py to 0 and see which rows still differ", "Add a fourth kind of fault to _episodes.py and write the check that catches it"]
+watch:
+  - { title: "How to collect a Lerobot Dataset - SO101 - NVIDIA gr00t N1& ACT", url: "https://www.youtube.com/watch?v=LtE5BK6QLP8", by: "arturlab", note: "By its title, recording a LeRobot dataset with an SO-101. A third-party video, not watched in full for this course; check its commands against the current documentation." }
+links:
+  - { title: "LeRobotDataset v3.0", url: "https://huggingface.co/docs/lerobot/lerobot-dataset-v3", note: "Which parts are tables, which are video, and what the metadata files hold." }
+  - { title: "LeRobot source: the dataset writer", url: "https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/datasets/dataset_writer.py", note: "Where each row gets its frame number and its timestamp." }
+  - { title: "LeRobot: imitation learning on real-world robots", url: "https://huggingface.co/docs/lerobot/il_robots", note: "Recording, the loop-rate report, uploading and replaying." }
+  - { title: "What Matters in Learning from Offline Human Demonstrations (Mandlekar and others)", url: "https://arxiv.org/abs/2108.03298", note: "A study of how data quality affects learned manipulation." }
+---
+
+You recorded 50 demonstrations. Each had a camera or two, six joint sensors on the follower and six on the leader, all running at once. Nothing forced them to look at the world at the same instant. If the picture of the hand above the box is filed next to the joint angles from a fifth of a second later, the learner is taught that this view goes with that pose. It will believe you.
+
+Before training anything, the recording has to become a tidy table. Try tidying one.
+
+<Lab id="dem-align" title="Try it first: pair pictures with angles" note="One simulated joint swings to and fro. A 30 pictures-a-second camera and a joint sensor look at it at different moments. Each dot is the angle paired with one picture." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **dataset** for a robot is a pile of episodes. Each episode is a list of rows, one for each tick of the recording clock.
+
+<Term name="Dataset">Many episodes of synchronised camera images, joint positions and actions.</Term>
+
+<Figure n={1} src="datasets/table" alt="A table with columns frame, time, joint angles, pictures and action, and three rows numbered 0 to 2." caption="One episode as a table. Real rows hold six angles, and pictures of hundreds of thousands of pixels each." />
+
+Step through one tick of a recorder.
+
+<Walk n={2} src="datasets/row" caption="How one row is put together." steps={[
+  { say: 'Read the follower: its joint positions become the state, and each camera hands over a picture.', alt: 'A chain of four boxes with the first two shaded.' },
+  { say: 'Read the leader. Its joint positions are what the follower is told to do: the action.', alt: 'The third box, read leader, is shaded.' },
+  { say: 'Store the state, pictures and action together as one row, numbered in order. Then wait for the next tick.', alt: 'The fourth box, add the row, is shaded.' },
+]} />
+
+The steps do not happen at one instant. Each takes some milliseconds, and the row pretends they were simultaneous. A recorder is good when that pretence is close to true, which is why the loop is kept short and regular, and why a slow camera spoils more than the pictures.
+
+LeRobot, an open library for robot learning from Hugging Face, calls one row a **frame**. That is not the coordinate frame of the transforms lessons, only the same word as in film. Its columns have fixed names:
+
+| Name | What it holds |
+| --- | --- |
+| observation.state | The follower's joint positions |
+| observation.images.front | A picture from the camera you named "front" |
+| action | The commands, taken from the leader |
+| timestamp | Seconds since the episode began |
+| frame_index, episode_index, index | The row's place in its episode, its episode, and the whole set |
+| task_index | Which task description goes with the row |
+
+The numbers and the pictures are stored differently. In version 3 of the LeRobot format, the small numbers go into Parquet files, a table format that stores each column together. The pictures are compressed into MP4 video, one set of files for each camera. Many episodes share one file, and separate files of **metadata**, data about the data, say where each episode starts, how many rows per second were meant, and statistics of every column.
+
+Video compression throws away some detail. It is what the learner will see, so look at the decoded pictures and not at your memory of the scene.
+
+<Predict q="One camera records 640 by 480 colour pictures, 30 a second, three bytes per pixel. Roughly how many bytes is one 30-second episode before compression?">
+
+**About 830 million**, most of a gigabyte: 640 × 480 × 3 × 30 × 30. The six joint angles for the same time take about 20 kilobytes. That is why pictures are compressed and numbers are not.
+
+</Predict>
+
+<Example k="1.1" title="Rows in a session" problem="You keep 50 episodes of 20 s each at 30 rows a second. How many rows, and how many joint numbers in the state column, for six joints?" steps={[{ do: 'Rows per episode', math: '20 × 30 = 600' }, { do: 'Rows in all', math: '50 × 600 = 30,000' }, { do: 'State numbers', math: '30,000 × 6 = 180,000' }]} answer="30,000 rows and 180,000 numbers. Small as a table, large as video." />
+
+Where does the time column come from? You might expect the clock. In LeRobot's writer it is the frame number divided by the intended rate. Row 90 of a 30-a-second recording is stamped 3.000 seconds, whenever it really happened.
+
+<Run file="datasets/01_rows.py" title="Five rows, one slow loop" />
+
+The program imports `_streams.py`, shown in Part 2.
+
+<Figure n={3} src="datasets/drop" alt="Two time lines. The loop really ran at 0, 33, 67, 140 and 180 milliseconds, but the rows are stamped at even steps ending at 133." caption="The stamps claim a steadier recording than the one that happened." />
+
+The LeRobot guide warns of just this. A session that only managed 25 rows a second still produces a dataset that claims 30, and the recorded movement then plays back faster than it happened. The recorder prints a report of the rate it reached. Read it.
+
+The same thinking applies to the task description. Each episode is filed under a sentence such as "Grab the black cube", which you choose when you record. A policy that reads words will be given that sentence again later, so write what the robot does, use the same wording for the same task, and do not change it halfway through a session.
+
+Besides the rows, keep what the numbers cannot tell you: where each camera was mounted, what the table and lighting looked like, and which arm, with which calibration, made the recording. A photograph of the set-up taken from the side is worth more than a paragraph. Without it, you cannot put the scene back the way it was, and a policy trained on one view of the world has to be run in that view.
+
+<Turn id="datasets:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A **timestamp** is the time attached to a piece of data. The useful one says when the thing was true: for a picture, when the light hit the sensor. A camera picture then spends time being read out, sent over USB and decoded. If the computer stamps it when it arrives, every picture is labelled late.
+
+<Term name="Timestamp">The time attached to a piece of data, saying when it was true or measured.</Term>
+
+Step through one picture.
+
+<Walk n={4} src="datasets/pairing" caption="One picture and a joint sensor that reads every 50 ms." steps={[
+  { say: 'The picture is taken at 62 ms. Joint readings exist at 0, 50, 100, 150 and 200 ms, and none at 62.', alt: 'A camera line with one dot at 62 ms above a sensor line with five dots.' },
+  { say: 'It arrives 100 ms later. Stamped then, and paired with the latest reading, it gets the angle from 150 ms: 88 ms too new.', alt: 'An arrow from the arrival at 162 ms down to the reading at 150 ms.' },
+  { say: 'Stamped when it was taken, it can be matched with the two readings around 62 ms, and the angle estimated between them.', alt: 'Arrows from the picture to the readings at 50 and 100 ms.' },
+]} />
+
+Three rules for pairing:
+
+- **Last reading**: take the newest reading at or before the picture's time. It is all a running robot can do, since later readings do not exist yet.
+- **Nearest reading**: take whichever is closest, before or after. Fine for a recording, where the future is already on disk.
+- **Interpolation**: draw a straight line between the reading before and the reading after, and read it off at the picture's time.
+
+<Term name="Interpolation">Estimating a value between two measurements, here along a straight line.</Term>
+
+<Predict q="The joint turns at 60 degrees each second and a picture is paired with a reading taken 50 ms after it. How wrong is the angle?">
+
+**3 degrees**: 60 × 0.050. Time error turns into angle error at the speed of the movement. A still arm would hide the fault completely.
+
+</Predict>
+
+<Run file="datasets/02_align.py" title="Six ways to pair" />
+
+The program uses `_streams.py`:
+
+```python
+"""One joint that swings to and fro, a camera and a joint sensor that look at it at different moments."""
+import numpy as np
+
+CAMERA_HZ = 30
+
+
+def angle(t):
+    """The true joint angle in degrees at time t in seconds."""
+    return 30 + 25 * np.sin(np.pi * np.asarray(t))
+
+
+def pairing_error(stamp="arrival", rule="latest", joint_hz=20, delay_ms=100):
+    """Pair every camera picture with a joint angle. Returns the worst error in degrees."""
+    taken = np.arange(30, 90) / CAMERA_HZ                 # when each picture was really taken
+    stamped = taken + (delay_ms / 1000 if stamp == "arrival" else 0)
+    ticks = np.arange(4 * joint_hz + 1) / joint_hz        # when the joint was read
+    values = angle(ticks)
+    if rule == "latest":
+        paired = values[np.searchsorted(ticks, stamped + 1e-9, side="right") - 1]
+    elif rule == "nearest":
+        paired = values[np.abs(ticks[None, :] - stamped[:, None]).argmin(axis=1)]
+    else:                                                 # interpolate between two readings
+        paired = np.interp(stamped, ticks, values)
+    return np.abs(paired - angle(taken)).max()
+```
+
+`np.searchsorted` finds where each time would slot into the sorted list of reading times, so one place to the left is the last reading before it. `np.interp` does the straight-line estimate. `ticks[None, :] - stamped[:, None]` uses broadcasting to make a table of every reading time minus every picture time.
+
+<Figure n={5} src="datasets/errors" alt="Bars of worst error: arrival stamp 7.73 degrees, capture stamp with last reading 2.61, nearest 1.30, last reading at 100 hertz 0.52, interpolated 0.07." caption="The stamp matters most. Reading faster helps, and interpolating helps more." />
+
+With a 100 ms delay, reading the joints five times as often leaves pictures stamped on arrival just as wrong, at 7.73 degrees: that error comes from the delay, not from the sensor.
+
+What do you do when a camera cannot tell you when it took a picture? Measure the delay once, for instance by filming a clock or a sudden movement whose time you know, and subtract it. This is an approximation, since delays wobble. LeRobot's SO-101 code takes whatever picture each camera delivered last when a row is made, so keep your cameras fast and fixed.
+
+<Example k="2.1" title="Is this delay acceptable?" problem="Your camera lags by 80 ms and the hand moves at up to 25 cm each second near the box. The jaws have 1 cm of spare room on each side." steps={[{ do: 'Position error from the delay', math: '25 × 0.080 = 2 cm' }, { do: 'Compare with the margin', math: '2 cm > 1 cm' }]} answer="Not acceptable. Correct for the delay, or demonstrate the last few centimetres slowly." />
+
+One more check needs no code at all. Play an episode's video next to its joint plot, and find a sharp event, such as the jaws meeting the box. It should show in the picture and in the gripper's reading at the same row. If the picture is consistently a few rows behind, you have found your delay, and you can count it: at 30 rows a second each row is about 33 ms.
+
+Frame rate is a separate choice from delay. Pictures at 30 a second show a slow reach well. A flick or a catch moves a long way between two of them, and no pairing rule can bring back what no sensor saw. Choose the rate for the fastest part of the task, then check that the computer can really keep it with every camera running, because a rate that is only claimed is worse than a lower one that is true.
+
+<Turn id="datasets:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A training program will not complain about a dead sensor. It will learn from it. So look first, with your eyes and with checks. LeRobot can show an episode's videos and joint plots together, in a web viewer for datasets on the Hugging Face Hub or with `lerobot-dataset-viz --repo-id NAME --episode-index 0` on your computer (not run for this course; it needs `pip install 'lerobot[dataset_viz]'`). Then let a program look at every episode, because you will not.
+
+<Figure n={6} src="datasets/bad" alt="Joint angle against frame. Episode 0 rises smoothly. Episode 3 stays at zero. Episode 7 stops after six frames." caption="Two faults that are obvious in a plot and silent in training." />
+
+<Run file="datasets/03_check.py" title="Find the broken episodes" />
+
+The made-up episodes come from `_episodes.py`:
+
+```python
+"""Twelve made-up episodes of one joint reaching for a target, a few of them spoiled."""
+import numpy as np
+
+
+def episodes(spoil=True):
+    rng = np.random.default_rng(4)
+    out = []
+    for n in range(12):
+        target = rng.uniform(20, 70)          # where this episode's object is, in degrees
+        q = 0.0
+        state, action, goal = [], [], []
+        for _ in range(40):
+            a = q + 0.15 * (target - q)       # the leader, a little ahead of the follower
+            state.append(q)
+            action.append(a)
+            goal.append(target)
+            q = a
+        out.append({"state": np.array(state), "action": np.array(action), "target": np.array(goal)})
+    if spoil:
+        out[3]["state"][:] = 0.0                          # joint sensor unplugged
+        out[7] = {k: v[:6] for k, v in out[7].items()}    # stopped by mistake
+        out[9]["action"] = out[9]["action"] * 57.3        # saved in the wrong unit
+    return out
+```
+
+`{k: v[:6] for k, v in out[7].items()}` builds a new dictionary with the first six values of every entry, and `np.ptp` is the largest value minus the smallest.
+
+One more step comes before training. A shoulder might range over 180 degrees while a gripper reads 0 to 100 in its own units, and pictures run 0 to 255. A network learns badly from numbers of very different sizes. So each column is shifted by its mean and divided by its **standard deviation**, a measure of spread you met with sensor noise.
+
+<Term name="Normalisation">Shifting and scaling each number so that across the data its mean is 0 and its standard deviation is 1.</Term>
+
+The same mean and standard deviation must be used when the robot runs, so they travel with the model. They are computed from the data, which is why one episode in the wrong unit can ruin them: in the program it blew the action's spread up to 673.
+
+Last, set some data aside. A policy is tested on data it did not learn from, as in the training lesson. But rows in one episode are nearly copies of their neighbours.
+
+<Walk n={7} src="datasets/split" caption="Two ways to hold out a quarter of the data." steps={[
+  { say: 'Random rows: almost every test row sits between two training rows that look just like it.', alt: 'Three episodes of small frames with scattered frames shaded.' },
+  { say: 'Whole episodes: the test is a try the learner has never seen.', alt: 'The third episode is entirely shaded.' },
+]} />
+
+<Predict q="A policy just remembers every training row and answers with the closest one. Which split makes it look better?">
+
+**Random rows.** Each held-out row has a neighbour a thirtieth of a second away in the training set. The program below measures an error several times smaller, although the policy is no better.
+
+</Predict>
+
+<Run file="datasets/04_split.py" title="The same copier, two tests" />
+
+The new NumPy here: `np.concatenate` joins arrays end to end, `np.repeat` writes each episode number 40 times, `np.isin` marks the frames whose episode is in a list, `~held` turns True into False, `np.flatnonzero` gives the positions that are True, and `np.hypot` is the distance from two sides of a right triangle.
+
+<Term name="Data leakage">Test data that shares information with the training data, so the test score is too good.</Term>
+
+<Example k="3.1" title="Split by episode" problem="You have 60 episodes: 6 box positions with 10 tries each. You want to know how the policy copes with a position it has not seen." steps={[{ do: 'Choose what to hold out', why: 'All 10 episodes of one position, not one episode from each.' }, { do: 'Count', math: '50 episodes to train, 10 to test' }]} answer="Hold out a whole position. Holding out one try per position answers an easier question: how it copes with a new try at a familiar place." />
+
+One warning about sharing. By default `lerobot-record` uploads the dataset, video included, to the Hugging Face Hub, a website for sharing datasets and models. Do not assume it is private. Add `--dataset.push_to_hub=false` to keep it on your computer, or `--dataset.private=true`, and check what your cameras can see: faces, screens and post on the desk.
+
+<Turn id="datasets:t3" />
+
+</Part>
+
+<Meet interview="“Your imitation policy behaves oddly. How do you check the data?” Name timing between streams, dead or stuck sensors, units, odd episode lengths, the normalisation statistics and whether the test split is by episode." job="Keep a note with every dataset: the robot, the camera positions, the intended and achieved rate, the task wording and which episodes you removed and why. Six weeks later nobody remembers.">
+
+A dataset is the part of a robot learning project that lasts. Models are retrained and replaced, while a clean, well-described recording stays useful. The next lesson trains the first policy on one.
+
+</Meet>

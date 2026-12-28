@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<path class="line dash" d="M60.0 169.0 L135.0 148.6 L210.0 135.0 L285.0 128.2 L360.0 128.2 L435.0 135.0 L510.0 148.6 L585.0 169.0"/>
+<path class="line dash" d="M60.0 250.6 L135.0 230.2 L210.0 216.6 L285.0 209.8 L360.0 209.8 L435.0 216.6 L510.0 230.2 L585.0 250.6"/>
+<path class="line" d="M60.0 220.0 L135.0 199.6 L210.0 186.0 L285.0 179.2 L360.0 179.2 L435.0 186.0 L510.0 199.6 L585.0 220.0"/>
+<path class="accent" d="M60.0 220.0 L135.0 192.8 L210.0 165.6 L285.0 135.0"/>
+<circle class="fill-accent" cx="285.0" cy="135.0" r="6"/>
+<text class="dim" x="320.0" y="18.0" text-anchor="middle">solid: demonstrated path. dashed: the region it covers (a sketch)</text>
+<text class="t-accent" x="273.0" y="123.0" text-anchor="end">leaving the region</text>
+</svg>

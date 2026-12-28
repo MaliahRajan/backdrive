@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-3</text>
+<line class="axis" x1="56.0" y1="232.7" x2="624.0" y2="232.7"/>
+<text class="dim" x="48.0" y="236.7" text-anchor="end">-2</text>
+<line class="axis" x1="56.0" y1="189.3" x2="624.0" y2="189.3"/>
+<text class="dim" x="48.0" y="193.3" text-anchor="end">-1</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<text class="dim" x="48.0" y="106.7" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="59.3" x2="624.0" y2="59.3"/>
+<text class="dim" x="48.0" y="63.3" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">3</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="150.7" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="245.3" y="294.0" text-anchor="middle">20</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">30</text>
+<text class="dim" x="434.7" y="294.0" text-anchor="middle">40</text>
+<text class="dim" x="529.3" y="294.0" text-anchor="middle">50</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">60</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">step</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">degrees away from the smooth path</text>
+<path class="second" d="M56.0 57.6 L65.5 57.6 L74.9 57.6 L84.4 57.6 L93.9 57.6 L103.3 57.6 L112.8 57.6 L122.3 57.6 L131.7 57.6 L141.2 57.6 L150.7 136.2 L160.1 136.2 L169.6 136.2 L179.1 136.2 L188.5 136.2 L198.0 136.2 L207.5 136.2 L216.9 136.2 L226.4 136.2 L235.9 136.2 L245.3 144.9 L254.8 144.9 L264.3 144.9 L273.7 144.9 L283.2 144.9 L292.7 144.9 L302.1 144.9 L311.6 144.9 L321.1 144.9 L330.5 144.9 L340.0 184.4 L349.5 184.4 L358.9 184.4 L368.4 184.4 L377.9 184.4 L387.3 184.4 L396.8 184.4 L406.3 184.4 L415.7 184.4 L425.2 184.4 L434.7 134.0 L444.1 134.0 L453.6 134.0 L463.1 134.0 L472.5 134.0 L482.0 134.0 L491.5 134.0 L500.9 134.0 L510.4 134.0 L519.9 134.0 L529.3 154.9 L538.8 154.9 L548.3 154.9 L557.7 154.9 L567.2 154.9 L576.7 154.9 L586.1 154.9 L595.6 154.9 L605.1 154.9 L614.5 154.9"/>
+<path class="accent" d="M56.0 57.6 L65.5 156.7 L74.9 147.2 L84.4 152.9 L93.9 155.4 L103.3 155.4 L112.8 166.2 L122.3 165.0 L131.7 167.0 L141.2 151.2 L150.7 159.7 L160.1 149.6 L169.6 152.7 L179.1 152.9 L188.5 155.3 L198.0 156.0 L207.5 144.9 L216.9 144.8 L226.4 136.9 L235.9 152.8 L245.3 153.8 L254.8 145.9 L264.3 142.3 L273.7 141.3 L283.2 137.2 L292.7 133.1 L302.1 127.1 L311.6 127.0 L321.1 132.2 L330.5 127.0 L340.0 130.6 L349.5 138.7 L358.9 137.5 L368.4 132.7 L377.9 131.3 L387.3 130.9 L396.8 151.3 L406.3 145.9 L415.7 148.7 L425.2 160.2 L434.7 155.2 L444.1 151.0 L453.6 157.0 L463.1 164.2 L472.5 164.7 L482.0 168.2 L491.5 149.6 L500.9 151.2 L510.4 146.1 L519.9 133.9 L529.3 135.9 L538.8 142.8 L548.3 138.3 L557.7 130.9 L567.2 131.7 L576.7 134.6 L586.1 140.0 L595.6 153.7 L605.1 151.8 L614.5 154.9"/>
+<text class="t-second" x="434.7" y="50.7" text-anchor="start">whole chunks</text>
+<text class="t-accent" x="434.7" y="241.3" text-anchor="start">with ensemble</text>
+</svg>

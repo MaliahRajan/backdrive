@@ -8,6 +8,7 @@ export default function mount(el: HTMLElement) {
     <canvas width="640" height="360" style="touch-action:none;cursor:crosshair" aria-label="Drawing area. Drag from the green start dot to the blue goal ring to record a demonstration."></canvas>
     <div class="row">
       <button class="btn small" type="button" id="im-example">Add an example demo</button>
+      <button class="btn small" type="button" id="im-recovery">Add an off-course demo</button>
       <button class="btn dark small" type="button" id="im-run">Run the policy</button>
       <button class="btn small" type="button" id="im-push" aria-pressed="false">Start it off course</button>
       <button class="btn small" type="button" id="im-clear">Clear</button>
@@ -16,6 +17,7 @@ export default function mount(el: HTMLElement) {
   const canvas = $<HTMLCanvasElement>('canvas');
   const ctx = canvas.getContext('2d')!;
   const start = { x: 70, y: 290 }, goal = { x: 570, y: 80 };
+  const off = { x: start.x + 90, y: start.y + 40 };
   let demos: Pt[][] = [], run: Pt[] = [], stroke: Pt[] | null = null, pushed = false;
   const pass = missions(el, 'lerobot', tasks);
 
@@ -49,14 +51,16 @@ export default function mount(el: HTMLElement) {
   canvas.addEventListener('pointermove', (e) => { if (stroke) { stroke.push(pos(e)); draw(); } });
   canvas.addEventListener('pointerup', () => { if (stroke) addDemo(stroke); stroke = null; draw(); });
   canvas.addEventListener('pointercancel', () => { stroke = null; draw(); });
-  $('#im-example').addEventListener('click', () => {
+  const example = (from: Pt) => {
     const lift = 40 + (demos.length % 4) * 30;
     addDemo(Array.from({ length: 61 }, (_, i) => {
       const t = i / 60;
-      return { x: start.x + (goal.x - start.x) * t, y: start.y + (goal.y - start.y) * t - Math.sin(Math.PI * t) * lift };
+      return { x: from.x + (goal.x - from.x) * t, y: from.y + (goal.y - from.y) * t - Math.sin(Math.PI * t) * lift };
     }));
     draw();
-  });
+  };
+  $('#im-example').addEventListener('click', () => example(start));
+  $('#im-recovery').addEventListener('click', () => example(off));
   $('#im-push').addEventListener('click', (e) => {
     pushed = !pushed;
     (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(pushed));
@@ -65,12 +69,13 @@ export default function mount(el: HTMLElement) {
   $('#im-run').addEventListener('click', () => {
     if (!demos.length) return say('There is nothing to imitate yet. Record a demonstration first.', 'bad');
     const data = samples(demos);
-    const from = pushed ? { x: start.x + 90, y: start.y + 40 } : start;
+    const from = pushed ? off : start;
     run = rollout(data, from, 110, goal);
     const closest = Math.min(...run.map((p) => Math.hypot(p.x - goal.x, p.y - goal.y)));
     const worst = Math.max(...run.map((p) => nearest(data, p).dist));
     draw();
-    met({ pushed, reached: closest < 26 }).forEach(pass);
+    const onCourse = rollout(data, start, 110, goal).some((p) => Math.hypot(p.x - goal.x, p.y - goal.y) < 26);
+    met({ demos: demos.length, pushed, reached: closest < 26, onCourse }).forEach(pass);
     if (closest < 26) say(`Reached the goal. It never strayed more than ${worst.toFixed(0)} px from something you showed it.`, 'good');
     else say(`Missed by ${closest.toFixed(0)} px. It was up to ${worst.toFixed(0)} px from any demonstration, where it has no idea what to do.`, 'bad');
   });

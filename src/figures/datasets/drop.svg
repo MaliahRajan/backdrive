@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="108.0" y="54.0" text-anchor="end">really ran at</text>
+<line class="axis" x1="120.0" y1="50.0" x2="590.0" y2="50.0"/>
+<circle class="fill-ink" cx="120.0" cy="50.0" r="7"/>
+<text class="dim" x="120.0" y="36.0" text-anchor="middle">0</text>
+<text class="dim" x="120.0" y="74.0" text-anchor="middle">0.000</text>
+<circle class="fill-ink" cx="202.5" cy="50.0" r="7"/>
+<text class="dim" x="202.5" y="36.0" text-anchor="middle">1</text>
+<text class="dim" x="202.5" y="74.0" text-anchor="middle">0.033</text>
+<circle class="fill-ink" cx="287.5" cy="50.0" r="7"/>
+<text class="dim" x="287.5" y="36.0" text-anchor="middle">2</text>
+<text class="dim" x="287.5" y="74.0" text-anchor="middle">0.067</text>
+<circle class="fill-ink" cx="470.0" cy="50.0" r="7"/>
+<text class="dim" x="470.0" y="36.0" text-anchor="middle">3</text>
+<text class="dim" x="470.0" y="74.0" text-anchor="middle">0.140</text>
+<circle class="fill-ink" cx="570.0" cy="50.0" r="7"/>
+<text class="dim" x="570.0" y="36.0" text-anchor="middle">4</text>
+<text class="dim" x="570.0" y="74.0" text-anchor="middle">0.180</text>
+<text class="dim" x="108.0" y="124.0" text-anchor="end">stamped as</text>
+<line class="axis" x1="120.0" y1="120.0" x2="590.0" y2="120.0"/>
+<circle class="fill-accent" cx="120.0" cy="120.0" r="7"/>
+<text class="dim" x="120.0" y="106.0" text-anchor="middle">0</text>
+<text class="dim" x="120.0" y="144.0" text-anchor="middle">0.000</text>
+<circle class="fill-accent" cx="203.3" cy="120.0" r="7"/>
+<text class="dim" x="203.3" y="106.0" text-anchor="middle">1</text>
+<text class="dim" x="203.3" y="144.0" text-anchor="middle">0.033</text>
+<circle class="fill-accent" cx="286.7" cy="120.0" r="7"/>
+<text class="dim" x="286.7" y="106.0" text-anchor="middle">2</text>
+<text class="dim" x="286.7" y="144.0" text-anchor="middle">0.067</text>
+<circle class="fill-accent" cx="370.0" cy="120.0" r="7"/>
+<text class="dim" x="370.0" y="106.0" text-anchor="middle">3</text>
+<text class="dim" x="370.0" y="144.0" text-anchor="middle">0.100</text>
+<circle class="fill-accent" cx="453.3" cy="120.0" r="7"/>
+<text class="dim" x="453.3" y="106.0" text-anchor="middle">4</text>
+<text class="dim" x="453.3" y="144.0" text-anchor="middle">0.133</text>
+<text class="dim" x="320.0" y="180.0" text-anchor="middle">one slow loop, and every later time is wrong (seconds)</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="224.0" x2="624.0" y2="224.0"/>
+<text class="dim" x="48.0" y="228.0" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="172.0" x2="624.0" y2="172.0"/>
+<text class="dim" x="48.0" y="176.0" text-anchor="end">4</text>
+<line class="axis" x1="56.0" y1="120.0" x2="624.0" y2="120.0"/>
+<text class="dim" x="48.0" y="124.0" text-anchor="end">6</text>
+<line class="axis" x1="56.0" y1="68.0" x2="624.0" y2="68.0"/>
+<text class="dim" x="48.0" y="72.0" text-anchor="end">8</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">10</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="150.7" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="245.3" y="294.0" text-anchor="middle">8</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">12</text>
+<text class="dim" x="434.7" y="294.0" text-anchor="middle">16</text>
+<text class="dim" x="529.3" y="294.0" text-anchor="middle">20</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">24</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">step</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">cm left to the box</text>
+<path class="second" d="M56.0 16.0 L79.7 42.0 L103.3 68.0 L127.0 94.0 L150.7 120.0 L174.3 146.0 L198.0 146.0 L221.7 146.0 L245.3 146.0 L269.0 146.0 L292.7 68.0 L316.3 68.0 L340.0 94.0 L363.7 120.0 L387.3 146.0 L411.0 172.0 L434.7 198.0 L458.3 198.0 L482.0 198.0 L505.7 198.0 L529.3 198.0 L553.0 198.0 L576.7 198.0 L600.3 198.0 L624.0 198.0"/>
+<path class="accent" d="M56.0 16.0 L79.7 42.0 L103.3 68.0 L127.0 94.0 L150.7 120.0 L174.3 146.0 L198.0 146.0 L221.7 146.0 L245.3 146.0 L269.0 146.0 L292.7 68.0 L316.3 68.0 L340.0 94.0 L363.7 120.0 L387.3 146.0 L411.0 146.0 L434.7 146.0 L458.3 146.0 L482.0 146.0 L505.7 146.0 L529.3 172.0 L553.0 198.0 L576.7 224.0 L600.3 250.0 L624.0 276.0"/>
+<line class="line dash" x1="269.0" y1="16.0" x2="269.0" y2="276.0"/>
+<text class="dim" x="276.1" y="34.2" text-anchor="start">box moves</text>
+<text class="t-second" x="377.9" y="213.6" text-anchor="start">chunk of 24</text>
+<text class="t-accent" x="482.0" y="120.0" text-anchor="start">chunk of 4</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="200.0" y1="200.0" x2="460.0" y2="200.0"/>
+<line class="line" x1="200.0" y1="200.0" x2="416.1" y2="121.3"/>
+<text x="431.5" y="135.3" text-anchor="start">follower (the observation)</text>
+<circle class="box" cx="200.0" cy="200.0" r="7"/>
+</svg>

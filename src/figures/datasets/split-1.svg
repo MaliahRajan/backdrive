@@ -1,0 +1,43 @@
+<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="30" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="45" y="50" width="13" height="40" rx="2"/>
+<rect class="soft" x="60" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="75" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="90" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="105" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="120" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="135" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="150" y="50" width="13" height="40" rx="2"/>
+<rect class="soft" x="165" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="180" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="195" y="50" width="13" height="40" rx="2"/>
+<text class="dim" x="120.0" y="112.0" text-anchor="middle">episode 1</text>
+<rect class="box" x="230" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="245" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="260" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="275" y="50" width="13" height="40" rx="2"/>
+<rect class="soft" x="290" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="305" y="50" width="13" height="40" rx="2"/>
+<rect class="soft" x="320" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="335" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="350" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="365" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="380" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="395" y="50" width="13" height="40" rx="2"/>
+<text class="dim" x="320.0" y="112.0" text-anchor="middle">episode 2</text>
+<rect class="box" x="430" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="445" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="460" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="475" y="50" width="13" height="40" rx="2"/>
+<rect class="soft" x="490" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="505" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="520" y="50" width="13" height="40" rx="2"/>
+<rect class="soft" x="535" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="550" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="565" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="580" y="50" width="13" height="40" rx="2"/>
+<rect class="box" x="595" y="50" width="13" height="40" rx="2"/>
+<text class="dim" x="520.0" y="112.0" text-anchor="middle">episode 3</text>
+<text x="320.0" y="28.0" text-anchor="middle">shaded frames are set aside for testing</text>
+<text class="t-accent" x="320.0" y="145.0" text-anchor="middle">each test frame has a near twin in training</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="110" y="40.0" width="44" height="140.0" rx="3"/>
+<text class="dim" x="132.0" y="32.0" text-anchor="middle">100%</text>
+<rect class="soft" x="160" y="40.0" width="44" height="140.0" rx="3"/>
+<text class="dim" x="182.0" y="32.0" text-anchor="middle">100%</text>
+<text class="dim" x="157.0" y="200.0" text-anchor="middle">starts within 2°</text>
+<rect class="box" x="300" y="82.8" width="44" height="97.2" rx="3"/>
+<text class="dim" x="322.0" y="74.8" text-anchor="middle">69%</text>
+<rect class="soft" x="350" y="40.0" width="44" height="140.0" rx="3"/>
+<text class="dim" x="372.0" y="32.0" text-anchor="middle">100%</text>
+<text class="dim" x="347.0" y="200.0" text-anchor="middle">starts within 30°</text>
+<rect class="box" x="490" y="99.1" width="44" height="80.9" rx="3"/>
+<text class="dim" x="512.0" y="91.1" text-anchor="middle">58%</text>
+<rect class="soft" x="540" y="40.0" width="44" height="140.0" rx="3"/>
+<text class="dim" x="562.0" y="32.0" text-anchor="middle">100%</text>
+<text class="dim" x="537.0" y="200.0" text-anchor="middle">starts within 60°</text>
+<text class="dim" x="320.0" y="222.0" text-anchor="middle">left bar: narrow demonstrations. right, shaded: varied demonstrations</text>
+</svg>

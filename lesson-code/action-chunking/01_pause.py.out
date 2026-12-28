@@ -1,0 +1,11 @@
+distances seen in the demonstration: [10, 9, 8, 7, 6, 5, 5, 5, 5, 5, 5, 5, 4, 3, 2, 1]
+
+chunk asked for at d = 5, seven steps long: [0, 0, 0, 1, 1, 1, 1]
+
+  k   distance left after 24 steps   times asked
+  1            5.0 cm                 24
+  2            5.0 cm                 12
+  3            5.0 cm                  8
+  4            0.0 cm                  6
+  8            0.0 cm                  3
+ 16            0.0 cm                  2

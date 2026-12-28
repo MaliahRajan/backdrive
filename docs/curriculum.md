@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 153 of 173 lessons pass · 4 short drafts · 0 failing · 16 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 157 of 173 lessons pass · 3 short drafts · 0 failing · 13 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -243,10 +243,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Demonstrations and teleoperation | `teleoperation` | not started |
-| 2 | Robot datasets | `datasets` | not started |
-| 3 | Behaviour cloning | `lerobot` | short draft |
-| 4 | Action chunking | `action-chunking` | not started |
+| 1 | Demonstrations and teleoperation | `teleoperation` | passes |
+| 2 | Robot datasets | `datasets` | passes |
+| 3 | Behaviour cloning | `lerobot` | passes |
+| 4 | Action chunking | `action-chunking` | passes |
 | 5 | Diffusion policies | `diffusion-policies` | not started |
 | 6 | Vision-language-action models | `vla` | not started |
 | 7 | World models | `world-models` | not started |

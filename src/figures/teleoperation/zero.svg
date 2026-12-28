@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="70.0" y1="150.0" x2="290.0" y2="150.0"/>
+<circle class="box" cx="180.0" cy="150.0" r="6"/>
+<line class="accent" x1="180.0" y1="150.0" x2="290.0" y2="150.0"/>
+<text x="180.0" y="215.0" text-anchor="middle">leader: 0 degrees at tick 2048</text>
+<line class="axis" x1="350.0" y1="150.0" x2="570.0" y2="150.0"/>
+<circle class="box" cx="460.0" cy="150.0" r="6"/>
+<line class="accent" x1="460.0" y1="150.0" x2="568.3" y2="169.1"/>
+<text x="460.0" y="215.0" text-anchor="middle">follower: fitted 10 degrees off</text>
+<text class="dim" x="320.0" y="30.0" text-anchor="middle">the same motor reading, two different real angles</text>
+<text class="dim" x="180.0" y="236.0" text-anchor="middle">reading 2048: straight</text>
+<text class="dim" x="460.0" y="236.0" text-anchor="middle">reading 2048: bent by 10 degrees</text>
+</svg>

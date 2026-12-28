@@ -1,13 +1,13 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "What do you give an imitation learner instead of a reward?", right: "Demonstrations", wrong: ["A circuit diagram", "A physics engine", "A larger battery"], why: "It learns to reproduce the actions you showed." },
-    { q: "Your demonstrations all start at the same spot. The object is moved 10 cm. What is likely?", right: "The policy fails, because it has not seen this", wrong: ["It adapts perfectly", "It asks for a new demonstration", "It runs faster"], why: "Behaviour outside the data is unreliable." },
-    { q: "Which makes the better dataset?", right: "50 episodes with varied start positions", wrong: ["50 identical episodes", "1 very long episode", "50 episodes with the camera moved each time without reason"], why: "Vary what will vary in use; keep the setup otherwise consistent." },
+    { q: "What is the right answer the network is trained towards in behaviour cloning?", right: "The action the demonstrator gave for that observation", wrong: ["A reward for finishing the task", "The next camera picture", "The success rate of the last rollout"], why: "It is supervised learning on observation and action pairs." },
+    { q: "A policy trained on starts near one pose fails from other poses. What helps most?", right: "Demonstrations that begin in those other poses", wrong: ["Many more demonstrations from the same pose", "Testing only from the original pose", "Running the policy with a longer time limit and nothing else"], why: "The data must cover where the policy will be." },
+    { q: "Demonstrations pass a post on both sides, and the policy is trained with squared error. What is the risk?", right: "It averages the two and drives into the post", wrong: ["It always picks left, so it is safe", "It refuses to move and reports an error", "It alternates sides on successive tries by design"], why: "The average of two good actions can be a bad one." },
   ],
   check: [
-    { q: "What is teleoperation?", right: "A person controlling the robot directly", wrong: ["A robot controlling itself", "Sending email from a robot", "Simulating a robot"], why: "It is how demonstrations are recorded." },
-    { q: "Why do errors snowball in behaviour cloning?", right: "Each mistake leads to states that are less familiar", wrong: ["The battery drains", "The files get larger", "Cameras get slower"], why: "The policy is weakest exactly where its mistakes take it." },
-    { q: "At run time the camera has been moved. What happens?", right: "The policy gets inputs it does not expect", wrong: ["Nothing changes", "It retrains itself", "It ignores all cameras and still works"], why: "Keep cameras identical between recording and running." },
+    { q: "Why do errors compound in behaviour cloning?", right: "Each error leads to inputs further from the training data", wrong: ["The weights change while the policy runs", "The motors wear out during a trial", "The camera rate falls over time"], why: "The policy's own actions decide what it sees next." },
+    { q: "In DAgger, which situations does the demonstrator label?", right: "Those the current policy gets itself into", wrong: ["Only the ones already in the first demonstrations", "Random joint angles never visited by anyone", "Only situations where the task succeeded"], why: "That puts data where it is needed." },
+    { q: "What is the fairest measure of a cloned policy?", right: "Success over trials from start positions chosen beforehand", wrong: ["Its loss on the training rows", "Its best single run", "The number of weights in the network"], why: "Only rollouts include the effect of its own actions." },
   ],
 } satisfies LessonQuiz;

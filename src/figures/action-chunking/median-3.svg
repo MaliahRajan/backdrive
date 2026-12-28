@@ -1,0 +1,124 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="110.0" y="22.0" text-anchor="end">frame</text>
+<text class="dim" x="146.0" y="22.0" text-anchor="middle">+0</text>
+<text class="dim" x="192.0" y="22.0" text-anchor="middle">+1</text>
+<text class="dim" x="238.0" y="22.0" text-anchor="middle">+2</text>
+<text class="dim" x="284.0" y="22.0" text-anchor="middle">+3</text>
+<text class="dim" x="330.0" y="22.0" text-anchor="middle">+4</text>
+<text class="dim" x="376.0" y="22.0" text-anchor="middle">+5</text>
+<text class="dim" x="422.0" y="22.0" text-anchor="middle">+6</text>
+<text class="dim" x="475.0" y="22.0" text-anchor="start">moves ahead</text>
+<text class="dim" x="110.0" y="49.0" text-anchor="end">wait 1</text>
+<rect class="box" x="124" y="32" width="44" height="24" rx="2"/>
+<text x="146.0" y="49.0" text-anchor="middle">0</text>
+<rect class="box" x="170" y="32" width="44" height="24" rx="2"/>
+<text x="192.0" y="49.0" text-anchor="middle">0</text>
+<rect class="box" x="216" y="32" width="44" height="24" rx="2"/>
+<text x="238.0" y="49.0" text-anchor="middle">0</text>
+<rect class="soft" x="262" y="32" width="44" height="24" rx="2"/>
+<text x="284.0" y="49.0" text-anchor="middle">0</text>
+<rect class="box" x="308" y="32" width="44" height="24" rx="2"/>
+<text x="330.0" y="49.0" text-anchor="middle">0</text>
+<rect class="box" x="354" y="32" width="44" height="24" rx="2"/>
+<text x="376.0" y="49.0" text-anchor="middle">0</text>
+<rect class="box" x="400" y="32" width="44" height="24" rx="2"/>
+<text x="422.0" y="49.0" text-anchor="middle">1</text>
+<text class="dim" x="110.0" y="75.0" text-anchor="end">wait 2</text>
+<rect class="box" x="124" y="58" width="44" height="24" rx="2"/>
+<text x="146.0" y="75.0" text-anchor="middle">0</text>
+<rect class="box" x="170" y="58" width="44" height="24" rx="2"/>
+<text x="192.0" y="75.0" text-anchor="middle">0</text>
+<rect class="box" x="216" y="58" width="44" height="24" rx="2"/>
+<text x="238.0" y="75.0" text-anchor="middle">0</text>
+<rect class="soft" x="262" y="58" width="44" height="24" rx="2"/>
+<text x="284.0" y="75.0" text-anchor="middle">0</text>
+<rect class="box" x="308" y="58" width="44" height="24" rx="2"/>
+<text x="330.0" y="75.0" text-anchor="middle">0</text>
+<rect class="box" x="354" y="58" width="44" height="24" rx="2"/>
+<text x="376.0" y="75.0" text-anchor="middle">1</text>
+<rect class="box" x="400" y="58" width="44" height="24" rx="2"/>
+<text x="422.0" y="75.0" text-anchor="middle">1</text>
+<text class="dim" x="110.0" y="101.0" text-anchor="end">wait 3</text>
+<rect class="box" x="124" y="84" width="44" height="24" rx="2"/>
+<text x="146.0" y="101.0" text-anchor="middle">0</text>
+<rect class="box" x="170" y="84" width="44" height="24" rx="2"/>
+<text x="192.0" y="101.0" text-anchor="middle">0</text>
+<rect class="box" x="216" y="84" width="44" height="24" rx="2"/>
+<text x="238.0" y="101.0" text-anchor="middle">0</text>
+<rect class="soft" x="262" y="84" width="44" height="24" rx="2"/>
+<text x="284.0" y="101.0" text-anchor="middle">0</text>
+<rect class="box" x="308" y="84" width="44" height="24" rx="2"/>
+<text x="330.0" y="101.0" text-anchor="middle">1</text>
+<rect class="box" x="354" y="84" width="44" height="24" rx="2"/>
+<text x="376.0" y="101.0" text-anchor="middle">1</text>
+<rect class="box" x="400" y="84" width="44" height="24" rx="2"/>
+<text x="422.0" y="101.0" text-anchor="middle">1</text>
+<text class="dim" x="110.0" y="127.0" text-anchor="end">wait 4</text>
+<rect class="box" x="124" y="110" width="44" height="24" rx="2"/>
+<text x="146.0" y="127.0" text-anchor="middle">0</text>
+<rect class="box" x="170" y="110" width="44" height="24" rx="2"/>
+<text x="192.0" y="127.0" text-anchor="middle">0</text>
+<rect class="box" x="216" y="110" width="44" height="24" rx="2"/>
+<text x="238.0" y="127.0" text-anchor="middle">0</text>
+<rect class="soft" x="262" y="110" width="44" height="24" rx="2"/>
+<text x="284.0" y="127.0" text-anchor="middle">1</text>
+<rect class="box" x="308" y="110" width="44" height="24" rx="2"/>
+<text x="330.0" y="127.0" text-anchor="middle">1</text>
+<rect class="box" x="354" y="110" width="44" height="24" rx="2"/>
+<text x="376.0" y="127.0" text-anchor="middle">1</text>
+<rect class="box" x="400" y="110" width="44" height="24" rx="2"/>
+<text x="422.0" y="127.0" text-anchor="middle">1</text>
+<text class="dim" x="110.0" y="153.0" text-anchor="end">wait 5</text>
+<rect class="box" x="124" y="136" width="44" height="24" rx="2"/>
+<text x="146.0" y="153.0" text-anchor="middle">0</text>
+<rect class="box" x="170" y="136" width="44" height="24" rx="2"/>
+<text x="192.0" y="153.0" text-anchor="middle">0</text>
+<rect class="box" x="216" y="136" width="44" height="24" rx="2"/>
+<text x="238.0" y="153.0" text-anchor="middle">1</text>
+<rect class="soft" x="262" y="136" width="44" height="24" rx="2"/>
+<text x="284.0" y="153.0" text-anchor="middle">1</text>
+<rect class="box" x="308" y="136" width="44" height="24" rx="2"/>
+<text x="330.0" y="153.0" text-anchor="middle">1</text>
+<rect class="box" x="354" y="136" width="44" height="24" rx="2"/>
+<text x="376.0" y="153.0" text-anchor="middle">1</text>
+<rect class="box" x="400" y="136" width="44" height="24" rx="2"/>
+<text x="422.0" y="153.0" text-anchor="middle">1</text>
+<text class="dim" x="110.0" y="179.0" text-anchor="end">wait 6</text>
+<rect class="box" x="124" y="162" width="44" height="24" rx="2"/>
+<text x="146.0" y="179.0" text-anchor="middle">0</text>
+<rect class="box" x="170" y="162" width="44" height="24" rx="2"/>
+<text x="192.0" y="179.0" text-anchor="middle">1</text>
+<rect class="box" x="216" y="162" width="44" height="24" rx="2"/>
+<text x="238.0" y="179.0" text-anchor="middle">1</text>
+<rect class="soft" x="262" y="162" width="44" height="24" rx="2"/>
+<text x="284.0" y="179.0" text-anchor="middle">1</text>
+<rect class="box" x="308" y="162" width="44" height="24" rx="2"/>
+<text x="330.0" y="179.0" text-anchor="middle">1</text>
+<rect class="box" x="354" y="162" width="44" height="24" rx="2"/>
+<text x="376.0" y="179.0" text-anchor="middle">1</text>
+<rect class="box" x="400" y="162" width="44" height="24" rx="2"/>
+<text x="422.0" y="179.0" text-anchor="middle">1</text>
+<text class="dim" x="110.0" y="205.0" text-anchor="end">wait 7</text>
+<rect class="box" x="124" y="188" width="44" height="24" rx="2"/>
+<text x="146.0" y="205.0" text-anchor="middle">1</text>
+<rect class="box" x="170" y="188" width="44" height="24" rx="2"/>
+<text x="192.0" y="205.0" text-anchor="middle">1</text>
+<rect class="box" x="216" y="188" width="44" height="24" rx="2"/>
+<text x="238.0" y="205.0" text-anchor="middle">1</text>
+<rect class="soft" x="262" y="188" width="44" height="24" rx="2"/>
+<text x="284.0" y="205.0" text-anchor="middle">1</text>
+<rect class="box" x="308" y="188" width="44" height="24" rx="2"/>
+<text x="330.0" y="205.0" text-anchor="middle">1</text>
+<rect class="box" x="354" y="188" width="44" height="24" rx="2"/>
+<text x="376.0" y="205.0" text-anchor="middle">1</text>
+<rect class="box" x="400" y="188" width="44" height="24" rx="2"/>
+<text x="422.0" y="205.0" text-anchor="middle">1</text>
+<text x="110.0" y="236.0" text-anchor="end">median</text>
+<text class="dim" x="146.0" y="236.0" text-anchor="middle">0</text>
+<text class="dim" x="192.0" y="236.0" text-anchor="middle">0</text>
+<text class="dim" x="238.0" y="236.0" text-anchor="middle">0</text>
+<text class="t-accent" x="284.0" y="236.0" text-anchor="middle">1</text>
+<text class="dim" x="330.0" y="236.0" text-anchor="middle">1</text>
+<text class="dim" x="376.0" y="236.0" text-anchor="middle">1</text>
+<text class="dim" x="422.0" y="236.0" text-anchor="middle">1</text>
+</svg>

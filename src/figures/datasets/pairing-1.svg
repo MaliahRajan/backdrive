@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="96.0" y="64.0" text-anchor="end">camera</text>
+<text class="dim" x="96.0" y="134.0" text-anchor="end">joint sensor</text>
+<line class="axis" x1="110.0" y1="60.0" x2="620.0" y2="60.0"/>
+<line class="axis" x1="110.0" y1="130.0" x2="620.0" y2="130.0"/>
+<circle class="fill-ink" cx="110.0" cy="130.0" r="6"/>
+<text class="dim" x="110.0" y="154.0" text-anchor="middle">0 ms</text>
+<circle class="fill-ink" cx="230.0" cy="130.0" r="6"/>
+<text class="dim" x="230.0" y="154.0" text-anchor="middle">50 ms</text>
+<circle class="fill-ink" cx="350.0" cy="130.0" r="6"/>
+<text class="dim" x="350.0" y="154.0" text-anchor="middle">100 ms</text>
+<circle class="fill-ink" cx="470.0" cy="130.0" r="6"/>
+<text class="dim" x="470.0" y="154.0" text-anchor="middle">150 ms</text>
+<circle class="fill-ink" cx="590.0" cy="130.0" r="6"/>
+<text class="dim" x="590.0" y="154.0" text-anchor="middle">200 ms</text>
+<circle class="soft" cx="258.8" cy="60.0" r="8"/>
+<text x="258.8" y="42.0" text-anchor="middle">picture taken at 62 ms</text>
+</svg>

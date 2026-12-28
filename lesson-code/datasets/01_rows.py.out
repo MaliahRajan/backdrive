@@ -1,0 +1,8 @@
+frame  stamped  really   state   action
+   0    0.000   0.000   30.00   37.73
+   1    0.033   0.033   32.59   40.14
+   2    0.067   0.067   35.22   42.52
+   3    0.100   0.140   40.64   47.11
+   4    0.133   0.180   43.40   49.26
+
+The table says these frames cover 0.133 s. They took 0.180 s.

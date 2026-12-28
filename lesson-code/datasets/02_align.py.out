@@ -1,0 +1,7 @@
+picture stamped  pairing rule  joint Hz   worst error
+arrival          latest              20    7.73 degrees
+arrival          latest             100    7.73 degrees
+capture          latest              20    2.61 degrees
+capture          nearest             20    1.30 degrees
+capture          interpolate         20    0.07 degrees
+capture          latest             100    0.52 degrees

@@ -3,15 +3,27 @@ lesson: lerobot
 title: "Record and train one task"
 summary: "Collect demonstrations for a simple pick and place, train a policy and score it."
 time: "a weekend"
-needs: ["An SO-101 leader and follower pair", "A GPU or a paid training job"]
+needs: ["An SO-101 leader and follower pair with their power supplies", "A camera", "A GPU or a paid training job"]
 done: "You have a success count over 20 trials, with the start positions written down."
 ---
+The commands are in the Behaviour cloning lesson. They have not been run for this course.
+
+## Before you power anything
+
+- Check each arm's supply. The 7.4 V motors take 5 V; 12 V is only for a follower built with the 12 V motors. The leader always uses 7.4 V motors.
+- Teleoperating, recording, replaying and running all move the follower. Rest it low and stable before each command: the motors are released while the program connects, so a raised arm can drop. During calibration it is completely limp.
+- Teleoperating and recording make the follower jump to the leader's pose, so match the two first. Add `--robot.max_relative_target=5.0` to limit how far each command may go (a starting value, not tested).
+- The follower goes on copying the leader while you reset the scene between episodes. Hold the leader still and keep clear of the follower.
+- When a policy run ends, or you press Ctrl-C, the arm moves by itself back to where it started, then goes limp. Stay clear until it stops.
+- Keep people and breakable things out of reach, and keep the power switch or plug within reach.
+- Recording uploads your camera video to the Hugging Face Hub, a website for sharing datasets. Do not assume it is private: it is public on a personal account unless you add `--dataset.private=true`. `--dataset.push_to_hub=false` keeps it on your computer.
+
 ## Steps
 
-1. Install LeRobot as its README describes and calibrate both arms.
+1. Install LeRobot as its documentation describes, then calibrate both arms.
 2. Practise the task by teleoperation until you can do it the same way every time.
-3. Record 50 episodes with varied start positions.
-4. Watch several back and delete bad ones.
-5. Train ACT, then run it and count successes over 20 trials.
+3. Choose five start positions for the object and record 10 episodes at each.
+4. Watch several back. Re-record a bad one at once with the left arrow key, or delete episodes later with `lerobot-edit-dataset --repo_id NAME --operation.type delete_episodes --operation.episode_indices "[0, 2]"`, using your dataset's full name. This changes the dataset.
+5. Train ACT, then run it and count successes over 20 trials, including positions you did not record.
 
-Keep people and breakable things out of reach while a policy runs, and be ready to cut power. No arm? Do this smaller version instead: visualise a public dataset from the Hugging Face Hub and write down how five of its episodes differ.
+No arm? Do this smaller version instead: open a public dataset in the LeRobot dataset visualiser on the Hugging Face Hub and write down how five of its episodes differ.

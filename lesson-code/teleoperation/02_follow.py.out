@@ -1,0 +1,6 @@
+setup                                  miss at end   largest gap
+zero not corrected                        2.6 cm       2.6 cm
+zero corrected                            0.0 cm       2.5 cm
+corrected, 600 ms late                    0.0 cm      14.4 cm
+corrected, motors 15 degrees a second     2.9 cm      14.1 cm
+corrected, elbow counted backwards       30.0 cm      30.0 cm

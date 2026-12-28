@@ -150,6 +150,9 @@ const labs: Record<string, Lab> = {
   'sim-batch': { start: { log: [] }, grid: { log: [['1:cpu:stay', '1:gpu:stay'], ['4096:gpu:stay', '4096:gpu:copy'], ['16384:gpu:stay']] } },
   'sim-agent': { start: { ka: 0, kv: 0, ran: [], tries: 0, copied: false }, grid: { ka: [0, 1, 5], kv: [0, 1, 2], ran: [[], [-0.25] as never, [0.05, -0.25] as never], tries: [0, 11], copied: both } },
   'sim-qtable': { start: { epsilon: 0.1, alpha: 0.5, gamma: 0.9, episodes: 0 }, grid: { epsilon: [0, 1], alpha: [0.5], gamma: [0.3, 0.9], episodes: [0, 20, 30, 50] } },
+  'dem-teleop': { start: { elbow: 1, add: 0, delayMs: 100, speed: 45 }, grid: { elbow: [1, -1], add: [-10, 0, 10], delayMs: [0, 100, 300, 600], speed: [15, 45, 180] } },
+  'dem-align': { start: { delayMs: 0, stamp: 'arrival', rule: 'latest', jointHz: 20 }, grid: { delayMs: [0, 50, 100, 200], stamp: ['arrival', 'capture'], rule: ['latest', 'nearest', 'interpolate'], jointHz: [20, 50, 100] } },
+  'dem-chunk': { start: { k: 1, ensemble: false, boxMoves: false }, grid: { k: [1, 3, 4, 8, 16, 24], ensemble: both, boxMoves: both } },
   'actuator-3d': picks(actuator),
   'board-3d': picks(board),
   'p-step': { start: { kp: 2, friction: 0.05 }, grid: { kp: [2, 6, 12], friction: [0.01, 0.3, 0.6, 0.8] } },
@@ -180,7 +183,7 @@ const labs: Record<string, Lab> = {
   walking: { start: { velocity: 2, upright: 2, airTime: 3, smooth: 0.1, slip: 0.1 }, grid: { velocity: [0, 2, 5], upright: [0, 2, 5], airTime: [0, 3, 5], smooth: [0, 0.1, 1], slip: [0, 0.1, 1] } },
   onnx: { start: { bits: 8, width: 512, speed: 100 }, grid: { bits: [32, 8, 4, 2], width: range(32, 1024, 32), speed: [5, 100] } },
   opencv: { start: { noise: 8, blur: 1, off: 1 }, grid: { noise: [0, 20], blur: [0, 1], off: [1, 20, null] } },
-  lerobot: { start: null, grid: { pushed: both, reached: both } },
+  lerobot: { start: null, grid: { demos: [1, 2], pushed: both, reached: both, onCourse: both } },
   microduck: { start: { fault: 'none', at: 'sense', last: false }, grid: { fault: ['none', 'imu', 'slow'], at: ['sense', 'policy', 'act'], last: both } },
 };
 

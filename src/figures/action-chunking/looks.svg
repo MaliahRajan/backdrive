@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="22.0" text-anchor="start">one move per look</text>
+<rect class="soft" x="20" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="58" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="96" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="134" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="172" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="210" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="248" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="286" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="324" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="362" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="400" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="438" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="476" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="514" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="552" y="30" width="34" height="30" rx="3"/>
+<rect class="soft" x="590" y="30" width="34" height="30" rx="3"/>
+<text x="20.0" y="102.0" text-anchor="start">four moves per look</text>
+<rect class="soft" x="20" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="58" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="96" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="134" y="110" width="34" height="30" rx="3"/>
+<rect class="soft" x="172" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="210" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="248" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="286" y="110" width="34" height="30" rx="3"/>
+<rect class="soft" x="324" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="362" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="400" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="438" y="110" width="34" height="30" rx="3"/>
+<rect class="soft" x="476" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="514" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="552" y="110" width="34" height="30" rx="3"/>
+<rect class="box" x="590" y="110" width="34" height="30" rx="3"/>
+<text class="dim" x="320.0" y="178.0" text-anchor="middle">shaded: a step at which the policy looks and predicts (16 steps shown)</text>
+</svg>

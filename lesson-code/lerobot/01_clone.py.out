@@ -1,0 +1,7 @@
+600 pairs from 20 demonstrations, all starting within 2 degrees of one pose
+typical error on those pairs: 0.069 degrees per step
+
+starts within   success
+   2 degrees     100%
+  30 degrees      69%
+  60 degrees      58%

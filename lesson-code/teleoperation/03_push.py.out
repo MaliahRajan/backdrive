@@ -1,0 +1,6 @@
+leader  follower  torque pushing on the obstacle
+  10        10    0.00 N m
+  20        20    0.00 N m
+  30        30    0.00 N m
+  35        30    0.25 N m
+  40        30    0.50 N m

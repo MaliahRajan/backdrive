@@ -1,0 +1,8 @@
+episode 3: joint never moved
+episode 7: only 6 frames
+episode 9: action far from state
+
+kept 9 of 12 episodes, 360 frames
+state mean 46.6, standard deviation 16.8
+after scaling: mean 0.0, standard deviation 1.0
+action standard deviation with the bad episodes left in: 673

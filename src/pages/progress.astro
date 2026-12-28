@@ -6,7 +6,7 @@ import { LEVELS, type Level } from '../data/curriculum';
 import Medal from '../components/Medal.astro';
 const lessons = await allLessons();
 const needs = await levelNeeds();
-const about: Record<Level, string> = { Beginner: 'The route from zero.', Expert: 'Working robotics, module by module.', Pro: 'Going deeper.' };
+const about: Record<Level, string> = { Beginner: 'Starting from zero.', Expert: 'Working robotics, module by module.', Pro: 'Going deeper.' };
 ---
 <StudyLayout title="Progress" page="progress" crumbs={[{ label: 'Progress' }]}>
   <header class="card pad"><h1 class="h1">Your <i>progress</i></h1><p class="lede">Saved in this browser only. Export it from Settings to keep a copy.</p></header>

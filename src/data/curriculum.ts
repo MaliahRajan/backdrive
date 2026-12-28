@@ -352,7 +352,7 @@ export const moduleLabel = (m: Module): string => `Module ${String(curriculum.fi
 export const LEVELS = ['Beginner', 'Expert', 'Pro'] as const;
 export type Level = (typeof LEVELS)[number];
 
-/** The route from zero. A Beginner lesson only ever needs other Beginner lessons. */
+/** Starting from zero. A Beginner lesson only ever needs other Beginner lessons. */
 export const BEGINNER: ReadonlySet<string> = new Set([
   'what-is-a-robot', 'sense-think-act', 'force-speed-torque', 'first-simulation', 'fault-finding',
   'python-basics', 'python-functions', 'python-numpy', 'trigonometry', 'vectors', 'rotation-2d',
@@ -376,23 +376,3 @@ export const placed: Placed[] = curriculum.flatMap((m) => m.topics
 placed.forEach((p, i) => { p.order = i + 1; });
 export const place = new Map(placed.map((p) => [p.slug, p]));
 export const freeSlugs = placed.filter((p) => p.n <= FREE_PER_MODULE).map((p) => p.slug);
-
-/** A route is its goals plus everything they need, in course order. */
-export interface Route { id: string; name: string; line: string; goals: string[]; project: string }
-export const routes: Route[] = [
-  { id: 'from-zero', name: 'Start from zero', line: 'New to robotics? Every Beginner lesson, in order. No earlier knowledge needed.', goals: [...BEGINNER], project: 'mujoco' },
-  { id: 'build', name: 'Build a robot', line: 'Power, motors, wiring, parts and a two-joint arm.', goals: ['first-build', 'robot-hat', 'kicad', 'choosing-motor', 'dynamixel'], project: 'dynamixel' },
-  { id: 'navigate', name: 'Make it navigate', line: 'Know where the robot is, map a room and drive a route.', goals: ['nav2', 'sensor-fusion', 'robot-model'], project: 'robot-model' },
-  { id: 'robot-ai', name: 'Robot AI', line: 'Vision, simulation, reinforcement learning and learning from demonstrations.', goals: ['microduck', 'sim-to-real', 'vla', 'policy-evaluation', 'object-pose'], project: 'microduck' },
-];
-
-export function routeLessons(route: Route): Placed[] {
-  const want = new Set<string>();
-  const add = (slug: string) => {
-    if (want.has(slug)) return;
-    want.add(slug);
-    place.get(slug)!.needs.forEach(add);
-  };
-  route.goals.forEach(add);
-  return placed.filter((p) => want.has(p.slug));
-}

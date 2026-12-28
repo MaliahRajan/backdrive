@@ -120,4 +120,3 @@ body.home { background: transparent; font: 400 18px/1.5 var(--sans); overflow-x:
 .paper h3 i, .leaf h3 i { font-style: normal; color: #3D3BF3; }
 :root[data-theme="dark"] .paper h3 i { color: var(--orange-ink); }
 .foot-mark i { color: #A9A8FF; }
-@media (min-width: 761px) { .trio.quad { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 820px; margin: 0 auto; } }

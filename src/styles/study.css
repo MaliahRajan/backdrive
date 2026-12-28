@@ -373,16 +373,7 @@ a.mrow:hover .mrow-title { color: var(--orange-ink); }
 .lab .table-wrap caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 .ex-bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--blue); vertical-align: middle; }
 
-/* Routes, topics and prerequisites */
-.routes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin: 0; padding: 0; list-style: none; align-items: start; }
-.route { padding: 20px 22px; display: grid; gap: 10px; justify-items: start; }
-.route h3 { margin: 0; font: 500 20px/1.25 var(--sans); }
-.route p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
-.route .meta { padding: 0; }
-.route summary { cursor: pointer; font-size: 14px; color: var(--ink-2); }
-.route details ol { margin: 10px 0; padding-left: 22px; font-size: 14px; line-height: 1.8; max-height: 320px; overflow: auto; }
-.route details small { color: var(--ink-3); }
-.route li.passed::marker { content: '✓  '; color: var(--green); }
+/* Topics and prerequisites */
 .mtopic { margin: 24px 0 4px; font: 500 14px/1.3 var(--sans); color: var(--ink-3); }
 .prose .needs { margin: 20px 0 0; font-size: 14.5px; color: var(--ink-2); }
 .prose .needs b { color: var(--ink); font-weight: 600; margin-right: 6px; }

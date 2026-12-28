@@ -169,8 +169,7 @@ test('lab p-step and p-limits: friction removes overshoot, a weak motor drops th
 
 test('learn is grouped into fields, then modules, then lessons', async ({ page }) => {
   await page.goto('/learn');
-  await expect(page.locator('.shelf h2')).toHaveText(['Pick a route', 'Robot foundations', 'Robot engineering', 'Motion and navigation', 'Robot AI', 'Whole robots']);
-  await expect(page.locator('.route')).toHaveCount(4);
+  await expect(page.locator('.shelf h2')).toHaveText(['Robot foundations', 'Robot engineering', 'Motion and navigation', 'Robot AI', 'Whole robots']);
   await expect(page.locator('a.tile')).toHaveCount(17);
   await page.locator('#motion a.tile').first().click();
   await expect(page).toHaveURL(/modules\/control/);
@@ -211,14 +210,6 @@ test('lab pid-tuning-fault: all five faults can be found', async ({ page }) => {
     if (fault < 4) await el.locator('#ptf-next').click();
   }
   await expect(el.locator('[data-m="all"]')).toHaveClass(/passed/);
-});
-
-test('a route leads to the next unfinished lesson', async ({ page }) => {
-  await page.goto('/lessons/what-is-a-robot');
-  await page.locator('#done-btn').click();
-  await page.goto('/learn');
-  const go = page.locator('.route').first().locator('[data-next]');
-  await expect(go).toHaveAttribute('href', '/lessons/sense-think-act');
 });
 
 test('a walk steps forwards and back with buttons and arrow keys', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEGINNER, curriculum, fields, place, placed, routeLessons, routes } from '../../src/data/curriculum';
+import { BEGINNER, curriculum, fields, place, placed } from '../../src/data/curriculum';
 
 describe('curriculum', () => {
   it('has 5 fields, 17 modules and 173 lessons, each named once', () => {
@@ -14,11 +14,5 @@ describe('curriculum', () => {
 
   it('lets a beginner finish every Beginner lesson without leaving the level', () => {
     expect(placed.filter((p) => BEGINNER.has(p.slug)).flatMap((p) => p.needs.filter((n) => !BEGINNER.has(n)).map((n) => `${p.slug} needs ${n}`))).toEqual([]);
-  });
-
-  it.each(routes)('$name is in order, complete and holds its project', (route) => {
-    const slugs = routeLessons(route).map((p) => p.slug);
-    for (const goal of route.goals) expect(slugs).toContain(goal);
-    expect(slugs).toContain(route.project);
   });
 });

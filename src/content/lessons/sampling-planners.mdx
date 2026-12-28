@@ -1,0 +1,182 @@
+---
+full: true
+title: "Sampling"
+em: "planners"
+summary: "Throw points at random, keep the ones where the robot fits and join the ones that can reach each other. No grid needed, and no promise about how long it takes."
+minutes: 40
+parts:
+  - { title: "Points instead of squares", goal: "Say why grids fail for robots with many joints, and build a roadmap from random points." }
+  - { title: "Growing a tree", goal: "Follow one step of a rapidly exploring random tree and predict what its settings do." }
+  - { title: "Luck, gaps and better routes", goal: "Explain what a failed run does and does not prove, and shorten a route after finding it." }
+remember:
+  - "A sampling planner tests single configurations and short links, so it never has to build the whole configuration space."
+  - "A failed run does not show that no route exists. More samples make success more likely."
+  - "The first route found is usually longer and more jagged than it needs to be."
+  - "A link is only as safe as the spacing of the points tested along it."
+recap:
+  - { head: "Roadmap", points: ["Random free points", "Link near ones that connect in a straight line", "Search the links"] }
+  - { head: "Tree", points: ["Random point", "Nearest tree point steps towards it", "Stop near the goal"] }
+  - { head: "Care", points: ["Seeds change the answer", "Narrow gaps need luck", "Shorten, then check again"] }
+glossary:
+  - { term: "Roadmap", def: "A graph of free configurations, joined where the robot can move directly from one to the other." }
+  - { term: "Rapidly exploring random tree", def: "A tree of free configurations grown from the start by stepping towards random points, often shortened to RRT." }
+  - { term: "Probabilistically complete", def: "Certain in the limit: if a route exists, the chance of finding it approaches 1 as the number of samples grows." }
+  - { term: "Narrow passage", def: "A thin part of free space that the route must go through, and that random points rarely hit." }
+tryIt:
+  need: ["Python 3, no extra packages", "room.py and the three numbered programs, saved in a new folder"]
+  look: ["Change the seed in 01_roadmap.py and see which entries become none", "In 02_rrt.py set step to 100 and compare the tries"]
+watch:
+  - { title: "Modern Robotics, Chapter 10.5:  Sampling Methods for Motion Planning (Part 1 of 2)", url: "https://www.youtube.com/watch?v=rKe6HO8LDu0", by: "Northwestern Robotics", note: "Random trees, drawn and explained." }
+  - { title: "Modern Robotics, Chapter 10.5:  Sampling Methods for Motion Planning (Part 2 of 2)", url: "https://www.youtube.com/watch?v=Ao7p_xiUu4s", by: "Northwestern Robotics", note: "The second half, on sampling methods." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Section 10.5 gives the tree and roadmap algorithms and their variations." }
+  - { title: "Karaman and Frazzoli: sampling-based algorithms for optimal motion planning", url: "https://arxiv.org/abs/1105.1186", note: "Shows that the basic methods do not converge to the shortest route, and introduces RRT* and PRM*." }
+  - { title: "Python: heapq", url: "https://docs.python.org/3/library/heapq.html", note: "The priority queue used to search the roadmap." }
+---
+
+A grid search needs a grid. For a robot driving on a floor that is easy: the flat in the last few lessons has a few hundred squares. Now picture an arm with six joints, each cut into steps of 10 degrees. That is 36 steps per joint, and 36 × 36 × 36 × 36 × 36 × 36 squares of [configuration space](/lessons/configuration-space), a little over two thousand million. Testing each for a collision before the search starts is hopeless.
+
+So do not test them all. Throw points at random and look only at those. It sounds like a poor way to find anything. Try it before reading why it works.
+
+<Lab id="nav-p-rrt" title="Try it first: grow a tree through the flat" note="The same flat, with a round robot of radius 15 cm. The tree grows in your browser; the same seed always gives the same tree." />
+
+With the starting settings the tree stops short. Give it more tries and it gets through. Change the seed and the whole shape changes, and so does the route. This lesson explains each of those things, and the one that should worry you: a route through a wall.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Here is the change of viewpoint. A grid planner first describes all of space and then searches it. A **sampling** planner never describes space. It asks only two questions, again and again, and both are [collision checks](/lessons/collision-checking):
+
+1. Does the robot fit at **this one** configuration?
+2. Can it move in a straight line from this configuration to that one without hitting anything?
+
+A sample is simply a configuration picked by chance. For our driving robot it is a point (x, y) on the floor. For an arm it would be one angle for each joint. The questions stay the same however many numbers there are, which is the whole attraction.
+
+<Figure n={1} src="sampling-planners/grid-size" alt="Three bars: a grid for two joints has 1,296 squares, for four joints 1,679,616 and for six joints 2,176,782,336." caption="Each added pair of joints multiplies the grid by 1,296." />
+
+The first method does the obvious thing with those two questions. Scatter points, throwing away any where the robot does not fit. Try to join each point to a few of its nearest neighbours by straight links, keeping the links that are clear. What you have is a [graph](/lessons/graph-search), and you already know how to search one.
+
+<Term name="Roadmap">A graph of free configurations, joined where the robot can move directly from one to the other.</Term>
+
+This is the **probabilistic roadmap** method, often written PRM.
+
+<Walk n={2} src="sampling-planners/roadmap" caption="A roadmap of 80 random points in the flat, each trying a link to each of its eight nearest." steps={[
+  { say: 'Scatter points. Each one is tested, and only those where the robot fits are kept.', alt: 'The flat from above with about eighty dots in the free areas of both rooms.' },
+  { say: 'Join near neighbours wherever the straight line between them is clear.', alt: 'The same dots joined by a web of thin lines that stays clear of walls and furniture.' },
+  { say: 'Add the start and goal to the same web and search it for the shortest way.', alt: 'A route through the web from S in the left room, through the doorway, to G in the right room.' },
+]} />
+
+The roadmap does not depend on where you want to go. Build it once, and for a new start and goal you only attach those two points and search again. That suits a robot that works in the same place all day, so long as the furniture stays put.
+
+The programs need a description of the flat that answers both questions for any point, not only for square centres. Save this as `room.py` in a new folder, so that it does not overwrite any file from earlier lessons. It also holds a small random number generator. A generator started from a **seed** produces the same list of numbers every time, so a run can be repeated exactly. The `class` keeps the generator's current state between calls, as in the ROS 2 programs.
+
+<Run file="sampling-planners/room.py" title="The flat as points and links (room.py)" />
+
+The roadmap program sorts the other points by their distance from each one; `lambda j: ...` is a small unnamed function that gives the value to sort by. `clear(*p)` passes the two numbers in `p` as two separate arguments, and a `set` is a collection that holds each item once. Run it with `python3 01_roadmap.py` (on Windows, `py 01_roadmap.py` or `python 01_roadmap.py`).
+
+<Run file="sampling-planners/01_roadmap.py" title="More points, more links" />
+
+Read the table carefully. With four neighbours each, even 400 points can fail: somewhere one needed link is missing and the web is in two pieces. With ten neighbours a route was found at every size tried, between about 4.5 and 4.6 m long. With six it is found with 25 points and lost with 400, because more points means that each point's nearest neighbours are closer, so its links are shorter. How many links to try matters as much as how many points to scatter.
+
+<Predict q="The roadmap has 200 points. A chair is now moved into the doorway. What has to be done before the next plan?">
+
+**The links and points near the chair must be tested again.** A roadmap stores the answers to old collision checks. Where the world has changed, those answers are stale, and a search over them will happily plan through the chair.
+
+</Predict>
+
+<Example k="1.1" title="How many checks?" problem="A roadmap has 1,000 points and tries 6 links from each. Each link is 40 cm long on average and is tested every 5 cm. About how many point tests do the links need at most?" steps={[{ do: 'Links tried', math: '1,000 × 6 = 6,000' }, { do: 'Points tested along one link', math: '40 / 5 = 8, plus the first end = 9' }, { do: 'Multiply', math: '6,000 × 9 = 54,000', why: 'At most, because a test stops at the first hit and a pair already linked is skipped.' }]} answer="At most about 54,000, far fewer than the squares of a fine grid for a robot with several joints." />
+
+<Turn id="sampling-planners:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A roadmap covers everywhere. If you only want to get from here to there, once, much of that effort is wasted. The second method grows outwards from the start, as a single tree: every point except the first hangs from exactly one earlier point.
+
+Each try has four moves. Step through them.
+
+<Walk n={3} src="sampling-planners/step" caption="One try. The tree so far is in black; the black block is an obstacle." steps={[
+  { say: 'Pick a random point anywhere in the space. It need not be free.', alt: 'A small tree, an obstacle and a random point far off to the right.' },
+  { say: 'Find the point already in the tree that is nearest to it.', alt: 'A dashed line from one tree point to the random point; that tree point is circled.' },
+  { say: 'Move from that point towards the random one, by no more than the step length.', alt: 'A short new segment from the circled point along the dashed line.' },
+  { say: 'If the short segment is clear, add it. If not, forget it and try again.', alt: 'The new segment is now part of the tree.' },
+]} />
+
+<Term name="Rapidly exploring random tree">A tree of free configurations grown from the start by stepping towards random points, often shortened to RRT.</Term>
+
+The random point is a direction to grow in, not a place to go. That is why it need not be free, and why it can be on the far side of a wall.
+
+<Predict q="The tree has a few points in one corner of a large empty room. A random point is thrown. Which part of the tree is most likely to grow: the crowded middle or the outer tip?">
+
+**The outer tip.** Most of the room is empty, so most random points land far from the tree, and for those the nearest tree point is one on the outside. The tree is pulled towards space it has not reached. That is where the words *rapidly exploring* come from.
+
+</Predict>
+
+Two settings shape the growth. The **step length** is the longest single link. Short steps squeeze round corners but need many tries to cross a room. Long steps cross quickly but are refused more often, because a long segment is more likely to hit something. The **goal bias** is the share of tries in which the goal itself is used in place of a random point. A small share pulls the tree towards the goal. A large one makes it push again and again at whatever wall stands in the way. The program uses 5 per cent.
+
+The tree is finished when a new point lands within one step of the goal and the last segment to it is clear. Then the route is read backwards, from each point to the one it hangs from, exactly as in breadth-first search.
+
+The program below imports `room.py`. In `min`, the `key` says to compare tree points by their distance to the sample, and `zip(route, route[1:])` pairs each point of the route with the next one.
+
+<Run file="sampling-planners/02_rrt.py" title="Six seeds" />
+
+Five seeds found a route within 600 tries and one did not. The successful routes run from about 5 to nearly 6 metres. Nothing about the flat changed between these runs, only the numbers drawn.
+
+<Figure n={4} src="sampling-planners/tree" alt="A branching tree spread through both rooms, with one jagged branch highlighted from S through the doorway to G." caption="The tree for seed 3. The route is one branch of it, with all its kinks." />
+
+<Example k="2.1" title="One step by hand" problem="The nearest tree point is (100, 100), the random point is (160, 180) and the step length is 40 cm. Where is the new point?" steps={[{ do: 'Distance to the random point', math: '√(60² + 80²) = 100 cm' }, { do: 'Share of the way to go', math: '40 / 100 = 0.4' }, { do: 'Take that share of each difference', math: '(100 + 0.4 × 60, 100 + 0.4 × 80) = (124, 132)' }]} answer="(124, 132), 40 cm along the line towards the random point." />
+
+<Turn id="sampling-planners:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+A grid search that returns nothing has proved something: at that grid size there is no route. A sampling planner that returns nothing has proved much less. It may be that no route exists, or it may simply not have thrown a point in the right place yet.
+
+<Term name="Probabilistically complete">Certain in the limit: if a route exists, the chance of finding it approaches 1 as the number of samples grows.</Term>
+
+The basic tree has this property under the usual conditions. It is a statement about what happens in the long run, and it sets no deadline. So a real program sets one itself, and must say honestly "no route found" when time is up.
+
+The hard places are thin ones.
+
+<Term name="Narrow passage">A thin part of free space that the route must go through, and that random points rarely hit.</Term>
+
+Our doorway is 60 cm wide and the robot is 30 cm across, so its centre has a strip only 30 cm wide to pass through. The more tries are allowed, the more runs get through it and round the desk. The next program counts this over 40 seeds. It also does two other things, explained below.
+
+<Run file="sampling-planners/03_odds.py" title="Forty runs" />
+
+<Figure n={5} src="sampling-planners/odds" alt="A curve rising from no successful runs at 50 tries, through 4 at 100, 16 at 200 and 33 at 400, to all 40 at 800 tries." caption="More tries make success more likely. These counts are for this map, this step and these 40 seeds." />
+
+<Predict q="The doorway is made half as wide on the free side, a 15 cm strip in place of 30 cm. With 800 tries, would you still expect all 40 runs to succeed?">
+
+**No.** The chance that a random point leads the tree through a gap falls as the gap shrinks, so the same number of tries gets fewer runs through. The route still exists. Methods that sample more densely near obstacles are one way to help.
+
+</Predict>
+
+**Shortening.** The route the tree returns wanders, because it is made of steps towards random points. A cheap cure: from the start, jump straight to the furthest later point of the route that is in clear reach, and repeat from there. In the program this cuts the average route from 551 cm to 484 cm.
+
+<Walk n={6} src="sampling-planners/shortcut" caption="The route for seed 3 before and after taking shortcuts." steps={[
+  { say: 'The route as the tree grew it.', alt: 'A jagged route from S through the doorway to G.' },
+  { say: 'With shortcuts, several kinks are gone. It still keeps to the same side of each obstacle.', alt: 'A straighter route over the old one, which is shown dashed.' },
+]} />
+
+Shortcuts cannot move the route to the other side of a table. For routes that improve as sampling continues, there is a variant called **RRT*** (said "R R T star"). It joins each new point to whichever nearby point gives it the shortest path from the start, and then reconnects nearby points through the new one if that shortens their paths. Karaman and Frazzoli showed that the basic tree does not converge to the shortest route, while RRT* does, given unlimited samples. The [next lesson](/lessons/trajectory-optimisation) takes another approach to improving a route: bending it.
+
+**Checking the links.** Look at the last table. A link is tested only at points along it. With points 60 cm apart, a link can step clean over a wall, and 37 of the 40 routes turned out to hit something when tested properly.
+
+<Figure n={7} src="sampling-planners/spacing" alt="A link crossing a wall. Tested every 60 cm, no test point falls in the forbidden strip; tested every 20 cm, three do." caption="The planner believes its collision checker. Test points must be closer together than the thinnest thing to be hit." />
+
+Even at 5 cm, two routes of the 40 clip a corner slightly when tested every 1 cm. A real planner adds [padding](/lessons/collision-checking) to the robot to cover this.
+
+<Example k="3.1" title="How fine must the test be?" problem="The robot radius is 15 cm and a wall is 20 cm thick. A link crosses the wall squarely. What spacing is certain to put at least one test point in the forbidden strip?" steps={[{ do: 'Width of the forbidden strip', math: '20 + 2 × 15 = 50 cm' }, { do: 'A gap between test points longer than this can straddle it', math: 'spacing must be 50 cm or less' }, { do: 'Corners are thinner than walls', why: 'A link that only grazes a corner spends a very short length inside, so no spacing catches every graze without padding.' }]} answer="At most 50 cm to catch a square crossing; use far less, and pad the robot." />
+
+<Turn id="sampling-planners:t3" />
+
+</Part>
+
+<Meet interview="“When would you use a sampling planner instead of A* on a grid?” Say: when the configuration has many numbers, as for an arm, so a grid is too large; mention that RRT suits a single query and a roadmap suits many, that failure does not prove there is no route, and that the result usually needs shortening or smoothing." job="Planner libraries for arms use methods of this family. Before running a planned motion on real hardware, look at it in a simulator, run it slowly, keep people clear of the arm’s reach and keep the power switch or stop button in your hand. This is general advice, and none of the programs here has been run on a robot.">
+
+If a planner is slow, time its collision checks before changing the tree: each try can need many point tests, and on an arm each test covers every link.
+
+</Meet>

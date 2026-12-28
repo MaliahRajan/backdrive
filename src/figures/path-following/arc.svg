@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="440.0" y1="310.0" x2="440.0" y2="40.0"/>
+<line class="axis" x1="205.0" y1="270.0" x2="520.0" y2="270.0"/>
+<path class="accent" d="M440.0 270.0 L439.9 262.4 L439.4 254.7 L438.7 247.1 L437.6 239.5 L436.3 232.0 L434.6 224.6 L432.7 217.2 L430.5 209.8 L428.0 202.6 L425.2 195.5 L422.2 188.5 L418.8 181.6 L415.2 174.9 L411.4 168.3 L407.2 161.8 L402.9 155.6 L398.3 149.5 L393.4 143.5 L388.4 137.8 L383.1 132.3 L377.6 127.0 L371.9 121.9 L366.0 117.1 L359.9 112.4 L353.6 108.1 L347.2 103.9 L340.6 100.0 L333.9 96.4 L327.0 93.1 L320.0 90.0"/>
+<line class="line dash" x1="440.0" y1="270.0" x2="320.0" y2="90.0"/>
+<line class="line" x1="245.0" y1="270.0" x2="320.0" y2="90.0"/>
+<line class="second" x1="440.0" y1="90.0" x2="320.0" y2="90.0"/>
+<circle class="fill-ink" cx="440.0" cy="270.0" r="8"/>
+<circle class="soft" cx="320.0" cy="90.0" r="7"/>
+<circle class="fill-ink" cx="245.0" cy="270.0" r="4"/>
+<text class="dim" x="454.0" y="290.0" text-anchor="start">robot</text>
+<text class="dim" x="306.0" y="84.0" text-anchor="end">target</text>
+<text x="305.0" y="290.0" text-anchor="middle">R</text>
+<text class="dim" x="245.0" y="290.0" text-anchor="middle">centre</text>
+<text class="t-second" x="380.0" y="80.0" text-anchor="middle">y, to the left</text>
+<text class="dim" x="450.0" y="175.0" text-anchor="start">x, ahead</text>
+<text x="396.0" y="170.0" text-anchor="start">L</text>
+</svg>

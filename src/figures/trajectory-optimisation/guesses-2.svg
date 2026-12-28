@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="296.0" cy="150.0" r="122.39999999999999"/>
+<rect class="box" x="224.0" y="102.0" width="144.0" height="96.0" rx="4"/>
+<text class="dim" x="296.0" y="180.0" text-anchor="middle">table</text>
+<text class="dim" x="320.0" y="322.0" text-anchor="middle">first guess below (dashed), and where it ends up</text>
+<path class="line dash" d="M128.0 150.0 L152.0 168.0 L176.0 186.0 L200.0 204.0 L224.0 222.0 L248.0 240.0 L272.0 258.0 L296.0 276.0 L320.0 294.0 L344.0 276.0 L368.0 258.0 L392.0 240.0 L416.0 222.0 L440.0 204.0 L464.0 186.0 L488.0 168.0 L512.0 150.0"/>
+<path class="accent" d="M128.0 150.0 L146.2 174.4 L164.6 198.6 L183.5 222.1 L204.2 243.8 L227.8 261.6 L254.2 274.0 L282.6 280.2 L311.7 279.9 L340.2 273.1 L367.0 260.6 L392.0 244.0 L416.3 225.9 L440.3 207.1 L464.3 188.1 L488.1 169.1 L512.0 150.0"/>
+<circle class="fill-ink" cx="128.0" cy="150.0" r="3.5"/>
+<circle class="fill-ink" cx="146.2" cy="174.4" r="3.5"/>
+<circle class="fill-ink" cx="164.6" cy="198.6" r="3.5"/>
+<circle class="fill-ink" cx="183.5" cy="222.1" r="3.5"/>
+<circle class="fill-ink" cx="204.2" cy="243.8" r="3.5"/>
+<circle class="fill-ink" cx="227.8" cy="261.6" r="3.5"/>
+<circle class="fill-ink" cx="254.2" cy="274.0" r="3.5"/>
+<circle class="fill-ink" cx="282.6" cy="280.2" r="3.5"/>
+<circle class="fill-ink" cx="311.7" cy="279.9" r="3.5"/>
+<circle class="fill-ink" cx="340.2" cy="273.1" r="3.5"/>
+<circle class="fill-ink" cx="367.0" cy="260.6" r="3.5"/>
+<circle class="fill-ink" cx="392.0" cy="244.0" r="3.5"/>
+<circle class="fill-ink" cx="416.3" cy="225.9" r="3.5"/>
+<circle class="fill-ink" cx="440.3" cy="207.1" r="3.5"/>
+<circle class="fill-ink" cx="464.3" cy="188.1" r="3.5"/>
+<circle class="fill-ink" cx="488.1" cy="169.1" r="3.5"/>
+<circle class="fill-ink" cx="512.0" cy="150.0" r="3.5"/>
+<text x="116.0" y="154.0" text-anchor="end">S</text>
+<text x="524.0" y="154.0" text-anchor="start">G</text>
+</svg>

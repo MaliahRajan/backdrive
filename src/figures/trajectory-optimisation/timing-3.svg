@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="296.0" cy="150.0" r="122.39999999999999"/>
+<rect class="box" x="224.0" y="102.0" width="144.0" height="96.0" rx="4"/>
+<text class="dim" x="296.0" y="180.0" text-anchor="middle">table</text>
+<text class="dim" x="320.0" y="322.0" text-anchor="middle">marks at equal times, 1.6 s apart, with a quintic over 18.7 s</text>
+<path class="accent" d="M128.0 150.0 L146.2 125.6 L164.6 101.4 L183.5 77.9 L204.2 56.2 L227.8 38.4 L254.2 26.0 L282.6 19.8 L311.7 20.1 L340.2 26.9 L367.0 39.4 L392.0 56.0 L416.3 74.1 L440.3 92.9 L464.3 111.9 L488.1 130.9 L512.0 150.0"/>
+<text x="116.0" y="154.0" text-anchor="end">S</text>
+<text x="524.0" y="154.0" text-anchor="start">G</text>
+<circle class="fill-ink" cx="128.0" cy="150.0" r="4.5"/>
+<circle class="fill-ink" cx="129.5" cy="148.0" r="4.5"/>
+<circle class="fill-ink" cx="138.2" cy="136.4" r="4.5"/>
+<circle class="fill-ink" cx="157.8" cy="110.3" r="4.5"/>
+<circle class="fill-ink" cx="190.1" cy="71.0" r="4.5"/>
+<circle class="fill-ink" cx="241.9" cy="31.8" r="4.5"/>
+<circle class="fill-ink" cx="313.4" cy="20.5" r="4.5"/>
+<circle class="fill-ink" cx="380.6" cy="48.4" r="4.5"/>
+<circle class="fill-ink" cx="433.3" cy="87.4" r="4.5"/>
+<circle class="fill-ink" cx="473.2" cy="119.0" r="4.5"/>
+<circle class="fill-ink" cx="498.7" cy="139.4" r="4.5"/>
+<circle class="fill-ink" cx="510.1" cy="148.5" r="4.5"/>
+<circle class="fill-ink" cx="512.0" cy="150.0" r="4.5"/>
+</svg>

@@ -1,0 +1,7 @@
+choices: 33, rejected: 22
+  v m/s  w rad/s   score
+   0.15     0.00  -1.400
+   0.15    -0.08  -1.413
+   0.15     0.08  -1.413
+   0.15    -0.16  -1.426
+straight on at 0.20 m/s: rejected

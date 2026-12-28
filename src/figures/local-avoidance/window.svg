@@ -1,0 +1,50 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="80.0" y1="250.0" x2="560.0" y2="250.0"/>
+<line class="line" x1="320.0" y1="250.0" x2="320.0" y2="34.0"/>
+<rect class="line dash" x="80" y="50.0" width="480" height="200" rx="0"/>
+<rect class="soft" x="272.0" y="50.0" width="96.0" height="80.0" rx="0"/>
+<circle class="fill-ink" cx="272.0" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="281.6" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="291.2" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="300.8" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="310.4" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="320.0" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="329.6" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="339.2" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="348.8" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="358.4" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="368.0" cy="130.0" r="3"/>
+<circle class="fill-ink" cx="272.0" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="281.6" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="291.2" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="300.8" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="310.4" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="320.0" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="329.6" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="339.2" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="348.8" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="358.4" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="368.0" cy="90.0" r="3"/>
+<circle class="fill-ink" cx="272.0" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="281.6" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="291.2" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="300.8" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="310.4" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="320.0" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="329.6" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="339.2" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="348.8" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="358.4" cy="50.0" r="3"/>
+<circle class="fill-ink" cx="368.0" cy="50.0" r="3"/>
+<circle class="fill-accent" cx="320.0" cy="90.0" r="6"/>
+<text class="dim" x="80.0" y="268.0" text-anchor="middle">-2</text>
+<text class="dim" x="200.0" y="268.0" text-anchor="middle">-1</text>
+<text class="dim" x="440.0" y="268.0" text-anchor="middle">1</text>
+<text class="dim" x="560.0" y="268.0" text-anchor="middle">2</text>
+<text class="dim" x="320.0" y="268.0" text-anchor="middle">0</text>
+<text class="dim" x="70.0" y="174.0" text-anchor="end">0.1 m/s</text>
+<text class="dim" x="70.0" y="94.0" text-anchor="end">0.2 m/s</text>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">turn rate, rad/s</text>
+<text class="dim" x="386.0" y="98.0" text-anchor="start">the window: reachable in 0.1 s</text>
+<text class="dim" x="320.0" y="34.0" text-anchor="middle">dashed: every pair the motors can ever do. Blue dot: the speeds now</text>
+</svg>

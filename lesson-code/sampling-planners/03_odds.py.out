@@ -1,0 +1,15 @@
+tries allowed  routes found in 40 runs
+           50    0
+          100    4
+          200   16
+          400   33
+          800   40
+
+routes: 40
+as grown       : 463 to 633 cm, mean 551
+after shortcuts: 439 to 553 cm, mean 484
+
+points tested every    route found  really clear when tested every 1 cm
+       5 cm                40      38
+      30 cm                40      23
+      60 cm                40       3

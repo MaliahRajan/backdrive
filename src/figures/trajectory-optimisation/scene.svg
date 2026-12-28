@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="296.0" cy="150.0" r="122.39999999999999"/>
+<rect class="box" x="224.0" y="102.0" width="144.0" height="96.0" rx="4"/>
+<text class="dim" x="296.0" y="180.0" text-anchor="middle">table</text>
+<text class="dim" x="320.0" y="322.0" text-anchor="middle">the shaded circle is where the centre of the robot may not go</text>
+<path class="accent" d="M128.0 150.0 L176.0 114.0 L224.0 78.0 L272.0 42.0 L320.0 6.0 L368.0 42.0 L416.0 78.0 L464.0 114.0 L512.0 150.0"/>
+<circle class="fill-ink" cx="128.0" cy="150.0" r="3.5"/>
+<circle class="fill-ink" cx="176.0" cy="114.0" r="3.5"/>
+<circle class="fill-ink" cx="224.0" cy="78.0" r="3.5"/>
+<circle class="fill-ink" cx="272.0" cy="42.0" r="3.5"/>
+<circle class="fill-ink" cx="320.0" cy="6.0" r="3.5"/>
+<circle class="fill-ink" cx="368.0" cy="42.0" r="3.5"/>
+<circle class="fill-ink" cx="416.0" cy="78.0" r="3.5"/>
+<circle class="fill-ink" cx="464.0" cy="114.0" r="3.5"/>
+<circle class="fill-ink" cx="512.0" cy="150.0" r="3.5"/>
+<text x="116.0" y="154.0" text-anchor="end">S</text>
+<text x="524.0" y="154.0" text-anchor="start">G</text>
+</svg>

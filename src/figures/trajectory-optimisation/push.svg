@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="320.0" cy="150.0" r="130"/>
+<text class="dim" x="320.0" y="184.0" text-anchor="middle">grown table</text>
+<circle class="fill-ink" cx="320.0" cy="150.0" r="4"/>
+<text class="dim" x="320.0" y="168.0" text-anchor="middle">centre</text>
+<line class="second" x1="260.0" y1="90.0" x2="221.0" y2="51.0"/>
+<path class="second" d="M228.7 53.3 L221.0 51.0 L223.3 58.7"/>
+<circle class="fill-ink" cx="260.0" cy="90.0" r="5"/>
+<line class="second" x1="320.0" y1="45.0" x2="320.0" y2="10.0"/>
+<path class="second" d="M323.8 17.0 L320.0 10.0 L316.2 17.0"/>
+<circle class="fill-ink" cx="320.0" cy="45.0" r="5"/>
+<line class="second" x1="400.0" y1="110.0" x2="445.2" y2="87.4"/>
+<path class="second" d="M440.7 94.0 L445.2 87.4 L437.2 87.1"/>
+<circle class="fill-ink" cx="400.0" cy="110.0" r="5"/>
+<text class="dim" x="470.0" y="60.0" text-anchor="start">the deeper a waypoint,</text>
+<text class="dim" x="470.0" y="78.0" text-anchor="start">the harder it is pushed,</text>
+<text class="dim" x="470.0" y="96.0" text-anchor="start">straight out from the centre</text>
+</svg>

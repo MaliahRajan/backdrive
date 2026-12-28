@@ -1,0 +1,7 @@
+route length in cm when each point tries to link to its 4, 6 or 10 nearest
+points     4     6    10
+    25  none   470   456
+    50  none   508   459
+   100  none   524   464
+   200   556   479   452
+   400  none  none   460

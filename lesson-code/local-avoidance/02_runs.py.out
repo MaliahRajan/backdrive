@@ -1,0 +1,9 @@
+scene    path  horizon  result          time
+doorway  no      0.2 s  hit something    3.3 s
+doorway  no      1.0 s  stuck            9.2 s
+doorway  yes     0.2 s  hit something    3.6 s
+doorway  yes     1.0 s  arrived          9.6 s
+desk     no      0.2 s  hit something    3.7 s
+desk     no      1.0 s  stuck            9.6 s
+desk     yes     0.2 s  hit something    3.1 s
+desk     yes     1.0 s  arrived         10.1 s

@@ -1,0 +1,534 @@
+<svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg">
+<rect class="fill-ink" x="80" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="100" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="120" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="140" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="160" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="180" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="200" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="220" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="240" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="260" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="280" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="300" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="340" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="360" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="380" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="400" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="420" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="440" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="480" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="500" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="520" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="6" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="240" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="260" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="280" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="440" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="480" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="500" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="520" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="26" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="440" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="480" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="500" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="520" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="46" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="440" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="480" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="500" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="520" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="66" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="86" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="160" y="86" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="180" y="86" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="200" y="86" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="86" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="86" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="106" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="160" y="106" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="180" y="106" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="200" y="106" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="106" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="106" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="126" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="126" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="126" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="146" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="400" y="146" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="420" y="146" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="440" y="146" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="146" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="146" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="166" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="166" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="166" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="186" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="186" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="186" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="206" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="206" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="206" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="206" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="226" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="226" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="400" y="226" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="420" y="226" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="440" y="226" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="226" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="226" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="140" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="160" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="180" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="200" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="220" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="246" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="140" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="160" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="180" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="200" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="220" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="266" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="286" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="286" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="286" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="80" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="100" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="120" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="140" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="160" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="180" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="200" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="220" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="240" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="260" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="280" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="300" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="320" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="340" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="360" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="380" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="400" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="420" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="440" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="460" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="480" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="500" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="520" y="306" width="20" height="20" rx="0"/>
+<rect class="fill-ink" x="540" y="306" width="20" height="20" rx="0"/>
+<text class="dim" x="320.0" y="344.0" text-anchor="middle">the shortest way through the links: 485 cm</text>
+<line class="axis" x1="150.0" y1="196.0" x2="198.0" y2="225.2"/>
+<line class="axis" x1="150.0" y1="196.0" x2="179.4" y2="161.4"/>
+<line class="axis" x1="150.0" y1="196.0" x2="153.2" y2="180.2"/>
+<line class="axis" x1="150.0" y1="196.0" x2="133.3" y2="203.0"/>
+<line class="axis" x1="150.0" y1="196.0" x2="150.9" y2="219.8"/>
+<line class="axis" x1="150.0" y1="196.0" x2="186.2" y2="204.7"/>
+<line class="axis" x1="150.0" y1="196.0" x2="129.5" y2="211.9"/>
+<line class="axis" x1="150.0" y1="196.0" x2="153.0" y2="148.6"/>
+<line class="axis" x1="150.0" y1="196.0" x2="128.8" y2="197.9"/>
+<line class="axis" x1="150.0" y1="196.0" x2="138.0" y2="173.9"/>
+<line class="axis" x1="150.0" y1="196.0" x2="117.7" y2="161.1"/>
+<line class="axis" x1="150.0" y1="196.0" x2="133.7" y2="228.0"/>
+<line class="axis" x1="510.0" y1="196.0" x2="511.1" y2="252.1"/>
+<line class="axis" x1="510.0" y1="196.0" x2="504.5" y2="218.8"/>
+<line class="axis" x1="510.0" y1="196.0" x2="521.5" y2="170.4"/>
+<line class="axis" x1="510.0" y1="196.0" x2="519.8" y2="199.0"/>
+<line class="axis" x1="510.0" y1="196.0" x2="521.7" y2="180.2"/>
+<line class="axis" x1="510.0" y1="196.0" x2="501.5" y2="282.3"/>
+<line class="axis" x1="438.4" y1="282.0" x2="434.8" y2="280.7"/>
+<line class="axis" x1="438.4" y1="282.0" x2="355.8" y2="275.1"/>
+<line class="axis" x1="438.4" y1="282.0" x2="511.1" y2="252.1"/>
+<line class="axis" x1="438.4" y1="282.0" x2="501.5" y2="282.3"/>
+<line class="axis" x1="477.7" y1="109.2" x2="460.7" y2="117.2"/>
+<line class="axis" x1="477.7" y1="109.2" x2="417.9" y2="129.8"/>
+<line class="axis" x1="477.7" y1="109.2" x2="521.5" y2="170.4"/>
+<line class="axis" x1="477.7" y1="109.2" x2="521.7" y2="180.2"/>
+<line class="axis" x1="477.7" y1="109.2" x2="472.3" y2="119.3"/>
+<line class="axis" x1="477.7" y1="109.2" x2="419.2" y2="104.8"/>
+<line class="axis" x1="477.7" y1="109.2" x2="489.3" y2="101.4"/>
+<line class="axis" x1="198.0" y1="225.2" x2="220.8" y2="184.3"/>
+<line class="axis" x1="198.0" y1="225.2" x2="206.6" y2="196.6"/>
+<line class="axis" x1="198.0" y1="225.2" x2="208.2" y2="205.4"/>
+<line class="axis" x1="198.0" y1="225.2" x2="235.0" y2="195.6"/>
+<line class="axis" x1="198.0" y1="225.2" x2="150.9" y2="219.8"/>
+<line class="axis" x1="198.0" y1="225.2" x2="186.2" y2="204.7"/>
+<line class="axis" x1="206.6" y1="196.6" x2="220.8" y2="184.3"/>
+<line class="axis" x1="206.6" y1="196.6" x2="226.9" y2="172.8"/>
+<line class="axis" x1="206.6" y1="196.6" x2="208.2" y2="205.4"/>
+<line class="axis" x1="206.6" y1="196.6" x2="179.4" y2="161.4"/>
+<line class="axis" x1="206.6" y1="196.6" x2="235.0" y2="195.6"/>
+<line class="axis" x1="206.6" y1="196.6" x2="186.2" y2="204.7"/>
+<line class="axis" x1="206.6" y1="196.6" x2="210.1" y2="165.9"/>
+<line class="axis" x1="367.7" y1="242.1" x2="355.8" y2="275.1"/>
+<line class="axis" x1="367.7" y1="242.1" x2="381.3" y2="217.8"/>
+<line class="axis" x1="367.7" y1="242.1" x2="368.8" y2="196.7"/>
+<line class="axis" x1="367.7" y1="242.1" x2="353.9" y2="173.7"/>
+<line class="axis" x1="232.2" y1="59.0" x2="255.3" y2="76.1"/>
+<line class="axis" x1="232.2" y1="59.0" x2="278.2" y2="86.2"/>
+<line class="axis" x1="232.2" y1="59.0" x2="182.6" y2="65.3"/>
+<line class="axis" x1="232.2" y1="59.0" x2="246.8" y2="122.0"/>
+<line class="axis" x1="232.2" y1="59.0" x2="188.7" y2="61.7"/>
+<line class="axis" x1="232.2" y1="59.0" x2="168.2" y2="70.8"/>
+<line class="axis" x1="232.2" y1="59.0" x2="277.2" y2="80.0"/>
+<line class="axis" x1="232.2" y1="59.0" x2="217.7" y2="70.1"/>
+<line class="axis" x1="434.8" y1="280.7" x2="355.8" y2="275.1"/>
+<line class="axis" x1="434.8" y1="280.7" x2="511.1" y2="252.1"/>
+<line class="axis" x1="434.8" y1="280.7" x2="501.5" y2="282.3"/>
+<line class="axis" x1="124.9" y1="75.0" x2="182.6" y2="65.3"/>
+<line class="axis" x1="124.9" y1="75.0" x2="188.7" y2="61.7"/>
+<line class="axis" x1="124.9" y1="75.0" x2="138.4" y2="118.7"/>
+<line class="axis" x1="124.9" y1="75.0" x2="116.4" y2="42.1"/>
+<line class="axis" x1="124.9" y1="75.0" x2="141.1" y2="107.0"/>
+<line class="axis" x1="124.9" y1="75.0" x2="117.2" y2="68.6"/>
+<line class="axis" x1="417.9" y1="129.8" x2="371.2" y2="102.2"/>
+<line class="axis" x1="417.9" y1="129.8" x2="460.7" y2="117.2"/>
+<line class="axis" x1="417.9" y1="129.8" x2="376.6" y2="126.7"/>
+<line class="axis" x1="417.9" y1="129.8" x2="413.3" y2="59.1"/>
+<line class="axis" x1="417.9" y1="129.8" x2="380.3" y2="127.5"/>
+<line class="axis" x1="417.9" y1="129.8" x2="472.3" y2="119.3"/>
+<line class="axis" x1="417.9" y1="129.8" x2="419.2" y2="104.8"/>
+<line class="axis" x1="417.9" y1="129.8" x2="489.3" y2="101.4"/>
+<line class="axis" x1="417.9" y1="129.8" x2="384.0" y2="121.3"/>
+<line class="axis" x1="417.9" y1="129.8" x2="379.8" y2="117.9"/>
+<line class="axis" x1="357.8" y1="119.8" x2="371.2" y2="102.2"/>
+<line class="axis" x1="357.8" y1="119.8" x2="376.6" y2="126.7"/>
+<line class="axis" x1="357.8" y1="119.8" x2="380.3" y2="127.5"/>
+<line class="axis" x1="357.8" y1="119.8" x2="353.9" y2="173.7"/>
+<line class="axis" x1="357.8" y1="119.8" x2="384.0" y2="121.3"/>
+<line class="axis" x1="357.8" y1="119.8" x2="379.8" y2="117.9"/>
+<line class="axis" x1="303.9" y1="114.0" x2="267.9" y2="149.8"/>
+<line class="axis" x1="303.9" y1="114.0" x2="255.3" y2="76.1"/>
+<line class="axis" x1="303.9" y1="114.0" x2="278.2" y2="86.2"/>
+<line class="axis" x1="303.9" y1="114.0" x2="298.9" y2="129.1"/>
+<line class="axis" x1="303.9" y1="114.0" x2="246.8" y2="122.0"/>
+<line class="axis" x1="303.9" y1="114.0" x2="303.5" y2="102.7"/>
+<line class="axis" x1="303.9" y1="114.0" x2="277.2" y2="80.0"/>
+<line class="axis" x1="521.5" y1="170.4" x2="511.1" y2="252.1"/>
+<line class="axis" x1="521.5" y1="170.4" x2="504.5" y2="218.8"/>
+<line class="axis" x1="521.5" y1="170.4" x2="519.8" y2="199.0"/>
+<line class="axis" x1="521.5" y1="170.4" x2="521.7" y2="180.2"/>
+<line class="axis" x1="521.5" y1="170.4" x2="489.3" y2="101.4"/>
+<line class="axis" x1="246.8" y1="122.0" x2="267.9" y2="149.8"/>
+<line class="axis" x1="246.8" y1="122.0" x2="255.3" y2="76.1"/>
+<line class="axis" x1="246.8" y1="122.0" x2="226.9" y2="172.8"/>
+<line class="axis" x1="246.8" y1="122.0" x2="278.2" y2="86.2"/>
+<line class="axis" x1="246.8" y1="122.0" x2="298.9" y2="129.1"/>
+<line class="axis" x1="246.8" y1="122.0" x2="303.5" y2="102.7"/>
+<line class="axis" x1="246.8" y1="122.0" x2="251.8" y2="151.5"/>
+<line class="axis" x1="246.8" y1="122.0" x2="210.1" y2="165.9"/>
+<line class="axis" x1="246.8" y1="122.0" x2="277.2" y2="80.0"/>
+<line class="axis" x1="164.2" y1="147.4" x2="179.4" y2="161.4"/>
+<line class="axis" x1="164.2" y1="147.4" x2="153.2" y2="180.2"/>
+<line class="axis" x1="164.2" y1="147.4" x2="153.0" y2="148.6"/>
+<line class="axis" x1="164.2" y1="147.4" x2="138.0" y2="173.9"/>
+<line class="axis" x1="164.2" y1="147.4" x2="117.7" y2="161.1"/>
+<line class="axis" x1="164.2" y1="147.4" x2="210.1" y2="165.9"/>
+<line class="axis" x1="324.4" y1="182.0" x2="295.4" y2="176.1"/>
+<line class="axis" x1="324.4" y1="182.0" x2="287.5" y2="184.2"/>
+<line class="axis" x1="324.4" y1="182.0" x2="368.8" y2="196.7"/>
+<line class="axis" x1="324.4" y1="182.0" x2="311.4" y2="185.1"/>
+<line class="axis" x1="324.4" y1="182.0" x2="353.9" y2="173.7"/>
+<line class="axis" x1="324.4" y1="182.0" x2="311.7" y2="171.4"/>
+<line class="axis" x1="168.2" y1="70.8" x2="182.6" y2="65.3"/>
+<line class="axis" x1="168.2" y1="70.8" x2="188.7" y2="61.7"/>
+<line class="axis" x1="168.2" y1="70.8" x2="116.4" y2="42.1"/>
+<line class="axis" x1="168.2" y1="70.8" x2="217.7" y2="70.1"/>
+<line class="axis" x1="168.2" y1="70.8" x2="117.2" y2="68.6"/>
+<line class="axis" x1="117.7" y1="161.1" x2="153.2" y2="180.2"/>
+<line class="axis" x1="117.7" y1="161.1" x2="133.3" y2="203.0"/>
+<line class="axis" x1="117.7" y1="161.1" x2="129.5" y2="211.9"/>
+<line class="axis" x1="117.7" y1="161.1" x2="153.0" y2="148.6"/>
+<line class="axis" x1="117.7" y1="161.1" x2="128.8" y2="197.9"/>
+<line class="axis" x1="117.7" y1="161.1" x2="138.0" y2="173.9"/>
+<line class="axis" x1="117.7" y1="161.1" x2="138.4" y2="118.7"/>
+<line class="axis" x1="117.7" y1="161.1" x2="141.1" y2="107.0"/>
+<line class="axis" x1="138.4" y1="118.7" x2="153.0" y2="148.6"/>
+<line class="axis" x1="138.4" y1="118.7" x2="138.0" y2="173.9"/>
+<line class="axis" x1="138.4" y1="118.7" x2="116.4" y2="42.1"/>
+<line class="axis" x1="138.4" y1="118.7" x2="141.1" y2="107.0"/>
+<line class="axis" x1="138.4" y1="118.7" x2="117.2" y2="68.6"/>
+<line class="axis" x1="251.8" y1="151.5" x2="267.9" y2="149.8"/>
+<line class="axis" x1="251.8" y1="151.5" x2="226.9" y2="172.8"/>
+<line class="axis" x1="251.8" y1="151.5" x2="220.8" y2="184.3"/>
+<line class="axis" x1="251.8" y1="151.5" x2="295.4" y2="176.1"/>
+<line class="axis" x1="251.8" y1="151.5" x2="235.0" y2="195.6"/>
+<line class="axis" x1="251.8" y1="151.5" x2="287.5" y2="184.2"/>
+<line class="axis" x1="251.8" y1="151.5" x2="298.9" y2="129.1"/>
+<line class="axis" x1="251.8" y1="151.5" x2="210.1" y2="165.9"/>
+<line class="axis" x1="299.8" y1="221.5" x2="268.5" y2="284.1"/>
+<line class="axis" x1="299.8" y1="221.5" x2="255.1" y2="242.7"/>
+<line class="axis" x1="299.8" y1="221.5" x2="295.4" y2="176.1"/>
+<line class="axis" x1="299.8" y1="221.5" x2="299.1" y2="252.9"/>
+<line class="axis" x1="299.8" y1="221.5" x2="287.5" y2="184.2"/>
+<line class="axis" x1="299.8" y1="221.5" x2="265.4" y2="234.7"/>
+<line class="axis" x1="299.8" y1="221.5" x2="284.8" y2="262.3"/>
+<line class="axis" x1="299.8" y1="221.5" x2="283.8" y2="261.3"/>
+<line class="axis" x1="299.8" y1="221.5" x2="283.0" y2="237.5"/>
+<line class="axis" x1="299.8" y1="221.5" x2="311.7" y2="171.4"/>
+<line class="axis" x1="501.5" y1="282.3" x2="511.1" y2="252.1"/>
+<line class="axis" x1="501.5" y1="282.3" x2="504.5" y2="218.8"/>
+<line class="axis" x1="501.5" y1="282.3" x2="519.8" y2="199.0"/>
+<line class="axis" x1="501.5" y1="282.3" x2="521.7" y2="180.2"/>
+<line class="axis" x1="283.0" y1="237.5" x2="268.5" y2="284.1"/>
+<line class="axis" x1="283.0" y1="237.5" x2="255.1" y2="242.7"/>
+<line class="axis" x1="283.0" y1="237.5" x2="299.1" y2="252.9"/>
+<line class="axis" x1="283.0" y1="237.5" x2="287.5" y2="184.2"/>
+<line class="axis" x1="283.0" y1="237.5" x2="265.4" y2="234.7"/>
+<line class="axis" x1="283.0" y1="237.5" x2="284.8" y2="262.3"/>
+<line class="axis" x1="283.0" y1="237.5" x2="283.8" y2="261.3"/>
+<line class="axis" x1="380.3" y1="127.5" x2="371.2" y2="102.2"/>
+<line class="axis" x1="380.3" y1="127.5" x2="368.8" y2="196.7"/>
+<line class="axis" x1="380.3" y1="127.5" x2="376.6" y2="126.7"/>
+<line class="axis" x1="380.3" y1="127.5" x2="413.3" y2="59.1"/>
+<line class="axis" x1="380.3" y1="127.5" x2="353.9" y2="173.7"/>
+<line class="axis" x1="380.3" y1="127.5" x2="419.2" y2="104.8"/>
+<line class="axis" x1="380.3" y1="127.5" x2="384.0" y2="121.3"/>
+<line class="axis" x1="380.3" y1="127.5" x2="379.8" y2="117.9"/>
+<line class="axis" x1="472.3" y1="119.3" x2="460.7" y2="117.2"/>
+<line class="axis" x1="472.3" y1="119.3" x2="489.3" y2="101.4"/>
+<line class="axis" x1="472.3" y1="119.3" x2="419.2" y2="104.8"/>
+<line class="axis" x1="277.2" y1="80.0" x2="255.3" y2="76.1"/>
+<line class="axis" x1="277.2" y1="80.0" x2="278.2" y2="86.2"/>
+<line class="axis" x1="277.2" y1="80.0" x2="298.9" y2="129.1"/>
+<line class="axis" x1="277.2" y1="80.0" x2="303.5" y2="102.7"/>
+<line class="axis" x1="277.2" y1="80.0" x2="217.7" y2="70.1"/>
+<line class="axis" x1="133.7" y1="228.0" x2="153.2" y2="180.2"/>
+<line class="axis" x1="133.7" y1="228.0" x2="150.9" y2="219.8"/>
+<line class="axis" x1="133.7" y1="228.0" x2="133.3" y2="203.0"/>
+<line class="axis" x1="133.7" y1="228.0" x2="129.5" y2="211.9"/>
+<line class="axis" x1="133.7" y1="228.0" x2="128.8" y2="197.9"/>
+<line class="axis" x1="133.7" y1="228.0" x2="138.0" y2="173.9"/>
+<line class="axis" x1="440.7" y1="188.8" x2="381.3" y2="217.8"/>
+<line class="axis" x1="440.7" y1="188.8" x2="368.8" y2="196.7"/>
+<line class="axis" x1="311.4" y1="185.1" x2="267.9" y2="149.8"/>
+<line class="axis" x1="311.4" y1="185.1" x2="295.4" y2="176.1"/>
+<line class="axis" x1="311.4" y1="185.1" x2="287.5" y2="184.2"/>
+<line class="axis" x1="311.4" y1="185.1" x2="298.9" y2="129.1"/>
+<line class="axis" x1="311.4" y1="185.1" x2="353.9" y2="173.7"/>
+<line class="axis" x1="311.4" y1="185.1" x2="311.7" y2="171.4"/>
+<line class="axis" x1="384.0" y1="121.3" x2="371.2" y2="102.2"/>
+<line class="axis" x1="384.0" y1="121.3" x2="460.7" y2="117.2"/>
+<line class="axis" x1="384.0" y1="121.3" x2="376.6" y2="126.7"/>
+<line class="axis" x1="384.0" y1="121.3" x2="413.3" y2="59.1"/>
+<line class="axis" x1="384.0" y1="121.3" x2="419.2" y2="104.8"/>
+<line class="axis" x1="384.0" y1="121.3" x2="353.9" y2="173.7"/>
+<line class="axis" x1="384.0" y1="121.3" x2="379.8" y2="117.9"/>
+<line class="axis" x1="311.7" y1="171.4" x2="267.9" y2="149.8"/>
+<line class="axis" x1="311.7" y1="171.4" x2="295.4" y2="176.1"/>
+<line class="axis" x1="311.7" y1="171.4" x2="287.5" y2="184.2"/>
+<line class="axis" x1="311.7" y1="171.4" x2="368.8" y2="196.7"/>
+<line class="axis" x1="311.7" y1="171.4" x2="298.9" y2="129.1"/>
+<line class="axis" x1="311.7" y1="171.4" x2="353.9" y2="173.7"/>
+<line class="axis" x1="267.9" y1="149.8" x2="226.9" y2="172.8"/>
+<line class="axis" x1="267.9" y1="149.8" x2="295.4" y2="176.1"/>
+<line class="axis" x1="267.9" y1="149.8" x2="287.5" y2="184.2"/>
+<line class="axis" x1="267.9" y1="149.8" x2="298.9" y2="129.1"/>
+<line class="axis" x1="267.9" y1="149.8" x2="303.5" y2="102.7"/>
+<line class="axis" x1="371.2" y1="102.2" x2="376.6" y2="126.7"/>
+<line class="axis" x1="371.2" y1="102.2" x2="413.3" y2="59.1"/>
+<line class="axis" x1="371.2" y1="102.2" x2="419.2" y2="104.8"/>
+<line class="axis" x1="371.2" y1="102.2" x2="379.8" y2="117.9"/>
+<line class="axis" x1="226.9" y1="172.8" x2="220.8" y2="184.3"/>
+<line class="axis" x1="226.9" y1="172.8" x2="208.2" y2="205.4"/>
+<line class="axis" x1="226.9" y1="172.8" x2="235.0" y2="195.6"/>
+<line class="axis" x1="226.9" y1="172.8" x2="179.4" y2="161.4"/>
+<line class="axis" x1="226.9" y1="172.8" x2="210.1" y2="165.9"/>
+<line class="axis" x1="268.5" y1="284.1" x2="255.1" y2="242.7"/>
+<line class="axis" x1="268.5" y1="284.1" x2="299.1" y2="252.9"/>
+<line class="axis" x1="268.5" y1="284.1" x2="265.4" y2="234.7"/>
+<line class="axis" x1="268.5" y1="284.1" x2="284.8" y2="262.3"/>
+<line class="axis" x1="268.5" y1="284.1" x2="283.8" y2="261.3"/>
+<line class="axis" x1="278.2" y1="86.2" x2="255.3" y2="76.1"/>
+<line class="axis" x1="278.2" y1="86.2" x2="298.9" y2="129.1"/>
+<line class="axis" x1="278.2" y1="86.2" x2="303.5" y2="102.7"/>
+<line class="axis" x1="255.1" y1="242.7" x2="235.0" y2="195.6"/>
+<line class="axis" x1="255.1" y1="242.7" x2="299.1" y2="252.9"/>
+<line class="axis" x1="255.1" y1="242.7" x2="265.4" y2="234.7"/>
+<line class="axis" x1="255.1" y1="242.7" x2="284.8" y2="262.3"/>
+<line class="axis" x1="255.1" y1="242.7" x2="283.8" y2="261.3"/>
+<line class="axis" x1="295.4" y1="176.1" x2="287.5" y2="184.2"/>
+<line class="axis" x1="295.4" y1="176.1" x2="298.9" y2="129.1"/>
+<line class="axis" x1="182.6" y1="65.3" x2="188.7" y2="61.7"/>
+<line class="axis" x1="182.6" y1="65.3" x2="116.4" y2="42.1"/>
+<line class="axis" x1="182.6" y1="65.3" x2="217.7" y2="70.1"/>
+<line class="axis" x1="182.6" y1="65.3" x2="117.2" y2="68.6"/>
+<line class="axis" x1="153.2" y1="180.2" x2="179.4" y2="161.4"/>
+<line class="axis" x1="153.2" y1="180.2" x2="133.3" y2="203.0"/>
+<line class="axis" x1="153.2" y1="180.2" x2="150.9" y2="219.8"/>
+<line class="axis" x1="153.2" y1="180.2" x2="186.2" y2="204.7"/>
+<line class="axis" x1="153.2" y1="180.2" x2="129.5" y2="211.9"/>
+<line class="axis" x1="153.2" y1="180.2" x2="153.0" y2="148.6"/>
+<line class="axis" x1="153.2" y1="180.2" x2="128.8" y2="197.9"/>
+<line class="axis" x1="153.2" y1="180.2" x2="138.0" y2="173.9"/>
+<line class="axis" x1="460.7" y1="117.2" x2="419.2" y2="104.8"/>
+<line class="axis" x1="460.7" y1="117.2" x2="489.3" y2="101.4"/>
+<line class="axis" x1="150.9" y1="219.8" x2="133.3" y2="203.0"/>
+<line class="axis" x1="150.9" y1="219.8" x2="186.2" y2="204.7"/>
+<line class="axis" x1="150.9" y1="219.8" x2="129.5" y2="211.9"/>
+<line class="axis" x1="150.9" y1="219.8" x2="128.8" y2="197.9"/>
+<line class="axis" x1="368.8" y1="196.7" x2="355.8" y2="275.1"/>
+<line class="axis" x1="368.8" y1="196.7" x2="381.3" y2="217.8"/>
+<line class="axis" x1="368.8" y1="196.7" x2="376.6" y2="126.7"/>
+<line class="axis" x1="368.8" y1="196.7" x2="353.9" y2="173.7"/>
+<line class="axis" x1="376.6" y1="126.7" x2="413.3" y2="59.1"/>
+<line class="axis" x1="376.6" y1="126.7" x2="353.9" y2="173.7"/>
+<line class="axis" x1="376.6" y1="126.7" x2="419.2" y2="104.8"/>
+<line class="axis" x1="376.6" y1="126.7" x2="379.8" y2="117.9"/>
+<line class="axis" x1="298.9" y1="129.1" x2="303.5" y2="102.7"/>
+<line class="axis" x1="413.3" y1="59.1" x2="419.2" y2="104.8"/>
+<line class="axis" x1="413.3" y1="59.1" x2="379.8" y2="117.9"/>
+<line class="axis" x1="283.8" y1="261.3" x2="299.1" y2="252.9"/>
+<line class="axis" x1="283.8" y1="261.3" x2="265.4" y2="234.7"/>
+<line class="axis" x1="283.8" y1="261.3" x2="284.8" y2="262.3"/>
+<line class="axis" x1="188.7" y1="61.7" x2="255.3" y2="76.1"/>
+<line class="axis" x1="188.7" y1="61.7" x2="116.4" y2="42.1"/>
+<line class="axis" x1="188.7" y1="61.7" x2="217.7" y2="70.1"/>
+<line class="axis" x1="188.7" y1="61.7" x2="117.2" y2="68.6"/>
+<line class="axis" x1="138.0" y1="173.9" x2="179.4" y2="161.4"/>
+<line class="axis" x1="138.0" y1="173.9" x2="133.3" y2="203.0"/>
+<line class="axis" x1="138.0" y1="173.9" x2="129.5" y2="211.9"/>
+<line class="axis" x1="138.0" y1="173.9" x2="153.0" y2="148.6"/>
+<line class="axis" x1="138.0" y1="173.9" x2="128.8" y2="197.9"/>
+<line class="axis" x1="303.5" y1="102.7" x2="255.3" y2="76.1"/>
+<line class="axis" x1="116.4" y1="42.1" x2="141.1" y2="107.0"/>
+<line class="axis" x1="116.4" y1="42.1" x2="217.7" y2="70.1"/>
+<line class="axis" x1="116.4" y1="42.1" x2="117.2" y2="68.6"/>
+<line class="axis" x1="210.1" y1="165.9" x2="220.8" y2="184.3"/>
+<line class="axis" x1="210.1" y1="165.9" x2="179.4" y2="161.4"/>
+<line class="axis" x1="210.1" y1="165.9" x2="235.0" y2="195.6"/>
+<line class="axis" x1="210.1" y1="165.9" x2="208.2" y2="205.4"/>
+<line class="axis" x1="210.1" y1="165.9" x2="186.2" y2="204.7"/>
+<line class="axis" x1="519.8" y1="199.0" x2="511.1" y2="252.1"/>
+<line class="axis" x1="519.8" y1="199.0" x2="504.5" y2="218.8"/>
+<line class="axis" x1="519.8" y1="199.0" x2="521.7" y2="180.2"/>
+<line class="axis" x1="521.7" y1="180.2" x2="511.1" y2="252.1"/>
+<line class="axis" x1="521.7" y1="180.2" x2="504.5" y2="218.8"/>
+<line class="axis" x1="521.7" y1="180.2" x2="489.3" y2="101.4"/>
+<line class="axis" x1="141.1" y1="107.0" x2="117.2" y2="68.6"/>
+<line class="axis" x1="489.3" y1="101.4" x2="419.2" y2="104.8"/>
+<line class="axis" x1="419.2" y1="104.8" x2="379.8" y2="117.9"/>
+<line class="axis" x1="121.7" y1="282.2" x2="128.8" y2="197.9"/>
+<line class="axis" x1="121.7" y1="282.2" x2="121.4" y2="280.3"/>
+<line class="axis" x1="217.7" y1="70.1" x2="255.3" y2="76.1"/>
+<line class="axis" x1="117.2" y1="68.6" x2="153.0" y2="148.6"/>
+<line class="axis" x1="353.9" y1="173.7" x2="381.3" y2="217.8"/>
+<line class="axis" x1="353.9" y1="173.7" x2="379.8" y2="117.9"/>
+<line class="axis" x1="355.8" y1="275.1" x2="381.3" y2="217.8"/>
+<line class="axis" x1="220.8" y1="184.3" x2="208.2" y2="205.4"/>
+<line class="axis" x1="220.8" y1="184.3" x2="235.0" y2="195.6"/>
+<line class="axis" x1="220.8" y1="184.3" x2="186.2" y2="204.7"/>
+<line class="axis" x1="511.1" y1="252.1" x2="504.5" y2="218.8"/>
+<line class="axis" x1="208.2" y1="205.4" x2="179.4" y2="161.4"/>
+<line class="axis" x1="208.2" y1="205.4" x2="235.0" y2="195.6"/>
+<line class="axis" x1="208.2" y1="205.4" x2="186.2" y2="204.7"/>
+<line class="axis" x1="179.4" y1="161.4" x2="186.2" y2="204.7"/>
+<line class="axis" x1="179.4" y1="161.4" x2="153.0" y2="148.6"/>
+<line class="axis" x1="235.0" y1="195.6" x2="265.4" y2="234.7"/>
+<line class="axis" x1="299.1" y1="252.9" x2="265.4" y2="234.7"/>
+<line class="axis" x1="299.1" y1="252.9" x2="284.8" y2="262.3"/>
+<line class="axis" x1="133.3" y1="203.0" x2="129.5" y2="211.9"/>
+<line class="axis" x1="133.3" y1="203.0" x2="128.8" y2="197.9"/>
+<line class="axis" x1="265.4" y1="234.7" x2="284.8" y2="262.3"/>
+<line class="axis" x1="129.5" y1="211.9" x2="128.8" y2="197.9"/>
+<line class="axis" x1="128.8" y1="197.9" x2="121.4" y2="280.3"/>
+<path class="accent" d="M150.0 196.0 L179.4 161.4 L210.1 165.9 L251.8 151.5 L267.9 149.8 L311.7 171.4 L353.9 173.7 L380.3 127.5 L417.9 129.8 L477.7 109.2 L521.7 180.2 L510.0 196.0"/>
+<circle class="fill-ink" cx="438.4" cy="282.0" r="2.5"/>
+<circle class="fill-ink" cx="477.7" cy="109.2" r="2.5"/>
+<circle class="fill-ink" cx="198.0" cy="225.2" r="2.5"/>
+<circle class="fill-ink" cx="206.6" cy="196.6" r="2.5"/>
+<circle class="fill-ink" cx="367.7" cy="242.1" r="2.5"/>
+<circle class="fill-ink" cx="232.2" cy="59.0" r="2.5"/>
+<circle class="fill-ink" cx="434.8" cy="280.7" r="2.5"/>
+<circle class="fill-ink" cx="124.9" cy="75.0" r="2.5"/>
+<circle class="fill-ink" cx="417.9" cy="129.8" r="2.5"/>
+<circle class="fill-ink" cx="357.8" cy="119.8" r="2.5"/>
+<circle class="fill-ink" cx="303.9" cy="114.0" r="2.5"/>
+<circle class="fill-ink" cx="521.5" cy="170.4" r="2.5"/>
+<circle class="fill-ink" cx="246.8" cy="122.0" r="2.5"/>
+<circle class="fill-ink" cx="164.2" cy="147.4" r="2.5"/>
+<circle class="fill-ink" cx="324.4" cy="182.0" r="2.5"/>
+<circle class="fill-ink" cx="168.2" cy="70.8" r="2.5"/>
+<circle class="fill-ink" cx="117.7" cy="161.1" r="2.5"/>
+<circle class="fill-ink" cx="138.4" cy="118.7" r="2.5"/>
+<circle class="fill-ink" cx="251.8" cy="151.5" r="2.5"/>
+<circle class="fill-ink" cx="299.8" cy="221.5" r="2.5"/>
+<circle class="fill-ink" cx="501.5" cy="282.3" r="2.5"/>
+<circle class="fill-ink" cx="283.0" cy="237.5" r="2.5"/>
+<circle class="fill-ink" cx="380.3" cy="127.5" r="2.5"/>
+<circle class="fill-ink" cx="472.3" cy="119.3" r="2.5"/>
+<circle class="fill-ink" cx="277.2" cy="80.0" r="2.5"/>
+<circle class="fill-ink" cx="133.7" cy="228.0" r="2.5"/>
+<circle class="fill-ink" cx="440.7" cy="188.8" r="2.5"/>
+<circle class="fill-ink" cx="311.4" cy="185.1" r="2.5"/>
+<circle class="fill-ink" cx="384.0" cy="121.3" r="2.5"/>
+<circle class="fill-ink" cx="311.7" cy="171.4" r="2.5"/>
+<circle class="fill-ink" cx="267.9" cy="149.8" r="2.5"/>
+<circle class="fill-ink" cx="371.2" cy="102.2" r="2.5"/>
+<circle class="fill-ink" cx="226.9" cy="172.8" r="2.5"/>
+<circle class="fill-ink" cx="268.5" cy="284.1" r="2.5"/>
+<circle class="fill-ink" cx="278.2" cy="86.2" r="2.5"/>
+<circle class="fill-ink" cx="255.1" cy="242.7" r="2.5"/>
+<circle class="fill-ink" cx="295.4" cy="176.1" r="2.5"/>
+<circle class="fill-ink" cx="182.6" cy="65.3" r="2.5"/>
+<circle class="fill-ink" cx="153.2" cy="180.2" r="2.5"/>
+<circle class="fill-ink" cx="460.7" cy="117.2" r="2.5"/>
+<circle class="fill-ink" cx="150.9" cy="219.8" r="2.5"/>
+<circle class="fill-ink" cx="287.5" cy="184.2" r="2.5"/>
+<circle class="fill-ink" cx="368.8" cy="196.7" r="2.5"/>
+<circle class="fill-ink" cx="376.6" cy="126.7" r="2.5"/>
+<circle class="fill-ink" cx="298.9" cy="129.1" r="2.5"/>
+<circle class="fill-ink" cx="413.3" cy="59.1" r="2.5"/>
+<circle class="fill-ink" cx="283.8" cy="261.3" r="2.5"/>
+<circle class="fill-ink" cx="188.7" cy="61.7" r="2.5"/>
+<circle class="fill-ink" cx="138.0" cy="173.9" r="2.5"/>
+<circle class="fill-ink" cx="303.5" cy="102.7" r="2.5"/>
+<circle class="fill-ink" cx="116.4" cy="42.1" r="2.5"/>
+<circle class="fill-ink" cx="210.1" cy="165.9" r="2.5"/>
+<circle class="fill-ink" cx="519.8" cy="199.0" r="2.5"/>
+<circle class="fill-ink" cx="521.7" cy="180.2" r="2.5"/>
+<circle class="fill-ink" cx="141.1" cy="107.0" r="2.5"/>
+<circle class="fill-ink" cx="489.3" cy="101.4" r="2.5"/>
+<circle class="fill-ink" cx="419.2" cy="104.8" r="2.5"/>
+<circle class="fill-ink" cx="121.7" cy="282.2" r="2.5"/>
+<circle class="fill-ink" cx="217.7" cy="70.1" r="2.5"/>
+<circle class="fill-ink" cx="117.2" cy="68.6" r="2.5"/>
+<circle class="fill-ink" cx="353.9" cy="173.7" r="2.5"/>
+<circle class="fill-ink" cx="379.8" cy="117.9" r="2.5"/>
+<circle class="fill-ink" cx="355.8" cy="275.1" r="2.5"/>
+<circle class="fill-ink" cx="255.3" cy="76.1" r="2.5"/>
+<circle class="fill-ink" cx="220.8" cy="184.3" r="2.5"/>
+<circle class="fill-ink" cx="381.3" cy="217.8" r="2.5"/>
+<circle class="fill-ink" cx="511.1" cy="252.1" r="2.5"/>
+<circle class="fill-ink" cx="208.2" cy="205.4" r="2.5"/>
+<circle class="fill-ink" cx="179.4" cy="161.4" r="2.5"/>
+<circle class="fill-ink" cx="235.0" cy="195.6" r="2.5"/>
+<circle class="fill-ink" cx="504.5" cy="218.8" r="2.5"/>
+<circle class="fill-ink" cx="299.1" cy="252.9" r="2.5"/>
+<circle class="fill-ink" cx="133.3" cy="203.0" r="2.5"/>
+<circle class="fill-ink" cx="186.2" cy="204.7" r="2.5"/>
+<circle class="fill-ink" cx="265.4" cy="234.7" r="2.5"/>
+<circle class="fill-ink" cx="129.5" cy="211.9" r="2.5"/>
+<circle class="fill-ink" cx="153.0" cy="148.6" r="2.5"/>
+<circle class="fill-ink" cx="284.8" cy="262.3" r="2.5"/>
+<circle class="fill-ink" cx="128.8" cy="197.9" r="2.5"/>
+<circle class="fill-ink" cx="121.4" cy="280.3" r="2.5"/>
+<circle class="box" cx="150.0" cy="196.0" r="10"/>
+<text x="150.0" y="200.0" text-anchor="middle">S</text>
+<circle class="box" cx="510.0" cy="196.0" r="10"/>
+<text x="510.0" y="200.0" text-anchor="middle">G</text>
+</svg>

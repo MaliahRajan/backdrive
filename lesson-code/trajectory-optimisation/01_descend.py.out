@@ -1,0 +1,10 @@
+first guess  rounds  length    room    cost
+straight          0   160   -51.0   25392
+straight         50   160   -51.0    9915
+straight       2000   160   -51.0    9734
+above             0   200    -9.0    3922
+above            50   199     2.6    2574
+above          2000   200     3.2    2566
+below             0   200    -9.0    3922
+below            50   199     2.6    2574
+below          2000   200     3.2    2566

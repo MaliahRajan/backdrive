@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<path class="line dash" d="M120.0 270.0 L120.0 90.0 L460.0 90.0"/>
+<circle class="fill-ink" cx="120.0" cy="210.0" r="8"/>
+<line class="second" x1="120.0" y1="210.0" x2="240.0" y2="90.0"/>
+<circle class="fill-accent" cx="240.0" cy="90.0" r="7"/>
+<path class="accent" d="M120.0 210.0 L120.2 203.7 L120.7 197.5 L121.5 191.2 L122.6 185.1 L124.1 178.9 L125.9 172.9 L128.0 167.0 L130.4 161.2 L133.1 155.5 L136.1 150.0 L139.4 144.6 L142.9 139.5 L146.7 134.5 L150.8 129.7 L155.1 125.1 L159.7 120.8 L164.5 116.7 L169.5 112.9 L174.6 109.4 L180.0 106.1 L185.5 103.1 L191.2 100.4 L197.0 98.0 L202.9 95.9 L208.9 94.1 L215.1 92.6 L221.2 91.5 L227.5 90.7 L233.7 90.2 L240.0 90.0"/>
+<text class="dim" x="104.0" y="214.0" text-anchor="end">robot</text>
+<text class="dim" x="250.0" y="76.0" text-anchor="start">target</text>
+<text class="dim" x="104.0" y="94.0" text-anchor="end">corner</text>
+<text class="dim" x="260.0" y="180.0" text-anchor="start">the arc to the target never visits the corner</text>
+</svg>

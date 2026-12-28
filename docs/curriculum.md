@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 120 of 173 lessons pass · 4 short drafts · 0 failing · 49 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 124 of 173 lessons pass · 4 short drafts · 0 failing · 45 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -180,10 +180,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 2 | Collision checking | `collision-checking` | passes |
 | 3 | Graph search | `graph-search` | passes |
 | 4 | A* | `a-star` | passes |
-| 5 | Sampling planners | `sampling-planners` | not started |
-| 6 | Trajectory optimisation | `trajectory-optimisation` | not started |
-| 7 | Path following | `path-following` | not started |
-| 8 | Local avoidance | `local-avoidance` | not started |
+| 5 | Sampling planners | `sampling-planners` | passes |
+| 6 | Trajectory optimisation | `trajectory-optimisation` | passes |
+| 7 | Path following | `path-following` | passes |
+| 8 | Local avoidance | `local-avoidance` | passes |
 | 9 | Occupancy maps | `occupancy-maps` | not started |
 | 10 | Localisation | `localisation` | not started |
 | 11 | SLAM | `slam` | not started |

@@ -1,0 +1,170 @@
+---
+full: true
+title: "Local"
+em: "avoidance"
+summary: "Ten times a second, try the speeds the motors could reach next, throw out those that would hit something, and take the best of the rest."
+minutes: 40
+parts:
+  - { title: "The map is not the room", goal: "Say why a robot needs a second, faster planner, and which speeds it can choose between." }
+  - { title: "Try short moves", goal: "Predict where a pair of speeds leads and reject the pairs that are not safe." }
+  - { title: "Choose, and get stuck", goal: "Score the safe moves, and recognise a trap that no weighting solves." }
+remember:
+  - "A local planner looks only a few seconds ahead and only at what the sensors can reach."
+  - "It can choose only speeds that the motors can reach within one control step."
+  - "Reject first, then score: a high score never buys back a collision."
+  - "Aiming straight at a distant goal can trap the robot. Follow a planned path instead."
+recap:
+  - { head: "Each step", points: ["Window of reachable speeds", "Roll each forward", "Drop any that hits"] }
+  - { head: "Score", points: ["Near the target", "Clear of obstacles", "Moving"] }
+  - { head: "Limits", points: ["Short horizon: too late", "Dead ends trap it", "Needs a global path"] }
+glossary:
+  - { term: "Global planner", def: "The part of a navigation system that finds a whole route on the map." }
+  - { term: "Local planner", def: "The part of a navigation system that chooses the next motion from what the sensors see now." }
+  - { term: "Dynamic window", def: "The speeds that the robot can reach from its present speeds within one control step." }
+  - { term: "Admissible", def: "Said of a candidate that passes the safety test and may therefore be scored." }
+tryIt:
+  need: ["Python 3, no extra packages", "room.py, dwa.py and the two numbered programs, saved in a new folder"]
+  look: ["In 01_one_choice.py move the robot 7 cm back and count the rejected pairs", "In 02_runs.py add a horizon of 3.0 and compare the times"]
+watch:
+  - { title: "Modern Robotics, Chapter 10.6:  Virtual Potential Fields", url: "https://www.youtube.com/watch?v=8Vva0bnMIEI", by: "Northwestern Robotics", note: "Another way to steer round obstacles on the spot, with the same kind of trap." }
+links:
+  - { title: "Nav2: DWB controller", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/", note: "A Nav2 controller built on the Dynamic Window Approach, with its scoring rules listed." }
+  - { title: "Nav2: MPPI controller", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/mppi_controller/configuring_mppic/", note: "A controller that scores many randomly varied trajectories." }
+  - { title: "Nav2: Collision Monitor", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/collision_monitor/", note: "A separate safety layer that acts directly on sensor data." }
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Section 10.6 on potential fields, including their local minima." }
+---
+
+The plan says: straight across the left room and through the doorway. The plan was made from a map, and the map was made last week. This morning there is a bag on the floor.
+
+A [path follower](/lessons/path-following) would drive into it, because it reads only the path. Something has to look, many times a second, at what is really there, and choose a motion that is safe now. Try the one in this lesson.
+
+<Lab id="nav-p-dwa" title="Try it first: get past the bag" note="A model: the robot knows every solid square within 1.5 m, the bag included, even round corners. Real sensors see less. Calculated in your browser." />
+
+With the starting settings it stops in front of the bag and stays there. Some changes get it past. Some drive it into things. At the U-shaped desk it walks into a trap that changing the weights very rarely gets it out of.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+Navigation is usually split between two planners that work at different speeds and see different things.
+
+<Term name="Global planner">The part of a navigation system that finds a whole route on the map.</Term>
+
+<Term name="Local planner">The part of a navigation system that chooses the next motion from what the sensors see now.</Term>
+
+The global planner is what you built in [A*](/lessons/a-star) or with [random trees](/lessons/sampling-planners). It thinks about the whole flat and may take its time. The local planner thinks about the next second or two and must answer before the robot has moved far. It works from [distance sensors](/lessons/range-sensors), such as a lidar, which report what is there today.
+
+<Walk n={1} src="local-avoidance/surprise" caption="What the global planner knows, and what is true." steps={[
+  { say: 'On the map, the way to the goal is a straight line.', alt: 'The flat with a dashed straight line from the robot through the doorway to the goal.' },
+  { say: 'The bag is not on the map. Only the sensors can report it.', alt: 'The same with a shaded square sitting on the dashed line.' },
+]} />
+
+The local planner could choose any motion, but the robot cannot do any motion. A [wheeled robot](/lessons/wheeled-robots) has a forward speed v and a turn rate ω, and its motors cannot change them instantly. In our model v lies between 0 and 0.25 m/s and can change by at most 0.5 m/s each second; ω lies within 2 rad/s either way and can change by 4 rad/s each second. The planner decides every 0.1 s, so from where it is now only a small patch of speeds can be reached before the next decision.
+
+<Term name="Dynamic window">The speeds that the robot can reach from its present speeds within one control step.</Term>
+
+Choosing from that patch is the idea of the **Dynamic Window Approach**, or DWA. We sample it at 3 forward speeds and 11 turn rates, 33 pairs.
+
+<Figure n={2} src="local-avoidance/window" alt="A plane of turn rate against forward speed. A large dashed rectangle holds all possible speeds; a small shaded rectangle around the present speed holds a grid of 33 dots." caption="At 0.2 m/s and no turn, the window runs from 0.15 to 0.25 m/s and from −0.4 to 0.4 rad/s." />
+
+<Predict q="The robot is at rest. Which forward speeds are in its window for the next 0.1 s?">
+
+**Only 0 to 0.05 m/s.** It can gain 0.5 × 0.1 = 0.05 m/s in one step, and it does not go below zero here, because this planner never reverses. Full speed takes five steps to reach.
+
+</Predict>
+
+<Example k="1.1" title="A window by hand" problem="The robot drives at v = 0.1 m/s and ω = 1.0 rad/s. Acceleration limits are 0.5 m/s² and 4 rad/s², and the step is 0.1 s. What is the window?" steps={[{ do: 'Largest changes in one step', math: '0.5 × 0.1 = 0.05 m/s and 4 × 0.1 = 0.4 rad/s' }, { do: 'Forward speed', math: '0.05 to 0.15 m/s' }, { do: 'Turn rate', math: '0.6 to 1.4 rad/s', why: 'It cannot turn right before the next decision, however much it would like to.' }]} answer="v from 0.05 to 0.15 m/s and ω from 0.6 to 1.4 rad/s." />
+
+<Turn id="local-avoidance:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+For each pair, imagine holding those speeds for a while. Steady v and ω give an arc, which you can compute exactly. Follow it for a fixed time, the **horizon**, and test the robot’s body against what the sensors have seen, at every 0.1 s along the way.
+
+If the body would touch something, the pair is thrown out at once.
+
+<Term name="Admissible">Said of a candidate that passes the safety test and may therefore be scored.</Term>
+
+This is not the same use of the word as in [A*](/lessons/a-star), where it described an estimate that is never too high. Our test is a simple one: no touch within the horizon. It does not by itself prove that the robot can stop in time.
+
+<Walk n={3} src="local-avoidance/choice" caption="One decision, with the bag 28 cm ahead of the robot’s front edge." steps={[
+  { say: 'All 33 pairs are followed for 1.5 s. Most arcs end near the bag.', alt: 'A fan of arcs from the robot towards the bag.' },
+  { say: 'The pairs that would touch the bag are rejected.', alt: 'The same fan with most of the middle arcs dashed.' },
+  { say: 'The best of the rest goes straight but slower, 0.15 m/s, and the robot decides again 0.1 s later.', alt: 'One highlighted straight arc that stops short of the bag.' },
+]} />
+
+The program files come in a new folder of their own: `room.py` for the flat and `dwa.py` for the planner. In `choose`, `None` marks a rejected pair. `drive` repeats the decision until the robot arrives, hits something, barely moves for 6 s or runs out of time.
+
+<Run file="local-avoidance/room.py" title="The flat (room.py)" />
+
+<Run file="local-avoidance/dwa.py" title="The planner (dwa.py)" />
+
+Run the single decision with `python3 01_one_choice.py` (on Windows, `py 01_one_choice.py` or `python 01_one_choice.py`).
+
+<Run file="local-avoidance/01_one_choice.py" title="One decision near the bag" />
+
+Of 33 pairs, 22 are rejected. Going straight on at the present speed is one of them, so the robot slows down.
+
+The horizon matters. It must at least cover the distance needed to stop. From 0.25 m/s, braking at 0.5 m/s² takes 0.5 s. With a horizon of 0.2 s an arc is only 5 cm long, so an obstacle appears in the test when it is already too close to stop for. When every pair is rejected, this program slows as hard as it can and stops turning at once, which a real motor cannot do. By then it is too late.
+
+<Figure n={4} src="local-avoidance/short" alt="The robot’s track curving late and touching the bag." caption="A horizon of 0.2 s. The planner rejects a move only once the obstacle is a few centimetres away." />
+
+<Predict q="The horizon is made very long, 3 s. Is that simply safer?">
+
+**Not simply.** Each arc assumes the speeds are held for 3 s, so arcs that end in a wall are rejected although the robot would have turned long before. Near furniture and doorways this throws away good moves. It also costs more computing for every pair.
+
+</Predict>
+
+<Example k="2.1" title="Is the horizon long enough?" problem="The top speed is 0.25 m/s and braking is 0.5 m/s². How long and how far does it take to stop?" steps={[{ do: 'Time to stop', math: '0.25 / 0.5 = 0.5 s' }, { do: 'Distance, at the average speed', math: '0.125 × 0.5 = 0.0625 m' }, { do: 'Add what passes before the brake acts', math: '0.25 × 0.1 = 0.025 m', why: 'One control step, not counting any sensor delay.' }]} answer="About 9 cm in all, so arcs a few centimetres long are useless and a horizon of about a second leaves a margin." />
+
+<Turn id="local-avoidance:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Several pairs are usually admissible. Give each a score, higher is better, from where its arc ends:
+
+score = − goal weight × (distance to target + 0.1 × angle off target)<br />
+ + clear weight × clearance + speed weight × v
+
+The **clearance** here is the smallest gap between the robot’s body and anything along the arc, counted up to 20 cm; beyond that, more room earns nothing. The angle term is in radians. The speed term stops the robot preferring to stand still.
+
+Notice what the planner does not do. It does not plan the whole way past the bag. It picks 0.1 s of motion, moves, looks again and picks again, like the [receding horizon](/lessons/mpc) of model predictive control.
+
+<Predict q="The clear weight is raised a great deal. The way on leads close past a bag and through a narrow doorway. What might happen?">
+
+**The robot may refuse to go.** Every arc through a tight place has a small clearance and scores badly, while an arc that stays out in the open scores well. In the lab, a clear weight of 4 with the guide on leaves it waiting in front of the bag, which it passes with a weight of 1.
+
+</Predict>
+
+Now whole drives. The second program runs both scenes with and without a **guide**: a hand-written path standing in for the global planner. With a guide the target is not the goal but a point 0.4 m along the path, much as in pure pursuit.
+
+<Run file="local-avoidance/02_runs.py" title="Eight drives" />
+
+With no guide and a 1 s horizon, the robot stops in front of the bag: going round means first getting further from the goal or turning away from it, and every short arc that does so scores worse than waiting. A horizon of 2 s gets it past in this scene, because the longer arcs reach round the bag and show the gain. At the desk that does not help.
+
+<Walk n={5} src="local-avoidance/trap" caption="The desk, open on the robot’s side, with the goal behind it." steps={[
+  { say: 'Aiming at the goal, the robot drives into the U and stops. Every way out leads further from the goal at first.', alt: 'A short straight track into the U-shaped desk, ending inside it.' },
+  { say: 'Following a planned path, it goes round the outside and arrives.', alt: 'A track that follows a dashed path below the desk and up to the goal.' },
+]} />
+
+This is a [local minimum](/lessons/least-squares) again, this time in the robot’s own behaviour. Every setting of the lab’s sliders was tried at the desk with the guide off: only 2 of 19,575 reached the goal, both with a horizon of 1.7 s and the smallest goal weight, and that is luck, not a method. The weights cannot give the planner knowledge it does not have: that the way to the goal starts by going the other way. That knowledge is what the global path carries. Steering by a force that attracts to the goal and repels from obstacles, called a potential field, falls into the same trap.
+
+Scores can also make the robot dither. If two ways round are nearly equal, small changes in what the sensors report can flip the winner from one step to the next. Designers add rules that reward keeping to the last choice, or that punish reversing the turn.
+
+Our model flatters the planner in three ways. Its sensor sees every square within 1.5 m, including ones hidden behind others, while a real lidar sees only the nearest surface in each direction. Its robot reaches the chosen speeds at once within the window, with no delay between reading and acting. And it knows exactly where it is. It also assumes that nothing moves, so a person or a pet coming towards the robot is not allowed for. A real flat lidar misses anything below or above its scanning height as well, such as a cable or a table top. Each of these errors eats into the gap that looked safe, so a real robot needs more margin than the lab suggests.
+
+Real systems layer more on top. Nav2’s DWB controller scores arcs with a list of rules it calls critics, among them distance to the path, distance to the goal and nearness to obstacles. Its MPPI controller instead tries many randomly varied sequences of commands and blends the good ones. Its Collision Monitor is a separate node that reads the sensors directly and can stop or slow the robot whatever the planners decide. None of these was run for this lesson.
+
+<Example k="3.1" title="Which arc wins?" problem="Both weights for clearance and speed are 1 and the goal weight is 1. Arc A ends 1.50 m from the target, 0.2 rad off, clearance 0.05 m, at 0.20 m/s. Arc B ends 1.55 m away, 0.1 rad off, clearance 0.20 m, at 0.15 m/s." steps={[{ do: 'Score A', math: '−(1.50 + 0.02) + 0.05 + 0.20 = −1.27' }, { do: 'Score B', math: '−(1.55 + 0.01) + 0.20 + 0.15 = −1.21' }, { do: 'Compare', why: 'B is slower and ends further away, but its extra room is worth more than both.' }]} answer="B, by 0.06." />
+
+<Turn id="local-avoidance:t3" />
+
+</Part>
+
+<Meet interview="“Your robot stops in front of an obstacle it could drive round. Why?” Say that the local planner scores only a short arc, so a detour that first moves away from the target scores worse than stopping; check the global planner is replanning with the obstacle in its map, and look at the horizon, the weights and the clearance that the costmap demands." job="Test obstacle avoidance with soft, light obstacles such as empty cardboard boxes, at low speed, with a way to cut power within reach. Never use a person or an animal as the test obstacle, and keep the robot away from stairs, which a flat lidar scan does not see. A planner like this is not a safety system. The programs and lab are models and have not been run on a robot.">
+
+Readings like these can also be collected into the map itself, so that the global planner learns about the bag and plans round it next time.
+
+</Meet>

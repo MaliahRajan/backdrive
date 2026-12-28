@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-20</text>
+<line class="axis" x1="56.0" y1="189.3" x2="624.0" y2="189.3"/>
+<text class="dim" x="48.0" y="193.3" text-anchor="end">-10</text>
+<line class="axis" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<text class="dim" x="48.0" y="106.7" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">10</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">8</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">weight of the obstacle term</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">room along the line (cm)</text>
+<line class="line dash" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<path class="accent" d="M63.1 252.8 L73.8 155.9 L91.5 112.5 L127.0 87.9 L198.0 75.2 L340.0 68.9 L482.0 66.9 L624.0 65.9"/>
+<circle class="fill-accent" cx="63.1" cy="252.8" r="4"/>
+<circle class="fill-accent" cx="73.8" cy="155.9" r="4"/>
+<circle class="fill-accent" cx="91.5" cy="112.5" r="4"/>
+<circle class="fill-accent" cx="127.0" cy="87.9" r="4"/>
+<circle class="fill-accent" cx="198.0" cy="75.2" r="4"/>
+<circle class="fill-accent" cx="340.0" cy="68.9" r="4"/>
+<circle class="fill-accent" cx="482.0" cy="66.9" r="4"/>
+<circle class="fill-accent" cx="624.0" cy="65.9" r="4"/>
+</svg>

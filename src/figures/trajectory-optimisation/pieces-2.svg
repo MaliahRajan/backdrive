@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="296.0" cy="150.0" r="122.39999999999999"/>
+<rect class="box" x="224.0" y="102.0" width="144.0" height="96.0" rx="4"/>
+<text class="dim" x="296.0" y="180.0" text-anchor="middle">table</text>
+<text class="dim" x="320.0" y="322.0" text-anchor="middle">8 pieces. Room at waypoints -1.3 cm, along the line -2.5 cm</text>
+<path class="accent" d="M128.0 150.0 L166.7 104.6 L208.1 63.8 L257.7 37.0 L312.9 31.4 L367.1 47.3 L416.7 77.4 L464.6 112.8 L512.0 150.0"/>
+<circle class="fill-ink" cx="128.0" cy="150.0" r="3.5"/>
+<circle class="fill-ink" cx="166.7" cy="104.6" r="3.5"/>
+<circle class="fill-ink" cx="208.1" cy="63.8" r="3.5"/>
+<circle class="fill-ink" cx="257.7" cy="37.0" r="3.5"/>
+<circle class="fill-ink" cx="312.9" cy="31.4" r="3.5"/>
+<circle class="fill-ink" cx="367.1" cy="47.3" r="3.5"/>
+<circle class="fill-ink" cx="416.7" cy="77.4" r="3.5"/>
+<circle class="fill-ink" cx="464.6" cy="112.8" r="3.5"/>
+<circle class="fill-ink" cx="512.0" cy="150.0" r="3.5"/>
+<text x="116.0" y="154.0" text-anchor="end">S</text>
+<text x="524.0" y="154.0" text-anchor="start">G</text>
+</svg>

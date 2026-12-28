@@ -1,0 +1,194 @@
+---
+full: true
+title: "Pure pursuit:"
+em: "path following"
+summary: "Pick a point on the path a little way ahead, drive the arc that reaches it, and repeat. One distance decides whether the robot weaves, follows or cuts the corner."
+minutes: 40
+parts:
+  - { title: "Aim a little ahead", goal: "Find the target point and work out the arc and wheel speeds that reach it." }
+  - { title: "How far ahead", goal: "Predict what a short and a long lookahead distance do, and why motor lag matters." }
+  - { title: "Making it fit a real robot", goal: "Slow for tight turns, finish cleanly and check what the follower cannot see." }
+remember:
+  - "Pure pursuit steers along the arc that passes through a point on the path, a fixed distance away."
+  - "The curvature of that arc is twice the sideways offset divided by the distance squared."
+  - "Too short a lookahead weaves. Too long a lookahead cuts corners."
+  - "A follower does not look for obstacles, so a safe path followed loosely can still hit things."
+recap:
+  - { head: "Each step", points: ["Find the closest point", "Look L further along", "Drive the arc to it"] }
+  - { head: "Sums", points: ["curvature = 2y / L²", "turn rate = v × curvature", "wheels = v ∓ turn rate × W / 2"] }
+  - { head: "Care", points: ["Lag makes short L weave", "Long L clips corners", "Slow for tight arcs"] }
+glossary:
+  - { term: "Pure pursuit", def: "A path follower that repeatedly drives along the arc leading to a point on the path a set distance ahead." }
+  - { term: "Lookahead distance", def: "How far from the robot the point being chased is." }
+  - { term: "Cross-track error", def: "The distance from the robot to the nearest point of the path." }
+  - { term: "Goal tolerance", def: "How close to the final point counts as having arrived." }
+tryIt:
+  need: ["Python 3, no extra packages", "room.py, pursuit.py and the three numbered programs, saved in a new folder"]
+  look: ["In 02_lookahead.py set the lag to 0 and see which lookaheads still fail", "Change SHARP in pursuit.py to 1.0 and run 03_ease_off.py again"]
+watch:
+  - { title: "Modern Robotics, Chapter 13.3.4:  Feedback Control for Nonholonomic Mobile Robots", url: "https://www.youtube.com/watch?v=STF1Ubf3moU", by: "Northwestern Robotics", note: "A different family of controllers for the same job of keeping a wheeled robot on a planned motion." }
+links:
+  - { title: "Macenski and others: Regulated Pure Pursuit for robot path tracking", url: "https://arxiv.org/abs/2305.20026", note: "Derives the pure pursuit curvature, names its weaknesses and adds rules that slow the robot." }
+  - { title: "Nav2: Regulated Pure Pursuit controller settings", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/configuring_regulated_pp/", note: "The same ideas as settings of a controller used on ROS 2 robots." }
+  - { title: "ros2_controllers: wheeled mobile robot kinematics", url: "https://control.ros.org/rolling/doc/ros2_controllers/doc/mobile_robot_kinematics.html", note: "Turning a forward speed and a turn rate into wheel speeds." }
+---
+
+The planner has handed you a path through the doorway: up, across and down again. Your [two-wheeled robot](/lessons/wheeled-robots) accepts two wheel speeds. Something has to turn one into the other, many times a second, while the robot is never quite where it should be.
+
+You could work out each move in advance: drive 1 m, turn 90 degrees, drive 1.1 m. It fails at the first wheel slip, because nothing looks at where the robot has ended up. What is needed is [feedback](/lessons/feedback). Here is one of the simplest rules that works, the one you use on a bicycle: watch a spot on the track a little way ahead, and steer for it.
+
+<Lab id="nav-p-pursuit" title="Try it first: drive through the doorway" note="An ideal two-wheeled robot, 30 cm across, with a delay in its motors that you can set. It is calculated in your browser, not measured on a robot." />
+
+With the starting settings it arrives. Stretch the lookahead and it takes a short cut, swings wide afterwards and clips the desk. Shorten it with slow motors and it weaves until it hits something. The path never changed.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The rule has a name.
+
+<Term name="Pure pursuit">A path follower that repeatedly drives along the arc leading to a point on the path a set distance ahead.</Term>
+
+Each control step does three things. Find the point of the path closest to the robot. From there, walk forward along the path until you reach a point at a chosen distance from the robot. Steer for that point.
+
+<Term name="Lookahead distance">How far from the robot the point being chased is.</Term>
+
+<Walk n={1} src="path-following/loop" caption="One drive, with a lookahead of 0.3 m and motors that respond at once." steps={[
+  { say: 'At the start the target sits 0.3 m up the path.', alt: 'The flat with a dashed path; the robot at its start and a target dot just above it.' },
+  { say: 'Near the first corner the target has reached the corner before the robot.', alt: 'The robot below the corner with the target at the corner.' },
+  { say: 'The target slides along the top and the robot curves after it, inside the corner.', alt: 'The robot curving through the first corner, the target ahead of it in the doorway.' },
+  { say: 'At the end the target stays on the last point and the robot drives up to it.', alt: 'The robot near the end with the target on the final point of the path.' },
+]} />
+
+Why an arc? A differential drive robot cannot move sideways, but with steady wheel speeds it drives a circle. There is exactly one circle that starts in the direction the robot faces and passes through the target.
+
+To find it, describe the target **as the robot sees it**: x ahead and y to the left. With the robot at (robot x, robot y) heading at angle θ, and the difference to the target (dx, dy), a [rotation](/lessons/rotation-2d) by −θ gives
+
+x = cos θ × dx + sin θ × dy<br />
+y = −sin θ × dx + cos θ × dy
+
+The circle touches the x axis at the robot, so its centre is at (0, R), straight out to the side. The target is on the circle, so its distance to the centre is R:
+
+x² + (y − R)² = R²
+
+Multiply out and R² cancels, leaving x² + y² = 2 y R. The left side is L², the distance to the target squared. So R = L² / (2y). The **curvature**, written κ (kappa), is 1 over the radius: how sharply the path bends.
+
+κ = 2 y / L²
+
+<Figure n={2} src="path-following/arc" alt="A robot facing up the page, a target ahead and to the left, the straight line L between them, the sideways offset y, and a circular arc from the robot to the target about a centre at radius R." caption="The arc leaves the robot in the direction it faces and passes through the target." />
+
+Only y appears on top. A target straight ahead has y = 0, curvature zero and a straight line. A target to the right has negative y and turns the robot right.
+
+<Figure n={3} src="path-following/arcs" alt="Three arcs from a robot to targets 0.4 m ahead: a gentle left turn, a straight line and a tight right turn." caption="The sign of y chooses the side, and its size the tightness." />
+
+The rest is the sum from wheeled robots. At forward speed v the turn rate is ω = v × κ, and with wheels W apart the left one runs at v − ω W / 2 and the right at v + ω W / 2.
+
+<Predict q="The target is directly behind the robot. What curvature does the formula give?">
+
+**Zero, so the robot drives straight on, away from the target.** Behind means y = 0, and the formula cannot tell ahead from behind. A real follower checks for this and first turns on the spot until the path is in front. The programs and lab here do not: add that check before driving a real robot with them.
+
+</Predict>
+
+The programs share two files. Make a new folder and save `room.py`, which describes the flat as points, and `pursuit.py`, which holds the follower. It measures in metres with y upwards. Its `follow` function also delays the wheels and returns a small dictionary describing the drive. In `start or corners[0]`, the first corner is used when no start is given.
+
+<Run file="path-following/room.py" title="The flat (room.py)" />
+
+<Run file="path-following/pursuit.py" title="The follower (pursuit.py)" />
+
+Then run `python3 01_one_arc.py` (on Windows, `py 01_one_arc.py` or `python 01_one_arc.py`). The `+ 0` in it turns a minus zero into a plain zero.
+
+<Run file="path-following/01_one_arc.py" title="Four targets" />
+
+<Example k="1.1" title="One step by hand" problem="The target is 0.4 m ahead and 0.3 m to the right. The speed is 0.2 m/s and the wheels are 0.16 m apart. Find the curvature and wheel speeds." steps={[{ do: 'Distance squared', math: 'L² = 0.4² + 0.3² = 0.25' }, { do: 'Curvature, with y negative on the right', math: '2 × (−0.3) / 0.25 = −2.4 per metre' }, { do: 'Turn rate', math: '0.2 × (−2.4) = −0.48 rad/s' }, { do: 'Wheels', math: 'left = 0.2 + 0.48 × 0.08 = 0.238, right = 0.162 m/s' }]} answer="The left wheel runs faster and the robot turns right, on a circle of radius about 0.42 m." />
+
+<Turn id="path-following:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+One number is yours to choose: L. It matters more than anything else here.
+
+To judge a drive, measure how far the robot strays.
+
+<Term name="Cross-track error">The distance from the robot to the nearest point of the path.</Term>
+
+A **long** lookahead makes a calm robot. The target is far off, so small offsets ask for gentle arcs. The price appears at corners: the target goes round the corner long before the robot, and the robot heads for it directly.
+
+<Figure n={4} src="path-following/corner" alt="A right-angled path. The robot is below the corner and its target is beyond it, so the arc between them passes well inside the corner." caption="A long lookahead cuts inside every corner. In a tight place there may be something inside the corner, or just beyond it." />
+
+A **short** lookahead hugs the path. But a small offset now asks for a tight arc, and the robot reacts hard. If it could turn the instant it was told, that would be fine. Real motors and a real body take time, so the robot is still turning one way when the rule has already asked for the other. It overshoots, corrects and overshoots again, the same pattern that [delay](/lessons/proportional) causes in any feedback loop.
+
+The model puts this in with a **lag**: each step, the wheel speeds move only part of the way to what was asked. A lag of 0.6 s means they take on the order of 0.6 s to catch up.
+
+<Walk n={5} src="path-following/lookahead" caption="Speed 0.3 m/s and motor lag 0.6 s, with three lookaheads." steps={[
+  { say: '0.05 m: the robot weaves across the path until a swing takes it into the desk.', alt: 'A track that zigzags along the dashed path and stops against the desk.' },
+  { say: '0.30 m: it rounds both corners, swings a little and arrives.', alt: 'A smooth track that rounds the corners and reaches the end.' },
+  { say: '0.60 m: it cuts inside the corners, comes at the last leg on a slant, swings a few centimetres past it and touches the desk.', alt: 'A wide arc inside both corners that swings just beyond the last leg and ends against the desk.' },
+]} />
+
+<Run file="path-following/02_lookahead.py" title="Six lookaheads" />
+
+The planned path itself passes only 5 cm from the desk on its last leg. A long lookahead cuts inside the corners, meets that leg on a slant and swings a little past it, and 5 cm of spare room is not enough.
+
+Only the middle values arrive. Look at the last column as well: the run at 0.45 m strayed no further than the one at 0.30 m, less than 10 cm, yet it hit and the other did not. Where the error happens matters as much as its size.
+
+<Predict q="The motors are replaced by perfect ones with no lag. Of the failing lookaheads, 0.05 m and 0.60 m, which is rescued?">
+
+**Only the short one.** Its weaving came from the delay. The 0.60 m run still hits, because cutting corners comes from chasing a far point. Not every long lookahead fails with perfect motors: 0.45 m and 0.80 m then get through, since whether the swing reaches the desk depends on the exact geometry.
+
+</Predict>
+
+A common improvement is to let L grow with speed: L = v × a time, so the robot looks further when it moves fast and closer when it creeps. This is often called adaptive pure pursuit.
+
+<Example k="2.1" title="A lookahead that follows the speed" problem="L = v × 1.5 s, but never below 0.3 m or above 0.9 m. What is L at 0.1, 0.4 and 0.8 m/s?" steps={[{ do: 'At 0.1 m/s', math: '0.1 × 1.5 = 0.15, raised to 0.3 m' }, { do: 'At 0.4 m/s', math: '0.4 × 1.5 = 0.6 m' }, { do: 'At 0.8 m/s', math: '0.8 × 1.5 = 1.2, lowered to 0.9 m', why: 'These limits and the time are the defaults that the Nav2 controller lists for this option.' }]} answer="0.3 m, 0.6 m and 0.9 m." />
+
+Nav2 uses these three only when the option is switched on. By default it holds L at 0.6 m.
+
+Those are defaults, not recommendations for our robot. Choose yours from the tightest corner and narrowest gap the robot must pass.
+
+<Turn id="path-following:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The plain rule drives at one speed. That is rarely what you want near a tight turn. The Regulated Pure Pursuit algorithm, by Macenski and others, slows the robot when the arc is tight, and also when it is close to obstacles.
+
+The program has a simple version of the first rule. When the arc has a radius below 0.3 m, the speed is scaled down in proportion, with a floor of 0.05 m/s.
+
+<Run file="path-following/03_ease_off.py" title="Steady speed against easing off" />
+
+Easing off saved the weaving run, because a slower robot travels less far while its motors catch up. It did nothing for the long lookaheads: their arcs are gentle, so the rule never acts, and they are gentle arcs through the wrong place. A rule helps only with the fault it can see.
+
+<Walk n={6} src="path-following/lookahead" caption="The same three drives, read as three different faults." steps={[
+  { say: 'Weaving is a fault of delay. Slowing down or looking further helps.', alt: 'The zigzag track.' },
+  { say: 'A good drive still leaves the path at corners, so the path needs some room around it.', alt: 'The smooth track, leaving the dashed line at the corners.' },
+  { say: 'Corner cutting is a fault of the lookahead. Shorten it.', alt: 'The wide arc into the desk.' },
+]} />
+
+That middle picture is a warning for the planner too. The follower will not stay exactly on the path, so a path that only just clears a wall is not good enough. This is why maps are grown by more than the robot's radius, or given a [cost near obstacles](/lessons/a-star).
+
+Ending needs a rule as well. A robot chasing the exact last point may circle it or creep for ever.
+
+<Term name="Goal tolerance">How close to the final point counts as having arrived.</Term>
+
+The program stops within 3 cm. A real robot also slows as it approaches, and its tolerance has to be larger than the error of its position estimate, or it will never believe it has arrived.
+
+Finding the closest point has a trap of its own. If a path doubles back on itself, the closest point in the whole path may be on the return leg, and the robot would skip the loop. The program therefore searches only a short way forward from where it was last.
+
+<Predict q="The follower has a perfect path and good settings. A box is put in the doorway. What does pure pursuit do?">
+
+**It drives into the box.** Nothing in the rule looks at the world. Something else must watch the sensors and stop or steer round, which is the job of [local avoidance](/lessons/local-avoidance). Nav2's controller can also check the arc ahead against its map of nearby obstacles.
+
+</Predict>
+
+<Example k="3.1" title="How deep is the cut?" problem="A robot stands 0.3 m before a right-angled corner and chases a target 0.3 m beyond it. If it drives the arc to that target, how far from the corner does it pass?" steps={[{ do: 'The target seen from the robot', math: 'x = 0.3 ahead, y = 0.3 to the side' }, { do: 'Radius', math: 'L² = 0.18, R = 0.18 / 0.6 = 0.3 m' }, { do: 'The circle’s centre is 0.3 m to the side of the robot, and the corner is √(0.3² + 0.3²) from it', math: '0.424 − 0.3 = 0.124 m', why: 'This is one frozen instant. As the target moves on, the real track differs a little.' }]} answer="About 12 cm inside the corner, which is why a path needs spare room inside its corners." />
+
+<Turn id="path-following:t3" />
+
+</Part>
+
+<Meet interview="“How does pure pursuit work, and how do you tune it?” Say: chase a point a lookahead distance along the path, with curvature 2y over L squared; short lookahead tracks tightly but oscillates, especially with delay, long lookahead is smooth but cuts corners; scale it with speed and slow down for tight turns." job="Try a new follower with the wheels off the ground first, then at low speed in open space, away from stairs and people, with a way to cut power within reach and a command timeout on the motors. The programs and lab are ideal models and have not been run on a robot.">
+
+Use the robot's own estimate of its pose with care: the follower trusts it completely. An estimate that has drifted by 10 cm makes a follower that is 10 cm wrong and reports no error at all.
+
+</Meet>

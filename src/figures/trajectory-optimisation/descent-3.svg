@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="296.0" cy="150.0" r="122.39999999999999"/>
+<rect class="box" x="224.0" y="102.0" width="144.0" height="96.0" rx="4"/>
+<text class="dim" x="296.0" y="180.0" text-anchor="middle">table</text>
+<text class="dim" x="320.0" y="322.0" text-anchor="middle">after 20 steps: cost 2628, length 198 cm</text>
+<path class="accent" d="M128.0 150.0 L148.5 130.3 L167.7 108.7 L186.4 84.4 L208.9 60.1 L235.9 39.7 L265.1 26.0 L293.6 19.7 L320.1 20.4 L345.2 27.5 L369.5 40.4 L393.1 57.7 L416.5 76.7 L440.2 95.6 L464.0 114.0 L488.0 132.1 L512.0 150.0"/>
+<circle class="fill-ink" cx="128.0" cy="150.0" r="3.5"/>
+<circle class="fill-ink" cx="148.5" cy="130.3" r="3.5"/>
+<circle class="fill-ink" cx="167.7" cy="108.7" r="3.5"/>
+<circle class="fill-ink" cx="186.4" cy="84.4" r="3.5"/>
+<circle class="fill-ink" cx="208.9" cy="60.1" r="3.5"/>
+<circle class="fill-ink" cx="235.9" cy="39.7" r="3.5"/>
+<circle class="fill-ink" cx="265.1" cy="26.0" r="3.5"/>
+<circle class="fill-ink" cx="293.6" cy="19.7" r="3.5"/>
+<circle class="fill-ink" cx="320.1" cy="20.4" r="3.5"/>
+<circle class="fill-ink" cx="345.2" cy="27.5" r="3.5"/>
+<circle class="fill-ink" cx="369.5" cy="40.4" r="3.5"/>
+<circle class="fill-ink" cx="393.1" cy="57.7" r="3.5"/>
+<circle class="fill-ink" cx="416.5" cy="76.7" r="3.5"/>
+<circle class="fill-ink" cx="440.2" cy="95.6" r="3.5"/>
+<circle class="fill-ink" cx="464.0" cy="114.0" r="3.5"/>
+<circle class="fill-ink" cx="488.0" cy="132.1" r="3.5"/>
+<circle class="fill-ink" cx="512.0" cy="150.0" r="3.5"/>
+<text x="116.0" y="154.0" text-anchor="end">S</text>
+<text x="524.0" y="154.0" text-anchor="start">G</text>
+</svg>

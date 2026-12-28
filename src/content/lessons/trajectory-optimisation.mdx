@@ -1,0 +1,184 @@
+---
+full: true
+title: "Trajectory"
+em: "optimisation"
+summary: "Start with any path, give it a score for length, smoothness and nearness to obstacles, then nudge every point downhill until the score stops falling."
+minutes: 45
+parts:
+  - { title: "A score for a whole path", goal: "Write a path as a list of points and score it for being short, smooth and clear." }
+  - { title: "Bending the path downhill", goal: "Explain how gradient descent reshapes a path, and why the first guess decides where it ends." }
+  - { title: "What the score misses", goal: "Check the finished path properly, choose its settings and give it a timing." }
+remember:
+  - "Optimisation improves a path you already have. It does not search the whole space."
+  - "The first guess decides which side of an obstacle the path goes."
+  - "A penalty is a price, not a wall: the best path may still pay a little of it."
+  - "Check the finished line between the points, not only the points."
+recap:
+  - { head: "Score", points: ["Squared gaps: short", "Squared bends: smooth", "Squared depth: clear"] }
+  - { head: "Search", points: ["Ends stay fixed", "Step against the gradient", "Too big a step blows up"] }
+  - { head: "Check", points: ["Between the points", "Try more than one guess", "Then add a time scaling"] }
+glossary:
+  - { term: "Waypoint", def: "One of the points that a path is made to pass through." }
+  - { term: "Penalty", def: "A part of a cost that grows when a rule is broken, so that breaking it is expensive rather than impossible." }
+  - { term: "Initial guess", def: "The starting values handed to an optimiser, from which it improves." }
+tryIt:
+  need: ["Python 3; the third program also needs SciPy", "path.py and the three numbered programs, saved in a new folder"]
+  look: ["In path.py change the via point of the straight guess from (120, 100) to (120, 99), 1 cm up the page, and run 01_descend.py", "In 02_settings.py try 6 pieces"]
+watch:
+  - { title: "Modern Robotics, Chapter 10.7:  Nonlinear Optimization", url: "https://www.youtube.com/watch?v=-z6Rlei8iPE", by: "Northwestern Robotics", note: "Motion planning written as one optimisation problem." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Sections 10.7 and 10.8 cover planning by optimisation and smoothing a planned path." }
+  - { title: "SciPy source: the minimize function and its documentation", url: "https://raw.githubusercontent.com/scipy/scipy/main/scipy/optimize/_minimize.py", note: "The official description of the minimiser used in the third program." }
+  - { title: "Mukadam and others: motion planning via probabilistic inference", url: "https://arxiv.org/abs/1707.07383", note: "A research paper that treats a whole trajectory as the unknown in an optimisation, and compares with other planners." }
+---
+
+A [sampling planner](/lessons/sampling-planners) gets you through the flat by a route full of kinks. A grid search gives one made of right angles. Neither is how you would walk round a table: you would take a smooth line that stays a little clear of the edge.
+
+You can get such a line without searching at all. Draw any path, even a poor one, then improve it, a little at a time, everywhere at once. Try that now.
+
+<Lab id="nav-p-optimise" title="Try it first: bend a path round the table" note="A round table, already grown by the robot’s radius, with fixed start S and goal G. Each press runs 1,000 small improving steps in your browser." />
+
+From above or below, the path settles into a clean curve. From the straight guess it never gets out. Some settings leave the points outside the table with the line running through it, and some make the whole thing fly apart. Each of these has a plain cause.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+An optimiser needs something it can change. A smooth curve has endlessly many points, so keep only some of them and join them with straight pieces.
+
+<Term name="Waypoint">One of the points that a path is made to pass through.</Term>
+
+With 16 pieces there are 17 waypoints. The start and goal stay where they are, so 15 points can move, each with an x and a y: 30 numbers. Those 30 numbers **are** the path. This is the same shift of view as in [least squares](/lessons/least-squares), where a line was two numbers. Here a whole path is thirty.
+
+<Figure n={1} src="trajectory-optimisation/scene" alt="A bent path of eight straight pieces from S to G passing above a table. A shaded circle round the table shows where the robot’s centre may not go, and the first part of the path crosses it." caption="The table is wrapped in a circle and grown by the robot’s radius, so the robot can be treated as a point." />
+
+Now say what makes one path better than another, as a number to be made small. This [cost](/lessons/lqr) has three parts, added together.
+
+**Short.** For each piece, take the gap in x and in y, square them and add. Squaring makes one long piece cost more than two short ones of the same total length, so this pulls the path tight and also spreads the waypoints evenly.
+
+**Smooth.** At each inner waypoint, compare it with the midpoint of its two neighbours. The quantity *before − 2 × here + after* is zero when three points are evenly spaced on a straight line, and large at a sharp corner. It plays the part that acceleration played in [trajectories](/lessons/trajectories): a change in the change of position. Square it and add.
+
+**Clear.** For each waypoint inside a circle slightly larger than the grown table, take how deep it is, square that and multiply by a **weight**. Outside the circle the term is zero.
+
+<Term name="Penalty">A part of a cost that grows when a rule is broken, so that breaking it is expensive rather than impossible.</Term>
+
+The grown table has radius 51 cm, and the penalty starts 5 cm further out, at 56 cm, to leave a margin.
+
+<Predict q="The weight of the obstacle term is set to zero. What shape is the cheapest path?">
+
+**A straight line through the table, with evenly spaced waypoints.** Both remaining terms are smallest there: the gaps are as short as they can be and no point bends. The table only exists for the optimiser through its term in the cost.
+
+</Predict>
+
+<Walk n={2} src="trajectory-optimisation/guesses" caption="The same cost and settings, from three first guesses (dashed)." steps={[
+  { say: 'Guessed above the table, the path settles into a curve over the top.', alt: 'A dashed two-segment guess above the table and a smooth curve just outside the circle.' },
+  { say: 'Guessed below, it settles into the mirror image underneath.', alt: 'The same below the table.' },
+  { say: 'Guessed straight through, the points slide apart along the line but never leave it.', alt: 'A straight line through the table with waypoints bunched near both ends and a wide gap in the middle.' },
+]} />
+
+The first program needs the file below. It holds the scene, the cost, and two checks used later. Save it as `path.py` in a new folder. Run it with `python3 path.py` (on Windows, `py path.py` or `python path.py`). `1e9` means a very large number, a thousand million.
+
+<Run file="trajectory-optimisation/path.py" title="The scene and the cost (path.py)" />
+
+The straight guess is the shortest and by far the most expensive.
+
+<Example k="1.1" title="The price of one point" problem="A waypoint lies 46 cm from the centre of the table. The penalty starts at 56 cm and the weight is 2. What does it add to the cost?" steps={[{ do: 'Depth inside the circle', math: '56 − 46 = 10 cm' }, { do: 'Square it', math: '10² = 100' }, { do: 'Multiply by the weight', math: '2 × 100 = 200' }]} answer="200. At 36 cm it would be 20 cm deep and add 800: twice as deep, four times the price." />
+
+<Turn id="trajectory-optimisation:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The cost is a function of 30 numbers, and you know how to walk such a function downhill. [Gradient descent](/lessons/least-squares) takes the partial derivative with respect to each number and moves each a little the opposite way:
+
+new x = x − step × ∂cost/∂x
+
+and the same for y, for every waypoint at once.
+
+Each term of the cost gives a push that you can picture. The gap term pulls a waypoint towards its neighbours, like a stretched rubber band. The bend term straightens each run of three, like a springy ruler. The obstacle term pushes straight out from the centre of the table, harder the deeper the point.
+
+<Figure n={3} src="trajectory-optimisation/push" alt="Three points inside a circle, each with an arrow pointing directly away from the centre; the deeper points have longer arrows." caption="The push of the obstacle term on a waypoint inside the circle." />
+
+For the depth term the derivative works out neatly. With d the distance from the centre and *depth* = 56 − d, the slope of weight × depth² with respect to x is −2 × weight × depth × (x − centre x) / d. The last fraction is the x part of a unit [vector](/lessons/vectors) pointing outwards.
+
+The finished path is where all these pushes cancel.
+
+<Walk n={4} src="trajectory-optimisation/descent" caption="Gradient descent from the guess above the table." steps={[
+  { say: 'The first guess: two straight runs, cutting into the circle.', alt: 'A bent path with a sharp peak, crossing the shaded circle.' },
+  { say: 'After 5 steps the sharp peak has rounded off.', alt: 'The peak is blunter and the points have moved out.' },
+  { say: 'After 20 steps nearly the whole path is outside the table.', alt: 'A smooth arc hugging the circle.' },
+  { say: 'After 2000 steps it has settled. Little has changed since step 20.', alt: 'The final smooth arc.' },
+]} />
+
+<Run file="trajectory-optimisation/01_descend.py" title="Three guesses, step by step" />
+
+In the output, *room* is the space between the robot and the table at the closest place on the line, and a negative value is a hit. From above and below the path ends about as long as it began, 200 cm, but it is clear and rounded. From the straight guess the cost falls by more than half while the room stays at −51: the optimiser is busy, and the path is as bad as ever.
+
+<Predict q="The straight guess is moved up by a single millimetre in the middle. Will the path still be stuck?">
+
+**Not in the same way.** The exactly straight path is stuck because every push on it points along the line, so nothing can choose a side. With any offset to one side, the pushes have a sideways part that grows, and the points move out on that side. The balance was like a pencil standing on its point.
+
+</Predict>
+
+<Term name="Initial guess">The starting values handed to an optimiser, from which it improves.</Term>
+
+This is the central limit of the method. Gradient descent only ever goes downhill from where it starts, so it ends in a [local minimum](/lessons/least-squares). Above and below the table are two separate valleys, and nothing in the search will carry a path from one to the other. In the flat, with its doorway and desk, a poor guess can leave a path running through a wall for ever. So the usual arrangement is two planners in turn: a [sampling planner](/lessons/sampling-planners) or a grid search finds which way to go round, and the optimiser tidies the result. Another is to start from several guesses and keep the cheapest.
+
+<Example k="2.1" title="One step of one point" problem="A waypoint at x = 100 has a slope of 350 in x. The step is 0.02. Where is it afterwards? What if the step were 0.2?" steps={[{ do: 'Move against the slope', math: '100 − 0.02 × 350 = 93' }, { do: 'With the larger step', math: '100 − 0.2 × 350 = 30' }, { do: 'Compare', why: 'A move of 70 cm in one go jumps far past the place where this slope meant anything.' }]} answer="At 93; with ten times the step, at 30, which is likely to make things worse." />
+
+<Turn id="trajectory-optimisation:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The optimiser does exactly what the cost says, and nothing that the cost does not say. Three settings show the difference.
+
+<Run file="trajectory-optimisation/02_settings.py" title="Pieces, weight and step" />
+
+**Too few pieces.** The penalty looks only at waypoints. With 8 pieces or fewer the line cuts into the table, and between two points it can be worse than at either. With 3 pieces it runs through the centre. This is the same trap as testing a move at too few poses in [collision checking](/lessons/collision-checking).
+
+<Walk n={5} src="trajectory-optimisation/pieces" caption="Four, eight and sixteen pieces." steps={[
+  { say: '4 pieces: both the points and the line are inside.', alt: 'A coarse path of four pieces cutting through the shaded circle.' },
+  { say: '8 pieces: the path only just clips the table.', alt: 'A path of eight pieces skimming inside the circle.' },
+  { say: '16 pieces: clear by about 3 cm.', alt: 'A smooth path just outside the circle.' },
+]} />
+
+**Weight too low.** A penalty is a price. If going round costs more than cutting through, the cheapest path cuts through. Even at a weight of 2 the path ends with 3.2 cm of room, not the 5 cm asked for, because the other terms are still pulling inwards and the penalty only gives way a little at a time.
+
+<Figure n={6} src="trajectory-optimisation/weight" alt="Room along the line against the obstacle weight: far below zero at small weights, crossing zero just under 1 and levelling off near 4 cm." caption="More weight buys more room, with less gained for each increase. It never quite reaches the 5 cm margin." />
+
+**Step too large.** With these weights, 0.04 works and 0.06 blows up, each move overshooting further than the one before. Raising a weight makes the valley steeper and lowers the largest safe step, so change them together. Between a step that works and one that blows up there is also a band where the points never settle: they jump to and fro and leave a longer, zigzag path. The lab says when that happens.
+
+<Predict q="You double the number of pieces to 32 and keep everything else. The cost has more obstacle terms. Is the obstacle now relatively stronger or weaker than the gap term?">
+
+**Stronger.** More waypoints lie in the penalty region, while each gap is half as long, so its square is a quarter and the whole gap term about halves. The room rose from 3.2 to 4.5 cm. Weights are tied to the number of pieces, so tune them again if you change it.
+
+</Predict>
+
+You rarely write the descent yourself. SciPy, a library of scientific routines built on NumPy, has `minimize`: you give it a function that returns the cost and its slopes, and a first guess. `jac=True` says that the slopes are included, and the method named BFGS also learns how the slopes are changing, to choose better steps. Install it in a [virtual environment](/lessons/python-numpy) with `pip install scipy`.
+
+The second half of the program gives the path a clock, using the [quintic time scaling](/lessons/trajectories): the distance travelled follows 10u³ − 15u⁴ + 6u⁵ times the length, with u the fraction of the time gone. It also checks that neither wheel is asked for more than it can do on the bends, using the [wheel speed](/lessons/wheeled-robots) v(1 + |curvature| × W / 2). `atan2` gives the direction of each piece, and the curvature is the change of direction per metre.
+
+<Run file="trajectory-optimisation/03_library.py" title="The same cost with SciPy, then a timing" />
+
+SciPy reached the same cost, 2566, in 40 rounds, where the hand-written loop was allowed 2,000.
+
+<Walk n={7} src="trajectory-optimisation/timing" caption="From a path to a trajectory." steps={[
+  { say: 'The optimiser has decided where to go. It has said nothing about when.', alt: 'The finished curved path.' },
+  { say: 'Marks at equal distances would mean full speed from the first instant.', alt: 'Thirteen marks evenly spaced along the path.' },
+  { say: 'With a quintic time scaling the marks bunch at both ends: slow start, fast middle, gentle stop.', alt: 'Thirteen marks at equal times, close together near S and G and far apart in the middle.' },
+]} />
+
+Here the path was shaped first and timed afterwards. Planners for fast arms often put the time, speeds and torque limits into the one cost, so that shape and timing are chosen together.
+
+<Example k="3.1" title="How long must the move take?" problem="The path is 2.0 m long. A quintic reaches at most 15L/(8T) in speed. The limit is 0.20 m/s. What is the shortest T?" steps={[{ do: 'Set the peak equal to the limit', math: '15 × 2.0 / (8 × T) = 0.20' }, { do: 'Solve for T', math: 'T = 30 / 1.6 = 18.75 s' }]} answer="About 18.8 s. The program prints 18.7 because the path is a little under 2 m." />
+
+<Turn id="trajectory-optimisation:t3" />
+
+</Part>
+
+<Meet interview="“How does trajectory optimisation differ from a sampling planner?” Say: it improves one whole path by following gradients of a cost, so it gives smooth results quickly, but it only finds a local minimum and depends on the first guess; a sampling planner can discover which way round to go but returns a jagged route. They are often used one after the other." job="Before a robot follows an optimised path, check it with a finer and stricter collision test than the one in the cost, and check the speeds and accelerations against the limits. Try it slowly, with the space clear and the power switch in reach. These programs and the lab are models and have not been run on a robot.">
+
+A path that passes every check on the map is only as good as the map. Something left on the floor after planning is the subject of [local avoidance](/lessons/local-avoidance).
+
+</Meet>

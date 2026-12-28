@@ -1,0 +1,4 @@
+point (0.0, 0.5)   curvature   0.00 /m  radius straight  wheels 0.200 0.200 m/s
+point (0.1, 0.4)   curvature  -1.18 /m  radius 0.850 m   wheels 0.219 0.181 m/s
+point (-0.1, 0.4)  curvature   1.18 /m  radius 0.850 m   wheels 0.181 0.219 m/s
+point (0.3, 0.4)   curvature  -2.40 /m  radius 0.417 m   wheels 0.238 0.162 m/s

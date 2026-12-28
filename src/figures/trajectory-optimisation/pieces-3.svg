@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="296.0" cy="150.0" r="122.39999999999999"/>
+<rect class="box" x="224.0" y="102.0" width="144.0" height="96.0" rx="4"/>
+<text class="dim" x="296.0" y="180.0" text-anchor="middle">table</text>
+<text class="dim" x="320.0" y="322.0" text-anchor="middle">16 pieces. Room at waypoints 3.5 cm, along the line 3.2 cm</text>
+<path class="accent" d="M128.0 150.0 L146.2 125.6 L164.5 101.4 L183.5 78.0 L204.1 56.3 L227.6 38.5 L254.1 26.0 L282.4 19.8 L311.5 20.1 L340.0 26.8 L366.8 39.3 L391.9 55.9 L416.2 74.0 L440.3 92.8 L464.2 111.8 L488.1 130.9 L512.0 150.0"/>
+<circle class="fill-ink" cx="128.0" cy="150.0" r="3.5"/>
+<circle class="fill-ink" cx="146.2" cy="125.6" r="3.5"/>
+<circle class="fill-ink" cx="164.5" cy="101.4" r="3.5"/>
+<circle class="fill-ink" cx="183.5" cy="78.0" r="3.5"/>
+<circle class="fill-ink" cx="204.1" cy="56.3" r="3.5"/>
+<circle class="fill-ink" cx="227.6" cy="38.5" r="3.5"/>
+<circle class="fill-ink" cx="254.1" cy="26.0" r="3.5"/>
+<circle class="fill-ink" cx="282.4" cy="19.8" r="3.5"/>
+<circle class="fill-ink" cx="311.5" cy="20.1" r="3.5"/>
+<circle class="fill-ink" cx="340.0" cy="26.8" r="3.5"/>
+<circle class="fill-ink" cx="366.8" cy="39.3" r="3.5"/>
+<circle class="fill-ink" cx="391.9" cy="55.9" r="3.5"/>
+<circle class="fill-ink" cx="416.2" cy="74.0" r="3.5"/>
+<circle class="fill-ink" cx="440.3" cy="92.8" r="3.5"/>
+<circle class="fill-ink" cx="464.2" cy="111.8" r="3.5"/>
+<circle class="fill-ink" cx="488.1" cy="130.9" r="3.5"/>
+<circle class="fill-ink" cx="512.0" cy="150.0" r="3.5"/>
+<text x="116.0" y="154.0" text-anchor="end">S</text>
+<text x="524.0" y="154.0" text-anchor="start">G</text>
+</svg>

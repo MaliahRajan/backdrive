@@ -1,48 +1,163 @@
 ---
+full: true
 title: "Robot description"
 em: "files"
-summary: "Turn a physical robot into numbers a simulator understands, reading Microduck's real model files."
-minutes: 25
-repo: { name: "microduck_rl", url: "https://github.com/pollen-robotics/microduck_rl", license: "Apache-2.0" }
+summary: "Write an arm down as links and joints, give each link a shape and a mass, and check that the file agrees with the robot."
+minutes: 45
 parts:
-  - { title: "A tree of bodies", goal: "Describe a robot as bodies nested inside bodies, joined by joints." }
-  - { title: "Joints and limits", goal: "Give every joint an axis and a range that matches the hardware." }
-  - { title: "Motors that behave like motors", goal: "Explain why the actuator model decides whether training transfers." }
+  - { title: "A tree of links and joints", goal: "Read a description file and say which link hangs from which, and where." }
+  - { title: "Shapes and masses", goal: "Give a link what you see, what can touch and how it resists being moved." }
+  - { title: "Check the file against the robot", goal: "Compute the hand position from the file, load it in another program and hunt the usual mistakes." }
 remember:
-  - "A model is a tree: each body hangs from a parent."
-  - "A realistic joint model states its axis, range and friction."
-  - "Position commands go through a gain and a force limit, not instantly to the angle."
-  - "Visual shapes and collision shapes can differ."
+  - "A description is a tree: every link except the root hangs from one joint."
+  - "A joint's origin is measured from the parent link's frame. A shape's origin is measured from its own link's frame."
+  - "Visual, collision and inertial are separate entries, and any one can be wrong while the others are right."
+  - "Test a file at several poses. A wrong axis can look right at angle zero."
 recap:
-  - { head: "Structure", points: ["worldbody, then nested bodies", "Geoms give shape; inertial gives mass"] }
-  - { head: "Joints", points: ["Hinge with axis and range", "Damping, friction loss, armature"] }
-  - { head: "Actuators", points: ["Position actuator: kp and forcerange", "Fit the values to the real servo"] }
+  - { head: "Structure", points: ["link: one rigid piece", "joint: parent, child, origin, axis, limit", "one root, no loops"] }
+  - { head: "Each link", points: ["visual: drawing", "collision: touching", "inertial: mass and inertia"] }
+  - { head: "Checks", points: ["Print the tree", "Compare hand positions", "Test limits and signs"] }
 glossary:
-  - { term: "Body", def: "A rigid piece that moves as one." }
-  - { term: "Geom", def: "A shape attached to a body, used for collision, mass or looks." }
-  - { term: "Armature", def: "Extra inertia at a joint, such as a spinning motor seen through gears." }
-  - { term: "kp", def: "How hard the position controller pushes per radian of error." }
-  - { term: "Force range", def: "The most torque the motor is allowed to produce." }
+  - { term: "URDF", def: "Unified Robot Description Format: an XML file that lists a robot's links and joints for ROS." }
+  - { term: "Link", def: "One rigid piece of a robot, between two joints or at its end." }
+  - { term: "Joint", def: "The connection that lets one link move against another, such as a hinge." }
+  - { term: "Kinematic tree", def: "The parent and child structure of a robot. Moving a joint moves everything below it and nothing above." }
+  - { term: "Collision shape", def: "The shape a program uses to decide whether a link touches something, which may be simpler than the shape drawn." }
 tryIt:
-  need: ["pip install mujoco", "The microduck_rl repository"]
-  look: ["robot_walk.xml: the joint names and ranges for one leg", "joints_properties.xml: several actuator fits, and which one is chosen"]
+  need: ["Python 3 for the first three programs", "For the last program: pip install mujoco", "Optional, not needed: a computer with ROS 2 Lyrical or Jazzy"]
+  look: ["Change the elbow axis in arm.urdf to 0 0 -1 and run 02_hand.py", "Delete the collision entry of the forearm and run 04_mujoco.py again"]
+watch:
+  - { title: "How do we describe a robot? With URDF! | Getting Ready to build Robots with ROS #7", url: "https://www.youtube.com/watch?v=CwdbsvcpOHM", by: "Articulated Robotics", note: "A URDF explained tag by tag. Check which ROS 2 release it uses." }
 links:
-  - { title: "Microduck model files", url: "https://github.com/pollen-robotics/microduck_rl/tree/main/src/mjlab_microduck/robot/microduck" }
-  - { title: "MJCF XML reference", url: "https://mujoco.readthedocs.io/en/stable/XMLreference.html" }
-  - { title: "BAM: better actuator models", url: "https://github.com/Rhoban/bam" }
+  - { title: "ROS 2 documentation source: a visual robot model from scratch", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Capabilities/Simulation/URDF/Building-a-Visual-Robot-Model-with-URDF-from-Scratch.rst", note: "Links, joints, the tree with one root and the two kinds of origin." }
+  - { title: "ROS 2 documentation source: a movable robot model", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Capabilities/Simulation/URDF/Building-a-Movable-Robot-Model-with-URDF.rst", note: "Joint types, axes and limits." }
+  - { title: "ROS 2 documentation source: physical and collision properties", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Capabilities/Simulation/URDF/Adding-Physical-and-Collision-Properties-to-a-URDF-Model.rst", note: "Collision, mass, inertia and joint friction." }
+  - { title: "ROS 2 documentation source: URDF with robot_state_publisher", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Capabilities/Simulation/URDF/Using-URDF-with-Robot-State-Publisher-py.rst", note: "How the file and the joint angles become transforms." }
+  - { title: "MuJoCo documentation: modelling", url: "https://mujoco.readthedocs.io/en/stable/modeling.html", note: "What MuJoCo does with a URDF file, under URDF extensions." }
 ---
 
-A physics simulator knows nothing about your robot until you write it down. MuJoCo, the simulator used later in this course, reads **MJCF**, an XML format. You'll read the one for Microduck, a small two-legged robot, and build a leg of your own.
+Your arm has two links and two motors. You know how long the links are, and from [forward kinematics](/lessons/forward-kinematics) you can work out where the hand is. A visualiser, a simulator and a motion planner all need to know the same things, and none of them can look at your bench. You have to write the arm down, once, in a file they all read. If the file says the elbow is in the wrong place, every one of them is confidently wrong.
+
+In the lab the file has mistakes. The solid drawing is what the file says, and the dashed one is the arm as built. The real arm has links of 0.20 m and 0.15 m, the elbow turns anticlockwise for a positive angle, the upper arm is centred half way along itself, and the elbow stops at 2.1 radians, about 120 degrees. The soft rectangle is the upper arm as the file draws it.
+
+<Lab id="mdl-urdf" title="Try it first: make the file match the arm" note="A top view drawn in your browser from four entries of the file. It is not a URDF reader, and the robot is imaginary." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A robot is a **tree**. The trunk is the root; each leg is a chain hanging from it; the head is another. In MJCF you nest a `<body>` inside its parent, and put a `<joint>` in the child to say how it can move relative to that parent. A `<geom>` gives a body a shape, either for looks or for contact: Microduck’s file puts them in two classes, `visual` (detailed meshes that never collide) and `collision`. An `<inertial>` element gives its mass and inertia; without one, MuJoCo works them out from the shapes.
+The usual format in ROS is **URDF**, the Unified Robot Description Format. It is **XML**: text made of named tags, such as `<link>`, that open and close and may sit inside one another. A tag can carry **attributes**, written as a name and a value in quotes, such as `name="elbow"`.
 
-<Flow n="1" caption="One Microduck leg as a chain, from the trunk down." items={[{t:"trunk",hot:true},{t:"hip yaw"},{t:"hip roll"},{t:"hip pitch"},{t:"knee"},{t:"ankle"}]} />
+<Term name="URDF">Unified Robot Description Format: an XML file that lists a robot's links and joints for ROS.</Term>
 
-<Term name="Kinematic tree">
-The parent and child structure of a robot. Moving a joint moves everything below it and nothing above.
-</Term>
+A URDF file has two main kinds of entry. A **link** is one rigid piece. A **joint** connects two links and says how one may move against the other. Each joint names a **parent** link, nearer the base, and a **child** link, further out.
+
+<Term name="Link">One rigid piece of a robot, between two joints or at its end.</Term>
+
+Here is the whole file for our arm. Save it as `arm.urdf` in an empty folder. The programs on this page read it from the folder they run in. The masses are invented for the example.
+
+```xml
+<?xml version="1.0"?>
+<robot name="two_link_arm">
+  <link name="base_link"/>
+
+  <link name="upper_arm">
+    <visual>
+      <origin xyz="0.10 0 0"/>
+      <geometry><box size="0.20 0.03 0.03"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.10 0 0"/>
+      <geometry><box size="0.20 0.03 0.03"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.10 0 0"/>
+      <mass value="0.18"/>
+      <inertia ixx="0.000027" iyy="0.000614" izz="0.000614" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <link name="forearm">
+    <visual>
+      <origin xyz="0.075 0 0"/>
+      <geometry><box size="0.15 0.025 0.025"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.075 0 0"/>
+      <geometry><box size="0.15 0.025 0.025"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.075 0 0"/>
+      <mass value="0.10"/>
+      <inertia ixx="0.000010" iyy="0.000193" izz="0.000193" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <link name="hand"/>
+
+  <joint name="shoulder" type="revolute">
+    <parent link="base_link"/>
+    <child link="upper_arm"/>
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.6" upper="2.6" effort="1.0" velocity="3.0"/>
+  </joint>
+
+  <joint name="elbow" type="revolute">
+    <parent link="upper_arm"/>
+    <child link="forearm"/>
+    <origin xyz="0.20 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.1" upper="2.1" effort="1.0" velocity="3.0"/>
+  </joint>
+
+  <joint name="wrist" type="fixed">
+    <parent link="forearm"/>
+    <child link="hand"/>
+    <origin xyz="0.15 0 0"/>
+  </joint>
+</robot>
+```
+
+Read the joints first. `shoulder` hangs `upper_arm` from `base_link`, 0.05 m above it. `elbow` hangs `forearm` from `upper_arm`, 0.20 m along it. `wrist` fixes a link called `hand` at the far end of the forearm, 0.15 m along. The hand has no shape at all. It exists so that other programs have a name for that point.
+
+<Walk n={1} src="robot-model/tree" caption="The tree, one joint at a time." steps={[
+  { say: 'The root: the one link that is nobody’s child.', alt: 'One box, base_link.' },
+  { say: 'The shoulder joint hangs the upper arm from the base.', alt: 'base_link leads through shoulder to upper_arm.' },
+  { say: 'The elbow hangs the forearm from the upper arm. Turning the shoulder carries all of this.', alt: 'The chain now ends at forearm.' },
+  { say: 'A fixed joint adds the hand. It cannot move.', alt: 'The chain ends at hand, joined by a fixed joint called wrist.' },
+]} />
+
+Each link may have only one parent, and there is exactly one root. That makes the structure a tree. It can branch, as a two-armed robot does, but it cannot close into a loop, so the closed chains of [parallel robots](/lessons/parallel-robots) cannot be written this way.
+
+<Term name="Kinematic tree">The parent and child structure of a robot. Moving a joint moves everything below it and nothing above.</Term>
+
+The **joint type** says what motion is allowed. The ones you will meet most are these.
+
+| Type | Motion | Limits in the file |
+| --- | --- | --- |
+| revolute | turns about an axis | lower and upper, in radians |
+| continuous | turns about an axis for ever, like a wheel | no end stops |
+| prismatic | slides along an axis | lower and upper, in metres |
+| fixed | none | none |
+
+URDF also has planar and floating joints, which need more than one number each. Lengths are in metres, angles in radians and masses in kilograms. A `limit` also states `effort`, the most torque or force the joint may apply, and `velocity`, its top speed.
+
+A **frame** is an origin with a set of x, y and z axes, as in [frame trees](/lessons/frame-trees). Each link has one. The `origin` of a joint says where the child's frame sits, measured from the parent's frame. The child's frame is at the joint. So the frame of the forearm is at the elbow, not at the middle of the forearm. `rpy` turns that frame: roll, pitch and yaw, the turns about x, y and z. The `axis` is the line the joint turns about, written in the joint's frame. `0 0 1` is the z axis, pointing up out of our flat arm, and a positive angle turns anticlockwise seen from above.
+
+<Figure n={2} src="robot-model/origins" alt="The upper arm seen from above, with the shoulder frame at one end and the elbow frame 0.20 metres along. The centre of the shape is 0.10 metres along." caption="Two different distances from the same frame: where the next joint is, and where this link’s shape is centred." />
+
+<Predict q="You change the elbow origin from 0.20 0 0 to 0.10 0 0 and leave everything else. What changes on screen, and where does the hand end up with both angles at zero?">
+
+The forearm now starts half way along the upper arm, whose shape still reaches 0.20 m, so the two overlap. The hand is at 0.10 + 0.15 = **0.25 m** instead of 0.35 m. Nothing reports an error, because the file is still a perfectly legal robot. It is just not yours.
+
+</Predict>
+
+You can check the structure without any robot software. Python's own library can read XML: `find` returns the first tag of a name inside another, `findall` returns all of them, and `get` returns an attribute.
+
+<Run file="robot-model/01_tree.py" title="Print the tree" />
+
+The function `show` calls itself once for each child, so it follows the tree however deep it goes. If the root list ever holds two names, a joint is missing and part of your robot is floating free.
+
+<Example k="1.1" title="Place a new joint" problem="You bolt a camera on the forearm, 0.05 m along it from the elbow and 0.03 m above. What do you add?" steps={[{ do: 'Add a link', math: 'a link called camera' }, { do: 'Add a joint with its parent and child', math: 'type fixed, parent forearm, child camera' }, { do: 'Measure the origin from the parent frame, which is at the elbow', math: 'xyz = 0.05 0 0.03', why: 'Distances from the base would be wrong as soon as the arm moved.' }]} answer="One link and one fixed joint. The camera then follows both motors with no further entries." />
 
 <Turn id="robot-model:t1" />
 
@@ -50,20 +165,45 @@ The parent and child structure of a robot. Moving a joint moves everything below
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A **hinge** turns about one axis. Its `range` says how far. MJCF uses degrees unless the file says otherwise; Microduck’s files use radians. The range should match what the real parts allow, or the simulator will learn moves the robot can't make.
+A link can hold three entries, and each answers a different question. `visual` is what to draw. `collision` is what can touch things. `inertial` is how the link responds to forces.
 
-| Joint | Range in the model | In degrees |
-| --- | --- | --- |
-| left_hip_yaw | −0.436 to 0.524 | −25° to 30° |
-| left_hip_roll | ±0.384 | ±22° |
-| left_hip_pitch | ±1.571 | ±90° |
-| left_knee | ±1.571 | ±90° |
+<Walk n={3} src="robot-model/three" caption="Three descriptions of the same forearm." steps={[
+  { say: 'Visual: the look, which may be a detailed mesh file exported from your CAD program.', alt: 'A rounded part with two holes.' },
+  { say: 'Collision: a simpler shape around the same space, so that contact is quick to work out.', alt: 'A plain box.' },
+  { say: 'Inertial: a mass, where its centre of mass is, and how that mass is spread.', alt: 'A box with a dot at its centre of mass.' },
+]} />
 
-<Lab id="robot-model" title="Build a two-joint leg" note="A side view in a flat plane, with the matching MJCF structure. MuJoCo would work out mass and inertia from these capsules, assuming the density of water, and use them for collision. A real model should give measured masses and inertias. There is no floor here." />
+A shape is a `box` with three side lengths, a `cylinder` with a radius and a length, a `sphere` with a radius, or a `mesh`, which names a file of triangles. A box is centred on its own origin. That is why our upper arm has `origin xyz="0.10 0 0"` inside `visual`: without it, half the upper arm would be drawn behind the shoulder. This origin is measured from the link's frame and moves only the shape. The joints stay where they are.
 
-<Term name="Forward kinematics">
-Working out where the hand or foot is from the joint angles.
-</Term>
+<Term name="Collision shape">The shape a program uses to decide whether a link touches something, which may be simpler than the shape drawn.</Term>
+
+Collision shapes are often simpler than the visual ones, because testing two detailed meshes for contact costs much more than testing two boxes. You may also make them a little bigger, to keep the arm away from something fragile.
+
+The `inertial` entry matters as soon as anything moves under force. It gives the **mass**, the position of the **centre of mass**, the balance point of the link, and the **inertia**. You met moment of inertia in [proportional control](/lessons/proportional): how hard something is to spin up. A solid body has a different value about each axis, so URDF asks for `ixx`, `iyy` and `izz`, about the x, y and z axes through the centre of mass. It also asks for three more numbers, `ixy`, `ixz` and `iyz`, which are zero for a box lined up with the axes.
+
+For a solid box of even density, with mass m and sides a along x, b along y and c along z:
+
+ixx = m × (b² + c²) / 12, iyy = m × (a² + c²) / 12, izz = m × (a² + b²) / 12
+
+Each uses the two sides that are *not* along that axis, because those are the distances from it.
+
+<Figure n={4} src="robot-model/box" alt="A long thin box with sides 0.20, 0.03 and 0.03 metres along x, y and z." caption="The upper arm as a box. Little of its mass is far from the x axis, much of it is far from the z axis." />
+
+<Example k="2.1" title="The inertia of the upper arm" problem="The upper arm is a box 0.20 by 0.03 by 0.03 m with a mass of 0.18 kg. Find izz, the value the shoulder motor feels in our flat arm." steps={[{ do: 'Square the two sides across the z axis', math: '0.20² = 0.04 and 0.03² = 0.0009' }, { do: 'Add them', math: '0.0409' }, { do: 'Multiply by the mass and divide by 12', math: '0.18 × 0.0409 / 12 = 0.000614 kg·m²', why: 'This is about the centre of the link. The simulator itself accounts for the joint being at one end.' }]} answer="About 0.000614 kg·m²." />
+
+<Predict q="Someone who does not know the inertia types 1 for ixx, iyy and izz. Is that a harmless placeholder?">
+
+No. For our upper arm, 1 kg·m² is about **1600 times** the true izz. In a simulation the arm would barely respond to its small motor, and you might spend an evening raising gains to fix a robot that does not exist. The ROS documentation warns against exactly this, and against values of zero, which can make a model collapse.
+
+</Predict>
+
+The program computes both links and checks each set of numbers. The check uses a rule that every real solid obeys: the three values are positive, and no one of them is bigger than the other two added together.
+
+<Run file="robot-model/03_inertia.py" title="Box inertias, and two bad entries" />
+
+Note the second line from the end. `1 1 1` passes the rule. A check can tell you that numbers are impossible, never that they are right. For right numbers, weigh the printed or machined part, and take the inertia from your CAD program with the correct material set.
+
+A joint may also carry a `dynamics` entry with `friction` and `damping`, the drag that grows with speed. Both are zero if you leave them out, and a real geared joint is not friction free. Finding them means measuring how the real joint behaves and adjusting the numbers until the model does the same.
 
 <Turn id="robot-model:t2" />
 
@@ -71,35 +211,84 @@ Working out where the hand or foot is from the joint angles.
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Commanding 30° doesn't put a joint at 30°. The motor pushes in proportion to the error (`kp`), up to a limit (`forcerange`), while damping and friction resist. The XML file sets these values for every joint, in a default class named `chosen_actuator`. They give plain MuJoCo a simple position motor:
+A file that opens without an error has passed only the easiest test. The next is to ask whether it puts the hand where the real hand is. That needs nothing but the chain you already know: start at the root, step along each joint's origin, turned by all the joint angles before it, then add the joint's own angle to the heading.
 
-```xml
-<joint damping="0.053" frictionloss="0.0048" armature="0.0018"/>
-<position kp="0.55" kv="0.0" forcerange="-0.96 0.96"/>
+<Walk n={5} src="robot-model/chain" caption="Reading the hand position out of the file, at 30 and 60 degrees." steps={[
+  { say: 'Start at the base link, heading along x.', alt: 'A single point at the base.' },
+  { say: 'The shoulder sets the heading to 30 degrees. The next origin, 0.20 m, is measured along it.', alt: 'The upper arm rises at 30 degrees.' },
+  { say: 'The elbow adds 60 degrees to the heading, giving 90.', alt: 'A dashed line continues past the elbow, showing the old heading.' },
+  { say: 'The fixed joint adds 0.15 m along the new heading and no angle of its own.', alt: 'The forearm points straight up from the elbow to the hand.' },
+]} />
+
+The next program does this and prints the textbook formula beside it. It reads the lengths and axis signs from the file, while the formula has the real arm's lengths typed in, so a disagreement points at the file. It only handles this flat arm: every axis is along z and no `rpy` is used.
+
+<Run file="robot-model/02_hand.py" title="Where does the file put the hand?" />
+
+<Predict q="The elbow axis in the file has the wrong sign. At which of the three poses in the program would the two columns still agree?">
+
+Only at **shoulder 0, elbow 0**, where the elbow has not turned, so its direction of turning cannot matter. A robot checked only in its straight pose can carry a wrong axis for weeks.
+
+</Predict>
+
+A second opinion is worth having. **MuJoCo** is a free physics simulator, with a lesson of its own later in the course. It reads URDF as well as its own format. Install it with `python3 -m pip install mujoco`, in a virtual environment as shown in [Python with NumPy](/lessons/python-numpy). On Windows the command starts with `py`. The program asks for positions without moving time forward.
+
+<Run file="robot-model/04_mujoco.py" title="The same file in MuJoCo" />
+
+The hand position agrees. The list of bodies, MuJoCo's word for rigid pieces, does not match our four links. By default, when MuJoCo reads a URDF it merges pieces that cannot move relative to each other, so `base_link` becomes part of the world and `hand` part of the forearm. It also drops visual shapes. It does not check a URDF as strictly as its own format: a misspelt attribute can be silently ignored. So each program that reads your file may understand it a little differently. Check in the one you will use.
+
+In ROS 2 the usual reader is a node called `robot_state_publisher`. It is given the file as a parameter, `robot_description`, and listens on the `joint_states` topic for the angle of each moving joint. From the two it publishes the [transforms](/lessons/ros2-transforms) between all the links.
+
+<Figure n={6} src="robot-model/publisher" alt="The description file and the joint states topic both feed the robot state publisher node, which publishes transforms." caption="The file says how the robot is built. The joint states say how it is posed." />
+
+This launch file would start it. It was **not run here**, because this site's programs are tested without ROS. Give the full path to your own file.
+
+```python
+from launch import LaunchDescription
+from launch.substitutions import FileContent
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    urdf = FileContent('/home/you/arm/arm.urdf')
+    return LaunchDescription([
+        Node(package='robot_state_publisher', executable='robot_state_publisher',
+             parameters=[{'robot_description': urdf}]),
+    ])
 ```
 
-<Example k="3.1" title="Where does the joint settle?" problem="A joint with kp = 0.55 N·m per radian holds against a steady 0.055 N·m load. Ignore friction. How far short of its target does it stop?" steps={[{do:"Balance motor torque and load",math:"kp × error = 0.055"},{do:"Solve for error",math:"error = 0.055 ÷ 0.55 = 0.1 rad"}]} answer="About 0.1 rad, or 5.7°. A policy trained with a perfect motor would not expect this sag." />
+Save it as `arm_launch.py` and start it with `ros2 launch ./arm_launch.py` in a sourced terminal. To try poses without a robot, `ros2 run joint_state_publisher_gui joint_state_publisher_gui` gives one slider per moving joint. If the package is missing, `sudo apt install ros-${ROS_DISTRO}-joint-state-publisher-gui` installs it, which changes your system and asks for your password. RViz, the ROS viewer, can draw the model. Start it with `ros2 run rviz2 rviz2`, set Fixed Frame to `base_link`, press Add, choose a RobotModel display and set its Description Topic to `/robot_description`. None of this moves a motor. If your setup also has motor nodes running on the same topics, stop them first, or put the arm on a stand with everything out of its reach.
 
-Training does not use these numbers. It replaces them with a more detailed actuator model, BAM, which computes torque from voltage and has friction that changes with load.
+Larger files are usually not typed by hand. **Xacro** is a tool that expands variables and repeated blocks into plain URDF, and CAD programs have exporters. Treat their output like any other file: run the checks.
 
-<Term name="System identification">
-Measuring a real part and adjusting the model until both behave alike.
-</Term>
+<Example k="3.1" title="Diagnose a wrong hand" problem="At 0 and 0 the file and the robot agree. At shoulder 0 and elbow 90, the real hand is at x 0.20, y 0.15, and the file says x 0.20, y -0.15." steps={[{ do: 'Compare the two answers', math: 'x matches, y has the opposite sign' }, { do: 'Ask which entry only acts when the elbow turns', math: 'the elbow axis', why: 'A wrong length would already have shown at 0 and 0.' }, { do: 'Fix and test a third pose', math: 'axis 0 0 1, then try 30 and 60' }]} answer="The elbow axis is reversed. Either flip it in the file or flip the sign where the motor angle is read, but not both." />
+
+A short list of checks, each at a pose you chose in advance:
+
+- One root, and every link you expect in the printed tree.
+- Move one joint at a time on the real robot and in the model. Compare the direction and the zero position.
+- Compare a measured hand position at two or more bent poses.
+- Compare the limits with where the hardware really stops, leaving a margin.
+- Add up the masses and weigh the robot.
+
+When you move the real arm for these checks, turn the motors' torque off and move it by hand if the joints allow. If you must drive it, clamp the base, keep your face and hands outside its reach, use a low speed and torque limit and keep the power switch beside you.
 
 <Turn id="robot-model:t3" />
 
 </Part>
 
-<Meet interview="'Why does your simulated robot look right but train badly?' Mention wrong inertias, missing limits, self-collision and an idealised motor." job="Loading a model and printing its joints is the fastest sanity check. Run it from inside the folder holding the XML and its meshes. The first line is the free joint that lets the trunk move anywhere: its two zeros mean no limits, not no movement. The other ranges are in radians.">
+<Meet interview="“Your robot looks right in the viewer but behaves badly in simulation. Why?” Say that the viewer mostly shows visual shapes, so check collision shapes, masses, inertias, joint limits, axis signs and friction, and whether shapes overlap at a joint." job="Keep the description in version control beside the code, and change it when you change the hardware. A longer forearm with an old file is a fault that looks like bad calibration.">
+
+MuJoCo's own format, **MJCF**, holds the same ideas in a different shape: instead of listing joints with parents and children, you nest each body inside its parent. The project that goes with this lesson uses the MJCF files of Microduck, a small walking robot. This script lists the joints of such a model with their ranges. Save it as `joints.py` in the folder that holds the XML file and its meshes, and run it with `python3 joints.py`. It was not run here, because that folder is not part of this page.
 
 ```python
 import mujoco
 
 model = mujoco.MjModel.from_xml_path('robot_walk.xml')
 for i in range(model.njnt):
-    name = model.joint(i).name
     low, high = model.jnt_range[i]
-    print(f'{name:20s} {low:+.3f} {high:+.3f}')
+    print(model.joint(i).name, round(float(low), 3), round(float(high), 3))
 ```
+
+A joint with no limits, such as the free joint that lets a walking robot's body go anywhere, prints two zeros.
 
 </Meet>

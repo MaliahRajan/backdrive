@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8" y="40" width="100" height="46" rx="8"/>
+<text x="58.0" y="63.0" text-anchor="middle">base_link</text>
+<text class="dim" x="58.0" y="80.0" text-anchor="middle">link</text>
+<rect class="soft" x="178" y="40" width="100" height="46" rx="8"/>
+<text x="228.0" y="63.0" text-anchor="middle">upper_arm</text>
+<text class="dim" x="228.0" y="80.0" text-anchor="middle">link</text>
+<line class="line" x1="110.0" y1="63.0" x2="176.0" y2="63.0"/>
+<path class="line" d="M169.0 66.8 L176.0 63.0 L169.0 59.2"/>
+<text class="t-accent" x="143.0" y="30.0" text-anchor="middle">shoulder</text>
+<text class="dim" x="143.0" y="110.0" text-anchor="middle">revolute</text>
+</svg>

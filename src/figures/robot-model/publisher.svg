@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="20" width="150" height="50" rx="8"/>
+<text x="95.0" y="45.0" text-anchor="middle">arm.urdf</text>
+<text class="dim" x="95.0" y="62.0" text-anchor="middle">the description</text>
+<rect class="soft" x="240" y="90" width="180" height="56" rx="8"/>
+<text x="330.0" y="118.0" text-anchor="middle">robot_state_publisher</text>
+<text class="dim" x="330.0" y="135.0" text-anchor="middle">a ROS 2 node</text>
+<rect class="box" x="20" y="160" width="150" height="50" rx="8"/>
+<text x="95.0" y="185.0" text-anchor="middle">/joint_states</text>
+<text class="dim" x="95.0" y="202.0" text-anchor="middle">measured angles</text>
+<rect class="box" x="480" y="90" width="140" height="56" rx="8"/>
+<text x="550.0" y="118.0" text-anchor="middle">transforms</text>
+<text class="dim" x="550.0" y="135.0" text-anchor="middle">/tf topics</text>
+<line class="line" x1="170.0" y1="45.0" x2="250.0" y2="90.0"/>
+<path class="line" d="M242.0 89.9 L250.0 90.0 L245.8 83.2"/>
+<line class="line" x1="170.0" y1="185.0" x2="250.0" y2="146.0"/>
+<path class="line" d="M245.4 152.5 L250.0 146.0 L242.0 145.6"/>
+<line class="line" x1="420.0" y1="118.0" x2="478.0" y2="118.0"/>
+<path class="line" d="M471.0 121.8 L478.0 118.0 L471.0 114.2"/>
+</svg>

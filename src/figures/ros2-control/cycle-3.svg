@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="80.0" y="20" width="148.0" height="56" rx="8"/>
+<text x="154.0" y="48.0" text-anchor="middle">read</text>
+<text class="dim" x="154.0" y="65.0" text-anchor="middle">states</text>
+<rect class="box" x="246.0" y="20" width="148.0" height="56" rx="8"/>
+<text x="320.0" y="48.0" text-anchor="middle">update</text>
+<text class="dim" x="320.0" y="65.0" text-anchor="middle">controllers</text>
+<line class="line" x1="230.0" y1="48.0" x2="244.0" y2="48.0"/>
+<path class="line" d="M239.6 50.4 L244.0 48.0 L239.6 45.6"/>
+<rect class="soft" x="412.0" y="20" width="148.0" height="56" rx="8"/>
+<text x="486.0" y="48.0" text-anchor="middle">write</text>
+<text class="dim" x="486.0" y="65.0" text-anchor="middle">commands</text>
+<line class="line" x1="396.0" y1="48.0" x2="410.0" y2="48.0"/>
+<path class="line" d="M405.6 50.4 L410.0 48.0 L405.6 45.6"/>
+<text class="dim" x="320.0" y="120.0" text-anchor="middle">write: the hardware sends the commands to the motors</text>
+</svg>

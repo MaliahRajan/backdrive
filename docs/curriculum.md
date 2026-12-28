@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 113 of 173 lessons pass · 5 short drafts · 0 failing · 55 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 116 of 173 lessons pass · 4 short drafts · 0 failing · 53 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -136,9 +136,9 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 8 | Parallel and closed-chain robots | `parallel-robots` | passes |
 | 9 | Wheeled robots | `wheeled-robots` | passes |
 | 10 | Trajectories | `trajectories` | passes |
-| 11 | Robot description files | `robot-model` | short draft |
-| 12 | Simulating in Gazebo | `gazebo` | not started |
-| 13 | Controllers in ROS 2 | `ros2-control` | not started |
+| 11 | Robot description files | `robot-model` | passes |
+| 12 | Simulating in Gazebo | `gazebo` | passes |
+| 13 | Controllers in ROS 2 | `ros2-control` | passes |
 
 ## Dynamics and balance
 

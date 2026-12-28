@@ -1,0 +1,5 @@
+upper_arm  ixx=0.000027 iyy=0.000614 izz=0.000614  possible: True
+forearm    ixx=0.000010 iyy=0.000193 izz=0.000193  possible: True
+identity, 1 1 1  possible: True
+a typing slip    possible: False
+1 1 1 is 1630 times the upper arm's izz

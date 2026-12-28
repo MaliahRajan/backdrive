@@ -109,11 +109,10 @@ test('lab mujoco: Euler gains energy', async ({ page }) => {
   await expect(el.locator('#pm-status')).toContainText('invented', { timeout: 15_000 });
 });
 
-test('lab robot-model: the knee limit clamps', async ({ page }) => {
-  const el = await lab(page, 'robot-model');
-  await el.locator('#lg-knee').fill('140');
-  await expect(el.locator('#lg-status')).toContainText('stops the knee at 90');
-  await expect(el.locator('#lg-xml')).toContainText('range="-90 90"');
+test('lab robot-model: comparing the file with the real arm reports the gap', async ({ page }) => {
+  const el = await lab(page, 'mdl-urdf', 'robot-model');
+  await el.locator('#mdlu-go').click();
+  await expect(el.locator('#mdlu-status')).toContainText(/mm from the real one|hands agree/);
 });
 
 test('lab walking: rewarding only speed picks the shuffle', async ({ page }) => {

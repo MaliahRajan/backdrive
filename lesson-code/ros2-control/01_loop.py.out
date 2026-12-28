@@ -1,0 +1,8 @@
+cycle 0: read  0.00  target  0.50  write  0.50
+cycle 1: read  0.50  target  0.50  write  0.50
+cycle 2: read  0.50  target  0.50  write  0.50
+cycle 3: read  0.50  target  3.00  write  2.10  <- held at the limit
+cycle 4: read  2.10  target  3.00  write  2.10  <- held at the limit
+cycle 5: read  2.10  target -1.00  write -1.00
+cycle 6: read -1.00  target -1.00  write -1.00
+cycle 7: read -1.00  target -1.00  write -1.00

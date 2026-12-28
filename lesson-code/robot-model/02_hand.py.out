@@ -1,0 +1,3 @@
+shoulder   0, elbow   0: file x=0.3500 y=0.0000 z=0.05   formula x=0.3500 y=0.0000
+shoulder  30, elbow  60: file x=0.1732 y=0.2500 z=0.05   formula x=0.1732 y=0.2500
+shoulder  90, elbow -90: file x=0.1500 y=0.2000 z=0.05   formula x=0.1500 y=0.2000

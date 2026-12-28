@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="170" y="60" width="300" height="56" rx="20"/>
+<circle class="box" cx="200.0" cy="88.0" r="10"/>
+<circle class="box" cx="440.0" cy="88.0" r="10"/>
+<line class="axis" x1="240.0" y1="74.0" x2="400.0" y2="74.0"/>
+<line class="axis" x1="240.0" y1="102.0" x2="400.0" y2="102.0"/>
+<text x="320.0" y="150.0" text-anchor="middle">visual</text>
+<text class="dim" x="320.0" y="170.0" text-anchor="middle">what you see</text>
+</svg>

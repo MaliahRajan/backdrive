@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="250" y="12" width="140" height="44" rx="8"/>
+<text x="320.0" y="34.0" text-anchor="middle">world</text>
+<text class="dim" x="320.0" y="51.0" text-anchor="middle">wall_world</text>
+<rect class="box" x="12" y="130" width="142" height="50" rx="8"/>
+<text x="83.0" y="155.0" text-anchor="middle">physics</text>
+<text class="dim" x="83.0" y="172.0" text-anchor="middle">step 1 ms</text>
+<line class="line" x1="320.0" y1="56.0" x2="83.0" y2="130.0"/>
+<rect class="box" x="170" y="130" width="142" height="50" rx="8"/>
+<text x="241.0" y="155.0" text-anchor="middle">systems</text>
+<text class="dim" x="241.0" y="172.0" text-anchor="middle">plug-ins</text>
+<line class="line" x1="320.0" y1="56.0" x2="241.0" y2="130.0"/>
+<rect class="box" x="328" y="130" width="142" height="50" rx="8"/>
+<text x="399.0" y="155.0" text-anchor="middle">light</text>
+<text class="dim" x="399.0" y="172.0" text-anchor="middle">sun</text>
+<line class="line" x1="320.0" y1="56.0" x2="399.0" y2="130.0"/>
+<rect class="box" x="486" y="130" width="142" height="50" rx="8"/>
+<text x="557.0" y="155.0" text-anchor="middle">models</text>
+<text class="dim" x="557.0" y="172.0" text-anchor="middle">floor, board</text>
+<line class="line" x1="320.0" y1="56.0" x2="557.0" y2="130.0"/>
+<text class="dim" x="320.0" y="215.0" text-anchor="middle">everything the simulator knows is in this tree</text>
+</svg>

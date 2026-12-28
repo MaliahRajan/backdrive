@@ -1,0 +1,3 @@
+step     1 ms, moves  0.025 cm per step: stopped by the board after 6.001 s, 0.25 mm too deep
+step   100 ms, moves  2.500 cm per step: stopped by the board after 6.100 s, 25.00 mm too deep
+step   500 ms, moves 12.500 cm per step: went straight through, now at 1.625 m

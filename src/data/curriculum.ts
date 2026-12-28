@@ -206,7 +206,7 @@ const modules: Omit<Module, 'lessons'>[] = [
       ['imu', 'The IMU', 'One sensor feels gravity, the other turning, and each lies differently.', 'sensor-noise vectors rates-sums'],
       ['range-sensors', 'Distance sensors and lidar', 'Time an echo to measure how far away something is.', 'sensor-noise trigonometry'],
       ['force-touch', 'Force and touch sensing', 'Feel contact through strain, pressure or motor current.', 'sensor-noise force-speed-torque'],
-      ['odometry', 'Wheel and leg odometry', 'Add up your own steps, and drift a little with each one.', 'wheeled-robots encoders'],
+      ['odometry', 'Wheel and leg odometry', 'Add up your own steps, and drift a little with each one.', 'wheeled-robots encoders forward-kinematics sensor-noise'],
     ]],
     ['Filters', [
       ['complementary-filter', 'The complementary filter', 'Trust one sensor for quick changes and the other for the long run.', 'imu rates-sums derivative'],
@@ -217,7 +217,7 @@ const modules: Omit<Module, 'lessons'>[] = [
       ['particle-filter', 'The particle filter', 'Hold many guesses and keep the ones that match the sensors.', 'bayes odometry'],
     ]],
     ['Putting together', [
-      ['sensor-fusion', 'Sensor fusion', 'Each sensor covers what another misses.', 'extended-kalman odometry ros2-topics'],
+      ['sensor-fusion', 'Sensor fusion', 'Each sensor covers what another misses.', 'extended-kalman odometry ros2-topics imu complementary-filter kalman-1d ros2-launch ros2-transforms'],
     ]],
   ] },
   { id: 'planning', name: 'Planning and navigation', tint: '#DFE8D4', line: 'Get from here to there without hitting things.',

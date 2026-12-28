@@ -1,0 +1,290 @@
+---
+full: true
+title: "Controllers in"
+em: "ROS 2"
+summary: "ros2_control puts a standard plug between the program that decides how a joint should move and the hardware that moves it."
+minutes: 45
+parts:
+  - { title: "One plug between control and hardware", goal: "Name the parts of ros2_control and trace one cycle of its loop." }
+  - { title: "Configure, activate, command", goal: "Describe the interfaces, start controllers and read why one was refused." }
+  - { title: "Mock, simulated and real", goal: "Swap the hardware under an unchanged controller, and know what changes." }
+remember:
+  - "A controller reads state interfaces and writes command interfaces. A hardware component does the talking to motors."
+  - "Only one controller at a time may hold a command interface."
+  - "Loaded is not active. An inactive controller moves nothing."
+  - "Mock hardware tests the connections, not the physics."
+recap:
+  - { head: "Parts", points: ["Controller manager", "Controllers", "Hardware components", "State and command interfaces"] }
+  - { head: "Run", points: ["ros2_control block in the description", "YAML for controllers", "spawner", "ros2 control list_controllers"] }
+  - { head: "Care", points: ["Limits", "Update rate", "Stop behaviour", "Stand and power switch"] }
+glossary:
+  - { term: "Controller manager", def: "The ros2_control node that loads controllers and hardware and runs the read, update and write cycle." }
+  - { term: "Hardware component", def: "The plug-in that exchanges data with real or simulated motors and sensors on behalf of ros2_control." }
+  - { term: "Command interface", def: "A named number that a controller writes and the hardware acts on, such as elbow/position." }
+  - { term: "State interface", def: "A named number that the hardware reports and controllers read." }
+  - { term: "Controller", def: "Code that compares what is wanted with what is measured and sets commands, run by the controller manager in each cycle." }
+tryIt:
+  need: ["Python 3 for the three programs, with arm_control.xml beside them", "Optional: Ubuntu with ROS 2 and the ros2_control and ros2_controllers packages"]
+  look: ["In 01_loop.py narrow the limits and see which messages are now held", "In 02_claim.py deactivate nothing and add a fourth controller that asks only for elbow/position"]
+watch:
+  - { title: "Solving the problem EVERY robot has (with ros2_control)", url: "https://www.youtube.com/watch?v=4QKsDf1c4hc", by: "Articulated Robotics", note: "An overview of the framework. It may use an older release, so check names against current documentation." }
+links:
+  - { title: "ros2_control: getting started", url: "https://control.ros.org/rolling/doc/getting_started/getting_started.html", note: "The architecture, the hardware types and the block in the description." }
+  - { title: "ros2_control: controller manager", url: "https://control.ros.org/rolling/doc/ros2_control/controller_manager/doc/userdoc.html", note: "Update rate, command limits and the spawner." }
+  - { title: "ros2_control demos: example 1", url: "https://control.ros.org/rolling/doc/ros2_control_demos/example_1/doc/userdoc.html", note: "A two-joint arm, with the command line tools and switching controllers." }
+  - { title: "ros2_control: mock components", url: "https://control.ros.org/rolling/doc/ros2_control/hardware_interface/doc/mock_components_userdoc.html", note: "Pretend hardware that copies commands to states." }
+  - { title: "gz_ros2_control", url: "https://control.ros.org/rolling/doc/gz_ros2_control/doc/index.html", note: "Running controllers on a robot in Gazebo, and its position gain." }
+  - { title: "forward_command_controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/forward_command_controller/doc/userdoc.html", note: "Its topic and parameters." }
+---
+
+You have a PID loop that holds a joint beautifully. It reads the encoder over one particular cable and sets one particular motor driver, and both of those are written into it. Now you want to try it in [Gazebo](/lessons/gazebo). There is no cable and no driver there. Next month the arm gets different motors. Each time you open the control code and change it, and each time it is a new, untested program.
+
+**ros2_control** splits the program at that join. The code that decides sees only named numbers. The code that talks to motors fills and reads those numbers. The lab is a small model of the part that sits between them, with one elbow joint. Press things in any order, and read what each press did.
+
+<Lab id="mdl-control" title="Try it first: run the elbow" note="A model written for this page, not ros2_control. It moves the joint at once, ignores physics, assumes command limits are enforced and shows one command interface, elbow/position." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The framework has a few parts. A **hardware component** is a plug-in, a piece of code loaded while the program runs, that exchanges data with the motors and sensors. It offers two kinds of named number. A **state interface** is something measured, such as `elbow/position`. A **command interface** is something that can be asked for, also named by joint and quantity.
+
+<Term name="Hardware component">The plug-in that exchanges data with real or simulated motors and sensors on behalf of ros2_control.</Term>
+
+<Term name="Command interface">A named number that a controller writes and the hardware acts on, such as elbow/position.</Term>
+
+The quantity is usually position, velocity or **effort**, meaning torque for a turning joint and force for a sliding one. A servo that takes a wanted angle offers a position command. A motor driver that sets torque offers an effort command.
+
+A **controller** reads states and writes commands. It is where your [PID](/lessons/pid-tuning) lives, or something simpler, or something far cleverer.
+
+<Term name="Controller">Code that compares what is wanted with what is measured and sets commands, run by the controller manager in each cycle.</Term>
+
+The **controller manager** is the node in the middle. It loads the hardware components and controllers, decides who may write what, and runs the loop.
+
+<Term name="Controller manager">The ros2_control node that loads controllers and hardware and runs the read, update and write cycle.</Term>
+
+<Figure n={1} src="ros2-control/layers" alt="Four layers joined by arrows both ways: your nodes, controllers, interfaces and the hardware component." caption="Commands go down and states come up. Controllers never touch a motor directly." />
+
+Each cycle has three steps. **Read** asks every hardware component to fill its state interfaces. **Update** runs every active controller. **Write** hands the commands to the hardware. Then it waits for the next tick. The manager's `update_rate` parameter sets how often, 100 times a second unless changed.
+
+<Walk n={2} src="ros2-control/cycle" caption="One cycle of the controller manager." steps={[
+  { say: 'Read: fresh angles arrive from the hardware.', alt: 'The read box is lit.' },
+  { say: 'Update: controllers compare and decide, using the angles just read.', alt: 'The update box is lit.' },
+  { say: 'Write: the commands go out. Then the cycle waits for its next turn.', alt: 'The write box is lit.' },
+]} />
+
+<Predict q="A message asks for an elbow angle of 3.0 rad, and the description limits the elbow to 2.1 rad. What is written to the motor?">
+
+**2.1, if command limits are enforced.** The controller manager then holds a command inside the limits in the description. Lyrical enforces them by default. Jazzy does not: there you must set `enforce_command_limits: true`, as the YAML file below does, or 3.0 goes to the motor. When it does hold a command, the sender is not told, so compare what you asked with what you read back. Never rely on this with a real arm until you have tested it, with the arm supported and nobody in reach.
+
+</Predict>
+
+The program is the cycle in miniature. Its hardware is pretend: it copies the command straight into the state.
+
+<Run file="ros2-control/01_loop.py" title="Read, update, write" />
+
+Look at cycle 0. The state read is still 0.00 although a target has arrived, because reading happens first. The new command shows up in the state one cycle later, even with perfect hardware. A real motor takes much longer.
+
+<Example k="1.1" title="How stale can it be?" problem="The update rate is 100 Hz. A target arrives just after a cycle has started. Ignoring the motor, how long until a state reading can show its effect?" steps={[{ do: 'Find the period', math: '1 / 100 = 0.01 s' }, { do: 'Wait for the next update', math: 'up to 0.01 s' }, { do: 'Wait for the read after the write', math: 'another 0.01 s' }]} answer="Up to about 20 ms in this simple picture. Messages and the motor add more." />
+
+The cycle must keep time. A controller that sometimes takes too long delays every joint, as in [real-time loops](/lessons/realtime-loops), and a gain tuned at 100 Hz may misbehave at a ragged 40.
+
+<Turn id="ros2-control:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The manager learns what the hardware offers from a `ros2_control` block inside the robot's [description](/lessons/robot-model). For our two-joint arm, using mock hardware:
+
+```xml
+<ros2_control name="ArmSystem" type="system">
+  <hardware>
+    <plugin>mock_components/GenericSystem</plugin>
+  </hardware>
+  <joint name="shoulder">
+    <command_interface name="position">
+      <param name="min">-2.6</param>
+      <param name="max">2.6</param>
+    </command_interface>
+    <state_interface name="position"/>
+  </joint>
+  <joint name="elbow">
+    <command_interface name="position">
+      <param name="min">-2.1</param>
+      <param name="max">2.1</param>
+    </command_interface>
+    <state_interface name="position"/>
+  </joint>
+</ros2_control>
+```
+
+In your setup this block goes inside the `robot` element of `arm.urdf`, and the joint names must match the joints there. A second file, in YAML, says which controllers exist and how each is set up. Save it as `controllers.yaml`.
+
+```yaml
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    enforce_command_limits: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arm_position_controller:
+      type: forward_command_controller/ForwardCommandController
+
+arm_position_controller:
+  ros__parameters:
+    joints: [shoulder, elbow]
+    interface_name: position
+```
+
+The **joint state broadcaster** commands nothing. It reads the states and publishes them on `joint_states`, which `robot_state_publisher` and RViz need. The **forward command controller** passes a list of numbers from its `commands` topic to the command interfaces, one per joint in the order of its `joints` list. It does no planning at all. Other controllers you can install include the **joint trajectory controller**, which moves smoothly through timed [waypoints](/lessons/trajectories) given to it as a goal of an [action](/lessons/ros2-services-actions), and a PID controller.
+
+Installing and starting needs ROS 2 on Linux, or WSL on Windows. None of what follows was run here. The first command installs packages and asks for your password.
+
+```bash
+sudo apt install ros-${ROS_DISTRO}-ros2-control ros-${ROS_DISTRO}-ros2-controllers
+```
+
+A launch file starts the description publisher, the manager, and a **spawner** for each controller, a small program that asks the manager to load, configure and activate it. Each spawner is also given the YAML file with `--param-file`: on Jazzy and later, a controller does not get its settings from the file given to the manager. Save the launch file beside the other two files as `arm_control_launch.py`, and change the paths, which appear in three places.
+
+```python
+from launch import LaunchDescription
+from launch.substitutions import FileContent
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    urdf = FileContent('/home/you/arm/arm.urdf')
+    spawn = [Node(package='controller_manager', executable='spawner',
+                  arguments=[name, '--param-file', '/home/you/arm/controllers.yaml'])
+             for name in ['joint_state_broadcaster', 'arm_position_controller']]
+    return LaunchDescription([
+        Node(package='robot_state_publisher', executable='robot_state_publisher',
+             parameters=[{'robot_description': urdf}]),
+        Node(package='controller_manager', executable='ros2_control_node',
+             parameters=['/home/you/arm/controllers.yaml'], output='screen'),
+        *spawn,
+    ])
+```
+
+The `*` puts the items of the `spawn` list into the outer list. Start it with `ros2 launch ./arm_control_launch.py`. With mock hardware nothing can move. With a driver for real motors, starting it may switch torque on and move the arm, so first support the arm, clear its reach and keep the power switch in your hand’s reach. Then look before you command.
+
+```bash
+ros2 control list_hardware_interfaces
+ros2 control list_controllers
+```
+
+A controller moves through states.
+
+<Walk n={3} src="ros2-control/life" caption="The life of a controller." steps={[
+  { say: 'Loaded and unconfigured: it exists and does nothing.', alt: 'The unconfigured box is lit.' },
+  { say: 'Configured and inactive: its parameters are read. It still commands nothing.', alt: 'The inactive box is lit.' },
+  { say: 'Active: it has claimed its command interfaces and runs in each cycle.', alt: 'The active box is lit.' },
+  { say: 'Deactivated: back to inactive, and the interfaces are free.', alt: 'The inactive box is lit again.' },
+]} />
+
+<Predict q="The forward controller is active. You try to activate the trajectory controller for the same two joints. Do they share, take turns or what?">
+
+**The second is refused.** Two sources writing one command would fight, so an interface can be claimed by one controller only. Switch instead: one command deactivates the first and activates the second.
+
+</Predict>
+
+To have something to switch to, add one line under `controller_manager: ros__parameters:` in `controllers.yaml`:
+
+```yaml
+    arm_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+```
+
+Then add this block at the end of the file:
+
+```yaml
+arm_trajectory_controller:
+  ros__parameters:
+    joints: [shoulder, elbow]
+    command_interfaces: [position]
+    state_interfaces: [position]
+```
+
+Restart the launch file so that the manager reads the new line. The first command below loads the new controller and leaves it inactive. The second makes the switch. On real hardware, take the same precautions as for any command that can move the arm.
+
+```bash
+ros2 run controller_manager spawner arm_trajectory_controller --inactive --param-file /home/you/arm/controllers.yaml
+ros2 control switch_controllers --activate arm_trajectory_controller --deactivate arm_position_controller
+```
+
+The next program reads the block above and applies the claiming rule. The broadcaster needs no command interface, so it never clashes.
+
+<Run file="ros2-control/02_claim.py" title="Who holds which interface" />
+
+The last line shows the other common refusal. The description offers no velocity command, so a velocity controller cannot start, however it is configured. When a spawner fails, read its message and compare it with `list_hardware_interfaces`: a misspelt joint name and a missing interface look the same from the controller's side.
+
+With the broadcaster and the forward controller active, this sends one command. **It moves whatever hardware is loaded.** With a real arm: clamp the base, clear the space it can sweep, start with low speed and torque limits set in the servos (do not count on the software limits alone, which Jazzy leaves off unless you turn them on), and keep the power switch in your hand's reach. Start from a target close to where the arm already is, because a forward controller does not ease into a far one.
+
+```bash
+ros2 topic pub --once /arm_position_controller/commands std_msgs/msg/Float64MultiArray "{data: [0.2, 0.3]}"
+```
+
+<Example k="2.1" title="Diagnose: the message goes nowhere" problem="The command publishes without error, and the arm does not move." steps={[{ do: 'Is the controller active?', math: 'ros2 control list_controllers', why: 'Loaded or inactive is not enough.' }, { do: 'Is the interface claimed?', math: 'ros2 control list_hardware_interfaces' }, { do: 'Is the topic name right and the list the right length?', math: 'ros2 topic info, and two numbers for two joints' }, { do: 'Is the target where the arm already is, or beyond a limit?', math: 'ros2 topic echo /joint_states' }]} answer="Active, claimed, topic and data, then limits. Only after that suspect the motors." />
+
+<Turn id="ros2-control:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The point of the plug is that you can change what is behind it. Only the `hardware` entry of the block needs to differ.
+
+<Walk n={4} src="ros2-control/swap" caption="One controller, three kinds of hardware." steps={[
+  { say: 'Mock components copy commands to states. No physics, no risk: a test of names, files and connections.', alt: 'The controller points to mock.' },
+  { say: 'Gazebo moves simulated joints, with the physics of the world.', alt: 'The controller points to Gazebo.' },
+  { say: 'A driver for your motors: from a manufacturer, the community, or written by you in C++.', alt: 'The controller points to the real driver.' },
+]} />
+
+What follows shows only the lines that change for Gazebo. It is not a complete set-up, and the gz_ros2_control page linked below has a full launch file. Install the package with `sudo apt install ros-${ROS_DISTRO}-gz-ros2-control`, which changes your system and asks for your password. You still need `robot_state_publisher`, the arm created in the world with the mount and base mass from [the Gazebo lesson](/lessons/gazebo), and both spawners with `--param-file`. In the `ros2_control` block the plugin line becomes `gz_ros2_control/GazeboSimSystem`. The description also gets a Gazebo plug-in that starts a controller manager inside the simulator, so you no longer start `ros2_control_node` yourself:
+
+```xml
+<gazebo>
+  <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+    <parameters>/home/you/arm/controllers.yaml</parameters>
+  </plugin>
+</gazebo>
+```
+
+Bridge `/clock` and set `use_sim_time`, as before. Keep the simulator's step no longer than the controller's period, and best a whole fraction of it, or the loop runs slower than you asked.
+
+A position command in Gazebo is not applied as a jump. The plug-in turns it into a joint speed: speed = gain × error × update rate. The gain, `position_proportional_gain`, is 0.1 unless you change it. Over one update period the joint therefore covers that fraction of the remaining error.
+
+<Run file="ros2-control/03_gain.py" title="Four values of the gain" />
+
+<Figure n={5} src="ros2-control/gain" alt="Angle against controller updates: gain 0.1 creeps upwards, gain 1.0 arrives in one update, gain 1.5 overshoots and settles." caption="An ideal joint following the formula. Real simulated joints also meet gravity, limits and contacts." />
+
+<Predict q="The gain is 0.1 and the rate 100 Hz. Is the simulated joint at its target after a tenth of a second?">
+
+No, it is about **65%** of the way there. Each update removes a tenth of what is left. The documentation gives a time constant of 1 / (gain × rate), 0.1 s here, the time to cover roughly two thirds. It says a gain above 1 oscillates and above 2 is unstable, as the last two lines show.
+
+</Predict>
+
+<Example k="3.1" title="Choose the gain" problem="You want a time constant of 0.02 s in Gazebo at 100 Hz. What gain, and is it safe from oscillation?" steps={[{ do: 'Rearrange T = 1 / (gain × rate)', math: 'gain = 1 / (T × rate)' }, { do: 'Put in the numbers', math: '1 / (0.02 × 100) = 0.5' }, { do: 'Compare with 1', math: '0.5 is below 1' }]} answer="0.5, with no oscillation from this law. It says nothing about how your real servo responds." />
+
+That last sentence matters. This gain describes the simulator's stand-in for a servo. The real one has its own loop, delay and torque limit, and what you tune in one place does not carry to the other without a test.
+
+Moving to hardware, change one thing at a time, and ask what happens when things go quiet. The forward command controller's documented parameters include no timeout, so plan for the last command to stay in force, and test that with the arm supported. A position target that stays is often what an arm needs. A velocity command that stays is a robot that keeps going. The differential drive controller for wheeled robots has a `cmd_vel_timeout`, 0.5 s by default, after which an old speed command is treated as stale.
+
+A short checklist for the first run on an arm:
+
+- Run the whole launch on mock hardware first and read every warning.
+- Check that the reported angles match the arm when you move it by hand with torque off, including direction and zero.
+- Know what the driver does on activation: it may switch torque on, and the arm may move to an old target. Support it.
+- Set limits in the description and in the servos.
+- Have the power switch beside you, and keep everyone out of reach.
+
+A software limit is a help, not a safety system. A fault in the program that enforces it, or in the units it assumes, leaves nothing in the way. A switch that cuts motor power does not depend on any of this, as in [fuses, switches and emergency stops](/lessons/power-safety).
+
+<Turn id="ros2-control:t3" />
+
+</Part>
+
+<Meet interview="“What does ros2_control give you?” Say that controllers talk to named command and state interfaces, hardware components implement those, and the controller manager runs the loop and prevents two controllers from claiming one command. So the same controller runs on mock, simulated and real hardware." job="Before adding motion planning on top, keep a small test that launches on mock hardware and checks that both controllers become active. It catches renamed joints early.">
+
+Writing a hardware component for your own motors means writing a C++ class that the manager can load, with functions for starting, stopping, reading and writing. Look for an existing one for your servos first. Whatever you use, find out what its stop and error paths do before you trust the arm near anything.
+
+</Meet>

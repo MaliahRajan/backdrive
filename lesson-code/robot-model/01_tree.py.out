@@ -1,0 +1,7 @@
+robot: two_link_arm
+links: 4  joints: 3
+root link: ['base_link']
+base_link
+  shoulder (revolute) at 0 0 0.05 -> upper_arm
+    elbow (revolute) at 0.20 0 0 -> forearm
+      wrist (fixed) at 0.15 0 0 -> hand

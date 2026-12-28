@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="40.0" y1="280.0" x2="600.0" y2="280.0"/>
+<line class="accent" x1="230.0" y1="280.0" x2="403.2" y2="180.0"/>
+<line class="line dash" x1="403.2" y1="180.0" x2="481.1" y2="135.0"/>
+<circle class="box" cx="230.0" cy="280.0" r="7"/>
+<circle class="box" cx="403.2" cy="180.0" r="6"/>
+<text class="dim" x="320.0" y="328.0" text-anchor="middle">elbow turns 60 more: the heading is now 90</text>
+</svg>

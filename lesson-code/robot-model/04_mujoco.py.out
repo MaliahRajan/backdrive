@@ -1,0 +1,5 @@
+bodies: ['world', 'upper_arm', 'forearm']
+joint shoulder  range -2.60 to +2.60 rad
+joint elbow     range -2.10 to +2.10 rad
+total mass: 0.28 kg
+tip at 30, 60: x=0.1732 y=0.2500 z=0.05

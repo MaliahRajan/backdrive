@@ -1,0 +1,7 @@
+world: wall_world
+step: 1 ms, so 1000 steps for each simulated second
+system: Physics
+system: UserCommands
+system: SceneBroadcaster
+model: floor  static, collision shapes: 1, pose: 0 0 0 0 0 0
+model: board  static, collision shapes: 1, pose: 1.525 0 0.2 0 0 0

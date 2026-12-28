@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="50.0" y="20" width="168.0" height="56" rx="8"/>
+<text x="134.0" y="48.0" text-anchor="middle">unconfigured</text>
+<text class="dim" x="134.0" y="65.0" text-anchor="middle">loaded</text>
+<rect class="box" x="236.0" y="20" width="168.0" height="56" rx="8"/>
+<text x="320.0" y="48.0" text-anchor="middle">inactive</text>
+<text class="dim" x="320.0" y="65.0" text-anchor="middle">ready</text>
+<line class="line" x1="220.0" y1="48.0" x2="234.0" y2="48.0"/>
+<path class="line" d="M229.6 50.4 L234.0 48.0 L229.6 45.6"/>
+<rect class="soft" x="422.0" y="20" width="168.0" height="56" rx="8"/>
+<text x="506.0" y="48.0" text-anchor="middle">active</text>
+<text class="dim" x="506.0" y="65.0" text-anchor="middle">running</text>
+<line class="line" x1="406.0" y1="48.0" x2="420.0" y2="48.0"/>
+<path class="line" d="M415.6 50.4 L420.0 48.0 L415.6 45.6"/>
+<text class="dim" x="320.0" y="120.0" text-anchor="middle">active: claims its interfaces and runs every cycle</text>
+</svg>

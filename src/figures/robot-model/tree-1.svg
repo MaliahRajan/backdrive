@@ -1,0 +1,5 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="8" y="40" width="100" height="46" rx="8"/>
+<text x="58.0" y="63.0" text-anchor="middle">base_link</text>
+<text class="dim" x="58.0" y="80.0" text-anchor="middle">link</text>
+</svg>

@@ -1,0 +1,7 @@
+hardware: mock_components/GenericSystem
+command interfaces: ['shoulder/position', 'elbow/position']
+state interfaces:   ['shoulder/position', 'elbow/position']
+joint_state_broadcaster: active, claims 0 command interfaces
+arm_position_controller: active, claims 2 command interfaces
+arm_trajectory_controller: refused, shoulder/position belongs to arm_position_controller
+arm_velocity_controller: refused, the hardware has no shoulder/velocity

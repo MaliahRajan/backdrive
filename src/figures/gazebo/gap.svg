@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="60" y="14" width="220" height="36" rx="8"/>
+<text x="170.0" y="36.0" text-anchor="middle">in the file</text>
+<rect class="soft" x="360" y="14" width="220" height="36" rx="8"/>
+<text x="470.0" y="36.0" text-anchor="middle">on the bench</text>
+<rect class="box" x="60" y="60" width="220" height="36" rx="8"/>
+<text x="170.0" y="82.0" text-anchor="middle">even floor</text>
+<rect class="box" x="360" y="60" width="220" height="36" rx="8"/>
+<text x="470.0" y="82.0" text-anchor="middle">rugs and cables</text>
+<line class="line" x1="282.0" y1="78.0" x2="358.0" y2="78.0"/>
+<path class="line" d="M351.0 81.8 L358.0 78.0 L351.0 74.2"/>
+<rect class="box" x="60" y="106" width="220" height="36" rx="8"/>
+<text x="170.0" y="128.0" text-anchor="middle">ideal motor</text>
+<rect class="box" x="360" y="106" width="220" height="36" rx="8"/>
+<text x="470.0" y="128.0" text-anchor="middle">lag and limits</text>
+<line class="line" x1="282.0" y1="124.0" x2="358.0" y2="124.0"/>
+<path class="line" d="M351.0 127.8 L358.0 124.0 L351.0 120.2"/>
+<rect class="box" x="60" y="152" width="220" height="36" rx="8"/>
+<text x="170.0" y="174.0" text-anchor="middle">clean reading</text>
+<rect class="box" x="360" y="152" width="220" height="36" rx="8"/>
+<text x="470.0" y="174.0" text-anchor="middle">noise and glare</text>
+<line class="line" x1="282.0" y1="170.0" x2="358.0" y2="170.0"/>
+<path class="line" d="M351.0 173.8 L358.0 170.0 L351.0 166.2"/>
+</svg>

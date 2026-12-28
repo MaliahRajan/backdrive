@@ -28,7 +28,8 @@ for step, shown in enumerate([0, 1, 9, 10], 1):
             f.text(x + 25, 152, names[i], "dim")
     if shown:
         f.line(80, 40, 80, 88, "accent")
-    wave(f, 80, 40, 88, bits[:shown], 50)
+    if shown:
+        wave(f, 80, 40, 88, bits[:shown], 50)
     f.path([(30, 40), (80, 40)], "accent")
     if shown == 0:
         f.path([(80, 40), (600, 40)], "accent")

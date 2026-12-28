@@ -1,0 +1,185 @@
+---
+full: true
+title: "Choosing a"
+em: "robot computer"
+summary: "A microcontroller keeps time, a small computer thinks big. Choose by the job, and often use one of each."
+minutes: 35
+parts:
+  - { title: "Two kinds of computer", goal: "Tell a microcontroller from a single-board computer and say what each runs." }
+  - { title: "Keeping time", goal: "Explain why a busy computer is sometimes late, and why that matters to a robot." }
+  - { title: "Choosing", goal: "Match each of a robot's jobs to a computer, and check the power it costs." }
+remember:
+  - "A microcontroller runs one stored program and can act at very regular times."
+  - "A single-board computer runs an operating system, many programs and heavy work such as cameras."
+  - "An ordinary operating system can make your program wait, without warning."
+  - "Many robots use both and join them with a few wires."
+recap:
+  - { head: "Microcontroller", points: ["One program, starts at power on", "Little memory", "Regular timing"] }
+  - { head: "Single-board computer", points: ["Operating system and many programs", "Cameras, networks, large programs", "Needs far more power"] }
+  - { head: "Choosing", points: ["List the jobs and how late each may be", "Check pins, memory, software and power"] }
+glossary:
+  - { term: "Microcontroller", def: "A small chip with a processor, memory and pins, which runs one program that you load onto it." }
+  - { term: "Single-board computer", def: "A whole computer on one circuit board, running an operating system." }
+  - { term: "Operating system", def: "The program that runs underneath your own, sharing the processor and memory between programs." }
+  - { term: "Jitter", def: "The variation in when something that should happen at regular times really happens." }
+  - { term: "Firmware", def: "The program stored on a microcontroller that runs as soon as it is powered." }
+tryIt:
+  need: ["Python 3, no extra packages (the Python from zero lesson says how to install it)", "The two programs shown on this page"]
+  look: ["In the first program change the period from 2.0 to 10.0 and compare the missed loops", "In the second, add your own board with its current in amps"]
+watch:
+  - { title: "Arduino vs. Raspberry Pi - Electronics with Becky Stern | DigiKey", url: "https://www.youtube.com/watch?v=XLr80pUsoEA", by: "DigiKey", note: "Two well-known boards, one of each kind, side by side." }
+links:
+  - { title: "Python: the time module", url: "https://docs.python.org/3/library/time.html", note: "Read time.sleep: it may pause for longer than you asked, because of other activity." }
+  - { title: "ROS 2: understanding real-time programming", url: "https://docs.ros.org/en/jazzy/Tutorials/Demos/Real-Time-Programming.html", note: "Deadlines and jitter, and why ordinary Linux may not meet them." }
+  - { title: "Arduino: pinMode reference", url: "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/", note: "Includes a short microcontroller program with its set-up and loop." }
+  - { title: "University Physics: electrical energy and power", url: "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power", note: "Power as voltage times current, used for the power budget." }
+---
+
+Your wheeled robot needs to do two quite different things. It has to nudge its motors hundreds of times a second, without fail, so that it drives straight. It also has to look through a camera and find a ball, which takes a great deal of calculation. One computer is rarely good at both.
+
+Nothing here was built or tried by the author. The timings in the lab are made up to show the pattern, and are not measurements of any product. Try them first.
+
+<Lab id="sig-jitter" title="Try it first: stay on time" note="A made-up model. Each run imitates 1000 loops. It is not a benchmark of any computer." />
+
+Try the small computer while it is busy, then the microcontroller on the same job, then on the picture job. The busy small computer misses some turns, the microcontroller misses none with the motors, and it fails completely with the picture. Then give the picture job to the quiet small computer and lengthen the period to 100 ms: it keeps up, and the microcontroller still cannot. This lesson explains why.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **computer** here means anything that runs a program: it has a **processor** that carries out the instructions and **memory** that holds them and the values they work on. Robots use two main kinds.
+
+A **microcontroller** is a single small chip with the processor, a little memory and a set of **pins**, the metal connections through which it reads sensors and switches things. You write a program on your own computer and copy it onto the chip. When power arrives, that program runs, and nothing else does.
+
+<Term name="Microcontroller">A small chip with a processor, memory and pins, which runs one program that you load onto it.</Term>
+
+The program stored on it is its **firmware**. It typically sets things up once and then repeats one loop for as long as it has power. Arduino programs are written in exactly that shape, with a part called setup and a part called loop.
+
+<Term name="Firmware">The program stored on a microcontroller that runs as soon as it is powered.</Term>
+
+<Walk n={1} src="robot-computers/program" caption="The life of a microcontroller program." steps={[
+  { say: 'Power on. The stored program starts, with no waiting for anything else to load.', alt: 'A chain of start, set up and loop with start lit.' },
+  { say: 'It sets up its pins once.', alt: 'The set up box is lit.' },
+  { say: 'It reads a sensor, decides and drives the motor.', alt: 'The loop box is lit.' },
+  { say: 'Then it goes round again. There is nowhere else to go.', alt: 'The loop box is lit with an arrow back to itself.' },
+]} />
+
+A **single-board computer** is a complete computer on one board, such as a Raspberry Pi. It has far more memory, stores files, connects to networks and cameras, and runs an **operating system**, often Linux, which you met in the shell lesson.
+
+<Term name="Single-board computer">A whole computer on one circuit board, running an operating system.</Term>
+
+To get a feel for the gap, look at two products from one maker. Raspberry Pi's documentation gives its RP2040 microcontroller a clock of up to 133 MHz, meaning up to 133 million clock ticks a second, and 264 kB of memory. A single-board computer is usually measured in gigabytes, thousands of times more.
+
+<Figure n={2} src="robot-computers/kinds" alt="Two stacks side by side. A microcontroller: your program, then processor and memory, then pins. A single-board computer: your programs, then an operating system, then processor, memory and pins." caption="The difference is the layer in the middle." />
+
+<Predict q="You unplug each of the two computers by pulling out its power lead, then power it again. Which is more likely to be harmed by this?">
+
+The **single-board computer**. It may be in the middle of writing files to its storage, and cutting power then can damage them, so shut it down properly. A microcontroller simply starts its program again.
+
+</Predict>
+
+Neither kind is better. A microcontroller is cheap, starts at once, uses little power and does what you wrote when you wrote it. A single-board computer lets you use Python with large libraries, handle pictures and talk over Wi-Fi.
+
+Some boards sold for robots add a **graphics processor**, a part that does many similar sums at once, which suits neural networks, large programs that learn from examples. They cost more and use more power, so add one only when a job needs it.
+
+<Example k="1.1" title="Sorting four jobs" problem="Which kind fits each: reading a wheel sensor thousands of times a second, finding a face in a camera picture, serving a web page, and cutting the motors if no command arrives for half a second?" steps={[{ do: 'Ask what must never be late', why: 'The wheel sensor and the motor cut-off. Those suit a microcontroller.' }, { do: 'Ask what needs memory and libraries', why: 'The camera and the web page. Those suit a single-board computer.' }]} answer="Microcontroller: the wheel sensor and the cut-off. Single-board computer: the face and the web page." />
+
+<Turn id="robot-computers:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+An operating system shares the processor among many programs by letting each run for a short turn. It does this so quickly that they seem to run together. The catch is that your program does not decide when its turn comes.
+
+<Term name="Operating system">The program that runs underneath your own, sharing the processor and memory between programs.</Term>
+
+Suppose your motor loop should run every 2 ms. Usually it does. Now and then the system is busy writing a file or handling the network, and your loop waits.
+
+<Walk n={3} src="robot-computers/late" caption="One loop made late by other work. The times are an illustration." steps={[
+  { say: 'The first loop is due at 0 ms and starts on time.', alt: 'A timeline with due marks at 0, 2, 4 and 6 milliseconds and one block at 0.' },
+  { say: 'The second is due at 2 ms and also starts on time.', alt: 'A second block at 2 milliseconds.' },
+  { say: 'Other work takes the processor just before 4 ms.', alt: 'A large block labelled other work covers the 4 millisecond mark.' },
+  { say: 'The third loop can only start at 5.8 ms, 1.8 ms after it was due.', alt: 'The third block starts after the other work, near 6 milliseconds.' },
+]} />
+
+The Python documentation says this plainly about its `time.sleep` function: the pause "may be longer than requested by an arbitrary amount, because of the scheduling of other activity in the system".
+
+The variation in when regular things really happen is **jitter**. A deadline, as in the lesson on C++ for robots, is the time by which something must have happened. Here, a loop’s work must be finished by the time the next loop is due.
+
+<Term name="Jitter">The variation in when something that should happen at regular times really happens.</Term>
+
+<Predict q="A loop on a small computer runs on time 999 times out of 1000, and once starts 20 ms late. If you report only the average lateness, will the problem show?">
+
+**Hardly.** One delay of 20 ms spread over 1000 loops adds 0.02 ms to the average. For deadlines, look at the **worst** case.
+
+</Predict>
+
+<Run file="robot-computers/01_loops.py" title="The lab's model, at 2 ms" />
+
+<Figure n={4} src="robot-computers/lates" alt="One thousand loops plotted against how late each started: most are near zero, with scattered tall spikes up to 20 milliseconds." caption="The busy small computer in the model. Most loops are fine; the spikes are what matter." />
+
+The program invents its lateness from a fixed rule, so that it prints the same thing each time. A real computer does not. What carries over is the shape: a small typical delay with rare, much larger ones, which tend to get worse under load.
+
+Does a late loop matter? It depends on what the loop does. A picture that arrives 20 ms late hardly changes where a slow robot goes. A balancing robot that is not corrected for 20 ms may have tipped further than it can recover from. A motor left running blind travels on: at 0.5 m/s, 20 ms is 1 cm.
+
+The ROS 2 documentation, about the widely used robot software framework you will meet later, shows a demonstration loop run every millisecond. It says that on ordinary Linux, without the **real-time** kernel changes called RT_PREEMPT, you probably will not meet its timing goal. The kernel is the core of the operating system, and real-time means built so that the longest delay is bounded. So a single-board computer **can** be made much more regular, but that takes set-up, care in the program and testing under load.
+
+A microcontroller has no other programs to wait for. It is not automatically perfect: your own code can be slow, and interrupts (hardware signals that pause the program to run a short piece of code) take time. But you can see everything that might delay it, because you wrote it or chose it.
+
+<Example k="2.1" title="Is this loop late?" problem="A loop must run every 5 ms and its work takes 1 ms. On one run the system starts it 6 ms late. Does it meet its deadline?" steps={[{ do: 'Find when it finishes, after it was due', math: '6 + 1 = 7 ms' }, { do: 'Compare with the period', math: '7 ms > 5 ms' }]} answer="No. It finishes 2 ms after the next loop was already due." />
+
+<Turn id="robot-computers:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Choose a computer by listing jobs, not by comparing speeds. For each job write down how often it runs, how late it may be, and what it needs.
+
+| Question | Why it matters |
+| --- | --- |
+| How late may it be? | Short, strict deadlines point to a microcontroller |
+| Does it use a camera or large libraries? | Points to a single-board computer |
+| What must it connect to? | Count the pins, ports and their voltages |
+| Which software runs on it? | A library may exist for one board only |
+| What power can the battery give? | A bigger computer shortens the run time |
+
+Very often the answer is **both**. The single-board computer does the thinking and sends short orders, such as two wheel speeds. The microcontroller carries them out on time, and stops the motors itself if orders stop coming.
+
+<Walk n={5} src="robot-computers/split" caption="Two computers sharing the work." steps={[
+  { say: 'The camera feeds the small computer.', alt: 'A chain of small computer, wires, microcontroller and motor driver with the small computer lit.' },
+  { say: 'The small computer finds the ball and chooses wheel speeds.', alt: 'The small computer is still lit.' },
+  { say: 'Only two numbers cross the wires.', alt: 'The wires box is lit.' },
+  { say: 'The microcontroller drives the motors on a steady beat, even if the next order is late.', alt: 'The microcontroller box is lit.' },
+]} />
+
+The price of two computers is two programs, a link between them that can fail, and more wiring. A robot with no camera and simple behaviour may need only a microcontroller. A robot whose motors have their own control chips may manage with only a single-board computer, because the strict timing is done inside each motor. That is a design choice, not a rule.
+
+<Predict q="A robot's small computer sends the microcontroller new wheel speeds, then crashes. What do the wheels do?">
+
+Unless the microcontroller was told otherwise, they **keep turning** at the last speeds. That is why it should stop the motors itself when no fresh order has arrived for a short, chosen time.
+
+</Predict>
+
+Do not forget the battery. Raspberry Pi's documentation lists a typical current for a bare board at 5 V while active: 0.35 A for the Zero 2 W, 0.6 A for the 4 Model B and 0.8 A for the 5. It recommends supplies that can give much more, 2 A, 3 A and 5 A, because of added devices and peaks.
+
+<Run file="robot-computers/02_budget.py" title="What the board alone costs" />
+
+<Figure n={6} src="robot-computers/power" alt="Bars to scale of battery power: 2.06 watts for the Zero 2 W, 3.53 for the 4 Model B and 4.71 for the 5." caption="Bare boards only, through the example 85% regulator. Cameras and other devices add to these." />
+
+<Example k="3.1" title="Sizing the supply" problem="You choose a Raspberry Pi 4 and plan a regulator for it. Its bare board typically takes 0.6 A, and the recommended supply is 3 A. Which do you use?" steps={[{ do: 'For run time, use typical current plus your devices', math: '5 × 0.6 = 3 W for the bare board' }, { do: 'For choosing the regulator, use the recommended figure', math: '5 V at 3 A = 15 W', why: 'A regulator sized for the typical current would give up at the first peak, and the board could reset.' }]} answer="Budget energy with the typical figure and size the regulator for the recommended one." />
+
+Raspberry Pi's documentation asks for 5.1 V, slightly above the round 5 V we have used in our sums. Read the figure for your own board before choosing a regulator.
+
+Check the voltage of the pins too. Many boards use 3.3 V on their pins although they are powered from 5 V, and a 5 V signal can damage them. The next lesson deals with pins.
+
+<Turn id="robot-computers:t3" />
+
+</Part>
+
+<Meet interview="“Would you run a motor control loop on a Raspberry Pi?” Give the trade: possible for slow loops, or with a real-time kernel and careful testing, but the usual answer is a microcontroller for the fast loop and the Pi for planning. Mention the worst-case delay, not the average." job="Make the motors stop by themselves if orders stop arriving. Test it: with the wheels lifted off the table, unplug the link between the two computers and check that the wheels stop.">
+
+Before buying, read the pages for the exact board: how many pins it has, at what voltage, which software its maker supports and how it is powered. A board that nobody around you uses can cost weeks, because every problem is then yours alone to solve. Prefer one with clear documentation over one with the biggest numbers, and start with the smallest that does the job.
+
+Later lessons write programs for both kinds. The question to carry with you is how late each job may be.
+
+</Meet>

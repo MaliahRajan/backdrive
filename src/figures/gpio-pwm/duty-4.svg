@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<path class="accent" d="M60.0 130.0 L60.0 130.0 L60.0 40.0 L177.0 40.0 L177.0 130.0 L190.0 130.0 L190.0 40.0 L307.0 40.0 L307.0 130.0 L320.0 130.0 L320.0 40.0 L437.0 40.0 L437.0 130.0 L450.0 130.0 L450.0 40.0 L567.0 40.0 L567.0 130.0 L580.0 130.0"/>
+<line class="line dash" x1="60.0" y1="49.0" x2="580.0" y2="49.0"/>
+<text class="dim" x="52.0" y="44.0" text-anchor="end">3.3 V</text>
+<text class="dim" x="52.0" y="134.0" text-anchor="end">0 V</text>
+<text class="dim" x="320.0" y="166.0" text-anchor="middle">on 90% of each period: average 2.97 V (dashed)</text>
+</svg>

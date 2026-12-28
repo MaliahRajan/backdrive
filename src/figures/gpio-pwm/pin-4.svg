@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20" y="40" width="150" height="70" rx="8"/>
+<text x="95.0" y="75.0" text-anchor="middle">pin</text>
+<text class="dim" x="95.0" y="92.0" text-anchor="middle">low: 0 V</text>
+<line class="line" x1="170.0" y1="60.0" x2="250.0" y2="60.0"/>
+<rect class="box" x="250" y="44" width="110" height="32" rx="8"/>
+<text x="305.0" y="64.0" text-anchor="middle">resistor</text>
+<line class="line" x1="360.0" y1="60.0" x2="440.0" y2="60.0"/>
+<circle class="box" cx="465.0" cy="60.0" r="25"/>
+<text x="465.0" y="64.0" text-anchor="middle">LED</text>
+<path class="line" d="M490.0 60.0 L580.0 60.0 L580.0 140.0"/>
+<path class="line" d="M95.0 110.0 L95.0 140.0 L580.0 140.0"/>
+<text class="dim" x="338.0" y="132.0" text-anchor="middle">ground</text>
+<text class="dim" x="320.0" y="176.0" text-anchor="middle">write low again and the light goes out</text>
+</svg>

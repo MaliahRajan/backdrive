@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="26.0" text-anchor="start">1 A out at 5 V: power taken from the battery</text>
+<text x="20.0" y="72.0" text-anchor="start">linear</text>
+<rect class="soft" x="130" y="50" width="180" height="34" rx="3"/>
+<text x="220.0" y="72.0" text-anchor="middle">5.00 W used</text>
+<rect class="box" x="310" y="50" width="219.6" height="34" rx="3"/>
+<text class="t-accent" x="537.6" y="72.0" text-anchor="start">6.10 W heat</text>
+<text x="20.0" y="132.0" text-anchor="start">switching</text>
+<rect class="soft" x="130" y="110" width="180" height="34" rx="3"/>
+<text x="220.0" y="132.0" text-anchor="middle">5.00 W used</text>
+<rect class="box" x="310" y="110" width="31.764705882352956" height="34" rx="3"/>
+<text class="t-accent" x="349.8" y="132.0" text-anchor="start">0.88 W heat</text>
+<text class="dim" x="130.0" y="176.0" text-anchor="start">bars to scale; switching efficiency of 85% is an example</text>
+</svg>

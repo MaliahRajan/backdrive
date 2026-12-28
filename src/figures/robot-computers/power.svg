@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="24.0" text-anchor="start">power from the battery, bare board, 85% regulator</text>
+<text x="20.0" y="64.0" text-anchor="start">Pi Zero 2 W</text>
+<rect class="soft" x="150" y="44" width="164.7058823529412" height="30" rx="3"/>
+<text class="t-accent" x="322.7" y="64.0" text-anchor="start">2.06 W</text>
+<text x="20.0" y="108.0" text-anchor="start">Pi 4 Model B</text>
+<rect class="soft" x="150" y="88" width="282.3529411764706" height="30" rx="3"/>
+<text class="t-accent" x="440.4" y="108.0" text-anchor="start">3.53 W</text>
+<text x="20.0" y="152.0" text-anchor="start">Pi 5</text>
+<rect class="soft" x="150" y="132" width="376.47058823529414" height="30" rx="3"/>
+<text class="t-accent" x="534.5" y="152.0" text-anchor="start">4.71 W</text>
+</svg>

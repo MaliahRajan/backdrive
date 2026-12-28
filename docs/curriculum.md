@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 57 of 173 lessons pass · 7 short drafts · 0 failing · 109 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 61 of 173 lessons pass · 7 short drafts · 0 failing · 105 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -52,11 +52,11 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 |---|---|---|---|
 | 1 | Voltage and current | `voltage-current` | passes |
 | 2 | Power and batteries | `power-batteries` | passes |
-| 3 | Regulators | `regulators` | not started |
+| 3 | Regulators | `regulators` | passes |
 | 4 | Fuses, switches and emergency stops | `power-safety` | passes |
-| 5 | Choosing a robot computer | `robot-computers` | not started |
-| 6 | GPIO and PWM | `gpio-pwm` | not started |
-| 7 | Analogue signals and sampling | `analogue-signals` | not started |
+| 5 | Choosing a robot computer | `robot-computers` | passes |
+| 6 | GPIO and PWM | `gpio-pwm` | passes |
+| 7 | Analogue signals and sampling | `analogue-signals` | passes |
 | 8 | I2C, SPI and UART | `serial-buses` | not started |
 | 9 | CAN and RS-485 | `can-rs485` | not started |
 | 10 | Board design with KiCad | `kicad` | short draft |

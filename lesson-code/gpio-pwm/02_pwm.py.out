@@ -1,0 +1,6 @@
+one period is 2.00 ms
+  0%: on 0.00 ms, average 0.00 V, value 0
+ 25%: on 0.50 ms, average 0.82 V, value 64
+ 50%: on 1.00 ms, average 1.65 V, value 128
+ 75%: on 1.50 ms, average 2.48 V, value 191
+100%: on 2.00 ms, average 3.30 V, value 255

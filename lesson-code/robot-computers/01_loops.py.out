@@ -1,0 +1,4 @@
+computer          other work   worst late   missed of 1000 (every 2 ms)
+microcontroller   quiet         0.01 ms       0
+small computer    quiet         2.75 ms       2
+small computer    busy         19.82 ms      43

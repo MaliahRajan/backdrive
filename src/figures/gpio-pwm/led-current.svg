@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="232.7" x2="624.0" y2="232.7"/>
+<text class="dim" x="48.0" y="236.7" text-anchor="end">10</text>
+<line class="axis" x1="56.0" y1="189.3" x2="624.0" y2="189.3"/>
+<text class="dim" x="48.0" y="193.3" text-anchor="end">20</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">30</text>
+<line class="axis" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<text class="dim" x="48.0" y="106.7" text-anchor="end">40</text>
+<line class="axis" x1="56.0" y1="59.3" x2="624.0" y2="59.3"/>
+<text class="dim" x="48.0" y="63.3" text-anchor="end">50</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">60</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="150.7" y="294.0" text-anchor="middle">100</text>
+<text class="dim" x="245.3" y="294.0" text-anchor="middle">200</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">300</text>
+<text class="dim" x="434.7" y="294.0" text-anchor="middle">400</text>
+<text class="dim" x="529.3" y="294.0" text-anchor="middle">500</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">600</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">resistor (ohms)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">current (mA)</text>
+<path class="accent" d="M56.0 50.7 L65.5 115.0 L74.9 150.8 L84.4 173.6 L93.9 189.3 L103.3 200.9 L112.8 209.7 L122.3 216.7 L131.7 222.3 L141.2 227.0 L150.7 230.9 L160.1 234.3 L169.6 237.1 L179.1 239.7 L188.5 241.9 L198.0 243.8 L207.5 245.5 L216.9 247.1 L226.4 248.5 L235.9 249.8 L245.3 251.0 L254.8 252.0 L264.3 253.0 L273.7 253.9 L283.2 254.7 L292.7 255.5 L302.1 256.2 L311.6 256.9 L321.1 257.5 L330.5 258.1 L340.0 258.7 L349.5 259.2 L358.9 259.7 L368.4 260.1 L377.9 260.6 L387.3 261.0 L396.8 261.4 L406.3 261.7 L415.7 262.1 L425.2 262.4 L434.7 262.7 L444.1 263.0 L453.6 263.3 L463.1 263.6 L472.5 263.9 L482.0 264.1 L491.5 264.4 L500.9 264.6 L510.4 264.8 L519.9 265.1 L529.3 265.3 L538.8 265.5 L548.3 265.7 L557.7 265.8 L567.2 266.0 L576.7 266.2 L586.1 266.4 L595.6 266.5 L605.1 266.7 L614.5 266.8 L624.0 267.0"/>
+<line class="line dash" x1="56.0" y1="206.7" x2="624.0" y2="206.7"/>
+<text class="dim" x="624.0" y="198.0" text-anchor="end">16 mA pin limit</text>
+</svg>

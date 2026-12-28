@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="30" y="90" width="140" height="56" rx="8"/>
+<text x="100.0" y="118.0" text-anchor="middle">battery +</text>
+<text class="dim" x="100.0" y="135.0" text-anchor="middle">up to 12.6 V</text>
+<line class="line" x1="170.0" y1="118.0" x2="230.0" y2="118.0"/>
+<rect class="box" x="230" y="100" width="120" height="36" rx="8"/>
+<text x="290.0" y="122.0" text-anchor="middle">100 kΩ</text>
+<line class="line" x1="350.0" y1="118.0" x2="490.0" y2="118.0"/>
+<circle class="fill-ink" cx="400.0" cy="118.0" r="4"/>
+<rect class="soft" x="490" y="90" width="140" height="56" rx="8"/>
+<text x="560.0" y="118.0" text-anchor="middle">analogue pin</text>
+<text class="dim" x="560.0" y="135.0" text-anchor="middle">up to 2.68 V</text>
+<line class="line" x1="400.0" y1="118.0" x2="400.0" y2="146.0"/>
+<rect class="box" x="340" y="146" width="120" height="36" rx="8"/>
+<text x="400.0" y="168.0" text-anchor="middle">27 kΩ</text>
+<line class="line" x1="400.0" y1="182.0" x2="400.0" y2="206.0"/>
+<line class="line" x1="370.0" y1="206.0" x2="430.0" y2="206.0"/>
+<text class="dim" x="400.0" y="228.0" text-anchor="middle">ground, shared with battery minus</text>
+</svg>

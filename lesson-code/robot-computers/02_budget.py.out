@@ -1,0 +1,4 @@
+board        from battery   hours for the board alone
+Pi Zero 2 W   2.06 W         9.5
+Pi 4 Model B  3.53 W         5.5
+Pi 5          4.71 W         4.2

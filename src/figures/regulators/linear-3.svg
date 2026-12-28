@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 130" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="20.0" y="16" width="188.0" height="56" rx="8"/>
+<text x="114.0" y="44.0" text-anchor="middle">battery</text>
+<text class="dim" x="114.0" y="61.0" text-anchor="middle">11.1 V, 1 A</text>
+<rect class="box" x="226.0" y="16" width="188.0" height="56" rx="8"/>
+<text x="320.0" y="44.0" text-anchor="middle">linear regulator</text>
+<text class="dim" x="320.0" y="61.0" text-anchor="middle">drops 6.1 V</text>
+<line class="line" x1="210.0" y1="44.0" x2="224.0" y2="44.0"/>
+<path class="line" d="M219.6 46.4 L224.0 44.0 L219.6 41.6"/>
+<rect class="soft" x="432.0" y="16" width="188.0" height="56" rx="8"/>
+<text x="526.0" y="44.0" text-anchor="middle">computer</text>
+<text class="dim" x="526.0" y="61.0" text-anchor="middle">5 V, 1 A</text>
+<line class="line" x1="416.0" y1="44.0" x2="430.0" y2="44.0"/>
+<path class="line" d="M425.6 46.4 L430.0 44.0 L425.6 41.6"/>
+<text class="dim" x="320.0" y="112.0" text-anchor="middle">the computer receives 1 A at 5 V: 5.00 W</text>
+</svg>

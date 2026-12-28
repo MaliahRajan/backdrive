@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">25</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">50</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">75</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">100</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="150.7" y="294.0" text-anchor="middle">7</text>
+<text class="dim" x="245.3" y="294.0" text-anchor="middle">8</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">9</text>
+<text class="dim" x="434.7" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="529.3" y="294.0" text-anchor="middle">11</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">12</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">input voltage (V)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">efficiency (%)</text>
+<path class="accent" d="M56.0 59.3 L65.5 62.9 L74.9 66.3 L84.4 69.7 L93.9 72.9 L103.3 76.0 L112.8 79.0 L122.3 82.0 L131.7 84.8 L141.2 87.6 L150.7 90.3 L160.1 92.9 L169.6 95.4 L179.1 97.9 L188.5 100.3 L198.0 102.7 L207.5 104.9 L216.9 107.2 L226.4 109.3 L235.9 111.4 L245.3 113.5 L254.8 115.5 L264.3 117.5 L273.7 119.4 L283.2 121.2 L292.7 123.1 L302.1 124.8 L311.6 126.6 L321.1 128.3 L330.5 129.9 L340.0 131.6 L349.5 133.1 L358.9 134.7 L368.4 136.2 L377.9 137.7 L387.3 139.2 L396.8 140.6 L406.3 142.0 L415.7 143.3 L425.2 144.7 L434.7 146.0 L444.1 147.3 L453.6 148.5 L463.1 149.8 L472.5 151.0 L482.0 152.2 L491.5 153.4 L500.9 154.5 L510.4 155.6 L519.9 156.7 L529.3 157.8 L538.8 158.9 L548.3 159.9 L557.7 161.0 L567.2 162.0 L576.7 163.0 L586.1 163.9 L595.6 164.9 L605.1 165.8 L614.5 166.8 L624.0 167.7"/>
+<path class="second" d="M56.0 55.0 L624.0 55.0"/>
+<text class="t-accent" x="340.0" y="104.4" text-anchor="start">linear: 5 V divided by the input</text>
+<text class="t-second" x="340.0" y="42.0" text-anchor="start">switching, example 85%</text>
+</svg>

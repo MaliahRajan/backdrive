@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="22.0" text-anchor="start">12.6 V shared between the two resistors, to scale</text>
+<rect class="box" x="30" y="44" width="446.45669291338584" height="44" rx="3"/>
+<text x="253.2" y="71.0" text-anchor="middle">across 100 kΩ: 9.92 V</text>
+<rect class="soft" x="476.45669291338584" y="44" width="120.54330708661415" height="44" rx="3"/>
+<line class="line dash" x1="536.7" y1="88.0" x2="500.0" y2="120.0"/>
+<text class="t-accent" x="500.0" y="138.0" text-anchor="middle">across 27 kΩ: 2.68 V</text>
+</svg>

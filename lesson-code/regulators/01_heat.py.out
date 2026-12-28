@@ -1,0 +1,5 @@
+load    linear heat  efficiency   switching heat  efficiency
+0.1 A     0.61 W       45%         0.09 W         85%
+0.5 A     3.05 W       45%         0.44 W         85%
+1.0 A     6.10 W       45%         0.88 W         85%
+2.0 A    12.20 W       45%         1.76 W         85%

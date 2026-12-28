@@ -1,0 +1,5 @@
+true turn 4 deg, step 0.45 m in direction 30 deg
+box absent, score all  : turn   4.0, direction   30, agree 36
+box absent, score count: turn   4.0, direction   30, agree 36
+box moving, score all  : turn   5.5, direction   -2, agree 3
+box moving, score count: turn   4.0, direction   30, agree 22

@@ -1,0 +1,12 @@
+true 0.5 m, 30 deg, noise 0.3 px, picture 1, print 100 mm
+   Z = 0.500 m, tilt   30 deg, error 0.227 px
+   Z = 0.512 m, tilt  -25 deg, error 5.830 px
+true 2.5 m, 10 deg, noise 0.3 px, picture 2, print 100 mm
+   Z = 2.499 m, tilt   -8 deg, error 0.198 px
+   Z = 2.501 m, tilt    7 deg, error 0.206 px
+true 2.5 m, 10 deg, noise 0.3 px, picture 5, print 100 mm
+   Z = 2.522 m, tilt    9 deg, error 0.210 px
+   Z = 2.533 m, tilt   -5 deg, error 0.247 px
+true 0.5 m, 30 deg, noise 0.0 px, picture 1, print 90 mm
+   Z = 0.556 m, tilt   30 deg, error 0.000 px
+   Z = 0.566 m, tilt  -26 deg, error 4.684 px

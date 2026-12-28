@@ -1,0 +1,4 @@
+all eight    position off   4.9 cm, turn off  14.7 degrees
+with RANSAC  position off   0.4 cm, turn off   0.7 degrees
+points it kept: [0, 1, 2, 3, 4, 6, 7]
+object in the base frame: [ 0.28  -0.049  0.104]

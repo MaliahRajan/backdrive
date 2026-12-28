@@ -1,0 +1,13 @@
+a straight drive, estimated in steps of 10 cm
+random turn error 0.2 deg
+   after  10 m:  0.37 m out, heading  -4.5 deg
+   after  20 m:  1.02 m out, heading  -2.6 deg
+   after  40 m:  1.98 m out, heading  -4.2 deg
+steady turn error 0.1 deg
+   after  10 m:  0.88 m out, heading  10.0 deg
+   after  20 m:  3.50 m out, heading  20.0 deg
+   after  40 m: 13.81 m out, heading  40.0 deg
+length 2 % too long
+   after  10 m:  0.20 m out, heading   0.0 deg
+   after  20 m:  0.40 m out, heading   0.0 deg
+   after  40 m:  0.80 m out, heading   0.0 deg

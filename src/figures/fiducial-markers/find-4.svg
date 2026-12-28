@@ -1,0 +1,43 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="320.0" y="24.0" text-anchor="middle">4. read the bits and look them up in the list</text>
+<polygon class="soft" points="96,66 264,90 248,250 92,266"/>
+<line class="line" x1="290.0" y1="160.0" x2="390.0" y2="160.0"/>
+<path class="line" d="M383.0 163.8 L390.0 160.0 L383.0 156.2"/>
+<rect x="410" y="100" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="432" y="100" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="454" y="100" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="476" y="100" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="498" y="100" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="520" y="100" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="410" y="122" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="432" y="122" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="454" y="122" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="476" y="122" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="498" y="122" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="520" y="122" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="410" y="144" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="432" y="144" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="454" y="144" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="476" y="144" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="498" y="144" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="520" y="144" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="410" y="166" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="432" y="166" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="454" y="166" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="476" y="166" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="498" y="166" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="520" y="166" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="410" y="188" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="432" y="188" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="454" y="188" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="476" y="188" width="22" height="22" style="fill:rgb(255,255,255);stroke:#888;stroke-width:1"/>
+<rect x="498" y="188" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="520" y="188" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="410" y="210" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="432" y="210" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="454" y="210" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="476" y="210" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="498" y="210" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<rect x="520" y="210" width="22" height="22" style="fill:rgb(20,20,20);stroke:#888;stroke-width:1"/>
+<text class="t-accent" x="476.0" y="262.0" text-anchor="middle">marker 7</text>
+</svg>

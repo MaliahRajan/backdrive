@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 141 of 173 lessons pass · 4 short drafts · 0 failing · 28 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 145 of 173 lessons pass · 4 short drafts · 0 failing · 24 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -200,13 +200,13 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 | 4 | The camera model | `camera-model` | passes |
 | 5 | Calibration | `calibration` | passes |
 | 6 | Stereo and depth | `stereo-depth` | passes |
-| 7 | Point clouds | `point-clouds` | not started |
-| 8 | Fiducial markers | `fiducial-markers` | not started |
-| 9 | Visual odometry | `visual-odometry` | not started |
+| 7 | Point clouds | `point-clouds` | passes |
+| 8 | Fiducial markers | `fiducial-markers` | passes |
+| 9 | Visual odometry | `visual-odometry` | passes |
 | 10 | Neural networks | `neural-networks` | passes |
 | 11 | Training a network in PyTorch | `training-networks` | passes |
 | 12 | Learned detection | `learned-detection` | passes |
-| 13 | Object pose | `object-pose` | not started |
+| 13 | Object pose | `object-pose` | passes |
 | 14 | Attention and transformers | `transformers` | passes |
 
 ## Manipulation

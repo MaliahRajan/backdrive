@@ -272,8 +272,8 @@ const modules: Omit<Module, 'lessons'>[] = [
       ['pick-place', 'Pick and place', 'Approach, grasp, lift, carry, set down, and check each step.', 'grippers inverse-geometry state-machines python-numpy'],
     ]],
     ['Arms at work', [
-      ['force-impedance', 'Force and impedance', 'Choose how stiff the arm feels instead of exactly where it is.', 'gravity-compensation force-touch'],
-      ['arm-motion-planning', 'Motion planning for arms', 'Find a path for every joint at once.', 'sampling-planners inverse-geometry'],
+      ['force-impedance', 'Force and impedance', 'Choose how stiff the arm feels instead of exactly where it is.', 'gravity-compensation force-touch jacobians derivative'],
+      ['arm-motion-planning', 'Motion planning for arms', 'Find a path for every joint at once.', 'sampling-planners inverse-geometry pick-place configuration-space collision-checking trajectory-optimisation robot-model cpp-basics ros2-services-actions'],
       ['failure-recovery', 'Failure and recovery', 'Notice it went wrong and know what to try next.', 'pick-place behaviour-trees'],
       ['mobile-manipulation', 'Mobile manipulation', 'Move the base so that the arm can reach.', 'arm-motion-planning nav2 pick-place'],
     ]],
@@ -303,7 +303,7 @@ const modules: Omit<Module, 'lessons'>[] = [
     outcome: 'You can collect demonstrations, train a policy on them and measure honestly how good it is.', topics: [
     ['Data', [
       ['teleoperation', 'Demonstrations and teleoperation', 'Drive the robot yourself, and those runs become the lesson.', 'dynamixel forward-kinematics'],
-      ['datasets', 'Robot datasets', 'Cameras, joints and actions, lined up in time.', 'teleoperation python-numpy'],
+      ['datasets', 'Robot datasets', 'Cameras, joints and actions, lined up in time.', 'teleoperation python-numpy training-networks'],
     ]],
     ['Policies', [
       ['lerobot', 'Behaviour cloning', 'Learn to copy what the demonstrator did in each situation.', 'datasets training-networks'],

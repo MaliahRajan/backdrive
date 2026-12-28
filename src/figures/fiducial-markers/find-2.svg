@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="320.0" y="24.0" text-anchor="middle">2. keep outlines that are close to four-sided</text>
+<polygon class="soft" points="96,66 264,90 248,250 92,266"/>
+<path class="accent" d="M96.0 66.0 L264.0 90.0 L248.0 250.0 L92.0 266.0 L96.0 66.0"/>
+<circle class="fill-accent" cx="96.0" cy="66.0" r="5"/>
+<circle class="fill-accent" cx="264.0" cy="90.0" r="5"/>
+<circle class="fill-accent" cx="248.0" cy="250.0" r="5"/>
+<circle class="fill-accent" cx="92.0" cy="266.0" r="5"/>
+</svg>

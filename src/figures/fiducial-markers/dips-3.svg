@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">0.5</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">1.5</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">2</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">-60</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">-30</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">30</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">60</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">tilt tried (degrees)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start"></text>
+<path class="accent" d="M160.1 26.0 L169.6 53.9 L179.1 79.9 L188.5 104.1 L198.0 126.6 L207.5 147.3 L216.9 166.2 L226.4 183.4 L235.9 198.9 L245.3 212.6 L254.8 224.4 L264.3 234.1 L273.7 241.7 L283.2 246.8 L292.7 249.5 L302.1 250.2 L311.6 249.8 L321.1 249.0 L330.5 248.3 L340.0 247.9 L349.5 248.0 L358.9 248.5 L368.4 249.1 L377.9 249.3 L387.3 248.3 L396.8 245.5 L406.3 240.4 L415.7 232.9 L425.2 223.2 L434.7 211.5 L444.1 197.9 L453.6 182.6 L463.1 165.4 L472.5 146.5 L482.0 125.9 L491.5 103.5 L500.9 79.3 L510.4 53.3 L519.9 25.5"/>
+<line class="line dash" x1="387.3" y1="81.0" x2="387.3" y2="276.0"/>
+<text class="t-accent" x="340.0" y="39.4" text-anchor="middle">2.5 m: two dips almost level</text>
+<text class="dim" x="396.8" y="74.5" text-anchor="start">true tilt</text>
+<text class="dim" x="16.0" y="12.0" text-anchor="start">misfit, px</text>
+</svg>

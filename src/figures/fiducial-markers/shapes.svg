@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<path class="accent" d="M93.0 61.1 L233.0 77.3 L233.0 222.7 L93.0 238.9 L93.0 61.1"/>
+<path class="second" d="M100.0 69.2 L238.6 70.8 L238.6 229.2 L100.0 230.8 L100.0 69.2"/>
+<text class="dim" x="170.0" y="262.0" text-anchor="middle">leaning one way</text>
+<path class="accent" d="M407.0 77.3 L547.0 61.1 L547.0 238.9 L407.0 222.7 L407.0 77.3"/>
+<path class="second" d="M401.4 70.8 L540.0 69.2 L540.0 230.8 L401.4 229.2 L401.4 70.8"/>
+<text class="dim" x="470.0" y="262.0" text-anchor="middle">leaning the other way</text>
+<text class="t-accent" x="320.0" y="30.0" text-anchor="middle">shapes of a tilted square, drawn at one size</text>
+<text class="dim" x="320.0" y="286.0" text-anchor="middle">blue: from 25 cm. orange: from 2.5 m, very nearly a rectangle</text>
+</svg>

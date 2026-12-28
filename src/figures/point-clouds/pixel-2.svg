@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="320.0" x2="600.0" y2="320.0"/>
+<text class="dim" x="590.0" y="338.0" text-anchor="end">floor</text>
+<circle class="fill-ink" cx="120.0" cy="70.0" r="7"/>
+<text class="dim" x="106.0" y="74.0" text-anchor="end">camera</text>
+<line class="line dash" x1="120.0" y1="70.0" x2="503.8" y2="248.9"/>
+<text class="dim" x="521.8" y="248.9" text-anchor="start">straight ahead</text>
+<line class="accent" x1="120.0" y1="70.0" x2="396.5" y2="320.0"/>
+<circle class="fill-accent" cx="396.5" cy="320.0" r="6"/>
+<text class="t-accent" x="320.0" y="30.0" text-anchor="middle">the depth says how far along: Z = 0.557 m, measured along the view</text>
+</svg>

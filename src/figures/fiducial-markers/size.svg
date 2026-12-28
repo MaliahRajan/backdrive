@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<circle class="fill-ink" cx="60.0" cy="125.0" r="7"/>
+<text class="dim" x="60.0" y="155.0" text-anchor="middle">camera</text>
+<line class="accent" x1="320.0" y1="80.0" x2="320.0" y2="170.0"/>
+<line class="second" x1="348.0" y1="75.0" x2="348.0" y2="175.0"/>
+<line class="axis" x1="60.0" y1="125.0" x2="348.0" y2="75.0"/>
+<line class="axis" x1="60.0" y1="125.0" x2="348.0" y2="175.0"/>
+<text class="t-accent" x="312.0" y="62.0" text-anchor="end">real: 90 mm</text>
+<text class="t-second" x="360.0" y="62.0" text-anchor="start">believed: 100 mm</text>
+<text class="dim" x="320.0" y="225.0" text-anchor="middle">a larger square farther away covers the same pixels</text>
+</svg>

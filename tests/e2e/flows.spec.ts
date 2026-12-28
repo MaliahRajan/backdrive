@@ -172,7 +172,7 @@ test('learn is grouped into fields, then modules, then lessons', async ({ page }
   await expect(page.locator('a.tile')).toHaveCount(17);
   await page.locator('#motion a.tile').first().click();
   await expect(page).toHaveURL(/modules\/control/);
-  await expect(page.locator('a[data-card]')).toHaveCount(10);
+  await expect(page.locator('a[data-card]')).toHaveCount(11);
   await expect(page.locator('.mtopic')).toHaveText(['Feedback and PID', 'Model-based control']);
   await page.locator('a[data-card="proportional"]').click();
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Motion and navigation');

@@ -1,0 +1,9 @@
+0.5 m, tilted 30 degrees, corners good to 0.3 px
+   answer 1: Z = 0.499 m, tilt   30.6 deg, error 0.25 px
+   answer 2: Z = 0.495 m, tilt  -30.6 deg, error 4.26 px
+2.5 m, tilted 10 degrees, corners good to 0.3 px
+   answer 1: Z = 2.480 m, tilt  -16.8 deg, error 0.21 px
+   answer 2: Z = 2.479 m, tilt   16.9 deg, error 0.24 px
+0.5 m, tilted 30 degrees, but the print is 90 mm and we say 100
+   answer 1: Z = 0.556 m, tilt   30.0 deg, error 0.00 px
+   answer 2: Z = 0.551 m, tilt  -30.0 deg, error 4.30 px

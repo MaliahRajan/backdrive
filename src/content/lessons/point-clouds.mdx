@@ -1,0 +1,183 @@
+---
+full: true
+title: "Point"
+em: "clouds"
+summary: "Turn a depth picture into thousands of points in space, take the floor away, and slide one shape onto another until they fit."
+minutes: 45
+parts:
+  - { title: "From a picture of depths to points", goal: "Turn a pixel with a depth into a point in the robot's frame, and thin a large cloud." }
+  - { title: "Take the floor away", goal: "Find a flat surface among noisy points with RANSAC, and say what the leftover points do and do not show." }
+  - { title: "Lining two clouds up", goal: "Explain the two steps of iterative closest point and recognise when its answer is wrong." }
+remember:
+  - "X = (u − cx) Z / f and Y = (v − cy) Z / f turn a pixel with a depth into a point."
+  - "RANSAC guesses from a few points and keeps the guess that most points agree with."
+  - "A camera measures only the surfaces that face it."
+  - "Iterative closest point needs a good first guess, and a small gap does not prove the pose."
+recap:
+  - { head: "Cloud", points: ["One point per pixel with a depth", "Move it into the robot frame", "Thin it with small cubes"] }
+  - { head: "Floor", points: ["Three points make a plane", "Count the points near it", "Keep the best, remove it"] }
+  - { head: "Fitting", points: ["Pair each point with its nearest", "Turn and shift to fit the pairs", "Repeat until it stops"] }
+glossary:
+  - { term: "Point cloud", def: "A list of points in space, usually measured from the surfaces that a sensor can see." }
+  - { term: "Voxel", def: "A small cube in a grid that divides space, the 3D counterpart of a pixel." }
+  - { term: "RANSAC", def: "Fitting a model by trying it on small random picks of the data and keeping the try that the most data agree with." }
+  - { term: "Iterative closest point", def: "Lining up two sets of points by pairing each point with its nearest, moving to fit the pairs, and repeating." }
+tryIt:
+  need: ["Python 3 with NumPy (pip install numpy)", "The four programs shown on this page"]
+  look: ["Raise the noise in the second program from 3 mm to 15 mm and watch how many floor points are left over", "Change START in the fourth program from 25 to 150 and compare the turn found with the turn needed"]
+watch:
+  - { title: "Iterative Closest Point (ICP) - 5 Minutes with Cyrill", url: "https://www.youtube.com/watch?v=QWDM4cFdKrE", by: "Cyrill Stachniss", note: "A short account of the fitting loop in Part 3." }
+  - { title: "Iterative Closest Point (ICP) - Computerphile", url: "https://www.youtube.com/watch?v=4uWSo8v3iQA", by: "Computerphile", note: "The same idea explained with scans of real shapes." }
+links:
+  - { title: "Open3D tutorial: ICP registration", url: "https://raw.githubusercontent.com/isl-org/Open3D/main/docs/jupyter/pipelines/icp_registration.ipynb", note: "The two repeated steps, the need for a rough start, and the point-to-plane variant." }
+  - { title: "Point Cloud Library tutorial: iterative closest point", url: "https://raw.githubusercontent.com/PointCloudLibrary/pcl/master/doc/tutorials/content/iterative_closest_point.rst", note: "The same method in a widely used C++ library." }
+  - { title: "ROS 2 message source: sensor_msgs/PointCloud2", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/sensor_msgs/msg/PointCloud2.msg", note: "How a cloud is passed between programs on a robot." }
+  - { title: "numpy.linalg.svd", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html", note: "The function that the 3D program uses to find the best turn." }
+---
+
+Your robot has a depth camera, and somewhere on the floor in front of it lies a small L shaped part that it must pick up. A [depth map](/lessons/stereo-depth) says how far away each pixel is. It does not say where the floor ends and the part begins, or which way the part is turned.
+
+Suppose you already have the outline of the part stored, and a new measurement of it that sits in the wrong place. Can a program slide one onto the other by itself? Try it first. The black dots are the stored outline and the orange rings are the new measurement.
+
+<Lab id="see3-icp" title="Try it first: slide one shape onto another" note="A flat, made-up example seen from above, with no measurement noise. The program pairs each ring with its nearest dot, moves all the rings together to fit those pairs, and repeats." />
+
+It works well from some starts and settles somewhere absurd from others, without any sign of doubt. To see why, start with where the points come from.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+The [camera model](/lessons/camera-model) said that a pixel alone is a whole line of sight. Add the depth Z, and the line becomes one point. Turn the projection formulas round:
+
+X = (u − cx) × Z / f<br />
+Y = (v − cy) × Z / f
+
+Here u and v are the pixel's column and row, cx and cy are the principal point, f is the focal length in pixels, and Z is the depth measured straight ahead, not along the slanting line. This is called **back-projection**. Do it for every pixel that has a depth and you get a **point cloud**.
+
+<Term name="Point cloud">A list of points in space, usually measured from the surfaces that a sensor can see.</Term>
+
+The points come out in the camera's frame: x right, y down, z forward. The robot wants them in its own frame, with x forward, y left and z up. That is the job of one turn and one shift, the camera's pose, exactly as in [frame trees](/lessons/frame-trees).
+
+<Walk n={1} src="point-clouds/pixel" caption="One pixel of a made-up depth picture becomes one point. The camera is 50 cm up and tipped down 40 degrees." steps={[
+  { say: 'The pixel fixes a line of sight from the camera.', alt: 'A camera above a floor with a line going down and forward from it.' },
+  { say: 'The depth picks the point on that line.', alt: 'A dot where the line meets the floor.' },
+  { say: 'Turned and shifted by the camera pose, it is 0.307 m in front of the robot.', alt: 'A measured arrow along the floor from below the camera to the dot.' },
+]} />
+
+The first program makes up a depth picture of a floor with a box on it, then back-projects all of it at once. `np.meshgrid` makes two grids holding the column and the row of every pixel. `rays` holds, for each pixel, the point at depth 1 on its line of sight. Multiplying a row of points by `R.T` turns every one of them, and adding `t` shifts them. Pixels with no usable depth are marked with `np.nan`, "not a number", and left out.
+
+<Run file="point-clouds/01_backproject.py" title="From depths to a cloud" />
+
+<Predict q="A camera with 640 by 480 pixels delivers 30 depth pictures a second. About how many points is that per second, if every pixel has a depth?">
+
+**About nine million.** 640 × 480 = 307,200 points in each picture, times 30. A small computer cannot search through that many at leisure, so a cloud is usually thinned before anything else is done with it.
+
+</Predict>
+
+The usual way to thin it is to divide space into small cubes and keep one point, the average, for each cube that holds any. Such a cube is a **voxel**.
+
+<Term name="Voxel">A small cube in a grid that divides space, the 3D counterpart of a pixel.</Term>
+
+Near surfaces get many pixels per cube and are thinned a lot. Far ones get few and are hardly touched, so the thinned cloud is more even than the raw one. In the program, `np.floor(robot / 0.02)` numbers the cubes, `np.unique` lists the cubes that occur, and `np.bincount` adds up the coordinates of the points in each.
+
+<Figure n={2} src="point-clouds/thinned" alt="Two views from above of the same cloud. On the left the points form slanted rows that are crowded near the robot. On the right they are spread in a more even grid." caption="The same scene before and after thinning. The blank patch behind the box is floor that the camera cannot see." />
+
+A robot program that uses ROS 2 receives clouds as `PointCloud2` messages. Such a message can be laid out like a picture, row by row, or as a plain list, and it says whether it may contain invalid points. Check that before doing arithmetic on it.
+
+<Example k="1.1" title="Back-project one pixel" problem="f = 500, cx = 320, cy = 240. Pixel (420, 290) has a depth of 0.80 m. Where is the point in the camera frame?" steps={[{ do: 'Across', math: '(420 − 320) × 0.80 / 500 = 0.16 m' }, { do: 'Down', math: '(290 − 240) × 0.80 / 500 = 0.08 m' }, { do: 'Forward', math: 'Z = 0.80 m' }]} answer="(0.16, 0.08, 0.80): 16 cm to the right, 8 cm below the camera's axis and 80 cm ahead." />
+
+<Turn id="point-clouds:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+Most points in the robot's cloud are floor. To find the thing standing on it, find the floor and remove it.
+
+You might fit a plane to all the points with [least squares](/lessons/least-squares). The box then drags the plane upwards, because least squares tries to please every point, including those that do not belong. What is wanted is a fit that ignores them.
+
+**RANSAC**, short for random sample consensus, does this. Pick three points at random. Three points that are not in a line fix a plane. Count how many of all the points lie close to it, say within 1 cm. Repeat a hundred times and keep the plane with the largest count. The points near that plane are called **inliers** and the rest **outliers**.
+
+<Term name="RANSAC">Fitting a model by trying it on small random picks of the data and keeping the try that the most data agree with.</Term>
+
+The plane itself is described by one of its points and its **normal**, the arrow of length 1 sticking straight out of it, found with a cross product as in [the lesson on dot and cross](/lessons/dot-cross). The distance of any point from the plane is the dot product of (point − a) with the normal.
+
+<Walk n={3} src="point-clouds/ransac" caption="RANSAC on a cloud seen from the side." steps={[
+  { say: 'Floor points and two faces of a box, all with a little noise.', alt: 'A horizontal band of dots with an upright and a flat group above it.' },
+  { say: 'A plane through one floor point and one box point has few neighbours.', alt: 'A slanting line that passes near few dots.' },
+  { say: 'A plane through three floor points has most of the cloud near it.', alt: 'A level line along the floor band, with those dots marked blue.' },
+  { say: 'Removing the inliers leaves the box.', alt: 'Only the two groups of dots from the box remain.' },
+]} />
+
+<Predict q="The camera is close to a large wall, which fills most of its view, with only a strip of floor. What would a program like the next one report as the floor?">
+
+**The wall.** RANSAC finds the plane with the most points, and has no idea which way is up. A careful program also checks the normal: a floor's normal should point nearly straight up in the robot frame, and its height should be near zero.
+
+</Predict>
+
+The second program builds a noisy cloud of 1,900 points and runs 100 tries. `rng.choice` with `replace=False` picks three different points, and `(cloud - a) @ normal` gives every point's distance at once.
+
+<Run file="point-clouds/02_plane.py" title="The floor found, and what is left" />
+
+Look at the last two lines. The mean of the leftover points, their centroid, is not the middle of the box. The camera saw only the front face and the top. The back, the far side and the underside are simply not in the data.
+
+<Figure n={4} src="point-clouds/middle" alt="A side view of a box with dots only along its front face and top. A ring marks the mean of the dots, above and in front of the black dot at the true middle." caption="The mean of what is seen sits towards the faces that were seen." />
+
+The cloud held 1,500 floor points, yet the plane claimed 1,518. The extra ones are the foot of the box: the bottom centimetre of anything standing on the floor goes with the floor.
+
+<Example k="2.1" title="Is this point on the plane?" problem="A plane passes through a = (0.5, 0, 0) with normal (0, 0, 1). A point is at (0.60, 0.20, 0.008). With a limit of 1 cm, is it an inlier?" steps={[{ do: 'Subtract', math: '(0.10, 0.20, 0.008)' }, { do: 'Dot with the normal', math: '0.10 × 0 + 0.20 × 0 + 0.008 × 1 = 0.008 m' }, { do: 'Compare', math: '8 mm is less than 10 mm' }]} answer="Yes, it counts as floor, although it may be the bottom edge of something thin." />
+
+A few tries are usually enough. If a share w of the points is floor, one pick of three points is all floor with probability about w × w × w. With w = 0.8 that is about a half, so a hundred tries will find it unless the luck is extraordinary. With w = 0.1 it is one in a thousand, and a hundred tries will probably fail.
+
+<Turn id="point-clouds:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now the fitting you tried in the lab. You have a stored shape and a new cloud of the same thing, and you want the turn and shift that lays the new on the old. Finding it is called **registration**.
+
+If you knew which point matched which, one calculation would do. Take the middle of each set. Turn the new set about its middle until the pairs line up as well as possible, then slide the middles together. On a flat floor the best turn has a short formula. For each pair, take both points measured from their own middles, and add up their dot products and, separately, the z parts of their cross products. The turn is `atan2` of the cross total and the dot total.
+
+But nobody tells you the pairs. **Iterative closest point**, or ICP, guesses them: each new point is paired with whichever stored point is nearest right now. Move, then pair again, because after moving the nearest points are different. Stop when the gap no longer shrinks.
+
+<Term name="Iterative closest point">Lining up two sets of points by pairing each point with its nearest, moving to fit the pairs, and repeating.</Term>
+
+<Walk n={5} src="point-clouds/icp" caption="The lab's L, starting 60 degrees out." steps={[
+  { say: 'The new scan starts turned and shifted.', alt: 'A dotted L and a tilted L of rings over it.' },
+  { say: 'Every ring is joined to its nearest dot. Many of these pairs are wrong.', alt: 'Thin lines join rings to dots.' },
+  { say: 'The best move for these pairs brings the two closer, though not all the way.', alt: 'The ringed L is less tilted.' },
+  { say: 'After more rounds the pairs have become right and the shapes lie together.', alt: 'The rings lie along the dotted L.' },
+]} />
+
+The "gap" in the lab is the typical distance from a ring to its nearest dot: square the distances, average, and take the square root. It is the only thing the method can see. The third program runs the lab's example from several starts, and also reports how wrong the answer really is, which only a made-up example can know.
+
+<Run file="point-clouds/03_icp2d.py" title="Where it ends depends on where it starts" />
+
+<Predict q="From a start of 120 degrees the loop stops with a gap of 0.9 cm, against 0.03 cm for the good answers. From the wall scene it stops with a gap of 0.000 cm. Which of the two is easier to catch?">
+
+**The first.** A large gap says that the shapes do not lie together, so the program can reject the answer. On the wall the fit is perfect and the position is still out by more than a centimetre. No number computed from those points can reveal it.
+
+</Predict>
+
+<Figure n={6} src="point-clouds/slide" alt="Two straight lines with a row of rings on each, one row placed further along than the other." caption="A flat or round surface lets the scan slide or spin without changing the fit." />
+
+The same happens to a ball, which can be spun any way, and to a plain cylinder, which can be spun about its axis. Only corners, edges and bumps pin a pose down.
+
+In 3D the loop is the same. Only the best turn is harder, because there are now three angles. The standard route uses the **singular value decomposition**, a routine of linear algebra that splits a matrix into a turn, three stretches and another turn. Build a 3 by 3 matrix by adding up, over all pairs, each coordinate of one point times each coordinate of its partner. Split it, throw the stretches away, and the two turns combine into the best rotation. You do not need to work this out by hand: `np.linalg.svd` does the split.
+
+<Run file="point-clouds/04_icp3d.py" title="ICP in 3D" />
+
+Even with a fair start of 25 degrees this creeps. It is still nearly 2 degrees short after 60 rounds, because a random point's nearest partner tends to sit beside it rather than opposite it. Libraries such as Open3D also offer **point-to-plane** ICP, which measures each gap only across the surface and lets points slide along it, and it usually needs fewer rounds.
+
+Three habits make ICP useful. Give it a rough first guess from something else: wheel odometry, a detector, or the main direction of the shape. Ignore pairs that are too far apart, so that clutter does not pull the fit. And afterwards look at both the gap and the share of points that found a near partner. All the programs here use made-up points and have not been run on a sensor.
+
+<Example k="3.1" title="One round by hand" problem="Two stored points are at (0, 0) and (4, 0). Two new points are at (0, 1) and (4, 1). Pair by nearest and find the move." steps={[{ do: 'Pairs', math: '(0, 1) with (0, 0), and (4, 1) with (4, 0)' }, { do: 'Middles', math: 'new (2, 1), stored (2, 0)' }, { do: 'Turn', why: 'Measured from their middles the pairs are identical, so the turn is zero.' }, { do: 'Shift', math: '(2, 0) − (2, 1) = (0, −1)' }]} answer="Move down by 1, with no turn. A second round changes nothing, so it stops." />
+
+<Turn id="point-clouds:t3" />
+
+</Part>
+
+<Meet interview="“Explain ICP and when it fails.” Give the two repeated steps, pair by nearest point and then solve for the rigid move. Say that it finds the nearest good fit, not necessarily the right one, so it needs a first guess, and that flat or round shapes leave some directions unmeasured." job="When a cloud looks wrong on a real robot, check the frame first: view it from above and see whether the floor is flat and at height zero. A tilted floor usually means the camera pose is wrong, not the sensor. Treat a hole in the cloud as unknown, never as empty space, before letting an arm or a base move there.">
+
+The same loop lines up one lidar scan with the next, which is the scan matching you met in [SLAM](/lessons/slam). A later lesson in this module uses it to find which way an object faces.
+
+</Meet>

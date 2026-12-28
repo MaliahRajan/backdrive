@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<circle class="fill-ink" cx="140.0" cy="290.0" r="6"/>
+<text class="dim" x="140.0" y="318.0" text-anchor="middle">camera 1</text>
+<line class="accent" x1="140.0" y1="290.0" x2="300.0" y2="50.0"/>
+<circle class="soft" cx="204.0" cy="194.0" r="6"/>
+<line class="axis" x1="500.0" y1="290.0" x2="204.0" y2="194.0"/>
+<circle class="soft" cx="244.0" cy="134.0" r="6"/>
+<line class="axis" x1="500.0" y1="290.0" x2="244.0" y2="134.0"/>
+<circle class="soft" cx="284.0" cy="74.0" r="6"/>
+<line class="axis" x1="500.0" y1="290.0" x2="284.0" y2="74.0"/>
+<circle class="fill-ink" cx="500.0" cy="290.0" r="6"/>
+<text class="dim" x="500.0" y="318.0" text-anchor="middle">camera 2</text>
+<line class="line" x1="360.0" y1="190.0" x2="470.0" y2="190.0"/>
+<text class="dim" x="478.0" y="194.0" text-anchor="start">its picture</text>
+<circle class="fill-accent" cx="191.7" cy="190.0" r="4"/>
+<circle class="fill-accent" cx="335.9" cy="190.0" r="4"/>
+<circle class="fill-accent" cx="400.0" cy="190.0" r="4"/>
+<line class="second" x1="191.7" y1="190.0" x2="400.0" y2="190.0"/>
+<circle class="second" cx="309.2" cy="190.0" r="9"/>
+<text class="t-accent" x="320.0" y="26.0" text-anchor="middle">so the matching point must be on that line</text>
+</svg>

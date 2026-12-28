@@ -1,0 +1,185 @@
+---
+full: true
+title: "Fiducial"
+em: "markers"
+summary: "Put a printed square in the room, find its four corners, and work out where the camera is from them. Then learn when the answer is wrong."
+minutes: 40
+parts:
+  - { title: "A square that says which it is", goal: "Explain how a marker is found, read and told apart from other squares." }
+  - { title: "Four corners give a pose", goal: "Turn the corners of a marker of known size into its position and tilt, and chain that to the robot." }
+  - { title: "When it lies to you", goal: "Predict the tilt flip and the print size error, and check a pose before using it." }
+remember:
+  - "A marker gives an identity and four corners whose real positions on it are known."
+  - "The distance is only as good as the printed size you typed in."
+  - "A small or far marker facing the camera can fit two different tilts almost equally well."
+  - "Compare the two misfits before you trust the tilt."
+recap:
+  - { head: "Finding", points: ["Black border", "Four-sided outlines", "Bits looked up in a list"] }
+  - { head: "Pose", points: ["Camera matrix and printed size", "solvePnP gives turn and shift", "Chain it with other frames"] }
+  - { head: "Trust", points: ["Measure the print", "Big in the picture", "Look at both answers"] }
+glossary:
+  - { term: "Fiducial marker", def: "A pattern of known shape and size placed in a scene so that a camera can find it reliably and know which one it is." }
+  - { term: "Marker dictionary", def: "The fixed list of bit patterns that a marker detector accepts, chosen so that no pattern is easily mistaken for another." }
+  - { term: "Homography", def: "A 3 by 3 matrix that carries each point of one flat surface to the pixel where a camera sees it." }
+  - { term: "Perspective-n-point", def: "Finding the position and turn of an object from where several of its known points appear in one picture." }
+tryIt:
+  need: ["pip install opencv-python numpy (version 4.7 or newer)", "The three programs shown on this page"]
+  look: ["In the first program, change the dictionary to DICT_4X4_250 and see whether the forgiving detector still repairs one cell", "In the second, raise the corner noise from 0.3 to 1.0 pixel at 0.5 m"]
+watch:
+  - { title: "AprilTag Detection and Pose Estimation Tutorial", url: "https://www.youtube.com/watch?v=fZ92_VMxxyo", by: "Tinker Twins", note: "A live walk through detecting a related family of markers and estimating their pose." }
+links:
+  - { title: "OpenCV tutorial source: detection of ArUco markers", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/tutorials/objdetect/aruco_detection/aruco_detection.markdown", note: "Dictionaries, the stages of detection and the corner order." }
+  - { title: "OpenCV source: perspective-n-point documentation", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/modules/calib3d/doc/solvePnP.markdown", note: "The solvers, the corner order for a square marker, and which return two answers." }
+  - { title: "AprilTag 3 source and README", url: "https://raw.githubusercontent.com/AprilRobotics/apriltag/master/README.md", note: "A marker system widely used in robotics, with its own detector." }
+---
+
+A robot has to drive back to its charger and stop within a centimetre. Its [wheel odometry](/lessons/odometry) has drifted, and the charger is a plain black box that looks much like the furniture. You are allowed to stick something on it.
+
+A printed black and white square is enough. A camera can find it, tell which one it is, and from how large and how slanted it appears, work out where it stands. Try the last part. The lab photographs a square marker and searches for the distance and tilt that explain its four corners best.
+
+<Lab id="see3-marker" title="Try it first: how far away is the marker, and which way does it lean?" note="A made-up camera with a focal length of 600 pixels and a marker 100 mm wide, turned only about its upright axis. Tilt is how far one side is farther away than the other. The corner errors are invented. Not run on a real camera." />
+
+Close up, the answer was steady. Far off and nearly face on, once you add some corner error and change the picture, it could flip the marker to lean the other way, with almost the same misfit. This lesson explains both.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A **fiducial marker** is something put into a scene to be found. "Fiducial" means relied on as a reference.
+
+<Term name="Fiducial marker">A pattern of known shape and size placed in a scene so that a camera can find it reliably and know which one it is.</Term>
+
+The common kind in OpenCV is called ArUco. It is a grid of square cells. The outer ring is black, which gives the detector a strong outline to find. The cells inside are bits, white for 1 and black for 0, and their pattern is the marker's identity.
+
+<Walk n={1} src="fiducial-markers/bits" caption="Marker number 7 from a list of 4 by 4 markers." steps={[
+  { say: 'A ring of black cells surrounds everything.', alt: 'A six by six grid of black and white cells with a black outer ring.' },
+  { say: 'The inner 16 cells are read as ones and zeros.', alt: 'The same grid with a 1 or a 0 written in each inner cell.' },
+  { say: 'A turned marker reads differently, so the detector can tell which way up it is.', alt: 'Two grids side by side with their bits, one turned a quarter.' },
+]} />
+
+The list of accepted patterns is called a **marker dictionary**. It is not the Python dictionary; only the name is shared.
+
+<Term name="Marker dictionary">The fixed list of bit patterns that a marker detector accepts, chosen so that no pattern is easily mistaken for another.</Term>
+
+`DICT_4X4_50` holds 50 patterns of 4 by 4 bits. They were chosen so that any two differ in at least 4 bits, however either is turned. The number of differing bits is the Hamming distance you used to compare [features](/lessons/edges-features). With a gap of 4, a pattern with one wrong bit is still closer to the right marker than to any other, so it can be repaired.
+
+The detector works in stages. It marks dark places using an **adaptive threshold**, where each pixel is compared with the average of its neighbours and not with one fixed number, so that a shadow across the page does not matter. It traces outlines and keeps those that are close to a four-sided shape. It then undoes the slant and reads the cells.
+
+<Walk n={2} src="fiducial-markers/find" caption="The stages of detection." steps={[
+  { say: 'Dark regions are marked.', alt: 'A black slanted four-sided patch.' },
+  { say: 'Its outline has four corners, so it is a candidate.', alt: 'The outline of the patch with a dot at each corner.' },
+  { say: 'The slant is removed to give a square grid.', alt: 'An arrow from the slanted shape to a square grid of cells.' },
+  { say: 'The bits match entry 7 of the list.', alt: 'The square grid labelled marker 7.' },
+]} />
+
+The tool for removing the slant is a **homography**. A flat square seen from any angle appears as a four-sided shape, and four pairs of matching corners fix the 3 by 3 matrix that maps one to the other.
+
+<Term name="Homography">A 3 by 3 matrix that carries each point of one flat surface to the pixel where a camera sees it.</Term>
+
+<Predict q="Something covers one corner of the marker, hiding a part of the black ring and a few cells. Will the detector still find it?">
+
+**Usually not.** The first thing it needs is a complete four-sided outline. Bit repair happens later and only helps with cells inside the ring. Where hiding is likely, use several markers, so that one is still whole.
+
+</Predict>
+
+The first program makes marker 7, pastes it onto a white card in a grey scene with `cv.warpPerspective`, and looks for it. It flips cells to mimic damage. Install the libraries with `pip install opencv-python numpy` and run each program with `python3` and its file name (on Windows, `py`).
+
+<Run file="fiducial-markers/01_detect.py" title="Find, turn and damage a marker" />
+
+By default this dictionary's detector repairs nothing: its setting `errorCorrectionRate` is 0.6, and 0.6 of one repairable bit rounds down to none. Raised to 1.0 it repairs one. Leaving it strict costs some missed sightings and lowers the chance of seeing a marker that is not there.
+
+Versions matter here. The `ArucoDetector` object arrived in OpenCV 4.7; older tutorials call a function `cv.aruco.detectMarkers` instead. These programs were run with OpenCV 5.1, which returns the ids as a flat list, where 4.x returns one row for each marker. `np.ravel(ids)` reads both.
+
+<Figure n={3} src="fiducial-markers/order" alt="A marker drawn twice, upright and turned, with its corners numbered. Number 0 moves round with the pattern." caption="The corners come back in the same order on the marker, clockwise from its own top left." />
+
+<Example k="1.1" title="How many wrong bits can be repaired?" problem="Another dictionary guarantees that any two markers differ in at least 7 bits. How many wrong bits can be repaired without doubt?" steps={[{ do: 'A reading with n wrong bits is n away from the truth', math: 'and at least 7 − n from any other' }, { do: 'The truth must be strictly closer', math: 'n < 7 − n' }, { do: 'Largest whole number', math: 'n = 3' }]} answer="Three. With a gap of 4, as here, the same rule gives one." />
+
+<Turn id="fiducial-markers:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The detector gives four pixels. You know two more things: the [camera matrix](/lessons/camera-model) from [calibration](/lessons/calibration), and the real width of the printed square. Together they fix where the square is. Give the solver the distortion numbers from calibration too. The programs here pass `None` because the made-up camera has no distortion, and a real lens left uncorrected shifts the pose.
+
+The task is called **perspective-n-point**, or PnP: given n points whose positions on an object are known, and the pixels where they appear, find the object's turn and shift.
+
+<Term name="Perspective-n-point">Finding the position and turn of an object from where several of its known points appear in one picture.</Term>
+
+The idea is the one in the lab. Guess a pose, work out where the corners would land, and measure the misfit against where they did land. This is the [reprojection error](/lessons/calibration). The best pose has the smallest. The lab only had to search distance and tilt; a real pose has six unknowns, three for position and three for turn, and solvers find them with cleverer steps than trying every value.
+
+<Walk n={4} src="fiducial-markers/guess" caption="Guess, predict, compare, for a marker that is really 0.8 m away with a tilt of 35 degrees." steps={[
+  { say: 'Too far and face on: the predicted corners sit well inside the found ones.', alt: 'Four dots and four smaller spaced rings inside them.' },
+  { say: 'Right distance, wrong tilt: the size is nearly right but the slant is not.', alt: 'Rings near the dots, missing by a little.' },
+  { say: 'Right distance and tilt: the rings lie on the dots.', alt: 'Each ring surrounds a dot.' },
+]} />
+
+In OpenCV you give `cv.solvePnP` the corners in the marker's own frame, in metres, in the same order as the detector returns them: top left, top right, bottom right, bottom left, with the marker's centre as origin, x right, y up and z out of the printed face. For a square marker ask for the method `cv.SOLVEPNP_IPPE_SQUARE`.
+
+It answers with two short vectors. `tvec` is the position of the marker's centre in the camera frame, in the units you used for the corners. `rvec` describes the turn: its direction is an axis, and its length is the angle about that axis in radians. `cv.Rodrigues` converts it to a [rotation matrix](/lessons/rotation-3d). Some older tutorials call `estimatePoseSingleMarkers`; the OpenCV 5 used here does not have it.
+
+<Figure n={5} src="fiducial-markers/shapes" alt="Two four-sided outlines leaning opposite ways, each drawn for a near and a far view. The near ones are clearly slanted; the far ones are almost rectangles." caption="The difference between near and far sides carries the direction of tilt. From far away there is very little of it." />
+
+<Predict q="The marker's tvec reads (0.00, 0.00, 0.80). You move the camera 10 cm to its right without turning it. What happens to tvec?">
+
+**The x value becomes −0.10.** tvec is where the marker is as seen from the camera. The camera moved right, so the marker now appears 10 cm to the left.
+
+</Predict>
+
+A pose in the camera frame is rarely what you need. Write it as a transform from marker to camera, T<sub>camera marker</sub>, and it joins the [frame tree](/lessons/frame-trees). If you know where the camera sits on the robot, the product T<sub>robot camera</sub> T<sub>camera marker</sub> gives the marker in the robot frame. If instead you know where the marker is fixed in the room, invert the measurement and you learn where the camera is:
+
+T<sub>room camera</sub> = T<sub>room marker</sub> (T<sub>camera marker</sub>)⁻¹
+
+That is how a marker on a wall puts an end to odometry drift.
+
+<Example k="2.1" title="Dock with a marker" problem="The camera is 8 cm ahead of the wheel axle, on the robot's centre line, level and looking straight forward. It reports a marker at tvec = (0.03, 0.00, 0.50). Where is the marker for the robot, with x forward and y left?" steps={[{ do: 'Camera z is forward', math: 'x = 0.08 + 0.50 = 0.58 m' }, { do: 'Camera x is to the right', math: 'y = −0.03 m', why: 'Robot y points left.' }]} answer="0.58 m ahead of the axle and 3 cm to the right." />
+
+<Turn id="fiducial-markers:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The first way to be wrong is in your own settings. The camera cannot tell a small near square from a large far one. The solver uses the width you typed, so if the printer shrank the page to 90 mm and the code says 100, every distance comes out 100/90 times the true value, about 11% too long. The misfit is zero, because the wrong answer explains the picture perfectly.
+
+<Figure n={6} src="fiducial-markers/size" alt="A camera with two lines of sight, a short upright square nearer and a taller one farther, both filling the same angle." caption="Same pixels, different size, different distance." />
+
+So measure the printed square with a ruler, black edge to black edge, and type that number in.
+
+The second way is the flip. A square leaning 10 degrees one way and one leaning 10 degrees the other look alike unless the nearer side is visibly longer than the farther side. From far away that difference is a fraction of a pixel, smaller than the error in finding the corners. Then both leans explain the picture, and chance decides which wins.
+
+<Walk n={7} src="fiducial-markers/dips" caption="The lab's misfit for every tilt, with corner errors of up to 0.3 pixel." steps={[
+  { say: 'Near: a single deep dip.', alt: 'A graph with one narrow minimum at the true tilt.' },
+  { say: 'Farther: a second dip appears on the opposite side.', alt: 'A graph with two minima, the true one deeper.' },
+  { say: 'Far and nearly face on: the two are level, and noise picks one.', alt: 'A graph with a flat bottom stretching across zero.' },
+]} />
+
+<Predict q="The tilt flips between +15 and −15 degrees from one frame to the next, while the distance holds steady. Would averaging the last ten tilts fix it?">
+
+**No.** The average would be some mixture near zero, which is neither of the two answers. Either reject the tilt when the two misfits are close, or get better information: a nearer view, a larger marker, a more slanted view, or several markers.
+
+</Predict>
+
+`cv.solvePnPGeneric` returns both answers with their misfits, so your program can compare them. The second program does that, and also tries the wrong print size.
+
+<Run file="fiducial-markers/02_pose.py" title="Two answers and their misfits" />
+
+At half a metre the wrong lean has about seventeen times the misfit of the right one. At 2.5 m they are 0.21 and 0.24 pixels, and the one with the smaller misfit leans the wrong way. A sensible rule is to trust the tilt only when the better misfit is clearly smaller, say half of the other. Position is much less affected: both answers agree on it to a few millimetres.
+
+The third program is the lab's own solver, a plain search over tilt with the best distance found for each.
+
+<Run file="fiducial-markers/03_search.py" title="The lab's search" />
+
+Other things spoil the corners: blur from motion, a marker on curled paper, glare from a glossy print, and a missing white margin, which leaves the black ring no edge against a dark surface. A marker that is only a few pixels per cell will not be read at all.
+
+AprilTag is another marker system that is popular in robotics. It has its own library and families of patterns. OpenCV's detector can read some of them when you choose the matching dictionary.
+
+<Example k="3.1" title="Is the marker big enough in the picture?" problem="f = 600 pixels, a 100 mm marker of 6 by 6 cells, 2 m away and facing the camera. How wide is it, and how wide is one cell?" steps={[{ do: 'Width', math: '600 × 0.10 / 2.0 = 30 pixels' }, { do: 'Per cell', math: '30 / 6 = 5 pixels' }, { do: 'At 4 m', math: '2.5 pixels per cell', why: 'Blur of a pixel or two then covers most of a cell.' }]} answer="30 pixels, 5 per cell. For longer range print a larger marker or use a narrower lens." />
+
+<Turn id="fiducial-markers:t3" />
+
+</Part>
+
+<Meet interview="“Your robot docks using a marker and sometimes approaches at an angle. Why?” Say that the tilt of a small or nearly face-on square is poorly measured and can flip, while its position is good. Check both PnP answers, use a bigger marker or two spaced apart, and do not steer by the tilt from far away." job="Keep a marker sheet with each print's measured width. Glue markers to something flat and leave a white margin. Before letting a robot drive at one, show the pose on screen while you move the marker by hand, with the motors off. When driving, go slowly with a stop switch in reach. If the marker is not seen in a fresh frame, stop; do not drive on an old pose.">
+
+A marker gives a pose because someone prepared the scene. The next lesson asks what a camera can learn about its own movement from a scene that nobody prepared.
+
+</Meet>

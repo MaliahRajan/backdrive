@@ -1,0 +1,6 @@
+pixels in the picture  19200
+pixels with a depth    15200
+pixel (80, 100): depth 0.557 m
+  in the camera frame  [0.    0.186 0.557]
+  in the robot frame   [0.307 0.    0.   ]
+after 2 cm cubes       2836 points

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="40.0" y1="320.0" x2="600.0" y2="320.0"/>
+<text class="dim" x="590.0" y="338.0" text-anchor="end">floor</text>
+<circle class="fill-ink" cx="120.0" cy="70.0" r="7"/>
+<text class="dim" x="106.0" y="74.0" text-anchor="end">camera</text>
+<line class="line dash" x1="120.0" y1="70.0" x2="503.8" y2="248.9"/>
+<text class="dim" x="521.8" y="248.9" text-anchor="start">straight ahead</text>
+<line class="accent" x1="120.0" y1="70.0" x2="396.5" y2="320.0"/>
+<circle class="fill-accent" cx="396.5" cy="320.0" r="6"/>
+<line class="second" x1="120.0" y1="342.0" x2="396.5" y2="342.0"/>
+<path class="second" d="M389.4 345.8 L396.5 342.0 L389.4 338.2"/>
+<line class="axis" x1="120.0" y1="320.0" x2="120.0" y2="348.0"/>
+<line class="axis" x1="396.5" y1="320.0" x2="396.5" y2="348.0"/>
+<text class="t-second" x="258.2" y="358.0" text-anchor="middle">x = 0.307 m in front of the robot</text>
+<text class="t-accent" x="320.0" y="30.0" text-anchor="middle">turn and shift by the camera's pose: a point in the robot frame</text>
+</svg>

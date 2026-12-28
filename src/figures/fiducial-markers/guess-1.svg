@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M237.2 58.9 L397.1 65.9 L397.1 254.1 L237.2 261.1 L237.2 58.9"/>
+<circle class="fill-ink" cx="237.2" cy="58.9" r="5"/>
+<circle class="fill-ink" cx="397.1" cy="65.9" r="5"/>
+<circle class="fill-ink" cx="397.1" cy="254.1" r="5"/>
+<circle class="fill-ink" cx="237.2" cy="261.1" r="5"/>
+<circle class="second" cx="249.1" cy="89.1" r="7"/>
+<circle class="second" cx="390.9" cy="89.1" r="7"/>
+<circle class="second" cx="390.9" cy="230.9" r="7"/>
+<circle class="second" cx="249.1" cy="230.9" r="7"/>
+<text class="t-accent" x="320.0" y="30.0" text-anchor="middle">guess 1.1 m and 0 degrees: misfit 11.0 pixels</text>
+<text class="dim" x="320.0" y="300.0" text-anchor="middle">black: corners found. orange: corners the guess predicts</text>
+</svg>

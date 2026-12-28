@@ -1,0 +1,181 @@
+---
+full: true
+title: "Object"
+em: "pose"
+summary: "A box around an object is not enough to pick it up. Find where it is and which way it faces, from keypoints or from points, and measure how wrong you are."
+minutes: 45
+parts:
+  - { title: "Six numbers, not a box", goal: "Say what a pose holds, and why symmetry can make parts of it unknowable." }
+  - { title: "Two routes to the answer", goal: "Compare finding keypoints and solving for the pose with fitting a stored shape to a cloud." }
+  - { title: "How wrong, and can the arm use it?", goal: "Score a pose with ADD and ADD-S, and hand it to the robot's own frame." }
+remember:
+  - "A pose is three numbers of position and three of orientation, for a chosen frame on the object."
+  - "A symmetric object has several poses that look identical."
+  - "Hidden parts move the middle and the main direction of a cloud."
+  - "A small gap or a small ADD-S does not prove the orientation."
+recap:
+  - { head: "Pose", points: ["Position and orientation", "Of the object's own frame", "Seen from the camera"] }
+  - { head: "Routes", points: ["Keypoints, then PnP", "Cloud, first guess, then ICP", "Throw out bad points"] }
+  - { head: "Use", points: ["ADD or ADD-S", "Multiply into the base frame", "Refuse doubtful answers"] }
+glossary:
+  - { term: "6D pose", def: "The position and orientation of an object in space, with six numbers of freedom: three of position and three of turn." }
+  - { term: "Rotational symmetry", def: "The property of looking exactly the same after some turn that is less than a full circle." }
+  - { term: "ADD", def: "The average distance between each point of an object's model placed at the true pose and the same point placed at the estimated pose." }
+  - { term: "ADD-S", def: "The average distance from each model point at the true pose to the nearest model point at the estimated pose, used for symmetric objects." }
+tryIt:
+  need: ["pip install opencv-python numpy", "The three programs shown on this page"]
+  look: ["In the second program, hide 50% of the L at turns of 30 and 150 degrees and compare both methods and the gap", "In the third, make two keypoints badly wrong, then four, and see the program refuse"]
+watch:
+  - { title: "CosyPose: Consistent multi-view multi-object 6D pose estimation", url: "https://www.youtube.com/watch?v=owyrhxW9MWg", by: "LAAS GEPETTO", note: "A research talk on a learned pose estimator. Heavy going; it shows what this lesson's simple versions grow into." }
+  - { title: "Iterative Closest Point (ICP) - 5 Minutes with Cyrill", url: "https://www.youtube.com/watch?v=QWDM4cFdKrE", by: "Cyrill Stachniss", note: "A reminder of the fitting step." }
+links:
+  - { title: "PoseCNN: 6D object pose estimation in cluttered scenes", url: "https://arxiv.org/abs/1711.00199", note: "A network for pose, the ADD and ADD-S scores, and the trouble with symmetric objects." }
+  - { title: "PVNet: pixel-wise voting for 6DoF pose estimation", url: "https://arxiv.org/abs/1812.11788", note: "The keypoints and perspective-n-point route, made robust to hiding." }
+  - { title: "BOP Challenge 2020 on 6D object localisation", url: "https://arxiv.org/abs/2009.07378", note: "A public comparison of pose methods, learned and not." }
+  - { title: "ROS vision_msgs: Detection3D", url: "https://raw.githubusercontent.com/ros-perception/vision_msgs/ros2/vision_msgs/msg/Detection3D.msg", note: "One standard form for passing a detected object and its pose on." }
+---
+
+A [detector](/lessons/learned-detection) finds your L shaped part and draws a box round it. You send the gripper to the middle of the box. It closes on air, inside the corner of the L. You move the target onto the part by hand, and the fingers arrive across the long arm when they should be along it.
+
+The arm needs more than a box. It needs to know where the part is and which way it is turned. Here the camera looks straight down at a flat part and sees points along its outline. Choose an object, turn it, hide some of it, and see whether a program can work out how it lies.
+
+<Lab id="see3-pose" title="Try it first: which way is it turned?" note="A flat made-up example seen from above, with no measurement noise. Turns are anticlockwise. The stored shapes are known exactly." />
+
+Some answers were badly wrong and looked wrong. Some were wrong and looked perfect. The lesson explains both kinds.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+To say where a rigid object is, fix a frame to it, for instance with its origin at the middle and axes along its edges. Then give the pose of that frame as seen from the camera, as you would any [frame](/lessons/frame-trees). In space that takes three numbers of position and three of [orientation](/lessons/rotation-3d), so it is called the **6D pose**.
+
+<Term name="6D pose">The position and orientation of an object in space, with six numbers of freedom: three of position and three of turn.</Term>
+
+<Walk n={1} src="object-pose/pose" caption="The same idea on a table, where three numbers are enough." steps={[
+  { say: 'Give the object a frame of its own.', alt: 'An L shape with an origin in it, sitting at the origin of the axes.' },
+  { say: 'Position says where that origin is.', alt: 'The L moved away from the axes, with the same orientation.' },
+  { say: 'Orientation says how the frame is turned.', alt: 'The L turned about its origin, with an arrow showing its own x direction.' },
+]} />
+
+The number is only meaningful together with the choice of frame. Two programs that put the origin at different corners of the same carton report different positions for one carton. Keep the stored model, a list of points or a mesh with its origin, with the code that uses the pose.
+
+Now turn an oblong block by half a circle. It looks exactly as before. It has **rotational symmetry**.
+
+<Term name="Rotational symmetry">The property of looking exactly the same after some turn that is less than a full circle.</Term>
+
+A square block lying on a table has four such poses, and a plain round tin has endlessly many about its axis. No camera and no program can tell them apart, because the pictures are identical. For a robot this may not matter: a gripper can take a plain block from either side. It matters as soon as something that breaks the symmetry matters, such as a label that must face forwards or a plug that fits one way round.
+
+<Predict q="A square box has a printed arrow on top. A method that uses only the depth camera estimates its pose. Which way does the arrow point, according to the estimate?">
+
+**It cannot know.** The arrow is flat ink and leaves no trace in the depth. The colour picture has to be used for that.
+
+</Predict>
+
+<Example k="1.1" title="Count the look-alikes" problem="Seen from above, how many different turns give the same outline for an equal-sided triangle, a square and an L with unequal arms?" steps={[{ do: 'Triangle', math: '0°, 120°, 240°', why: 'Three.' }, { do: 'Square', math: '0°, 90°, 180°, 270°' }, { do: 'L with unequal arms', math: '0° only' }]} answer="Three, four and one." />
+
+<Turn id="object-pose:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+There are two common routes, and both start from a detector that says roughly where the object is.
+
+**Keypoints.** Choose some points on the model, such as the corners of a carton. Train a network to mark where each appears in the picture, even if roughly. Then you have known points on an object and their pixels, which is [perspective-n-point](/lessons/fiducial-markers) again. A marker gave you four easy corners; here the network supplies them from the object itself. PVNet is one method built this way.
+
+A network sometimes puts a keypoint in entirely the wrong place, for instance when that corner is hidden. The cure is RANSAC once more: `cv.solvePnPRansac` fits a pose to small random sets of the points and keeps the one that most agree with.
+
+<Figure n={2} src="object-pose/keypoints" alt="The outline of a carton in perspective with dots at seven corners and one orange ring far from the eighth." caption="Seven keypoints are about right. One is nowhere near its corner." />
+
+The third program invents such keypoints for a carton, with half a pixel of noise and one point 54 pixels off.
+
+<Run file="object-pose/03_pnp.py" title="One bad keypoint, with and without RANSAC" />
+
+A solver can fail and still return numbers. The program therefore stops unless `ok` is true and at least six of the eight points agree, and again if the pose would put the carton under the table, high in the air or out of reach. These limits suit this made-up cell; set your own.
+
+One bad point out of eight moved the answer by 4.9 cm and 15 degrees. Rejecting it brought the error to 0.4 cm and under a degree.
+
+**Fitting a cloud.** With a depth camera, keep the points inside the detector's box, remove the table as in [point clouds](/lessons/point-clouds), and lay the stored model on what is left with ICP. ICP needs a first guess. A cheap one is the middle of the points, their centroid, and their **main direction**, the line along which they spread out most.
+
+For flat points that line has a short formula. Measure x and y from the centroid. Add up x², y² and x × y over all the points. Then
+
+angle = half of atan2(2 Sxy, Sxx − Syy)
+
+where Sxx, Syy and Sxy are those three totals. The method has two weaknesses, both in the lab. A line has no front, so it is ambiguous by half a turn. And if part of the object is hidden, both the middle and the line move.
+
+<Predict q="The method is run on a square block. What angle comes out?">
+
+**Whatever the rounding and the spacing of the points happen to favour.** A square spreads equally in every direction, so no line is the main one. The formula still returns a number, with no warning.
+
+</Predict>
+
+A sturdier way is to run ICP from several starting turns and keep the fit with the smallest gap. The second program tries eight starts, and compares the two ways. For the bar, −30 and 150 degrees give the same outline, so a fit near −30 is as good an answer as any.
+
+<Run file="object-pose/02_pose_from_cloud.py" title="Main direction against fitting from many starts" />
+
+<Walk n={3} src="object-pose/cloud" caption="The second line of the table, step by step." steps={[
+  { say: 'Some of the L is hidden.', alt: 'Dots along most of a tilted L, with its right end missing.' },
+  { say: 'The middle and main direction are taken from what is visible.', alt: 'A dashed line and a middle point through the dots.' },
+  { say: 'The model placed by them does not lie on the points.', alt: 'An L outline that crosses the dots at an angle.' },
+  { say: 'Fitting the whole shape uses every visible edge and corner.', alt: 'An L outline lying along the dots.' },
+]} />
+
+Fitting is not a guarantee. In the lab, hide half of the L and some turns give a confident wrong answer, because what remains no longer says enough about the whole.
+
+So check the fit before using it. Look at the gap, and at how much of the object the points actually cover. Count, for instance, the share of model points that have a seen point close by, remembering that a camera can never cover the faces turned away from it. If the share is small, or if two quite different turns give nearly the same gap, the honest answer is that the orientation is unknown. The robot can then move the camera and look again, which is often cheaper than a cleverer algorithm.
+
+<Example k="2.1" title="A main direction" problem="Three points are at (0, 0), (2, 2) and (4, 4). Find the angle from the formula." steps={[{ do: 'Measure from the centroid (2, 2)', math: '(−2, −2), (0, 0), (2, 2)' }, { do: 'Totals', math: 'Sxx = 8, Syy = 8, Sxy = 8' }, { do: 'Formula', math: 'half of atan2(16, 0) = half of 90°' }]} answer="45 degrees, the line the points lie on. It could equally be called −135." />
+
+Networks can also estimate a pose in one go. PoseCNN, for instance, predicts where the object's centre is in the picture, how far away it is, and its turn as a [quaternion](/lessons/quaternions). Whatever the source, a learned estimate is commonly refined afterwards with depth. The BOP challenge compares methods on shared data, and reported in 2020 that learned methods had caught up with older ones that match pairs of points.
+
+<Turn id="object-pose:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+To test a method you need pictures with known true poses. The gap that ICP reports is not such a test: it is what the program itself can see.
+
+The error in position is just a distance. The error in turn can be given as one angle, the smallest turn that would carry the estimate onto the truth. Mind the wrap around: estimates of 350 and 10 degrees are 20 degrees apart, not 340. Neither says how much the object's surface is out, which is what a gripper feels. For that, place the model's points at the true pose and at the estimated pose, and measure the distance between them. The average, taking each point with itself, is **ADD**.
+
+<Term name="ADD">The average distance between each point of an object's model placed at the true pose and the same point placed at the estimated pose.</Term>
+
+For a symmetric object ADD punishes an answer that is as good as any. So a second score joins each true point to the **nearest** estimated point, whichever it is.
+
+<Term name="ADD-S">The average distance from each model point at the true pose to the nearest model point at the estimated pose, used for symmetric objects.</Term>
+
+<Walk n={4} src="object-pose/add" caption="The two scores for a block estimated half a turn out." steps={[
+  { say: 'The two outlines fall on each other.', alt: 'A rectangle with dots on it.' },
+  { say: 'ADD compares each point with itself, now at the far side.', alt: 'Dashed lines cross the rectangle joining opposite points.' },
+  { say: 'ADD-S compares each with whatever is closest.', alt: 'Each dot is ringed, showing a partner at distance zero.' },
+]} />
+
+<Predict q="The L is estimated 180 degrees out. ADD is 6 cm. Is ADD-S also large, since the L has no symmetry?">
+
+**Much smaller than you would hope: 0.84 cm.** Most points of the turned L still have some other part of the outline nearby. ADD-S is forgiving even of objects that are not symmetric, so it can make a bad method look fair.
+
+</Predict>
+
+<Run file="object-pose/01_errors.py" title="ADD and ADD-S" />
+
+A shift of 0.5 cm gives an ADD of exactly 0.5 cm, but an ADD-S of 0.19, since points slide along edges to near neighbours. Use ADD where the object has one right way round.
+
+Last, the arm works in its own base frame. You know where the camera is, from a calibration done once, and the estimator gives the object as seen from the camera. Multiply:
+
+T<sub>base object</sub> = T<sub>base camera</sub> T<sub>camera object</sub>
+
+<Figure n={5} src="object-pose/chain" alt="Three boxes in a row, robot base, camera and object, joined by arrows labelled with the two transforms." caption="One transform is measured once and the other every time." />
+
+The last lines of the third program do this for a camera 60 cm above the table. A mistake in the camera's pose shifts every object by the same amount, or turns everything about the camera, however good the pose estimator is. Before a real arm moves, have the program refuse an answer that is doubtful: few keypoints agreeing, a large gap, a position under the table or outside reach. Then pass on the pose with its time and frame; ROS has message types for this, such as `Detection3D`.
+
+<Example k="3.1" title="From camera to base" problem="A camera looks straight down from 0.60 m above the base plane. Its view direction is the base's −z. The object is 0.48 m from the camera along the view. How high is it in the base frame?" steps={[{ do: 'Height of camera', math: '0.60 m' }, { do: 'Go down the view', math: '0.60 − 0.48 = 0.12 m' }]} answer="12 cm above the base plane. If the table is at zero and the object is 4 cm tall, something is wrong: check before moving." />
+
+Nothing on this page was run on a camera or an arm. The first moves with a real estimate should be slow, stop well above the object, and be checked by eye. Keep hands and face out of reach, limit speed and force, and keep the power switch or emergency stop in your hand.
+
+<Turn id="object-pose:t3" />
+
+</Part>
+
+<Meet interview="“How would you get the pose of a known part for picking, and how would you know it is right?” Describe a detector, then keypoints with PnP and RANSAC or a cloud with ICP from a sensible start. Mention symmetry, and test against poses measured by another means, with ADD or ADD-S as fits the part." job="Print or cut a template, place the part on it at measured positions and turns, and log the estimate against the truth for each. Include hidden and awkward cases. Keep the approach height generous until the log is good.">
+
+Pose tells the arm where an object is. Choosing where to put the fingers on it is grasping, which the manipulation module takes up.
+
+</Meet>

@@ -12,6 +12,7 @@ Lessons in order (slug: scope). Do not teach another lesson's topic; point to it
 8. `state-space`: state vector, x' = Ax + Bu, discretisation, eigenvalues and stability, state feedback u = -Kx, controllability.
 9. `lqr`: quadratic cost, Q and R, discrete Riccati iteration written out, gains compared with hand-tuned PD.
 10. `mpc`: receding horizon, constraints, solving a small problem (scipy is available), cost of computation, when to prefer it to LQR.
+11. `stability`: equilibrium, Lyapunov function, energy argument for a damped joint.
 
 ## Shared notation and running example
 A joint turning a 0.5 kg weight on a light rod 0.2 m long: J = 0.02 kg·m², friction b = 0.05 N·m·s/rad, g = 9.81, holding torque when level 0.981 N·m. Torque u in N·m, angles in radians in formulas (show degrees to the reader). Gains Kp, Ki, Kd. Same code style as lesson-code/proportional.

@@ -9,7 +9,9 @@ For people who want to make a real robot and have never held a soldering iron. L
 5. `cad`: parametric parts, measuring, clearances and fits.
 6. `printing-3d`: how filament printing works, materials, orientation and strength, settings.
 7. `mechanical-assembly`: screws, inserts, bearings, thread locking, order of assembly.
-8. `first-build`: a two-joint arm from parts list to first power-on. Not to be written until someone can build it.
+8. `first-build`: a two-joint arm from parts list to first power-on. Written from calculation and simulation only: the page says plainly that nobody has built it, and someone must before sales open.
+
+`linkages` and `loads-materials` come first: four-bar and slider-crank motion; stress, strain, bending deflection of a beam, safety factor (openstax.org University Physics vol 1).
 
 ## Rules special to this module
 - Nothing has been built or tried by the course author. Say so on the page, once, plainly.

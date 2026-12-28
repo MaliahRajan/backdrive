@@ -1,0 +1,9 @@
+elbow   shoulder torque   elbow torque  (N·m), shoulder at 0 deg
+   0        1.717            0.736
+  60        1.349            0.368
+  90        0.981            0.000
+ 150        0.344           -0.637
+ 180        0.245           -0.736
+
+power at joints: 0.351268 W
+power at hand:   0.351268 W

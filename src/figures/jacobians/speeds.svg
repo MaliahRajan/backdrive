@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">50</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">100</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">150</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">200</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="127.0" y="294.0" text-anchor="middle">20</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">30</text>
+<text class="dim" x="269.0" y="294.0" text-anchor="middle">40</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">50</text>
+<text class="dim" x="411.0" y="294.0" text-anchor="middle">60</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">70</text>
+<text class="dim" x="553.0" y="294.0" text-anchor="middle">80</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">90</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">elbow angle (deg), shoulder at 0</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">elbow speed needed (deg/s)</text>
+<path class="accent" d="M56.0 27.4 L70.2 69.0 L84.4 98.7 L98.6 121.0 L112.8 138.3 L127.0 152.2 L141.2 163.6 L155.4 173.1 L169.6 181.2 L183.8 188.1 L198.0 194.1 L212.2 199.3 L226.4 204.0 L240.6 208.1 L254.8 211.8 L269.0 215.2 L283.2 218.2 L297.4 221.0 L311.6 223.5 L325.8 225.8 L340.0 228.0 L354.2 229.9 L368.4 231.8 L382.6 233.5 L396.8 235.1 L411.0 236.6 L425.2 238.0 L439.4 239.3 L453.6 240.5 L467.8 241.7 L482.0 242.8 L496.2 243.8 L510.4 244.8 L524.6 245.8 L538.8 246.7 L553.0 247.5 L567.2 248.3 L581.4 249.1 L595.6 249.8 L609.8 250.5 L624.0 251.2"/>
+<text class="t-accent" x="304.5" y="172.0" text-anchor="start">for 5 cm/s along x</text>
+</svg>

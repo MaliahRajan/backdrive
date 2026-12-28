@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="accent" x1="160.0" y1="270.0" x2="160.0" y2="20.0"/>
+<line class="second" x1="300.0" y1="270.0" x2="300.0" y2="20.0"/>
+<line class="line dash" x1="160.0" y1="270.0" x2="300.0" y2="270.0"/>
+<text class="t-accent" x="160.0" y="292.0" text-anchor="middle">axis 1</text>
+<text class="t-second" x="300.0" y="292.0" text-anchor="middle">axis 2, 0.2 m away</text>
+<text x="420.0" y="60.0" text-anchor="start">parallel</text>
+<text class="dim" x="420.0" y="84.0" text-anchor="start">any level line will do</text>
+</svg>

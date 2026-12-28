@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="66.0" y1="290.0" x2="370.0" y2="290.0"/>
+<line class="line" x1="130.0" y1="290.0" x2="268.6" y2="210.0"/>
+<line class="line" x1="268.6" y1="210.0" x2="268.6" y2="90.0"/>
+<line class="line" x1="268.6" y1="90.0" x2="308.6" y2="90.0"/>
+<circle class="box" cx="130.0" cy="290.0" r="5"/>
+<circle class="box" cx="268.6" cy="210.0" r="5"/>
+<circle class="box" cx="268.6" cy="90.0" r="5"/>
+<circle class="fill-ink" cx="308.6" cy="90.0" r="5"/>
+<line class="line dash" x1="268.6" y1="210.0" x2="308.6" y2="90.0"/>
+<line class="accent" x1="308.6" y1="90.0" x2="266.6" y2="76.0"/>
+<path class="accent" d="M274.4 74.6 L266.6 76.0 L272.0 81.9"/>
+<text x="420.0" y="40.0" text-anchor="start">only joint 2 turns</text>
+<text class="dim" x="420.0" y="64.0" text-anchor="start">hand is 15.8 cm from it</text>
+<text class="t-accent" x="420.0" y="88.0" text-anchor="start">hand moves at right</text>
+<text class="t-accent" x="420.0" y="112.0" text-anchor="start">angles to the dashed line</text>
+</svg>

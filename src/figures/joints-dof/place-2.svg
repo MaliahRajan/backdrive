@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="60.0" y1="220.0" x2="420.0" y2="220.0"/>
+<line class="axis" x1="60.0" y1="220.0" x2="60.0" y2="20.0"/>
+<path class="line" d="M160.0 85.0 L280.0 85.0 L280.0 135.0 L160.0 135.0 L160.0 85.0"/>
+<circle class="fill-ink" cx="220.0" cy="110.0" r="5"/>
+<line class="accent" x1="60.0" y1="232.0" x2="220.0" y2="232.0"/>
+<path class="accent" d="M213.0 235.8 L220.0 232.0 L213.0 228.2"/>
+<line class="second" x1="46.0" y1="220.0" x2="46.0" y2="110.0"/>
+<path class="second" d="M49.8 117.0 L46.0 110.0 L42.2 117.0"/>
+<text class="t-accent" x="450.0" y="60.0" text-anchor="start">1: how far across</text>
+<text class="t-second" x="450.0" y="84.0" text-anchor="start">2: how far up</text>
+</svg>

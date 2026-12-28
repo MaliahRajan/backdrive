@@ -1,0 +1,6 @@
+from the picture, metres per radian:
+[[-0.25  -0.15  -0.   ]
+ [ 0.223  0.05   0.05 ]]
+agrees with nudging: True
+hand velocity (cm/s): [0.87 4.77]
+tool turning rate (deg/s): 20.0

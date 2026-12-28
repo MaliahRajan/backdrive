@@ -1,0 +1,209 @@
+---
+full: true
+title: "The robot"
+em: "Jacobian"
+summary: "One table of numbers turns joint speeds into hand speed, turns it back again, and turns a force at the hand into torques at the joints."
+minutes: 40
+parts:
+  - { title: "Joint speeds in, hand speed out", goal: "Read each column of the Jacobian off a drawing of the arm, and add the columns up." }
+  - { title: "Asking for a hand speed", goal: "Solve for joint speeds, keep a straight line straight, and see the price near a straight elbow." }
+  - { title: "Forces the other way", goal: "Find the joint torques that hold a force at the hand." }
+remember:
+  - "Hand velocity = J × joint speeds, at the pose the arm has now."
+  - "For a hinge, its column is at right angles to the line from that joint to the hand, and as long as that line."
+  - "To get joint speeds for a wanted hand velocity, solve J × speeds = velocity, again at every new pose."
+  - "Joint torques = the transpose of J × the force the hand applies."
+recap:
+  - { head: "Columns", points: ["One per joint", "Turn the joint-to-hand arrow 90°", "Radians per second"] }
+  - { head: "Backwards", points: ["Solve, do not invert by eye", "Recompute as you move", "Limit joint speeds"] }
+  - { head: "Forces", points: ["τ = Jᵀ F", "Power in equals power out", "Arm's own weight is extra"] }
+glossary:
+  - { term: "Joint velocity", def: "How fast each joint is moving, one number per joint, in radians per second for hinges." }
+  - { term: "Resolved-rate control", def: "Moving the hand by repeatedly solving the Jacobian for the joint speeds that give the wanted hand velocity." }
+  - { term: "Statics", def: "The study of forces and torques in a machine that is holding still." }
+tryIt:
+  need: ["Python 3 with NumPy", "The shared file _arm.py and the three programs shown on this page, in one folder"]
+  look: ["Ask for a line along y in the second program, then explain why the elbow table shows no trouble while the first table goes wrong by 4 seconds", "Push sideways instead of up in the third program"]
+watch:
+  - { title: "Modern Robotics, Chapter 5:  Velocity Kinematics and Statics", url: "https://www.youtube.com/watch?v=6tj8QLF69Ok", by: "Northwestern Robotics", note: "The same ideas in the textbook's notation." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapter 5: the Jacobian, and section 5.2 on joint torques and end forces." }
+  - { title: "numpy.linalg.solve", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html", note: "Solves a set of linear equations, used for joint speeds." }
+  - { title: "Modern Robotics wiki", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "The book's home page, with its software." }
+---
+
+Your arm has to draw a straight line at a steady 5 cm each second, for instance to lay a bead of glue. You cannot tell the hand to do anything. You can only tell each motor how fast to turn. And the right speeds change from one instant to the next, because the arm's shape keeps changing.
+
+In the lesson on derivatives and Jacobians you built a table, J, that turns a small step of the joints into a small step of the hand. Divide both steps by the time they took and the same table turns speeds into speeds. Try it.
+
+<Lab id="kin-velocity" title="Try it first: set the joints moving" note="The links are 20 cm and 15 cm. Arrows are drawn as the distance covered in 0.6 seconds. This is a calculation at one instant, not a moving arm." />
+
+The blue arrow is what the shoulder alone does to the hand and the orange arrow is what the elbow alone does. The hand's velocity is always the two placed end to end.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+First the words.
+
+<Term name="Joint velocity">How fast each joint is moving, one number per joint, in radians per second for hinges.</Term>
+
+The hand's velocity is a vector: how fast it moves across and how fast up. Then, at the pose the arm has this instant,
+
+hand velocity = J × joint velocities
+
+There is no "approximately" here. The small-step rule had an error that grew with the size of the step, and a velocity is what you get as the step shrinks to nothing.
+
+You can find every column of J without differentiating anything. Hold all joints still except one. Everything beyond that joint turns as a single rigid piece about it. A point going round a circle moves at right angles to its radius, at a speed equal to the radius times the turning rate in radians per second. So the column for a hinge is the arrow from that joint to the hand, turned a quarter turn anticlockwise.
+
+<Walk n={1} src="jacobians/column" caption="Three hinges, three columns. The third link is 5 cm long." steps={[
+  { say: 'Joint 1 alone. The whole arm swings about the shoulder, 33.5 cm from the hand, so this column is the longest.', alt: 'A dashed line from shoulder to hand and an arrow at right angles to it.' },
+  { say: 'Joint 2 alone. The radius is from the elbow, 15.8 cm.', alt: 'A dashed line from the elbow to the hand with a shorter arrow at right angles.' },
+  { say: 'Joint 3 alone. The radius is only the 5 cm last link, so the hand barely moves.', alt: 'A short arrow at right angles to the last link.' },
+]} />
+
+As a formula, if the joint is at (pₓ, p_y) and the hand at (hₓ, h_y), the column is
+
+(−(h_y − p_y), hₓ − pₓ)
+
+The tool's direction also has a rate. In a flat arm every hinge turns everything beyond it, so the tool turns at the plain sum of the joint speeds. If you care about direction, J gains a third row made entirely of ones.
+
+Save this as `_arm.py`, save each program in the same folder, and run it there with `python3 01_columns.py` and so on (`python` on Windows). Use a new folder for this lesson, because other lessons have a different file with the same name. `np.cumsum` makes the running totals of the angles, and `zip` walks through angles and lengths together.
+
+```python
+"""A flat arm with any number of hinges. Angles in radians, lengths in metres."""
+import numpy as np
+
+LINKS = [0.20, 0.15]
+
+
+def points(q, links=LINKS):
+    """The shoulder, every joint after it, and the hand."""
+    spots = [np.zeros(2)]
+    for angle, length in zip(np.cumsum(q), links):
+        spots.append(spots[-1] + length * np.array([np.cos(angle), np.sin(angle)]))
+    return spots
+
+
+def jacobian(q, links=LINKS):
+    """Column i: the arrow from joint i to the hand, turned a quarter turn anticlockwise."""
+    spots = points(q, links)
+    hand = spots[-1]
+    return np.array([[-(hand - p)[1], (hand - p)[0]] for p in spots[:-1]]).T
+```
+
+<Run file="jacobians/01_columns.py" title="Columns from the picture, checked by nudging" />
+
+<Figure n={2} src="jacobians/sum" alt="The two-link arm with a shoulder arrow and an elbow arrow placed tip to tail at the hand, and a dashed arrow for their sum." caption="Each joint contributes an arrow. The hand's velocity is the sum." />
+
+Joint speeds in degrees per second will not do in these formulas. A speed of 30°/s is 0.524 rad/s, and forgetting to convert makes every answer 57 times too large.
+
+<Predict q="The arm is straight and both joints turn anticlockwise. Is the hand faster than when the arm is bent with the same joint speeds?">
+
+**Yes.** Both radii are as long as they can be, 35 cm and 15 cm, and the two arrows point the same way, so they add fully. When the arm is bent the radii are shorter or the arrows point in different directions.
+
+</Predict>
+
+<Example k="1.1" title="Hand speed from two joint speeds" problem="At θ1 = 30°, θ2 = 60° the columns are (−0.25, 0.173) and (−0.15, 0) m per radian. The shoulder turns at 0.5 rad/s and the elbow at −0.5 rad/s. Find the hand velocity." steps={[{ do: 'Shoulder part', math: '0.5 × (−0.25, 0.173) = (−0.125, 0.087)' }, { do: 'Elbow part', math: '−0.5 × (−0.15, 0) = (0.075, 0)' }, { do: 'Add', math: '(−0.050, 0.087) m/s' }]} answer="5 cm/s to the left and 8.7 cm/s up." />
+
+Reading J this way also tells you which motor to blame. A column is long when its joint is far from the hand, so the same small fault in a base joint, such as a little play in its gears, moves the hand farther than it would in a wrist joint. The picture works for any number of hinges in a plane, and nothing in it needs a formula to be derived again when you add a link.
+
+<Turn id="jacobians:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+For the glue line you know the velocity you want and need the joint speeds. So solve
+
+J × speeds = wanted velocity
+
+With two joints and two hand directions this is two equations in two unknowns, which `np.linalg.solve` handles, as in the lesson on matrices. Then command those speeds, wait a moment, read the joints, build J again and solve again.
+
+<Term name="Resolved-rate control">Moving the hand by repeatedly solving the Jacobian for the joint speeds that give the wanted hand velocity.</Term>
+
+<Predict q="Suppose you solve once at the start and then keep those joint speeds for four seconds. Where does the hand go?">
+
+**Along a curve.** The speeds were right for the starting pose only. As the arm changes shape, the same joint speeds produce a different hand velocity.
+
+</Predict>
+
+The next program does both. It imagines a perfect arm that moves at exactly the commanded speed for 10 ms at a time. `round(seconds / dt)` is the number of such slices.
+
+<Run file="jacobians/02_line.py" title="A straight line, updated or not" />
+
+Notice also the fastest joint column: the elbow or shoulder has to speed up as the run goes on, from about 12°/s to 18°/s, although the hand keeps the same pace.
+
+With updates the hand travels 20 cm along x and ends 0.2 mm low. That leftover is the error of holding each speed for 10 ms. Without updates it covers 17 cm and ends 7 cm low.
+
+<Walk n={3} src="jacobians/line" caption="Four seconds of asking for 5 cm/s along x." steps={[
+  { say: 'The starting pose, with the elbow at 90 degrees.', alt: 'A bent two link arm.' },
+  { say: 'After 2 seconds the updated path is level. The path from fixed speeds has started to sag.', alt: 'Two paths part company to the right of the start.' },
+  { say: 'After 4 seconds the difference is several centimetres. The arm shown is the updated one.', alt: 'A long level path and a path curving downwards.' },
+]} />
+
+Small errors still build up, since nothing compares the hand with the line it should be on. Real controllers add a correction: they add to the wanted velocity a little of the gap between where the hand should be and where it is, which is the proportional idea from the control lessons.
+
+The second half of the program output is a warning. The same modest 5 cm/s along x costs 19°/s at the elbow when it is bent to 90°, and 957°/s when it is bent only 2°.
+
+<Figure n={4} src="jacobians/speeds" alt="A curve of required elbow speed, low for a bent elbow and climbing steeply as the elbow straightens." caption="The joint speed needed for the same hand speed climbs without limit as the elbow straightens." />
+
+Near a straight elbow both columns lie almost along one line, so it takes huge joint speeds to move the hand directly in towards the shoulder or out from it. For this arm the determinant of J is 0.20 × 0.15 × sin θ2, which shrinks to nothing when θ2 is 0 or 180°. A later lesson on singularities is about such poses. For now, take two practical rules from it. Never send a solved speed to a motor without limiting it. And if you limit one joint, scale **all** the joint speeds by the same factor, so that the hand slows down but keeps its direction.
+
+<Example k="2.1" title="Scale to a speed limit" problem="Asking for 5 cm/s along x with the shoulder at 0° and the elbow bent 10°, the solution is 81°/s at the shoulder and −191°/s at the elbow. No joint may exceed 60°/s. What do you send?" steps={[{ do: 'Find the factor from the worst joint', math: '60 / 191 = 0.314' }, { do: 'Scale both', math: '81 × 0.314 = 25°/s, −191 × 0.314 = −60°/s' }, { do: 'Effect on the hand', why: 'Both columns are scaled alike, so the direction is unchanged and the speed is 0.314 of what was asked.' }]} answer="25°/s and −60°/s. The hand moves at about 1.6 cm/s along x instead of 5." />
+
+<Turn id="jacobians:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The same table answers a question about forces. Your arm holds a 0.5 kg bag still. What torque must each motor give? Finding forces in something that is not moving is called **statics**.
+
+<Term name="Statics">The study of forces and torques in a machine that is holding still.</Term>
+
+Think about power, the rate of doing work. Imagine the arm creeping very slowly. Each motor delivers torque × angular speed. The hand delivers force × speed. If there is no friction and hardly any motion, nothing is lost on the way:
+
+τ · speeds = F · (J × speeds)
+
+Here τ (the Greek letter tau) is the list of joint torques and F is the force the hand applies. Write out the right side for two joints, with w1 and w2 for the joint speeds, Fx and Fy for the parts of the force, and J12 for the entry of J in row 1, column 2:
+
+Fx (J11 w1 + J12 w2) + Fy (J21 w1 + J22 w2) = (J11 Fx + J21 Fy) w1 + (J12 Fx + J22 Fy) w2
+
+The left side is τ1 w1 + τ2 w2. For the two sides to agree for every w1 and w2, the brackets must be τ1 and τ2. Each bracket is a column of J multiplied, entry by entry, with F and added up. Stacking them gives
+
+τ = Jᵀ F
+
+where Jᵀ is the **transpose** of J, its rows and columns swapped. Note which way it goes: no solving and no inverse is needed.
+
+To support the bag the hand must push **up** with 0.5 × 9.81 = 4.9 N.
+
+<Run file="jacobians/03_torque.py" title="Torques to hold half a kilogram" />
+
+For one joint the formula is something you knew already: torque equals force times the sideways distance from the joint to the line of the force, the lever arm.
+
+<Walk n={5} src="jacobians/lever" caption="The shoulder's lever arm shrinks as the elbow folds the weight back." steps={[
+  { say: 'Arm straight out. The weight is 35 cm from the shoulder sideways, the worst case.', alt: 'A level straight arm with a weight arrow at its end.' },
+  { say: 'Elbow at 90 degrees. The weight is directly above the elbow, so the elbow needs no torque at all.', alt: 'The second link stands upright with the weight arrow along it.' },
+  { say: 'Elbow at 150 degrees. The weight is on the shoulder side of the elbow, so the elbow torque changes sign.', alt: 'The second link folded back over the first.' },
+]} />
+
+<Predict q="A straight arm points directly upwards with the weight on top. What torques does J transpose times F give?">
+
+**Zero at both joints.** The force runs straight through both pivots, so neither has a lever arm. The structure carries the load. It is a balance on a point, though: the slightest lean brings torque back, growing the further it leans.
+
+</Predict>
+
+These torques cover the load only. The arm's own links and motors are heavy too, and their weight needs torque on top, which this calculation leaves out. Friction in the gears also changes what you measure. A motor's rated torque must cover all of this with margin, so treat the numbers as a lower estimate. They are calculations; nothing was measured on hardware.
+
+The formula also works as a sensor, roughly. If you can measure the extra torques at the joints, you can estimate the force on the hand. Near a straight arm, a large force along the arm produces almost no torque, so it goes nearly unnoticed.
+
+<Example k="3.1" title="Torques at one pose" problem="At θ1 = 30°, θ2 = 60° the hand must push up with 4.9 N. Find both torques." steps={[{ do: 'Columns of J', math: '(−0.25, 0.173) and (−0.15, 0)' }, { do: 'Each torque is a column dotted with F = (0, 4.9)', math: '0.173 × 4.9 and 0 × 4.9' }, { do: 'Work them out', math: '0.85 N·m and 0 N·m' }]} answer="0.85 N·m at the shoulder and none at the elbow: at this pose the second link points straight up." />
+
+<Turn id="jacobians:t3" />
+
+</Part>
+
+<Meet interview="“How do you find the joint torques for a force at the end effector?” Give τ = Jᵀ F, justify it with power, and say that gravity on the links and friction come on top." job="When you first run resolved-rate motion on a real arm, start with a very low speed limit, keep well away from a straight elbow, and keep a hand on the power switch with nothing and nobody in reach.">
+
+Joint velocities and the Jacobian run through servoing, force control and dynamics. The next lesson uses the same table for a different job: finding the angles for a target you cannot solve by triangles.
+
+</Meet>

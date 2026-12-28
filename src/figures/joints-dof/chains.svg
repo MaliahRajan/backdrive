@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<path class="accent" d="M60.0 200.0 L90.0 90.0 L210.0 60.0 L250.0 170.0"/>
+<circle class="box" cx="60.0" cy="200.0" r="7"/>
+<circle class="box" cx="90.0" cy="90.0" r="7"/>
+<circle class="box" cx="210.0" cy="60.0" r="7"/>
+<circle class="box" cx="250.0" cy="170.0" r="7"/>
+<line class="line" x1="40.0" y1="212.0" x2="80.0" y2="212.0"/>
+<path class="accent" d="M380.0 200.0 L410.0 90.0 L530.0 60.0 L570.0 170.0 L380.0 200.0"/>
+<circle class="box" cx="380.0" cy="200.0" r="7"/>
+<circle class="box" cx="410.0" cy="90.0" r="7"/>
+<circle class="box" cx="530.0" cy="60.0" r="7"/>
+<circle class="box" cx="570.0" cy="170.0" r="7"/>
+<line class="line" x1="360.0" y1="212.0" x2="400.0" y2="212.0"/>
+<line class="line" x1="550.0" y1="182.0" x2="590.0" y2="182.0"/>
+<text x="150.0" y="240.0" text-anchor="middle">open chain: a free end</text>
+<text x="475.0" y="240.0" text-anchor="middle">closed chain: a loop</text>
+</svg>

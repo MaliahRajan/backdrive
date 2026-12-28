@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="60.0" y1="220.0" x2="420.0" y2="220.0"/>
+<line class="axis" x1="60.0" y1="220.0" x2="60.0" y2="20.0"/>
+<path class="line" d="M155.1 112.7 L263.8 62.0 L284.9 107.3 L176.2 158.0 L155.1 112.7"/>
+<circle class="fill-ink" cx="220.0" cy="110.0" r="5"/>
+<line class="accent" x1="60.0" y1="232.0" x2="220.0" y2="232.0"/>
+<path class="accent" d="M213.0 235.8 L220.0 232.0 L213.0 228.2"/>
+<line class="second" x1="46.0" y1="220.0" x2="46.0" y2="110.0"/>
+<path class="second" d="M49.8 117.0 L46.0 110.0 L42.2 117.0"/>
+<line class="line dash" x1="220.0" y1="110.0" x2="310.0" y2="110.0"/>
+<line class="line" x1="220.0" y1="110.0" x2="301.6" y2="72.0"/>
+<path class="line" d="M296.8 78.4 L301.6 72.0 L293.6 71.5"/>
+<text class="t-accent" x="450.0" y="60.0" text-anchor="start">1: how far across</text>
+<text class="t-second" x="450.0" y="84.0" text-anchor="start">2: how far up</text>
+<text x="450.0" y="108.0" text-anchor="start">3: which way it faces</text>
+</svg>

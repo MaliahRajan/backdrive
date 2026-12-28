@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="130" y="110" width="210" height="46" rx="8"/>
+<rect class="soft" x="300" y="120" width="200" height="26" rx="8"/>
+<line class="second" x1="380.0" y1="90.0" x2="500.0" y2="90.0"/>
+<path class="second" d="M493.0 93.8 L500.0 90.0 L493.0 86.2"/>
+<line class="second" x1="500.0" y1="90.0" x2="380.0" y2="90.0"/>
+<path class="second" d="M387.0 86.2 L380.0 90.0 L387.0 93.8"/>
+<text class="t-accent" x="320.0" y="215.0" text-anchor="middle">slider (prismatic): one distance</text>
+</svg>

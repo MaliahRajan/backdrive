@@ -1,0 +1,10 @@
+two joints                     steps  miss (mm)  biggest step (deg)
+reachable, start near straight lam=0.03    5        0.0          54
+reachable, start near straight lam=0.10   13        0.0          31
+out of reach                   lam=0.03  199       75.0          62
+out of reach                   lam=0.10   15       62.3          42
+
+three joints, one target, three starts:
+  from (0.0, 30.0, 30.0)      to (  21.3,   89.2,   22.2)  miss 0.0 mm
+  from (90.0, -30.0, -30.0)   to ( 110.3,  -76.2,  -59.7)  miss 0.0 mm
+  from (10.0, 90.0, -90.0)    to (  32.4,  101.8,  -89.3)  miss 0.0 mm

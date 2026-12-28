@@ -1,0 +1,5 @@
+flat arm, 3 hinges       m=3 links=4 joints=3  ->   3
+flat four-bar linkage    m=3 links=4 joints=4  ->   1
+SCARA, 3 hinges 1 slide  m=6 links=5 joints=4  ->   4
+arm with 6 hinges        m=6 links=7 joints=6  ->   6
+four-bar, counted in 3D  m=6 links=4 joints=4  ->  -2

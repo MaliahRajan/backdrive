@@ -1,0 +1,5 @@
+row: alpha=90 deg, a=0.20 m, d=0.10 m, theta=0
+  new x axis  ( 1.000,  0.000,  0.000)
+  new y axis  ( 0.000,  0.000,  1.000)
+  new z axis  ( 0.000, -1.000,  0.000)
+  new origin  ( 0.200, -0.100,  0.000)

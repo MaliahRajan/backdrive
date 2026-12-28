@@ -1,0 +1,5 @@
+our order, origin:   ( 0.200, -0.100,  0.000)
+other order, origin: ( 0.173,  0.100,  0.100)
+axes lean  1.00 deg: they cross     11.5 m up, so d jumps from 0 to about that
+axes lean  0.10 deg: they cross    114.6 m up, so d jumps from 0 to about that
+axes lean  0.01 deg: they cross   1145.9 m up, so d jumps from 0 to about that

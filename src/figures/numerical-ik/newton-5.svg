@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="44.0" y1="250.0" x2="476.0" y2="250.0"/>
+<line class="axis" x1="260.0" y1="370.0" x2="260.0" y2="34.0"/>
+<circle class="box" cx="320.0" cy="100.0" r="7"/>
+<line class="line" x1="260.0" y1="250.0" x2="358.5" y2="181.4"/>
+<line class="line" x1="358.5" y1="181.4" x2="319.8" y2="100.1"/>
+<circle class="box" cx="260.0" cy="250.0" r="6"/>
+<circle class="box" cx="358.5" cy="181.4" r="5"/>
+<circle class="fill-ink" cx="319.8" cy="100.1" r="4"/>
+<text x="500.0" y="40.0" text-anchor="start">step 6</text>
+<text class="t-accent" x="500.0" y="64.0" text-anchor="start">miss 0.4 mm</text>
+<text class="dim" x="500.0" y="88.0" text-anchor="start">ring: target</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">-4</text>
+<line class="axis" x1="56.0" y1="243.5" x2="624.0" y2="243.5"/>
+<text class="dim" x="48.0" y="247.5" text-anchor="end">-3</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">-2</text>
+<line class="axis" x1="56.0" y1="178.5" x2="624.0" y2="178.5"/>
+<text class="dim" x="48.0" y="182.5" text-anchor="end">-1</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="113.5" x2="624.0" y2="113.5"/>
+<text class="dim" x="48.0" y="117.5" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="48.5" x2="624.0" y2="48.5"/>
+<text class="dim" x="48.0" y="52.5" text-anchor="end">3</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">4</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="137.1" y="294.0" text-anchor="middle">1</text>
+<text class="dim" x="218.3" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="299.4" y="294.0" text-anchor="middle">3</text>
+<text class="dim" x="380.6" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="461.7" y="294.0" text-anchor="middle">5</text>
+<text class="dim" x="542.9" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">7</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">step</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">miss, as a power of ten (mm)</text>
+<path class="accent" d="M56.0 66.0 L137.1 57.8 L218.3 76.6 L299.4 69.5 L380.6 85.9 L461.7 109.6 L542.9 157.7 L624.0 249.5"/>
+<circle class="fill-ink" cx="56.0" cy="66.0" r="4"/>
+<circle class="fill-ink" cx="137.1" cy="57.8" r="4"/>
+<circle class="fill-ink" cx="218.3" cy="76.6" r="4"/>
+<circle class="fill-ink" cx="299.4" cy="69.5" r="4"/>
+<circle class="fill-ink" cx="380.6" cy="85.9" r="4"/>
+<circle class="fill-ink" cx="461.7" cy="109.6" r="4"/>
+<circle class="fill-ink" cx="542.9" cy="157.7" r="4"/>
+<circle class="fill-ink" cx="624.0" cy="249.5" r="4"/>
+</svg>

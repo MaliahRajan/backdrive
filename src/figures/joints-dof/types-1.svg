@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="150.0" y1="170.0" x2="320.0" y2="170.0"/>
+<line class="accent" x1="320.0" y1="170.0" x2="430.0" y2="80.0"/>
+<circle class="box" cx="320.0" cy="170.0" r="10"/>
+<line class="axis" x1="150.0" y1="170.0" x2="150.0" y2="185.0"/>
+<line class="line dash" x1="320.0" y1="170.0" x2="440.0" y2="170.0"/>
+<path class="second" d="M380.0 170.0 L379.9 165.8 L379.4 161.6 L378.7 157.5 L377.7 153.5 L376.4 149.5 L374.8 145.6 L373.0 141.8 L370.9 138.2"/>
+<line class="second" x1="372.0" y1="140.0" x2="367.0" y2="133.0"/>
+<path class="second" d="M374.2 136.5 L367.0 133.0 L368.0 140.9"/>
+<text class="t-accent" x="320.0" y="215.0" text-anchor="middle">hinge (revolute): one angle</text>
+</svg>

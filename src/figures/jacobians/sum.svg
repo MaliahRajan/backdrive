@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="166.0" y1="290.0" x2="470.0" y2="290.0"/>
+<line class="line" x1="230.0" y1="290.0" x2="368.6" y2="210.0"/>
+<line class="line" x1="368.6" y1="210.0" x2="368.6" y2="90.0"/>
+<circle class="box" cx="230.0" cy="290.0" r="5"/>
+<circle class="box" cx="368.6" cy="210.0" r="5"/>
+<circle class="fill-ink" cx="368.6" cy="90.0" r="5"/>
+<line class="accent" x1="368.6" y1="90.0" x2="263.8" y2="17.4"/>
+<path class="accent" d="M271.8 18.3 L263.8 17.4 L267.4 24.6"/>
+<line class="second" x1="263.8" y1="17.4" x2="201.0" y2="17.4"/>
+<path class="second" d="M208.0 13.6 L201.0 17.4 L208.0 21.3"/>
+<line class="line dash" x1="368.6" y1="90.0" x2="201.0" y2="17.4"/>
+<path class="line dash" d="M209.0 16.7 L201.0 17.4 L205.9 23.8"/>
+<text class="t-accent" x="420.0" y="40.0" text-anchor="start">blue: shoulder part</text>
+<text class="t-second" x="420.0" y="64.0" text-anchor="start">orange: elbow part</text>
+<text x="420.0" y="88.0" text-anchor="start">dashed: hand velocity</text>
+<text class="dim" x="420.0" y="112.0" text-anchor="start">both joints at 30 deg/s</text>
+</svg>

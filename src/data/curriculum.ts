@@ -163,17 +163,17 @@ const modules: Omit<Module, 'lessons'>[] = [
   { id: 'kinematics', name: 'Kinematics', tint: '#F0E3C8', line: 'From joint angles to where the hand is, and back.',
     outcome: 'You can move a hand to a point, drive a wheeled base and describe a robot to ROS 2.', topics: [
     ['Arms', [
-      ['joints-dof', 'Joints and degrees of freedom', 'Count the independent ways the robot can move.', 'what-is-a-robot'],
+      ['joints-dof', 'Joints and degrees of freedom', 'Count the independent ways the robot can move.', 'what-is-a-robot linkages derivatives-jacobians'],
       ['forward-kinematics', 'Forward kinematics', 'Joint angles in, hand position out.', 'trigonometry vectors'],
       ['dh-parameters', 'Denavit-Hartenberg parameters', 'Four numbers per joint describe a whole arm.', 'forward-kinematics transforms'],
       ['inverse-geometry', 'Inverse kinematics by geometry', 'Triangles give the angles that reach a point, often two sets of them.', 'forward-kinematics'],
       ['jacobians', 'The robot Jacobian', 'It links joint speeds to hand speed.', 'forward-kinematics derivatives-jacobians'],
       ['numerical-ik', 'Numerical inverse kinematics', 'Guess, measure the miss and step towards the target.', 'jacobians least-squares'],
-      ['singularities', 'Singularities', 'In some poses the hand cannot move in some direction, however fast the joints go.', 'jacobians'],
-      ['parallel-robots', 'Parallel and closed-chain robots', 'Several arms holding one platform trade reach for stiffness.', 'numerical-ik linkages'],
+      ['singularities', 'Singularities', 'In some poses the hand cannot move in some direction, however fast the joints go.', 'jacobians numerical-ik'],
+      ['parallel-robots', 'Parallel and closed-chain robots', 'Several arms holding one platform trade reach for stiffness.', 'numerical-ik linkages singularities joints-dof'],
     ]],
     ['Moving', [
-      ['wheeled-robots', 'Wheeled robots', 'Two wheel speeds decide where a robot goes.', 'trigonometry force-speed-torque'],
+      ['wheeled-robots', 'Wheeled robots', 'Two wheel speeds decide where a robot goes.', 'trigonometry force-speed-torque first-simulation transforms'],
       ['trajectories', 'Trajectories', 'Say where to be at every moment, with no sudden jumps.', 'inverse-geometry rates-sums'],
     ]],
     ['Into ROS 2', [
@@ -202,9 +202,9 @@ const modules: Omit<Module, 'lessons'>[] = [
   { id: 'estimation', name: 'Sensing and estimation', tint: '#D8E8E4', line: 'Work out the truth from noisy sensors.',
     outcome: 'You can combine imperfect sensors into a good guess of where the robot is.', topics: [
     ['Sensors', [
-      ['sensor-noise', 'Noise', 'No reading is exact, so measure how much it wanders.', 'python-basics'],
-      ['imu', 'The IMU', 'One sensor feels gravity, the other turning, and each lies differently.', 'sensor-noise vectors'],
-      ['range-sensors', 'Distance sensors and lidar', 'Time an echo to measure how far away something is.', 'sensor-noise'],
+      ['sensor-noise', 'Noise', 'No reading is exact, so measure how much it wanders.', 'python-basics python-functions'],
+      ['imu', 'The IMU', 'One sensor feels gravity, the other turning, and each lies differently.', 'sensor-noise vectors rates-sums'],
+      ['range-sensors', 'Distance sensors and lidar', 'Time an echo to measure how far away something is.', 'sensor-noise trigonometry'],
       ['force-touch', 'Force and touch sensing', 'Feel contact through strain, pressure or motor current.', 'sensor-noise force-speed-torque'],
       ['odometry', 'Wheel and leg odometry', 'Add up your own steps, and drift a little with each one.', 'wheeled-robots encoders'],
     ]],

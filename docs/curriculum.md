@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 82 of 173 lessons pass · 5 short drafts · 0 failing · 86 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 86 of 173 lessons pass · 5 short drafts · 0 failing · 82 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -126,12 +126,12 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Joints and degrees of freedom | `joints-dof` | not started |
+| 1 | Joints and degrees of freedom | `joints-dof` | passes |
 | 2 | Forward kinematics | `forward-kinematics` | passes |
-| 3 | Denavit-Hartenberg parameters | `dh-parameters` | not started |
+| 3 | Denavit-Hartenberg parameters | `dh-parameters` | passes |
 | 4 | Inverse kinematics by geometry | `inverse-geometry` | passes |
-| 5 | The robot Jacobian | `jacobians` | not started |
-| 6 | Numerical inverse kinematics | `numerical-ik` | not started |
+| 5 | The robot Jacobian | `jacobians` | passes |
+| 6 | Numerical inverse kinematics | `numerical-ik` | passes |
 | 7 | Singularities | `singularities` | not started |
 | 8 | Parallel and closed-chain robots | `parallel-robots` | not started |
 | 9 | Wheeled robots | `wheeled-robots` | not started |

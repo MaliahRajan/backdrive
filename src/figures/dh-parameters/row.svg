@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="150.0" y1="200.0" x2="174.0" y2="176.0"/>
+<path class="axis" d="M171.7 183.7 L174.0 176.0 L166.3 178.3"/>
+<text class="dim" x="181.2" y="172.8" text-anchor="middle">y</text>
+<line class="axis" x1="150.0" y1="200.0" x2="150.0" y2="152.0"/>
+<path class="axis" d="M153.8 159.0 L150.0 152.0 L146.2 159.0"/>
+<text class="dim" x="150.0" y="141.6" text-anchor="middle">z</text>
+<circle class="fill-ink" cx="150.0" cy="200.0" r="3"/>
+<line class="line dash" x1="150.0" y1="200.0" x2="310.0" y2="200.0"/>
+<line class="line dash" x1="310.0" y1="200.0" x2="270.0" y2="240.0"/>
+<line class="accent" x1="270.0" y1="240.0" x2="334.0" y2="240.0"/>
+<path class="accent" d="M327.0 243.8 L334.0 240.0 L327.0 236.2"/>
+<text class="dim" x="353.2" y="244.0" text-anchor="middle">x'</text>
+<line class="accent" x1="270.0" y1="240.0" x2="270.0" y2="176.0"/>
+<path class="accent" d="M273.8 183.0 L270.0 176.0 L266.2 183.0"/>
+<text class="dim" x="270.0" y="160.8" text-anchor="middle">y'</text>
+<line class="accent" x1="270.0" y1="240.0" x2="238.0" y2="272.0"/>
+<path class="accent" d="M240.3 264.3 L238.0 272.0 L245.7 269.7"/>
+<text class="dim" x="228.4" y="285.6" text-anchor="middle">z'</text>
+<circle class="fill-ink" cx="270.0" cy="240.0" r="3"/>
+<text x="230.0" y="192.0" text-anchor="middle">a = 0.20</text>
+<text x="338.0" y="224.0" text-anchor="middle">d = 0.10</text>
+<text x="420.0" y="40.0" text-anchor="start">alpha = 90 deg</text>
+<text class="t-accent" x="420.0" y="64.0" text-anchor="start">new z points back along -y</text>
+<text x="420.0" y="88.0" text-anchor="start">so d goes that way</text>
+</svg>

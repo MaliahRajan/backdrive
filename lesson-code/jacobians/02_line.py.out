@@ -1,0 +1,10 @@
+after  updated every 10 ms      worked out once         fastest joint
+ 1 s   moved [ 5.   -0.01]    moved [ 4.91 -0.5 ]     12.4 deg/s
+ 2 s   moved [10.   -0.01]    moved [ 9.51 -1.96]     12.4 deg/s
+ 4 s   moved [20.   -0.02]    moved [17.09 -7.29]     18.3 deg/s
+
+The same 5 cm/s, asked near a straight elbow:
+elbow 90 deg: shoulder      0.0, elbow    -19.1 deg/s
+elbow 30 deg: shoulder     24.8, elbow    -63.0 deg/s
+elbow 10 deg: shoulder     81.2, elbow   -191.2 deg/s
+elbow  2 deg: shoulder    410.2, elbow   -957.4 deg/s

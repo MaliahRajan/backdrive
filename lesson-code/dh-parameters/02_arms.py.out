@@ -1,0 +1,4 @@
+flat arm at 30, 60:    ( 0.173,  0.250,  0.000)
+waist arm at (0, 30, 60)  table ( 0.173,  0.000,  0.350)  triangles ( 0.173,  0.000,  0.350)
+waist arm at (90, 30, 60) table ( 0.000,  0.173,  0.350)  triangles ( 0.000,  0.173,  0.350)
+waist arm at (45, 90, -90) table ( 0.106,  0.106,  0.300)  triangles ( 0.106,  0.106,  0.300)

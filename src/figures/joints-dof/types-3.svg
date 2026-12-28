@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="260.0" cy="140.0" r="34"/>
+<circle class="soft" cx="260.0" cy="140.0" r="22"/>
+<line class="line" x1="150.0" y1="185.0" x2="236.0" y2="156.0"/>
+<line class="accent" x1="276.0" y1="125.0" x2="420.0" y2="50.0"/>
+<path class="second" d="M330.0 130.0 L345.0 100.0 L325.0 74.0"/>
+<line class="second" x1="335.0" y1="86.0" x2="314.0" y2="68.0"/>
+<path class="second" d="M321.8 69.7 L314.0 68.0 L316.8 75.5"/>
+<text class="t-accent" x="320.0" y="215.0" text-anchor="middle">ball (spherical): turns about three axes</text>
+</svg>

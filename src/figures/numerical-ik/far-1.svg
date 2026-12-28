@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="260.0" x2="380.0" y2="260.0"/>
+<line class="axis" x1="200.0" y1="360.0" x2="200.0" y2="80.0"/>
+<circle class="box" cx="400.0" cy="210.0" r="7"/>
+<path class="line dash" d="M351.6 347.5 L356.6 338.1 L361.1 328.4 L365.0 318.4 L368.2 308.2 L370.9 297.9 L372.8 287.4 L374.2 276.8 L374.9 266.1 L374.9 255.4 L374.3 244.7 L373.1 234.1 L371.2 223.6 L368.6 213.2 L365.5 203.0 L361.7 193.0 L357.3 183.3 L352.3 173.8 L346.8 164.7 L340.7 155.9 L334.1 147.5 L326.9 139.5 L319.3 132.0 L311.3 125.0 L302.9 118.4 L294.0 112.4 L284.8 106.9 L275.3 102.0 L265.6 97.7 L255.5 94.0 L245.3 91.0 L234.9 88.5 L224.4 86.7 L213.7 85.5 L203.1 85.0 L192.4 85.2 L181.7 86.0 L171.1 87.4 L160.6 89.5 L150.3 92.2 L140.1 95.6"/>
+<line class="accent" x1="200.0" y1="260.0" x2="286.6" y2="210.0"/>
+<line class="accent" x1="286.6" y1="210.0" x2="286.6" y2="135.0"/>
+<circle class="box" cx="200.0" cy="260.0" r="6"/>
+<circle class="box" cx="286.6" cy="210.0" r="5"/>
+<circle class="fill-ink" cx="286.6" cy="135.0" r="4"/>
+<text x="460.0" y="40.0" text-anchor="start">step 0</text>
+<text class="t-accent" x="460.0" y="64.0" text-anchor="start">miss 271.9 mm</text>
+<text class="dim" x="460.0" y="88.0" text-anchor="start">dashed: limit of reach</text>
+</svg>

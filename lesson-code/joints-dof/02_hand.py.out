@@ -1,0 +1,8 @@
+joints                  position  position and direction
+turn + turn                2              2
+turn + slide               2              2
+slide + across             2              2
+slide + slide              1              1
+turn + turn + turn         2              3
+slide + across + slide     2              2
+turn + slide + across      2              3

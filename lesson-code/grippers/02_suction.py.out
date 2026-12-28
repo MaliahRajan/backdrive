@@ -1,0 +1,11 @@
+cup 10 mm, difference  20.0 kPa:    1.6 N
+cup 10 mm, difference  50.0 kPa:    3.9 N
+cup 10 mm, difference 101.3 kPa:    8.0 N
+cup 20 mm, difference  20.0 kPa:    6.3 N
+cup 20 mm, difference  50.0 kPa:   15.7 N
+cup 20 mm, difference 101.3 kPa:   31.8 N
+cup 40 mm, difference  20.0 kPa:   25.1 N
+cup 40 mm, difference  50.0 kPa:   62.8 N
+cup 40 mm, difference 101.3 kPa:  127.3 N
+cup on top of the box needs 6.2 kPa
+cup on its side (friction 0.5) needs 12.5 kPa

@@ -1,0 +1,177 @@
+---
+full: true
+title: "Grasp"
+em: "geometry"
+summary: "Where two fingers touch decides whether friction can hold the object against any push. A line and two cones tell you."
+minutes: 45
+parts:
+  - { title: "Two contacts and two cones", goal: "Test a two-finger grasp by drawing the line between the contacts and the two friction cones." }
+  - { title: "Resisting any push", goal: "Say what force closure promises, what it does not, and how hard the fingers must then squeeze." }
+  - { title: "Twisting and swinging", goal: "Find the torque on an off-centre grasp and compare it with what the pads can resist." }
+remember:
+  - "In a flat picture, two fingers give force closure when the line between the contacts lies inside both friction cones."
+  - "Force closure says the contacts could resist any push, not that the motors squeeze hard enough."
+  - "Two point contacts cannot resist twisting about the line that joins them; pads that press over an area can, a little."
+  - "Grip near the centre of mass to keep the twisting torque small."
+recap:
+  - { head: "Test", points: ["Normals at the two contacts", "Cone half angle arctan μ", "Line inside both cones"] }
+  - { head: "Loads", points: ["A force and a torque together: a wrench", "Friction up to 2 μ N on the pads", "Squeeze sets how much"] }
+  - { head: "Twist", points: ["Torque = m g × distance", "Pads resist a little", "Move the grip to the middle"] }
+glossary:
+  - { term: "Antipodal grasp", def: "A two-finger grasp in which the line between the contacts lies inside both friction cones, so the fingers can press straight at each other without slipping." }
+  - { term: "Wrench", def: "A force and a torque on a body, written together as one set of numbers." }
+  - { term: "Force closure", def: "A set of contacts whose forces, kept within friction, can be combined to balance any push and twist on the object." }
+  - { term: "Form closure", def: "Contacts placed so that the object cannot move at all, by their shape and position alone, with no help from friction." }
+tryIt:
+  need: ["Python 3, no extra packages", "A small box, two pencils with rubber ends"]
+  look: ["Lift the box between the pencil rubbers, placed opposite each other and then far out of line", "Pinch a book near one end and watch it swing"]
+watch:
+  - { title: "Modern Robotics, Chapter 12.2.3: Force Closure", url: "https://www.youtube.com/watch?v=6RWFFMtD5k8", by: "Northwestern Robotics", note: "The textbook's treatment. It uses more advanced notation than this lesson." }
+links:
+  - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapter 12 covers contacts, friction cones, form closure and force closure." }
+  - { title: "MuJoCo: computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "How a simulator adds twisting friction to a contact, to stand for soft fingertips." }
+  - { title: "University Physics: conditions for static equilibrium", url: "https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium", note: "Zero total force and zero total torque." }
+---
+
+In the last lesson the two jaws touched the box on opposite faces, level with each other, through its middle. You worked out how hard they had to press.
+
+Real grasps are not so tidy. The arm arrives a little high on one side. The object has sloping sides. Try moving the two fingertips about and see which grasps survive.
+
+<Lab id="grp-closure" title="Try it first: place two fingers" note="A flat model of a block and two point fingertips, calculated in your browser. It tests geometry and friction only, not whether a real gripper could reach those points." />
+
+Some grasps failed even though the fingers were touching the block. Pressing harder would not have saved them.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+A fingertip touching a surface can push straight into it, along the **normal**, and can add friction along the surface. From the lesson on contact and friction, all the forces it can give without slipping lie inside the **friction cone**: a cone about the normal with half angle arctan μ. In a flat picture the cone is a wedge, drawn as two dashed lines.
+
+<Figure n={1} src="grasp-geometry/cones" alt="A block seen from the front with a fingertip on each side, a line joining the fingertips and two dashed lines from each showing its friction cone." caption="Each finger may push in any direction between its two dashed lines." />
+
+Now think about squeezing. Two fingers press on an object. For the object to stay at rest with nothing else acting, the two forces must be equal and opposite, and they must lie along the same line, or they would twist it. The only such line is the one through both contacts. So the fingers can squeeze without slipping only if that line is a direction **both** of them can push in: it must lie inside both cones.
+
+A grasp that passes this test is called **antipodal**. The word comes from points on opposite sides of a globe, but here the faces do not have to be exactly opposite. The friction gives some room.
+
+<Term name="Antipodal grasp">A two-finger grasp in which the line between the contacts lies inside both friction cones, so the fingers can press straight at each other without slipping.</Term>
+
+<Walk n={2} src="grasp-geometry/heights" caption="One finger is raised and the other lowered, on a block 40 mm wide with μ = 0.5, so each cone reaches 26.6 degrees from the normal." steps={[
+  { say: 'Level fingers: the line runs straight along both normals.', alt: 'A horizontal line between two fingertips, inside both cones.' },
+  { say: '18 mm apart in height: the line is 24 degrees from each normal, still inside.', alt: 'A tilted line just inside the cones.' },
+  { say: '20 mm apart: the line is at 26.6 degrees, on the edge. There is nothing in reserve.', alt: 'A tilted line lying on the edge of each cone.' },
+  { say: '36 mm apart: the line is outside. Squeezing makes the pads slide.', alt: 'A steep line outside both cones.' },
+]} />
+
+The angle of the line comes from trigonometry. With the faces upright and 40 mm apart, and the contacts different in height by d, the angle from the normal is arctan(d / 40).
+
+<Predict q="The faces are upright and 40 mm apart and μ is 0.3. What is the largest height difference the grasp can stand?">
+
+**Just under 12 mm.** The line must be inside the cone, so d / 40 must be less than μ, and 0.3 × 40 = 12. Lower friction demands better aim.
+
+</Predict>
+
+Sloping faces tilt the normals, and the cones tilt with them. If each side leans by 20 degrees, level fingers already push 20 degrees away from the normals, so the grasp needs arctan μ of more than 20 degrees, which is μ above 0.36.
+
+<Figure n={3} src="grasp-geometry/taper" alt="Two copies of a tapered block with fingers on the sloping sides. With low friction the level line is outside the cones; with higher friction it is inside." caption="The same 20 degree taper with two friction figures." />
+
+Save each program on this page to a file and type `python` followed by the file name. They need no extra packages.
+
+<Run file="grasp-geometry/01_closure.py" title="Angles and verdicts" />
+
+In the program, <code>ux</code> and <code>uy</code> are the direction of the line as a vector of length 1. The arccosine of its dot product with a face's normal, a vector of length 1 too, is the angle between them.
+
+<Example k="1.1" title="Check a tapered cup" problem="A cup's sides lean 8 degrees. Two level fingertips touch opposite sides. The friction coefficient is 0.4. Does the grasp pass?" steps={[{ do: 'Cone half angle', math: 'arctan 0.4 = 21.8°' }, { do: 'Angle of the level line to each normal', math: '8°' }, { do: 'Compare', math: '8 < 21.8' }]} answer="Yes, with about 14 degrees to spare." />
+
+<Turn id="grasp-geometry:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+An object in a gripper is pushed about: by its own weight, by the arm speeding up, by a knock. A push can also twist it. It is convenient to keep the force and the torque together and call the pair a **wrench**. In a flat picture a wrench is three numbers: force across, force up and torque.
+
+<Term name="Wrench">A force and a torque on a body, written together as one set of numbers.</Term>
+
+The object stays put if the contacts can supply forces that exactly cancel the wrench, so that the total force and total torque are both zero. That is static equilibrium, from the lesson on force and torque. If the contacts could cancel **any** wrench whatever, the grasp has **force closure**.
+
+<Term name="Force closure">A set of contacts whose forces, kept within friction, can be combined to balance any push and twist on the object.</Term>
+
+For two fingers in a flat picture, the test is the one you have already made. Modern Robotics, linked below, states it this way: if the two contacts can see each other along a line inside both friction cones, the grasp is in force closure.
+
+Read the promise carefully. It says suitable forces **exist**. It does not say your gripper will produce them. A grasp can be in force closure and still drop a heavy object because the motors squeeze too weakly.
+
+For a box between two flat pads that each press with N, the friction along the faces can answer a total load of up to 2 μ N, in any direction along the faces. The weight uses some of it, and what is left answers other pushes. The two directions add as vectors, at right angles, not by simple addition.
+
+<Walk n={4} src="grasp-geometry/push" caption="A 0.2 kg box held with 5 N at each pad and μ = 0.6, seen along the line between the fingers." steps={[
+  { say: 'The weight alone asks friction for 2.0 N of the 6 N available.', alt: 'A short arrow down, well inside a dashed circle.' },
+  { say: 'A 4.5 N sideways push joins the weight. The total, 4.9 N, is still inside.', alt: 'A longer slanted arrow, still inside the circle.' },
+  { say: 'A 7 N sideways push takes the total to 7.3 N. The box slides out.', alt: 'An arrow that reaches past the dashed circle.' },
+]} />
+
+<Run file="grasp-geometry/02_resist.py" title="What is left after the weight" />
+
+<Predict q="A grasp passes the line and cone test. The motors are switched to half their squeeze. Is it still in force closure?">
+
+**Yes, by the definition, and it may still drop the object.** The test is about the directions of the forces, which depend on where the contacts are and on μ. The squeeze sets how large a load the grasp actually resists.
+
+</Predict>
+
+<Example k="2.1" title="Room for a sideways knock" problem="The pads squeeze with 4 N each, μ = 0.6, and the box weighs 1.96 N. What steady sideways push, at right angles to the weight, can friction still answer?" steps={[{ do: 'Largest friction', math: '2 × 0.6 × 4 = 4.8 N' }, { do: 'The loads add at right angles', math: '√(1.96² + P²) ≤ 4.8' }, { do: 'Solve', math: 'P ≤ √(4.8² − 1.96²) = 4.38 N' }]} answer="About 4.4 N." />
+
+There is a stricter idea. If the fingers are placed so that the object cannot move at all, even if every surface were perfectly slippery, the grasp has **form closure**.
+
+<Term name="Form closure">Contacts placed so that the object cannot move at all, by their shape and position alone, with no help from friction.</Term>
+
+<Figure n={5} src="grasp-geometry/closure" alt="Left: a square trapped by four points placed around it. Right: a square between two points on opposite sides, joined by a line." caption="Form closure traps the object. Force closure holds it with fewer contacts, by using friction." />
+
+Form closure does not depend on the friction figure at all, which is why fixtures that hold a part for machining often aim for it: nobody has to guess how slippery the part is.
+
+It costs fingers. The textbook shows that a flat body needs at least four point contacts for form closure judged from the contact directions alone (called first-order), and a body in space at least seven. That is why a two-finger gripper relies on force closure.
+
+<Turn id="grasp-geometry:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The flat picture hides something. In three dimensions, imagine two needle points holding a box on opposite faces. The box can still turn about the line joining the needles. Neither point has anything to push against that turn with, because a force through a line has no torque about it. So two point contacts are **not** enough for force closure in space. The textbook says three frictional points can be enough.
+
+Real pads are not needles. They touch over a patch, and friction spread over a patch resists a little twisting. A common simple model says each pad can resist a torque up to γ × N about its normal, where N is the squeeze of that pad in newtons and γ, the Greek letter gamma, is a length of a few millimetres that depends on the pad. Simulators use the same idea: MuJoCo calls it torsional friction, and its documentation says the coefficient has units of length and can be read as the size of the contact patch.
+
+The weight makes such a torque whenever the pads are not level with the **centre of mass**, the point where the weight acts.
+
+<Walk n={6} src="grasp-geometry/swing" caption="A long box held by two pads, seen along the line between them." steps={[
+  { say: 'The pads sit at the middle. The weight pulls through them and twists nothing.', alt: 'A level box with the pad at its centre.' },
+  { say: 'The pads sit 3 cm to one side. The weight now has a lever arm about the pads.', alt: 'A level box held near one end, with the weight arrow at its middle.' },
+  { say: 'The torque is more than the pads can resist, so the box rotates until the weight hangs lower.', alt: 'The box tilted about the pad.' },
+]} />
+
+The torque is weight times sideways distance: τ = m g d. The pads can answer up to 2 γ N between them.
+
+<Predict q="The box is 0.2 kg, held 3 cm from its middle. Each pad presses with 5 N and has γ = 5 mm. Does it swing?">
+
+**Yes.** The torque is 0.2 × 9.81 × 0.03 = 0.059 N·m. The two pads answer 2 × 0.005 × 5 = 0.050 N·m at most.
+
+</Predict>
+
+<Run file="grasp-geometry/03_twist.py" title="Grip away from the middle" />
+
+<Figure n={7} src="grasp-geometry/torque" alt="Torque against distance of the grip from the middle, a rising straight line that crosses the pads' limit a little past 2.5 centimetres." caption="The pads of this example hold the box level out to about 2.5 cm from the middle." />
+
+This sum is an optimistic approximation. In a real contact, sliding and twisting share the same friction, so a pad that is already using most of it to carry the weight has less left for twisting. Treat the result as an upper bound and grip near the middle.
+
+Acceleration makes the twist worse in the same way as it makes the load worse. When the arm speeds up or stops, the centre of mass resists, and if it sits away from the pads that resistance has a lever arm too. A box that hangs level while still can swing as the arm starts to move, so check a grasp at the fastest move you plan, not only at rest.
+
+Gripping near the middle is often the best single rule. Where that is impossible, you can squeeze harder, use wider or softer pads, or wrap a finger underneath, so that the weight rests on it.
+
+<Example k="3.1" title="How far off may you be?" problem="The same pads at 5 N hold a 0.5 kg bottle. How far from its centre of mass may the grip be before it swings?" steps={[{ do: 'Torque the pads can answer', math: '2 × 0.005 × 5 = 0.05 N·m' }, { do: 'Weight', math: '0.5 × 9.81 = 4.905 N' }, { do: 'Distance', math: '0.05 / 4.905 = 0.0102 m' }]} answer="About 1 cm at the very most. With μ = 0.6 this bottle already uses 4.9 of the 6 N of friction, so perhaps nearer half that." />
+
+Also check that the pads can reach their places. The fingers have thickness, and the table or a neighbouring object may be in the way. Geometry of the contacts is only the first filter. And if you test a grasp on a real gripper, keep your fingers out of the jaws and hold the object low over something soft: this page's figures were not tried on hardware, and this advice is general and not from a safety standard.
+
+<Turn id="grasp-geometry:t3" />
+
+</Part>
+
+<Meet interview="“What makes a grasp stable?” Draw the two contacts and their friction cones, say that the line between them must lie inside both, then add that the squeeze must be large enough for the load, and that grasps far from the centre of mass twist." job="When objects keep rotating in the gripper, look at where the pads land compared with the object's heavy end before turning up the force. A higher force can damage the object or the gripper, and fingers near the jaws are at risk when it is raised.">
+
+So far you chose the contact points by hand, knowing the shape. A robot usually has only what its camera sees. The next lesson proposes many grasps from that and scores each one.
+
+</Meet>

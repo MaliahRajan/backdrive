@@ -1,0 +1,10 @@
+candidates 5292
+  closes on nothing       1413
+  finger lands on object  2348
+  finger too close        1239
+  holds                   98
+  slips                   194
+27 of 27, score 0.95 at x=30 y=50 angle=  0 on L
+27 of 27, score 0.95 at x=50 y=30 angle= 90 on L
+27 of 27, score 0.75 at x=30 y=70 angle=  0 on L
+22 of 27, score 0.51 at x=70 y=30 angle=105 on L

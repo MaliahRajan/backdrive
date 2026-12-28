@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="320.0" y1="20.0" x2="320.0" y2="50.0"/>
+<path class="line" d="M296.0 50.0 L344.0 50.0 L360.0 78.0 L280.0 78.0 L296.0 50.0"/>
+<rect class="soft" x="230" y="79" width="180" height="70" rx="4"/>
+<line class="axis" x1="40.0" y1="190.0" x2="600.0" y2="190.0"/>
+<line class="second" x1="245.0" y1="196.0" x2="245.0" y2="152.0"/>
+<path class="second" d="M248.8 159.0 L245.0 152.0 L241.2 159.0"/>
+<line class="second" x1="395.0" y1="196.0" x2="395.0" y2="152.0"/>
+<path class="second" d="M398.8 159.0 L395.0 152.0 L391.2 159.0"/>
+<line class="second" x1="245.0" y1="60.0" x2="245.0" y2="76.0"/>
+<path class="second" d="M241.2 69.0 L245.0 76.0 L248.8 69.0"/>
+<text class="t-second" x="120.0" y="72.0" text-anchor="middle">pressure inside is lower</text>
+<text class="dim" x="320.0" y="260.0" text-anchor="middle">the box is carried until the air is let back in</text>
+</svg>

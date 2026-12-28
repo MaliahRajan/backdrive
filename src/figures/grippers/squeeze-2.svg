@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="246.0" y="40" width="14" height="150" rx="3"/>
+<rect class="box" x="380.0" y="40" width="14" height="150" rx="3"/>
+<line class="line" x1="246.0" y1="40.0" x2="394.0" y2="40.0"/>
+<rect class="soft" x="260" y="116" width="120" height="70" rx="4"/>
+<line class="accent" x1="216.0" y1="151.0" x2="258.0" y2="151.0"/>
+<path class="accent" d="M251.0 154.8 L258.0 151.0 L251.0 147.2"/>
+<line class="accent" x1="424.0" y1="151.0" x2="382.0" y2="151.0"/>
+<path class="accent" d="M389.0 147.2 L382.0 151.0 L389.0 154.8"/>
+<text class="t-accent" x="130.0" y="50.0" text-anchor="middle">N = 1.00 N</text>
+<text x="520.0" y="50.0" text-anchor="middle">2 μ N = 1.20 N</text>
+<line class="second" x1="320.0" y1="190.0" x2="320.0" y2="232.0"/>
+<path class="second" d="M316.2 225.0 L320.0 232.0 L323.8 225.0"/>
+<text class="t-second" x="334.0" y="222.0" text-anchor="start">slides down</text>
+<text class="dim" x="320.0" y="260.0" text-anchor="middle">friction 1.2 N is less than weight 1.96 N</text>
+</svg>

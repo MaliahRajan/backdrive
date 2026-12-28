@@ -1,0 +1,6 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<circle class="soft" cx="320.0" cy="120.0" r="54"/>
+<path class="accent" d="M258.0 40.0 L266.0 120.0 L258.0 200.0"/>
+<path class="accent" d="M382.0 40.0 L374.0 120.0 L382.0 200.0"/>
+<text class="dim" x="320.0" y="228.0" text-anchor="middle">the pad arrives: one small patch touches</text>
+</svg>

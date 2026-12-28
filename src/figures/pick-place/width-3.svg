@@ -1,0 +1,7 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="307.0" y="70" width="12" height="120" rx="3"/>
+<rect class="box" x="321.0" y="70" width="12" height="120" rx="3"/>
+<line class="line" x1="307.0" y1="70.0" x2="333.0" y2="70.0"/>
+<text x="320.0" y="30.0" text-anchor="middle">closes to 0 mm: nothing there</text>
+<text class="dim" x="320.0" y="218.0" text-anchor="middle">width read from the gripper</text>
+</svg>

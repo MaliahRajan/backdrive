@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="246.0" y="40" width="14" height="150" rx="3"/>
+<rect class="box" x="380.0" y="40" width="14" height="150" rx="3"/>
+<line class="line" x1="246.0" y1="40.0" x2="394.0" y2="40.0"/>
+<rect class="soft" x="260" y="116" width="120" height="70" rx="4"/>
+<text class="t-accent" x="130.0" y="50.0" text-anchor="middle">N = 0.00 N</text>
+<text x="520.0" y="50.0" text-anchor="middle">2 μ N = 0.00 N</text>
+<line class="second" x1="320.0" y1="190.0" x2="320.0" y2="232.0"/>
+<path class="second" d="M316.2 225.0 L320.0 232.0 L323.8 225.0"/>
+<text class="t-second" x="334.0" y="222.0" text-anchor="start">slides down</text>
+<text class="dim" x="320.0" y="260.0" text-anchor="middle">no squeeze: nothing holds the box</text>
+</svg>

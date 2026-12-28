@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="120.0" y1="190.0" x2="520.0" y2="190.0"/>
+<rect class="soft" x="280" y="110" width="80" height="80" rx="2"/>
+<rect class="box" x="255.5" y="14" width="12" height="90" rx="3"/>
+<rect class="box" x="372.5" y="14" width="12" height="90" rx="3"/>
+<line class="line" x1="255.5" y1="14.0" x2="384.5" y2="14.0"/>
+<text class="dim" x="320.0" y="225.0" text-anchor="middle">open, then lift straight up</text>
+</svg>

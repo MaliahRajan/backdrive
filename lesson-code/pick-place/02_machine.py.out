@@ -1,0 +1,5 @@
+all well           placed                         last state DONE
+camera 12 mm out   finger hit the box             last state FAULT
+no box             missed, noticed                last state FAULT
+weak squeeze       lost, noticed                  last state FAULT
+no box, no checks  reported done, box not moved   last state DONE

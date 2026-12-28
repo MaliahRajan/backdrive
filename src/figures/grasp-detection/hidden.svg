@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="290" y="16" width="60" height="26" rx="4"/>
+<text class="dim" x="365.0" y="34.0" text-anchor="start">camera</text>
+<rect class="soft" x="280" y="120" width="80" height="80" rx="2"/>
+<line class="line" x1="60.0" y1="200.0" x2="580.0" y2="200.0"/>
+<line class="line dash" x1="320.0" y1="42.0" x2="280.0" y2="120.0"/>
+<line class="line dash" x1="280.0" y1="120.0" x2="221.0" y2="200.0"/>
+<line class="line dash" x1="320.0" y1="42.0" x2="360.0" y2="120.0"/>
+<line class="line dash" x1="360.0" y1="120.0" x2="419.0" y2="200.0"/>
+<text class="dim" x="130.0" y="150.0" text-anchor="middle">table hidden</text>
+<text class="dim" x="510.0" y="150.0" text-anchor="middle">table hidden</text>
+<path class="accent" d="M280.0 120.0 L360.0 120.0"/>
+<text class="t-accent" x="320.0" y="108.0" text-anchor="middle">seen</text>
+<text class="dim" x="320.0" y="232.0" text-anchor="middle">the camera sees the top, not the sides it must grip</text>
+</svg>

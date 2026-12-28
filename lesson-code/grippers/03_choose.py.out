@@ -1,0 +1,6 @@
+object  jaws      soft      suction
+box     held      held      held    
+egg     held      held      held    
+plate   too wide  too wide  held    
+bag     held      held      no seal 
+egg in hard jaws at 8 N: damaged

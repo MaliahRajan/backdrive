@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M260.0 235.0 L260.0 25.0 L380.0 25.0 L380.0 235.0 L260.0 235.0"/>
+<line class="line dash" x1="260.0" y1="184.0" x2="329.8" y2="218.9"/>
+<line class="line dash" x1="260.0" y1="184.0" x2="329.8" y2="149.1"/>
+<line class="line dash" x1="380.0" y1="76.0" x2="310.2" y2="41.1"/>
+<line class="line dash" x1="380.0" y1="76.0" x2="310.2" y2="110.9"/>
+<line class="second" x1="260.0" y1="184.0" x2="380.0" y2="76.0"/>
+<circle class="fill-ink" cx="260.0" cy="184.0" r="6"/>
+<circle class="fill-ink" cx="380.0" cy="76.0" r="6"/>
+<text class="dim" x="320.0" y="262.0" text-anchor="middle">36 mm apart: outside, so the pads slide</text>
+</svg>

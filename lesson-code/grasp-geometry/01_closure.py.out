@@ -1,0 +1,7 @@
+taper  heights     angles        μ=0.3  μ=0.6
+   0°     0,   0    0.0°,   0.0°  holds  holds
+   0°   -10,  10   26.6°,  26.6°  slips  holds
+   0°   -20,  20   45.0°,  45.0°  slips  slips
+  10°     0,   0   10.0°,  10.0°  holds  holds
+  20°     0,   0   20.0°,  20.0°  slips  holds
+  30°     0,   0   30.0°,  30.0°  slips  holds

@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M222.3 50.6 L434.2 163.3 L396.6 233.9 L184.7 121.2 L222.3 50.6"/>
+<circle class="fill-accent" cx="309.5" cy="142.3" r="4"/>
+<line class="second" x1="309.5" y1="142.3" x2="309.5" y2="212.3"/>
+<path class="second" d="M305.6 205.2 L309.5 212.3 L313.3 205.2"/>
+<circle class="soft" cx="230.0" cy="100.0" r="12"/>
+<text class="dim" x="230.0" y="40.0" text-anchor="middle">pad</text>
+<text class="dim" x="320.0" y="262.0" text-anchor="middle">too much torque: the box swings</text>
+</svg>

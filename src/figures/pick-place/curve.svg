@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="320.0" y1="30.0" x2="320.0" y2="230.0"/>
+<path class="accent" d="M320.0 30.0 L328.8 40.3 L336.6 50.7 L343.4 61.0 L349.4 71.3 L354.3 81.6 L358.4 91.8 L361.5 102.1 L363.7 112.3 L365.0 122.4 L365.3 132.6 L364.8 142.6 L363.3 152.6 L360.9 162.6 L357.7 172.5 L353.6 182.3 L348.6 192.0 L342.7 201.6 L336.0 211.2 L328.4 220.6 L320.0 230.0"/>
+<text class="dim" x="300.0" y="24.0" text-anchor="end">start</text>
+<text class="dim" x="300.0" y="234.0" text-anchor="end">end</text>
+<text class="t-accent" x="385.0" y="134.0" text-anchor="start">4.5 mm sideways</text>
+<text class="dim" x="300.0" y="134.0" text-anchor="end">straight line</text>
+<text class="dim" x="320.0" y="275.0" text-anchor="middle">path of the grasp point, sideways scale stretched four times</text>
+</svg>

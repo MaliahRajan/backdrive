@@ -1,0 +1,13 @@
+friction  acceleration  least squeeze per jaw
+   0.3       0 m/s²        3.27 N
+   0.3       2 m/s²        3.94 N
+   0.3      10 m/s²        6.60 N
+   0.6       0 m/s²        1.64 N
+   0.6       2 m/s²        1.97 N
+   0.6      10 m/s²        3.30 N
+   0.9       0 m/s²        1.09 N
+   0.9       2 m/s²        1.31 N
+   0.9      10 m/s²        2.20 N
+finger 4 cm long: 5.0 N at the pad
+finger 5 cm long: 4.0 N at the pad
+finger 10 cm long: 2.0 N at the pad

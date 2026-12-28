@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="250.0" x2="600.0" y2="250.0"/>
+<circle class="fill-ink" cx="180.0" cy="250.0" r="6"/>
+<rect class="soft" x="380.0" y="210.0" width="40" height="40" rx="3"/>
+<path class="accent" d="M180.0 250.0 L271.7 72.3 L400.0 150.0"/>
+<circle class="box" cx="271.7" cy="72.3" r="4"/>
+<circle class="box" cx="400.0" cy="150.0" r="4"/>
+<line class="line" x1="400.0" y1="150.0" x2="400.0" y2="195.0"/>
+<line class="line" x1="380.0" y1="195.0" x2="420.0" y2="195.0"/>
+<line class="line" x1="380.0" y1="195.0" x2="380.0" y2="242.0"/>
+<line class="line" x1="420.0" y1="195.0" x2="420.0" y2="242.0"/>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">close, then check the width</text>
+</svg>

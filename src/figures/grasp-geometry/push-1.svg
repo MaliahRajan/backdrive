@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="260" y="80" width="120" height="100" rx="4"/>
+<circle class="line dash" cx="320.0" cy="130.0" r="90"/>
+<line class="accent" x1="320.0" y1="130.0" x2="320.0" y2="159.4"/>
+<path class="accent" d="M316.2 152.4 L320.0 159.4 L323.8 152.4"/>
+<circle class="fill-ink" cx="320.0" cy="130.0" r="3"/>
+<text class="dim" x="320.0" y="20.0" text-anchor="middle">dashed circle: what friction can answer at 5 N squeeze</text>
+<text class="dim" x="320.0" y="250.0" text-anchor="middle">weight alone: 2.0 N, well inside 6 N</text>
+<text class="dim" x="320.0" y="270.0" text-anchor="middle">the arrow is the total load on the two pads</text>
+</svg>

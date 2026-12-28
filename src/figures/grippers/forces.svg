@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="246.0" y="40" width="14" height="150" rx="3"/>
+<rect class="box" x="380.0" y="40" width="14" height="150" rx="3"/>
+<line class="line" x1="246.0" y1="40.0" x2="394.0" y2="40.0"/>
+<rect class="soft" x="260" y="110" width="120" height="70" rx="4"/>
+<line class="accent" x1="150.0" y1="145.0" x2="258.0" y2="145.0"/>
+<path class="accent" d="M251.0 148.8 L258.0 145.0 L251.0 141.2"/>
+<line class="accent" x1="490.0" y1="145.0" x2="382.0" y2="145.0"/>
+<path class="accent" d="M389.0 141.2 L382.0 145.0 L389.0 148.8"/>
+<text class="t-accent" x="150.0" y="136.0" text-anchor="start">squeeze N</text>
+<text class="t-accent" x="490.0" y="136.0" text-anchor="end">squeeze N</text>
+<line class="second" x1="272.0" y1="150.0" x2="272.0" y2="100.0"/>
+<path class="second" d="M275.8 107.0 L272.0 100.0 L268.2 107.0"/>
+<line class="second" x1="368.0" y1="150.0" x2="368.0" y2="100.0"/>
+<path class="second" d="M371.8 107.0 L368.0 100.0 L364.2 107.0"/>
+<text class="t-second" x="320.0" y="92.0" text-anchor="middle">friction</text>
+<line class="line" x1="320.0" y1="155.0" x2="320.0" y2="230.0"/>
+<path class="line" d="M316.2 223.0 L320.0 230.0 L323.8 223.0"/>
+<text x="330.0" y="228.0" text-anchor="start">weight m g</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="246.0" y="40" width="14" height="150" rx="3"/>
+<rect class="box" x="380.0" y="40" width="14" height="150" rx="3"/>
+<line class="line" x1="246.0" y1="40.0" x2="394.0" y2="40.0"/>
+<rect class="soft" x="260" y="80" width="120" height="70" rx="4"/>
+<line class="accent" x1="147.0" y1="115.0" x2="258.0" y2="115.0"/>
+<path class="accent" d="M251.0 118.8 L258.0 115.0 L251.0 111.2"/>
+<line class="accent" x1="493.0" y1="115.0" x2="382.0" y2="115.0"/>
+<path class="accent" d="M389.0 111.2 L382.0 115.0 L389.0 118.8"/>
+<text class="t-accent" x="130.0" y="50.0" text-anchor="middle">N = 3.30 N</text>
+<text x="520.0" y="50.0" text-anchor="middle">2 μ N = 3.96 N</text>
+<text class="dim" x="320.0" y="260.0" text-anchor="middle">twice the least: room for a bump</text>
+</svg>

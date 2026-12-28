@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M242.0 218.0 L424.0 218.0 L424.0 166.0 L294.0 166.0 L294.0 36.0 L242.0 36.0 L242.0 218.0"/>
+<path class="line" d="M346.0 127.0 L411.0 127.0 L411.0 62.0 L346.0 62.0 L346.0 127.0"/>
+<line class="second" x1="346.0" y1="23.0" x2="398.0" y2="23.0"/>
+<circle class="fill-ink" cx="346.0" cy="23.0" r="5"/>
+<circle class="fill-ink" cx="398.0" cy="23.0" r="5"/>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">the fingers meet nothing between them: rejected</text>
+<text class="dim" x="320.0" y="306.0" text-anchor="middle">verdict: closes on nothing</text>
+</svg>

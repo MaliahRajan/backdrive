@@ -1,0 +1,10 @@
+(30, 65, 0, 40)    holds                   0.80 L
+(30, 85, 0, 40)    holds                   0.60 L
+(65, 30, 90, 40)   holds                   0.80 L
+(30, 65, 20, 40)   holds                   0.38 L
+(30, 65, 40, 40)   slips                   0.00 
+(30, 65, 0, 10)    finger lands on object  0.00 
+(55, 70, 0, 40)    finger lands on object  0.00 
+(50, 30, 0, 20)    finger lands on object  0.00 
+(72, 67, 0, 40)    holds                   0.99 block
+(40, 45, 0, 40)    finger too close        0.00 

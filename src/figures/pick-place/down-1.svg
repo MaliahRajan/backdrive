@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="120.0" y1="190.0" x2="520.0" y2="190.0"/>
+<rect class="soft" x="280" y="50" width="80" height="80" rx="2"/>
+<rect class="box" x="267.5" y="30" width="12" height="90" rx="3"/>
+<rect class="box" x="360.5" y="30" width="12" height="90" rx="3"/>
+<line class="line" x1="267.5" y1="30.0" x2="372.5" y2="30.0"/>
+<text class="dim" x="320.0" y="225.0" text-anchor="middle">lowering: the box is still above the surface</text>
+</svg>

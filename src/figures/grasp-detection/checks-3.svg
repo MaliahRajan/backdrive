@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M242.0 218.0 L424.0 218.0 L424.0 166.0 L294.0 166.0 L294.0 36.0 L242.0 36.0 L242.0 218.0"/>
+<path class="line" d="M346.0 127.0 L411.0 127.0 L411.0 62.0 L346.0 62.0 L346.0 127.0"/>
+<line class="second" x1="228.2" y1="134.4" x2="307.8" y2="67.6"/>
+<circle class="fill-ink" cx="228.2" cy="134.4" r="5"/>
+<circle class="fill-ink" cx="307.8" cy="67.6" r="5"/>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">the faces are 40° from the line: it slips</text>
+<text class="dim" x="320.0" y="306.0" text-anchor="middle">verdict: slips</text>
+</svg>

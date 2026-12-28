@@ -1,0 +1,187 @@
+---
+full: true
+title: "Grasp"
+em: "detection"
+summary: "Turn what the camera sees into many possible grasps, throw out the impossible ones, score the rest and try the best."
+minutes: 45
+parts:
+  - { title: "A grasp as numbers", goal: "Describe a grasp with a few numbers and reject the ones that cannot work." }
+  - { title: "Propose, score, rank", goal: "Search many candidates, score them and keep a short list of different ones." }
+  - { title: "Cameras and learned scores", goal: "Say what a depth picture hides and what a learned grasp detector adds." }
+remember:
+  - "A grasp detector outputs grasps with scores, not the names of objects."
+  - "Reject first: a finger on an object, nothing between the fingers, or faces that would slip."
+  - "A high score on paper is fragile if a few millimetres of error would spoil it."
+  - "The camera sees only one side, and a learned score knows only what its training covered."
+recap:
+  - { head: "Candidate", points: ["Centre, angle, opening", "Check the fingers come down clear", "Check the friction cones"] }
+  - { head: "Ranking", points: ["Score what passes", "Drop near copies", "Prefer grasps that survive small errors"] }
+  - { head: "From pictures", points: ["Depth gives 3D points", "Hidden sides are guesses", "Test each attempt and try again"] }
+glossary:
+  - { term: "Grasp candidate", def: "One proposed way of placing the gripper, written as numbers, not yet known to be good." }
+  - { term: "Grasp score", def: "A number that ranks grasp candidates, higher for those expected to work better." }
+  - { term: "Robust grasp", def: "A grasp that still works when the gripper or the object is a little away from where it was thought to be." }
+tryIt:
+  need: ["Python 3, no extra packages", "The three programs shown on this page, saved in one folder"]
+  look: ["Change MU to 0.2 in the first program and see which grasps now slip", "Change CLEAR to 0 in the first program and see which rejected grasp now holds"]
+watch:
+  - { title: "DexNet 2.0: 99% Precision Grasping", url: "https://www.youtube.com/watch?v=MtDMn1tc_Q4", by: "CITRIS and the Banatao Institute", note: "A research system that learns to score grasps from simulated depth pictures." }
+links:
+  - { title: "Grasp Pose Detection in Point Clouds (ten Pas and others)", url: "https://arxiv.org/abs/1706.09911", note: "Finding grasps straight from camera data, without a model of the object." }
+  - { title: "Dex-Net 2.0 (Mahler and others)", url: "https://arxiv.org/abs/1703.09312", note: "Training a grasp scorer on millions of simulated examples." }
+  - { title: "GG-CNN (Morrison, Corke and Leitner)", url: "https://arxiv.org/abs/1804.05172", note: "A small network that gives a grasp and its quality at every pixel of a depth picture." }
+  - { title: "Contact-GraspNet (Sundermeyer and others)", url: "https://arxiv.org/abs/2103.14127", note: "Six-number grasps in cluttered scenes, anchored to points the camera saw." }
+---
+
+A part you have never seen lies on the table next to a small block. Nobody gives your arm a drawing of it. It has a camera above, a two-finger gripper, and a few seconds.
+
+Where should the fingers go? Put them there yourself first.
+
+<Lab id="grp-detect" title="Try it first: find a grasp" note="Flat shapes seen from above, with fingers as points that must keep 5 mm from every shape and a friction coefficient of 0.5. A real gripper has thick fingers and works in three dimensions." />
+
+Then press Propose and rank. The machine found its answers by trying thousands of placements, which is the heart of this lesson.
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+To search for grasps, a program needs to write one down. For a gripper coming straight down onto a table, a few numbers are enough: the **centre** of the grasp, the **angle** of the line along which the jaws close, and the **width** of the opening before they close. The height comes from the depth of the object. Each such set of numbers is a **grasp candidate**.
+
+<Term name="Grasp candidate">One proposed way of placing the gripper, written as numbers, not yet known to be good.</Term>
+
+<Figure n={1} src="grasp-detection/candidate" alt="An L-shaped part and a square block seen from above, with two finger dots joined by a line across one arm of the L, labelled with centre, finger and closing direction." caption="One candidate on the upright arm of the L." />
+
+Notice what is missing: there is no name for the object. A detector of objects, from the lesson on learned detection, answers "what is it and where". A grasp detector answers "where could the fingers go", and it can do so for a thing that has no name.
+
+Most candidates are hopeless, and cheap checks throw them out.
+
+1. A finger would come down on top of an object, or on a neighbour.
+2. A finger would come down within 5 mm of an object. The arm is never that exact, so the finger could catch the edge.
+3. Closing the jaws would meet nothing.
+4. The jaws would catch two objects at once.
+5. The faces are too slanted, so the line between contacts leaves a friction cone.
+
+The last check is the test from the lesson on grasp geometry.
+
+<Walk n={2} src="grasp-detection/checks" caption="Four candidates on the same scene." steps={[
+  { say: 'A narrow opening starts with a finger above the flat arm. Coming down, it would hit the part.', alt: 'A short grasp line inside the flat arm of the L.' },
+  { say: 'Out in empty space the jaws would close on nothing.', alt: 'A short grasp line above the shapes.' },
+  { say: 'Tilted 40 degrees across the upright arm, the faces are too slanted for this friction. It slips.', alt: 'A slanted grasp line across the upright arm.' },
+  { say: 'Square across the arm, with both fingers clear, it holds.', alt: 'A level grasp line across the upright arm.' },
+]} />
+
+<Predict q="The part is 20 mm thick across its arm. You use an opening of 10 mm. What does the check report?">
+
+**A finger lands on the object.** An opening narrower than the part cannot straddle it. The candidate is rejected before friction is even considered.
+
+</Predict>
+
+<Run file="grasp-detection/01_score.py" title="Checks and a score" />
+
+Run it by saving the file and typing `python 01_score.py`. Its pieces are these. <code>inside</code> asks whether a finger tip starts inside a shape. The loop over edges finds where the closing line crosses each outline. The first and last crossings are the two contacts, and the normals of those two edges are what the angles are measured from.
+
+The score of a grasp that passes is a number from 0 to 1. Half of it rewards a line that sits well inside the friction cones. The other half rewards a line through the contacts that passes near the middle of the object's area. The weight twists the object about that line with a lever arm equal to the distance from the line, so sliding the grasp centre along the line changes nothing. These two weights are a choice made for this lesson, not a standard. A **grasp score** only has to rank candidates sensibly.
+
+<Term name="Grasp score">A number that ranks grasp candidates, higher for those expected to work better.</Term>
+
+Written out, the score is
+
+score = 0.5 × (1 − worst angle / cone angle) + 0.5 × (1 − distance / 50 mm)
+
+The **worst angle** is the larger of the two angles between the line and the normals. The **cone angle** is arctan 0.5 = 26.6 degrees. The **distance** runs from the middle of the object's area to the line through the contacts, and anything above 50 mm counts as 50.
+
+<Example k="1.1" title="Why 0.60" problem="On the upright arm, a level grasp at height 85 has no slant. The middle of the L's area is at height 44.6, so it is about 40.4 mm from the closing line. What does it score?" steps={[{ do: 'Cone part', math: '0.5 × (1 − 0 / 26.6) = 0.50' }, { do: 'Distance part', math: '0.5 × (1 − 40.4 / 50) = 0.10' }, { do: 'Add', math: '0.50 + 0.10 = 0.60' }]} answer="0.60: easy on friction, poor on leverage." />
+
+<Turn id="grasp-detection:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+A score worked out at the exact position can mislead. The real gripper arrives a few millimetres off, because the camera was calibrated imperfectly or the arm sags. A grasp that still works under such errors is **robust**. One cheap test is to move the candidate a little in many ways and count how many of the copies still work.
+
+<Term name="Robust grasp">A grasp that still works when the gripper or the object is a little away from where it was thought to be.</Term>
+
+<Figure n={4} src="grasp-detection/nearby" alt="Two bundles of slightly different grasp lines on the upright arm. In the left bundle all are grey, meaning they hold; in the right bundle many are orange, meaning they fail." caption="Grey copies hold and orange copies fail. A square grasp has more room for error than one tilted by 20 degrees." />
+
+<Run file="grasp-detection/02_robust.py" title="Nudge each grasp and count" />
+
+Each grasp is moved by 6 mm either way, across and up, and turned by 10 degrees either way, which gives 27 copies. Look at the last line. The grasp at (25, 45) has a perfect score of 1.00, because its line runs through the middle of the area, and yet about half its copies fail: one finger has only 5 mm of room.
+
+With checks, a score and a test of robustness, finding a grasp is a search. The simplest search tries every centre on a grid and every angle in steps. Cleverer ones sample more where the object's edges are.
+
+<Walk n={3} src="grasp-detection/pipeline" caption="The search that runs when you press Propose and rank." steps={[
+  { say: 'Every centre on a 5 mm grid, at twelve angles: 5292 candidates. Only some centres are drawn.', alt: 'A grid of dots over the two shapes.' },
+  { say: 'The checks leave 98 that hold with room to spare.', alt: 'Short lines on the arms of the L and on the block.' },
+  { say: 'Rank by how many nudged copies hold, then by score. Keep the best, then the next that is at least 20 mm away, and so on.', alt: 'Four numbered grasps on the L.' },
+  { say: 'The robot tries the first one, with the others in reserve.', alt: 'One numbered grasp on the L.' },
+]} />
+
+A grid search grows quickly. A step half as long across and up gives about four times as many centres, and adding the opening width as a fourth choice multiplies the count again. That is why real detectors sample candidates near surfaces the camera saw, or predict them directly, instead of trying everything. The order of the checks matters for speed too: run the cheap ones first, and only the survivors pay for the expensive ones, such as nudging or planning an arm path to the grasp.
+
+Keeping grasps apart matters. The top of the list is usually tiny variations of one grasp. If it fails for a reason the model missed, a second try 1 mm away will fail too. Dropping near copies is the same idea as non-maximum suppression of boxes in detection.
+
+<Run file="grasp-detection/03_propose.py" title="Search, filter and recommend" />
+
+This program loads the first two with <code>import_module</code>, because a file name that begins with a digit cannot follow the word <code>import</code>. All three files must be in the same folder. It takes a few seconds.
+
+<Predict q="A grasp on the block scores 0.98, higher than the 0.95 of the first L grasp. Only 18 of its 27 nudged copies hold. Which would you send the robot to?">
+
+**The L grasp, if either object will do.** All 27 of its copies hold. The block is 25 mm wide, so a 40 mm opening leaves at most 7.5 mm of room on each side. If you must fetch the block, open the jaws wider, or look again from closer to reduce the error. Choosing which object to fetch is a separate step, done by a detector or by the person giving the task.
+
+</Predict>
+
+<Example k="2.1" title="Choose between two" problem="Grasp A scores 0.90 and holds in 12 of 27 nudged copies. Grasp B scores 0.75 and holds in 27 of 27. Your camera is often 5 mm out. Which do you try?" steps={[{ do: 'A under error', math: '12 / 27 = 44%' }, { do: 'B under error', math: '27 / 27 = 100%' }, { do: 'Decide', why: 'The errors you actually have matter more than the ideal score.' }]} answer="B. A better camera could change the answer." />
+
+<Turn id="grasp-detection:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+So far the program knew the outlines exactly. A robot gets them from a camera. A depth camera gives, for each pixel, a distance: the depth map from the lesson on stereo depth. Using the camera matrix, each pixel with a distance becomes a point in space. A list of such 3D points is called a **point cloud**. On a table, a simple method removes the points of the flat surface, groups what is left and finds the outline of each group from above.
+
+Step through that route for the same two parts.
+
+<Walk n={7} src="grasp-detection/camera" caption="From a depth picture to a grasp. This is an idealised picture with no noise." steps={[
+  { say: 'The camera looks straight down. Every pixel holds a distance.', alt: 'A grid of small dots with larger dots where the two parts are.' },
+  { say: 'The table is flat and at a known distance, so its points can be removed.', alt: 'Only the dots belonging to the two parts remain.' },
+  { say: 'The remaining points are split into groups, and an outline is drawn round each.', alt: 'The dots with the outline of the L and the block.' },
+  { say: 'The grasp search now runs on those outlines, as in the lab.', alt: 'A grasp line across the upright arm of the L.' },
+]} />
+
+Each step adds its own error. A real depth map is noisy, so the outline wobbles by a few millimetres and small holes appear. Two parts that touch may be grouped as one, which turns a good grasp into a grab at two objects. A part thinner than the camera's depth noise may vanish into the table altogether. That is the practical reason for preferring robust grasps.
+
+The camera also sees only from where it is.
+
+<Figure n={5} src="grasp-detection/hidden" alt="A camera above a block. It sees the top face; the sides and the strips of table behind the block, seen from the camera, are hidden." caption="The fingers will touch surfaces the camera never saw." />
+
+<Predict q="A camera looks straight down at a mug. Can a top-down method know that the mug's lower half narrows?">
+
+**Not from that picture.** Anything under the widest part is hidden. The robot either guesses from experience, looks from another side, or finds out by touching.
+
+</Predict>
+
+Depth cameras also fail on some surfaces. Shiny, transparent and very dark things often give missing or wrong distances, and a grasp planned on wrong points is aimed at nothing real.
+
+A **learned** grasp detector replaces the hand-written score with a network trained on many examples of grasps that worked and did not. The papers below show several shapes of the idea. Grasp Pose Detection samples candidates on a point cloud and classifies each. Dex-Net 2.0 trained its scorer on 6.7 million simulated examples and ranks candidates from a depth picture. GG-CNN outputs a grasp and a quality at every pixel in one pass. Contact-GraspNet treats seen points as possible fingertip places and produces grasps that can come from any direction, described by six numbers for position and orientation.
+
+<Figure n={6} src="grasp-detection/checks-4" alt="A level grasp line across the upright arm of the L, with both fingers clear." caption="Whatever does the scoring, the output is the same kind of thing: a placement and a number." />
+
+A learned scorer needs examples with answers: this grasp held, that one did not. Collecting them on a real arm is slow, which is why several of these works make them in simulation, where millions of attempts cost only computer time. The price is that the simulated camera and the simulated friction are not quite real. The same question comes back for every trained model: were my objects, camera height and lighting anything like the ones it learned from?
+
+Geometry and learning are often combined. A network proposes and ranks, and plain rules still refuse any grasp that would hit the table, lies outside the arm's reach or needs a wider opening than the jaws have. Rules like these are easy to inspect, and they fail in ways you can predict.
+
+The success rates in such papers belong to their robot, camera, objects and test. They are not what your arm will do. A score from a network is also not automatically a probability: 0.9 need not mean nine successes in ten unless that has been measured.
+
+<Example k="3.1" title="Reading a claim" problem="A detector succeeds 93 times in 100 on separate, rigid household objects. You have 30 attempts an hour on shiny metal parts piled in a bin. What can you expect?" steps={[{ do: 'Compare conditions', why: 'Shiny surfaces upset depth cameras, and a pile hides parts and blocks fingers.' }, { do: 'So the figure does not transfer', math: 'unknown' }, { do: 'Measure', why: 'Run a few dozen grasps on your own parts and count.' }]} answer="You cannot tell from the paper. Measure your own rate." />
+
+Whatever produced the grasp, check it before moving. Is the point reachable? Will the arm or the gripper hit the table? Is the force limit set? When you first run detected grasps on a real arm, run slowly, keep hands out of the work area and have a way to cut power. A detector will sometimes choose a place where a finger or a hand is. This advice is general, is not from a safety standard and was not tried on hardware.
+
+<Turn id="grasp-detection:t3" />
+
+</Part>
+
+<Meet interview="“How would you grasp an object the robot has never seen?” Say you would get a depth picture, propose many grasps, reject those that collide or cannot reach, score the rest by geometry or a trained network, try the best, and check whether it worked." job="Save the depth picture, the chosen grasp and whether it succeeded for every attempt. It shows you quickly whether failures come from the camera, the score or the arm. Do not let a detector move an arm that people can reach without limits on speed and force and a way to stop it.">
+
+A good grasp is only the middle of the job. The next lesson wraps it in the rest: getting there without knocking things over, checking that the object came along and setting it down.
+
+</Meet>

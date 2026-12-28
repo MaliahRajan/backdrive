@@ -1,6 +1,6 @@
 # Curriculum status
 
-Written by `node scripts/check-lessons.mjs --write-status`. 137 of 173 lessons pass · 4 short drafts · 0 failing · 32 not started.
+Written by `node scripts/check-lessons.mjs --write-status`. 141 of 173 lessons pass · 4 short drafts · 0 failing · 28 not started.
 
 Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
@@ -213,10 +213,10 @@ Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
 
 | # | Lesson | Slug | Status |
 |---|---|---|---|
-| 1 | Grippers | `grippers` | not started |
-| 2 | Grasp geometry | `grasp-geometry` | not started |
-| 3 | Grasp detection | `grasp-detection` | not started |
-| 4 | Pick and place | `pick-place` | not started |
+| 1 | Grippers | `grippers` | passes |
+| 2 | Grasp geometry | `grasp-geometry` | passes |
+| 3 | Grasp detection | `grasp-detection` | passes |
+| 4 | Pick and place | `pick-place` | passes |
 | 5 | Force and impedance | `force-impedance` | not started |
 | 6 | Motion planning for arms | `arm-motion-planning` | not started |
 | 7 | Failure and recovery | `failure-recovery` | not started |

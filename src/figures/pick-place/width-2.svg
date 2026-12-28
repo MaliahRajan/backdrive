@@ -1,0 +1,8 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="280.0" y="90" width="80" height="80" rx="2"/>
+<rect class="box" x="267.5" y="70" width="12" height="120" rx="3"/>
+<rect class="box" x="360.5" y="70" width="12" height="120" rx="3"/>
+<line class="line" x1="267.5" y1="70.0" x2="372.5" y2="70.0"/>
+<text x="320.0" y="30.0" text-anchor="middle">stops at 40 mm: something of the right size</text>
+<text class="dim" x="320.0" y="218.0" text-anchor="middle">width read from the gripper</text>
+</svg>

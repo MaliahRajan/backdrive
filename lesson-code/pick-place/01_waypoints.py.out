@@ -1,0 +1,13 @@
+stop             shoulder   elbow    wrist
+above the box      69.5°   -72.2°   -87.2°
+at the box         62.7°   -93.9°   -58.8°
+lifted             69.5°   -72.2°   -87.2°
+above the tray     98.3°  -105.2°   -83.1°
+at the tray        87.7°  -129.4°   -48.3°
+
+share  grasp point x (should stay 22.0 cm)
+0.00    22.0 cm at height 10.0 cm
+0.25    22.3 cm at height  7.9 cm
+0.50    22.5 cm at height  5.9 cm
+0.75    22.3 cm at height  3.9 cm
+1.00    22.0 cm at height  2.0 cm

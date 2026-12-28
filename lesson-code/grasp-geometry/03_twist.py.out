@@ -1,0 +1,4 @@
+grip 0 cm from the middle: torque 0.000 N·m, limit 0.050 N·m, stays
+grip 1 cm from the middle: torque 0.020 N·m, limit 0.050 N·m, stays
+grip 3 cm from the middle: torque 0.059 N·m, limit 0.050 N·m, swings
+grip 6 cm from the middle: torque 0.118 N·m, limit 0.050 N·m, swings

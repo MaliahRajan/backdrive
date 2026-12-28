@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="60.0" y1="210.0" x2="600.0" y2="210.0"/>
+<rect class="soft" x="240" y="130" width="160" height="80" rx="2"/>
+<text x="320.0" y="175.0" text-anchor="middle">box, 40 mm</text>
+<rect class="box" x="472" y="130" width="90" height="80" rx="2"/>
+<text x="517.0" y="175.0" text-anchor="middle">neighbour</text>
+<rect class="box" x="180" y="60" width="20" height="90" rx="3"/>
+<rect class="box" x="440" y="60" width="20" height="90" rx="3"/>
+<line class="line" x1="180.0" y1="50.0" x2="460.0" y2="50.0"/>
+<line class="accent" x1="202.0" y1="100.0" x2="238.0" y2="100.0"/>
+<path class="accent" d="M232.7 102.9 L238.0 100.0 L232.7 97.1"/>
+<line class="accent" x1="238.0" y1="100.0" x2="202.0" y2="100.0"/>
+<path class="accent" d="M207.3 97.1 L202.0 100.0 L207.3 102.9"/>
+<text class="t-accent" x="220.0" y="90.0" text-anchor="middle">10 mm</text>
+<line class="second" x1="402.0" y1="195.0" x2="470.0" y2="195.0"/>
+<path class="second" d="M464.7 197.9 L470.0 195.0 L464.7 192.1"/>
+<line class="second" x1="470.0" y1="195.0" x2="402.0" y2="195.0"/>
+<path class="second" d="M407.3 192.1 L402.0 195.0 L407.3 197.9"/>
+<text class="t-second" x="436.0" y="232.0" text-anchor="middle">18 mm</text>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">60 mm between the open fingers, each 5 mm thick</text>
+</svg>

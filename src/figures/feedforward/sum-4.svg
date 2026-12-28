@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="22.0" text-anchor="start">t = 0.75 s, planned angle -9.3 deg</text>
+<line class="line" x1="60.0" y1="80.0" x2="173.5" y2="98.6"/>
+<circle class="box" cx="60.0" cy="80.0" r="8"/>
+<circle class="soft" cx="173.5" cy="98.6" r="14"/>
+<line class="axis" x1="400.0" y1="45.0" x2="400.0" y2="225.0"/>
+<text x="280.0" y="72.0" text-anchor="end">inertia</text>
+<rect class="soft" x="373.5" y="55" width="26.5" height="24" rx="2"/>
+<text x="408.0" y="72.0" text-anchor="start">-0.177 N·m</text>
+<text x="280.0" y="117.0" text-anchor="end">friction</text>
+<rect class="soft" x="400" y="100" width="12.4" height="24" rx="2"/>
+<text x="420.4" y="117.0" text-anchor="start">0.083 N·m</text>
+<text x="280.0" y="162.0" text-anchor="end">gravity</text>
+<rect class="soft" x="400" y="145" width="145.2" height="24" rx="2"/>
+<text x="553.2" y="162.0" text-anchor="start">0.968 N·m</text>
+<text x="280.0" y="207.0" text-anchor="end">total</text>
+<rect class="fill-accent" x="400" y="190" width="131.1" height="24" rx="2"/>
+<text x="539.1" y="207.0" text-anchor="start">0.874 N·m</text>
+</svg>

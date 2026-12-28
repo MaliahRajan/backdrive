@@ -62,3 +62,75 @@ for tau, cls in [(0.005, "accent"), (0.1, "line"), (0.4, "second")]:
     p.series(thin(filt.step_response(tau, seconds=1.5)), cls)
 p.label(0.3, 0.68, "400 ms filter", "t-second"); p.label(0.08, 0.53, "100 ms", "dim"); p.label(0.55, 0.53, "5 ms")
 p.save("derivative/lag")
+
+# Walk, part 1: the spring and the damper at one instant (Example 1.1)
+target, angle, speed, kp, kd = 0.5, 0.4, 2.0, 2.0, 0.35
+spring, damper = kp * (target - angle), -kd * speed
+X = lambda a: 60 + a / 0.6 * 520
+for k in range(1, 5):
+    f = Fig(640, 230)
+    f.line(X(0), 80, X(0.6), 80, "axis")
+    for a in (0, 0.2, 0.4, 0.6):
+        f.line(X(a), 75, X(a), 85, "line"); f.text(X(a), 102, f"{a:g} rad", "dim")
+    f.line(X(target), 42, X(target), 80, "line dash"); f.text(X(target) + 8, 48, "target", "dim", "start")
+    f.circle(X(angle), 80, 9, "fill-accent"); f.text(X(angle) - 14, 62, "joint", "dim", "end")
+    f.text(20, 22, f"error {target - angle:.1f} rad", "", "start")
+    if k >= 2:
+        f.arrow(X(angle), 134, X(angle) + spring * 300, 134, "accent")
+        f.text(X(angle) + spring * 300 + 10, 138, f"spring +{spring:.2f} N·m", "t-accent", "start")
+    if k >= 3:
+        f.text(620, 22, f"moving at +{speed:g} rad/s", "", "end")
+        f.arrow(X(angle), 166, X(angle) + damper * 300, 166, "second")
+        f.text(X(angle) + damper * 300 - 10, 170, f"damper {damper:.2f} N·m", "t-second", "end")
+    if k >= 4:
+        f.arrow(X(angle), 200, X(angle) + (spring + damper) * 300, 200, "line")
+        f.text(X(angle) + (spring + damper) * 300 - 10, 204, f"sum {spring + damper:.2f} N·m", "", "end")
+    f.save(f"derivative/brake-{k}")
+
+# Walk, part 2: one damper after another
+gains = [(0.0, "0"), (0.1, "0.1"), (0.35, "0.35"), (0.8, "0.8")]
+for k, (kd, name) in enumerate(gains, 1):
+    p = Plot((0, 2), (0, 1), "time (s)", "angle (rad)", h=340, xticks=4)
+    p.hline(0.5)
+    for old, _ in gains[:k - 1]:
+        p.series(thin(damping.simulate(2.0, old, seconds=2.0)), "line dash")
+    trace = damping.simulate(2.0, kd, seconds=2.0)
+    p.series(thin(trace), "accent")
+    over, settled = damping.measures(damping.simulate(2.0, kd))
+    p.label(1.97, 0.93, f"Kd {name}: overshoot {over:.0f}%", "t-accent", "end")
+    p.label(1.97, 0.85, f"settled after {settled:.2f} s", "t-accent", "end")
+    p.label(1.97, 0.04, "dashed: earlier gains" if k > 1 else "", "dim", "end")
+    p.save(f"derivative/amounts-{k}")
+
+# Walk, part 3: the first two readings after the target jumps
+trace, asked = kick.run("error", seconds=0.01)
+a1 = trace[round(kick.PERIOD / kick.DT) - 1][1]
+d0 = kick.KD * 0.5 / kick.PERIOD
+d1 = kick.KD * ((0.5 - a1) - 0.5) / kick.PERIOD
+_, asked_m = kick.run("measurement", seconds=0.01)
+heads = ["before the step", "first reading", "1 ms later"]
+rows = [("target (rad)", ["0", "0.5", "0.5"]), ("angle (rad)", ["0", "0", f"{a1:.4f}"]),
+        ("error (rad)", ["0", "0.5", f"{0.5 - a1:.4f}"])]
+for k in range(1, 5):
+    f = Fig(640, 270)
+    for i, h in enumerate(heads):
+        f.text(250 + i * 150, 24, h, "dim")
+    f.line(16, 36, 624, 36, "axis")
+    for j, (name, vals) in enumerate(rows):
+        f.text(20, 62 + j * 30, name, "", "start")
+        for i, v in enumerate(vals[:2 if k < 3 else 3]):
+            f.text(250 + i * 150, 62 + j * 30, v)
+    if k >= 2:
+        f.rect(16, 144, 608, 44, "soft")
+        f.text(24, 171, "D on error (N·m)", "", "start")
+        f.text(400, 171, f"{d0:.0f}", "t-second")
+        if k >= 3:
+            f.text(550, 171, f"{d1:.2f}", "t-second")
+        f.text(320, 258, f"request: {asked[0][1]:.0f} N·m" + (f", then {asked[1][1]:.2f} N·m" if k >= 3 else ""), "t-second")
+    if k >= 4:
+        f.rect(16, 196, 608, 44, "box")
+        f.text(24, 223, "D on measurement (N·m)", "", "start")
+        f.text(400, 223, f"{abs(asked_m[0][1] - kick.KP * 0.5):.0f}", "t-accent")
+        a1m = kick.run("measurement", seconds=0.01)[0][round(kick.PERIOD / kick.DT) - 1][1]
+        f.text(550, 223, f"{-kick.KD * a1m / kick.PERIOD:.2f}", "t-accent")
+    f.save(f"derivative/jump-{k}")

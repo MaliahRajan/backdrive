@@ -68,9 +68,18 @@ Write the two signals together as a two-digit number, A then B. Turning one way,
 
 </Predict>
 
+Now follow a decoder as the disc goes two steps forward and one back.
+
+<Walk n={3} src="encoders/count" caption="Each change of the pair adds or removes one count." steps={[
+  { say: "Both off: count 0.", alt: "Marker where A and B are low." },
+  { say: "A rises first: add 1.", alt: "AB 10, count 1." },
+  { say: "B rises: add 1.", alt: "AB 11, count 2." },
+  { say: "B falls, one step back: subtract 1.", alt: "AB 10, count 1." },
+]} />
+
 Only one signal changes at each step. That gives you a square of four states, with one step along a side for every edge.
 
-<Figure n={3} src="encoders/states" alt="The four states 00, 10, 11 and 01 at the corners of a square. Moving clockwise adds one for each side; a diagonal jump means a step was missed." caption="The whole decoder in one picture. Each side is one count, up or down." />
+<Figure n={4} src="encoders/states" alt="The four states 00, 10, 11 and 01 at the corners of a square. Moving clockwise adds one for each side; a diagonal jump means a step was missed." caption="The whole decoder in one picture. Each side is one count, up or down." />
 
 You may choose how many of the edges to count. The Linux kernel's counter documentation names the choices **x1**, **x2** and **x4**: count one edge of one signal per cycle, both edges of one signal, or every edge of both. With x4 you get four counts from each cycle.
 
@@ -156,7 +165,7 @@ Only **0** and **3.14 rad/s**. One count in 1 ms means 3.14 rad/s. At 0.5 rad/s 
 
 The average is right in every case: the counts are not lost. Each single reading, though, is off by up to one step.
 
-<Figure n={4} src="encoders/speed" alt="Speed estimates over 100 ms: with 1 ms windows they spike between 0 and 3.14 rad per second; with 10 ms windows they step between 0.31 and 0.63; the true speed is 0.5." caption="One steady motion, two window lengths. The longer window is smoother, and also older news." />
+<Figure n={5} src="encoders/speed" alt="Speed estimates over 100 ms: with 1 ms windows they spike between 0 and 3.14 rad per second; with 10 ms windows they step between 0.31 and 0.63; the true speed is 0.5." caption="One steady motion, two window lengths. The longer window is smoother, and also older news." />
 
 A longer window gives a finer step, but the answer describes the average over the window, so it is about half a window out of date. Delay is what destabilised the loop in the proportional control lesson. You are trading noise against delay, and the derivative term lesson shows how filtering handles the same trade.
 
@@ -178,7 +187,7 @@ The arm at the start of this lesson needed a sensor that knows the angle the mom
 
 The classic design is a disc with several rings of dark and clear patches, one detector per ring, giving one binary digit each. Ordinary binary has a flaw here. Between position 3 (011) and position 4 (100) all three digits change. The detectors never switch at exactly the same instant, so for a moment you could read 111 or 000, far from both. A **Gray code** orders the patterns so that neighbouring positions differ in only one digit.
 
-<Figure n={5} src="encoders/gray" alt="The eight positions written in three bits, once in plain binary and once in Gray code. In Gray code only one row changes between neighbouring positions." caption="In Gray code a reading taken on a boundary is wrong by at most one position." />
+<Figure n={6} src="encoders/gray" alt="The eight positions written in three bits, once in plain binary and once in Gray code. In Gray code only one row changes between neighbouring positions." caption="In Gray code a reading taken on a boundary is wrong by at most one position." />
 
 In small robots the common absolute sensor is **magnetic**. A magnet, magnetised across its face so that one half is north and the other south, sits on the end of the shaft. A chip just beneath it measures the direction of the field. Picture two measurements, one along x and one along y. As the magnet turns they rise and fall like the sine and cosine of the angle, and the two-argument arctangent, atan2, turns them back into the angle. Real chips do this internally with their own arrangement of sensing elements.
 
@@ -186,7 +195,7 @@ The AS5600 is one such chip: it reports a **12-bit** angle, which means 2<sup>12
 
 Placement matters. If the magnet is off centre or tilted, or the two internal signals are not matched, the computed angle is wrong by an amount that rises and falls as the shaft turns. The sketch below is a simplified model, not a measurement of any chip: it spoils an ideal sine and cosine pair and computes the error.
 
-<Figure n={6} src="encoders/error" alt="Angle error against true angle: a 2 percent offset in one signal gives one wave per turn peaking at about 1.15 degrees; a 2 percent size mismatch gives two waves per turn peaking at about 0.57 degrees." caption="Small faults in the two signals become errors that repeat with each turn, about thirteen times one step for the offset case." />
+<Figure n={7} src="encoders/error" alt="Angle error against true angle: a 2 percent offset in one signal gives one wave per turn peaking at about 1.15 degrees; a 2 percent size mismatch gives two waves per turn peaking at about 0.57 degrees." caption="Small faults in the two signals become errors that repeat with each turn, about thirteen times one step for the offset case." />
 
 Now the catch in every single-turn absolute sensor. After 4095 comes 0. This is **wrap-around**. A program that simply subtracts readings will believe the shaft leapt almost a whole turn backwards, and a controller may answer that imaginary leap with full power.
 
@@ -197,6 +206,16 @@ It most likely moved **56 counts forward**, about 5°, passing through zero. The
 </Predict>
 
 The fix is to take the shortest way round, then keep a running total. This is correct as long as the shaft moves **less than half a turn between readings**. Beyond that, the short way is the wrong way.
+
+Here is a joint whose sensor read 3900 with the arm level, and now reads 180.
+
+<Walk n={8} src="encoders/wrap" caption="Taking the shortest way round a 12-bit sensor." steps={[
+  { say: "Level was stored as 3900.", alt: "Dot just before the top." },
+  { say: "The arm lifts; now 180.", alt: "Second dot past the top." },
+  { say: "Plain subtraction goes the long way.", alt: "Long backwards arrow." },
+  { say: "Add 4096 for the short way.", alt: "Short arrow through zero." },
+  { say: "Convert: 33.0° from level.", alt: "Short arrow and the sum." },
+]} />
 
 <Run file="encoders/03_absolute.py" title="Wrap-around, Gray code and signal faults" />
 

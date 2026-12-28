@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="110.0" y1="260.0" x2="274.5" y2="165.0"/>
+<line class="accent" x1="110.0" y1="260.0" x2="274.5" y2="165.0"/>
+<circle class="soft" cx="274.5" cy="165.0" r="13"/>
+<circle class="box" cx="110.0" cy="260.0" r="9"/>
+<text x="360.0" y="90.0" text-anchor="start">angle 30 deg</text>
+<text x="360.0" y="120.0" text-anchor="start">error 30 − 30 = +0 deg</text>
+<text class="t-second" x="360.0" y="150.0" text-anchor="start">torque +0.000 N·m</text>
+<text class="dim" x="360.0" y="200.0" text-anchor="start">target 30 deg (dashed)</text>
+<text class="dim" x="360.0" y="220.0" text-anchor="start">Kp = 2 N·m per radian</text>
+</svg>

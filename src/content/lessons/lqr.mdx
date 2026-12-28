@@ -75,6 +75,16 @@ Each term then equals 1 when its quantity is at your limit, so radians, radians 
 
 <Example k="1.1" title="Weights from plain statements" problem="You accept about 0.1 rad of error, 2 rad/s of speed and 1 N·m of torque. Find Q and r, then the cost of one step when e = 0.05 rad, speed = 1 rad/s and u = 0.5 N·m." steps={[{ do: 'Weight the angle error', math: 'q1 = 1 / 0.1² = 100' }, { do: 'Weight the speed', math: 'q2 = 1 / 2² = 0.25' }, { do: 'Weight the torque', math: 'r = 1 / 1² = 1' }, { do: 'Price each part of this instant', math: '100 × 0.05² = 0.25,  0.25 × 1² = 0.25,  1 × 0.5² = 0.25', why: 'Each quantity is at half its limit, so each costs a quarter.' }, { do: 'Add them', math: '0.25 + 0.25 + 0.25 = 0.75' }]} answer="Q = diagonal(100, 0.25), r = 1, and this instant costs 0.75." />
 
+Step through it.
+
+<Walk n={2} src="lqr/price" caption="Pricing one instant, then a whole run." steps={[
+  { say: 'Compare each quantity with its largest accepted value.', alt: 'Three bars, each half full.' },
+  { say: 'Divide by the limit and square.', alt: 'Each price is 0.25.' },
+  { say: 'Add the three prices. This instant costs 0.75.', alt: 'Total 0.75.' },
+  { say: 'Double the angle error: its price is four times as large.', alt: 'Angle bar full, total 1.50.' },
+  { say: 'The cost of a run adds the price of every 10 ms step: here 215. The program in Part 3 multiplies by 0.01 s and prints 2.15.', alt: 'Bars shrinking to nothing over 30 steps.' },
+]} />
+
 <Predict q="A colleague multiplies every weight by 7, both Q and r, because the numbers looked small. What happens to the controller?">
 
 **Nothing at all.** Every possible run now costs seven times as much, so the cheapest run is still the same one. The program further down confirms that the gain changes by zero. What matters is the price of error compared with the price of effort.
@@ -83,7 +93,7 @@ Each term then equals 1 when its quantity is at your limit, so radians, radians 
 
 The "largest acceptable" numbers are only a way to set prices. Here is what three different acceptable torques do on a step of 0.5 rad.
 
-<Figure n={2} src="lqr/weights" alt="Angle against time for three torque weights. Accepting 0.2 newton metres rises slowly; accepting 1 or 5 rises much faster, and the last two are close together." caption="The same arm with three prices for torque. Making torque cheaper helps a great deal at first and much less later." />
+<Figure n={3} src="lqr/weights" alt="Angle against time for three torque weights. Accepting 0.2 newton metres rises slowly; accepting 1 or 5 rises much faster, and the last two are close together." caption="The same arm with three prices for torque. Making torque cheaper helps a great deal at first and much less later." />
 
 <Turn id="lqr:t1" />
 
@@ -111,6 +121,16 @@ P<sub>new</sub> = q + P − P² / (r + P)
 
 <Example k="2.1" title="Three steps backwards by hand" problem="With q = r = 1, start at the end with P = 1 and step back three times." steps={[{ do: 'First step back: gain', math: '1 / (1 + 1) = 0.5' }, { do: 'First step back: new P', math: '1 + 1 − 1/2 = 1.5' }, { do: 'Second step: gain and P', math: '1.5 / 2.5 = 0.6;  1 + 1.5 − 2.25/2.5 = 1.6' }, { do: 'Third step: gain and P', math: '1.6 / 2.6 = 0.615;  1 + 1.6 − 2.56/2.6 = 1.615' }, { do: 'Notice the change shrinking', math: '1.5, 1.6, 1.615', why: 'Steps far from the end barely differ from each other, so the values are settling.' }]} answer="The gain heads towards 0.618 and P towards 1.618." />
 
+Watch the order.
+
+<Walk n={4} src="lqr/backwards" caption="The one-number problem solved from the end backwards." steps={[
+  { say: 'At the end there is no nudge left, so P = 1.', alt: 'Four boxes in time order; the last has P = 1.' },
+  { say: 'One step earlier, P from the end gives the gain 0.5 and a new P of 1.5.', alt: 'The box one step before the end fills with P = 1.5 and gain 0.5.' },
+  { say: 'The same two formulas, fed with 1.5, give gain 0.6 and P = 1.6.', alt: 'The box two steps before fills with P = 1.6 and gain 0.6.' },
+  { say: 'Again: gain 0.615 and P = 1.615. Only the newest P was needed each time.', alt: 'All four boxes are filled; the earliest has P = 1.615 and gain 0.615.' },
+  { say: 'Further back the numbers stop changing. The controller uses the settled gain.', alt: 'P rises from 1 and flattens at 1.618.' },
+]} />
+
 The program starts one step earlier, at P = 0, so its second line is our first.
 
 <Predict q="Keep stepping back a hundred more times. Does the gain keep climbing towards 1, which would jump to the target in one step, or settle?">
@@ -123,7 +143,7 @@ It **settles at 0.618**. Jumping there at once costs 1 for the nudge as well as 
 
 The last lines of the program ignore the recursion entirely. They pick a fixed gain, run it, and add up the cost. No gain does better than the one the recursion found.
 
-<Figure n={3} src="lqr/scalar" alt="Total cost against a fixed gain: a smooth bowl with its lowest point at gain 0.618." caption="Too timid and the error lingers; too eager and the nudges cost too much. The bottom of the bowl is the LQR gain." />
+<Figure n={5} src="lqr/scalar" alt="Total cost against a fixed gain: a smooth bowl with its lowest point at gain 0.618." caption="Too timid and the error lingers; too eager and the nudges cost too much. The bottom of the bowl is the LQR gain." />
 
 For matrices the two lines keep their shape. Division becomes multiplication by an inverse:
 
@@ -155,7 +175,7 @@ About **20 to 30 steps**, a quarter of a second, to be within a fraction of a pe
 
 <Run file="lqr/02_riccati.py" title="The Riccati loop, checked against SciPy" />
 
-<Figure n={4} src="lqr/converge" alt="Both gains rise from near zero and flatten within about 25 steps back; k1 ends at 8.28 and k2, drawn ten times larger, at 6.63." caption="Far from the end of the run, the gains are constants." />
+<Figure n={6} src="lqr/converge" alt="Both gains rise from near zero and flatten within about 25 steps back; k1 ends at 8.28 and k2, drawn ten times larger, at 6.63." caption="Far from the end of the run, the gains are constants." />
 
 The loop and the library agree to every digit printed. In daily work you would call the library. Writing the loop once shows you there is no magic in it.
 
@@ -171,7 +191,7 @@ In the output, "settles" is the settling time with a band of 2% of the step, and
 
 <Term name="Settling time">The time after which the response stays inside a small band around the target. A curve that crosses the target early and leaves again has not settled.</Term>
 
-<Figure n={5} src="lqr/compare" alt="Three step responses. PD with light damping overshoots and rings, PD with heavy damping creeps in slowly at the end, and LQR settles on the target soonest, without overshoot." caption="Same target, same arm. One hand-picked pair overshoots, the other arrives more slowly than LQR." />
+<Figure n={7} src="lqr/compare" alt="Three step responses. PD with light damping overshoots and rings, PD with heavy damping creeps in slowly at the end, and LQR settles on the target soonest, without overshoot." caption="Same target, same arm. One hand-picked pair overshoots, the other arrives more slowly than LQR." />
 
 The heavy-damping guess is not bad: 2.59 against 2.15. A patient person can get close on two gains. The LQR advantage is that its gains follow from limits you can state in words, and it scales to states where hand tuning cannot.
 
@@ -181,7 +201,7 @@ Read the first line carefully. You called 0.2 N·m acceptable, yet the peak torq
 
 Is there a controller that beats LQR on both error and effort? Set the speed weight to zero so the cost holds only those two, then sweep r and plot each result.
 
-<Figure n={6} src="lqr/front" alt="Squared error against squared torque. LQR designs for many values of r form a falling curve, and three hand-picked PD controllers all lie above it." caption="The curve is the best trade available for this model and this starting point. Hand-picked gains land above it." />
+<Figure n={8} src="lqr/front" alt="Squared error against squared torque. LQR designs for many values of r form a falling curve, and three hand-picked PD controllers all lie above it." caption="The curve is the best trade available for this model and this starting point. Hand-picked gains land above it." />
 
 Moving along the curve buys less error with more effort. Changing r moves you along it. Nothing linear or otherwise gets below it, as long as the arm really is the model.
 
@@ -202,6 +222,16 @@ The slow loop, by far. Doubling the inertia adds a small overshoot and the arm s
 </Predict>
 
 <Run file="lqr/05_limits.py" title="The same gain on arms that differ from the model" />
+
+Here they are as pictures, with the same gain throughout.
+
+<Walk n={9} src="lqr/mismatch" caption="One gain on different arms. Dashed: zero error." steps={[
+  { say: 'As designed, no overshoot.', alt: 'Error goes from minus 0.5 to zero quickly.' },
+  { say: 'With torque clipped at 1 N·m the start is slower, and in this case it still settles cleanly.', alt: 'A slower rise to zero with no overshoot.' },
+  { say: 'With twice the inertia it passes the target a little, then settles.', alt: 'The curve rises slightly above zero and comes back.' },
+  { say: 'Run the loop every 100 ms, with torque clipped at 6 N·m, and it never settles.', alt: 'The error swings widely above and below zero for the whole four seconds.' },
+  { say: 'Ask it to hold level against gravity, which the model lacks. It rests 6.7 degrees low.', alt: 'Starting at zero, the error sags to a steady value just below zero.' },
+]} />
 
 Work through the lines.
 

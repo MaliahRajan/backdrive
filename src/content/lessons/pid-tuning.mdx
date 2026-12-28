@@ -61,6 +61,13 @@ The test joint is the one used all through this module: a 0.5 kg weight on a lig
 
 <Figure n={1} src="pid-tuning/loop" alt="Block diagram: target and measured angle give the error, the PID block produces a command, the motor turns it into torque after a short lag, gravity also acts on the joint, and the angle is fed back." caption="The loop being tuned. Gravity acts on the joint from outside, and the motor's delay sits between the command and the torque." />
 
+<Walk n={2} src="pid-tuning/terms" caption="Three questions about one instant. A run with Kp 6, Ki 12 and Kd 0.3 on the joint above, told to move from 0° to 30°." steps={[
+  { say: 'Take one instant of a move from 0° to 30°. The joint is at 12.3° after a tenth of a second.', alt: 'A curve rising from 0 towards a 30 degree target, with a dot at 12.3 degrees.' },
+  { say: 'P looks at the gap right now, 0.309 rad, and asks for 1.85 N·m towards the target.', alt: 'An arrow from the dot up to the target line.' },
+  { say: 'I looks at the gap over all the time so far, the striped area, and asks for 0.39 N·m.', alt: 'Stripes fill the area between the curve and the target up to the dot.' },
+  { say: 'D looks at how steeply the angle is climbing and pushes against it with 1.36 N·m. The sum is what the controller asks the motor for.', alt: 'A short line along the slope of the curve at the dot, and the sum u = 0.88 N·m.' },
+]} />
+
 The test is always the same. The joint starts at rest and level, at 0°. At time zero the target jumps to 30°. The record of what happens next is the **step response**.
 
 <Predict q="Two sets of gains both end at exactly 30°. One gets there in 0.1 s but swings to 40° first. The other creeps up over 3 s without passing 30°. Which is better?">
@@ -76,11 +83,11 @@ Four numbers describe a step response well enough to compare attempts.
 - **Settling time**: the moment after which the angle stays within 2% of the step, here 0.6° either side of 30°.
 - **Steady-state error**: the gap still there at the end.
 
-<Figure n={2} src="pid-tuning/measures" alt="A step response that rises fast, peaks a third above the 30 degree target and rings before staying inside a narrow band; rise time, peak and settling time are marked." caption="One real run of the simulator with Kp 6, Ki 16 and Kd 0.2, with its measures marked." />
+<Figure n={3} src="pid-tuning/measures" alt="A step response that rises fast, peaks a third above the 30 degree target and rings before staying inside a narrow band; rise time, peak and settling time are marked." caption="One real run of the simulator with Kp 6, Ki 16 and Kd 0.2, with its measures marked." />
 
 <Term name="Settling time">The time after which the response stays inside a small band around the target. A curve that crosses the target early and leaves again has not settled.</Term>
 
-<Example k="1.1" title="Scoring the run in Figure 2" problem="The angle passes 3° at 0.058 s and 27° at 0.146 s. The highest point is 39.89°. It leaves the 29.4° to 30.6° band for the last time at 1.79 s. Score it against: overshoot 15% or less, settled within 1 s, no final error." steps={[{ do: 'Rise time', math: '0.146 − 0.058 = 0.088 s', why: 'Only the 10% and 90% points count, so the slow start does not.' }, { do: 'Overshoot', math: '(39.89 − 30) / 30 = 0.33, or 33%' }, { do: 'Settling time', math: '1.79 s', why: 'Measured from the moment the target changed.' }, { do: 'Compare with the target', math: '33% > 15% and 1.79 s > 1 s' }]} answer="Quick to rise, but it fails on overshoot and on settling time." />
+<Example k="1.1" title="Scoring the run in Figure 3" problem="The angle passes 3° at 0.058 s and 27° at 0.146 s. The highest point is 39.89°. It leaves the 29.4° to 30.6° band for the last time at 1.79 s. Score it against: overshoot 15% or less, settled within 1 s, no final error." steps={[{ do: 'Rise time', math: '0.146 − 0.058 = 0.088 s', why: 'Only the 10% and 90% points count, so the slow start does not.' }, { do: 'Overshoot', math: '(39.89 − 30) / 30 = 0.33, or 33%' }, { do: 'Settling time', math: '1.79 s', why: 'Measured from the moment the target changed.' }, { do: 'Compare with the target', math: '33% > 15% and 1.79 s > 1 s' }]} answer="Quick to rise, but it fails on overshoot and on settling time." />
 
 That target, **overshoot 15% or less, settled within 1 second, no final error**, is the one we tune to. Here is the simulator and the scoring, run on two sets of gains. The first has no integral term.
 
@@ -102,7 +109,7 @@ The manual method brings the terms in one at a time, in an order that keeps the 
 
 Start with I and D at zero and a small Kp. Then raise it.
 
-<Figure n={3} src="pid-tuning/p-sweep" alt="Three step responses with proportional gain only: Kp 1 sags below level, Kp 2 wobbles around zero degrees, and Kp 4 swings wider and wider." caption="Proportional gain alone. None reaches the target, and Kp 4 is already unstable." />
+<Figure n={4} src="pid-tuning/p-sweep" alt="Three step responses with proportional gain only: Kp 1 sags below level, Kp 2 wobbles around zero degrees, and Kp 4 swings wider and wider." caption="Proportional gain alone. None reaches the target, and Kp 4 is already unstable." />
 
 With Kp = 1 the motor cannot even hold the arm level, so it drops. With Kp = 2 it hovers around 0° and finishes 28° short. With Kp = 4 the swings grow. On this joint the motor delay means there is **no** useful P-only setting. Damping is needed before stiffness can go up.
 
@@ -114,7 +121,7 @@ It removes the swinging, because it pushes against speed. It does **not** close 
 
 ### Step 2: add D
 
-<Figure n={4} src="pid-tuning/d-sweep" alt="Step responses at Kp 6 with Kd 0.1, 0.2 and 0.3: the swinging shrinks as Kd grows and all settle near 21 degrees." caption="Damping calms the motion. Where the joint comes to rest does not move." />
+<Figure n={5} src="pid-tuning/d-sweep" alt="Step responses at Kp 6 with Kd 0.1, 0.2 and 0.3: the swinging shrinks as Kd grows and all settle near 21 degrees." caption="Damping calms the motion. Where the joint comes to rest does not move." />
 
 Raise Kd until the overshoot is as small as you want. Here 0.3 removes it. More is not free: D works from a measured speed, so it amplifies sensor noise, and a very large Kd makes the move sluggish; combined with a slower loop (Kd 3 at 10 ms in this model) it brings fast ringing back.
 
@@ -122,7 +129,7 @@ The joint now rests 8.7° short. That is exactly what gravity and Kp predict. At
 
 ### Step 3: add I
 
-<Figure n={5} src="pid-tuning/i-sweep" alt="Step responses at Kp 6 and Kd 0.3: with Ki 4 the angle creeps toward 30 degrees, with Ki 12 it reaches it quickly, and with Ki 40 it overshoots and rings." caption="Too little I creeps, too much rings. Ki 12 meets the target." />
+<Figure n={6} src="pid-tuning/i-sweep" alt="Step responses at Kp 6 and Kd 0.3: with Ki 4 the angle creeps toward 30 degrees, with Ki 12 it reaches it quickly, and with Ki 40 it overshoots and rings." caption="Too little I creeps, too much rings. Ki 12 meets the target." />
 
 Raise Ki until the gap closes quickly enough, and stop before the ringing returns.
 
@@ -155,7 +162,7 @@ Manual tuning needs judgement. In 1942, J. G. Ziegler and N. B. Nichols publishe
 
 To get a clean test we lay the joint flat, so gravity has no effect. In the upright position gravity would shift where the joint swings and change the answer.
 
-<Figure n={6} src="pid-tuning/ultimate" alt="Three P-only responses on the flat joint: at Kp 2.0 the swings shrink, at about 2.66 they stay the same size, and at 3.2 they grow." caption="Either side of the ultimate gain. The joint is lying flat, with proportional control only." />
+<Figure n={7} src="pid-tuning/ultimate" alt="Three P-only responses on the flat joint: at Kp 2.0 the swings shrink, at about 2.66 they stay the same size, and at 3.2 they grow." caption="Either side of the ultimate gain. The joint is lying flat, with proportional control only." />
 
 The program finds the border by repeatedly halving the range between a gain that dies away and one that grows. It also checks the result against a formula. For a joint with inertia J, friction b and motor time constant τ, and ignoring the short loop period, the border is Ku = b/τ + b²/J and the swing period is Tu = 2π × √(Jτ/b). The two agree within 2%.
 
@@ -181,7 +188,7 @@ The names suggest the last row. In the simulation it is the **worst**: upright, 
 
 <Run file="pid-tuning/04_rules.py" title="Three published rules on this joint" />
 
-<Figure n={7} src="pid-tuning/rules" alt="Upright responses: the classic Ziegler-Nichols gains dip below level and then ring widely round 30 degrees for seconds, while the hand-tuned gains settle within about a second." caption="The classic rule against the hand tune, upright. The rule does eventually calm down, far too slowly." />
+<Figure n={8} src="pid-tuning/rules" alt="Upright responses: the classic Ziegler-Nichols gains dip below level and then ring widely round 30 degrees for seconds, while the hand-tuned gains settle within about a second." caption="The classic rule against the hand tune, upright. The rule does eventually calm down, far too slowly." />
 
 Why so poor?
 
@@ -227,7 +234,7 @@ A 30 ms loop rings for many seconds: it takes about 15 s to settle, and a few mi
 
 <Run file="pid-tuning/05_checks.py" title="Testing beyond the tuning case" />
 
-<Figure n={8} src="pid-tuning/loads" alt="The same gains with 0.5, 1.0 and 1.5 kg: the heaviest weight drops below level before climbing slowly to the target." caption="One set of gains, three weights. The integral needs time to build up the extra holding torque." />
+<Figure n={9} src="pid-tuning/loads" alt="The same gains with 0.5, 1.0 and 1.5 kg: the heaviest weight drops below level before climbing slowly to the target." caption="One set of gains, three weights. The integral needs time to build up the extra holding torque." />
 
 Read the checks as a list of things the gains depend on.
 

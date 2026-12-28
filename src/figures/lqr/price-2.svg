@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<text x="150.0" y="57.0" text-anchor="end">angle error e</text>
+<rect class="box" x="164" y="40" width="220" height="24" rx="3"/>
+<rect class="soft" x="164" y="40" width="110.0" height="24" rx="3"/>
+<text class="dim" x="164.0" y="81.0" text-anchor="start">0.05 of 0.1 rad accepted</text>
+<text class="t-accent" x="410.0" y="57.0" text-anchor="start">(0.05 / 0.1)² = 0.25</text>
+<text x="150.0" y="119.0" text-anchor="end">speed</text>
+<rect class="box" x="164" y="102" width="220" height="24" rx="3"/>
+<rect class="soft" x="164" y="102" width="110.0" height="24" rx="3"/>
+<text class="dim" x="164.0" y="143.0" text-anchor="start">1 of 2 rad/s accepted</text>
+<text class="t-accent" x="410.0" y="119.0" text-anchor="start">(1 / 2)² = 0.25</text>
+<text x="150.0" y="181.0" text-anchor="end">torque u</text>
+<rect class="box" x="164" y="164" width="220" height="24" rx="3"/>
+<rect class="soft" x="164" y="164" width="110.0" height="24" rx="3"/>
+<text class="dim" x="164.0" y="205.0" text-anchor="start">0.5 of 1 N·m accepted</text>
+<text class="t-accent" x="410.0" y="181.0" text-anchor="start">(0.5 / 1)² = 0.25</text>
+<text class="dim" x="164.0" y="24.0" text-anchor="start">how much of the limit is used</text>
+<text class="dim" x="410.0" y="24.0" text-anchor="start">price</text>
+</svg>

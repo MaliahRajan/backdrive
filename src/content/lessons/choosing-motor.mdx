@@ -72,6 +72,17 @@ Just before the middle, at **0.89 N·m**. (Once stopped level, holding takes 0.9
 
 <Figure n={2} src="choosing-motor/lift" alt="Torque against time over the 0.8 second lift. The gravity part rises from 0 to 0.98, the accelerating part is plus 0.2 then minus 0.2, and the total peaks at 0.89 just before the middle." caption="The lift split into its two parts. The motor feels only the total." />
 
+Step through the lift and watch the two parts.
+
+<Walk n={3} src="choosing-motor/moment" caption="Gravity and acceleration torque at moments of the lift, and in the worst case." steps={[
+  { say: "Hanging: only acceleration costs torque.", alt: "Arm down, total 0.20." },
+  { say: "Gravity's share grows.", alt: "Arm rising, total 0.49." },
+  { say: "The total peaks before the middle.", alt: "Total 0.89." },
+  { say: "Slowing, gravity helps brake.", alt: "Acceleration negative, total 0.74." },
+  { say: "Holding takes gravity alone.", alt: "Level, total 0.98." },
+  { say: "Starting upwards from level, both add: size for this.", alt: "Level, total 1.18." },
+]} />
+
 But joints get reused. The next motion you write may start accelerating upward from level, where both parts are at their largest together. So size for that worst case: 0.981 + 0.196 = 1.18 N·m. It is a deliberate overestimate for this one lift, and an honest one for the joint.
 
 <Run file="choosing-motor/01_needs.py" title="What the joint asks for" />
@@ -96,6 +107,15 @@ For work that repeats, one number summarises the heating: the **root mean square
 
 <Example k="2.1" title="RMS by hand" problem="Simplify the cycle to: 1.0 N·m for 2 s, then 0 N·m for 2 s. What is the RMS torque?" steps={[{ do: 'Square each value and multiply by its time', math: '1.0² × 2 + 0² × 2 = 2' }, { do: 'Divide by the whole cycle time', math: '2 / 4 = 0.5' }, { do: 'Take the square root', math: '√0.5 = 0.707 N·m' }]} answer="0.71 N·m. The plain average would be 0.5, which understates the heating." />
 
+The same three operations, drawn.
+
+<Walk n={4} src="choosing-motor/rms" caption="Square, average, square root." steps={[
+  { say: "1 N·m for 2 s, then rest.", alt: "A torque pulse." },
+  { say: "Square it.", alt: "Block of area 2." },
+  { say: "Average over 4 s: 0.5.", alt: "Line at 0.5." },
+  { say: "Root: 0.707 N·m, above the plain average.", alt: "RMS line above the average." },
+]} />
+
 <Predict q="The real cycle is: lift (0.8 s), hold level, lower (0.8 s), rest hanging (2 s). If the hold grows from 2 s to 60 s, what does the RMS torque approach?">
 
 The holding torque itself, **0.981 N·m**. When one phase takes nearly all the time, the average is that phase.
@@ -104,7 +124,7 @@ The holding torque itself, **0.981 N·m**. When one phase takes nearly all the t
 
 <Run file="choosing-motor/02_duty.py" title="The same lift, four hold times" />
 
-<Figure n={3} src="choosing-motor/duty" alt="Torque against time for one cycle with a 2 second hold: rising in the lift, flat at 0.98 while holding, falling while lowering, zero at rest, with the RMS level marked at 0.67." caption="One cycle with a 2 s hold. The dashed line is the steady torque that would heat the motor about as much." />
+<Figure n={5} src="choosing-motor/duty" alt="Torque against time for one cycle with a 2 second hold: rising in the lift, flat at 0.98 while holding, falling while lowering, zero at rest, with the RMS level marked at 0.67." caption="One cycle with a 2 s hold. The dashed line is the steady torque that would heat the motor about as much." />
 
 RMS works when the cycle is **short compared with how long the motor takes to warm up**, which for small motors is tens of seconds to minutes. A long hold inside a cycle does not average away: the motor gets hot during the hold, whatever rest comes later. Here nothing stops someone commanding the arm to stay level all afternoon, so the requirement is the hold itself.
 
@@ -138,7 +158,7 @@ The speed and torque limits are linked. At a fixed voltage, a brushed motor, and
 
 </Predict>
 
-<Figure n={4} src="choosing-motor/lines" alt="Torque against speed. The XL330 and XL430 lines fall from 0.52 and 1.4 N·m; the geared EC 45 line runs far above and is drawn cut off at 3.2 N·m; the needed point at 1.18 N·m and 3.93 rad/s lies above both servo lines." caption="The need is one dot, and both small servo lines pass beneath it. The geared motor line is cut off at 3.2 N·m." />
+<Figure n={6} src="choosing-motor/lines" alt="Torque against speed. The XL330 and XL430 lines fall from 0.52 and 1.4 N·m; the geared EC 45 line runs far above and is drawn cut off at 3.2 N·m; the needed point at 1.18 N·m and 3.93 rad/s lies above both servo lines." caption="The need is one dot, and both small servo lines pass beneath it. The geared motor line is cut off at 3.2 N·m." />
 
 <Term name="Stall torque">Torque with the shaft held still and full voltage applied. The current is at its largest and nothing is cooling the winding by rotation, so it is safe only briefly.</Term>
 
@@ -159,7 +179,16 @@ The first three include their gearbox. The maxon figures are for the **bare moto
 
 <Run file="choosing-motor/03_screen.py" title="Four parts against three requirements" />
 
-<Figure n={5} src="choosing-motor/bars" alt="Continuous torque of the four candidates as bars: 0.13, 0.35, 9.00 and 2.14 N·m, with the 1.28 N·m requirement as a dashed line that the first two do not reach." caption="Both small servos fall short on continuous torque. They also fail peak and speed, which do not depend on the 25% assumption. The first two values rest on the 25% assumption." />
+<Figure n={7} src="choosing-motor/bars" alt="Continuous torque of the four candidates as bars: 0.13, 0.35, 9.00 and 2.14 N·m, with the 1.28 N·m requirement as a dashed line that the first two do not reach." caption="Both small servos fall short on continuous torque. They also fail peak and speed, which do not depend on the 25% assumption. The first two values rest on the 25% assumption." />
+
+Put the servos and the geared maxon on the torque-speed chart one at a time.
+
+<Walk n={8} src="choosing-motor/screen" caption="A part passes on speed only if its line runs above the need." steps={[
+  { say: "The need is one point.", alt: "A dot on the chart." },
+  { say: "XL330: far below.", alt: "Low line under the dot." },
+  { say: "XL430: a higher stall, still below.", alt: "Steeper line under the dot." },
+  { say: "Geared maxon: above.", alt: "Line over the dot." },
+]} />
 
 Read the passes with care. The 27 N·m peak of the geared maxon is arithmetic from stall torque: your motor driver will limit the current, and the gearbox’s rating stops you, well before that. The AK80-9 passes everything with a great deal to spare, which is its own warning: you would be carrying 490 g and supplying 48 V for a job needing under 2 N·m.
 
@@ -193,7 +222,7 @@ So why not use 100:1? Because the rotor has inertia too, 181 g·cm² here, and s
 
 <Term name="Reflected inertia">The inertia on one side of a gearbox as felt from the other side. A rotor of inertia J behind a ratio N feels like N² × J at the joint.</Term>
 
-<Figure n={6} src="choosing-motor/ratio" alt="Two curves against gear ratio from 10 to 60: heat falls steeply, while rotor inertia relative to the load rises with the square of the ratio." caption="The trade. Heat falls quickly and then flattens; inertia keeps climbing." />
+<Figure n={9} src="choosing-motor/ratio" alt="Two curves against gear ratio from 10 to 60: heat falls steeply, while rotor inertia relative to the load rises with the square of the ratio." caption="The trade. Heat falls quickly and then flattens; inertia keeps climbing." />
 
 At 20:1 the rotor adds 36% to the load's inertia, so accelerating takes a little more than the 0.196 N·m computed earlier: about 0.267 N·m. At 100:1 the rotor's reflected inertia is nine times the load's. A high ratio also multiplies friction, so the joint resists being pushed, as the backdrivability lesson explains. For this joint, somewhere from about 15 to 30 is a reasonable range for this motor. Below about 12 it fails the continuous requirement.
 

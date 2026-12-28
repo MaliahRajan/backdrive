@@ -85,3 +85,52 @@ chart(4, (-10, 50), "angle (deg)", [
 chart(4, (-20, 40), "angle (deg)", [
     ("0.5 kg", "accent", arm.simulate(6, 12, 0.3)), ("1.0 kg", "line", arm.simulate(6, 12, 0.3, load=2)),
     ("1.5 kg", "second", arm.simulate(6, 12, 0.3, load=3))], 6).save("pid-tuning/loads")
+
+# Walk, part 1: the three terms at one instant of a real run
+KP, KI, KD, T, NOW = 6, 12, 0.3, 0.001, 100          # NOW counts 1 ms loop ticks
+run = arm.simulate(KP, KI, KD, seconds=0.3)
+goal = math.radians(30)
+seen = [0.0] + [math.radians(run[2 * n - 1][1]) for n in range(1, NOW + 1)]   # what each tick reads
+total, last = 0.0, 0.0
+for n, a in enumerate(seen):
+    error, rate, last = goal - a, (a - last) / T, a
+    wanted = KP * error + total + KI * error * T - KD * rate
+    if abs(wanted) <= arm.LIMIT or (wanted > 0) != (error > 0):
+        total += KI * error * T
+P, I, D = KP * error, total, -KD * rate
+now_t, now_a = NOW * T, math.degrees(seen[-1])
+for k in range(1, 5):
+    p = Plot((0, 0.2), (0, 50), "time (s)", "angle (deg)", h=360, xticks=4, yticks=5)
+    p.b = 270
+    p.items = []
+    for v in range(0, 51, 10):
+        p.line(p.l, p.Y(v), p.r, p.Y(v), "axis"); p.text(p.l - 8, p.Y(v) + 4, v, "dim", "end")
+    for v in (0, 0.05, 0.1, 0.15, 0.2):
+        p.text(p.X(v), p.b + 18, f"{v:g}", "dim")
+    p.line(p.l, p.b, p.r, p.b); p.line(p.l, p.t, p.l, p.b)
+    p.text(p.l + 6, p.t + 8, "angle (deg)", "dim", "start")
+    p.text(p.r, p.b + 18 + 16, "time (s)", "dim", "end")
+    if k == 3:
+        past = [(t, a) for t, a in run if t <= now_t]
+        for t, a in past[::12]:
+            p.line(p.X(t), p.Y(a), p.X(t), p.Y(30), "second")
+    p.hline(30); p.label(0.197, 32, "target 30", "dim", "end")
+    p.series(run[::8][:51], "accent")
+    p.circle(p.X(now_t), p.Y(now_a), 5, "fill-accent")
+    p.label(now_t + 0.004, now_a - 4, f"now: {now_a:.1f} deg", "t-accent")
+    if k == 2:
+        p.arrow(p.X(now_t), p.Y(now_a) - 7, p.X(now_t), p.Y(30), "second", 6)
+    if k == 4:
+        slope = math.degrees(rate)
+        p.line(p.X(now_t - 0.025), p.Y(now_a - slope * 0.025), p.X(now_t + 0.025), p.Y(now_a + slope * 0.025), "second")
+    words = [f"P = {KP} × {error:.3f} rad of error now = {P:.2f} N·m",
+             f"I = {KI} × the error added up over time = {I:.2f} N·m",
+             f"D = −{KD} × {rate:.2f} rad/s of speed = {D:.2f} N·m"]
+    for j, w in enumerate(words[:k - 1]):
+        p.text(56, 322 + j * 17, w, "t-second" if j == k - 2 else "", "start")
+    if k == 1:
+        p.text(56, 322, "one instant, 0.1 s after the target jumped", "", "start")
+    if k == 4:
+        p.text(56, 378, f"u = {P:.2f} + {I:.2f} − {abs(D):.2f} = {P + I + D:.2f} N·m", "t-accent", "start")
+    p.h = 388
+    p.save(f"pid-tuning/terms-{k}")

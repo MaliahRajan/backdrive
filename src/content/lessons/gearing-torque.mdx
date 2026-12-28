@@ -63,13 +63,20 @@ where τ (tau) is torque in N·m and ω (omega) is speed in rad/s. If nothing is
 
 You can see the same thing with levers. The two teeth that touch push on each other with equal force. That force acts at a small radius on the small gear and at a radius N times larger on the big one, and torque is force times radius.
 
+<Walk n={2} src="gearing-torque/teeth" caption="A 3:1 pair." steps={[
+  { say: "Start: a dot marks each wheel.", alt: "Both dots at the top." },
+  { say: "One small turn passes 12 teeth: a third of the large wheel.", alt: "Large dot a third round." },
+  { say: "Three small turns make one large turn.", alt: "Both dots back at the top." },
+  { say: "Equal force, three times the radius: three times the torque, before losses.", alt: "Radii of 1 and 3 meeting." },
+]} />
+
 <Predict q="The motor gives 0.01 N·m at 400 rad/s into a 5:1 pair followed by a 4:1 pair. Before reading on: is the total ratio 9 or 20?">
 
 **20.** The second pair divides whatever the first pair delivers. 400 rad/s becomes 80 rad/s, then 20 rad/s. Ratios in a chain **multiply**; they do not add.
 
 </Predict>
 
-<Figure n={2} src="gearing-torque/train" alt="Motor at 400 rad/s drives 12 teeth into 60, then a middle shaft at 80 rad/s drives 15 teeth into 60, turning the joint at 20 rad/s." caption="Two stages. The large gear of stage 1 and the small gear of stage 2 share a shaft, so they turn together." />
+<Figure n={3} src="gearing-torque/train" alt="Motor at 400 rad/s drives 12 teeth into 60, then a middle shaft at 80 rad/s drives 15 teeth into 60, turning the joint at 20 rad/s." caption="Two stages. The large gear of stage 1 and the small gear of stage 2 share a shaft, so they turn together." />
 
 Each meshing pair is a **stage**. Building a large ratio in one pair would need an enormous wheel, so gearboxes stack several small ratios.
 
@@ -110,7 +117,15 @@ Between them the line stays straight, as it did for the bare motor.
 
 <Example k="2.1" title="Choosing a ratio with a margin" problem="Choose a ratio so that stall torque at the output is at least twice the holding torque, with eta = 0.729 and a motor stall torque of 0.03 N·m." steps={[{ do: 'Set the torque you want', math: '2 × 0.981 = 1.962 N·m' }, { do: 'Find the torque each unit of ratio provides', math: '0.729 × 0.03 = 0.02187 N·m' }, { do: 'Divide', math: 'N ≥ 1.962 / 0.02187 = 89.7', why: 'Round up to a convenient ratio. 100:1 is three stages of 5, 5 and 4.' }, { do: 'Check the speed you pay', math: '600 / 100 = 6 rad/s with no load' }]} answer="100:1, giving 2.19 N·m at stall and 6 rad/s free." />
 
-<Figure n={3} src="gearing-torque/lines" alt="Output speed against output torque for ratios 50, 100 and 200. Higher ratio reaches more torque and less speed. A dashed line marks the 0.981 N·m needed to hold the arm." caption="Each ratio is one line. A line that crosses the dashed load line can lift the arm, and the height of the crossing is the speed it does so at, when level." />
+<Walk n={4} src="gearing-torque/choose" caption="Torque against the load." steps={[
+  { say: "The motor alone is far short.", alt: "Tiny bar left of the load line." },
+  { say: "On paper 33:1 is enough.", alt: "Bar just past the line." },
+  { say: "With losses it falls short.", alt: "Bar ending before the line." },
+  { say: "45:1 only just stalls against the load.", alt: "Bar ending at the line." },
+  { say: "100:1 gives more than twice the need.", alt: "Bar twice past the line." },
+]} />
+
+<Figure n={5} src="gearing-torque/lines" alt="Output speed against output torque for ratios 50, 100 and 200. Higher ratio reaches more torque and less speed. A dashed line marks the 0.981 N·m needed to hold the arm." caption="Each ratio is one line. A line that crosses the dashed load line can lift the arm, and the height of the crossing is the speed it does so at, when level." />
 
 Read the figure along the dashed line. At 50:1 the line barely reaches it, so the arm moves slowly despite that gearbox's high free speed. At 100:1 it crosses much higher. At 200:1 it is lower again, because the whole line has been squashed towards zero speed. **For a given load, there is a middle ratio that moves it fastest.**
 
@@ -146,7 +161,7 @@ You can get the same N² from energy. The rotor's kinetic energy is one half × 
 
 </Predict>
 
-<Figure n={4} src="gearing-torque/inertia" alt="Reflected rotor inertia rising as a parabola with gear ratio, crossing the arm's constant inertia of 0.02 at a ratio of about 141." caption="The arm's inertia does not depend on the gearbox. The rotor's share grows with the square of the ratio and overtakes it near 141:1." />
+<Figure n={6} src="gearing-torque/inertia" alt="Reflected rotor inertia rising as a parabola with gear ratio, crossing the arm's constant inertia of 0.02 at a ratio of about 141." caption="The arm's inertia does not depend on the gearbox. The rotor's share grows with the square of the ratio and overtakes it near 141:1." />
 
 Now ask how quickly the joint can get going from level. The spare torque is the stall torque minus gravity, and it has to accelerate both inertias:
 
@@ -158,7 +173,7 @@ The top grows with N. The bottom grows with N². At low ratios the top wins; at 
 
 <Run file="gearing-torque/03_inertia.py" title="The rotor seen from the joint" />
 
-<Figure n={5} src="gearing-torque/accel" alt="Starting acceleration against gear ratio: zero near 45, rising to a peak of about 57 rad per second squared at 193, then falling slowly." caption="Below about 45:1 the arm cannot be lifted at all. Past the peak, extra ratio makes the start slower." />
+<Figure n={7} src="gearing-torque/accel" alt="Starting acceleration against gear ratio: zero near 45, rising to a peak of about 57 rad per second squared at 193, then falling slowly." caption="Below about 45:1 the arm cannot be lifted at all. Past the peak, extra ratio makes the start slower." />
 
 With no gravity and no losses the peak sits where N² × J<sub>rotor</sub> equals J<sub>arm</sub>, so N = √(0.02 / 0.000001) = 141. People call this **inertia matching**. Gravity pushes the peak higher, to 193 here, because some torque is used just holding.
 
@@ -203,7 +218,14 @@ A **worm** with a shallow enough thread can be **self-locking**: a steady load c
 
 <Term name="Backlash">The free movement between meshing teeth before one pushes the other. When the direction of push reverses, one gear crosses this gap before it touches again. When the direction of push reverses, one gear moves across the gap before it touches the other.</Term>
 
-<Figure n={6} src="gearing-torque/gap" alt="One tooth of a driving gear sitting in a space of the driven gear, touching one side and leaving a gap on the other." caption="Drawn with square teeth and an exaggerated gap. The gap lets the parts move freely and leaves room for lubricant." />
+<Figure n={8} src="gearing-torque/gap" alt="One tooth of a driving gear sitting in a space of the driven gear, touching one side and leaving a gap on the other." caption="Drawn with square teeth and an exaggerated gap. The gap lets the parts move freely and leaves room for lubricant." />
+
+<Walk n={9} src="gearing-torque/play" caption="The motor has to cross the gap before the joint follows it back." steps={[
+  { say: "Forwards, the tooth pushes; the joint trails by 1.3°.", alt: "Tooth touching the right side." },
+  { say: "The motor turns back. The joint stays put.", alt: "Tooth in the gap." },
+  { say: "The tooth reaches the other side.", alt: "Tooth touching the left side." },
+  { say: "Only now does the joint follow.", alt: "Tooth and gear moved left." },
+]} />
 
 Backlash is not simply bad workmanship. Gears need some clearance to run smoothly. The play can be reduced with accurate parts, adjustable spacing or spring-loaded split gears, usually at a price in cost or friction.
 
@@ -211,7 +233,7 @@ Backlash is not simply bad workmanship. Gears need some clearance to run smoothl
 
 A few millimetres at the end of a short arm is enough to miss a small screw. On a robot with several joints, the play near the base is multiplied by the whole length of the arm.
 
-<Figure n={7} src="gearing-torque/loop" alt="Output angle against input angle divided by the ratio: the forward and return paths are two parallel lines 1.3 degrees apart." caption="The same input angle gives two different output angles, depending on which way you came." />
+<Figure n={10} src="gearing-torque/loop" alt="Output angle against input angle divided by the ratio: the forward and return paths are two parallel lines 1.3 degrees apart." caption="The same input angle gives two different output angles, depending on which way you came." />
 
 This has two consequences for control. First, a sensor on the **motor** shaft cannot see the joint moving inside the gap, so measure at the joint if the last degree matters. Second, a controller that reads at the joint pushes a motor that, for a moment, is connected to nothing. The motor races across the gap and hits the other side, and with high gains this can turn into a steady buzz or clicking.
 

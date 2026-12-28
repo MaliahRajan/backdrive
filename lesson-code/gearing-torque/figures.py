@@ -88,3 +88,78 @@ down = [(6, 6 - B), (6 - B, 6 - B), (0, 0)]
 p.series(up, "accent"); p.series(down, "second")
 p.label(3.4, 1.4, "going forwards"); p.label(1.0, 3.2, "coming back", "t-second")
 p.save(S + "loop")
+
+
+# Walk 1: teeth passing through the mesh
+SMALL_T, BIG_T = 12, 36
+RATIO = BIG_T / SMALL_T
+for i, turns in enumerate([0, 1, RATIO, RATIO]):
+    f = Fig(640, 310)
+    m = 7
+    a, b = 200, 200 + m * (SMALL_T + BIG_T) / 2
+    spin_a, spin_b = 2 * math.pi * turns, -2 * math.pi * turns / RATIO
+    gear(f, a, 142, SMALL_T, m, "soft", spin_a)
+    gear(f, b, 142, BIG_T, m, "box", math.pi / BIG_T + spin_b)
+    for cx, rad, spin in [(a, 26, spin_a), (b, 100, spin_b)]:
+        x, y = cx + rad * math.sin(spin), 142 - rad * math.cos(spin)
+        f.line(cx, 142, x, y, "line")
+        f.circle(x, y, 6, "fill-accent")
+    f.text(130, 118, f"{SMALL_T} teeth", "dim", "end")
+    f.text(515, 118, f"{BIG_T} teeth", "dim", "start")
+    if i < 3:
+        passed = round(turns * SMALL_T)
+        f.text(130, 142, f"turns: {turns:g}", "t-accent", "end")
+        f.text(515, 142, f"turns: {['0', '1/3', '1'][i]}", "t-accent", "start")
+        f.text(320, 300, f"teeth passed through the meeting point: {passed}")
+    else:
+        mesh = a + m * SMALL_T / 2
+        f.line(a, 142, mesh, 142, "accent")
+        f.line(mesh, 142, b, 142, "second")
+        f.arrow(mesh, 100, mesh, 140, "line")
+        f.text(130, 142, "radius 1", "t-accent", "end")
+        f.text(515, 142, f"radius {RATIO:g}", "t-second", "start")
+        f.text(320, 300, f"same force, {RATIO:g} times the radius: {RATIO:g} times the torque")
+    f.save(f"{S}teeth-{i + 1}")
+
+# Walk 2: from too weak to strong enough
+ideal = out.HOLD / out.STALL
+least = math.ceil(out.HOLD / (out.ETA * out.STALL))
+rows = [("motor alone", out.STALL), (f"{ideal:.0f}:1, no losses", out.output(round(ideal), 1.0)[0]),
+        (f"{ideal:.0f}:1, with losses", out.output(round(ideal))[0]), (f"{least}:1, with losses", out.output(least)[0]),
+        ("100:1, with losses", out.output(100)[0])]
+for i in range(len(rows)):
+    f = Fig(640, 260)
+    left, scale = 190, 165
+    for k, (name, torque) in enumerate(rows[:i + 1]):
+        y = 34 + k * 40
+        f.text(left - 10, y + 17, name, "", "end")
+        f.rect(left, y, round(torque * scale, 1), 24, "soft" if k == i else "box", 3)
+        end = left + torque * scale
+        at_x = max(end + 8, left + out.HOLD * scale + 10) if -60 < end - left - out.HOLD * scale < 20 else end + 8
+        f.text(at_x, y + 17, f"{torque:.2f} N·m", "dim", "start")
+    x = left + out.HOLD * scale
+    f.line(x, 26, x, 234, "second dash")
+    f.text(x, 18, f"needed to hold: {out.HOLD:.3f} N·m", "t-second")
+    f.text(left, 252, "stall torque at the joint", "dim", "start")
+    f.save(f"{S}choose-{i + 1}")
+
+# Walk 3: crossing the gap when the motor turns back
+K, W, X0 = 50, 90, 40
+for i, (motor, joint, way) in enumerate([(6, 6 - play.total, 1), (6 - play.total / 2, 6 - play.total, -1),
+                                         (6 - play.total, 6 - play.total, -1), (3, 3, -1)]):
+    f = Fig(640, 280)
+    s, t = X0 + K * joint, X0 + K * motor
+    e = s + W + K * play.total
+    f.path([(s - 100, 190), (s, 190), (s, 80), (e, 80), (e, 190), (e + 100, 190)], "line")
+    f.path([(t, 236), (t, 100), (t + W, 100), (t + W, 236)], "accent")
+    f.text(t + W / 2, 140, "driving", "t-accent"); f.text(t + W / 2, 156, "tooth", "t-accent")
+    f.text(s - 56, 176, "driven gear")
+    f.arrow(t + W / 2 - 26 * way, 216, t + W / 2 + 26 * way, 216, "accent")
+    if i in (0, 3):
+        f.arrow((s + e) / 2 - 26 * way, 30, (s + e) / 2 + 26 * way, 30, "second")
+        f.text((s + e) / 2, 20, "joint moves", "t-second")
+    else:
+        f.text((s + e) / 2, 30, "joint stays still", "t-second")
+    f.text(40, 262, f"motor angle ÷ N: {motor:.2f}°", "t-accent", "start")
+    f.text(600, 262, f"joint angle: {joint:.2f}°", "t-second", "end")
+    f.save(f"{S}play-{i + 1}")

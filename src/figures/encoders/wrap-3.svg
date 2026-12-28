@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="190.0" cy="160.0" r="100"/>
+<line class="line" x1="190.0" y1="68.0" x2="190.0" y2="52.0"/>
+<text class="dim" x="190.0" y="44.0" text-anchor="middle">0 | 4095</text>
+<text class="dim" x="272.0" y="164.0" text-anchor="middle">1024</text>
+<text class="dim" x="190.0" y="246.0" text-anchor="middle">2048</text>
+<text class="dim" x="108.0" y="164.0" text-anchor="middle">3072</text>
+<circle class="fill-ink" cx="160.4" cy="64.5" r="7"/>
+<text x="147.3" y="41.6" text-anchor="end">zero 3900</text>
+<circle class="fill-accent" cx="217.3" cy="63.8" r="7"/>
+<text class="t-accent" x="231.3" y="42.6" text-anchor="start">now 180</text>
+<path class="second" d="M171.0 98.9 L165.3 100.9 L159.8 103.6 L154.6 106.7 L149.7 110.3 L145.2 114.3 L141.0 118.8 L137.3 123.6 L134.1 128.8 L131.4 134.2 L129.2 139.9 L127.6 145.8 L126.5 151.8 L126.0 157.8 L126.1 163.9 L126.8 170.0 L128.0 175.9 L129.8 181.7 L132.1 187.4 L135.0 192.7 L138.4 197.8 L142.2 202.5 L146.4 206.9 L151.1 210.8 L156.1 214.3 L161.4 217.3 L167.0 219.7 L172.7 221.6 L178.7 223.0 L184.7 223.8 L190.8 224.0 L196.9 223.6 L202.9 222.7 L208.8 221.2 L214.5 219.1 L220.0 216.5 L225.2 213.4 L230.1 209.8 L234.7 205.8 L238.8 201.4 L242.6 196.5 L245.8 191.4 L248.5 185.9 L250.7 180.3 L252.4 174.4 L253.4 168.4 L254.0 162.4 L253.9 156.3 L253.2 150.2 L252.0 144.3 L250.3 138.4 L247.9 132.8 L245.1 127.4 L241.8 122.3 L237.9 117.6 L233.7 113.2 L229.1 109.3 L224.1 105.8 L218.8 102.8 L213.2 100.4 L207.4 98.4"/>
+<line class="second" x1="213.2" y1="100.4" x2="207.4" y2="98.4"/>
+<path class="second" d="M215.3 97.0 L207.4 98.4 L212.9 104.3"/>
+<text x="390.0" y="140.0" text-anchor="start">180 − 3900 = -3720</text>
+<text x="390.0" y="168.0" text-anchor="start">the long way round</text>
+</svg>

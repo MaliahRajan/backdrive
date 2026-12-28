@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="250.0" y="24.0" text-anchor="middle">before the step</text>
+<text class="dim" x="400.0" y="24.0" text-anchor="middle">first reading</text>
+<text class="dim" x="550.0" y="24.0" text-anchor="middle">1 ms later</text>
+<line class="axis" x1="16.0" y1="36.0" x2="624.0" y2="36.0"/>
+<text x="20.0" y="62.0" text-anchor="start">target (rad)</text>
+<text x="250.0" y="62.0" text-anchor="middle">0</text>
+<text x="400.0" y="62.0" text-anchor="middle">0.5</text>
+<text x="550.0" y="62.0" text-anchor="middle">0.5</text>
+<text x="20.0" y="92.0" text-anchor="start">angle (rad)</text>
+<text x="250.0" y="92.0" text-anchor="middle">0</text>
+<text x="400.0" y="92.0" text-anchor="middle">0</text>
+<text x="550.0" y="92.0" text-anchor="middle">0.0066</text>
+<text x="20.0" y="122.0" text-anchor="start">error (rad)</text>
+<text x="250.0" y="122.0" text-anchor="middle">0</text>
+<text x="400.0" y="122.0" text-anchor="middle">0.5</text>
+<text x="550.0" y="122.0" text-anchor="middle">0.4934</text>
+<rect class="soft" x="16" y="144" width="608" height="44" rx="8"/>
+<text x="24.0" y="171.0" text-anchor="start">D on error (N·m)</text>
+<text class="t-second" x="400.0" y="171.0" text-anchor="middle">175</text>
+<text class="t-second" x="550.0" y="171.0" text-anchor="middle">-2.31</text>
+<text class="t-second" x="320.0" y="258.0" text-anchor="middle">request: 176 N·m, then -1.32 N·m</text>
+</svg>

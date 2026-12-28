@@ -83,3 +83,66 @@ p.series([(d, absolute.angle_error(d, offset=0.02)) for d in range(0, 361, 3)], 
 p.series([(d, absolute.angle_error(d, gain=1.02)) for d in range(0, 361, 3)], "second")
 p.label(20, 1.45, "2% offset"); p.label(200, 1.45, "2% size mismatch", "t-second")
 p.save("encoders/error")
+
+
+# Walk 1: forward, forward, back, decoded one edge at a time
+path = [0, 1, 2, 1]                       # quarter cycles from the start
+count = 0
+for i, here in enumerate(path):
+    f = Fig(640, 280)
+    q, x0 = 62, 80
+    for bit, base, name, cls in [(1, 90, "A", "accent"), (0, 170, "B", "second")]:
+        pts = []
+        for k in range(8):
+            y = base - 46 * ((decode.ORDER[k % 4] >> bit) & 1)
+            pts += [(x0 + k * q, y), (x0 + (k + 1) * q, y)]
+        f.path(pts, cls); f.text(50, base - 18, name)
+    x = x0 + here * q + q / 2
+    f.line(x, 28, x, 188, "line dash")
+    f.circle(x, 196, 6, "fill-accent")
+    pair = decode.ORDER[here % 4]
+    step = 0 if i == 0 else decode.decode(decode.ORDER[path[i - 1] % 4], pair)
+    count += step
+    f.text(80, 236, f"AB = {pair:02b}", "", "start")
+    f.text(240, 236, "start" if i == 0 else f"step {step:+d}", "", "start")
+    f.text(380, 236, f"count {count}", "t-accent", "start")
+    f.text(80, 264, "the dot marks where the disc is now", "dim", "start")
+    f.save(f"encoders/count-{i + 1}")
+
+# Walk 2: a reading that passes the end of the turn
+zero, now = 3900, 180
+plain = now - zero
+short = absolute.change(zero, now)
+cx, cy, r = 190, 160, 100
+
+
+def at(counts, radius):
+    a = 2 * math.pi * counts / absolute.COUNTS
+    return cx + radius * math.sin(a), cy - radius * math.cos(a)
+
+
+for i in range(5):
+    f = Fig(640, 310)
+    f.circle(cx, cy, r)
+    f.line(*at(0, r - 8), *at(0, r + 8), "line"); f.text(cx, cy - r - 16, "0 | 4095", "dim")
+    for k in (1024, 2048, 3072):
+        x, y = at(k, r - 18); f.text(x, y + 4, k, "dim")
+    f.circle(*at(zero, r), 7, "fill-ink")
+    x, y = at(zero, r + 24); f.text(x - 6, y, f"zero {zero}", "", "end")
+    if i >= 1:
+        f.circle(*at(now, r), 7, "fill-accent")
+        x, y = at(now, r + 22); f.text(x + 8, y, f"now {now}", "t-accent", "start")
+    if i == 2:
+        pts = [at(zero + plain * k / 60, r - 36) for k in range(61)]
+        f.path(pts, "second"); f.arrow(*pts[-2], *pts[-1], "second")
+    if i >= 3:
+        pts = [at(zero + short * k / 20, r - 36) for k in range(21)]
+        f.path(pts, "accent"); f.arrow(*pts[-3], *pts[-1], "accent")
+    lines = [[f"stored zero: {zero}"],
+             [f"stored zero: {zero}", f"new reading: {now}"],
+             [f"{now} − {zero} = {plain}", "the long way round"],
+             [f"{plain} + {absolute.COUNTS} = {short:+d}", "the short way round"],
+             [f"{short} × 360 / {absolute.COUNTS}", f"= {short * 360 / absolute.COUNTS:.1f}° from level"]][i]
+    for k, s in enumerate(lines):
+        f.text(390, 140 + k * 28, s, "", "start")
+    f.save(f"encoders/wrap-{i + 1}")

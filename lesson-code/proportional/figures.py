@@ -56,3 +56,49 @@ p.series(thin(rate.run(2.0, 0.01, seconds=2.0)), "accent")
 p.series(thin(rate.run(2.0, 0.1, seconds=2.0)), "second")
 p.label(0.55, 2.75, "read every 100 ms", "t-second"); p.label(1.35, 0.28, "every 10 ms")
 p.save("proportional/rate")
+
+
+# Walk: the torque at five angles, as 01_push.py computes it.
+KP, TARGET = 2.0, 30
+for k, angle in enumerate([0, 15, 29, 30, 45], 1):
+    torque = KP * math.radians(TARGET - angle)
+    f = Fig(640, 310)
+    cx, cy, r = 110, 260, 190
+    at = lambda d, rr=r: (cx + rr * math.cos(math.radians(d)), cy - rr * math.sin(math.radians(d)))
+    f.line(cx, cy, *at(TARGET), "line dash")
+    x, y = at(angle)
+    f.line(cx, cy, x, y, "accent"); f.circle(x, y, 13, "soft"); f.circle(cx, cy, 9)
+    if torque:
+        # arrow along the direction of the push, its length in proportion to the torque
+        s = 1 if torque > 0 else -1
+        length = 80 * abs(torque)
+        ux, uy = -s * math.sin(math.radians(angle)), -s * math.cos(math.radians(angle))
+        sx, sy = x + 18 * ux, y + 18 * uy
+        f.arrow(sx, sy, sx + max(length, 5) * ux, sy + max(length, 5) * uy, "second", 6)
+    f.text(360, 90, f"angle {angle} deg", "", "start")
+    f.text(360, 120, f"error {TARGET} − {angle} = {TARGET - angle:+d} deg", "", "start")
+    f.text(360, 150, f"torque {torque:+.3f} N·m", "t-second", "start")
+    f.text(360, 200, "target 30 deg (dashed)", "dim", "start")
+    f.text(360, 220, f"Kp = {KP:g} N·m per radian", "dim", "start")
+    f.save(f"proportional/push-{k}")
+
+# Walk: where the motor's push meets gravity.
+load = sag.MASS * sag.G * sag.LENGTH
+low2, low5 = (-math.degrees(sag.settle(kp)) for kp in (2, 5))
+for k, (kp, down) in enumerate([(2, 0.0), (2, 10.0), (2, low2), (5, low5)], 1):
+    motor = kp * math.radians(down)
+    gravity = load * math.cos(math.radians(down))
+    f = Fig(640, 270)
+    f.line(60, 90, 300, 90, "line dash"); f.text(300, 66, "level", "dim", "end")
+    x, y = 60 + 220 * math.cos(math.radians(down)), 90 + 220 * math.sin(math.radians(down))
+    f.line(60, 90, x, y, "accent"); f.circle(x, y, 16, "soft"); f.circle(60, 90, 9)
+    f.text(60, 40, f"Kp = {kp}", "", "start")
+    f.text(60, 240, f"{down:.1f} deg below level", "", "start")
+    for row, (name, value, cls) in enumerate([("motor, up", motor, "soft"), ("gravity, down", gravity, "box")]):
+        top = 80 + row * 70
+        f.text(360, top - 8, f"{name}: {value:.2f} N·m", "", "start")
+        if value:
+            f.rect(360, top, round(value * 200, 1), 22, cls, 3)
+    verdict = "equal: the arm can rest here" if abs(motor - gravity) < 0.005 else "gravity wins: the arm falls further"
+    f.text(340, 230, verdict, "t-accent", "start")
+    f.save(f"proportional/balance-{k}")

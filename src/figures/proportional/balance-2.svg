@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="60.0" y1="90.0" x2="300.0" y2="90.0"/>
+<text class="dim" x="300.0" y="66.0" text-anchor="end">level</text>
+<line class="accent" x1="60.0" y1="90.0" x2="276.7" y2="128.2"/>
+<circle class="soft" cx="276.7" cy="128.2" r="16"/>
+<circle class="box" cx="60.0" cy="90.0" r="9"/>
+<text x="60.0" y="40.0" text-anchor="start">Kp = 2</text>
+<text x="60.0" y="240.0" text-anchor="start">10.0 deg below level</text>
+<text x="360.0" y="72.0" text-anchor="start">motor, up: 0.35 N·m</text>
+<rect class="soft" x="360" y="80" width="69.8" height="22" rx="3"/>
+<text x="360.0" y="142.0" text-anchor="start">gravity, down: 0.97 N·m</text>
+<rect class="box" x="360" y="150" width="193.2" height="22" rx="3"/>
+<text class="t-accent" x="340.0" y="230.0" text-anchor="start">gravity wins: the arm falls further</text>
+</svg>

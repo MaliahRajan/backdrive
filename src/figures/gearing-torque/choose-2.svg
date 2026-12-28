@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<text x="180.0" y="51.0" text-anchor="end">motor alone</text>
+<rect class="box" x="190" y="34" width="5.0" height="24" rx="3"/>
+<text class="dim" x="202.9" y="51.0" text-anchor="start">0.03 N·m</text>
+<text x="180.0" y="91.0" text-anchor="end">33:1, no losses</text>
+<rect class="soft" x="190" y="74" width="163.3" height="24" rx="3"/>
+<text class="dim" x="361.9" y="91.0" text-anchor="start">0.99 N·m</text>
+<line class="second dash" x1="351.9" y1="26.0" x2="351.9" y2="234.0"/>
+<text class="t-second" x="351.9" y="18.0" text-anchor="middle">needed to hold: 0.981 N·m</text>
+<text class="dim" x="190.0" y="252.0" text-anchor="start">stall torque at the joint</text>
+</svg>

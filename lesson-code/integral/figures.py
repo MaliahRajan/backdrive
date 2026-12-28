@@ -78,3 +78,44 @@ for m, run in runs.items():
 p.label(6.3, 2.25, "motor limit 2 N·m", "dim")
 p.label(3.7, 6.1, "no anti-windup", "t-second"); p.label(3.7, 5.55, "clamped at 1.2 (thin)", "dim"); p.label(3.7, 5.0, "frozen")
 p.save("integral/memory")
+
+
+# Walk: the load passes from the P term to the I term.
+full = hold.simulate(5.0, 4.0, seconds=10.0)
+load = hold.MASS * hold.G * hold.LENGTH
+for k, t in enumerate([0, 1, 3, 10], 1):
+    _, angle, p_t, i_t = full[round(t / hold.DT) - 1] if t else (0, 0.0, 0.0, 0.0)
+    f = Fig(640, 260)
+    f.line(40, 90, 250, 90, "line dash"); f.text(250, 64, "level", "dim", "end")
+    x, y = 40 + 190 * math.cos(angle), 90 - 190 * math.sin(angle)
+    f.line(40, 90, x, y, "accent"); f.circle(x, y, 16, "soft"); f.circle(40, 90, 9)
+    shown = f"{-deg(angle):.1f}" if abs(deg(angle)) >= 0.05 else "0.0"
+    f.text(40, 36, f"time {t} s", "", "start"); f.text(40, 225, f"{shown} deg below level", "", "start")
+    for row, (name, value, cls) in enumerate([("P term", p_t, "box"), ("I term", i_t, "soft")]):
+        top = 60 + row * 70
+        f.text(330, top - 8, f"{name}: {abs(value) if abs(value) < 0.005 else value:.2f} N·m", "", "start")
+        if value > 0.005:
+            f.rect(330, top, round(value * 200, 1), 22, cls, 3)
+    mark = 330 + load * 200
+    f.line(mark, 44, mark, 170, "line dash")
+    f.text(mark, 190, f"holding level takes {load:.2f}", "dim")
+    f.save(f"integral/handover-{k}")
+
+# Walk: three loops of the accumulator (the worked example's numbers).
+KI, ERR, PERIOD = 4.0, 0.2, 0.01
+for loops in range(4):
+    total = ERR * PERIOD * loops
+    f = Fig(640, 260)
+    f.line(60, 200, 340, 200, "line"); f.line(60, 200, 60, 50, "line")
+    f.text(60, 38, "error (rad)", "dim"); f.line(56, 80, 60, 80, "line"); f.text(50, 84, f"{ERR:g}", "dim", "end")
+    for i in range(loops):
+        f.rect(60 + i * 80, 80, 80, 120, "soft", 0)
+        f.text(100 + i * 80, 145, f"{ERR * PERIOD:.3f}")
+    for i in range(1, 4):
+        f.text(60 + i * 80, 218, f"{i * PERIOD * 1000:.0f}", "dim")
+    f.text(200, 244, "time (ms)", "dim")
+    f.text(400, 90, f"loops done: {loops}", "", "start")
+    f.text(400, 130, f"total: {total:.3f} rad·s", "t-accent", "start")
+    f.text(400, 170, f"I term: {KI:g} × {total:.3f}", "", "start")
+    f.text(400, 192, f"= {KI * total:.3f} N·m", "", "start")
+    f.save(f"integral/tick-{loops + 1}")

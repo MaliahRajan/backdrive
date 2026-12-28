@@ -74,6 +74,15 @@ The adapter turns your computer's USB port into the half-duplex signal. ROBOTIS 
 
 </Predict>
 
+Step through one question on the shared wire.
+
+<Walk n={2} src="dynamixel/talk" caption="Every servo hears every message; only the one named should answer." steps={[
+  { say: "A question for ID 2 reaches both.", alt: "Message along the wire." },
+  { say: "ID 1 stays silent.", alt: "No reply from ID 1." },
+  { say: "ID 2 answers.", alt: "Arrow back from ID 2." },
+  { say: "Two servos with ID 1 would answer together and collide.", alt: "Two replies at once." },
+]} />
+
 How strong is it? At 5 V the manual gives a **stall torque** of 0.52 N·m and a **no-load speed** of 103 revolutions per minute (rpm). Stall torque is the push when the output is held still and the motor is giving everything, drawing 1.47 A. No-load speed is how fast it turns with nothing attached. You never get both at once.
 
 <Example k="1.1" title="Can one hold the arm?" problem="The arm has 0.5 kg at 0.2 m. Can an XL330-M288 at 5 V hold it level?" steps={[{ do: "Find the gravity torque on the level arm", math: "0.5 kg × 9.81 × 0.2 m = 0.981 N·m" }, { do: "Compare with stall torque", math: "0.981 / 0.52 = 1.9", why: "The load needs nearly twice the most the servo can do even for a moment." }, { do: "Find the longest rod that stall torque could hold", math: "0.52 / (0.5 × 9.81) = 0.106 m" }]} answer="No. Even at about 10 cm it would be at stall, so you would need a much shorter rod, a lighter weight or a stronger servo." />
@@ -107,7 +116,7 @@ A **ping** asks "are you there?" and has no parameters. For servo 1 the whole pa
 
 A write is longer. Its parameters are the address to write to, then the value.
 
-<Figure n={2} src="dynamixel/packet" alt="Sixteen bytes of a write packet, grouped as header, ID, length, write instruction, address 116, the four-byte value 1024, and CRC. A bracket shows that the length counts the last nine bytes." caption="The packet that tells servo 1 to go to tick 1024. The length field counts everything after itself." />
+<Figure n={3} src="dynamixel/packet" alt="Sixteen bytes of a write packet, grouped as header, ID, length, write instruction, address 116, the four-byte value 1024, and CRC. A bracket shows that the length counts the last nine bytes." caption="The packet that tells servo 1 to go to tick 1024. The length field counts everything after itself." />
 
 <Predict q="The value 1024 is 00 00 04 00 as a 32-bit hexadecimal number. In what order do those four bytes appear in the packet?">
 
@@ -117,7 +126,7 @@ A write is longer. Its parameters are the address to write to, then the value.
 
 <Term name="Little-endian">The low byte of a number comes first. 3072 is 0C00 in hexadecimal and travels as 00 0C.</Term>
 
-<Figure n={3} src="dynamixel/little-endian" alt="The number 3072 equals 12 times 256. Its four bytes are sent as 00, 0C, 00, 00, weighted by 1, 256, 65536 and 16777216." caption="Each later byte is worth 256 times the one before. Reading the four bytes in the wrong order turns 3072 into 786,432." />
+<Figure n={4} src="dynamixel/little-endian" alt="The number 3072 equals 12 times 256. Its four bytes are sent as 00, 0C, 00, 00, weighted by 1, 256, 65536 and 16777216." caption="Each later byte is worth 256 times the one before. Reading the four bytes in the wrong order turns 3072 into 786,432." />
 
 The last two bytes are the **CRC**, short for cyclic redundancy check. The sender computes a 16-bit number from all the earlier bytes. The receiver computes it again, and if the two differ, something was damaged and the packet is not obeyed. A CRC catches accidents such as electrical noise. It is not a secret and gives no protection against someone sending bytes on purpose.
 
@@ -168,7 +177,7 @@ The table is split in two. Addresses below 64 are **EEPROM**, memory that surviv
 
 <Term name="EEPROM">Memory that keeps its contents with the power off. On this servo it can only be written while torque is off.</Term>
 
-<Figure n={4} src="dynamixel/table" alt="The control table in two columns. EEPROM: ID at 7, baud rate at 8, operating mode at 11, position limits at 48 and 52. RAM: torque enable at 64, hardware error at 70, goal PWM at 100, profile velocity at 112, goal position at 116, present position at 132." caption="Settings on the left, live controls on the right. Turning torque on locks the whole left side." />
+<Figure n={5} src="dynamixel/table" alt="The control table in two columns. EEPROM: ID at 7, baud rate at 8, operating mode at 11, position limits at 48 and 52. RAM: torque enable at 64, hardware error at 70, goal PWM at 100, profile velocity at 112, goal position at 116, present position at 132." caption="Settings on the left, live controls on the right. Turning torque on locks the whole left side." />
 
 <Predict q="Torque is on. You write a new operating mode to address 11. What happens?">
 
@@ -176,13 +185,23 @@ The servo **refuses** and replies with an access error, number 7. Turning torque
 
 </Predict>
 
+The figure runs those writes against the pretend servo used later in this lesson.
+
+<Walk n={6} src="dynamixel/lock" caption="Torque enable at address 64 locks the settings below it." steps={[
+  { say: "Torque off: the mode can change.", alt: "Mode 1, error 0." },
+  { say: "Torque on locks the EEPROM.", alt: "EEPROM locked." },
+  { say: "A mode write is refused.", alt: "Error 7, mode still 1." },
+  { say: "Torque off again.", alt: "EEPROM open." },
+  { say: "Now the write works.", alt: "Mode 3, error 0." },
+]} />
+
 The **operating mode** decides which goal the servo follows. Position control (3) moves to an angle within one turn. Velocity control (1) spins at a speed, like a wheel. Extended position control (4) counts many turns. Other modes control current, position with a current limit, or drive voltage. This lesson stays in mode 3.
 
 The numbers are raw counts, so you must convert them. Position is measured in ticks.
 
 <Term name="Tick">The smallest step of the position value. 4096 ticks make one turn, so one tick is about 0.088 degrees.</Term>
 
-<Figure n={5} src="dynamixel/ticks" alt="A front view of the horn: tick 0 at the bottom, 1024 on the right, 2048 at the top and 3072 on the left, increasing anticlockwise." caption="Seen from the front of the servo, the value increases anticlockwise in the normal drive mode." />
+<Figure n={7} src="dynamixel/ticks" alt="A front view of the horn: tick 0 at the bottom, 1024 on the right, 2048 at the top and 3072 on the left, increasing anticlockwise." caption="Seen from the front of the servo, the value increases anticlockwise in the normal drive mode." />
 
 Velocity uses its own unit: one count is 0.229 rpm. That is about 1.37 degrees per second.
 
@@ -192,7 +211,7 @@ Velocity uses its own unit: one count is 0.229 rpm. That is about 1.37 degrees p
 
 The second half of that output matters for a whole robot. Each byte takes ten bit times on the wire, and by default the servo waits 500 microseconds before answering. Reading six servos one after another at 57,600 bits per second takes about 33 ms, so a loop cannot run faster than about 30 times a second.
 
-<Figure n={6} src="dynamixel/bus-time" alt="Time to read servos one at a time rises in a straight line with their number. At 57,600 bits per second it reaches about 66 ms for twelve; at a million it stays under 10 ms." caption="A lower bound from bytes and the servo's default reply delay. Delays in the computer and USB adapter add to it." />
+<Figure n={8} src="dynamixel/bus-time" alt="Time to read servos one at a time rises in a straight line with their number. At 57,600 bits per second it reaches about 66 ms for twelve; at a million it stays under 10 ms." caption="A lower bound from bytes and the servo's default reply delay. Delays in the computer and USB adapter add to it." />
 
 A higher baud rate helps a lot. So do the **sync read** and **sync write** instructions, which address several servos in one packet. Learn single reads and writes first.
 
@@ -214,7 +233,7 @@ The first move on a real servo is where things break. The joint may be attached 
 
 <Term name="Profile velocity">A speed limit the servo applies when it plans the path to a new goal. Zero means no limit.</Term>
 
-<Figure n={7} src="dynamixel/profile" alt="Position against time for a move from 1000 to 2000 ticks. With no speed limit it arrives in under 0.2 seconds; at 45 degrees per second it is a gentle ramp lasting almost 2 seconds." caption="Simulated with no load and no acceleration time, so a real trace will have rounded corners." />
+<Figure n={9} src="dynamixel/profile" alt="Position against time for a move from 1000 to 2000 ticks. With no speed limit it arrives in under 0.2 seconds; at 45 degrees per second it is a gentle ramp lasting almost 2 seconds." caption="Simulated with no load and no acceleration time, so a real trace will have rounded corners." />
 
 A careful first move goes in this order:
 
@@ -231,6 +250,16 @@ The order in step 5 matters. In position mode, turning torque on resets the pres
 The program rehearses this against a pretend servo. It is a stand-in written for this page: it understands the packets and the few rules described above, and turns at exactly the speed limit. It is not a model of the motor.
 
 <Run file="dynamixel/04_first_move.py" title="The first move, rehearsed" />
+
+The figure steps through that rehearsal.
+
+<Walk n={10} src="dynamixel/first" caption="A first move of 30 degrees: slow, weak, and starting from where the joint is." steps={[
+  { say: "Torque off: set slow speed and low PWM.", alt: "Joint at 1000." },
+  { say: "Torque on, goal set to where it is.", alt: "Goal and joint together." },
+  { say: "New goal; the joint travels.", alt: "Joint part way at 1155." },
+  { say: "It arrives.", alt: "Joint at 1341." },
+  { say: "Torque off, even after errors.", alt: "Torque off at 1341." },
+]} />
 
 The last line shows a goal of 5000 being refused. The position limits at addresses 48 and 52 are a guard you can tighten. Set them, with torque off, to the range your joint can physically reach.
 

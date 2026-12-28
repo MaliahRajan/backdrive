@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="211.0" x2="624.0" y2="211.0"/>
+<text class="dim" x="48.0" y="215.0" text-anchor="end">0.5</text>
+<line class="axis" x1="56.0" y1="146.0" x2="624.0" y2="146.0"/>
+<text class="dim" x="48.0" y="150.0" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="81.0" x2="624.0" y2="81.0"/>
+<text class="dim" x="48.0" y="85.0" text-anchor="end">1.5</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">2</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="127.0" y="294.0" text-anchor="middle">1</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="269.0" y="294.0" text-anchor="middle">3</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="411.0" y="294.0" text-anchor="middle">5</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="553.0" y="294.0" text-anchor="middle">7</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">8</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">steps before the end</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">P, the number in the cost-to-go</text>
+<line class="line dash" x1="56.0" y1="65.7" x2="624.0" y2="65.7"/>
+<path class="accent" d="M56.0 146.0 L127.0 81.0 L198.0 68.0 L269.0 66.0 L340.0 65.7 L411.0 65.7 L482.0 65.7 L553.0 65.7 L624.0 65.7"/>
+<circle class="fill-accent" cx="56.0" cy="146.0" r="4"/>
+<circle class="fill-accent" cx="127.0" cy="81.0" r="4"/>
+<circle class="fill-accent" cx="198.0" cy="68.0" r="4"/>
+<circle class="fill-accent" cx="269.0" cy="66.0" r="4"/>
+<circle class="fill-accent" cx="340.0" cy="65.7" r="4"/>
+<circle class="fill-accent" cx="411.0" cy="65.7" r="4"/>
+<circle class="fill-accent" cx="482.0" cy="65.7" r="4"/>
+<circle class="fill-accent" cx="553.0" cy="65.7" r="4"/>
+<circle class="fill-accent" cx="624.0" cy="65.7" r="4"/>
+<text class="t-accent" x="340.0" y="48.8" text-anchor="start">settles at P = 1.618, gain 0.618</text>
+</svg>

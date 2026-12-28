@@ -70,11 +70,18 @@ The program below holds the arm with P alone, then with P and I, and prints wher
 
 <Run file="integral/02_hold.py" title="P against PI on a loaded arm" />
 
+<Walk n={2} src="integral/handover" caption="Kp = 5 and Ki = 4, at four moments of the simulation. The dashed line marks the torque that holds the arm level." steps={[
+  { say: 'Start: level, with nothing added up yet. Neither term pushes, so the arm begins to fall.', alt: 'A level arm with both torque bars empty.' },
+  { say: 'After 1 s the arm is low. P pushes because of the error, and the I term has begun to build.', alt: 'The arm below level with a P bar and a shorter I bar.' },
+  { say: 'After 3 s the arm is nearly level. P has shrunk and I carries most of the load.', alt: 'The arm close to level, a small P bar and a long I bar.' },
+  { say: 'After 10 s it is level. P is zero and I alone holds the weight.', alt: 'A level arm with the I bar reaching the dashed line and no P bar.' },
+]} />
+
 Look at the last line of each block. With P alone, the arm rests 11° low and the P term supplies all the torque. With the integral term, the angle reads 0.0°, the P term is zero and the I term supplies 0.98 N·m: exactly the gravity torque, which the controller was never told.
 
-<Figure n={2} src="integral/hold" alt="Angle against time. The P only curve settles about 11 degrees below level; the curve with integral action swings and climbs to level." caption="The same arm with and without the integral term. Both start level and drop when gravity takes hold." />
+<Figure n={3} src="integral/hold" alt="Angle against time. The P only curve settles about 11 degrees below level; the curve with integral action swings and climbs to level." caption="The same arm with and without the integral term. Both start level and drop when gravity takes hold." />
 
-<Figure n={3} src="integral/torques" alt="Torque against time. The P torque swings and dies away to zero while the I torque climbs smoothly to 0.98 newton metres." caption="The handover. The P term does the fast work early on; the I term slowly takes over the whole load." />
+<Figure n={4} src="integral/torques" alt="Torque against time. The P torque swings and dies away to zero while the I torque climbs smoothly to 0.98 newton metres." caption="The handover. The P term does the fast work early on; the I term slowly takes over the whole load." />
 
 That handover is the key idea. A proportional term can only push by being wrong. The integral term pushes by **having been** wrong, so it can keep pushing after the error has gone.
 
@@ -94,9 +101,16 @@ This has to survive from one loop to the next, so it lives outside the loop, as 
 
 <Term name="Accumulator">A variable that keeps a running total between loops. Here it holds the sum of error × dt. It is the controller's only memory.</Term>
 
+<Walk n={5} src="integral/tick" caption="Three loops of 10 ms with the error held at 0.2 rad and Ki = 4." steps={[
+  { say: 'Before the first loop the total is zero.', alt: 'Empty axes of error against time, with a total of zero.' },
+  { say: 'Loop 1 adds one strip: error times dt.', alt: 'One rectangle, and the total beside it.' },
+  { say: 'Loop 2 adds another strip to the same total.', alt: 'Two rectangles side by side.' },
+  { say: 'Loop 3. The total, and so the I term, keeps growing while any error remains.', alt: 'Three rectangles side by side, with the total and I term.' },
+]} />
+
 Drawn on a graph, each strip is a rectangle as tall as the error and as wide as dt. The total is the area they cover, with rectangles below zero counting as negative.
 
-<Figure n={4} src="integral/area" alt="The error curve over two seconds covered by narrow rectangles whose heights follow the curve." caption="Adding strips. They are drawn wide here to be visible; a 1 ms loop makes them far thinner." />
+<Figure n={6} src="integral/area" alt="The error curve over two seconds covered by narrow rectangles whose heights follow the curve." caption="Adding strips. They are drawn wide here to be visible; a 1 ms loop makes them far thinner." />
 
 Rectangles are an approximation to the smooth area. When the loop is fast compared with how quickly the error changes, the difference is very small. Some code averages the last two errors before multiplying, called the trapezoidal rule, which follows the curve a little more closely.
 
@@ -156,7 +170,7 @@ Read the right-hand side. More friction b buys you more integral gain, so does a
 
 The program imports the simulation from 02_hold.py. Notice that Ki = 10, though under the limit, is worse than Ki = 4: it swings longer. And Ki = 1 is very safe but slow, still 1.5° out after ten seconds. Both ends are poor, for opposite reasons.
 
-<Figure n={5} src="integral/ki" alt="Angle against time for three integral gains. With Ki 1 the arm creeps toward level, with Ki 4 it reaches it, and with Ki 15 the swings grow." caption="Too little, about right and too much. Above the limit, each swing is larger than the last." />
+<Figure n={7} src="integral/ki" alt="Angle against time for three integral gains. With Ki 1 the arm creeps toward level, with Ki 4 it reaches it, and with Ki 15 the swings grow." caption="Too little, about right and too much. Above the limit, each swing is larger than the last." />
 
 <Lab id="i-hold" title="Find the edge" note="The same model as the programs, running in your browser, with no torque limit. With Kp at 5, raise Ki past the printed limit and watch the swings grow." />
 
@@ -198,9 +212,9 @@ A clamp is one line. Set it above the largest steady load, or the I term cannot 
 
 <Run file="integral/04_windup.py" title="Held for three seconds, then released" />
 
-<Figure n={6} src="integral/windup" alt="Angle against time. The arm is held at minus 30 degrees for three seconds. Without anti-windup it then swings to 104 degrees; with a clamp to 22 degrees; with freezing only to 4 degrees." caption="The same release with three policies. Only the rule for adding to the total differs." />
+<Figure n={8} src="integral/windup" alt="Angle against time. The arm is held at minus 30 degrees for three seconds. Without anti-windup it then swings to 104 degrees; with a clamp to 22 degrees; with freezing only to 4 degrees." caption="The same release with three policies. Only the rule for adding to the total differs." />
 
-<Figure n={7} src="integral/memory" alt="The I term against time. Without anti-windup it climbs past 6 newton metres while held; clamped it stops at 1.2; frozen it stays at zero until release." caption="What each controller remembered. Everything above the motor's limit was useless while held and harmful afterwards." />
+<Figure n={9} src="integral/memory" alt="The I term against time. Without anti-windup it climbs past 6 newton metres while held; clamped it stops at 1.2; frozen it stays at zero until release." caption="What each controller remembered. Everything above the motor's limit was useless while held and harmful afterwards." />
 
 In this run freezing does best, because the P term alone already saturated the motor, so nothing was stored. With a smaller error that did not saturate it, the total would still have grown, so many controllers combine freezing with a clamp.
 

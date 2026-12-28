@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<path class="line" d="M175.0 190.0 L275.0 190.0 L275.0 80.0 L430.0 80.0 L430.0 190.0 L530.0 190.0"/>
+<path class="accent" d="M307.5 236.0 L307.5 100.0 L397.5 100.0 L397.5 236.0"/>
+<text class="t-accent" x="352.5" y="140.0" text-anchor="middle">driving</text>
+<text class="t-accent" x="352.5" y="156.0" text-anchor="middle">tooth</text>
+<text x="219.0" y="176.0" text-anchor="middle">driven gear</text>
+<line class="accent" x1="378.5" y1="216.0" x2="326.5" y2="216.0"/>
+<path class="accent" d="M333.5 212.2 L326.5 216.0 L333.5 219.8"/>
+<text class="t-second" x="352.5" y="30.0" text-anchor="middle">joint stays still</text>
+<text class="t-accent" x="40.0" y="262.0" text-anchor="start">motor angle ÷ N: 5.35°</text>
+<text class="t-second" x="600.0" y="262.0" text-anchor="end">joint angle: 4.70°</text>
+</svg>

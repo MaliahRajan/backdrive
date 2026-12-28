@@ -78,9 +78,17 @@ Here is that calculation at five positions. Notice what happens at 30°.
 
 At the target the torque is **zero**. A proportional controller only pushes while it is wrong. Keep that in mind: it causes the problem in Part 3.
 
+<Walk n={2} src="proportional/push" caption="Five positions of the joint. The orange arrow is the push, drawn in proportion to the torque." steps={[
+  { say: '30° short of the target: the biggest push of the five.', alt: 'The arm at zero degrees with a long arrow towards the target.' },
+  { say: 'Half the error gives half the push.', alt: 'The arm at 15 degrees with an arrow half as long.' },
+  { say: '1° short: hardly any push.', alt: 'The arm almost on target with a tiny arrow.' },
+  { say: 'On target: no error, so no push at all.', alt: 'The arm on the dashed target line with no arrow.' },
+  { say: '15° past: the error is negative, so the push turns round.', alt: 'The arm past the target with an arrow pointing back.' },
+]} />
+
 Plotted against error, the output is a straight line through zero, and K<sub>p</sub> is its slope.
 
-<Figure n={2} src="proportional/push-line" alt="Two straight lines through the origin showing torque against error; the line for Kp 2 is twice as steep as for Kp 1." caption="Doubling Kp doubles the push at every error. Both lines pass through zero." />
+<Figure n={3} src="proportional/push-line" alt="Two straight lines through the origin showing torque against error; the line for Kp 2 is twice as steep as for Kp 1." caption="Doubling Kp doubles the push at every error. Both lines pass through zero." />
 
 If that line looks familiar, it should. A spring pulls back with a force proportional to how far you stretch it. **A proportional controller is a spring made of software**, stretched between the joint and the target, with K<sub>p</sub> as its stiffness.
 
@@ -110,7 +118,7 @@ A lot. It swings to **0.84 rad**, 67% past the target, comes back below it, and 
 
 <Run file="proportional/02_step.py" title="Three gains, one step" />
 
-<Figure n={3} src="proportional/step" alt="Angle against time for three gains. All overshoot the 0.5 rad target and oscillate; higher gain rises faster, oscillates faster and overshoots more." caption="The same step with three gains. Raising Kp makes the response faster and the overshoot larger." />
+<Figure n={4} src="proportional/step" alt="Angle against time for three gains. All overshoot the 0.5 rad target and oscillate; higher gain rises faster, oscillates faster and overshoots more." caption="The same step with three gains. Raising Kp makes the response faster and the overshoot larger." />
 
 Why does it go past? When the arm reaches the target the torque is zero, but the arm is **already moving**. Nothing tells it to stop. It only starts being pushed back once it has crossed over.
 
@@ -138,7 +146,7 @@ You cannot add friction to a robot by wishing. But a controller can imitate it, 
 
 Now stand the arm up so it moves in a vertical plane, and ask it to hold itself **level**. Gravity pulls the weight down with a torque of mass × g × distance: 0.5 × 9.81 × 0.2 = 0.98 N·m.
 
-<Figure n={4} src="proportional/arm" alt="An arm with a weight at its end hanging below the level target line, with the motor torque acting upward and gravity downward." caption="At rest the arm sits below level, where the motor's push exactly balances gravity." />
+<Figure n={5} src="proportional/arm" alt="An arm with a weight at its end hanging below the level target line, with the motor torque acting upward and gravity downward." caption="At rest the arm sits below level, where the motor's push exactly balances gravity." />
 
 <Predict q="The controller's goal is level. Where will the arm end up: exactly level, slightly above, or below?">
 
@@ -158,9 +166,16 @@ The same shortcut at K<sub>p</sub> = 2 gives 28°, but the cosine is no longer c
 
 <Run file="proportional/03_sag.py" title="Where the arm comes to rest" />
 
+<Walk n={6} src="proportional/balance" caption="Gravity against the motor at chosen positions. The arm can rest only where the two are equal." steps={[
+  { say: 'Level: the error is zero, so the motor gives nothing, while gravity pulls down.', alt: 'A level arm with a gravity bar and no motor bar.' },
+  { say: 'A little below level there is some error and some push, but not enough.', alt: 'The arm slightly drooped, with a motor bar shorter than the gravity bar.' },
+  { say: 'Further down the push has grown to match gravity. With Kp = 2 the arm can rest here.', alt: 'The arm well below level with two bars of equal length.' },
+  { say: 'A stiffer controller, Kp = 5, needs less error for the same push, so the balance is higher.', alt: 'The arm drooped less, with two equal bars.' },
+]} />
+
 This leftover gap is the **steady-state error**. It is not a bug in your code or a weak sensor. It follows from the control law itself.
 
-<Figure n={5} src="proportional/sag" alt="Sag in degrees against Kp: 25 degrees at Kp 2, falling to 5.6 at Kp 10 and 1.1 at Kp 50, never reaching zero." caption="More gain shrinks the sag, with diminishing returns. No finite gain removes it." />
+<Figure n={7} src="proportional/sag" alt="Sag in degrees against Kp: 25 degrees at Kp 2, falling to 5.6 at Kp 10 and 1.1 at Kp 50, never reaching zero." caption="More gain shrinks the sag, with diminishing returns. No finite gain removes it." />
 
 Three ways out exist, and you will meet each:
 
@@ -194,7 +209,7 @@ It gets **worse with every swing** until something hits a stop. Each push arrive
 
 <Run file="proportional/04_rate.py" title="The same gain at five loop periods" />
 
-<Figure n={6} src="proportional/rate" alt="Angle against time: read every 10 ms it oscillates and dies away around the target; read every 100 ms the oscillation grows out of control." caption="One gain, two loop periods. The controller and the arm are identical; only the delay changed." />
+<Figure n={8} src="proportional/rate" alt="Angle against time: read every 10 ms it oscillates and dies away around the target; read every 100 ms the oscillation grows out of control." caption="One gain, two loop periods. The controller and the arm are identical; only the delay changed." />
 
 A useful rule for this arm comes from comparing the delay with the friction. Holding a torque for a period T delays it by about T/2 on average, which cancels friction of K<sub>p</sub> × T/2. The loop stays stable only while that is less than the real friction:
 

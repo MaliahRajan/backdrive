@@ -76,3 +76,119 @@ for k, name, dx, dy in [((2, 0.2), "PD 2, 0.2", 0.035, -0.0008), ((5, 1.0), "PD 
     p.circle(p.X(x), p.Y(y), 4.5, "fill-second"); p.label(x + dx, y + dy, name, "t-second")
 p.label(0.6, 0.008, "LQR, many values of r", "t-accent")
 p.save("lqr/front")
+
+
+# Step-through 1: the price of one instant, then of a whole run.
+Q, R = lqr.weights()
+limit = [Q[0, 0] ** -0.5, Q[1, 1] ** -0.5, R[0, 0] ** -0.5]
+names = [("angle error e", "rad"), ("speed", "rad/s"), ("torque u", "N·m")]
+
+
+def instant(values, stage):
+    f = Fig(640, 270)
+    total = 0.0
+    for i, (v, top, (name, unit)) in enumerate(zip(values, limit, names)):
+        y = 40 + 62 * i
+        price = (v / top) ** 2
+        total += price
+        f.text(150, y + 17, name, "", "end")
+        f.rect(164, y, 220, 24, "box", 3)
+        f.rect(164, y, 220 * v / top, 24, "soft", 3)
+        f.text(164, y + 41, f"{v:g} of {top:g} {unit} accepted", "dim", "start")
+        if stage >= 2:
+            f.text(410, y + 17, f"({v:g} / {top:g})² = {price:.2f}", "t-accent", "start")
+    f.text(164, 24, "how much of the limit is used", "dim", "start")
+    if stage >= 2:
+        f.text(410, 24, "price", "dim", "start")
+    if stage >= 3:
+        f.line(410, 222, 600, 222)
+        f.text(410, 244, f"this instant: {total:.2f}", "t-accent", "start")
+    return f
+
+
+half = [0.05, 1.0, 0.5]
+instant(half, 1).save("lqr/price-1")
+instant(half, 2).save("lqr/price-2")
+instant(half, 3).save("lqr/price-3")
+instant([0.1, 1.0, 0.5], 3).save("lqr/price-4")
+
+Ad, Bd = lqr.model()
+K = gain()
+x, prices = np.array([-0.5, 0.0]), []
+for _ in range(400):
+    u = -float(K @ x)
+    prices.append(float(x @ Q @ x + R[0, 0] * u * u))
+    x = Ad @ x + Bd[:, 0] * u
+p = Plot((0, 30), (0, 50), "step of 10 ms", "price of each step", xticks=6, yticks=5)
+for n, price in enumerate(prices[:30]):
+    p.rect(round(p.X(n) + 2, 1), round(p.Y(price), 1), 14, round(p.b - p.Y(price), 1), "soft", 0)
+p.label(11, 34, f"the cost is the sum of every bar: {sum(prices):.0f}")
+p.save("lqr/price-5")
+
+
+# Step-through 2: one state, worked from the end.
+def backwards(shown):
+    f = Fig(640, 230)
+    P = [1.0]
+    gains = [None]
+    for _ in range(3):
+        g = P[-1] / (scalar.r + P[-1])
+        gains.append(g)
+        P.append(scalar.q + P[-1] - P[-1] ** 2 / (scalar.r + P[-1]))
+    titles = ["at the end", "1 step before", "2 steps before", "3 steps before"]
+    for n in range(4):
+        x = 484 - 156 * n
+        known = n < shown
+        f.rect(x, 44, 140, 86, "soft" if n == shown - 1 else "box")
+        f.text(x + 70, 66, titles[n])
+        f.text(x + 70, 92, f"P = {P[n]:.3f}" if known else "P = ?", "t-accent" if known else "dim")
+        if n:
+            f.text(x + 70, 116, f"gain {gains[n]:.3f}" if known else "gain ?", "" if known else "dim")
+            f.arrow(x + 155, 87, x + 141, 87, "line", 5)
+    f.text(320, 24, "cost-to-go = P × x²", "dim")
+    f.arrow(560, 154, 80, 154, "line dash")
+    f.text(320, 172, "the order of calculation: from the end towards now", "dim")
+    n = shown - 1
+    if n == 0:
+        f.text(320, 210, "no nudge left, so the cost is just x²")
+    else:
+        old = P[n - 1]
+        f.text(320, 200, f"gain = {old:.3f} / (1 + {old:.3f}) = {gains[n]:.3f}")
+        f.text(320, 220, f"new P = 1 + {old:.3f} − {old:.3f}² / (1 + {old:.3f}) = {P[n]:.3f}")
+    return f
+
+
+for i in range(1, 5):
+    backwards(i).save(f"lqr/backwards-{i}")
+P = 1.0
+for _ in range(100):
+    P = scalar.q + P - P * P / (scalar.r + P)
+pts, q = [], 1.0
+for n in range(9):
+    pts.append((n, q))
+    q = scalar.q + q - q * q / (scalar.r + q)
+pl = Plot((0, 8), (0, 2), "steps before the end", "P, the number in the cost-to-go", xticks=8, yticks=4)
+pl.hline(P)
+pl.series(pts)
+for n, v in pts:
+    pl.circle(pl.X(n), pl.Y(v), 4, "fill-accent")
+pl.label(4, P + 0.13, f"settles at P = {P:.3f}, gain {P / (scalar.r + P):.3f}")
+pl.save("lqr/backwards-5")
+
+
+# Step-through 3: the same gain on arms that differ from the model.
+def mismatch(name, words, **extra):
+    p = Plot((0, 4), (-1.0, 2.0), "time (s)", "angle error (rad)", xticks=4, yticks=6)
+    p.hline(0)
+    trace = limits.run(K, **extra)
+    p.series([(0, extra.get("start", -0.5))] + trace[::20], "accent")
+    p.label(1.0, 1.65, words)
+    p.save(f"lqr/mismatch-{name}")
+    return trace
+
+
+mismatch("1", "as designed")
+mismatch("2", "torque limited to 1 N·m", limit=1.0)
+t = mismatch("3", "twice the inertia", inertia=2 * lqr.J)
+mismatch("4", "loop every 100 ms, torque limit 6 N·m", period=0.1, limit=6.0)
+mismatch("5", "gravity, asked to hold level", start=0.0, gravity=True)

@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="60.0" y1="80.0" x2="580.0" y2="80.0"/>
+<line class="line" x1="60.0" y1="75.0" x2="60.0" y2="85.0"/>
+<text class="dim" x="60.0" y="102.0" text-anchor="middle">0 rad</text>
+<line class="line" x1="233.3" y1="75.0" x2="233.3" y2="85.0"/>
+<text class="dim" x="233.3" y="102.0" text-anchor="middle">0.2 rad</text>
+<line class="line" x1="406.7" y1="75.0" x2="406.7" y2="85.0"/>
+<text class="dim" x="406.7" y="102.0" text-anchor="middle">0.4 rad</text>
+<line class="line" x1="580.0" y1="75.0" x2="580.0" y2="85.0"/>
+<text class="dim" x="580.0" y="102.0" text-anchor="middle">0.6 rad</text>
+<line class="line dash" x1="493.3" y1="42.0" x2="493.3" y2="80.0"/>
+<text class="dim" x="501.3" y="48.0" text-anchor="start">target</text>
+<circle class="fill-accent" cx="406.7" cy="80.0" r="9"/>
+<text class="dim" x="392.7" y="62.0" text-anchor="end">joint</text>
+<text x="20.0" y="22.0" text-anchor="start">error 0.1 rad</text>
+<line class="accent" x1="406.7" y1="134.0" x2="466.7" y2="134.0"/>
+<path class="accent" d="M459.6 137.8 L466.7 134.0 L459.6 130.2"/>
+<text class="t-accent" x="476.7" y="138.0" text-anchor="start">spring +0.20 N·m</text>
+</svg>

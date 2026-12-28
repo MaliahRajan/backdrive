@@ -78,6 +78,13 @@ The heavier arm is late: 25° when it should have arrived, and it then coasts in
 
 <Example k="1.1" title="Where a knock leaves an open-loop arm" problem="The arm is at rest at 30° with the motor off. A knock of 0.2 N·m lasts 0.1 s. Friction is 0.05. How far does the arm travel before friction stops it?" steps={[{ do: 'Find the size of the knock', math: '0.2 N·m × 0.1 s = 0.02 N·m·s', why: 'Torque multiplied by time measures how much turning motion the knock puts in.' }, { do: 'Divide by the friction', math: '0.02 / 0.05 = 0.4 rad', why: 'Friction removes exactly that motion while the arm covers this angle.' }, { do: 'Convert to degrees', math: '0.4 × 180 / π = 22.9°' }, { do: 'Add it to the starting angle', math: '30° + 22.9° = 52.9°' }]} answer="It ends at 52.9°, which matches the program, and stays there." />
 
+<Walk n={3} src="feedback/blind" caption="The open-loop plan seen from above, with a knock at 1 s. Positions come from the program." steps={[
+  { say: 'The plan is worked out in advance from the model.', alt: 'An arm lying along zero degrees, with a dashed target line at 30 degrees.' },
+  { say: 'The torques are sent: push, then brake. The model is right, so the arm stops on target.', alt: 'The arm lies on the dashed target line.' },
+  { say: 'A knock arrives. No part of the controller can notice it.', alt: 'The arm has moved a little past the target.' },
+  { say: 'Friction stops the arm well past the target, and it stays there.', alt: 'The arm rests far past the dashed target line.' },
+]} />
+
 Notice that the inertia does not appear. A heavier arm would pick up less speed from the same knock and coast for longer, and end at the same place.
 
 Open loop is not foolish. It needs no sensor, costs less and cannot become unstable through its own corrections, because it makes none. Stepper motors in many small machines are driven open loop, counting steps on the assumption that none are missed. It is a fair choice when the machine is predictable, disturbances are rare and a miss is cheap. A robot that touches the world rarely meets all three.
@@ -98,7 +105,7 @@ The recipe is short and repeats for as long as the robot is on:
 
 The simplest correction that works is a push proportional to the error. Here the motor gets 0.5 N·m for every radian of error, so a bigger miss earns a bigger push, and no miss earns none. The next lesson names that number and studies how to choose it. For now, treat it as a fixed, sensible choice.
 
-<Figure n={3} src="feedback/loop" alt="A closed loop: the target minus the measured angle gives the error; the controller turns it into a command u; the actuator drives the plant, which also receives a disturbance; a sensor measures the angle and feeds it back to the subtraction." caption="The closed loop. The path from the joint through the sensor back to the comparison is what closes it." />
+<Figure n={4} src="feedback/loop" alt="A closed loop: the target minus the measured angle gives the error; the controller turns it into a command u; the actuator drives the plant, which also receives a disturbance; a sensor measures the angle and feeds it back to the subtraction." caption="The closed loop. The path from the joint through the sensor back to the comparison is what closes it." />
 
 Each part of the loop has a standard name, and the names are used across all of engineering:
 
@@ -118,6 +125,14 @@ This drawing is called a **block diagram**. Arrows carry signals, boxes transfor
 
 <Example k="2.1" title="One trip round the loop" problem="The target is 30°, the sensor reads 45°, and the controller gives 0.5 N·m per radian of error. What command goes to the motor?" steps={[{ do: 'Compare', math: 'error = 30° − 45° = −15°' }, { do: 'Convert to radians', math: '−15 × π / 180 = −0.262 rad' }, { do: 'Correct', math: '0.5 × (−0.262) = −0.131 N·m', why: 'The minus sign means push back, towards smaller angles. No separate "too far" rule is needed.' }]} answer="About −0.13 N·m: push backwards, towards the target." />
 
+<Walk n={5} src="feedback/trip" caption="One trip round the loop, with the numbers of the worked example." steps={[
+  { say: 'Sense: the sensor reports 45°.', alt: 'The loop diagram with the sensor highlighted and the measured angle written beside it.' },
+  { say: 'Compare: target minus measured gives the error. It is negative.', alt: 'The subtraction circle highlighted, with the error written above it.' },
+  { say: 'Correct: the controller multiplies the error by 0.5 to get the command u.', alt: 'The controller highlighted, with the command written below.' },
+  { say: 'Act: the motor turns the joint back towards the target.', alt: 'The motor and joint highlighted, with an arrow showing the push backwards.' },
+  { say: 'Sense again. The angle has changed, so the next error and command change with it.', alt: 'The sensor highlighted again, with a note to repeat.' },
+]} />
+
 The computer then does it again a moment later with a new reading. In the program here that moment is half a millisecond.
 
 <Predict q="Run the same six cases with the loop closed. The controller is told nothing about the weight, the friction or the knock. Which of the six still miss after 8 s?">
@@ -130,7 +145,7 @@ Only the **steady tug**. The others all finish at 30°. The controller never nee
 
 Compare this with the open-loop table. The knock, the wrong start, the extra friction and the extra weight are all absorbed. One program handles cases its author never listed.
 
-<Figure n={4} src="feedback/knock" alt="Angle against time after a knock. The open-loop arm moves to about 53 degrees and stays; the closed-loop arm overshoots at first, then settles on 30 degrees and recovers from the knock." caption="A knock at 1 s. Open loop keeps the damage; closed loop works its way back to where it would have been." />
+<Figure n={6} src="feedback/knock" alt="Angle against time after a knock. The open-loop arm moves to about 53 degrees and stays; the closed-loop arm overshoots at first, then settles on 30 degrees and recovers from the knock." caption="A knock at 1 s. Open loop keeps the damage; closed loop works its way back to where it would have been." />
 
 This is why **measuring beats predicting**. A prediction has to get every cause right in advance. A measurement only has to report the outcome, and the outcome already includes every cause, including ones you never thought of.
 
@@ -144,7 +159,7 @@ At **27°**. The loop works until the *reading* says 30°, and then it is satisf
 
 </Predict>
 
-<Figure n={5} src="feedback/sensor" alt="True angle against time for two closed-loop runs. With a true sensor the arm settles at 30 degrees; with a sensor reading 3 degrees high it settles at 27 degrees." caption="Feedback drives the measurement to the target. Any error in the measurement becomes an error in the result." />
+<Figure n={7} src="feedback/sensor" alt="True angle against time for two closed-loop runs. With a true sensor the arm settles at 30 degrees; with a sensor reading 3 degrees high it settles at 27 degrees." caption="Feedback drives the measurement to the target. Any error in the measurement becomes an error in the result." />
 
 This is the most important limit of feedback. It corrects what happens between the command and the sensor. It cannot correct the sensor itself. That is why robots are calibrated, which means checking the reading against a known position and storing the difference.
 
@@ -176,7 +191,7 @@ About **31°**, at 1 s, and more than 200° by 1.5 s. The growth multiplies, so 
 
 The program has no end stops, so its numbers keep climbing past what any real joint allows. A real arm would hit its limit, cable or neighbour, with the motor still driving into it.
 
-<Figure n={6} src="feedback/sign" alt="Error against time from a 1 degree start. With the right sign the error stays near zero; with the reversed sign it curves upward ever more steeply, passing 30 degrees at one second." caption="Both runs begin 1° from the target. Negative feedback keeps it there; positive feedback multiplies it." />
+<Figure n={8} src="feedback/sign" alt="Error against time from a 1 degree start. With the right sign the error stays near zero; with the reversed sign it curves upward ever more steeply, passing 30 degrees at one second." caption="Both runs begin 1° from the target. Negative feedback keeps it there; positive feedback multiplies it." />
 
 The right-sign run is not perfectly smooth either: the error swings below zero and back a few times, getting smaller. That small swing is normal. An error that keeps growing, faster and faster, from the very start is the usual sign of a reversed sign.
 

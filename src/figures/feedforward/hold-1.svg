@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="200.0" y1="110.0" x2="390.0" y2="110.0"/>
+<text class="dim" x="215.0" y="98.0" text-anchor="start">target: level</text>
+<line class="line" x1="200.0" y1="110.0" x2="370.0" y2="110.0"/>
+<circle class="box" cx="200.0" cy="110.0" r="8"/>
+<circle class="soft" cx="370.0" cy="110.0" r="14"/>
+<line class="second" x1="370.0" y1="126.0" x2="370.0" y2="194.7"/>
+<path class="second" d="M366.2 187.6 L370.0 194.7 L373.8 187.6"/>
+<text class="t-second" x="382.0" y="180.0" text-anchor="start">gravity 0.98 N·m</text>
+<text x="20.0" y="215.0" text-anchor="start">error: 0.0 deg</text>
+<text x="20.0" y="235.0" text-anchor="start">feedback torque: 0.00 N·m</text>
+<text x="20.0" y="255.0" text-anchor="start">feedforward torque: 0.00 N·m</text>
+</svg>

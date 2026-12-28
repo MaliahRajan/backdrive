@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="24.0" text-anchor="start">slowing down</text>
+<line class="line dash" x1="70.0" y1="80.0" x2="235.0" y2="80.0"/>
+<line class="line" x1="70.0" y1="80.0" x2="213.0" y2="125.3"/>
+<circle class="box" cx="70.0" cy="80.0" r="8"/>
+<circle class="soft" cx="213.0" cy="125.3" r="14"/>
+<line class="line" x1="440.0" y1="58.0" x2="440.0" y2="218.0"/>
+<text x="404.0" y="85.0" text-anchor="end">gravity</text>
+<rect class="box" x="440" y="68" width="107.5" height="24" rx="2"/>
+<text class="dim" x="555.5" y="85.0" text-anchor="start">0.94</text>
+<text x="404.0" y="137.0" text-anchor="end">accelerating</text>
+<rect class="box" x="417.4" y="120" width="22.6" height="24" rx="2"/>
+<text class="dim" x="448.0" y="137.0" text-anchor="start">-0.20</text>
+<text x="404.0" y="189.0" text-anchor="end">motor total</text>
+<rect class="soft" x="440" y="172" width="85.0" height="24" rx="2"/>
+<text class="dim" x="533.0" y="189.0" text-anchor="start">0.74</text>
+<text class="dim" x="440.0" y="242.0" text-anchor="middle">torque (N·m)</text>
+</svg>

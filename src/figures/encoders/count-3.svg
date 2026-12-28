@@ -1,0 +1,12 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<path class="accent" d="M80.0 90.0 L142.0 90.0 L142.0 44.0 L204.0 44.0 L204.0 44.0 L266.0 44.0 L266.0 90.0 L328.0 90.0 L328.0 90.0 L390.0 90.0 L390.0 44.0 L452.0 44.0 L452.0 44.0 L514.0 44.0 L514.0 90.0 L576.0 90.0"/>
+<text x="50.0" y="72.0" text-anchor="middle">A</text>
+<path class="second" d="M80.0 170.0 L142.0 170.0 L142.0 170.0 L204.0 170.0 L204.0 124.0 L266.0 124.0 L266.0 124.0 L328.0 124.0 L328.0 170.0 L390.0 170.0 L390.0 170.0 L452.0 170.0 L452.0 124.0 L514.0 124.0 L514.0 124.0 L576.0 124.0"/>
+<text x="50.0" y="152.0" text-anchor="middle">B</text>
+<line class="line dash" x1="235.0" y1="28.0" x2="235.0" y2="188.0"/>
+<circle class="fill-accent" cx="235.0" cy="196.0" r="6"/>
+<text x="80.0" y="236.0" text-anchor="start">AB = 11</text>
+<text x="240.0" y="236.0" text-anchor="start">step +1</text>
+<text class="t-accent" x="380.0" y="236.0" text-anchor="start">count 2</text>
+<text class="dim" x="80.0" y="264.0" text-anchor="start">the dot marks where the disc is now</text>
+</svg>

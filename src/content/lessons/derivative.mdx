@@ -67,6 +67,13 @@ The minus sign is the whole idea. Whichever way the joint moves, the term pushes
 
 That answer is the behaviour you wanted. A proportional controller alone would still be pushing forwards here, adding speed it would later have to take back.
 
+<Walk n={2} src="derivative/brake" caption="Example 1.1, a term at a time." steps={[
+  { say: 'The joint is 0.1 rad short of the target.', alt: 'Joint at 0.4, target at 0.5.' },
+  { say: 'The spring pushes towards the target.', alt: 'Arrow right, +0.20 N·m.' },
+  { say: 'The joint is moving at 2 rad/s, so the damper pushes back harder.', alt: 'Longer arrow left, −0.70 N·m.' },
+  { say: 'The sum is negative: the motor brakes before arriving.', alt: 'Sum arrow left, −0.50 N·m.' },
+]} />
+
 <Predict q="The joint is sitting exactly on the target and not moving. Then someone taps it, so it is still on target for an instant but moving at 1 rad/s. What do the two terms do?">
 
 The error is zero, so the proportional term gives **nothing**. The derivative term gives −0.35 N·m, opposing the tap at once. The proportional term would have had to wait for the joint to move away before reacting.
@@ -103,7 +110,14 @@ The program below runs the same step with five derivative gains. It measures ove
 
 <Run file="derivative/01_damping.py" title="Five amounts of damping" />
 
-<Figure n={2} src="derivative/damping" alt="Angle against time for three derivative gains with Kp 2. With no damping the joint overshoots to 0.84 rad and keeps swinging; with 0.1 it overshoots to about 0.64 rad; with 0.35 it rises smoothly to the target." caption="The same spring with three dampers. Only Kd changes between the curves." />
+<Figure n={3} src="derivative/damping" alt="Angle against time for three derivative gains with Kp 2. With no damping the joint overshoots to 0.84 rad and keeps swinging; with 0.1 it overshoots to about 0.64 rad; with 0.35 it rises smoothly to the target." caption="The same spring with three dampers. Only Kd changes between the curves." />
+
+<Walk n={4} src="derivative/amounts" caption="Turning Kd up, with Kp at 2." steps={[
+  { say: 'Only friction damps the arm. It swings.', alt: 'Curve swinging about the target.' },
+  { say: 'Kd 0.1 removes energy on each swing.', alt: 'One large overshoot, then small.' },
+  { say: 'Kd 0.35, about critical: no overshoot, and quick.', alt: 'Smooth rise to the target.' },
+  { say: 'Kd 0.8 brakes the approach too hard. It is slow.', alt: 'A slow creep towards the target.' },
+]} />
 
 Read the table of numbers again. From K<sub>d</sub> = 0 to 0.35 the overshoot falls from 67% to nothing and the settling time from 2.93 s to 0.58 s. Beyond that, more damping only slows the arm down. A ratio of about 0.7 overshoots by 5% and settles in 0.60 s, almost as quickly as critical damping. Many designers aim somewhere between 0.7 and 1: choose nearer 1 when going past the target could hit something.
 
@@ -147,11 +161,18 @@ A real joint cannot jump, so this difference stays small. While the target is st
 
 <Term name="Derivative kick">A brief, very large output caused by differentiating a target that jumps. It comes from the arithmetic, not from any movement.</Term>
 
+<Walk n={5} src="derivative/jump" caption="A new target, with a 1 ms loop and Kd 0.35." steps={[
+  { say: 'The target jumps. The joint has not moved, but the error has.', alt: 'Table: error goes from 0 to 0.5, angle stays 0.' },
+  { say: 'Differencing the error reads that as a huge speed.', alt: 'D on error, 175 N·m.' },
+  { say: 'Next period the error no longer jumps. The kicked joint is moving, so D now brakes.', alt: 'D on error, −2.31 N·m.' },
+  { say: 'Differencing the angle never sees the jump.', alt: 'D on measurement, 0 then −0.01.' },
+]} />
+
 <Run file="derivative/02_kick.py" title="The same step, two ways" />
 
 Look at the second request with no limit: −1.32 N·m. In the single millisecond of the kick the motor put so much speed into the arm that the damper is now braking hard. That is why the joint moves faster at first and then goes past the target to 0.537 rad, despite a K<sub>d</sub> chosen for no overshoot.
 
-<Figure n={3} src="derivative/kick" alt="Angle against time after a step. With the derivative on error the joint rises sharply and overshoots slightly; with the derivative on measurement it rises gently and stops at the target." caption="Ideal motor, no torque limit. The curve that differentiates the error got one enormous push at the start." />
+<Figure n={6} src="derivative/kick" alt="Angle against time after a step. With the derivative on error the joint rises sharply and overshoots slightly; with the derivative on measurement it rises gently and stops at the target." caption="Ideal motor, no torque limit. The curve that differentiates the error got one enormous push at the start." />
 
 With the torque limited to 0.6 N·m the motor cannot deliver the spike, and both versions reach the same peak. Do not take comfort from that. A real system given a huge request for a millisecond may draw a current pulse, knock its gears or trip a protection circuit, depending on the hardware. This simulation models none of those, and none of this has been tried on a physical motor.
 
@@ -181,7 +202,7 @@ The next program holds the joint perfectly still and adds a little random noise 
 
 <Run file="derivative/03_noise.py" title="Noise against loop period" />
 
-<Figure n={4} src="derivative/rate-noise" alt="Torque jitter against loop period: 0.540 N·m at 1 ms, 0.269 at 2 ms, 0.108 at 5 ms and 0.055 at 10 ms." caption="The joint never moves, yet the D term is busy. Halving the period doubles the jitter." />
+<Figure n={7} src="derivative/rate-noise" alt="Torque jitter against loop period: 0.540 N·m at 1 ms, 0.269 at 2 ms, 0.108 at 5 ms and 0.055 at 10 ms." caption="The joint never moves, yet the D term is busy. Halving the period doubles the jitter." />
 
 Proportional control showed that a high gain needs a fast loop. Here a fast loop makes differencing noisier. On a real robot you feel this as buzzing, hear it as hiss from the gears and may find the motor warm while it is doing nothing useful.
 
@@ -193,13 +214,13 @@ The share α is T / (τ + T), where τ is the **time constant**, roughly the tim
 
 <Term name="Low-pass filter">A calculation that passes slow changes and suppresses fast ones. The one here keeps a single number and updates it each loop.</Term>
 
-<Figure n={5} src="derivative/noise" alt="D torque over a tenth of a second with the arm still: the unfiltered signal jumps between about plus and minus one newton metre, while the 20 ms filtered signal stays close to zero." caption="The same noisy readings, with and without a 20 ms filter on the speed." />
+<Figure n={8} src="derivative/noise" alt="D torque over a tenth of a second with the arm still: the unfiltered signal jumps between about plus and minus one newton metre, while the 20 ms filtered signal stays close to zero." caption="The same noisy readings, with and without a 20 ms filter on the speed." />
 
 A filter is not free. Smoothing means remembering old values, so the filtered speed is **late**. A brake applied late can act after the joint has already slowed or even reversed. The last program measures both sides.
 
 <Run file="derivative/04_filter.py" title="Quieter against later" />
 
-<Figure n={6} src="derivative/lag" alt="Step responses with three filter time constants: 5 ms is smooth, 100 ms wobbles on the way up, 400 ms overshoots and swings." caption="Kd is 0.35 in all three. A filter that is too slow undoes the damping you added." />
+<Figure n={9} src="derivative/lag" alt="Step responses with three filter time constants: 5 ms is smooth, 100 ms wobbles on the way up, 400 ms overshoots and swings." caption="Kd is 0.35 in all three. A filter that is too slow undoes the damping you added." />
 
 The pattern is clear. Going from no filter to 5 ms cuts the jitter from 0.540 to 0.067 N·m while the response barely changes. At 20 ms it is 0.018 N·m and settling takes 0.68 s instead of 0.59 s. At 400 ms the noise is almost gone, and so is the damping: the overshoot is back to 25%.
 

@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="484" y="44" width="140" height="86" rx="8"/>
+<text x="554.0" y="66.0" text-anchor="middle">at the end</text>
+<text class="t-accent" x="554.0" y="92.0" text-anchor="middle">P = 1.000</text>
+<rect class="box" x="328" y="44" width="140" height="86" rx="8"/>
+<text x="398.0" y="66.0" text-anchor="middle">1 step before</text>
+<text class="t-accent" x="398.0" y="92.0" text-anchor="middle">P = 1.500</text>
+<text x="398.0" y="116.0" text-anchor="middle">gain 0.500</text>
+<line class="line" x1="483.0" y1="87.0" x2="469.0" y2="87.0"/>
+<path class="line" d="M473.4 84.6 L469.0 87.0 L473.4 89.4"/>
+<rect class="box" x="172" y="44" width="140" height="86" rx="8"/>
+<text x="242.0" y="66.0" text-anchor="middle">2 steps before</text>
+<text class="t-accent" x="242.0" y="92.0" text-anchor="middle">P = 1.600</text>
+<text x="242.0" y="116.0" text-anchor="middle">gain 0.600</text>
+<line class="line" x1="327.0" y1="87.0" x2="313.0" y2="87.0"/>
+<path class="line" d="M317.4 84.6 L313.0 87.0 L317.4 89.4"/>
+<rect class="soft" x="16" y="44" width="140" height="86" rx="8"/>
+<text x="86.0" y="66.0" text-anchor="middle">3 steps before</text>
+<text class="t-accent" x="86.0" y="92.0" text-anchor="middle">P = 1.615</text>
+<text x="86.0" y="116.0" text-anchor="middle">gain 0.615</text>
+<line class="line" x1="171.0" y1="87.0" x2="157.0" y2="87.0"/>
+<path class="line" d="M161.4 84.6 L157.0 87.0 L161.4 89.4"/>
+<text class="dim" x="320.0" y="24.0" text-anchor="middle">cost-to-go = P × x²</text>
+<line class="line dash" x1="560.0" y1="154.0" x2="80.0" y2="154.0"/>
+<path class="line dash" d="M87.0 150.2 L80.0 154.0 L87.0 157.8"/>
+<text class="dim" x="320.0" y="172.0" text-anchor="middle">the order of calculation: from the end towards now</text>
+<text x="320.0" y="200.0" text-anchor="middle">gain = 1.600 / (1 + 1.600) = 0.615</text>
+<text x="320.0" y="220.0" text-anchor="middle">new P = 1 + 1.600 − 1.600² / (1 + 1.600) = 1.615</text>
+</svg>

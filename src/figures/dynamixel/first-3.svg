@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<text class="t-accent" x="60.0" y="30.0" text-anchor="start">torque on</text>
+<line class="line" x1="60.0" y1="110.0" x2="580.0" y2="110.0"/>
+<line class="line" x1="60.0" y1="110.0" x2="60.0" y2="116.0"/>
+<text class="dim" x="60.0" y="134.0" text-anchor="middle">900</text>
+<line class="line" x1="164.0" y1="110.0" x2="164.0" y2="116.0"/>
+<text class="dim" x="164.0" y="134.0" text-anchor="middle">1000</text>
+<line class="line" x1="268.0" y1="110.0" x2="268.0" y2="116.0"/>
+<text class="dim" x="268.0" y="134.0" text-anchor="middle">1100</text>
+<line class="line" x1="372.0" y1="110.0" x2="372.0" y2="116.0"/>
+<text class="dim" x="372.0" y="134.0" text-anchor="middle">1200</text>
+<line class="line" x1="476.0" y1="110.0" x2="476.0" y2="116.0"/>
+<text class="dim" x="476.0" y="134.0" text-anchor="middle">1300</text>
+<line class="line" x1="580.0" y1="110.0" x2="580.0" y2="116.0"/>
+<text class="dim" x="580.0" y="134.0" text-anchor="middle">1400</text>
+<text class="dim" x="596.0" y="134.0" text-anchor="start">ticks</text>
+<line class="second" x1="518.6" y1="72.0" x2="518.6" y2="110.0"/>
+<text class="t-second" x="518.6" y="62.0" text-anchor="middle">goal 1341</text>
+<circle class="fill-accent" cx="325.2" cy="110.0" r="9"/>
+<text class="t-accent" x="325.2" y="92.0" text-anchor="middle">at 1155</text>
+<text x="320.0" y="176.0" text-anchor="middle">goal 1341; after 0.3 s at 1155</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8" y="72" width="84" height="52" rx="8"/>
+<text x="50.0" y="98.0" text-anchor="middle">target</text>
+<text class="dim" x="50.0" y="115.0" text-anchor="middle">30 deg</text>
+<circle class="box" cx="136.0" cy="98.0" r="18"/>
+<text x="136.0" y="103.0" text-anchor="middle">−</text>
+<rect class="box" x="202" y="72" width="118" height="52" rx="8"/>
+<text x="261.0" y="98.0" text-anchor="middle">controller</text>
+<text class="dim" x="261.0" y="115.0" text-anchor="middle">× 0.5</text>
+<rect class="soft" x="352" y="72" width="96" height="52" rx="8"/>
+<text x="400.0" y="98.0" text-anchor="middle">actuator</text>
+<text class="dim" x="400.0" y="115.0" text-anchor="middle">motor</text>
+<rect class="soft" x="488" y="72" width="92" height="52" rx="8"/>
+<text x="534.0" y="98.0" text-anchor="middle">plant</text>
+<text class="dim" x="534.0" y="115.0" text-anchor="middle">joint</text>
+<line class="line" x1="92.0" y1="98.0" x2="118.0" y2="98.0"/>
+<path class="line" d="M111.0 101.8 L118.0 98.0 L111.0 94.2"/>
+<line class="line" x1="154.0" y1="98.0" x2="202.0" y2="98.0"/>
+<path class="line" d="M195.0 101.8 L202.0 98.0 L195.0 94.2"/>
+<line class="line" x1="320.0" y1="98.0" x2="352.0" y2="98.0"/>
+<path class="line" d="M345.0 101.8 L352.0 98.0 L345.0 94.2"/>
+<line class="line" x1="448.0" y1="98.0" x2="488.0" y2="98.0"/>
+<path class="line" d="M481.0 101.8 L488.0 98.0 L481.0 94.2"/>
+<line class="line" x1="580.0" y1="98.0" x2="620.0" y2="98.0"/>
+<path class="line" d="M620.0 98.0 L620.0 196.0 L382.0 196.0"/>
+<rect class="box" x="270" y="170" width="112" height="52" rx="8"/>
+<text x="326.0" y="196.0" text-anchor="middle">sensor</text>
+<text class="dim" x="326.0" y="213.0" text-anchor="middle">encoder</text>
+<path class="line" d="M270.0 196.0 L136.0 196.0"/>
+<line class="line" x1="136.0" y1="196.0" x2="136.0" y2="116.0"/>
+<path class="line" d="M139.8 123.0 L136.0 116.0 L132.2 123.0"/>
+<text class="dim" x="148.0" y="160.0" text-anchor="start">measured 45 deg</text>
+<text class="dim" x="178.0" y="52.0" text-anchor="middle">error -15 deg = -0.262 rad</text>
+<text class="dim" x="352.0" y="144.0" text-anchor="middle">u = -0.131 N·m</text>
+<line class="second" x1="560.0" y1="40.0" x2="510.0" y2="40.0"/>
+<path class="second" d="M517.0 36.2 L510.0 40.0 L517.0 43.8"/>
+<text class="t-second" x="500.0" y="44.0" text-anchor="end">pushes back</text>
+</svg>

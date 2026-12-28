@@ -56,3 +56,85 @@ p.series([(k / 100, timing.peak(k / 100)) for k in range(30, 151)])
 p.hline(1.2); p.label(1.48, 1.35, "motor limit 1.2 N·m", "dim", "end")
 p.label(0.55, 2.2, "faster moves ask for more")
 p.save("feedforward/timing")
+
+G = model.MASS * model.G * model.LENGTH
+
+
+def arm_drawing(f, angle, px=200, py=110, r=170):
+    """The rod seen from the side; angle in radians up from level."""
+    x, y = px + r * math.cos(angle), py - r * math.sin(angle)
+    f.line(px, py, x, y, "line"); f.circle(px, py, 8, "box"); f.circle(x, y, 14, "soft")
+    return x, y
+
+
+# Walk, part 1: where feedback alone comes to rest, and what feedforward changes
+lo, hi = 0.0, 1.0
+for _ in range(50):                                   # Kp × sag = gravity torque at that sag
+    mid = (lo + hi) / 2
+    lo, hi = (mid, hi) if track.KP * mid < G * math.cos(mid) else (lo, mid)
+sag = lo
+for k in range(1, 5):
+    f = Fig(640, 260)
+    a = -sag if k == 3 else 0.0
+    f.line(200, 110, 390, 110, "line dash"); f.text(215, 98, "target: level", "dim", "start")
+    x, y = arm_drawing(f, a)
+    grav = G * math.cos(a)
+    f.arrow(x, y + 16, x, y + 16 + grav * 70, "second")
+    f.text(x + 12, y + 70, f"gravity {grav:.2f} N·m", "t-second", "start")
+    fb = track.KP * sag if k == 3 else 0.0
+    ff = G if k == 4 else 0.0
+    f.text(20, 215, f"error: {math.degrees(sag) if k == 3 else 0:.1f} deg", "", "start")
+    f.text(20, 235, f"feedback torque: {fb:.2f} N·m", "", "start")
+    f.text(20, 255, f"feedforward torque: {ff:.2f} N·m", "t-accent" if k == 4 else "", "start")
+    if fb or ff:
+        f.arrow(x, y - 16, x, y - 16 - (fb + ff) * 70, "accent")
+        f.text(x + 12, y - 40, f"motor {fb + ff:.2f} N·m", "t-accent", "start")
+    if k == 2:
+        f.arrow(x - 40, y + 8, x - 40, y + 62, "line dash")
+        f.text(20, 40, "no error, so no motor torque: the arm starts to fall", "", "start")
+    f.save(f"feedforward/hold-{k}")
+
+# Walk, part 2: the three torques at five moments of the move
+for k, t in enumerate([0.0, 0.25, 0.5, 0.75, 1.0], 1):
+    angle, speed, accel = model.plan(t)
+    i, fr, g = model.parts(angle, speed, accel)
+    f = Fig(640, 250)
+    f.text(20, 22, f"t = {t:.2f} s, planned angle {math.degrees(angle):.1f} deg", "", "start")
+    arm_drawing(f, angle, 60, 80, 115)
+    x0 = 400
+    f.line(x0, 45, x0, 225, "axis")
+    for j, (name, v, cls) in enumerate([("inertia", i, "soft"), ("friction", fr, "soft"), ("gravity", g, "soft"), ("total", i + fr + g, "fill-accent")]):
+        yy, w = 55 + j * 45, v * 150
+        f.text(280, yy + 17, name, "", "end")
+        if abs(w) > 0.5:
+            f.rect(round(min(x0, x0 + w), 1), yy, round(abs(w), 1), 24, cls, 2)
+        f.text(x0 + max(w, 0) + 8, yy + 17, f"{0 if abs(v) < 0.0005 else v:.3f} N·m", "", "start")
+    f.save(f"feedforward/sum-{k}")
+
+# Walk, part 3: a model that believes 0.45 kg
+BELIEVED = 0.45
+short = (model.MASS - BELIEVED) * model.G * model.LENGTH
+alone = track.simulate("open", model_mass=BELIEVED)
+closed = track.simulate("full", model_mass=BELIEVED)
+_, alone_end = track.errors(alone)
+_, closed_end = track.errors(closed)
+for k in range(1, 5):
+    p = Plot((0, 2), (-100, 40), "time (s)", "angle (deg)", h=320, xticks=4, yticks=7)
+    p.series([(t, math.degrees(g_)) for t, g_, _, _ in closed[19::20]], "line dash")
+    p.label(0.05, 30, "dashed: the plan", "dim")
+    if k in (1, 4):
+        p.rect(round(p.X(0.72), 1), round(p.Y(-57), 1), round(p.X(1.97) - p.X(0.72), 1), round(p.Y(-97) - p.Y(-57), 1), "box")
+    if k >= 2:
+        p.series([(t, math.degrees(a)) for t, _, a, _ in alone[19::20]], "second")
+        p.label(1.97, -37, f"open loop: {alone_end:.0f} deg off", "t-second", "end")
+    if k >= 3:
+        p.series([(t, math.degrees(a)) for t, _, a, _ in closed[19::20]], "accent")
+        p.label(1.97, 10, f"with feedback: {closed_end:.1f} deg off", "t-accent", "end")
+    if k == 1:
+        p.label(0.75, -68, f"gravity at level needs {G:.3f} N·m")
+        p.label(0.75, -80, f"the model supplies {G - short:.3f} N·m")
+        p.label(0.75, -92, f"missing: {short:.3f} N·m")
+    if k == 4:
+        p.label(0.75, -70, f"feedback must supply {short:.3f} N·m")
+        p.label(0.75, -84, f"{short:.3f} / Kp {track.KP:g} = {math.degrees(short / track.KP):.1f} deg of error")
+    p.save(f"feedforward/short-{k}")

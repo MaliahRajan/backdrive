@@ -73,3 +73,80 @@ x = left + screen.CONT * scale
 f.line(x, 18, x, 212, "second dash")
 f.text(x, 232, f"needed: {screen.CONT:.2f} N·m continuous", "t-second")
 f.save("choosing-motor/bars")
+
+
+# Walk 1: the two torques during the lift
+def lifting(t):
+    angle, accel = duty.lift(t, need.MOVE_TIME)
+    return angle, grav * math.cos(angle), need.INERTIA * accel
+
+
+peak_t = max((k * 0.001 for k in range(801)), key=lambda t: sum(lifting(t)[1:]))
+moments = [("start, hanging", lifting(0.0)), ("speeding up", lifting(0.25)),
+           ("just before the middle", lifting(peak_t)), ("slowing down", lifting(0.55)),
+           ("held level", (0.0, n["hold"], 0.0)), ("worst case: start upwards from level", (0.0, n["hold"], n["spin_up"]))]
+for i, (title, (angle, g, a)) in enumerate(moments):
+    f = Fig(640, 270)
+    f.text(20, 24, title, "", "start")
+    px, py = 70, 80
+    x, y = px + 150 * math.cos(angle), py - 150 * math.sin(angle)
+    f.line(px, py, px + 165, py, "line dash")
+    f.line(px, py, x, y, "line"); f.circle(px, py, 8); f.circle(x, y, 14, "soft")
+    zero = 440
+    f.line(zero, 58, zero, 218, "line")
+    for k, (name, value, cls) in enumerate([("gravity", g, "box"), ("accelerating", a, "box"), ("motor total", g + a, "soft")]):
+        row = 68 + k * 52
+        f.text(zero - 36, row + 17, name, "", "end")
+        w = abs(value) * 115
+        if w > 0.5:
+            f.rect(round(zero if value > 0 else zero - w, 1), row, round(w, 1), 24, cls, 2)
+        f.text(zero + max(value, 0) * 115 + 8, row + 17, f"{value:.2f}", "dim", "start")
+    f.text(zero, 242, "torque (N·m)", "dim")
+    f.save(f"choosing-motor/moment-{i + 1}")
+
+# Walk 2: square, average, square root
+level, on, whole = 1.0, 2, 4
+mean_square = level**2 * on / whole
+root = math.sqrt(mean_square)
+for i in range(4):
+    p = Plot((0, whole), (0, 1.2), "time (s)", ["torque (N·m)", "torque squared", "torque squared", "torque (N·m)"][i], h=280, xticks=4, yticks=4)
+    if i in (0, 3):
+        p.series([(0, level), (on, level), (on, 0), (whole, 0)], "accent")
+    else:
+        p.rect(round(p.X(0), 1), round(p.Y(level**2), 1), round(p.X(on) - p.X(0), 1), round(p.b - p.Y(level**2), 1), "soft", 0)
+        p.text(p.X(on / 2), p.Y(0.75), f"area {level**2 * on:g}")
+    if i == 2:
+        p.hline(mean_square, "second dash")
+        p.label(2.2, mean_square + 0.07, f"average {mean_square:g}", "t-second")
+    if i == 3:
+        p.hline(root, "second dash")
+        p.label(2.2, root + 0.07, f"RMS {root:.3f}", "t-second")
+        p.hline(level * on / whole)
+        p.label(2.2, level * on / whole - 0.11, f"plain average {level * on / whole:g}", "dim")
+    p.save(f"choosing-motor/rms-{i + 1}")
+
+# Walk 3: put each part's line under or over the need
+keys = ["XL330-M288, 5 V", "XL430-W250, 11.1 V", "EC 45 flat + 20:1"]
+for i in range(4):
+    p = Plot((0, 12), (0, 4), "speed (rad/s)", "torque (N·m)", h=340, xticks=6, yticks=4)
+    for k, key in enumerate(keys[:i]):
+        cont, peak, free, _ = screen.PARTS[key]
+        top = min(peak, 3.2)
+        first = min(free * (1 - top / peak), 12)
+        end = min(free, 12)
+        tail = peak * (1 - end / free) if first < end else top
+        p.series([(0, top), (first, top), (end, tail)], "accent" if k == i - 1 else "line")
+    p.circle(p.X(n["speed"]), p.Y(n["peak"]), 5.5, "fill-accent")
+    p.label(n["speed"] + 0.3, n["peak"] + 0.1, f"need {n['peak']:.2f} N·m at {n['speed']:.2f} rad/s", "")
+    if i:
+        cont, peak, free, _ = screen.PARTS[keys[i - 1]]
+        there = peak * (1 - n["speed"] / free)
+        name = ["XL330", "XL430", "EC 45 with 20:1"][i - 1]
+        if there < 3.2:
+            p.line(p.X(n["speed"]), p.Y(n["peak"]), p.X(n["speed"]), p.Y(max(there, 0)), "second dash")
+            text = f"{name}: only {there:.2f} N·m at that speed" if there > 0 else f"{name}: cannot turn that fast"
+        else:
+            text = f"{name}: passes (line cut off)"
+        p.label(4.4, 2.4, text, "t-accent")
+        p.label(4.4, 2.05, f"continuous {cont:.2f}, needed {screen.CONT:.2f} N·m", "dim")
+    p.save(f"choosing-motor/screen-{i + 1}")

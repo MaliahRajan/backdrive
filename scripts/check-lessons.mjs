@@ -13,7 +13,7 @@ const { curriculum } = await import('../src/data/curriculum.ts');
 const modules = curriculum.map((m) => ({ id: m.id, name: m.name, lessons: m.lessons.map(([slug, title]) => ({ slug, title })) }));
 
 /** Written before every part had to have something to operate. Remove each as it gains its walk. */
-const BEFORE_WALKS = new Set(['bench-tools', 'soldering', 'feedback', 'proportional', 'integral', 'derivative', 'pid-tuning', 'feedforward', 'saturation-safety', 'state-space', 'lqr', 'mpc', 'dc-motor', 'brushless-motor', 'steppers-servos', 'gearing-torque', 'backdrivability', 'encoders', 'dynamixel', 'choosing-motor']);
+const BEFORE_WALKS = new Set(['bench-tools', 'soldering', 'saturation-safety', 'state-space', 'mpc', 'dc-motor', 'brushless-motor', 'steppers-servos', 'backdrivability']);
 
 const python = existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3';
 const words = (s) => (s.match(/[A-Za-z0-9’']+/g) ?? []).length;

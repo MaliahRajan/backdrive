@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="40.0" y1="90.0" x2="250.0" y2="90.0"/>
+<text class="dim" x="250.0" y="64.0" text-anchor="end">level</text>
+<line class="accent" x1="40.0" y1="90.0" x2="230.0" y2="90.0"/>
+<circle class="soft" cx="230.0" cy="90.0" r="16"/>
+<circle class="box" cx="40.0" cy="90.0" r="9"/>
+<text x="40.0" y="36.0" text-anchor="start">time 10 s</text>
+<text x="40.0" y="225.0" text-anchor="start">0.0 deg below level</text>
+<text x="330.0" y="52.0" text-anchor="start">P term: 0.00 N·m</text>
+<text x="330.0" y="122.0" text-anchor="start">I term: 0.98 N·m</text>
+<rect class="soft" x="330" y="130" width="196.1" height="22" rx="3"/>
+<line class="line dash" x1="526.2" y1="44.0" x2="526.2" y2="170.0"/>
+<text class="dim" x="526.2" y="190.0" text-anchor="middle">holding level takes 0.98</text>
+</svg>

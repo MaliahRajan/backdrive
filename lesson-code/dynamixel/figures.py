@@ -106,3 +106,76 @@ p.series(run(0), "second")
 p.series(run(units.velocity_units(45)), "accent")
 p.label(0.2, 2070, "profile velocity 0: as fast as it can", "t-second"); p.label(0.9, 1250, "45 degrees per second")
 p.save("dynamixel/profile")
+
+
+# Walk 1: who hears, who answers
+for i in range(4):
+    f = Fig(640, 250)
+    ids = [1, 1] if i == 3 else [1, 2]
+    f.box(12, 70, 110, 56, "computer", "your script")
+    f.box(158, 70, 134, 56, "adapter", "USB to data wire")
+    hot = {1: [], 2: [1], 3: [0, 1]}.get(i, [])
+    for k, x in enumerate((340, 510)):
+        f.box(x, 70, 110, 56, "servo", f"ID {ids[k]}", "soft" if k in hot else "box")
+    cls = "second" if i == 3 else "accent"
+    f.arrow(122, 98, 158, 98); f.line(292, 98, 340, 98, cls); f.line(450, 98, 510, 98, cls)
+    if i == 0:
+        f.arrow(190, 40, 600, 40, "accent"); f.text(395, 28, "“ID 2, where are you?” reaches both", "t-accent")
+    elif i in (1, 2):
+        if i == 2:
+            f.arrow(565, 40, 190, 40, "accent")
+        f.text(395, 28, "ID 1 sees another number and stays silent" if i == 1 else "only ID 2 answers", "t-accent")
+    else:
+        f.arrow(565, 40, 190, 40, "second"); f.arrow(395, 56, 190, 56, "second")
+        f.text(395, 28, "both answer at once: bytes collide", "t-second")
+    f.box(170, 176, 110, 44, "power supply", "")
+    f.path([(280, 198), (395, 198), (395, 126)], "line"); f.path([(395, 198), (565, 198), (565, 126)], "line")
+    f.text(480, 218, "power, 5 V recommended", "dim")
+    f.save(f"dynamixel/talk-{i + 1}")
+
+# Walk 2: the lock on the settings, with the replies the pretend servo gives
+servo = move.PretendServo()
+status = move.st
+
+
+def send(addr, value):
+    request = dxl.packet(1, dxl.WRITE, dxl.le(addr, 2) + dxl.le(value, 1))
+    return status.parse(servo.handle(request))[1]
+
+
+for i, (addr, value) in enumerate([(11, 1), (64, 1), (11, 3), (64, 0), (11, 3)]):
+    error = send(addr, value)
+    torque, mode = servo.table[move.TORQUE], servo.table[move.MODE]
+    f = Fig(640, 240)
+    f.text(320, 30, f"write {value} to address {addr}")
+    f.arrow(320, 40, 160 if addr == 11 else 480, 76, "accent")
+    f.box(40, 80, 240, 66, f"11 Operating Mode: {mode}", "EEPROM, locked" if torque else "EEPROM, open", "box" if torque else "soft")
+    f.box(360, 80, 240, 66, f"64 Torque Enable: {torque}", "RAM", "soft" if torque else "box")
+    f.text(320, 190, f"reply: error {error}" + (", access" if error == 7 else ", done"), "t-second" if error else "t-accent")
+    f.text(320, 222, "torque on locks the settings" if torque else "torque off: settings can be changed", "dim")
+    f.save(f"dynamixel/lock-{i + 1}")
+
+# Walk 3: the careful first move, from the rehearsal's own trace
+start, goal, trace = move.first_move(move.PretendServo(position=1000))
+speed = units.velocity_units(45)
+mid = trace[len(trace) // 2 - 1]
+X = lambda ticks: 60 + (ticks - 900) * 1.04
+states = [("torque off", start, None, f"profile velocity {speed}, goal PWM 300"),
+          ("torque on", start, start, f"read {start}, write it back as the goal"),
+          ("torque on", mid[1], goal, f"goal {goal}; after {mid[0]:.1f} s at {mid[1]}"),
+          ("torque on", trace[-1][1], goal, f"arrived after {trace[-1][0]:.1f} s"),
+          ("torque off", trace[-1][1], goal, "the finally block ran")]
+for i, (torque, here, want, note) in enumerate(states):
+    f = Fig(640, 200)
+    f.text(60, 30, torque, "t-accent" if torque == "torque on" else "", "start")
+    f.line(60, 110, 580, 110, "line")
+    for t in range(900, 1401, 100):
+        f.line(X(t), 110, X(t), 116, "line"); f.text(X(t), 134, t, "dim")
+    f.text(596, 134, "ticks", "dim", "start")
+    if want is not None:
+        f.line(X(want), 72, X(want), 110, "second")
+        f.text(X(want), 62, f"goal {want}", "t-second")
+    f.circle(X(here), 110, 9, "fill-accent")
+    f.text(X(here), 92 if want is None or abs(want - here) > 90 else 44, f"at {here}", "t-accent")
+    f.text(320, 176, note)
+    f.save(f"dynamixel/first-{i + 1}")

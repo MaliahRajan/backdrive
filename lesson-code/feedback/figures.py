@@ -84,3 +84,53 @@ for s, cls in [(+1, "accent"), (-1, "second")]:
     p.series([q for q in pts if q[1] <= 50], cls)
 legend(p, [("right sign: negative feedback", "accent"), ("reversed: positive feedback", "second")], 90, 60)
 p.save("feedback/sign")
+
+
+def top_view(f, degrees, cx=140, cy=215, r=150):
+    """The flat joint seen from above, with the target drawn dashed."""
+    for d, cls in ((30, "line dash"), (degrees, "accent")):
+        f.line(cx, cy, cx + r * math.cos(math.radians(d)), cy - r * math.sin(math.radians(d)), cls)
+    x, y = cx + r * math.cos(math.radians(degrees)), cy - r * math.sin(math.radians(degrees))
+    f.circle(x, y, 13, "soft"); f.circle(cx, cy, 9)
+
+
+# Walk: the open-loop plan played, then knocked.
+trace = opened.play(push, brake, nudge=0.2)
+at = lambda t: math.degrees(trace[round(t / opened.DT) - 1]) if t else 0.0
+moments = [(0.0, "plan made from the model", "no torque sent yet"), ((push + brake) * opened.DT, "planned torques sent", "arm stops on 30 deg"),
+           (1.1, "knock, 1.0 to 1.1 s", "nothing reads the angle"), (8.0, "plan long finished", "motor does nothing more")]
+for k, (t, a, b) in enumerate(moments, 1):
+    f = Fig(640, 250)
+    top_view(f, at(t))
+    f.text(360, 70, f"time {t:.2f} s", "dim", "start")
+    f.text(360, 105, a, "", "start"); f.text(360, 128, b, "", "start")
+    f.text(360, 175, f"angle {at(t):.1f} deg", "t-accent", "start")
+    f.text(360, 198, "target 30 deg (dashed)", "dim", "start")
+    f.save(f"feedback/blind-{k}")
+
+# Walk: one trip round the closed loop, with the worked example's reading.
+TARGET_DEG, READ_DEG = 30, 45
+error = math.radians(TARGET_DEG - READ_DEG)
+u = closed.CORRECT * error
+for k in range(1, 6):
+    f = Fig(640, 250)
+    f.box(8, 72, 84, 52, "target", f"{TARGET_DEG} deg")
+    f.circle(136, 98, 18, "soft" if k == 2 else "box"); f.text(136, 103, "−")
+    f.box(202, 72, 118, 52, "controller", f"× {closed.CORRECT:g}", "soft" if k == 3 else "box")
+    f.box(352, 72, 96, 52, "actuator", "motor", "soft" if k == 4 else "box")
+    f.box(488, 72, 92, 52, "plant", "joint", "soft" if k == 4 else "box")
+    for a, b in [(92, 118), (154, 202), (320, 352), (448, 488)]:
+        f.arrow(a, 98, b, 98)
+    f.line(580, 98, 620, 98); f.path([(620, 98), (620, 196), (382, 196)], "line")
+    f.box(270, 170, 112, 52, "sensor", "encoder", "soft" if k in (1, 5) else "box")
+    f.path([(270, 196), (136, 196)], "line"); f.arrow(136, 196, 136, 116)
+    f.text(148, 160, f"measured {READ_DEG} deg", "t-accent" if k == 1 else "dim", "start")
+    if k >= 2:
+        f.text(178, 52, f"error {TARGET_DEG - READ_DEG} deg = {error:.3f} rad", "t-accent" if k == 2 else "dim")
+    if k >= 3:
+        f.text(352, 144, f"u = {u:.3f} N·m", "t-accent" if k == 3 else "dim")
+    if k == 4:
+        f.arrow(560, 40, 510, 40, "second"); f.text(500, 44, "pushes back", "t-second", "end")
+    if k == 5:
+        f.text(326, 240, "read the angle again and repeat", "t-accent")
+    f.save(f"feedback/trip-{k}")

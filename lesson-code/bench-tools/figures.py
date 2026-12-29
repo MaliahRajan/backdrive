@@ -109,3 +109,111 @@ for i, (a, b) in enumerate(steps):
         f.arrow(x + 108, 88, x + 124, 88, "line", 6)
 f.text(320, 160, "any surprise: stop, power off, find out why", "t-accent")
 f.save("bench-tools/order")
+
+
+# 7. Walk: a spanner dropped across a battery (the worked example's illustrative values).
+VOLTS, INSIDE, SPANNER = 12.0, 0.1, 0.01
+amps = VOLTS / (INSIDE + SPANNER)
+heat = amps ** 2 * SPANNER
+for k in range(1, 5):
+    f = Fig(640, 270)
+    f.rect(60, 120, 200, 110, "soft")
+    f.text(160, 168, f"{VOLTS:g} V battery")
+    f.text(160, 190, f"{INSIDE:g} Ω inside", "dim")
+    for x, sign in ((95, "+"), (225, "−")):
+        f.rect(x - 12, 100, 24, 20, "box", 2); f.text(x, 140, sign)
+    if k == 1:
+        f.text(320, 40, "nothing joins the terminals: no current flows", "dim")
+    else:
+        f.rect(80, 58, 160, 18, "box", 8); f.text(160, 50, f"spanner, {SPANNER:g} Ω")
+        f.line(95, 76, 95, 100, "line"); f.line(225, 76, 225, 100, "line")
+    if k >= 3:
+        f.path([(95, 100), (95, 67), (225, 67), (225, 100)], "second")
+        f.text(300, 120, f"loop: {INSIDE:g} + {SPANNER:g} = {INSIDE + SPANNER:.2f} Ω", "", "start")
+        f.text(300, 145, f"current: {VOLTS:g} / {INSIDE + SPANNER:.2f} = {amps:.0f} A", "", "start")
+    if k == 4:
+        f.text(300, 180, f"heat in the spanner: {heat:.0f} W", "t-second", "start")
+        f.text(300, 205, "very hot, very quickly", "t-second", "start")
+        f.text(320, 258, "rings and watches off, terminals covered, eye protection on", "dim")
+    f.save(f"bench-tools/spanner-{k}")
+
+# 8. Walk: putting the meter in line. Red goes to the supply side of the gap, so the reading is positive.
+board = 1000.0
+reading = across.VOLTS / (board + across.METER + across.LEADS) * 1000
+titles = ["supply off, stored charge gone", "red lead to the mA jack, dial on DC current", "supply off: open the plus wire",
+          "clip the meter into the gap", "switch on, read, switch off", "disconnect, and move the red lead"]
+for k in range(1, 7):
+    f = Fig(640, 310)
+    on = k == 5
+    f.text(320, 30, titles[k - 1])
+    f.box(40, 60, 100, 100, "supply", "on" if on else "off", "soft" if on else "box")
+    f.box(500, 60, 100, 100, "board")
+    f.line(140, 140, 500, 140, "line"); f.text(320, 158, "minus wire", "dim")
+    if k <= 2:
+        f.line(140, 80, 500, 80, "line")
+    else:
+        f.line(140, 80, 260, 80, "line"); f.line(380, 80, 500, 80, "line")
+    f.text(200, 68, "plus wire", "dim")
+    f.rect(230, 192, 180, 104, "box", 10)
+    f.rect(266, 204, 108, 30, "soft", 4)
+    f.text(320, 224, f"{reading:.1f} mA" if on else "")
+    red = 265 if 2 <= k <= 5 else 375
+    for x, name in ((265, "mA µA"), (320, "COM"), (375, "V Ω")):
+        f.circle(x, 262, 8, "fill-accent" if x == red else "box"); f.text(x, 286, name, "dim")
+    if k in (4, 5):
+        f.path([(265, 254), (265, 244), (200, 244), (200, 80), (260, 80)], "accent")
+        f.path([(320, 254), (320, 244), (440, 244), (440, 80), (380, 80)], "line")
+        for x in (260, 380):
+            f.rect(x - 7, 73, 14, 14, "fill-ink", 2)
+        f.text(320, 62, "clipped, nothing held", "dim")
+        f.text(188, 230, "red", "t-accent", "end"); f.text(452, 230, "black", "", "start")
+        if k == 4:
+            f.text(320, 120, "nothing bare touching", "dim")
+    elif k == 3:
+        f.text(320, 84, "gap", "t-accent")
+    if k == 2:
+        f.text(430, 230, "red to mA jack", "t-accent", "start")
+    if k == 6:
+        f.text(430, 230, "red lead back", "t-accent", "start")
+        f.text(430, 248, "in V Ω", "t-accent", "start")
+    f.save(f"bench-tools/inline-{k}")
+
+# 9. Walk: the checks in order, on the sound harness.
+wire = checks.ohms("none", 0, 2)
+plus_minus = checks.ohms("none", 0, 1)
+LIMIT = 0.05
+v, i, mode = bench.supply(1000.0, limit=LIMIT)
+titles = ["look, with the power off", "beep each wire from end to end", "read ohms from plus to minus",
+          "set the supply, output off", "connect, power on and watch"]
+for k in range(1, 6):
+    f = Fig(640, 270)
+    f.text(320, 26, titles[k - 1])
+    f.box(40, 80, 70, 100, "plug"); f.box(440, 80, 90, 100, "board", "", "soft")
+    f.line(110, 102, 440, 102, "line"); f.line(110, 158, 440, 158, "line")
+    f.text(130, 94, "+", "dim"); f.text(130, 150, "−", "dim")
+    if k == 1:
+        f.text(320, 220, "stray wire ends, solder blobs, reversed connectors", "dim")
+    elif k == 2:
+        for x in (112, 438):
+            f.circle(x, 102, 7, "fill-accent")
+        f.path([(112, 102), (112, 60), (240, 60)], "accent"); f.path([(438, 102), (438, 60), (336, 60)], "accent")
+        f.box(240, 44, 96, 32, f"{wire:.2f} Ω")
+        f.text(320, 220, "it beeps; then repeat for the minus wire", "dim")
+        f.text(320, 240, "and check that neither reaches the other side", "dim")
+    elif k == 3:
+        f.circle(200, 102, 7, "fill-accent"); f.circle(200, 158, 7, "fill-accent")
+        f.path([(200, 102), (240, 130)], "accent"); f.path([(200, 158), (240, 130)], "accent")
+        f.box(240, 114, 110, 32, f"{plus_minus:.0f} Ω")
+        f.text(320, 220, "near zero would mean stop", "dim")
+    elif k == 4:
+        f.rect(34, 72, 82, 114, "line dash")
+        f.box(190, 56, 200, 34, f"set 12 V, {LIMIT * 1000:.0f} mA", "", "soft")
+        f.text(320, 220, "check the voltage at the output leads with the meter", "dim")
+        f.text(320, 240, "then switch the output off again", "dim")
+    else:
+        f.box(190, 56, 200, 34, f"{v:.1f} V, {i * 1000:.0f} mA, {mode}", "", "soft")
+        f.text(320, 214, "motor connected? first clamp it or lift the wheels clear;", "dim")
+        f.text(320, 232, "keep fingers, hair and loose leads away", "dim")
+        f.text(320, 258, "CC, a smell, smoke or a click: switch off", "t-accent")
+    f.text(75, 200, "supply end", "dim")
+    f.save(f"bench-tools/order-{k}")

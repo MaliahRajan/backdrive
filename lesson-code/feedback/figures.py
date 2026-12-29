@@ -124,10 +124,10 @@ for k in range(1, 6):
     f.line(580, 98, 620, 98); f.path([(620, 98), (620, 196), (382, 196)], "line")
     f.box(270, 170, 112, 52, "sensor", "encoder", "soft" if k in (1, 5) else "box")
     f.path([(270, 196), (136, 196)], "line"); f.arrow(136, 196, 136, 116)
-    f.text(148, 160, f"measured {READ_DEG} deg", "t-accent" if k == 1 else "dim", "start")
-    if k >= 2:
+    f.text(148, 160, "measured: a new reading" if k == 5 else f"measured {READ_DEG} deg", "t-accent" if k in (1, 5) else "dim", "start")
+    if 2 <= k <= 4:
         f.text(178, 52, f"error {TARGET_DEG - READ_DEG} deg = {error:.3f} rad", "t-accent" if k == 2 else "dim")
-    if k >= 3:
+    if 3 <= k <= 4:
         f.text(352, 144, f"u = {u:.3f} N·m", "t-accent" if k == 3 else "dim")
     if k == 4:
         f.arrow(560, 40, 510, 40, "second"); f.text(500, 44, "pushes back", "t-second", "end")

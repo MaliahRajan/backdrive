@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 378" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="60.0" y="18.0" text-anchor="start">angle (deg)</text>
+<text class="dim" x="60.0" y="190.0" text-anchor="start">torque (N·m)</text>
+<line class="axis" x1="60.0" y1="170.0" x2="620.0" y2="170.0"/>
+<text class="dim" x="52.0" y="174.0" text-anchor="end">-20</text>
+<line class="axis" x1="60.0" y1="110.0" x2="620.0" y2="110.0"/>
+<text class="dim" x="52.0" y="114.0" text-anchor="end">0</text>
+<line class="axis" x1="60.0" y1="50.0" x2="620.0" y2="50.0"/>
+<text class="dim" x="52.0" y="54.0" text-anchor="end">20</text>
+<line class="axis" x1="60.0" y1="347.0" x2="620.0" y2="347.0"/>
+<text class="dim" x="52.0" y="351.0" text-anchor="end">-8</text>
+<line class="axis" x1="60.0" y1="275.0" x2="620.0" y2="275.0"/>
+<text class="dim" x="52.0" y="279.0" text-anchor="end">0</text>
+<line class="axis" x1="60.0" y1="203.0" x2="620.0" y2="203.0"/>
+<text class="dim" x="52.0" y="207.0" text-anchor="end">8</text>
+<text class="dim" x="60.0" y="370.0" text-anchor="middle">0 s</text>
+<text class="dim" x="246.7" y="370.0" text-anchor="middle">0.12 s</text>
+<text class="dim" x="433.3" y="370.0" text-anchor="middle">0.24 s</text>
+<text class="dim" x="620.0" y="370.0" text-anchor="middle">0.36 s</text>
+<text class="t-accent" x="620.0" y="18.0" text-anchor="end">loop period 40 ms</text>
+<line class="second" x1="60.0" y1="289.1" x2="122.2" y2="289.1"/>
+<path class="accent" d="M60.0 80.0 L63.1 80.0 L66.2 80.1 L69.3 80.2 L72.4 80.4 L75.6 80.6 L78.7 80.9 L81.8 81.2 L84.9 81.5 L88.0 81.9 L91.1 82.4 L94.2 82.9 L97.3 83.4 L100.4 84.0 L103.6 84.6 L106.7 85.3 L109.8 86.0 L112.9 86.8 L116.0 87.6 L119.1 88.4 L122.2 89.3"/>
+<circle class="fill-accent" cx="60.0" cy="80.0" r="4"/>
+<text x="132.2" y="72.0" text-anchor="start">the arm moves under one held torque</text>
+</svg>

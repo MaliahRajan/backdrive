@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="296.0" x2="624.0" y2="296.0"/>
+<text class="dim" x="48.0" y="300.0" text-anchor="end">-2</text>
+<line class="axis" x1="56.0" y1="240.0" x2="624.0" y2="240.0"/>
+<text class="dim" x="48.0" y="244.0" text-anchor="end">-1</text>
+<line class="axis" x1="56.0" y1="184.0" x2="624.0" y2="184.0"/>
+<text class="dim" x="48.0" y="188.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="128.0" x2="624.0" y2="128.0"/>
+<text class="dim" x="48.0" y="132.0" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="72.0" x2="624.0" y2="72.0"/>
+<text class="dim" x="48.0" y="76.0" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">3</text>
+<text class="dim" x="56.0" y="314.0" text-anchor="middle">-10</text>
+<text class="dim" x="198.0" y="314.0" text-anchor="middle">0</text>
+<text class="dim" x="340.0" y="314.0" text-anchor="middle">10</text>
+<text class="dim" x="482.0" y="314.0" text-anchor="middle">20</text>
+<text class="dim" x="624.0" y="314.0" text-anchor="middle">30</text>
+<line class="line" x1="56.0" y1="296.0" x2="624.0" y2="296.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="296.0"/>
+<text class="dim" x="340.0" y="332.0" text-anchor="middle">angle from upright (deg)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">speed (rad/s)</text>
+<path class="line dash" d="M56.0 241.3 L614.2 16.0"/>
+<path class="line dash" d="M56.0 102.2 L392.5 296.0"/>
+<text class="dim" x="538.8" y="30.0" text-anchor="start">leaves</text>
+<text class="dim" x="63.1" y="91.6" text-anchor="start">comes in</text>
+<circle class="fill-ink" cx="340.0" cy="240.0" r="6"/>
+<text x="616.9" y="228.8" text-anchor="end">t = 0 s: 10.0 deg, -1.00 rad/s</text>
+</svg>

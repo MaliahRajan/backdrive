@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="24.0" text-anchor="middle">lead, after the work</text>
+<rect class="soft" x="30" y="220" width="580" height="14" rx="3"/>
+<rect class="box" x="250" y="206" width="110" height="14" rx="2"/>
+<text class="dim" x="305.0" y="254.0" text-anchor="middle">board</text>
+<rect class="box" x="40" y="140" width="130" height="56" rx="8"/>
+<text x="105.0" y="168.0" text-anchor="middle">battery out</text>
+<text class="dim" x="105.0" y="185.0" text-anchor="middle">kept away</text>
+<path class="line" d="M440.0 220.0 L460.0 190.0 L500.0 220.0"/>
+<line class="accent" x1="450.0" y1="186.0" x2="472.0" y2="175.0"/>
+<line class="line" x1="472.0" y1="175.0" x2="560.0" y2="130.0"/>
+<text class="dim" x="505.0" y="254.0" text-anchor="middle">iron in its stand</text>
+<rect class="box" x="236" y="196" width="14" height="24" rx="2"/>
+<rect class="box" x="360" y="196" width="14" height="24" rx="2"/>
+<text class="dim" x="305.0" y="274.0" text-anchor="middle">clamped, on a surface that will not burn</text>
+<rect class="box" x="362" y="144" width="82" height="42" rx="8"/>
+<text x="403.0" y="169.0" text-anchor="middle">extractor</text>
+<path class="line dash" d="M305.0 204.0 L320.0 168.0 L360.0 165.0"/>
+<circle class="soft" cx="180.0" cy="84.0" r="24"/>
+<text class="dim" x="180.0" y="128.0" text-anchor="middle">head to the side</text>
+<text class="dim" x="403.0" y="134.0" text-anchor="middle">close</text>
+<rect class="box" x="166" y="76" width="12" height="10" rx="3"/>
+<rect class="box" x="184" y="76" width="12" height="10" rx="3"/>
+<line class="line" x1="178.0" y1="80.0" x2="184.0" y2="80.0"/>
+<text class="dim" x="180.0" y="52.0" text-anchor="middle">safety glasses</text>
+<rect class="soft" x="380" y="40" width="182" height="60" rx="8"/>
+<text x="471.0" y="70.0" text-anchor="middle">wash hands, face</text>
+<text class="dim" x="471.0" y="87.0" text-anchor="middle">wipe the bench</text>
+<text class="dim" x="471.0" y="118.0" text-anchor="middle">no food or drink here</text>
+</svg>

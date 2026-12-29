@@ -12,9 +12,6 @@ const slug = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const { curriculum } = await import('../src/data/curriculum.ts');
 const modules = curriculum.map((m) => ({ id: m.id, name: m.name, lessons: m.lessons.map(([slug, title]) => ({ slug, title })) }));
 
-/** Written before every part had to have something to operate. Remove each as it gains its walk. */
-const BEFORE_WALKS = new Set(['bench-tools', 'soldering', 'saturation-safety', 'state-space', 'mpc', 'dc-motor', 'brushless-motor', 'steppers-servos', 'backdrivability']);
-
 const python = existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3';
 const words = (s) => (s.match(/[A-Za-z0-9’']+/g) ?? []).length;
 const count = (s, re) => (s.match(re) ?? []).length;
@@ -35,14 +32,17 @@ function runCode(slug, fail) {
 function standard(slug, text, fail) {
   const [, front, ...rest] = text.split(/^---\n/m);
   const body = rest.join('---\n');
-  const prose = body.replace(/```[\s\S]*?```/g, '').replace(/<\/?[A-Z]\w*|\/?>/g, ' ').replace(/\b(src|file|id|n|k|alt)="[^"]*"/g, ' ').replace(/\b(src|file|id|n|k|do|math|why|title|problem|answer|steps|caption|q|name|note|interview|job|frontmatter)\b(?=[=:])/g, ' ');
-  const n = words(prose);
+  const proseOf = (s) => s.replace(/```[\s\S]*?```/g, '').replace(/<\/?[A-Z]\w*|\/?>/g, ' ').replace(/\b(src|file|id|n|k|alt)="[^"]*"/g, ' ').replace(/\b(src|file|id|n|k|do|math|why|title|problem|answer|steps|caption|q|name|note|interview|job|frontmatter)\b(?=[=:])/g, ' ');
+  const n = words(proseOf(body));
+  // What a walk says one step at a time does not make the page longer to read through, so the maximum leaves it out.
+  const read = words(proseOf(body.replace(/<Walk\b[\s\S]*?\]\}\s*\/>/g, ' ')));
   const parts = count(body, /<Part\b/g);
   const need = [
-    [n >= 2000 && n <= 3300, `words ${n}, want 2000 to 3000`],
+    [n >= 2000, `words ${n}, want at least 2000`],
+    [read <= 3300, `words outside walks ${read}, want at most 3300`],
     [parts >= 3 && parts <= 4, `parts ${parts}, want 3 or 4`],
     [count(body, /<(Figure|Walk)\b/g) >= 5, `figures ${count(body, /<(Figure|Walk)\b/g)}, want 5`],
-    [BEFORE_WALKS.has(slug) || body.split(/<Part\b/).slice(1).every((p) => /<(Lab|Walk)\b/.test(p.split('</Part>')[0])), 'every part needs a lab or a walk'],
+    [body.split(/<Part\b/).slice(1).every((p) => /<(Lab|Walk)\b/.test(p.split('</Part>')[0])), 'every part needs a lab or a walk'],
     [count(body, /<Lab\b/g) >= 1, 'no lab'],
     [count(body, /<Predict\b/g) >= parts, `predictions ${count(body, /<Predict\b/g)}, want one per part`],
     [count(body, /<Example\b/g) >= 2, 'fewer than 2 worked examples'],

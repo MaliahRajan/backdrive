@@ -75,12 +75,12 @@ Just before the middle, at **0.89 N·m**. (Once stopped level, holding takes 0.9
 Step through the lift and watch the two parts.
 
 <Walk n={3} src="choosing-motor/moment" caption="Gravity and acceleration torque at moments of the lift, and in the worst case." steps={[
-  { say: "Hanging: only acceleration costs torque.", alt: "Arm down, total 0.20." },
-  { say: "Gravity's share grows.", alt: "Arm rising, total 0.49." },
-  { say: "The total peaks before the middle.", alt: "Total 0.89." },
-  { say: "Slowing, gravity helps brake.", alt: "Acceleration negative, total 0.74." },
-  { say: "Holding takes gravity alone.", alt: "Level, total 0.98." },
-  { say: "Starting upwards from level, both add: size for this.", alt: "Level, total 1.18." },
+  { say: "Hanging straight down, gravity has no leverage. The motor only accelerates the weight: 0.20 N·m.", alt: "Arm hanging down; gravity 0.00, accelerating 0.20, total 0.20." },
+  { say: "As the arm swings out, gravity's share grows while the push to speed up stays the same.", alt: "Arm partly raised; gravity 0.30, total 0.49." },
+  { say: "The total peaks just before the middle, at 0.89 N·m.", alt: "Arm at about 45 degrees below level; total 0.89." },
+  { say: "Now the joint is slowing down, so the second part is negative and gravity does some of the braking.", alt: "Arm nearly level; gravity 0.94, accelerating minus 0.20, total 0.74." },
+  { say: "Holding level takes the full 0.98 N·m and no acceleration.", alt: "Arm level; total 0.98." },
+  { say: "Start a new move upwards from level and both parts are largest together: 1.18 N·m. This is the figure to size for.", alt: "Arm level with both torques positive; total 1.18." },
 ]} />
 
 But joints get reused. The next motion you write may start accelerating upward from level, where both parts are at their largest together. So size for that worst case: 0.981 + 0.196 = 1.18 N·m. It is a deliberate overestimate for this one lift, and an honest one for the joint.
@@ -110,10 +110,10 @@ For work that repeats, one number summarises the heating: the **root mean square
 The same three operations, drawn.
 
 <Walk n={4} src="choosing-motor/rms" caption="Square, average, square root." steps={[
-  { say: "1 N·m for 2 s, then rest.", alt: "A torque pulse." },
-  { say: "Square it.", alt: "Block of area 2." },
-  { say: "Average over 4 s: 0.5.", alt: "Line at 0.5." },
-  { say: "Root: 0.707 N·m, above the plain average.", alt: "RMS line above the average." },
+  { say: "The cycle: 1.0 N·m for 2 s, then nothing for 2 s.", alt: "Torque graph at 1.0 for two seconds and zero for two." },
+  { say: "Square the torque, because heat goes with current squared. The area is 1 × 2 = 2.", alt: "The squared torque shaded as a block of area 2." },
+  { say: "Spread that area over the whole 4 s: the average of the square is 0.5.", alt: "A dashed average line at 0.5 across the whole cycle." },
+  { say: "Take the square root: 0.707 N·m. This steady torque would heat the motor about as much, more than the plain average of 0.5 suggests.", alt: "RMS line at 0.707 above the plain average at 0.5." },
 ]} />
 
 <Predict q="The real cycle is: lift (0.8 s), hold level, lower (0.8 s), rest hanging (2 s). If the hold grows from 2 s to 60 s, what does the RMS torque approach?">
@@ -184,10 +184,10 @@ The first three include their gearbox. The maxon figures are for the **bare moto
 Put the servos and the geared maxon on the torque-speed chart one at a time.
 
 <Walk n={8} src="choosing-motor/screen" caption="A part passes on speed only if its line runs above the need." steps={[
-  { say: "The need is one point.", alt: "A dot on the chart." },
-  { say: "XL330: far below.", alt: "Low line under the dot." },
-  { say: "XL430: a higher stall, still below.", alt: "Steeper line under the dot." },
-  { say: "Geared maxon: above.", alt: "Line over the dot." },
+  { say: "The need is one point: 1.18 N·m while turning at 3.93 rad/s.", alt: "A single dot on an empty torque against speed chart." },
+  { say: "The XL330 line runs far below it: about 0.33 N·m is left at that speed.", alt: "A low falling line, with a gap up to the dot." },
+  { say: "The XL430 starts higher than 0.981 N·m, yet has only 0.48 N·m left at that speed.", alt: "A steeper line that passes below the dot." },
+  { say: "The geared maxon line starts near 27 N·m, far off the top of the chart, so it is drawn held at 3.2 with arrows. It is well above the dot, and its continuous torque of 2.14 N·m also clears 1.28.", alt: "A line held near the top of the chart with arrows pointing off it, above the dot." },
 ]} />
 
 Read the passes with care. The 27 N·m peak of the geared maxon is arithmetic from stall torque: your motor driver will limit the current, and the gearbox’s rating stops you, well before that. The AK80-9 passes everything with a great deal to spare, which is its own warning: you would be carrying 490 g and supplying 48 V for a job needing under 2 N·m.

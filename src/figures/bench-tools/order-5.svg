@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="26.0" text-anchor="middle">connect, power on and watch</text>
+<rect class="box" x="40" y="80" width="70" height="100" rx="8"/>
+<text x="75.0" y="134.0" text-anchor="middle">plug</text>
+<rect class="soft" x="440" y="80" width="90" height="100" rx="8"/>
+<text x="485.0" y="134.0" text-anchor="middle">board</text>
+<line class="line" x1="110.0" y1="102.0" x2="440.0" y2="102.0"/>
+<line class="line" x1="110.0" y1="158.0" x2="440.0" y2="158.0"/>
+<text class="dim" x="130.0" y="94.0" text-anchor="middle">+</text>
+<text class="dim" x="130.0" y="150.0" text-anchor="middle">−</text>
+<rect class="soft" x="190" y="56" width="200" height="34" rx="8"/>
+<text x="290.0" y="77.0" text-anchor="middle">12.0 V, 12 mA, CV</text>
+<text class="dim" x="320.0" y="214.0" text-anchor="middle">motor connected? first clamp it or lift the wheels clear;</text>
+<text class="dim" x="320.0" y="232.0" text-anchor="middle">keep fingers, hair and loose leads away</text>
+<text class="t-accent" x="320.0" y="258.0" text-anchor="middle">CC, a smell, smoke or a click: switch off</text>
+<text class="dim" x="75.0" y="200.0" text-anchor="middle">supply end</text>
+</svg>

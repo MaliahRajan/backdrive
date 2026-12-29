@@ -104,6 +104,16 @@ Kester's data sheet for one of its cored wires gives the tip temperatures most o
 
 Read this before you touch a real iron.
 
+First, step through the bench as it gets set up.
+
+<Walk n={4} src="soldering/setup" caption="Setting the bench up, one hazard at a time. The rest of this part explains each." steps={[
+  { say: 'Solder only with nothing connected: supply off and battery out. Never solder to a battery.', alt: 'A board on the bench with the battery kept apart from it.' },
+  { say: 'Heat: the iron goes in its stand whenever it leaves your hand, the work is clamped, and the surface will not burn.', alt: 'The iron added in its stand, and clamps holding the board.' },
+  { say: 'Fume: draw it away with an extractor close to the work, not a desk fan, and keep your head out of the column.', alt: 'An extractor close beside the joint and a head off to one side.' },
+  { say: 'Eyes: safety glasses on for soldering and for cutting.', alt: 'The head now wears safety glasses.' },
+  { say: 'Lead: no food or drink at the bench. Afterwards wash your hands and face and wipe the bench.', alt: 'A note added about washing and wiping.' },
+]} />
+
 **Burns and fire.** The tip is hot enough to burn skin at once and to set things alight. Hakko's manual says not to touch the metal near the tip, to keep anything that burns easily away, to warn people nearby, and to switch off and unplug when you are not using it. Put the iron in its stand every time it leaves your hand. If the iron falls, let it fall: do not grab for it. Then pick it up by the handle. Work on a surface that will not burn, with the cable where nobody can catch it. A joint and a lead stay hot after the iron has gone, so hold wires with clamps, not fingers.
 
 If you do burn yourself, the NHS says to cool the burn under cool running water for 20 minutes, starting as soon as you can, then cover it loosely with cling film. No butter, creams or oils. Get emergency help for a large or deep burn.
@@ -118,7 +128,7 @@ If you do burn yourself, the NHS says to cool the burn under cool running water 
 
 </Predict>
 
-<Figure n={4} src="soldering/fume" alt="Fume rising straight up from a joint. A head directly above it is marked no, a head to one side is marked yes, and an extractor sits close beside the joint." caption="Keep your face out of the fume, and put the extractor close." />
+<Figure n={5} src="soldering/fume" alt="Fume rising straight up from a joint. A head directly above it is marked no, a head to one side is marked yes, and an extractor sits close beside the joint." caption="Keep your face out of the fume, and put the extractor close." />
 
 Temperature matters here too. A hotter tip drives off flux faster and makes more fume, so use no more heat than the joint needs.
 
@@ -138,7 +148,7 @@ Temperature matters here too. A hotter tip drives off flux faster and makes more
 
 **Through-hole** parts have wire legs that pass through holes in the board. Before starting: glasses on, extraction running, power disconnected, iron in its stand and up to temperature. Push the part in, bend the legs slightly so it cannot fall out, and clamp the board.
 
-<Figure n={5} src="soldering/steps" alt="Four stages of a through-hole joint: the iron touching pad and lead, solder fed into the joint, the solder removed while the iron stays, and the iron removed leaving a cone of solder." caption="One joint, four moves. The solder always leaves before the iron." />
+<Figure n={6} src="soldering/steps" alt="Four stages of a through-hole joint: the iron touching pad and lead, solder fed into the joint, the solder removed while the iron stays, and the iron removed leaving a cone of solder." caption="One joint, four moves. The solder always leaves before the iron." />
 
 1. Wipe the tip and give it a touch of fresh solder.
 2. Rest the tip so that it touches **both** the pad and the lead.
@@ -147,6 +157,17 @@ Temperature matters here too. A hotter tip drives off flux faster and makes more
 5. Take the iron away, sliding up the lead.
 6. Keep everything still until the solder has frozen.
 7. Glasses on, hold the spare lead and cut it just above the solder.
+
+The same order of work, one step at a time.
+
+<Walk n={7} src="soldering/joint" caption="One through-hole joint, cut down the middle. The solder always leaves before the iron." steps={[
+  { say: 'Glasses on, extraction running, nothing powered. Wipe the tip, add a touch of fresh solder, then rest it on both pad and lead.', alt: 'An iron tip touching a copper pad and the wire leg through it.' },
+  { say: 'After a moment, feed the wire into the joint on the far side from the tip. It melts on the hot parts.', alt: 'Solder wire entering from the side opposite the iron, with a little solder round the lead.' },
+  { say: 'When the solder has flowed round the lead, take the wire away.', alt: 'A full sloping fillet with the solder wire moving away.' },
+  { say: 'Take the iron away, sliding up the lead.', alt: 'The iron moving up the lead, away from the joint.' },
+  { say: 'Keep everything still until the solder has frozen.', alt: 'The finished joint with both tools gone.' },
+  { say: 'Glasses on, hold the spare lead and cut it just above the solder.', alt: 'Cutters closing just above the joint while the spare lead is held.' },
+]} />
 
 <Predict q="You melt solder onto the tip first and then carry the blob to a cold joint. It looks covered. What is wrong with it?">
 
@@ -160,7 +181,7 @@ The flux in that blob starts to burn off on the tip before it reaches the metal 
 
 For a **lap splice**, the two ends lie side by side. NASA's wiring standard, written for flight hardware and a sound guide here, asks for both ends to be tinned first, an overlap of three to six wire diameters, no twisting together, no stray strands, and solder visibly joining them along the whole overlap with their outlines still showing. The sleeve should cover the joint and reach at least two diameters onto the insulation at each end.
 
-<Figure n={6} src="soldering/splice" alt="Two insulated wires with their bare ends overlapping by 3 to 6 millimetres, and a sleeve at least 13 millimetres long marked underneath." caption="A lap splice for a 1 mm wire. The program below computes the lengths." />
+<Figure n={8} src="soldering/splice" alt="Two insulated wires with their bare ends overlapping by 3 to 6 millimetres, and a sleeve at least 13 millimetres long marked underneath." caption="A lap splice for a 1 mm wire. The program below computes the lengths." />
 
 <Run file="soldering/03_splice.py" title="How much to strip and sleeve" />
 
@@ -180,7 +201,7 @@ One caution for robots. Solder creeps up between the strands and makes that leng
 
 Look at every joint, from the side as well as from above, under good light and with a magnifier if you have one.
 
-<Figure n={7} src="soldering/bad-joints" alt="Four joint profiles: a good one with hollow sloping sides, an unwetted ball, a starved joint with a small ring of solder, and a large dome that hides the lead and pad edge." caption="Shape tells you most of the story." />
+<Figure n={9} src="soldering/bad-joints" alt="Four joint profiles: a good one with hollow sloping sides, an unwetted ball, a starved joint with a small ring of solder, and a large dome that hides the lead and pad edge." caption="Shape tells you most of the story." />
 
 | What you see | Likely cause | What to do |
 | --- | --- | --- |
@@ -207,6 +228,16 @@ Lead-free joints tend to look less shiny than tin-lead ones even when they are s
 
 - A **solder sucker** is a spring-loaded pump. Melt the joint, put the nozzle close, and fire. It suits holes and big blobs.
 - **Solder wick** is flat braided copper that soaks up molten solder. Lay it on the joint, press the iron on the braid, then lift braid and iron **together**, or the braid freezes to the pad. It suits bridges and leftovers. The braid gets hot all along, so hold its reel.
+
+Here is the wick used on a bridge. Keep your glasses on, and hold the reel, not the braid.
+
+<Walk n={10} src="soldering/wick" caption="Clearing a bridge with wick. Keep your glasses on, and hold the reel, not the braid." steps={[
+  { say: 'Two pads that should be separate are joined by solder.', alt: 'A lump of solder spanning two copper pads.' },
+  { say: 'Lay the braid on the joint, holding its reel.', alt: 'A flat braid lying over the bridge, running to a reel.' },
+  { say: 'Press the iron on the braid, so heat reaches the solder through it.', alt: 'An iron tip pressing down on the braid.' },
+  { say: 'The molten solder soaks into the copper braid and leaves a thin coat on each pad.', alt: 'The braid is filled with solder and the two pads are no longer joined.' },
+  { say: 'Lift braid and iron together. If the iron leaves first, the braid freezes to the pad.', alt: 'Braid and iron both raised clear of two separate pads.' },
+]} />
 
 If old solder will not melt, add a little fresh solder: it improves the contact and brings new flux. Do not pull a part out while any of its legs is still frozen, because the pad comes with it.
 

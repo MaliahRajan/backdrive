@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="24.0" text-anchor="middle">a bridge joins two pads</text>
+<rect class="soft" x="110" y="200" width="420" height="30" rx="2"/>
+<rect class="box" x="200" y="188" width="80" height="12" rx="2"/>
+<text class="dim" x="240.0" y="250.0" text-anchor="middle">pad</text>
+<rect class="box" x="360" y="188" width="80" height="12" rx="2"/>
+<text class="dim" x="400.0" y="250.0" text-anchor="middle">pad</text>
+<path class="line" d="M202.0 188.0 L240.0 152.0 L320.0 176.0 L400.0 152.0 L438.0 188.0"/>
+<text class="t-accent" x="320.0" y="130.0" text-anchor="middle">solder bridge</text>
+</svg>

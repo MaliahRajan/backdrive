@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="60" y="120" width="200" height="110" rx="8"/>
+<text x="160.0" y="168.0" text-anchor="middle">12 V battery</text>
+<text class="dim" x="160.0" y="190.0" text-anchor="middle">0.1 Ω inside</text>
+<rect class="box" x="83" y="100" width="24" height="20" rx="2"/>
+<text x="95.0" y="140.0" text-anchor="middle">+</text>
+<rect class="box" x="213" y="100" width="24" height="20" rx="2"/>
+<text x="225.0" y="140.0" text-anchor="middle">−</text>
+<text class="dim" x="320.0" y="40.0" text-anchor="middle">nothing joins the terminals: no current flows</text>
+</svg>

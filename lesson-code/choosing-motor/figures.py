@@ -146,7 +146,10 @@ for i in range(4):
             p.line(p.X(n["speed"]), p.Y(n["peak"]), p.X(n["speed"]), p.Y(max(there, 0)), "second dash")
             text = f"{name}: only {there:.2f} N·m at that speed" if there > 0 else f"{name}: cannot turn that fast"
         else:
-            text = f"{name}: passes (line cut off)"
+            text = f"{name}: passes"
+            for x in (1.0, 10.5):
+                p.arrow(p.X(x), p.Y(3.2), p.X(x), p.Y(3.75), "accent")
+            p.label(1.4, 3.5, f"really starts near {peak:.0f} N·m, off the chart", "t-accent")
         p.label(4.4, 2.4, text, "t-accent")
         p.label(4.4, 2.05, f"continuous {cont:.2f}, needed {screen.CONT:.2f} N·m", "dim")
     p.save(f"choosing-motor/screen-{i + 1}")

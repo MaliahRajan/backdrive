@@ -77,10 +77,10 @@ The adapter turns your computer's USB port into the half-duplex signal. ROBOTIS 
 Step through one question on the shared wire.
 
 <Walk n={2} src="dynamixel/talk" caption="Every servo hears every message; only the one named should answer." steps={[
-  { say: "A question for ID 2 reaches both.", alt: "Message along the wire." },
-  { say: "ID 1 stays silent.", alt: "No reply from ID 1." },
-  { say: "ID 2 answers.", alt: "Arrow back from ID 2." },
-  { say: "Two servos with ID 1 would answer together and collide.", alt: "Two replies at once." },
+  { say: "The computer asks for the position of ID 2. There is one data wire, so both servos hear it.", alt: "A message travelling along the data wire past servo ID 1 and servo ID 2." },
+  { say: "ID 1 sees that the number is not its own and stays silent.", alt: "Servo ID 1 not replying." },
+  { say: "ID 2 answers on the same wire, while everyone else listens.", alt: "An arrow from servo ID 2 back to the adapter." },
+  { say: "Had both kept the factory ID 1, both would answer a message to ID 1 together, and the bytes would be garbled.", alt: "Two servos both labelled ID 1 sending arrows back at once." },
 ]} />
 
 How strong is it? At 5 V the manual gives a **stall torque** of 0.52 N·m and a **no-load speed** of 103 revolutions per minute (rpm). Stall torque is the push when the output is held still and the motor is giving everything, drawing 1.47 A. No-load speed is how fast it turns with nothing attached. You never get both at once.
@@ -188,11 +188,11 @@ The servo **refuses** and replies with an access error, number 7. Turning torque
 The figure runs those writes against the pretend servo used later in this lesson.
 
 <Walk n={6} src="dynamixel/lock" caption="Torque enable at address 64 locks the settings below it." steps={[
-  { say: "Torque off: the mode can change.", alt: "Mode 1, error 0." },
-  { say: "Torque on locks the EEPROM.", alt: "EEPROM locked." },
-  { say: "A mode write is refused.", alt: "Error 7, mode still 1." },
-  { say: "Torque off again.", alt: "EEPROM open." },
-  { say: "Now the write works.", alt: "Mode 3, error 0." },
+  { say: "Torque is off, as at power-on. Writing 1 to address 11 selects velocity control, and the servo accepts it.", alt: "Operating mode changes to 1 while torque enable is 0; the reply is error 0." },
+  { say: "Write 1 to address 64. Torque is on and the EEPROM area is now locked.", alt: "Torque enable becomes 1 and the EEPROM box reads locked." },
+  { say: "Try to set position control again. The servo refuses with error 7, and the mode stays 1.", alt: "A write to address 11 answered with error 7, access; mode still 1." },
+  { say: "Turn torque off first.", alt: "Torque enable back to 0 and EEPROM open." },
+  { say: "The same write now succeeds: the mode is 3.", alt: "Operating mode changes to 3 with error 0." },
 ]} />
 
 The **operating mode** decides which goal the servo follows. Position control (3) moves to an angle within one turn. Velocity control (1) spins at a speed, like a wheel. Extended position control (4) counts many turns. Other modes control current, position with a current limit, or drive voltage. This lesson stays in mode 3.
@@ -251,17 +251,17 @@ The program rehearses this against a pretend servo. It is a stand-in written for
 
 <Run file="dynamixel/04_first_move.py" title="The first move, rehearsed" />
 
+The last line shows a goal of 5000 being refused. The position limits at addresses 48 and 52 are a guard you can tighten. Set them, with torque off, to the range your joint can physically reach.
+
 The figure steps through that rehearsal.
 
 <Walk n={10} src="dynamixel/first" caption="A first move of 30 degrees: slow, weak, and starting from where the joint is." steps={[
-  { say: "Torque off: set slow speed and low PWM.", alt: "Joint at 1000." },
-  { say: "Torque on, goal set to where it is.", alt: "Goal and joint together." },
-  { say: "New goal; the joint travels.", alt: "Joint part way at 1155." },
-  { say: "It arrives.", alt: "Joint at 1341." },
-  { say: "Torque off, even after errors.", alt: "Torque off at 1341." },
+  { say: "Secure the servo and take everything off the horn. Ping it and check it is in position mode (3). Then, with torque off, set profile velocity 33 (about 45 degrees per second) and goal PWM 300.", alt: "A joint at tick 1000 with torque off." },
+  { say: "Torque on, then read the position, 1000, and write it as the goal. The joint is asked to stay where it is.", alt: "Goal and present position both at 1000 with torque on." },
+  { say: "Write the new goal, 1341. The joint travels at the limited speed; after 0.3 s it is at 1155.", alt: "Goal at 1341 and the joint part of the way there at 1155." },
+  { say: "It arrives after 0.7 s. A real program also gives up after a timeout.", alt: "The joint at the goal, 1341." },
+  { say: "Torque off, in a finally block so that it happens even after an error. A loaded joint will drop when torque goes off.", alt: "The joint at 1341 with torque off." },
 ]} />
-
-The last line shows a goal of 5000 being refused. The position limits at addresses 48 and 52 are a guard you can tighten. Set them, with torque off, to the range your joint can physically reach.
 
 What if the servo stops obeying? It can **shut itself down** after an overload, overheating, a bad input voltage or an electrical fault. Torque switches off and the LED blinks. Read Hardware Error Status at address 70 to find out why, fix the cause (after overheating, let it cool first; a loaded joint can drop), then send a **reboot** instruction or cycle the power. Writing 1 to torque enable alone will not recover it.
 

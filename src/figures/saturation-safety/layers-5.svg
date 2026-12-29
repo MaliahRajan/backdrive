@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="8" y="24" width="108" height="56" rx="8"/>
+<text x="62.0" y="52.0" text-anchor="middle">command</text>
+<text class="dim" x="62.0" y="69.0" text-anchor="middle">in</text>
+<text x="62.0" y="112.0" text-anchor="middle">300 deg</text>
+<rect class="box" x="136" y="24" width="108" height="56" rx="8"/>
+<text x="190.0" y="52.0" text-anchor="middle">check</text>
+<text class="dim" x="190.0" y="69.0" text-anchor="middle">finite?</text>
+<line class="line" x1="117.0" y1="52.0" x2="135.0" y2="52.0"/>
+<path class="line" d="M130.6 54.4 L135.0 52.0 L130.6 49.6"/>
+<text x="190.0" y="112.0" text-anchor="middle">passes</text>
+<rect class="box" x="264" y="24" width="108" height="56" rx="8"/>
+<text x="318.0" y="52.0" text-anchor="middle">clamp</text>
+<text class="dim" x="318.0" y="69.0" text-anchor="middle">target range</text>
+<line class="line" x1="245.0" y1="52.0" x2="263.0" y2="52.0"/>
+<path class="line" d="M258.6 54.4 L263.0 52.0 L258.6 49.6"/>
+<text x="318.0" y="112.0" text-anchor="middle">90 deg</text>
+<rect class="box" x="392" y="24" width="108" height="56" rx="8"/>
+<text x="446.0" y="52.0" text-anchor="middle">control</text>
+<text class="dim" x="446.0" y="69.0" text-anchor="middle">Kp × error</text>
+<line class="line" x1="373.0" y1="52.0" x2="391.0" y2="52.0"/>
+<path class="line" d="M386.6 54.4 L391.0 52.0 L386.6 49.6"/>
+<text x="446.0" y="112.0" text-anchor="middle">7.85 N·m</text>
+<rect class="soft" x="520" y="24" width="108" height="56" rx="8"/>
+<text x="574.0" y="52.0" text-anchor="middle">clamp</text>
+<text class="dim" x="574.0" y="69.0" text-anchor="middle">torque limit</text>
+<line class="line" x1="501.0" y1="52.0" x2="519.0" y2="52.0"/>
+<path class="line" d="M514.6 54.4 L519.0 52.0 L514.6 49.6"/>
+<text class="t-accent" x="574.0" y="112.0" text-anchor="middle">2.00 N·m</text>
+<text class="dim" x="320.0" y="148.0" text-anchor="middle">the value leaving each stage</text>
+</svg>

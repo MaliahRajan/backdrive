@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="220.0" cy="160.0" r="90"/>
+<line class="line dash" x1="220.0" y1="88.0" x2="220.0" y2="232.0"/>
+<line class="accent" x1="220.0" y1="68.0" x2="220.0" y2="16.0"/>
+<path class="accent" d="M223.8 23.0 L220.0 16.0 L216.2 23.0"/>
+<circle class="soft" cx="220.0" cy="88.0" r="18"/>
+<circle class="fill-ink" cx="220.0" cy="88.0" r="4"/>
+<text x="250.0" y="93.0" text-anchor="middle">p</text>
+<line class="accent" x1="220.0" y1="252.0" x2="220.0" y2="304.0"/>
+<path class="accent" d="M216.2 297.0 L220.0 304.0 L223.8 297.0"/>
+<circle class="soft" cx="220.0" cy="232.0" r="18"/>
+<line class="line" x1="213.0" y1="225.0" x2="227.0" y2="239.0"/>
+<line class="line" x1="227.0" y1="225.0" x2="213.0" y2="239.0"/>
+<text x="250.0" y="237.0" text-anchor="middle">q</text>
+<circle class="fill-ink" cx="220.0" cy="160.0" r="6"/>
+<text x="400.0" y="100.0" text-anchor="start">turned 90° from the start</text>
+<text class="t-accent" x="400.0" y="130.0" text-anchor="start">torque 0.0 mN·m</text>
+<text class="dim" x="400.0" y="152.0" text-anchor="start">no turning</text>
+<text class="dim" x="400.0" y="196.0" text-anchor="start">current 0.5 A</text>
+<text class="dim" x="400.0" y="216.0" text-anchor="start">as at the start</text>
+<text class="dim" x="20.0" y="332.0" text-anchor="start">magnet poles: N to the left, S to the right (not drawn)</text>
+</svg>

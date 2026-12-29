@@ -164,14 +164,14 @@ Switch feedback back on and the picture changes completely.
 
 <Run file="feedforward/03_model_error.py" title="A model that is wrong" />
 
+With feedback, the same 10% mistake costs about 1.1 degrees instead of 24. Read the last row of the table too: a controller that believes the mass is zero has lost its gravity and inertia terms and ends where plain feedback does, 11 degrees off.
+
 <Walk n={7} src="feedforward/short" caption="A controller that believes 0.45 kg, when the mass is 0.5 kg." steps={[
   { say: 'The model is 10% light. Near level it supplies 0.883 N·m where 0.981 N·m is needed.', alt: 'The planned angle, rising from minus 90 to 0 degrees, with the missing torque of 0.098 N·m noted.' },
   { say: 'With no feedback, nothing notices the shortfall. The arm drops away from the plan and ends far below level.', alt: 'A second curve leaves the plan and ends about 24 degrees below it.' },
   { say: 'With feedback, any gap between plan and arm asks for more torque. The arm stays close to the plan.', alt: 'A third curve follows the plan closely and ends 1.1 degrees below it.' },
-  { say: 'It cannot reach zero error: feedback must go on supplying the missing torque, and it needs an error to do so.', alt: 'The same curves with the sum 0.098 divided by Kp 5 giving 1.1 degrees.' },
+  { say: 'It cannot reach zero error: feedback must go on supplying the missing torque, and it needs an error to do so.', alt: 'The same curves with 0.098 divided by Kp 5 giving 1.1 degrees.' },
 ]} />
-
-With feedback, the same 10% mistake costs about 1.1 degrees instead of 26. Read the last row of the table too: a controller that believes the mass is zero has lost its gravity and inertia terms and ends where plain feedback does, 11 degrees off.
 
 <Figure n={8} src="feedforward/mass" alt="Final error against the mass the controller believes: zero at the true mass of 0.5 kg, rising in a V shape to about 11 degrees at 0 kg and at 1 kg." caption="Too heavy a guess is as bad as too light: the arm then settles above level instead of below." />
 

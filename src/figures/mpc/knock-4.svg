@@ -1,0 +1,42 @@
+<svg viewBox="0 0 640 350" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="238.9" x2="624.0" y2="238.9"/>
+<text class="dim" x="48.0" y="242.9" text-anchor="end">0.5</text>
+<line class="axis" x1="56.0" y1="201.7" x2="624.0" y2="201.7"/>
+<text class="dim" x="48.0" y="205.7" text-anchor="end">1</text>
+<line class="axis" x1="56.0" y1="164.6" x2="624.0" y2="164.6"/>
+<text class="dim" x="48.0" y="168.6" text-anchor="end">1.5</text>
+<line class="axis" x1="56.0" y1="127.4" x2="624.0" y2="127.4"/>
+<text class="dim" x="48.0" y="131.4" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="90.3" x2="624.0" y2="90.3"/>
+<text class="dim" x="48.0" y="94.3" text-anchor="end">2.5</text>
+<line class="axis" x1="56.0" y1="53.1" x2="624.0" y2="53.1"/>
+<text class="dim" x="48.0" y="57.1" text-anchor="end">3</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">3.5</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="169.6" y="294.0" text-anchor="middle">1</text>
+<text class="dim" x="283.2" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="396.8" y="294.0" text-anchor="middle">3</text>
+<text class="dim" x="510.4" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">5</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">periods of 20 ms after the knock</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">speed (rad/s)</text>
+<line class="line dash" x1="56.0" y1="127.4" x2="624.0" y2="127.4"/>
+<text class="dim" x="67.4" y="140.8" text-anchor="start">limit 2 rad/s</text>
+<path class="accent" d="M56.0 53.1 L169.6 78.5 L283.2 102.6 L396.8 125.6 L510.4 147.4"/>
+<circle class="fill-ink" cx="56.0" cy="53.1" r="5"/>
+<text class="t-accent" x="65.1" y="42.7" text-anchor="start">3.00</text>
+<circle class="fill-ink" cx="169.6" cy="78.5" r="5"/>
+<text class="t-accent" x="178.7" y="68.1" text-anchor="start">2.66</text>
+<circle class="fill-ink" cx="283.2" cy="102.6" r="5"/>
+<text class="t-accent" x="292.3" y="92.2" text-anchor="start">2.33</text>
+<circle class="fill-ink" cx="396.8" cy="125.6" r="5"/>
+<text class="t-accent" x="405.9" y="115.2" text-anchor="start">2.02</text>
+<circle class="fill-accent" cx="510.4" cy="147.4" r="5"/>
+<text class="t-accent" x="519.5" y="137.0" text-anchor="start">1.73</text>
+<text class="dim" x="348.0" y="342.0" text-anchor="middle">limit made soft: the excess is priced, and full braking is a valid plan</text>
+</svg>

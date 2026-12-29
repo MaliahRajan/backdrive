@@ -65,6 +65,16 @@ Position needs a limit too. A real joint cannot turn for ever: there are cables,
 
 Look again at that answer. The torque clamp alone would also have produced 2 N·m. The difference is where the arm is heading: to 90°, or on towards 300°. **A torque limit bounds how hard the motor pushes, not where the joint goes.**
 
+Step through the mistyped target.
+
+<Walk n={2} src="saturation-safety/layers" caption="The mistyped target passing through the layers." steps={[
+  { say: 'A command arrives: go to 300°. You meant 30°.', alt: 'A row of five stages with 300 degrees under the first.' },
+  { say: 'First check that it is a number at all. 300 is finite, so it passes. A check cannot know what you meant.', alt: 'The finite check is lit and says passes.' },
+  { say: 'The joint may only be sent to between −90° and 90°, so the target becomes 90°.', alt: 'The range clamp is lit with 90 degrees under it.' },
+  { say: 'The controller multiplies the error by Kp and asks for 7.85 N·m.', alt: 'The controller stage is lit with 7.85 N·m under it.' },
+  { say: 'The torque clamp lets 2.00 N·m through to the motor. It still drives towards 90°, not the 30° you meant: these layers bound the request, they cannot know it.', alt: 'The torque clamp is lit with 2.00 N·m under it.' },
+]} />
+
 <Predict q="A sensor fault makes the target read nan, which means not a number. The code is max(-2, min(2, torque)). What torque do you expect the clamp to produce: zero, nan, or something else?">
 
 In Python it produces **+2 N·m, full torque**. Every `<` or `>` comparison with nan is false, so `min(2, nan)` keeps the 2. Other languages and libraries treat nan differently, but none of them turns it into a sensible torque for you.
@@ -107,7 +117,7 @@ That line only counts upwards, which is enough for this experiment. A two-way ve
 
 <Run file="saturation-safety/02_ramp.py" title="The same move, three ways" />
 
-<Figure n={2} src="saturation-safety/ramp" alt="Angle against time towards 90 degrees. With a jumping target the arm swings to about 143 degrees and oscillates widely; with a target ramped at 60 degrees per second it follows closely and barely passes 90." caption="One controller and one goal. Ramping the target cuts the overshoot and the speed together." />
+<Figure n={3} src="saturation-safety/ramp" alt="Angle against time towards 90 degrees. With a jumping target the arm swings to about 143 degrees and oscillates widely; with a target ramped at 60 degrees per second it follows closely and barely passes 90." caption="One controller and one goal. Ramping the target cuts the overshoot and the speed together." />
 
 With the ramp at 60° per second the peak is 93.4° and the largest torque 0.34 N·m, well under the limit. The joint is slower, and that is the trade: you pay in seconds to get small speeds and small forces.
 
@@ -121,11 +131,20 @@ stopping distance = speed × delay + speed² / (2 × deceleration)
 
 <Example k="2.1" title="Room needed to stop" problem="The joint moves at 5 rad/s. It brakes at 100 rad/s² after a delay of 20 ms. How far does it travel before stopping?" steps={[{ do: 'Distance covered during the delay', math: '5 × 0.02 = 0.10 rad' }, { do: 'Distance covered while braking', math: '5² / (2 × 100) = 0.125 rad' }, { do: 'Add them', math: '0.10 + 0.125 = 0.225 rad' }, { do: 'Convert to degrees', math: '0.225 × 180 / π = 12.9°', why: 'Friction was ignored. It helps braking, so the real distance is a little shorter.' }]} answer="About 12.9°, before any safety margin." />
 
+The steps below draw that stop as it happens.
+
+<Walk n={4} src="saturation-safety/stopping" caption="Example 2.1: what happens between a fault and standing still." steps={[
+  { say: 'The joint moves at 5 rad/s when something goes wrong.', alt: 'A dot at a speed of 5 rad/s and zero distance travelled.' },
+  { say: 'For 20 ms nothing brakes yet. At full speed the joint covers 0.100 rad.', alt: 'A flat line at 5 rad/s running to about 5.7 degrees.' },
+  { say: 'Then full torque brakes it. The speed falls to zero over another 0.125 rad.', alt: 'The line bends down to zero speed.' },
+  { say: 'With no gravity working against the brake, that is 12.9°, before any margin. An arm moving down brakes more weakly and needs about 20°, plus margin.', alt: 'A dashed line marks the stopping point at 12.9 degrees.' },
+]} />
+
 Turn the formula around and it gives the fastest speed you may have with a certain amount of room left. That curve is a **speed limit that depends on position**.
 
 <Run file="saturation-safety/03_brake.py" title="Stopping distance and safe speed" />
 
-<Figure n={3} src="saturation-safety/safe-speed" alt="Allowed speed against room left before the end stop. It rises steeply from zero and then flattens: 1.3 radians per second at 2 degrees, 4.2 at 10 degrees and 10.7 at 45 degrees." caption="The speed you can still stop from. It goes to zero at the stop." />
+<Figure n={5} src="saturation-safety/safe-speed" alt="Allowed speed against room left before the end stop. It rises steeply from zero and then flattens: 1.3 radians per second at 2 degrees, 4.2 at 10 degrees and 10.7 at 45 degrees." caption="The speed you can still stop from. It goes to zero at the stop." />
 
 The formula is an approximation. It assumes full braking torque is available and there is no gravity. An arm being lowered must use part of its torque just to carry the weight, so it brakes more weakly. Work out the deceleration for the worst direction and leave a margin on top. For this arm moving down, braking is only about 51 rad/s², half the figure used above, so the safe speeds printed by the program are too high for that direction.
 
@@ -162,7 +181,7 @@ The watchdog must live on the far side of the thing that can fail. A check insid
 
 <Run file="saturation-safety/04_watchdog.py" title="Cable out, four watchdog settings" />
 
-<Figure n={4} src="saturation-safety/watchdog" alt="Angle against time. The cable is pulled at 0.2 seconds. Without a watchdog the angle keeps climbing steeply; with a 100 millisecond watchdog the joint stops soon after." caption="The same fault with and without a watchdog. Here a trip switches to damping, a push against whatever speed the joint has." />
+<Figure n={6} src="saturation-safety/watchdog" alt="Angle against time. The cable is pulled at 0.2 seconds. Without a watchdog the angle keeps climbing steeply; with a 100 millisecond watchdog the joint stops soon after." caption="The same fault with and without a watchdog. Here a trip switches to damping, a push against whatever speed the joint has." />
 
 A shorter timeout means less travel, but one shorter than the normal gap between messages trips during healthy operation. Ordinary computers are sometimes late.
 
@@ -178,7 +197,7 @@ Once the watchdog trips, what should the joint do? The chosen answer is the **fa
 
 <Run file="saturation-safety/05_failsafe.py" title="A level arm enters a stopped state" />
 
-<Figure n={5} src="saturation-safety/failsafe" alt="Angle of a level arm over one second. With torque off it falls quickly and swings; with damping it sinks slowly; with holding it stays a few degrees below level." caption="Three stopped states for one raised arm. Which is safest depends on what is under it and around it." />
+<Figure n={7} src="saturation-safety/failsafe" alt="Angle of a level arm over one second. With torque off it falls quickly and swings; with damping it sinks slowly; with holding it stays a few degrees below level." caption="Three stopped states for one raised arm. Which is safest depends on what is under it and around it." />
 
 With torque off the arm falls, reaching 430° per second. With **damping** it sinks slowly. **Holding** keeps it nearly still. Both holding and this kind of damping need working power, a working speed or position sensor and a working processor, because the torque is computed. If one of those has failed, neither may be available. A mechanical brake holds a weight with no power. A motor that keeps pushing against a trapped hand is also worse than one that lets go.
 
@@ -220,9 +239,20 @@ The middle column is a short form of the manual's wording; the last column is ou
 
 <Term name="Latch">A condition that stays set after its cause has gone, until someone clears it on purpose.</Term>
 
-<Figure n={6} src="saturation-safety/latch" alt="A three state diagram. A button press, bad data or a timeout leads to STOPPED. With the cause gone, pressing and releasing reset leads from STOPPED to READY. A separate start command leads from READY to RUN." caption="Getting into STOPPED is easy and automatic. Getting out needs the cause gone and two deliberate actions." />
+<Figure n={8} src="saturation-safety/latch" alt="A three state diagram. A button press, bad data or a timeout leads to STOPPED. With the cause gone, pressing and releasing reset leads from STOPPED to READY. A separate start command leads from READY to RUN." caption="Getting into STOPPED is easy and automatic. Getting out needs the cause gone and two deliberate actions." />
 
 <Run file="saturation-safety/06_latch.py" title="A stop that stays stopped" />
+
+Step through the latch one input at a time.
+
+<Walk n={9} src="saturation-safety/states" caption="The latch, a software model and not an emergency stop." steps={[
+  { say: 'Power comes on. The program starts in STOPPED, whatever the buttons say.', alt: 'Three states, STOPPED, READY and RUN, with STOPPED lit.' },
+  { say: 'With the button up and the data good, reset is pressed and let go. The machine is READY, but still not moving.', alt: 'READY is lit.' },
+  { say: 'A separate start command moves it to RUN, and torque is allowed.', alt: 'RUN is lit.' },
+  { say: 'The button is pushed. From RUN it drops straight back to STOPPED.', alt: 'STOPPED is lit, with an arrow back from RUN.' },
+  { say: 'The button is released. It stays STOPPED: removing the cause is not permission to move.', alt: 'STOPPED is still lit.' },
+  { say: 'With the button up and the data good, only a deliberate reset, let go again, brings it back to READY. It still waits for start.', alt: 'READY is lit again.' },
+]} />
 
 The program starts stopped. Reset acts when it is let go, so a stuck button cannot restart the machine, and a separate start makes it run. On start, take the measured angle as the target.
 

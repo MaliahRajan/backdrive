@@ -2,7 +2,7 @@
 <rect class="box" x="12" y="60" width="110" height="56" rx="8"/>
 <text x="67.0" y="88.0" text-anchor="middle">computer</text>
 <text class="dim" x="67.0" y="105.0" text-anchor="middle">your script</text>
-<rect class="box" x="170" y="60" width="110" height="56" rx="8"/>
+<rect class="box" x="158" y="60" width="134" height="56" rx="8"/>
 <text x="225.0" y="88.0" text-anchor="middle">adapter</text>
 <text class="dim" x="225.0" y="105.0" text-anchor="middle">USB to data wire</text>
 <rect class="soft" x="340" y="60" width="110" height="56" rx="8"/>
@@ -11,11 +11,11 @@
 <rect class="soft" x="510" y="60" width="110" height="56" rx="8"/>
 <text x="565.0" y="88.0" text-anchor="middle">servo</text>
 <text class="dim" x="565.0" y="105.0" text-anchor="middle">ID 2</text>
-<line class="line" x1="122.0" y1="88.0" x2="170.0" y2="88.0"/>
-<path class="line" d="M163.0 91.8 L170.0 88.0 L163.0 84.2"/>
-<line class="accent" x1="280.0" y1="88.0" x2="340.0" y2="88.0"/>
+<line class="line" x1="122.0" y1="88.0" x2="158.0" y2="88.0"/>
+<path class="line" d="M151.0 91.8 L158.0 88.0 L151.0 84.2"/>
+<line class="accent" x1="292.0" y1="88.0" x2="340.0" y2="88.0"/>
 <line class="accent" x1="450.0" y1="88.0" x2="510.0" y2="88.0"/>
-<text class="dim" x="310.0" y="76.0" text-anchor="middle">data</text>
+<text class="dim" x="316.0" y="76.0" text-anchor="middle">data</text>
 <text class="dim" x="480.0" y="76.0" text-anchor="middle">data</text>
 <rect class="box" x="170" y="160" width="110" height="44" rx="8"/>
 <text x="225.0" y="186.0" text-anchor="middle">power supply</text>

@@ -93,3 +93,111 @@ for estimate, cls in [(False, "second"), (True, "accent")]:
     d.series([q for q in timed(real.loaded(estimate)[0]) if 0.8 <= q[0] <= 2 and q[1] >= 0.9], cls)
 d.label(1.2, 0.975, "no estimate: stays short", "t-second"); d.label(1.2, 1.015, "load estimated")
 d.save("mpc/load")
+
+
+# Step-through 1: plan, send one torque, plan again.
+def replan(name, k_now, x, sent, words, planned=True):
+    """Angle so far and the plan made at step k_now, with the planned torques underneath."""
+    f = Plot((0, 1.0), (0, 1.2), "", "angle (rad)", h=250, xticks=5, yticks=4)
+    f.h = 390
+    f.hline(1.0)
+    f.series(sent, "accent")
+    u = planner.solve(x)[0]
+    ahead = [(k_now * T, x[0] + 1)] + timed(m.predict(x, u)[:, 0] + 1, k_now * T)
+    if planned:
+        f.series(ahead, "second dash")
+    f.circle(f.X(k_now * T), f.Y(x[0] + 1), 5, "fill-accent")
+    mid = 320
+    f.line(f.l, mid, f.r, mid, "axis")
+    f.text(f.l - 8, mid + 4, "0", "dim", "end")
+    f.text(f.l - 8, mid - 36, "0.2", "dim", "end"); f.text(f.l - 8, mid + 44, "−0.2", "dim", "end")
+    f.text(f.l + 6, 268, "planned torques (N·m)", "dim", "start")
+    if planned:
+        for i, v in enumerate(u):
+            left = f.X((k_now + i) * T)
+            height = abs(v) / 0.2 * 40
+            f.rect(round(left + 1, 1), round(mid - height if v > 0 else mid, 1), 9, round(height, 1),
+                   "fill-accent" if i == 0 else "soft", 0)
+    f.text(348, 383, words, "dim")
+    f.save(f"mpc/replan-{name}")
+    return u
+
+
+x0 = m.START.copy()
+u0 = replan("1", 0, x0, [(0, 0.0)], "measured at 0 s: 1 rad short, at rest")
+x1 = m.A @ x0 + m.B * u0[0]
+replan("2", 1, x1, [(0, 0.0), (T, x1[0] + 1)], "0.02 s later: measure again, plan 25 torques again")
+x, sent = m.START.copy(), [(0, 0.0)]
+for k in range(12):
+    x = m.A @ x + m.B * planner.solve(x)[0][0]
+    sent.append(((k + 1) * T, x[0] + 1))
+replan("3", 12, x, sent, f"at {12 * T:.2f} s the joint is moving at {x[1]:.2f} rad/s")
+knocked = x + np.array([0.0, -2.0])
+replan("4", 12, knocked, sent, f"knocked: speed drops to {knocked[1]:.2f} rad/s, and the next plan starts there")
+x = knocked
+for k in range(12, 40):
+    x = m.A @ x + m.B * planner.solve(x)[0][0]
+    sent.append(((k + 1) * T, x[0] + 1))
+    if k == 23:
+        replan("5", 24, x, list(sent), "twelve plans later, following the joint as it really moves")
+
+
+# Step-through 2: when each controller starts to brake.
+def brake_time(rows):
+    return next(t - T for t, _, _, v in rows if v < 0)
+
+
+def race(name, upto, words, speed_limit=False):
+    f = Plot((0, 1.2), (0, 3 if speed_limit else 1.2), "", "speed (rad/s)" if speed_limit else "angle (rad)",
+             h=240, xticks=6, yticks=3 if speed_limit else 4)
+    f.h = 390
+    f.hline(2.0 if speed_limit else 1.0)
+    column = 2 if speed_limit else 1
+    pair = [(mpc, "second"), (slow, "accent")] if speed_limit else [(clip, "second"), (mpc, "accent")]
+    mid = 310
+    f.line(f.l, mid, f.r, mid, "axis")
+    f.text(f.l - 8, mid + 4, "0", "dim", "end")
+    f.text(f.l - 8, mid - 36, "0.2", "dim", "end"); f.text(f.l - 8, mid + 44, "−0.2", "dim", "end")
+    f.text(f.l + 6, 258, "torque (N·m)", "dim", "start")
+    for rows, cls in pair:
+        f.series([(0, 0)] + [(row[0], row[column]) for row in rows if row[0] <= upto + 1e-9], cls)
+        f.path([(f.X(a), mid - v / 0.2 * 40) for t, _, _, v in rows if t <= upto + 1e-9 for a in (t - T, t)], cls)
+    keys = ("MPC, no speed limit", "MPC, 2 rad/s limit") if speed_limit else ("clipped LQR", "MPC")
+    colours = ("t-second", "t-accent")
+    for i, (key, c) in enumerate(zip(keys, colours)):
+        f.text(f.l + 12, 58 + 17 * i - (14 if speed_limit else 0), key, c, "start")
+    f.text(348, 383, words, "dim")
+    f.save(f"mpc/race-{name}")
+
+
+b_mpc, b_lqr = brake_time(mpc), brake_time(clip)
+race("1", min(b_mpc, b_lqr), "both push with all the motor has")
+race("2", b_mpc + T, f"MPC starts braking at {b_mpc:.2f} s; clipped LQR is still pushing")
+race("3", b_lqr + T, f"clipped LQR starts braking at {b_lqr:.2f} s")
+race("4", 1.2, f"overshoot: clipped LQR {loop.measures(clip)[0]:.1f}%, MPC {loop.measures(mpc)[0]:.1f}%")
+race("5", 1.2, "a speed limit added to the plan: the torque eases off to hold 2 rad/s", True)
+
+
+# Step-through 3: a knock that no plan can satisfy.
+speeds = [3.0]
+while speeds[-1] > 2.0:
+    speeds.append(m.A[1, 1] * speeds[-1] - m.B[1] * 0.2)
+
+
+def knock(name, shown, words, allowed=False):
+    f = Plot((0, 5), (0, 3.5), "periods of 20 ms after the knock", "speed (rad/s)", xticks=5, yticks=7)
+    f.h = 350
+    f.hline(2.0)
+    f.label(0.1, 1.82, "limit 2 rad/s", "dim")
+    f.series(list(enumerate(speeds[:shown])), "accent")
+    for k, s in enumerate(speeds[:shown]):
+        f.circle(f.X(k), f.Y(s), 5, "fill-ink" if s > 2 else "fill-accent")
+        f.label(k + 0.08, s + 0.14, f"{s:.2f}")
+    f.text(348, 342, words, "dim")
+    f.save(f"mpc/knock-{name}")
+
+
+knock("1", 1, "the knock leaves the joint at 3 rad/s")
+knock("2", 2, "the hardest braking the motor has still ends above the limit")
+knock("3", 2, "every plan breaks the limit at its first step: infeasible")
+knock("4", len(speeds), "limit made soft: the excess is priced, and full braking is a valid plan")

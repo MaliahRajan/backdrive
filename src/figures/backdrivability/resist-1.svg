@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="24.0" text-anchor="start">creeping: friction</text>
+<text class="dim" x="20.0" y="62.0" text-anchor="start">wide motor, 6:1</text>
+<rect class="soft" x="20" y="70" width="13.2" height="26" rx="0"/>
+<text x="41.2" y="88.0" text-anchor="start">0.16 N·m</text>
+<text class="dim" x="20.0" y="128.0" text-anchor="start">small motor, 200:1</text>
+<rect class="soft" x="20" y="136" width="37.8" height="26" rx="0"/>
+<text x="65.8" y="154.0" text-anchor="start">0.45 N·m</text>
+<rect class="soft" x="20" y="196" width="16" height="16" rx="2"/>
+<text class="dim" x="44.0" y="208.0" text-anchor="start">friction</text>
+<rect class="box" x="150" y="196" width="16" height="16" rx="2"/>
+<text class="dim" x="174.0" y="208.0" text-anchor="start">damping</text>
+<rect class="fill-accent" x="280" y="196" width="16" height="16" rx="2"/>
+<text class="dim" x="304.0" y="208.0" text-anchor="start">inertia</text>
+</svg>

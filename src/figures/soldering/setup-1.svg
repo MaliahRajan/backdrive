@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="24.0" text-anchor="middle">nothing connected</text>
+<rect class="soft" x="30" y="220" width="580" height="14" rx="3"/>
+<rect class="box" x="250" y="206" width="110" height="14" rx="2"/>
+<text class="dim" x="305.0" y="254.0" text-anchor="middle">board</text>
+<rect class="box" x="40" y="140" width="130" height="56" rx="8"/>
+<text x="105.0" y="168.0" text-anchor="middle">battery</text>
+<text class="dim" x="105.0" y="185.0" text-anchor="middle">kept away</text>
+<text x="305.0" y="160.0" text-anchor="middle">supply off,</text>
+<text x="305.0" y="180.0" text-anchor="middle">battery out</text>
+<path class="line dash" d="M170.0 196.0 L250.0 212.0"/>
+<text class="t-accent" x="214.0" y="196.0" text-anchor="middle">✕</text>
+</svg>

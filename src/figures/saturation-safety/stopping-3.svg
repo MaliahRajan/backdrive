@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<text class="dim" x="48.0" y="280.0" text-anchor="end">0</text>
+<line class="axis" x1="56.0" y1="189.3" x2="624.0" y2="189.3"/>
+<text class="dim" x="48.0" y="193.3" text-anchor="end">2</text>
+<line class="axis" x1="56.0" y1="102.7" x2="624.0" y2="102.7"/>
+<text class="dim" x="48.0" y="106.7" text-anchor="end">4</text>
+<line class="axis" x1="56.0" y1="16.0" x2="624.0" y2="16.0"/>
+<text class="dim" x="48.0" y="20.0" text-anchor="end">6</text>
+<text class="dim" x="56.0" y="294.0" text-anchor="middle">0</text>
+<text class="dim" x="127.0" y="294.0" text-anchor="middle">2</text>
+<text class="dim" x="198.0" y="294.0" text-anchor="middle">4</text>
+<text class="dim" x="269.0" y="294.0" text-anchor="middle">6</text>
+<text class="dim" x="340.0" y="294.0" text-anchor="middle">8</text>
+<text class="dim" x="411.0" y="294.0" text-anchor="middle">10</text>
+<text class="dim" x="482.0" y="294.0" text-anchor="middle">12</text>
+<text class="dim" x="553.0" y="294.0" text-anchor="middle">14</text>
+<text class="dim" x="624.0" y="294.0" text-anchor="middle">16</text>
+<line class="line" x1="56.0" y1="276.0" x2="624.0" y2="276.0"/>
+<line class="line" x1="56.0" y1="16.0" x2="56.0" y2="276.0"/>
+<text class="dim" x="340.0" y="312.0" text-anchor="middle">distance travelled since the fault (deg)</text>
+<text class="dim" x="62.0" y="24.0" text-anchor="start">speed (rad/s)</text>
+<path class="second" d="M56.0 59.3 L259.4 59.3"/>
+<text class="t-second" x="63.1" y="44.2" text-anchor="start">delay: 0.100 rad</text>
+<path class="accent" d="M259.4 59.3 L272.0 64.8 L284.2 70.2 L296.1 75.6 L307.7 81.0 L319.0 86.4 L330.0 91.8 L340.6 97.2 L350.9 102.7 L360.9 108.1 L370.6 113.5 L380.0 118.9 L389.1 124.3 L397.8 129.8 L406.2 135.2 L414.3 140.6 L422.1 146.0 L429.6 151.4 L436.7 156.8 L443.6 162.2 L450.1 167.7 L456.3 173.1 L462.2 178.5 L467.7 183.9 L473.0 189.3 L477.9 194.8 L482.5 200.2 L486.8 205.6 L490.8 211.0 L494.4 216.4 L497.8 221.8 L500.8 227.2 L503.5 232.7 L505.9 238.1 L507.9 243.5 L509.7 248.9 L511.1 254.3 L512.2 259.8 L513.0 265.2 L513.5 270.6 L513.7 276.0"/>
+<text class="t-accent" x="283.2" y="206.7" text-anchor="start">braking: 0.125 rad</text>
+</svg>

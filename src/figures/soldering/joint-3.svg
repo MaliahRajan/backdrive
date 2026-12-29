@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="24.0" text-anchor="middle">take the solder wire away</text>
+<rect class="soft" x="150" y="230" width="340" height="34" rx="2"/>
+<rect class="box" x="230" y="218" width="180" height="12" rx="2"/>
+<rect class="box" x="312" y="70" width="16" height="210" rx="2"/>
+<path class="line" d="M400.0 218.0 L356.0 201.2 L332.0 182.0 L328.0 170.0"/>
+<path class="line" d="M240.0 218.0 L284.0 201.2 L308.0 182.0 L312.0 170.0"/>
+<path class="accent" d="M130.0 110.0 L284.0 206.0 L311.0 216.0"/>
+<text x="130.0" y="100.0" text-anchor="middle">iron tip</text>
+<line class="second" x1="540.0" y1="74.0" x2="400.0" y2="146.0"/>
+<line class="line" x1="410.0" y1="160.0" x2="466.0" y2="130.0"/>
+<path class="line" d="M461.6 136.7 L466.0 130.0 L458.0 129.9"/>
+<text class="t-second" x="546.0" y="64.0" text-anchor="middle">solder wire</text>
+<text class="dim" x="440.0" y="284.0" text-anchor="start">circuit board</text>
+<text class="dim" x="225.0" y="206.0" text-anchor="end">pad</text>
+</svg>

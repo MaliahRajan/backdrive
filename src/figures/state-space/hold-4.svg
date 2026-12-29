@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 378" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="60.0" y="18.0" text-anchor="start">angle (deg)</text>
+<text class="dim" x="60.0" y="190.0" text-anchor="start">torque (N·m)</text>
+<line class="axis" x1="60.0" y1="170.0" x2="620.0" y2="170.0"/>
+<text class="dim" x="52.0" y="174.0" text-anchor="end">-20</text>
+<line class="axis" x1="60.0" y1="110.0" x2="620.0" y2="110.0"/>
+<text class="dim" x="52.0" y="114.0" text-anchor="end">0</text>
+<line class="axis" x1="60.0" y1="50.0" x2="620.0" y2="50.0"/>
+<text class="dim" x="52.0" y="54.0" text-anchor="end">20</text>
+<line class="axis" x1="60.0" y1="347.0" x2="620.0" y2="347.0"/>
+<text class="dim" x="52.0" y="351.0" text-anchor="end">-8</text>
+<line class="axis" x1="60.0" y1="275.0" x2="620.0" y2="275.0"/>
+<text class="dim" x="52.0" y="279.0" text-anchor="end">0</text>
+<line class="axis" x1="60.0" y1="203.0" x2="620.0" y2="203.0"/>
+<text class="dim" x="52.0" y="207.0" text-anchor="end">8</text>
+<text class="dim" x="60.0" y="370.0" text-anchor="middle">0 s</text>
+<text class="dim" x="246.7" y="370.0" text-anchor="middle">0.12 s</text>
+<text class="dim" x="433.3" y="370.0" text-anchor="middle">0.24 s</text>
+<text class="dim" x="620.0" y="370.0" text-anchor="middle">0.36 s</text>
+<text class="t-accent" x="620.0" y="18.0" text-anchor="end">loop period 60 ms</text>
+<line class="second" x1="60.0" y1="289.1" x2="153.3" y2="289.1"/>
+<line class="second" x1="153.3" y1="289.1" x2="153.3" y2="252.3"/>
+<line class="second" x1="153.3" y1="252.3" x2="246.7" y2="252.3"/>
+<line class="second" x1="246.7" y1="252.3" x2="246.7" y2="303.3"/>
+<line class="second" x1="246.7" y1="303.3" x2="340.0" y2="303.3"/>
+<line class="second" x1="340.0" y1="303.3" x2="340.0" y2="236.9"/>
+<line class="second" x1="340.0" y1="236.9" x2="433.3" y2="236.9"/>
+<line class="second" x1="433.3" y1="236.9" x2="433.3" y2="325.0"/>
+<line class="second" x1="433.3" y1="325.0" x2="526.7" y2="325.0"/>
+<line class="second" x1="526.7" y1="325.0" x2="526.7" y2="208.9"/>
+<line class="second" x1="526.7" y1="208.9" x2="620.0" y2="208.9"/>
+<path class="accent" d="M60.0 80.0 L64.7 80.1 L69.3 80.2 L74.0 80.5 L78.7 80.9 L83.3 81.3 L88.0 81.9 L92.7 82.6 L97.3 83.4 L102.0 84.3 L106.7 85.3 L111.3 86.4 L116.0 87.6 L120.7 88.9 L125.3 90.3 L130.0 91.8 L134.7 93.4 L139.3 95.1 L144.0 96.9 L148.7 98.8 L153.3 100.9 L153.3 100.9 L158.0 102.8 L162.7 104.6 L167.3 106.1 L172.0 107.4 L176.7 108.6 L181.3 109.5 L186.0 110.2 L190.7 110.7 L195.3 111.0 L200.0 111.1 L204.7 111.1 L209.3 110.8 L214.0 110.3 L218.7 109.7 L223.3 108.9 L228.0 107.8 L232.7 106.6 L237.3 105.2 L242.0 103.6 L246.7 101.8 L246.7 101.8 L251.3 100.1 L256.0 98.6 L260.7 97.4 L265.3 96.4 L270.0 95.6 L274.7 95.1 L279.3 94.8 L284.0 94.8 L288.7 95.0 L293.3 95.4 L298.0 96.1 L302.7 97.0 L307.3 98.1 L312.0 99.5 L316.7 101.1 L321.3 102.9 L326.0 104.9 L330.7 107.2 L335.3 109.7 L340.0 112.4 L340.0 112.4 L344.7 115.0 L349.3 117.3 L354.0 119.3 L358.7 120.9 L363.3 122.2 L368.0 123.2 L372.7 123.8 L377.3 124.1 L382.0 124.1 L386.7 123.8 L391.3 123.2 L396.0 122.2 L400.7 120.9 L405.3 119.3 L410.0 117.5 L414.7 115.2 L419.3 112.7 L424.0 109.9 L428.7 106.8 L433.3 103.4 L433.3 103.4 L438.0 100.0 L442.7 97.1 L447.3 94.7 L452.0 92.6 L456.7 91.0 L461.3 89.9 L466.0 89.2 L470.7 88.9 L475.3 89.0 L480.0 89.5 L484.7 90.5 L489.3 91.8 L494.0 93.6 L498.7 95.8 L503.3 98.4 L508.0 101.4 L512.7 104.7 L517.3 108.5 L522.0 112.7 L526.7 117.3 L526.7 117.3 L531.3 121.8 L536.0 125.7 L540.7 129.0 L545.3 131.7 L550.0 133.9 L554.7 135.4 L559.3 136.4 L564.0 136.9 L568.7 136.8 L573.3 136.1 L578.0 134.9 L582.7 133.1 L587.3 130.8 L592.0 128.0 L596.7 124.6 L601.3 120.7 L606.0 116.3 L610.7 111.3 L615.3 105.8 L620.0 99.8"/>
+<circle class="fill-accent" cx="60.0" cy="80.0" r="4"/>
+<circle class="fill-accent" cx="153.3" cy="100.9" r="4"/>
+<circle class="fill-accent" cx="246.7" cy="101.8" r="4"/>
+<circle class="fill-accent" cx="340.0" cy="112.4" r="4"/>
+<circle class="fill-accent" cx="433.3" cy="103.4" r="4"/>
+<circle class="fill-accent" cx="526.7" cy="117.3" r="4"/>
+</svg>

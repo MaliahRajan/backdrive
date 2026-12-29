@@ -82,7 +82,7 @@ Step through it.
   { say: 'Divide by the limit and square.', alt: 'Each price is 0.25.' },
   { say: 'Add the three prices. This instant costs 0.75.', alt: 'Total 0.75.' },
   { say: 'Double the angle error: its price is four times as large.', alt: 'Angle bar full, total 1.50.' },
-  { say: 'The cost of a run adds the price of every 10 ms step: here 215. The program in Part 3 multiplies by 0.01 s and prints 2.15.', alt: 'Bars shrinking to nothing over 30 steps.' },
+  { say: 'The cost of a run adds the price of every 10 ms step. For the run that starts 0.5 rad short, using the gain found in Part 3, the sum is 215. The program in Part 3 multiplies by 0.01 s and prints 2.15.', alt: 'Bars shrinking to nothing over 30 steps.' },
 ]} />
 
 <Predict q="A colleague multiplies every weight by 7, both Q and r, because the numbers looked small. What happens to the controller?">
@@ -223,16 +223,6 @@ The slow loop, by far. Doubling the inertia adds a small overshoot and the arm s
 
 <Run file="lqr/05_limits.py" title="The same gain on arms that differ from the model" />
 
-Here they are as pictures, with the same gain throughout.
-
-<Walk n={9} src="lqr/mismatch" caption="One gain on different arms. Dashed: zero error." steps={[
-  { say: 'As designed, no overshoot.', alt: 'Error goes from minus 0.5 to zero quickly.' },
-  { say: 'With torque clipped at 1 N·m the start is slower, and in this case it still settles cleanly.', alt: 'A slower rise to zero with no overshoot.' },
-  { say: 'With twice the inertia it passes the target a little, then settles.', alt: 'The curve rises slightly above zero and comes back.' },
-  { say: 'Run the loop every 100 ms, with torque clipped at 6 N·m, and it never settles.', alt: 'The error swings widely above and below zero for the whole four seconds.' },
-  { say: 'Ask it to hold level against gravity, which the model lacks. It rests 6.7 degrees low.', alt: 'Starting at zero, the error sags to a steady value just below zero.' },
-]} />
-
 Work through the lines.
 
 **A torque limit.** The design asked for 4.14 N·m. Clipped to 1 N·m, this arm still settles without overshoot. That is luck of this case, not a promise: the calculation assumed the motor would deliver whatever it asked. On a system that must brake hard, or an unstable one, clipping can make it fail. If limits shape the behaviour, model predictive control, the next lesson, puts them into the problem itself.
@@ -242,6 +232,16 @@ Work through the lines.
 **A slow loop.** A<sub>d</sub> and B<sub>d</sub> are built for one period. Run the gain at another and you are using the answer to a different question. Compute K for the period your loop actually achieves. The period also has a say in why the gain is 8.28 and not higher: recomputed with a 1 ms period and the same weights, it comes to about [9.8, 0.75], because a torque held for less time goes less stale.
 
 **Gravity.** Mount the arm so that it swings up and down, and ask it to hold level. The model has no gravity term, so at zero error the torque is zero and the weight falls until the error produces enough torque. It rests 6.7 degrees low, the same kind of sag you met with proportional control. Two standard cures: add the known gravity torque to u (the feedforward lesson), or add the accumulated error as a third state so that LQR prices it too (the integral lesson).
+
+Here they are as pictures, with the same gain throughout.
+
+<Walk n={9} src="lqr/mismatch" caption="One gain on different arms. Dashed: zero error." steps={[
+  { say: 'As designed, no overshoot.', alt: 'Error goes from minus 0.5 to zero quickly.' },
+  { say: 'With torque clipped at 1 N·m the start is slower, and in this case it still settles cleanly.', alt: 'A slower rise to zero with no overshoot.' },
+  { say: 'With twice the inertia it passes the target a little, then settles.', alt: 'The curve rises slightly above zero and comes back.' },
+  { say: 'Run the loop every 100 ms, with torque clipped at 6 N·m, and it never settles.', alt: 'The error swings widely above and below zero for the whole four seconds.' },
+  { say: 'Ask it to hold level against gravity, which the model lacks. It rests 6.7 degrees low.', alt: 'Starting at zero, the error sags to a steady value just below zero.' },
+]} />
 
 <Term name="Model error">Any difference between the equations used to design a controller and the thing it controls: mass, friction, delay, gravity, play in the gears.</Term>
 

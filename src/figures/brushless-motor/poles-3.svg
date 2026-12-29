@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="255.0" cy="47.4" r="17"/>
+<text class="dim" x="255.0" y="52.4" text-anchor="middle">A</text>
+<circle class="box" cx="320.0" cy="160.0" r="17"/>
+<text class="dim" x="320.0" y="165.0" text-anchor="middle">B</text>
+<circle class="box" cx="255.0" cy="272.6" r="17"/>
+<text class="dim" x="255.0" y="277.6" text-anchor="middle">C</text>
+<circle class="box" cx="125.0" cy="272.6" r="17"/>
+<text class="dim" x="125.0" y="277.6" text-anchor="middle">A</text>
+<circle class="box" cx="60.0" cy="160.0" r="17"/>
+<text class="dim" x="60.0" y="165.0" text-anchor="middle">B</text>
+<circle class="box" cx="125.0" cy="47.4" r="17"/>
+<text class="dim" x="125.0" y="52.4" text-anchor="middle">C</text>
+<path class="soft" d="M190 160 L126.4 96.4 A90 90 0 0 0 126.4 223.6 Z"/>
+<text x="138.0" y="165.0" text-anchor="middle">N</text>
+<path class="box" d="M190 160 L126.4 223.6 A90 90 0 0 0 253.6 223.6 Z"/>
+<text x="190.0" y="217.0" text-anchor="middle">S</text>
+<path class="soft" d="M190 160 L253.6 223.6 A90 90 0 0 0 253.6 96.4 Z"/>
+<text x="242.0" y="165.0" text-anchor="middle">N</text>
+<path class="box" d="M190 160 L253.6 96.4 A90 90 0 0 0 126.4 96.4 Z"/>
+<text x="190.0" y="113.0" text-anchor="middle">S</text>
+<circle class="fill-accent" cx="113.0" cy="160.0" r="7"/>
+<text x="380.0" y="40.0" text-anchor="start">shaft turned 90°</text>
+<text class="t-accent" x="380.0" y="64.0" text-anchor="start">electrical angle 180°</text>
+<circle class="box" cx="450.0" cy="170.0" r="64"/>
+<line class="accent" x1="450.0" y1="170.0" x2="450.0" y2="226.0"/>
+<path class="accent" d="M446.2 219.0 L450.0 226.0 L453.8 219.0"/>
+<text class="dim" x="450.0" y="258.0" text-anchor="middle">electrical dial</text>
+<text class="dim" x="380.0" y="292.0" text-anchor="start">dot: the same magnet pole throughout</text>
+</svg>

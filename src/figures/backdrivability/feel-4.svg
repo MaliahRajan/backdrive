@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="24.0" text-anchor="start">wide motor, 6:1: what the software estimates</text>
+<rect class="box" x="63.6" y="108" width="172.8" height="30" rx="2"/>
+<text class="dim" x="150.0" y="176.0" text-anchor="middle">friction doubt ±0.043</text>
+<line class="line" x1="30.0" y1="123.0" x2="610.0" y2="123.0"/>
+<line class="line" x1="150.0" y1="116.0" x2="150.0" y2="130.0"/>
+<text class="dim" x="150.0" y="156.0" text-anchor="middle">0</text>
+<text class="dim" x="610.0" y="145.0" text-anchor="middle">N·m</text>
+<line class="second dash" x1="277.4" y1="70.0" x2="277.4" y2="142.0"/>
+<text class="t-second" x="277.4" y="60.0" text-anchor="middle">threshold 0.064</text>
+<circle class="fill-accent" cx="297.4" cy="123.0" r="8"/>
+<text x="20.0" y="210.0" text-anchor="start">past the threshold: stop driving</text>
+</svg>

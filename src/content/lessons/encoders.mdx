@@ -71,10 +71,10 @@ Write the two signals together as a two-digit number, A then B. Turning one way,
 Now follow a decoder as the disc goes two steps forward and one back.
 
 <Walk n={3} src="encoders/count" caption="Each change of the pair adds or removes one count." steps={[
-  { say: "Both off: count 0.", alt: "Marker where A and B are low." },
-  { say: "A rises first: add 1.", alt: "AB 10, count 1." },
-  { say: "B rises: add 1.", alt: "AB 11, count 2." },
-  { say: "B falls, one step back: subtract 1.", alt: "AB 10, count 1." },
+  { say: "The disc is at rest. A and B are both off, and the count starts at 0.", alt: "Two square waves with a marker where both are low; AB is 00 and the count 0." },
+  { say: "A comes on first: the pair is 10, one place forward, so add 1.", alt: "The marker where A is high and B low; step plus 1, count 1." },
+  { say: "Then B comes on: 11, forward again. The count is 2.", alt: "The marker where both are high; step plus 1, count 2." },
+  { say: "The disc turns back and B goes off: 10. That is one place backwards, so subtract 1.", alt: "The marker back where only A is high; step minus 1, count 1." },
 ]} />
 
 Only one signal changes at each step. That gives you a square of four states, with one step along a side for every edge.
@@ -83,7 +83,7 @@ Only one signal changes at each step. That gives you a square of four states, wi
 
 You may choose how many of the edges to count. The Linux kernel's counter documentation names the choices **x1**, **x2** and **x4**: count one edge of one signal per cycle, both edges of one signal, or every edge of both. With x4 you get four counts from each cycle.
 
-Encoder makers usually quote **pulses per revolution**, or PPR: the number of full cycles of one signal in one turn. What your program sees is **counts per revolution**, or **CPR**, and with x4 decoding CPR = 4 × PPR. Some makers use the two names the other way round, so read the definition on the datasheet and check by turning the shaft exactly once, so check which is meant by turning the shaft exactly once and reading your count.
+Encoder makers usually quote **pulses per revolution**, or PPR: the number of full cycles of one signal in one turn. What your program sees is **counts per revolution**, or **CPR**, and with x4 decoding CPR = 4 × PPR. Some makers use the two names the other way round, so read the definition on the datasheet and check which is meant by turning the shaft exactly once and reading your count.
 
 <Term name="CPR">Counts per revolution: how many steps your decoder counts when the shaft makes one full turn.</Term>
 
@@ -210,11 +210,11 @@ The fix is to take the shortest way round, then keep a running total. This is co
 Here is a joint whose sensor read 3900 with the arm level, and now reads 180.
 
 <Walk n={8} src="encoders/wrap" caption="Taking the shortest way round a 12-bit sensor." steps={[
-  { say: "Level was stored as 3900.", alt: "Dot just before the top." },
-  { say: "The arm lifts; now 180.", alt: "Second dot past the top." },
-  { say: "Plain subtraction goes the long way.", alt: "Long backwards arrow." },
-  { say: "Add 4096 for the short way.", alt: "Short arrow through zero." },
-  { say: "Convert: 33.0° from level.", alt: "Short arrow and the sum." },
+  { say: "The reading at level was stored as 3900, a little before the point where the count starts again.", alt: "A dial of 4096 positions with a dot at 3900, just anticlockwise of the top." },
+  { say: "The arm is lifted and the sensor reads 180, just past that point.", alt: "A second dot at 180, just clockwise of the top." },
+  { say: "Plain subtraction gives −3720: almost a whole turn backwards, which did not happen.", alt: "A long arrow going nearly all the way round backwards from 3900 to 180." },
+  { say: "−3720 is more than half a turn, so add one turn, 4096. That gives +376, the short way through zero.", alt: "A short arrow from 3900 forward through the top to 180." },
+  { say: "376 counts of 4096 is 33.0° from level.", alt: "The short arrow with the conversion to 33.0 degrees." },
 ]} />
 
 <Run file="encoders/03_absolute.py" title="Wrap-around, Gray code and signal faults" />
@@ -229,7 +229,7 @@ A single-turn sensor still does not know **which turn** it is in. That is fine f
 
 </Part>
 
-<Meet interview="“Your robot uses incremental encoders. What happens at power-on, and how would you fix it?” Say that the count starts at an arbitrary zero, so the pose is unknown. Offer homing against a switch or index pulse with slow, limited torque, or absolute sensors on the joints, and name the cost of each. Then mention wrap-around and missed edges unprompted." job="With motor torque off, move each joint gently by hand while the software prints the angle. If the gearbox resists, do not force it. Check that the direction is right, that a known movement such as a quarter turn reads 90 degrees, and that nothing jumps if the joint passes the wrap point. Only then close the loop, with a low torque limit and the joint free to move. Only then close the loop, with a low torque limit and the joint free to move.">
+<Meet interview="“Your robot uses incremental encoders. What happens at power-on, and how would you fix it?” Say that the count starts at an arbitrary zero, so the pose is unknown. Offer homing against a switch or index pulse with slow, limited torque, or absolute sensors on the joints, and name the cost of each. Then mention wrap-around and missed edges unprompted." job="With motor torque off, move each joint gently by hand while the software prints the angle. If the gearbox resists, do not force it. Check that the direction is right, that a known movement such as a quarter turn reads 90 degrees, and that nothing jumps if the joint passes the wrap point. Only then close the loop, with a low torque limit and the joint free to move.">
 
 A first check for a sensor on a new joint needs no motor torque. The sketch below has not been run on a physical robot, and `read_raw` stands for whatever your sensor driver provides.
 

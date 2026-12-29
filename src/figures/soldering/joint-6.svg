@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="24.0" text-anchor="middle">glasses on: hold the spare lead and cut</text>
+<rect class="soft" x="150" y="230" width="340" height="34" rx="2"/>
+<rect class="box" x="230" y="218" width="180" height="12" rx="2"/>
+<rect class="box" x="312" y="158" width="16" height="122" rx="2"/>
+<path class="line" d="M400.0 218.0 L356.0 201.2 L332.0 182.0 L328.0 170.0"/>
+<path class="line" d="M240.0 218.0 L284.0 201.2 L308.0 182.0 L312.0 170.0"/>
+<rect class="box" x="330" y="60" width="16" height="76" rx="2"/>
+<text x="356.0" y="100.0" text-anchor="start">spare lead, held</text>
+<line class="accent" x1="230.0" y1="156.0" x2="306.0" y2="156.0"/>
+<path class="accent" d="M299.0 159.8 L306.0 156.0 L299.0 152.2"/>
+<line class="accent" x1="410.0" y1="156.0" x2="334.0" y2="156.0"/>
+<path class="accent" d="M341.0 152.2 L334.0 156.0 L341.0 159.8"/>
+<text class="dim" x="200.0" y="142.0" text-anchor="middle">flush cutters</text>
+<text class="dim" x="440.0" y="284.0" text-anchor="start">circuit board</text>
+<text class="dim" x="225.0" y="206.0" text-anchor="end">pad</text>
+</svg>

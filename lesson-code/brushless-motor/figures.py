@@ -93,3 +93,61 @@ for e, s in ((0, "no error: 1.00"), (90, "90°: nothing")):
     p.circle(p.X(e), p.Y(ripple.foc(e)), 4.5, "fill-accent")
 p.label(8, 1.08, "no error: 1.00"); p.label(96, 0.1, "90°: nothing")
 p.save(NAME + "error")
+
+
+# Step-through 1: two pole pairs, so the electrical angle runs twice as fast as the shaft.
+def poles(name, shaft):
+    f = Fig(640, 320)
+    cx, cy = 190, 160
+    for i, coil in enumerate("ABCABC"):
+        x, y = polar(cx, cy, 130, 90 - 30 - 60 * i)
+        f.circle(x, y, 17, "box"); f.text(x, y + 5, coil, "dim")
+    for i in range(4):
+        start = shaft + 45 + 90 * i
+        north = i % 2 == 0
+        (x1, y1), (x2, y2) = polar(cx, cy, 90, start), polar(cx, cy, 90, start + 90)
+        f.raw(f'<path class="{"soft" if north else "box"}" d="M{cx} {cy} L{x1:.1f} {y1:.1f} A90 90 0 0 0 {x2:.1f} {y2:.1f} Z"/>')
+        x, y = polar(cx, cy, 52, start + 45)
+        f.text(x, y + 5, "N" if north else "S")
+    f.circle(*polar(cx, cy, 77, shaft + 90), 7, "fill-accent")
+    electrical = 2 * shaft
+    f.text(380, 40, f"shaft turned {shaft}°", "", "start")
+    f.text(380, 64, f"electrical angle {electrical}°", "t-accent", "start")
+    ex, ey = 450, 170
+    f.circle(ex, ey, 64, "box")
+    f.arrow(ex, ey, *polar(ex, ey, 56, 90 + electrical), "accent")
+    f.text(ex, 258, "electrical dial", "dim")
+    f.text(380, 292, "dot: the same magnet pole throughout", "dim", "start")
+    f.save(NAME + f"poles-{name}")
+
+
+for name, shaft in enumerate((0, 45, 90, 135, 180), 1):
+    poles(name, shaft)
+
+
+# Step-through 2: the cost of holding the joint with two windings of one motor.
+def winding(name, rows, words, show):
+    """show: per row, how many of speed, current, resistance and heat are filled in."""
+    f = Fig(640, 80 + 100 * len(rows))
+    heads = ["no-load speed at 24 V", "amps to hold", "resistance", "heat"]
+    for j, head in enumerate(heads):
+        f.text(150 + 140 * j, 30, head, "dim")
+    for i, k in enumerate(rows):
+        y = 52 + 100 * i
+        kt, r = kv.kt_from_kv(k), kv.rewound_r(k)
+        amps = kv.LOAD / kt
+        values = [f"{k * kv.VOLTS:.0f} rpm", f"{amps:.1f} A", f"{r:.1f} Ω", f"{amps ** 2 * r:.1f} W"]
+        f.text(40, y + 33, f"Kv {k}")
+        for j, value in enumerate(values):
+            f.rect(88 + 140 * j, y, 124, 54, "soft" if j == min(show) - 1 else "box", 6)
+            f.text(150 + 140 * j, y + 32, value if j < show[i] else "?")
+        f.text(88, y + 74, f"torque per amp, 9.55 / {k} = {kt:.4f} N·m/A", "dim", "start")
+    f.text(320, f.h - 10, words, "t-accent")
+    f.save(NAME + f"winding-{name}")
+
+
+winding("1", [100], "Kv sets the speed for a given voltage", [1])
+winding("2", [100], f"holding {kv.LOAD} N·m takes this current", [2])
+winding("3", [100], "current² × resistance is the heat", [4])
+winding("4", [100, 50], "twice the turns: half the current", [4, 2])
+winding("5", [100, 50], "thinner and longer wire: four times the resistance, the same heat", [4, 4])

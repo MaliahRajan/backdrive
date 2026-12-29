@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="110.0" cy="120.0" r="70"/>
+<line class="accent" x1="110.0" y1="120.0" x2="69.0" y2="79.0"/>
+<path class="accent" d="M76.7 81.2 L69.0 79.0 L71.2 86.7"/>
+<text x="110.0" y="30.0" text-anchor="middle">field</text>
+<text x="110.0" y="218.0" text-anchor="middle">A −   B +</text>
+<text class="dim" x="420.0" y="30.0" text-anchor="middle">rotor teeth near one coil, unrolled</text>
+<rect class="box" x="195.0" y="84" width="50" height="60" rx="4"/>
+<rect class="soft" x="295.0" y="84" width="50" height="60" rx="4"/>
+<rect class="box" x="395.0" y="84" width="50" height="60" rx="4"/>
+<rect class="box" x="495.0" y="84" width="50" height="60" rx="4"/>
+<line class="line" x1="190.0" y1="144.0" x2="640.0" y2="144.0"/>
+<line class="line dash" x1="295.0" y1="60.0" x2="295.0" y2="172.0"/>
+<text class="dim" x="295.0" y="190.0" text-anchor="middle">shaded tooth started here</text>
+<text x="420.0" y="222.0" text-anchor="middle">pulses sent: 1</text>
+<text class="t-accent" x="420.0" y="244.0" text-anchor="middle">shaft turned 1.8°</text>
+</svg>

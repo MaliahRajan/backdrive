@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="30" y="100" width="116" height="70" rx="8"/>
+<text x="88.0" y="135.0" text-anchor="middle">rotor</text>
+<text class="dim" x="88.0" y="152.0" text-anchor="middle">inside motor</text>
+<rect class="box" x="196" y="100" width="100" height="70" rx="8"/>
+<text x="246.0" y="135.0" text-anchor="middle">gears</text>
+<text class="dim" x="246.0" y="152.0" text-anchor="middle">6:1</text>
+<line class="line" x1="146.0" y1="135.0" x2="196.0" y2="135.0"/>
+<line class="line" x1="296.0" y1="135.0" x2="470.0" y2="135.0"/>
+<circle class="soft" cx="486.0" cy="135.0" r="16"/>
+<rect class="box" x="504" y="80" width="24" height="110" rx="2"/>
+<text class="dim" x="516.0" y="210.0" text-anchor="middle">stop</text>
+<text class="dim" x="400.0" y="158.0" text-anchor="middle">rod and weight</text>
+<line class="accent" x1="440.0" y1="108.0" x2="502.0" y2="108.0"/>
+<path class="accent" d="M495.0 111.8 L502.0 108.0 L495.0 104.2"/>
+<text class="t-accent" x="420.0" y="56.0" text-anchor="middle">arm: straight into the stop</text>
+<text class="dim" x="420.0" y="76.0" text-anchor="middle">inertia 0.02 kg·m²</text>
+</svg>

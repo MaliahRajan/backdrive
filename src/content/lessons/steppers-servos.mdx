@@ -69,6 +69,16 @@ One such jump is a **full step**. One cycle of four does not turn the shaft a wh
 
 <Run file="steppers-servos/01_steps.py" title="Steps, states and pulse rates" />
 
+Step through one cycle, keeping an eye on a single tooth.
+
+<Walk n={2} src="steppers-servos/pulse" caption="Four full steps of a rotor with 50 teeth. The teeth are drawn unrolled, as a straight row." steps={[
+  { say: 'Before any pulse, a tooth is lined up with the field.', alt: 'Field arrow up and to the right; the shaded tooth is on the dashed starting line.' },
+  { say: 'One step of the field moves the rotor a quarter of a tooth: 1.8° at the shaft.', alt: 'The field has turned a quarter cycle and the teeth have moved a quarter of their spacing.' },
+  { say: 'A second pulse: another quarter of a tooth.', alt: 'The teeth are half a spacing from the start; shaft 3.6 degrees.' },
+  { say: 'A third pulse.', alt: 'Three quarters of a spacing; shaft 5.4 degrees.' },
+  { say: 'The fourth brings the coils back to their first state, but the next tooth has taken the place of the first. The shaft has turned 7.2°.', alt: 'A new tooth sits on the starting line and the shaded one is a full spacing further on.' },
+]} />
+
 You rarely switch the coils yourself. A **stepper driver** chip does it and offers two inputs: STEP and DIR. Each pulse on STEP moves the field on by one increment, and DIR chooses which way. Your program only counts pulses. That gives two simple rules:
 
 position = number of pulses × step angle
@@ -93,7 +103,7 @@ current A = I × cos(angle), current B = I × sin(angle)
 
 Here I is the peak current. Moving the electrical angle in small equal pieces is **microstepping**. A driver set to 1/16 divides each full step into 16 microsteps, so our 200-step motor takes 3,200 pulses per turn.
 
-<Figure n={2} src="steppers-servos/currents" alt="Coil A current over four full steps: the full-step version is a square wave, the microstepped version a smooth cosine curve." caption="The same cycle two ways. Coil B does the same thing a quarter of a cycle later. In full step both coils are on at once, so each gets 1.06 A, which makes the same heat as one coil at 1.5 A." />
+<Figure n={3} src="steppers-servos/currents" alt="Coil A current over four full steps: the full-step version is a square wave, the microstepped version a smooth cosine curve." caption="The same cycle two ways. Coil B does the same thing a quarter of a cycle later. In full step both coils are on at once, so each gets 1.06 A, which makes the same heat as one coil at 1.5 A." />
 
 The sine and cosine have a useful property: cos² + sin² = 1. The heat in a coil is current² × resistance, so the total heat stays the same at every microstep.
 
@@ -103,13 +113,22 @@ The motor in this program is an invented example motor: 1.5 N·m of holding torq
 
 <Term name="Microstepping">Sharing current between the two phases so the field, and with it the shaft, can be aimed between full steps.</Term>
 
+Step through the field being aimed between two full steps. The last step jumps ahead to what a load does, which the rest of this part explains.
+
+<Walk n={4} src="steppers-servos/aim" caption="Two coil currents aim the field. The dial is in electrical degrees." steps={[
+  { say: 'Equal currents in both coils point the field half way between them.', alt: 'Both coil bars at 1.06 amps; field at 45 degrees, rotor in line.' },
+  { say: 'Lower A to zero and raise B to 1.5 A, and the field points along B. A driver gets here in small equal microsteps.', alt: 'Coil B full, coil A empty; field at 90 degrees.' },
+  { say: 'Carry on, with A now reversed, to the next full step. With no load the rotor follows exactly.', alt: 'Coil A at minus 1.06 amps; field at 135 degrees.' },
+  { say: 'Hang the 0.981 N·m arm on the shaft. The currents and field do not change, but the rotor sits back until the torque matches the load.', alt: 'The rotor arrow trails the field arrow by about 41 electrical degrees.' },
+]} />
+
 Now the important part. What actually turns the shaft? Torque appears only when the rotor is **out of line** with the field. When the two agree, the torque is zero. The further the field gets ahead, the harder it pulls, up to a peak one full step ahead. An idealised motor follows a sine:
 
 torque = T<sub>h</sub> × sin(50 × error)
 
 T<sub>h</sub> is the **holding torque**, the peak. The error is the target angle minus the shaft angle in radians, and 50 is the number of rotor teeth.
 
-<Figure n={3} src="steppers-servos/torque-curve" alt="Torque against error in full steps: a sine wave that is zero at rest, peaks one step ahead, returns to zero two steps away and repeats every four steps." caption="Near zero error the motor behaves like a stiff spring. Past two full steps it starts pulling towards a different resting place." />
+<Figure n={5} src="steppers-servos/torque-curve" alt="Torque against error in full steps: a sine wave that is zero at rest, peaks one step ahead, returns to zero two steps away and repeats every four steps." caption="Near zero error the motor behaves like a stiff spring. Past two full steps it starts pulling towards a different resting place." />
 
 If you have met proportional control, the middle of this curve will look familiar. In both, the push grows with the error, so holding a load needs some error to remain.
 
@@ -153,7 +172,7 @@ The arm **barely moves**. It loses 188 of the 200 steps. The field races away be
 
 At 2 rad/s the sudden start works. At 2.5 rad/s it fails completely. There is no gentle warning between the two. Yet the same motor reaches 5 rad/s without losing anything when the speed is raised gradually.
 
-<Figure n={4} src="steppers-servos/lost" alt="Angle against time: with a ramp the shaft climbs to one full turn; with a sudden start it stays near zero." caption="Same motor, same arm, same top speed of 5 rad/s. Only the start differs." />
+<Figure n={6} src="steppers-servos/lost" alt="Angle against time: with a ramp the shaft climbs to one full turn; with a sudden start it stays near zero." caption="Same motor, same arm, same top speed of 5 rad/s. Only the start differs." />
 
 You can estimate the sudden-start limit with energy. Seen from the moving field, the rotor at the start is slipping backwards at the full speed. To stay caught, its energy of motion, ½ × J × speed², must be less than the energy needed to climb to the tipping point, 2 × T<sub>h</sub> / 50.
 
@@ -173,7 +192,7 @@ A ramp reduces the risk but does not remove the blindness. Robots that use stepp
 
 A hobby servo takes the opposite approach. It is a small box holding a DC motor, a train of gears, a **potentiometer** (a resistor with a sliding contact whose reading depends on the shaft angle) and a control chip. You tell it a target angle. The chip compares that with the potentiometer and drives the motor until they agree.
 
-<Figure n={5} src="steppers-servos/servo-inside" alt="Block diagram of a servo: pulses enter a control chip that drives a DC motor, gears and output horn, with a potentiometer feeding the actual angle back to the chip." caption="The loop is closed inside the box. Your program sees only the input side." />
+<Figure n={7} src="steppers-servos/servo-inside" alt="Block diagram of a servo: pulses enter a control chip that drives a DC motor, gears and output horn, with a potentiometer feeding the actual angle back to the chip." caption="The loop is closed inside the box. Your program sees only the input side." />
 
 The gears trade speed for turning force, which the gearing lesson covers. This loop is proportional control, which the Control module covers later. Know its habit now: under a steady load many servos rest a little short of the target: under a steady load, many servos rest a little short of the target.
 
@@ -181,7 +200,7 @@ The gears trade speed for turning force, which the gearing lesson covers. This l
 
 It has three wires: ground, power and signal. Colours differ between makers, so check the datasheet. The signal is a train of pulses, typically one every 20 ms. What matters is how **long** each pulse stays high. A width of 1.5 ms is the usual neutral position, and longer or shorter pulses move it either way.
 
-<Figure n={6} src="steppers-servos/pulses" alt="Three pulse trains with pulses 1.0, 1.5 and 2.0 milliseconds wide, repeating every 20 milliseconds, labelled 0, 90 and 180 degrees." caption="An example servo's mapping. The pulse width carries the angle; the repeat rate does not." />
+<Figure n={8} src="steppers-servos/pulses" alt="Three pulse trains with pulses 1.0, 1.5 and 2.0 milliseconds wide, repeating every 20 milliseconds, labelled 0, 90 and 180 degrees." caption="An example servo's mapping. The pulse width carries the angle; the repeat rate does not." />
 
 The share of each period that the signal is high is its **duty cycle**: 7.5% for a 1.5 ms pulse. This is the same kind of signal as PWM, but here the servo reads the width as a number. It is not using it to set a motor voltage.
 

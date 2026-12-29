@@ -10,7 +10,7 @@
 - `src/labs/ui/<lab-id>.ts` (kebab-case, unique) with its maths in `src/labs/logic/<name>.ts`, and `tests/unit/<name>.test.ts` checking the maths against the Python output.
 
 ## Content
-- 2,000 to 3,000 words of body text; 3 or 4 parts; simple words; each new term defined where it first appears.
+- About 2,000 to 3,000 words of body text (the check wants at least 2,000 counting walks, and at most 3,300 not counting them); 3 or 4 parts; simple words; each new term defined where it first appears.
 - Open with a concrete problem, not a definition.
 - A new lesson opens with its lab ("Try it first") and explains afterwards. Lessons written before this rule may keep their order.
 - Per part: a `Predict` before its main reveal, a `Term`, a `Turn`, and something the reader operates: a `Lab` or a `Walk`.

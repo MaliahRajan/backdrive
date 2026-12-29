@@ -100,3 +100,103 @@ fast = pwm.pwm(20_000, 0.5)
 p.series([(0, fast[0])] + [(10 * i / 2000, fast[(i * 100) % 1000]) for i in range(2001)], "accent")
 p.label(1.2, 2.18, "200 Hz", "t-second"); p.label(2.8, 1.16, "20 000 Hz")
 p.save("dc-motor/pwm")
+
+
+# Step-through 1: one coil turning, and the commutator reversing its current.
+def turned(name, deg, reversed_):
+    """The coil after turning `deg` clockwise from Figure 1. Side p starts on the left."""
+    f = Fig(640, 340)
+    cx, cy, r = 220, 160, 72
+    f.circle(cx, cy, 90, "box")
+    a = math.radians(180 - deg)
+    px, py = cx + r * math.cos(a), cy - r * math.sin(a)
+    sides = [("p", px, py, not reversed_), ("q", 2 * cx - px, 2 * cy - py, reversed_)]
+    f.line(px, py, 2 * cx - px, 2 * cy - py, "line dash")
+    for label, x, y, towards in sides:
+        up = -1 if towards else 1
+        f.arrow(x, y + 20 * up, x, y + 72 * up, "accent")
+        f.circle(x, y, 18, "soft")
+        if towards:
+            f.circle(x, y, 4, "fill-ink")
+        else:
+            f.line(x - 7, y - 7, x + 7, y + 7); f.line(x + 7, y - 7, x - 7, y + 7)
+        if deg:
+            f.text(x - 30 if x > cx and deg > 90 else x + 30, y + 5, label)
+        else:
+            f.text(x, y + (38 if label == "p" else -28), label)
+    f.circle(cx, cy, 6, "fill-ink")
+    torque = 0.01 * 0.5 * math.cos(math.radians(deg)) * 1000 * (-1 if reversed_ else 1)
+    torque = 0.0 if abs(torque) < 1e-9 else torque
+    way = "no turning" if torque == 0 else "turns it onwards" if torque > 0 else "turns it back"
+    f.text(400, 100, f"turned {deg}° from the start", "", "start")
+    f.text(400, 130, f"torque {torque:+.1f} mN·m" if torque else "torque 0.0 mN·m", "t-accent", "start")
+    f.text(400, 152, way, "dim", "start")
+    f.text(400, 196, "current 0.5 A", "dim", "start")
+    f.text(400, 216, "reversed by the commutator" if reversed_ else "as at the start", "dim", "start")
+    f.text(20, 332, "magnet poles: N to the left, S to the right (not drawn)", "dim", "start")
+    f.save(f"dc-motor/turning-{name}")
+
+
+for name, deg, rev in [("1", 0, False), ("2", 45, False), ("3", 90, False), ("4", 135, False), ("5", 135, True)]:
+    turned(name, deg, rev)
+
+
+# Step-through 2: the motor spins up against a 5 mN·m load.
+def share(name, speed, load, words):
+    f = Fig(640, 250)
+    emf = line.KE * speed
+    amps = (6.0 - emf) / line.R
+    f.text(20, 26, "the 6 V supply is shared like this", "dim", "start")
+    drop = 600 * (amps * line.R) / 6
+    f.rect(20, 40, round(drop, 1), 44, "soft", 3)
+    if drop < 600:
+        f.rect(round(20 + drop, 1), 40, round(600 - drop, 1), 44, "box", 3)
+    f.text(20, 104, f"winding, I × R = {amps * line.R:.1f} V", "", "start")
+    f.text(620, 104, f"back-EMF = {emf:.1f} V", "", "end")
+    for i, (label, value) in enumerate([("speed", f"{speed:.0f} rad/s"), ("current", f"{amps:.2f} A"),
+                                        ("motor torque", f"{line.KT * amps * 1000:.0f} mN·m"), ("load", f"{load * 1000:.0f} mN·m")]):
+        x = 20 + 153 * i
+        f.box(x, 124, 141, 56, label, value, "box")
+    f.text(320, 220, words, "t-accent")
+    f.save(f"dc-motor/spinup-{name}")
+
+
+LOAD = 0.005
+share("1", 0, LOAD, "20 mN·m against 5: it speeds up hard")
+share("2", 150, LOAD, "15 against 5: still speeding up")
+share("3", 300, LOAD, "10 against 5: speeding up more gently")
+share("4", line.steady(6.0, LOAD)[1], LOAD, "torque equals load: the speed holds steady")
+share("5", line.steady(6.0, 2 * LOAD)[1], 2 * LOAD, "double the load: it settles slower, drawing more current")
+
+
+# Step-through 3: heat in and heat out of the winding.
+def warming(name, amps, rise, when, words):
+    f = Fig(640, 300)
+    heat_in = amps**2 * heat.R * (1 + heat.COPPER * rise)
+    heat_out = rise / heat.RTH
+    for x, label, value, cls in [(120, "heat made", heat_in, "soft"), (360, "heat escaping", heat_out, "box")]:
+        h = 180 * value / 8
+        if h:
+            f.rect(x, round(240 - h, 1), 80, round(h, 1), cls, 3)
+        f.text(x + 40, 260, label)
+        f.text(x + 40, round(232 - h, 1), f"{value:.2f} W", "t-accent")
+    f.line(100, 240, 460, 240)
+    top = 240 - 180 * min(rise, 100) / 100
+    f.rect(540, 60, 28, 180, "box", 4)
+    if rise:
+        f.rect(540, round(top, 1), 28, round(240 - top, 1), "soft", 4)
+    y80 = 240 - 180 * 0.8
+    f.line(530, y80, 578, y80, "line dash")
+    f.text(524, y80 + 4, "80 K", "dim", "end")
+    f.text(554, 260, f"rise {rise:.0f} K")
+    f.text(20, 26, f"{amps:g} A, {when}", "", "start")
+    f.text(320, 290, words, "dim")
+    f.save(f"dc-motor/warming-{name}")
+
+
+when80 = heat.time_to(1.4)
+warming("1", 1.4, 0.0, "just switched on", "nothing escapes yet: the winding is no warmer than the room")
+warming("2", 1.4, heat.warm(1.4, 10), "after 10 s", "a little escapes; the rest warms the copper")
+warming("3", 1.4, heat.warm(1.4, 30), "after 30 s", "hotter copper has more resistance, so it makes more heat")
+warming("4", 1.4, heat.warm(1.4, when80), f"after {when80} s", "past the limit, with far more heat made than escaping")
+warming("5", 1.0, heat.warm(1.0, 3600), "after an hour", "heat made equals heat escaping, so the temperature stops rising")

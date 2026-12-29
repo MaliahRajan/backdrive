@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="120" y="98.0" width="80" height="142.0" rx="3"/>
+<text x="160.0" y="260.0" text-anchor="middle">heat made</text>
+<text class="t-accent" x="160.0" y="90.0" text-anchor="middle">6.31 W</text>
+<rect class="box" x="360" y="218.9" width="80" height="21.1" rx="3"/>
+<text x="400.0" y="260.0" text-anchor="middle">heat escaping</text>
+<text class="t-accent" x="400.0" y="210.9" text-anchor="middle">0.94 W</text>
+<line class="line" x1="100.0" y1="240.0" x2="460.0" y2="240.0"/>
+<rect class="box" x="540" y="60" width="28" height="180" rx="4"/>
+<rect class="soft" x="540" y="206.3" width="28" height="33.7" rx="4"/>
+<line class="line dash" x1="530.0" y1="96.0" x2="578.0" y2="96.0"/>
+<text class="dim" x="524.0" y="100.0" text-anchor="end">80 K</text>
+<text x="554.0" y="260.0" text-anchor="middle">rise 19 K</text>
+<text x="20.0" y="26.0" text-anchor="start">1.4 A, after 10 s</text>
+<text class="dim" x="320.0" y="290.0" text-anchor="middle">a little escapes; the rest warms the copper</text>
+</svg>

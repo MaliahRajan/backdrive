@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+<text x="320.0" y="30.0" text-anchor="middle">switch on, read, switch off</text>
+<rect class="soft" x="40" y="60" width="100" height="100" rx="8"/>
+<text x="90.0" y="110.0" text-anchor="middle">supply</text>
+<text class="dim" x="90.0" y="127.0" text-anchor="middle">on</text>
+<rect class="box" x="500" y="60" width="100" height="100" rx="8"/>
+<text x="550.0" y="114.0" text-anchor="middle">board</text>
+<line class="line" x1="140.0" y1="140.0" x2="500.0" y2="140.0"/>
+<text class="dim" x="320.0" y="158.0" text-anchor="middle">minus wire</text>
+<line class="line" x1="140.0" y1="80.0" x2="260.0" y2="80.0"/>
+<line class="line" x1="380.0" y1="80.0" x2="500.0" y2="80.0"/>
+<text class="dim" x="200.0" y="68.0" text-anchor="middle">plus wire</text>
+<rect class="box" x="230" y="192" width="180" height="104" rx="10"/>
+<rect class="soft" x="266" y="204" width="108" height="30" rx="4"/>
+<text x="320.0" y="224.0" text-anchor="middle">12.0 mA</text>
+<circle class="fill-accent" cx="265.0" cy="262.0" r="8"/>
+<text class="dim" x="265.0" y="286.0" text-anchor="middle">mA µA</text>
+<circle class="box" cx="320.0" cy="262.0" r="8"/>
+<text class="dim" x="320.0" y="286.0" text-anchor="middle">COM</text>
+<circle class="box" cx="375.0" cy="262.0" r="8"/>
+<text class="dim" x="375.0" y="286.0" text-anchor="middle">V Ω</text>
+<path class="accent" d="M265.0 254.0 L265.0 244.0 L200.0 244.0 L200.0 80.0 L260.0 80.0"/>
+<path class="line" d="M320.0 254.0 L320.0 244.0 L440.0 244.0 L440.0 80.0 L380.0 80.0"/>
+<rect class="fill-ink" x="253" y="73" width="14" height="14" rx="2"/>
+<rect class="fill-ink" x="373" y="73" width="14" height="14" rx="2"/>
+<text class="dim" x="320.0" y="62.0" text-anchor="middle">clipped, nothing held</text>
+<text class="t-accent" x="188.0" y="230.0" text-anchor="end">red</text>
+<text x="452.0" y="230.0" text-anchor="start">black</text>
+</svg>

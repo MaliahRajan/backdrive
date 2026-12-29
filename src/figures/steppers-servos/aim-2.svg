@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="170.0" cy="150.0" r="96"/>
+<line class="accent" x1="170.0" y1="150.0" x2="170.0" y2="58.0"/>
+<path class="accent" d="M173.8 65.0 L170.0 58.0 L166.2 65.0"/>
+<circle class="second" cx="170.0" cy="86.0" r="7"/>
+<text class="dim" x="170.0" y="28.0" text-anchor="middle">electrical angle</text>
+<text x="360.0" y="66.0" text-anchor="end">coil A</text>
+<rect class="box" x="372" y="50" width="150" height="22" rx="3"/>
+<text x="532.0" y="66.0" text-anchor="start">0.00 A</text>
+<text x="360.0" y="106.0" text-anchor="end">coil B</text>
+<rect class="box" x="372" y="90" width="150" height="22" rx="3"/>
+<rect class="soft" x="372" y="90" width="150.0" height="22" rx="3"/>
+<text x="532.0" y="106.0" text-anchor="start">1.50 A</text>
+<text class="t-accent" x="330.0" y="160.0" text-anchor="start">blue: field, at 90°</text>
+<text class="t-second" x="330.0" y="184.0" text-anchor="start">orange: rotor</text>
+<text x="330.0" y="208.0" text-anchor="start">load 0 N·m</text>
+<text x="330.0" y="232.0" text-anchor="start">shaft behind by 0.000°</text>
+<text class="dim" x="372.0" y="126.0" text-anchor="start">bar: size; sign: direction</text>
+<text class="dim" x="320.0" y="270.0" text-anchor="middle">half way to the next full step: all the current in coil B</text>
+</svg>

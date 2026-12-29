@@ -63,3 +63,63 @@ f.text(320, 25, "button, bad data or timeout", "t-accent")
 f.path([(320, 140), (320, 180), (95, 180)], "line"); f.arrow(95, 180, 95, 140)
 f.text(320, 205, "the same faults stop it from READY", "dim")
 f.save(OUT + "latch")
+
+# Walk, part 1: the mistyped target passes through the layers
+first, latch = import_module("01_clamp"), import_module("06_latch")
+asked = 300.0
+target, torque = first.guarded(asked)
+raw = first.KP * math.radians(target)
+stages = [("command", "in", f"{asked:.0f} deg"), ("check", "finite?", "passes"), ("clamp", "target range", f"{target:.0f} deg"),
+          ("control", "Kp × error", f"{raw:.2f} N·m"), ("clamp", "torque limit", f"{torque:.2f} N·m")]
+for k in range(1, 6):
+    f = Fig(640, 160)
+    for i, (title, note, value) in enumerate(stages):
+        x = 8 + i * 128
+        f.box(x, 24, 108, 56, title, note, "soft" if i == k - 1 else "box")
+        if i:
+            f.arrow(x - 19, 52, x - 1, 52, head=5)
+        if i < k:
+            f.text(x + 54, 112, value, "t-accent" if i == k - 1 else "")
+    f.text(320, 148, "the value leaving each stage", "dim")
+    f.save(f"{OUT}layers-{k}")
+
+# Walk, part 2: where the stopping distance comes from
+v = 5.0
+late, braking = v * brake.DELAY, v * v / (2 * brake.DECEL)
+for k in range(1, 5):
+    p = Plot((0, 16), (0, 6), "distance travelled since the fault (deg)", "speed (rad/s)", xticks=8, yticks=3)
+    if k == 1:
+        p.circle(p.X(0), p.Y(v), 6, "fill-accent")
+        p.label(0.5, v + 0.35, f"moving at {v:g} rad/s, told to stop")
+    if k >= 2:
+        p.series([(0, v), (deg(late), v)], "second")
+        p.label(0.2, v + 0.35, f"delay: {late:.3f} rad", "t-second")
+    if k >= 3:
+        p.series([(deg(late + braking * (1 - (s / 40) ** 2)), v * s / 40) for s in range(40, -1, -1)], "accent")
+        p.label(6.4, 1.6, f"braking: {braking:.3f} rad")
+    if k >= 4:
+        end = deg(late + braking)
+        p.line(p.X(end), p.Y(6), p.X(end), p.Y(0), "line dash")
+        p.label(end + 0.25, 1.5, "stops after", "dim")
+        p.label(end + 0.25, 1.0, f"{end:.1f} deg", "")
+    p.save(f"{OUT}stopping-{k}")
+
+# Walk, part 4: the latch, driven by the lesson's own function
+state, was, seen = "stopped", False, []
+for what, down, ok, reset, start in latch.ticks:
+    state = latch.step(state, down, ok, was, reset, start)
+    was = reset
+    seen.append((what, state))
+for k, i in enumerate([0, 2, 3, 4, 5, 8], 1):
+    what, state = seen[i]
+    f = Fig(640, 170)
+    f.text(320, 24, f"input: {what}", "t-accent")
+    for x, name, note in [(20, "stopped", "latched"), (245, "ready", "not moving"), (470, "run", "torque allowed")]:
+        f.box(x, 56, 150, 60, name.upper(), note, "soft" if name == state else "box")
+        if name == state:
+            f.text(x + 75, 142, "now here", "t-accent")
+    f.arrow(174, 86, 241, 86); f.arrow(399, 86, 466, 86)
+    if what == "button pushed":
+        f.path([(545, 56), (545, 40), (95, 40)], "second"); f.arrow(95, 40, 95, 56, "second")
+    f.save(f"{OUT}states-{k}")
+    print(k, what, state)

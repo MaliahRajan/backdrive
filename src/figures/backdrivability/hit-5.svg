@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="30" y="100" width="116" height="70" rx="8"/>
+<text x="88.0" y="135.0" text-anchor="middle">rotor</text>
+<text class="dim" x="88.0" y="152.0" text-anchor="middle">inside motor</text>
+<rect class="box" x="196" y="100" width="100" height="70" rx="8"/>
+<text x="246.0" y="135.0" text-anchor="middle">gears</text>
+<text class="dim" x="246.0" y="152.0" text-anchor="middle">200:1</text>
+<line class="line" x1="146.0" y1="135.0" x2="196.0" y2="135.0"/>
+<line class="line" x1="296.0" y1="135.0" x2="470.0" y2="135.0"/>
+<circle class="box" cx="486.0" cy="135.0" r="16"/>
+<rect class="box" x="504" y="80" width="24" height="110" rx="2"/>
+<text class="dim" x="516.0" y="210.0" text-anchor="middle">stop</text>
+<text class="dim" x="400.0" y="158.0" text-anchor="middle">rod and weight</text>
+<line class="second" x1="150.0" y1="76.0" x2="440.0" y2="76.0"/>
+<path class="second" d="M433.0 79.8 L440.0 76.0 L433.0 72.2"/>
+<text class="t-second" x="296.0" y="62.0" text-anchor="middle">rotor's share goes through the teeth</text>
+<text class="dim" x="296.0" y="42.0" text-anchor="middle">rotor felt at the joint: 0.1050 kg·m²</text>
+<rect class="soft" x="196" y="228" width="356.4" height="22" rx="3"/>
+<text class="dim" x="186.0" y="244.0" text-anchor="end">peak in the gears</text>
+<text class="t-second" x="560.4" y="244.0" text-anchor="start">8.9 N·m</text>
+</svg>

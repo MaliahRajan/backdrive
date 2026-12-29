@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<text class="dim" x="20.0" y="26.0" text-anchor="start">the 6 V supply is shared like this</text>
+<rect class="soft" x="20" y="40" width="600.0" height="44" rx="3"/>
+<text x="20.0" y="104.0" text-anchor="start">winding, I × R = 6.0 V</text>
+<text x="620.0" y="104.0" text-anchor="end">back-EMF = 0.0 V</text>
+<rect class="box" x="20" y="124" width="141" height="56" rx="8"/>
+<text x="90.5" y="152.0" text-anchor="middle">speed</text>
+<text class="dim" x="90.5" y="169.0" text-anchor="middle">0 rad/s</text>
+<rect class="box" x="173" y="124" width="141" height="56" rx="8"/>
+<text x="243.5" y="152.0" text-anchor="middle">current</text>
+<text class="dim" x="243.5" y="169.0" text-anchor="middle">2.00 A</text>
+<rect class="box" x="326" y="124" width="141" height="56" rx="8"/>
+<text x="396.5" y="152.0" text-anchor="middle">motor torque</text>
+<text class="dim" x="396.5" y="169.0" text-anchor="middle">20 mN·m</text>
+<rect class="box" x="479" y="124" width="141" height="56" rx="8"/>
+<text x="549.5" y="152.0" text-anchor="middle">load</text>
+<text class="dim" x="549.5" y="169.0" text-anchor="middle">5 mN·m</text>
+<text class="t-accent" x="320.0" y="220.0" text-anchor="middle">20 mN·m against 5: it speeds up hard</text>
+</svg>

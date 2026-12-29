@@ -86,3 +86,85 @@ for a, cls, name in [(WIDE, "accent", "6:1"), (SMALL, "second", "200:1")]:
     p.circle(p.X(ms), p.Y(worst), 5, "fill-accent")
     p.label(ms + 0.15, worst - 0.022, f"{name} noticed at {ms:.1f} ms", "t-second" if name == "200:1" else "t-accent")
 p.save("backdrivability/contact")
+
+
+# Walk 1: the three kinds of resistance, added one at a time
+CASES = [("creeping: friction", (0.0,)), ("1 rad/s: damping joins", (1.0,)),
+         ("and 10 rad/s²: inertia joins", (1.0, 10.0)), ("1 rad/s, motor wires shorted", (1.0, 0.0, True))]
+for i, (title, args) in enumerate(CASES):
+    f = Fig(640, 230)
+    f.text(20, 24, title, "", "start")
+    for row, a in enumerate((WIDE, SMALL)):
+        y = 70 + row * 66
+        total = res.push(a, *args)
+        friction = res.push(a, 0)
+        moving = res.push(a, args[0], 0.0, len(args) == 3)
+        f.text(20, y - 8, a["name"], "dim", "start")
+        x = 20
+        for value, cls in [(friction, "soft"), (moving - friction, "box"), (total - moving, "fill-accent")]:
+            w = value * 84
+            if w > 0.05:
+                f.rect(round(x, 1), y, round(w, 1), 26, cls, 0)
+            x += w
+        f.text(x + 8, y + 18, f"{total:.2f} N·m", "", "start")
+    for k, (name, cls) in enumerate([("friction", "soft"), ("damping", "box"), ("inertia", "fill-accent")]):
+        f.rect(20 + k * 130, 196, 16, 16, cls, 2); f.text(44 + k * 130, 208, name, "dim", "start")
+    f.save(f"backdrivability/resist-{i + 1}")
+
+# Walk 2: where each share of the momentum goes in a hit
+for i in range(5):
+    f = Fig(640, 270)
+    a = SMALL if i == 4 else WIDE
+    through = max(g for _, _, g in impact.hit(a))
+    f.box(30, 100, 116, 70, "rotor", "inside motor", "soft" if i in (2, 3, 4) else "box")
+    f.box(196, 100, 100, 70, "gears", f"{a['N']}:1")
+    f.line(146, 135, 196, 135)
+    f.line(296, 135, 470, 135)
+    f.circle(486, 135, 16, "soft" if i == 1 else "box")
+    f.rect(504, 80, 24, 110, "box", 2); f.text(516, 210, "stop", "dim")
+    f.text(400, 158, "rod and weight", "dim")
+    if i == 0:
+        f.arrow(440, 102, 500, 102, "line")
+        f.text(440, 90, "3 rad/s")
+        f.arrow(48, 82, 128, 82, "line"); f.text(88, 68, f"{a['N']} times as fast", "dim")
+    if i == 1:
+        f.arrow(440, 108, 502, 108, "accent")
+        f.text(420, 56, "arm: straight into the stop", "t-accent")
+        f.text(420, 76, f"inertia {impact.ARM} kg·m²", "dim")
+    if i >= 2:
+        f.arrow(150, 76, 440, 76, "second")
+        f.text(296, 62, "rotor's share goes through the teeth", "t-second")
+        f.text(296, 42, f"rotor felt at the joint: {impact.rotor(a):.4f} kg·m²", "dim")
+    if i >= 3:
+        f.rect(196, 228, round(through * 40, 1), 22, "soft", 3)
+        f.text(186, 244, "peak in the gears", "dim", "end")
+        f.text(196 + through * 40 + 8, 244, f"{through:.1f} N·m", "t-second", "start")
+    f.save(f"backdrivability/hit-{i + 1}")
+
+# Walk 3: the estimate, the doubt about friction and the threshold
+doubt = contact.UNSURE * contact.friction_seen(WIDE)
+limit = contact.threshold(WIDE)
+latest = contact.latest(WIDE)
+X = lambda t: 150 + t * 2000
+for i in range(5):
+    f = Fig(640, 230)
+    f.text(20, 24, "wide motor, 6:1: what the software estimates", "", "start")
+    if i >= 1:
+        f.rect(round(X(-doubt), 1), 108, round(X(doubt) - X(-doubt), 1), 30, "box", 2)
+        f.text(X(0), 176, f"friction doubt ±{doubt:.3f}", "dim")
+    f.line(X(-0.06), 123, X(0.23), 123, "line")
+    f.line(X(0), 116, X(0), 130, "line"); f.text(X(0), 156, "0", "dim")
+    f.text(X(0.23), 145, "N·m", "dim")
+    if i >= 2:
+        f.line(X(limit), 70, X(limit), 142, "second dash")
+        f.text(X(limit), 60, f"threshold {limit:.3f}", "t-second")
+    reading = [0, 0, 0, limit + 0.01, -doubt][i]
+    f.circle(X(reading), 123, 8, "fill-accent")
+    f.text(20, 210, ["estimate = torque from current − modelled friction", "real friction wanders, so zero is not exact",
+                     f"noise adds {limit - doubt:.3f} more: {doubt:.3f} + {limit - doubt:.3f}",
+                     "past the threshold: stop driving",
+                     f"low friction: a touch needs {latest:.3f} N·m to be noticed"][i], "", "start")
+    if i == 4:
+        f.arrow(X(-doubt), 92, X(limit), 92, "accent")
+        f.text(X(-doubt), 82, "starts low", "t-accent", "start")
+    f.save(f"backdrivability/feel-{i + 1}")

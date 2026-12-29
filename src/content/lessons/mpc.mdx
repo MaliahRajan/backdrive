@@ -84,9 +84,19 @@ MPC searches for the cheapest plan of all, not just the best of three. Then come
 
 <Term name="Receding horizon">Plan N steps, use one, then plan N steps again from where you now are. The end of the plan moves forward with time.</Term>
 
+In the lower half, the solid bar is the torque sent; pale ones are only planned.
+
+<Walk n={3} src="mpc/replan" caption="Plan 25 torques, send one, plan again. The dot is the latest measurement." steps={[
+  { say: 'Measure the joint and plan 25 torques. The dashed line is what the model predicts. Only the first bar is sent.', alt: 'A dashed predicted angle for half a second, and 25 torque bars with the first one solid.' },
+  { say: 'One period later, measure again and plan 25 torques afresh. The window has moved on by one step.', alt: 'The dot and the plan have moved one step to the right.' },
+  { say: 'After 12 periods the joint is well on its way, and the plan now contains many braking torques.', alt: 'The solid line reaches 0.24 seconds; the new plan pushes and then brakes.' },
+  { say: 'Now a knock removes 2 rad/s of speed. The next plan simply starts from what is measured, and pushes again.', alt: 'From the same point the dashed line is now flat at first, and the planned torques are mostly forward.' },
+  { say: 'Twelve plans later the joint is moving towards the target again. No plan was ever followed for more than one step.', alt: 'The solid line shows the flat stretch after the knock and then rising, with a new plan ahead.' },
+]} />
+
 Why discard 24 carefully chosen torques? Because the real joint never does exactly what the model said. A person bumps it, the friction differs, a cable drags. Replanning from a measurement absorbs all of that. In the program behind the next figure, a knock at 0.24 s removes 2 rad/s of speed. The first plan is useless from that moment, and the next one simply starts from the new situation.
 
-<Figure n={3} src="mpc/receding" alt="Angle against time. The first plan continues smoothly upward, but the joint is knocked at 0.24 seconds; a new dashed plan made after the knock follows what then happens." caption="The plan made before the knock was never going to happen. The one made after it follows the joint closely." />
+<Figure n={4} src="mpc/receding" alt="Angle against time. The first plan continues smoothly upward, but the joint is knocked at 0.24 seconds; a new dashed plan made after the knock follows what then happens." caption="The plan made before the knock was never going to happen. The one made after it follows the joint closely." />
 
 <Turn id="mpc:t1" />
 
@@ -114,9 +124,19 @@ Full torque at the start is correct either way. The difference is at the end, wh
 
 Here "settled" means the angle stays within 0.02 rad of the target from then on. The program imports the planner, which Part 3 builds.
 
-<Figure n={4} src="mpc/angle" alt="Angle against time. Clipped LQR rises past the 1 radian target to about 1.09 before returning; MPC arrives with very little overshoot." caption="The same move, the same motor. The one that knew about the limit arrives cleanly." />
+Follow both.
 
-<Figure n={5} src="mpc/torque" alt="Torque against time for both controllers, limited to 0.2 newton metres. MPC switches from full forward to full reverse slightly before clipped LQR and finishes sooner." caption="Both use full torque. MPC changes to braking one step earlier, and it can release the brake sooner." />
+<Walk n={5} src="mpc/race" caption="The same move by both controllers. Angle or speed above, torque below." steps={[
+  { say: 'Both start with full torque, and their paths lie on top of each other.', alt: 'Two identical rising curves, both torques at plus 0.2.' },
+  { say: 'MPC has planned within the limit, so it begins to brake at 0.46 s.', alt: 'The MPC torque drops below zero while the clipped LQR torque stays at plus 0.2.' },
+  { say: 'Clipped LQR begins braking one period later.', alt: 'Both torques have now turned negative, the clipped LQR one later.' },
+  { say: 'That late start costs clipped LQR 9.1% overshoot, against 1.7% for MPC.', alt: 'Clipped LQR rises above the 1 radian target and returns; MPC barely passes it.' },
+  { say: 'Now compare MPC with and without the speed limit in its plan. With it, the torque eases off so that the speed stays at 2 rad/s.', alt: 'Speed against time: one curve peaks near 2.7 radians per second, the other is flat at 2 before falling.' },
+]} />
+
+<Figure n={6} src="mpc/angle" alt="Angle against time. Clipped LQR rises past the 1 radian target to about 1.09 before returning; MPC arrives with very little overshoot." caption="The same move, the same motor. The one that knew about the limit arrives cleanly." />
+
+<Figure n={7} src="mpc/torque" alt="Torque against time for both controllers, limited to 0.2 newton metres. MPC switches from full forward to full reverse slightly before clipped LQR and finishes sooner." caption="Both use full torque. MPC changes to braking one step earlier, and it can release the brake sooner." />
 
 One step of 20 ms is a small change in timing with a large effect, because the joint is moving at nearly 3 rad/s. In that time it travels about 3 degrees.
 
@@ -126,7 +146,7 @@ Now add the promise about speed. The speed at any planned step is something the 
 
 For one step that is easy. MPC handles it for all 25 steps at once, where each speed depends on every torque before it.
 
-<Figure n={6} src="mpc/speed" alt="Speed against time. Without a speed limit the speed peaks near 2.7 radians per second; with the limit it rises to 2, stays flat there, and then falls." caption="With the limit in the plan, the speed climbs to 2 rad/s, rides along it and then brakes. No separate mode or switch was written." />
+<Figure n={8} src="mpc/speed" alt="Speed against time. Without a speed limit the speed peaks near 2.7 radians per second; with the limit it rises to 2, stays flat there, and then falls." caption="With the limit in the plan, the speed climbs to 2 rad/s, rides along it and then brakes. No separate mode or switch was written." />
 
 The limited move settles at 0.66 s instead of 0.60 s, a small price. These limits hold for the model's predictions. A knock or a wrong model can still push the real speed over, so a robot near people also needs the independent protections in the saturation and safety lesson.
 
@@ -174,7 +194,7 @@ P also gives a neat test. When no limit is touched, MPC with this terminal cost 
 
 <Run file="mpc/04_horizon.py" title="How far ahead is far enough?" />
 
-<Figure n={7} src="mpc/horizon" alt="Angle against time with no terminal cost. A horizon of 3 steps overshoots most, 8 steps less, and 25 steps hardly at all." caption="Without a terminal cost, a short horizon sees the target too late to brake for it. A horizon of 25 steps sees the whole arrival." />
+<Figure n={9} src="mpc/horizon" alt="Angle against time with no terminal cost. A horizon of 3 steps overshoots most, 8 steps less, and 25 steps hardly at all." caption="Without a terminal cost, a short horizon sees the target too late to brake for it. A horizon of 25 steps sees the whole arrival." />
 
 Two lessons are in the table. Past 12 steps nothing improves, so more horizon is only more work. And the terminal cost rescues short horizons: at 8 steps it cuts the overshoot from 5.6% to 2.3%. A sensible starting horizon covers the time the system needs to brake from its top speed. Then test.
 
@@ -208,11 +228,20 @@ The second test adds a steady load of −0.1 N·m that the model does not contai
 
 One cure, used here, is to estimate the missing torque. (Integral action, from the integral lesson, is another.) Compare the speed the joint reached with the speed the model expected, turn the surprise into a torque d, and include d in the model. The program learns the value −0.100 and reaches the target.
 
-<Figure n={8} src="mpc/load" alt="Angle near the target from 0.8 to 2 seconds. Without a load estimate the joint stays at 0.986 radians; with the estimate it reaches 1.000." caption="Feedback alone leaves a gap. Telling the model about the load removes it." />
+<Figure n={10} src="mpc/load" alt="Angle near the target from 0.8 to 2 seconds. Without a load estimate the joint stays at 0.986 radians; with the estimate it reaches 1.000." caption="Feedback alone leaves a gap. Telling the model about the load removes it." />
 
 <Term name="Offset">A gap that remains at rest because something real is missing from the model.</Term>
 
 The third test is the one that surprises people. A knock leaves the joint at 3 rad/s. The limit says 2. Even full braking only reaches 2.66 rad/s in one step, so **no plan satisfies the constraints**. The problem is **infeasible**, and a solver has nothing to return.
+
+Step through why.
+
+<Walk n={11} src="mpc/knock" caption="A speed limit that cannot be met, with full braking of 0.2 N·m." steps={[
+  { say: 'The knock leaves the joint at 3 rad/s. The plan must keep every future speed at 2 or less.', alt: 'One point at 3 radians per second, above a dashed limit at 2.' },
+  { say: 'Full braking for one period reaches only 2.66 rad/s. No torque does better.', alt: 'A second point at 2.66, still above the limit.' },
+  { say: 'So the very first planned step breaks the limit, whatever the other 24 torques are. There is no answer.', alt: 'The same two points, marked as infeasible.' },
+  { say: 'Make the limit soft and a plan exists again. Braking flat out, the speed is back under 2 rad/s after four periods.', alt: 'The speed falls through 2.33 and 2.02 to 1.73, below the limit.' },
+]} />
 
 Decide what happens then before it happens. Common choices are to make state limits **soft**, meaning a large extra cost for exceeding them instead of a ban, and to have a tested fallback controller for a failed or late solve. Torque limits stay hard, because the motor enforces them anyway. The programs here simply raise an error, which is acceptable in a simulation and not on a robot.
 

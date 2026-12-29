@@ -122,7 +122,8 @@ for _ in range(400):
 p = Plot((0, 30), (0, 50), "step of 10 ms", "price of each step", xticks=6, yticks=5)
 for n, price in enumerate(prices[:30]):
     p.rect(round(p.X(n) + 2, 1), round(p.Y(price), 1), 14, round(p.b - p.Y(price), 1), "soft", 0)
-p.label(11, 34, f"the cost is the sum of every bar: {sum(prices):.0f}")
+p.label(9, 36, f"every bar added: {sum(prices):.0f}")
+p.label(9, 31, "a run starting 0.5 rad short, gain from Part 3", "dim")
 p.save("lqr/price-5")
 
 

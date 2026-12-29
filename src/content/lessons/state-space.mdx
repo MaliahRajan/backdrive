@@ -77,9 +77,18 @@ Knowing x' at every state is enough to simulate. Take a tiny time step, move the
 
 <Run file="state-space/01_state.py" title="Build A and B, then predict" />
 
+Step through the first few of these moves.
+
+<Walk n={2} src="state-space/steps" caption="Following x′ in small steps, from the state in Example 1.1 with a constant 0.5 N·m." steps={[
+  { say: 'The state is two numbers, angle 0.2 rad and speed 1 rad/s. On a chart of speed against angle it is one point.', alt: 'A single dot at angle 0.2 and speed 1.' },
+  { say: 'x′ = Ax + Bu says how fast each number is changing: the angle by 1 rad/s, the speed by 22.5 rad/s every second.', alt: 'Two arrows from the dot, one along the angle axis and one up the speed axis.' },
+  { say: 'Move the state by x′ times a short step, here 20 ms. That gives the next state.', alt: 'An arrow to a new dot at angle 0.22 and speed 1.45.' },
+  { say: 'Work out x′ again there and repeat. The dots trace the motion.', alt: 'Four arrows in a row, rising to the right.' },
+]} />
+
 Because a state is two numbers, it is also a point on a page, with angle across and speed upward. As the arm moves, the point traces a path. This picture is called the **state plane** (or phase portrait). Below, the arm hangs straight down instead of lying flat, is held 30° to one side and released.
 
-<Figure n={2} src="state-space/spiral" alt="A spiral in the plane of angle and speed, starting at 30 degrees with zero speed and winding inward to the origin." caption="A hanging arm let go from 30 degrees, computed with the small-angle model of Part 2. Each loop is one swing; the spiral shrinks because friction removes energy." />
+<Figure n={3} src="state-space/spiral" alt="A spiral in the plane of angle and speed, starting at 30 degrees with zero speed and winding inward to the origin." caption="A hanging arm let go from 30 degrees, computed with the small-angle model of Part 2. Each loop is one swing; the spiral shrinks because friction removes energy." />
 
 With no input, or an input set by the state alone, paths never cross, because one state has one future. If two paths did cross, the state would be missing something. That gives you a practical check: if your robot does different things from the same state under the same inputs, there is a hidden quantity, such as a spring in the gearbox or a motor current that takes time to build.
 
@@ -121,11 +130,20 @@ For a 2 by 2 matrix of our shape, [0, 1; c, d], the eigenvalues are the two root
 
 <Run file="state-space/02_eigen.py" title="Three positions, and a fall" />
 
-<Figure n={3} src="state-space/plane" alt="Eigenvalues plotted by real and imaginary parts. The hanging pair sits left of zero, above and below the axis; the flat pair is on the axis at minus 2.5 and zero; the upright pair is at minus 8.36 and plus 5.86." caption="Left of the dashed line things decay. Height above or below the axis is swinging." />
+<Figure n={4} src="state-space/plane" alt="Eigenvalues plotted by real and imaginary parts. The hanging pair sits left of zero, above and below the axis; the flat pair is on the axis at minus 2.5 and zero; the upright pair is at minus 8.36 and plus 5.86." caption="Left of the dashed line things decay. Height above or below the axis is swinging." />
 
 The second half of that output shows the runaway. After the first doubling, each further doubling of the angle takes about 0.11 to 0.13 s, as the positive eigenvalue predicts. The first one takes longer, because at rest the state is a mix of both patterns and the decaying one has not yet faded.
 
-<Figure n={4} src="state-space/field" alt="Arrows showing the direction of motion of the upright arm in the state plane. Along one straight line the arrows lead into the centre; along another they lead away, and all other arrows bend from the first toward the second." caption="The upright arm with no motor. The two straight lines are the eigenvectors: one comes in, one leaves." />
+<Figure n={5} src="state-space/field" alt="Arrows showing the direction of motion of the upright arm in the state plane. Along one straight line the arrows lead into the centre; along another they lead away, and all other arrows bend from the first toward the second." caption="The upright arm with no motor. The two straight lines are the eigenvectors: one comes in, one leaves." />
+
+Step through one state to see its two patterns change.
+
+<Walk n={6} src="state-space/patterns" caption="One state of the upright arm, split into its two patterns. Small-angle model, no motor." steps={[
+  { say: 'The arm is 10° off upright and moving back towards it at 1 rad/s. The dashed lines are the two eigenvectors.', alt: 'A dot at 10 degrees and minus 1 rad/s between two crossing dashed lines.' },
+  { say: 'That state is the sum of a piece along each line: mostly the incoming pattern, and a little of the leaving one.', alt: 'Two arrows from the origin, one along each dashed line.' },
+  { say: 'After 0.1 s the incoming piece has shrunk and the leaving piece has grown. They are now about equal.', alt: 'The two arrows are of similar length and the dot is nearer the origin.' },
+  { say: 'After 0.4 s only the leaving piece matters. The arm has passed its closest point and is falling away.', alt: 'The dot lies on the leaving line, about 20 degrees out and moving away.' },
+]} />
 
 An arm tipped one way but moving back at just the right speed does approach upright. Any error puts some of the state on the outgoing pattern, and that part grows.
 
@@ -165,7 +183,7 @@ It goes from 0.52 to **1.57 N·m**, three times as much. The part of the angle g
 
 <Run file="state-space/03_feedback.py" title="Place poles, then limit the motor" />
 
-<Figure n={5} src="state-space/responses" alt="Angle from upright against time for three pole choices, all starting at 10 degrees: minus 20 settles fastest, then minus 10, then minus 5." caption="Faster poles settle sooner. What the picture does not show is the torque each one spends." />
+<Figure n={7} src="state-space/responses" alt="Angle from upright against time for three pole choices, all starting at 10 degrees: minus 20 settles fastest, then minus 10, then minus 5." caption="Faster poles settle sooner. What the picture does not show is the torque each one spends." />
 
 In the last lines, the eigenvalue test says the loop is stable, yet from 45° the arm falls. The motor can give 0.6 N·m and gravity there asks for 0.69. Eigenvalues describe the straight-line model without limits. Stability on paper is a promise only near the position you linearised about and only while the motor is not saturated.
 
@@ -209,7 +227,16 @@ The loop is violently **unstable**: the largest eigenvalue has size 3.74, so the
 
 <Run file="state-space/05_discrete.py" title="The same K at five loop periods" />
 
-<Figure n={6} src="state-space/unit-circle" alt="A circle of radius 1 with closed-loop eigenvalues for three loop periods. At 10 and 40 milliseconds both lie inside; at 60 milliseconds one lies outside on the negative side." caption="Sampled eigenvalues for one K. As the loop slows, one moves left until it leaves the circle." />
+<Figure n={8} src="state-space/unit-circle" alt="A circle of radius 1 with closed-loop eigenvalues for three loop periods. At 10 and 40 milliseconds both lie inside; at 60 milliseconds one lies outside on the negative side." caption="Sampled eigenvalues for one K. As the loop slows, one moves left until it leaves the circle." />
+
+Step through what holding the torque does between readings.
+
+<Walk n={9} src="state-space/hold" caption="A torque held for a whole loop period. The gain for poles at −20, linear model, starting 10° off." steps={[
+  { say: 'The program reads the state and computes one torque from it.', alt: 'A dot at 10 degrees, and the computed torque of minus 1.57 N·m.' },
+  { say: 'It holds that torque for the whole period, here 40 ms, although the arm is moving underneath it.', alt: 'A flat line of torque while the angle falls.' },
+  { say: 'Read, compute, hold, again and again. The torque is a staircase and the arm settles.', alt: 'A staircase of torque shrinking to zero and an angle curve settling on upright.' },
+  { say: 'With 60 ms, each torque is held too long and pushes the arm past upright. The next correction is bigger, and the swings grow.', alt: 'A torque staircase that flips sign and grows at every step, with the angle swinging ever wider.' },
+]} />
 
 Stability is lost just above 53 ms. Do not read that as permission to run at 50 ms. Near the limit swings die slowly, and hardware adds sensor delay, communication time and model error. A common starting point is to run the loop at least ten times faster than the time scale of your fastest pole, here about 5 ms. That is a rule of thumb, not a guarantee.
 

@@ -112,7 +112,7 @@ heads = ["before the step", "first reading", "1 ms later"]
 rows = [("target (rad)", ["0", "0.5", "0.5"]), ("angle (rad)", ["0", "0", f"{a1:.4f}"]),
         ("error (rad)", ["0", "0.5", f"{0.5 - a1:.4f}"])]
 for k in range(1, 5):
-    f = Fig(640, 270)
+    f = Fig(640, 306 if k == 4 else 270)
     for i, h in enumerate(heads):
         f.text(250 + i * 150, 24, h, "dim")
     f.line(16, 36, 624, 36, "axis")
@@ -126,11 +126,14 @@ for k in range(1, 5):
         f.text(400, 171, f"{d0:.0f}", "t-second")
         if k >= 3:
             f.text(550, 171, f"{d1:.2f}", "t-second")
-        f.text(320, 258, f"request: {asked[0][1]:.0f} N·m" + (f", then {asked[1][1]:.2f} N·m" if k >= 3 else ""), "t-second")
+        f.text(320, 294 if k == 4 else 258, f"request: {asked[0][1]:.0f} N·m" + (f", then {asked[1][1]:.2f} N·m" if k >= 3 else ""), "t-second")
     if k >= 4:
-        f.rect(16, 196, 608, 44, "box")
-        f.text(24, 223, "D on measurement (N·m)", "", "start")
-        f.text(400, 223, f"{abs(asked_m[0][1] - kick.KP * 0.5):.0f}", "t-accent")
         a1m = kick.run("measurement", seconds=0.01)[0][round(kick.PERIOD / kick.DT) - 1][1]
-        f.text(550, 223, f"{-kick.KD * a1m / kick.PERIOD:.2f}", "t-accent")
+        f.text(20, 214, "angle, other run (rad)", "", "start")
+        for i, v in enumerate(["0", "0", f"{a1m:.5f}"]):
+            f.text(250 + i * 150, 214, v)
+        f.rect(16, 230, 608, 44, "box")
+        f.text(24, 257, "D on measurement (N·m)", "", "start")
+        f.text(400, 257, f"{abs(asked_m[0][1] - kick.KP * 0.5):.0f}", "t-accent")
+        f.text(550, 257, f"{-kick.KD * a1m / kick.PERIOD:.2f}", "t-accent")
     f.save(f"derivative/jump-{k}")

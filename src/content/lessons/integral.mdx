@@ -70,14 +70,14 @@ The program below holds the arm with P alone, then with P and I, and prints wher
 
 <Run file="integral/02_hold.py" title="P against PI on a loaded arm" />
 
+Look at the last line of each block. With P alone, the arm rests 11° low and the P term supplies all the torque. With the integral term, the angle reads 0.0°, the P term is zero and the I term supplies 0.98 N·m: exactly the gravity torque, which the controller was never told.
+
 <Walk n={2} src="integral/handover" caption="Kp = 5 and Ki = 4, at four moments of the simulation. The dashed line marks the torque that holds the arm level." steps={[
   { say: 'Start: level, with nothing added up yet. Neither term pushes, so the arm begins to fall.', alt: 'A level arm with both torque bars empty.' },
   { say: 'After 1 s the arm is low. P pushes because of the error, and the I term has begun to build.', alt: 'The arm below level with a P bar and a shorter I bar.' },
   { say: 'After 3 s the arm is nearly level. P has shrunk and I carries most of the load.', alt: 'The arm close to level, a small P bar and a long I bar.' },
   { say: 'After 10 s it is level. P is zero and I alone holds the weight.', alt: 'A level arm with the I bar reaching the dashed line and no P bar.' },
 ]} />
-
-Look at the last line of each block. With P alone, the arm rests 11° low and the P term supplies all the torque. With the integral term, the angle reads 0.0°, the P term is zero and the I term supplies 0.98 N·m: exactly the gravity torque, which the controller was never told.
 
 <Figure n={3} src="integral/hold" alt="Angle against time. The P only curve settles about 11 degrees below level; the curve with integral action swings and climbs to level." caption="The same arm with and without the integral term. Both start level and drop when gravity takes hold." />
 

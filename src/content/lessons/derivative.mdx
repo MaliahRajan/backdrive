@@ -165,7 +165,7 @@ A real joint cannot jump, so this difference stays small. While the target is st
   { say: 'The target jumps. The joint has not moved, but the error has.', alt: 'Table: error goes from 0 to 0.5, angle stays 0.' },
   { say: 'Differencing the error reads that as a huge speed.', alt: 'D on error, 175 N·m.' },
   { say: 'Next period the error no longer jumps. The kicked joint is moving, so D now brakes.', alt: 'D on error, −2.31 N·m.' },
-  { say: 'Differencing the angle never sees the jump.', alt: 'D on measurement, 0 then −0.01.' },
+  { say: 'This is a separate run, differencing the angle, in which the joint got only 1 N·m. It never sees the jump: the first D value is 0, and the next is tiny.', alt: 'Added rows: the angle in this run, 0, 0 and 0.00004 rad, and D on measurement, 0 then −0.01 N·m.' },
 ]} />
 
 <Run file="derivative/02_kick.py" title="The same step, two ways" />

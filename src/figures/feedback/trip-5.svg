@@ -29,8 +29,6 @@
 <path class="line" d="M270.0 196.0 L136.0 196.0"/>
 <line class="line" x1="136.0" y1="196.0" x2="136.0" y2="116.0"/>
 <path class="line" d="M139.8 123.0 L136.0 116.0 L132.2 123.0"/>
-<text class="dim" x="148.0" y="160.0" text-anchor="start">measured 45 deg</text>
-<text class="dim" x="178.0" y="52.0" text-anchor="middle">error -15 deg = -0.262 rad</text>
-<text class="dim" x="352.0" y="144.0" text-anchor="middle">u = -0.131 N·m</text>
+<text class="t-accent" x="148.0" y="160.0" text-anchor="start">measured: a new reading</text>
 <text class="t-accent" x="326.0" y="240.0" text-anchor="middle">read the angle again and repeat</text>
 </svg>

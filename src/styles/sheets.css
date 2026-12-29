@@ -45,6 +45,18 @@
 .draw text.t-accent { fill: var(--orange-ink); }
 .draw text.t-second { fill: #9A5B00; }
 :root[data-theme="dark"] .draw text.t-second { fill: #F0A93C; }
+/* A drawing too small to read keeps its width and scrolls (scripts/wide.ts). */
+@media screen {
+  /* Containment stops the wide drawing from stretching the page around it. */
+  .draw.wide { overflow-x: auto; min-width: 0; width: 100%; box-sizing: border-box; contain: inline-size; overscroll-behavior-x: contain; }
+  .draw.wide svg { min-width: var(--wide); }
+  .draw.more-right { mask-image: linear-gradient(to left, transparent, #000 32px); }
+  .draw.more-left { mask-image: linear-gradient(to right, transparent, #000 32px); }
+  .draw.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+}
+.btn.wide-toggle { display: flex; width: fit-content; margin: 8px 0 0 auto; }
+@media print { .wide-toggle { display: none; } }
+@media (max-width: 620px) { .fig-art.draw { padding: 16px 10px; } }
 .predict { margin: 28px 0; padding: 20px 22px; border: 1.5px dashed var(--rule-2); border-radius: 14px; }
 .predict .eyebrow { margin: 0 0 6px; font: 700 13px var(--sans); color: var(--orange-ink); }
 .prose .predict .q { margin: 0 0 12px; font-weight: 500; }

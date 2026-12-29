@@ -33,11 +33,12 @@ export default function mount(el: HTMLElement) {
   };
   el.querySelectorAll('input').forEach((i) => i.addEventListener('input', paint));
   onSeg($('#ig-show'), (x) => { show = x; paint(); });
-  $('#ig-view').addEventListener('pointerdown', (e) => {
+  // A click, not a press: a finger that swipes the picture sideways picks nothing.
+  $('#ig-view').addEventListener('click', (e) => {
     const r = $('#ig-view svg').getBoundingClientRect();
     const at = (f: number, n: number) => String(Math.max(0, Math.min(n - 1, Math.floor(f * n))));
-    $<HTMLInputElement>('#ig-col').value = at(((e as PointerEvent).clientX - r.left) / r.width, W);
-    $<HTMLInputElement>('#ig-row').value = at(((e as PointerEvent).clientY - r.top) / r.height, H);
+    $<HTMLInputElement>('#ig-col').value = at(((e as MouseEvent).clientX - r.left) / r.width, W);
+    $<HTMLInputElement>('#ig-row').value = at(((e as MouseEvent).clientY - r.top) / r.height, H);
     paint();
     met(inspect(read(), v('row'), v('col'))).forEach(pass);
   });

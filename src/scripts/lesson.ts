@@ -1,6 +1,7 @@
 import { load, today, touchDay, update } from '../lib/progress';
 import { wireQuiz } from './quiz';
 import { wireWalk } from './walk';
+import { wideDrawings } from './wide';
 import { mountLabs } from '../labs';
 
 const article = document.querySelector<HTMLElement>('[data-lesson]')!;
@@ -57,6 +58,7 @@ onScroll();
 document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((q) => wireQuiz(q));
 
 document.querySelectorAll<HTMLElement>('[data-walk]').forEach(wireWalk);
+wideDrawings(article);
 
 /* Copy buttons on code blocks */
 article.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const lab = async (page: import('@playwright/test').Page, id: string, lesson = id) => {
@@ -221,4 +222,67 @@ test('a walk steps forwards and back with buttons and arrow keys', async ({ page
   await expect(step).toContainText('Step 2 of');
   await page.keyboard.press('ArrowLeft');
   await expect(step).toContainText('Step 1 of');
+});
+
+test.describe('drawings on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const width = (svg: import('@playwright/test').Locator) => svg.evaluate((el) => el.getBoundingClientRect().width);
+
+  test('a figure keeps a readable width, scrolls, and can be seen whole', async ({ page }) => {
+    await page.goto('/lessons/bench-tools');
+    const fig = page.locator('figure.fig:not(.walk)').first();
+    const box = fig.locator('.draw');
+    await expect(box).toHaveClass(/\bwide\b/);
+    await expect(box).toHaveAttribute('tabindex', '0');
+    expect(await width(box.locator('svg'))).toBeGreaterThan(550);
+    await fig.getByRole('button', { name: 'Whole picture' }).click();
+    await expect(box).not.toHaveClass(/\bwide\b/);
+    expect(await width(box.locator('svg'))).toBeLessThan(390);
+    await fig.getByRole('button', { name: 'Readable size' }).click();
+    await expect(box).toHaveClass(/\bwide\b/);
+  });
+
+  test('the next step of a walk stays where the reader swiped to', async ({ page }) => {
+    await page.goto('/lessons/bench-tools');
+    const walk = page.locator('[data-walk][data-ready]').first();
+    const box = walk.locator('.walk-frames > li:visible .draw');
+    await box.evaluate((el) => { el.scrollLeft = 150; });
+    await expect(box).toHaveClass(/more-left/);
+    await walk.getByRole('button', { name: 'Next step' }).click();
+    await expect.poll(() => box.evaluate((el) => el.scrollLeft)).toBe(150);
+  });
+
+  test('a lab drawing stays readable after the lab redraws it', async ({ page }) => {
+    const el = await lab(page, 'est-particle', 'particle-filter');
+    const svg = el.locator('.draw svg').first();
+    await expect.poll(() => width(svg)).toBeGreaterThan(400);
+    await el.getByRole('button', { name: 'Drive and look', exact: true }).click();
+    await expect.poll(() => width(el.locator('.draw svg').first())).toBeGreaterThan(400);
+  });
+
+  test('a tap on the picture lab still picks a pixel', async ({ page }) => {
+    const el = await lab(page, 'img-grid', 'images');
+    await el.locator('#ig-view svg').click({ position: { x: 100, y: 60 } });
+    await expect(el.locator('#ig-status')).not.toContainText('Row 0, column 0:');
+  });
+
+  for (const slug of ['bench-tools', 'particle-filter', 'a-star']) {
+    for (const theme of ['light', 'dark']) {
+      test(`axe on a phone: ${slug} (${theme})`, async ({ page }) => {
+        await page.addInitScript((t) => localStorage.setItem('backdrive.theme', t), theme);
+        await page.goto(`/lessons/${slug}`);
+        await page.locator('[data-lab][data-ready]').first().waitFor();
+        await expect(page.locator('.draw.wide').first()).toBeAttached();
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+      });
+    }
+  }
+});
+
+test('drawings on a wide screen are left as they were', async ({ page }) => {
+  await page.goto('/lessons/bench-tools');
+  await page.locator('[data-lab][data-ready]').first().waitFor();
+  await expect(page.locator('.draw.wide')).toHaveCount(0);
+  await expect(page.locator('.wide-toggle')).toHaveCount(0);
 });

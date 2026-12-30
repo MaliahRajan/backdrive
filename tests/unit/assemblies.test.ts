@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { place } from '../../src/data/curriculum';
 import { actuator, board, pick, solved } from '../../src/labs/logic/assemblies';
+import { dog, drone, rover, sixAxis } from '../../src/labs/logic/workbench-robots';
 
-describe.each(Object.entries({ actuator, board }))('%s', (_, a) => {
+describe.each(Object.entries({ actuator, board, rover, sixAxis, dog, drone }))('%s', (_, a) => {
   const ids = a.parts.map((p) => p.id);
   it('names each part once and asks only about parts it has', () => {
     expect(new Set(ids).size).toBe(ids.length);
@@ -18,6 +20,9 @@ describe.each(Object.entries({ actuator, board }))('%s', (_, a) => {
       expect(solved(a, c.id, done)).toEqual([c.id]);
       expect(solved(a, c.id, [])).toEqual([]);
     }
+  });
+  it('links only to lessons that exist', () => {
+    for (const p of a.parts) if (p.lesson) expect(place.has(p.lesson), p.lesson).toBe(true);
   });
   it('fits its time budget', () => {
     expect(a.budget.stages.reduce((s, [, n]) => s + n, 0)).toBeLessThan(a.budget.total);

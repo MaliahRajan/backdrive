@@ -1,6 +1,7 @@
 /** Every lab mission can be passed with the lab's own controls, and none is passed before the learner acts. */
 import { describe, expect, it } from 'vitest';
 import { actuator, board, type Assembly } from '../../src/labs/logic/assemblies';
+import { dog, drone, rover, sixAxis } from '../../src/labs/logic/workbench-robots';
 
 type Value = string | number | boolean | null | string[];
 interface Lab { start: Record<string, Value> | null; grid: Record<string, Value[]> }
@@ -206,6 +207,10 @@ const labs: Record<string, Lab> = {
   'uno-enc': { start: { program: 'poll', speed: 0, turning: false, true: 0, position: 0 }, grid: { program: ['poll', 'irq'], speed: [-500, 200, 1500], turning: both, true: [-500, 200, 1500], position: [-500, 200, 700, 1500] } },
   'uno-servo': { start: { program: 'angle', knobAt: 50, angle: 90, stalled: false, settled: false }, grid: { program: ['angle', 'half', 'wide'], knobAt: range(0, 100, 1), angle: range(0, 180, 1), stalled: both, settled: both } },
   'uno-loop': { start: { print: 'none', fast: false, ticks: 0, worst: 0 }, grid: { print: ['none', 'short', 'long'], fast: both, ticks: [0, 200], worst: [10, 40] } },
+  'wb-rover': picks(rover),
+  'wb-arm': picks(sixAxis),
+  'wb-dog': picks(dog),
+  'wb-drone': picks(drone),
 };
 
 const modules = import.meta.glob<{ tasks: { id: string }[]; met: (s: never) => string[] }>('../../src/labs/goals/*.ts', { eager: true });

@@ -1,16 +1,18 @@
 /** Simplified models of real kinds of hardware, drawn from simple solids. Not copies of a product. */
 export type Role = 'compute' | 'sense' | 'control' | 'power' | 'body';
 export type Vec = [number, number, number];
-export type Shape =
+export type Shape = { /** Extra rotation in radians. */ turn?: Vec } & (
   | { box: Vec; at?: Vec }
   /** radius, length. Lies along x (the shaft) unless `up`. */
   | { rod: [number, number]; at?: Vec; up?: boolean }
   /** ring radius, tube radius; faces along the shaft. */
   | { ring: [number, number]; at?: Vec }
   /** `count` copies of a shape spaced round the shaft. */
-  | { round: number; radius: number; box: Vec; at?: Vec };
+  | { round: number; radius: number; box: Vec; at?: Vec });
 
-export interface Part { id: string; name: string; role: Role; what: string; home: Vec; away: Vec; shapes: Shape[] }
+export interface Part { id: string; name: string; role: Role; what: string; home: Vec; away: Vec; shapes: Shape[];
+  /** Slug of the lesson that explains it. */
+  lesson?: string }
 export interface Challenge { id: string; button: string; task: string; answer: string[]; rebuild?: boolean }
 export interface Assembly {
   parts: Part[];
@@ -18,7 +20,7 @@ export interface Assembly {
   links: { name: string; wires: string; carries: string }[];
   budget: { title: string; unit: string; total: number; stages: [string, number][] };
   /** Where the camera starts, in radians. */
-  view: { turn: number; tilt: number; size: number };
+  view: { turn: number; tilt: number; size: number; /** Where the explode slider starts, in percent. */ apart?: number };
 }
 
 export const roles: Record<Role, string> = { compute: 'Compute', sense: 'Sense', control: 'Control', power: 'Power', body: 'Mechanical' };

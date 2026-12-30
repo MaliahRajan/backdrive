@@ -1,0 +1,21 @@
+---
+import StudyLayout from '../../layouts/StudyLayout.astro';
+import { workbench } from '../../data/workbench';
+const groups = [['Robot', 'Robots to take apart', 'Explore the parts, pull them apart and solve a fault.'], ['Bench', 'Benches', 'Change anything and see what happens.']] as const;
+---
+<StudyLayout title="Workbench" description="Robots to take apart and benches to experiment on." page="workbench" crumbs={[{ label: 'Workbench' }]}>
+  <header class="card pad">
+    <h1 class="h1">The <i>workbench</i></h1>
+    <p class="lede">Robots to take apart, and benches to experiment on. Each links back to the lessons that explain it.</p>
+  </header>
+  {groups.map(([kind, title, line]) => (
+    <section class="shelf" aria-labelledby={`${kind}-h`}>
+      <header><h2 id={`${kind}-h`}>{title}</h2><p>{line}</p></header>
+      <ul class="grid">
+        {workbench.filter((i) => i.kind === kind).map((i) => (
+          <li><a class="card mod" href={`/workbench/${i.id}`}><span class="mod-body"><span class="label">{i.kind}</span><h3>{i.title}</h3><p>{i.summary}</p></span></a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</StudyLayout>

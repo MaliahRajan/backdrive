@@ -41,6 +41,11 @@ Apache 2.0: keep `public/sim/NOTICE.txt` and `LICENSE.txt` with them. **Do not a
 meshes from `microduck_rl`**: they are non-commercial. To rebuild the model:
 `python3 -I scripts/make_sim_model.py <robot_walk.xml> <folder with sole_*.stl>`.
 
+## Workbench (`/workbench`)
+
+Robots to take apart and free-play benches. Pages are listed in `src/data/workbench.ts`; the robots are
+in `src/labs/logic/workbench-robots.ts` and the bench sums in `src/labs/logic/workbench.ts`.
+
 ## Edit it
 
 | What | Where |

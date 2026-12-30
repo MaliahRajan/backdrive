@@ -1,0 +1,31 @@
+---
+import '../../styles/sheets.css';
+import StudyLayout from '../../layouts/StudyLayout.astro';
+import Lab from '../../components/lesson/Lab.astro';
+import { workbench } from '../../data/workbench';
+import { place } from '../../data/curriculum';
+import { rover, sixAxis, dog, drone } from '../../labs/logic/workbench-robots';
+
+export function getStaticPaths() {
+  return workbench.map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+const { item } = Astro.props;
+// A robot's lessons are the ones its parts name.
+const parts = { rover, arm: sixAxis, dog, drone }[item.id]?.parts ?? [];
+const lessons = [...new Set([...item.lessons, ...parts.flatMap((p) => (p.lesson ? [p.lesson] : []))])].map((slug) => place.get(slug)!);
+---
+<StudyLayout title={item.title} description={item.summary} page="workbench" crumbs={[{ label: 'Workbench', href: '/workbench' }, { label: item.title }]}>
+  <header class="card pad">
+    <h1 class="h1">{item.title}</h1>
+    <p class="lede">{item.summary}</p>
+  </header>
+  <section class="card body">
+    <Lab id={item.lab} title={item.title} note={item.note} />
+    <h2>The lessons behind it</h2>
+    <ul>{lessons.map((l) => <li><a href={`/lessons/${l.slug}`}>{l.title}</a></li>)}</ul>
+  </section>
+  <script>
+    import { mountLabs } from '../../labs';
+    void mountLabs();
+  </script>
+</StudyLayout>

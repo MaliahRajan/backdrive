@@ -328,3 +328,40 @@ for (const [slug, lab, act] of uno) {
     expect(errors).toEqual([]);
   });
 }
+
+// The Workbench: one action on each page, on a phone.
+const bench: [string, string, (p: import('@playwright/test').Page) => Promise<void>, string, RegExp][] = [
+  ...(['rover:estop', 'arm:j2', 'dog:imu', 'drone:ranger'].map((s): (typeof bench)[number] => {
+    const [id, answer] = s.split(':') as [string, string];
+    return [id, `wb-${id}`, async (p) => { await p.getByRole('button', { name: 'Find', exact: true }).click(); await p.locator(`.ex-parts [data-p="${answer}"]`).click(); }, '.status', /Correct/];
+  })),
+  ['reach', 'wb-reach', async (p) => { await p.locator('#wbr-x').fill('50'); }, '#wbr-status', /Out of reach/],
+  ['paths', 'wb-paths', async (p) => { await p.locator('#wbp-go').click(); }, '#wbp-status', /A\* found a route/],
+  ['mapping', 'wb-mapping', async (p) => { await p.locator('#wbm-auto').click(); await p.waitForTimeout(1500); await p.locator('#wbm-auto').click(); }, '#wbm-status', /% of the room mapped/],
+  ['gripping', 'wb-grip', async (p) => { await p.locator('#wbg-go').click(); }, '#wbg-status', /Held/],
+];
+for (const [id, lab, act, where, says] of bench) {
+  test(`workbench ${id}: responds on a phone`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/workbench/${id}`);
+    const box = page.locator(`[data-lab="${lab}"][data-ready]`);
+    await box.waitFor();
+    await act(page);
+    await expect(box.locator(where)).toContainText(says);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('workbench: painting a wall changes the map, by keyboard too', async ({ page }) => {
+  await page.goto('/workbench/paths');
+  const map = page.locator('[data-lab="wb-paths"][data-ready] svg');
+  const walls = map.locator('rect.fill-ink');
+  const before = await walls.count();
+  await map.focus();
+  await map.press('ArrowUp');
+  await map.press('Enter');
+  await expect(walls).not.toHaveCount(before);
+});

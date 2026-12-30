@@ -1,5 +1,6 @@
 /** Take an assembly apart: a 3D view with a parts list. The list alone is enough to use it. */
 import * as THREE from 'three';
+import { place } from '../data/curriculum';
 import { pick, roles, type Assembly, type Part, type Shape } from './logic/assemblies';
 import { css, html, onSeg, seg, slider } from './dom';
 
@@ -8,21 +9,25 @@ const colour = { compute: '--blue', sense: '--green', control: '--orange', power
 function meshes(shape: Shape, material: THREE.Material): THREE.Mesh[] {
   const at = new THREE.Vector3(...(shape.at ?? [0, 0, 0]));
   const make = (g: THREE.BufferGeometry, p: THREE.Vector3) => { const m = new THREE.Mesh(g, material); m.position.copy(p); return m; };
+  const turned = (m: THREE.Mesh) => { const [x, y, z] = shape.turn ?? [0, 0, 0]; m.rotation.x += x; m.rotation.y += y; m.rotation.z += z; return m; };
   if ('round' in shape) {
     return Array.from({ length: shape.round }, (_, i) => {
       const a = (i / shape.round) * Math.PI * 2;
       const m = make(new THREE.BoxGeometry(...shape.box), at.clone().add(new THREE.Vector3(0, Math.cos(a) * shape.radius, Math.sin(a) * shape.radius)));
       m.rotation.x = a;
-      return m;
+      return turned(m);
     });
   }
-  if ('box' in shape) return [make(new THREE.BoxGeometry(...shape.box), at)];
-  if ('ring' in shape) { const m = make(new THREE.TorusGeometry(...shape.ring, 10, 40), at); m.rotation.y = Math.PI / 2; return [m]; }
+  if ('box' in shape) return [turned(make(new THREE.BoxGeometry(...shape.box), at))];
+  if ('ring' in shape) { const m = make(new THREE.TorusGeometry(...shape.ring, 10, 40), at); m.rotation.y = Math.PI / 2; return [turned(m)]; }
   const [r, length] = shape.rod;
   const m = make(new THREE.CylinderGeometry(r, r, length, 32), at);
   if (!shape.up) m.rotation.z = Math.PI / 2;
-  return [m];
+  return [turned(m)];
 }
+
+/** Turn (degrees) and tilt (radians) for the view buttons. The shaft, or the front of a robot, is +x. */
+const views: Record<string, [number, number]> = { 'Three-quarter': [35, 0.45], Front: [90, 0.05], Side: [0, 0.05], Top: [0, 1.35] };
 
 export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, picked: string[]) => void) {
   const spent = a.budget.stages.reduce((s, [, n]) => s + n, 0);
@@ -35,12 +40,14 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
     </div>
     <p class="label ex-none" hidden>This browser cannot draw 3D. The parts list below does everything the picture does.</p>
     <div class="ex-view">
-      ${slider('ex-apart', 'Explode (%)', 0, 100, 5, 60)}
+      <div class="seg" role="group" aria-label="View">${Object.keys(views).map((v) => `<button type="button" data-view="${v}">${v}</button>`).join('')}</div>
+      ${slider('ex-apart', 'Explode (%)', 0, 100, 5, a.view.apart ?? 60)}
       ${slider('ex-turn', 'Turn (°)', -180, 180, 5, Math.round((a.view.turn * 180) / Math.PI))}
       <label><input type="checkbox" id="ex-labels" checked> Numbers on parts</label>
     </div>
     <ol class="ex-parts">${a.parts.map((p, i) => `<li><button type="button" data-p="${p.id}" data-role="${p.role}" aria-pressed="false"><b>${i + 1}</b> ${p.name} <small>${roles[p.role]}</small></button></li>`).join('')}</ol>
     <p class="status" role="status">Pick a part, on the picture or in the list, to see what it does.</p>
+    <p class="ex-more" hidden><a></a></p>
     <div class="table-wrap"><table><caption>Connections</caption><thead><tr><th>Link</th><th>Wires</th><th>Carries</th></tr></thead>
       <tbody>${a.links.map((l) => `<tr><td>${l.name}</td><td>${l.wires}</td><td>${l.carries}</td></tr>`).join('')}</tbody></table></div>
     <div class="table-wrap"><table><caption>${a.budget.title}: example timings, not measurements</caption><thead><tr><th>Stage</th><th>Time (${a.budget.unit})</th></tr></thead>
@@ -67,6 +74,9 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
     const part = a.parts.find((p) => p.id === id)!;
     const c = challenge();
     selected = id;
+    const lesson = part.lesson ? place.get(part.lesson) : undefined;
+    $('.ex-more').hidden = !lesson || !!c;
+    if (lesson) Object.assign($<HTMLAnchorElement>('.ex-more a'), { href: `${import.meta.env.BASE_URL}lessons/${lesson.slug}`, textContent: `Lesson: ${lesson.title}` });
     if (!c) status.textContent = `${part.name}. ${part.what}`;
     else {
       const next = pick(c.answer, done, id);
@@ -81,11 +91,18 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
 
   onSeg($('#ex-mode'), (v) => {
     mode = v; done = []; selected = '';
+    $('.ex-more').hidden = true;
     if (challenge()?.rebuild) apart.value = '100';
     status.textContent = v === 'explore' ? 'Pick a part, on the picture or in the list, to see what it does.' : 'Pick your answer on the picture or in the list.';
     paint();
   });
   el.querySelectorAll<HTMLElement>('[data-p]').forEach((b) => b.addEventListener('click', () => choose(b.dataset.p!)));
+  el.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    const [degrees, angle] = views[b.dataset.view!]!;
+    turn.value = String(degrees);
+    tilt = angle;
+    paint();
+  }));
   for (const input of [apart, turn, labels]) input.addEventListener('input', paint);
 
   let renderer: THREE.WebGLRenderer;

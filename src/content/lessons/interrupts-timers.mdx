@@ -166,6 +166,10 @@ Which values need this? On a 32-bit chip such as the one on the Pico, a single 3
 
 <Example k="2.1" title="Is this safe?" problem="On an 8-bit processor a handler updates a 4-byte time stamp. The loop reads it with one C++ line. Is that line safe?" steps={[{ do: 'One line of C++ is not one step', why: 'Four bytes take at least four reads.' }, { do: 'Ask what can happen between them', why: 'The handler can run and change the other bytes.' }, { do: 'Protect the copy', math: 'interrupts off, copy, restore' }]} answer="No. Copy it inside a critical section and use the copy." />
 
+Here the torn reading is not forced. The pulses arrive by themselves, and now and then one lands between the two byte reads.
+
+<Lab id="uno-torn" title="Virtual Uno: catch a torn reading" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
 <Turn id="interrupts-timers:t2" />
 
 </Part>

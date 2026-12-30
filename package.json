@@ -16,7 +16,8 @@
     "links": "node scripts/check-links.mjs",
     "dev:full": "astro build && wrangler d1 migrations apply backdrive --local && wrangler dev",
     "test:server": "astro build && playwright test -c playwright.server.config.ts",
-    "lessons": "node scripts/check-lessons.mjs"
+    "lessons": "node scripts/check-lessons.mjs",
+    "firmware": "node scripts/build-firmware.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
@@ -25,6 +26,7 @@
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@mujoco/mujoco": "^4.2.0",
     "astro": "^7.5.3",
+    "avr8js": "0.21.2",
     "better-auth": "^1.7.32",
     "onnxruntime-web": "^1.31.1",
     "three": "^0.188.0"

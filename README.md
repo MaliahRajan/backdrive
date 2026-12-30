@@ -58,6 +58,7 @@ meshes from `microduck_rl`**: they are non-commercial. To rebuild the model:
 | Quiz questions | `src/data/quiz/*.ts` (`right` is shuffled at build time) |
 | Project guides | `src/content/projects/*.mdx` |
 | Labs | `src/labs/ui/` (screen), `src/labs/logic/` (tested maths) |
+| Virtual Arduino Uno | programs in `lesson-code/*/uno_*.cpp`; run `npm run firmware` after a change (needs `gcc-avr` and `avr-libc`); `src/labs/logic/uno.ts` |
 | Folder artwork | `src/components/art/skills.ts` |
 | Colours and type | `src/styles/tokens.css` |
 

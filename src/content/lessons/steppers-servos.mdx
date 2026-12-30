@@ -232,6 +232,10 @@ Some servos are sold as **continuous rotation**. The pulse then sets speed and d
 | Under overload | Slips and loses count | Stalls, then recovers if not damaged |
 | Holding still | Draws its set current | Draws current as needed to hold |
 
+A program now makes the pulses. The servo here treats 1000 µs as one end and 2000 µs as the other; real servos differ, so read the data sheet.
+
+<Lab id="uno-servo" title="Virtual Uno: drive a servo" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board. The servo is a simple model that moves at once." />
+
 <Turn id="steppers-servos:t4" />
 
 </Part>

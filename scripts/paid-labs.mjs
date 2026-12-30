@@ -18,7 +18,14 @@ export function paidLabFiles() {
     .map((m) => resolve(file, '..', `${m[1]}.ts`)).filter(existsSync);
   const all = new Set();
   const open = new Set();
-  const walk = (file, into) => { if (!into.has(file)) { into.add(file); imports(file).forEach((f) => walk(f, into)); } };
+  // Files a lab pulls in as text (the virtual board's programs) end up inside its chunk, so they count too.
+  const raw = (file) => [...readFileSync(file, 'utf8').matchAll(/from '(\.\.?\/[^']+)\?raw'/g)].map((m) => `${resolve(file, '..', m[1])}?raw`);
+  const walk = (file, into) => {
+    if (into.has(file)) return;
+    into.add(file);
+    raw(file).forEach((f) => into.add(f));
+    imports(file).forEach((f) => walk(f, into));
+  };
   for (const f of readdirSync('src/labs/ui')) {
     const file = resolve('src/labs/ui', f);
     const lessons = uses(f.replace(/\.ts$/, ''));
@@ -37,5 +44,5 @@ export function paidLabFiles() {
     }
   }
   // Shared site code (saved progress, say) is never paid, whichever lab imports it.
-  return new Set([...all].filter((f) => !open.has(f) && f.startsWith(`${labs}/`)));
+  return new Set([...all].filter((f) => !open.has(f) && (f.startsWith(`${labs}/`) || f.endsWith('?raw'))));
 }

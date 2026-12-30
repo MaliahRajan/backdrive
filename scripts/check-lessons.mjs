@@ -59,7 +59,7 @@ function standard(slug, text, fail) {
   for (const [, id] of body.matchAll(/<Lab\s+id="([^"]+)"/g)) {
     const ui = `src/labs/ui/${id}.ts`;
     if (!existsSync(ui)) fail(`lab ${id} has no code`);
-    else if (!/\bmissions\(el,/.test(readFileSync(ui, 'utf8'))) fail(`lab ${id} sets no missions`);
+    else if (!/\b(missions|unoLab(<\w+>)?)\(el,/.test(readFileSync(ui, 'utf8'))) fail(`lab ${id} sets no missions`);
   }
   for (const [, f] of body.matchAll(/<Figure[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}.svg`)) fail(`figure ${f} is missing`);
   for (const [, f] of body.matchAll(/<Walk[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}-1.svg`)) fail(`walk ${f} is missing`);

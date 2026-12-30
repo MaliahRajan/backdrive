@@ -170,6 +170,10 @@ To move a motor, the pin does not power it. It signals to a **motor driver**, wh
 
 A motor can also send voltage spikes back when it is switched off. Motor driver boards are designed to deal with that; a bare switch and a motor on a pin are not. Use a driver, and lift the wheels off the table for first tests. This paragraph's advice on spikes and testing is not checked against a source.
 
+Now try pins from a program. One of the button programs is faulty: find it, then use the knob to set the duty cycle.
+
+<Lab id="uno-pins" title="Virtual Uno: a button, a knob and two LEDs" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
 <Turn id="gpio-pwm:t3" />
 
 </Part>

@@ -145,6 +145,10 @@ Measuring cannot prove that a deadline will always be met. It shows the worst tr
 
 <Example k="2.1" title="Reading a timing report" problem="A loop must run every 20 ms. Over an hour the average trip took 9 ms, the longest 31 ms, and 12 trips of 180 000 were late. What do you conclude?" steps={[{ do: 'Average', why: 'Fine, but it says nothing about deadlines.' }, { do: 'Longest', math: '31 ms > 20 ms', why: 'At least one trip overran the period.' }, { do: 'Share late', math: '12 ÷ 180 000 = 0.0067%' }, { do: 'Judge', why: 'For a soft deadline this may be acceptable. For a hard one it is a fault to find.' }]} answer="The loop usually keeps up but not always. Whether that passes depends on what a miss costs." />
 
+This loop should flip pin 8 every 10 ms. Add printing and watch what happens to the timing.
+
+<Lab id="uno-loop" title="Virtual Uno: make a loop late" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
 <Turn id="realtime-loops:t2" />
 
 </Part>

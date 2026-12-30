@@ -97,6 +97,10 @@ One warning from the same Arduino page: if an analogue pin is connected to nothi
 
 <Example k="1.1" title="Reading to volts" problem="A 12-bit converter with a 3.3 V reference reports 1900. What is the voltage?" steps={[{ do: 'Count the steps', math: '2 to the power 12 = 4096' }, { do: 'Find the share of the range', math: '1900 ÷ 4096 = 0.464' }, { do: 'Multiply by the reference', math: '0.464 × 3.3 = 1.531 V' }]} answer="About 1.53 V, and no better than one step, 0.0008 V, before any noise or reference error." />
 
+Turn the knob and watch the converter’s number. One of the two programs gets the volts wrong.
+
+<Lab id="uno-adc" title="Virtual Uno: read a knob" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
 <Turn id="analogue-signals:t1" />
 
 </Part>

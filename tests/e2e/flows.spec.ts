@@ -286,3 +286,45 @@ test('drawings on a wide screen are left as they were', async ({ page }) => {
   await expect(page.locator('.draw.wide')).toHaveCount(0);
   await expect(page.locator('.wide-toggle')).toHaveCount(0);
 });
+
+// Each virtual-Uno lab: the chip boots, a mission can be passed with the page's own controls, and a phone holds it.
+const uno: [string, string, (p: import('@playwright/test').Page) => Promise<void>][] = [
+  ['firmware', 'uno-blink', async (p) => {
+    await p.locator('#uno-blink-program button[data-v="stuck"]').click();
+    await p.locator('#ub-plug').click();
+  }],
+  ['gpio-pwm', 'uno-pins', async (p) => { await p.locator('#uno-pins-run').click(); }],
+  ['interrupts-timers', 'uno-torn', async (p) => {
+    await p.locator('#uno-torn-program button[data-v="slow"]').click();
+    await p.locator('#ut-rate').fill('5000');
+    await p.locator('#uno-torn-run').click();
+  }],
+  ['analogue-signals', 'uno-adc', async (p) => { await p.locator('#ua-volts').fill('2.5'); }],
+  ['serial-buses', 'uno-bus', async (p) => {
+    await p.locator('#uno-bus-program button[data-v="temp"]').click();
+    await p.locator('#uno-bus-run').click();
+  }],
+  ['encoders', 'uno-enc', async (p) => {
+    await p.locator('#ue-speed').focus();
+    await p.locator('#ue-speed').fill('1500');
+    await p.locator('#ue-turn').press('Enter');
+  }],
+  ['steppers-servos', 'uno-servo', async (p) => { await p.locator('#uv-knob').fill('49'); }],
+  ['realtime-loops', 'uno-loop', async (p) => { await p.locator('#ul-print button[data-v="long"]').click(); }],
+];
+for (const [slug, lab, act] of uno) {
+  test(`${slug}: the virtual Uno runs and a mission can be passed`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/lessons/${slug}`);
+    const box = page.locator(`[data-lab="${lab}"][data-ready]`);
+    await box.scrollIntoViewIfNeeded();
+    await act(page);
+    await expect(box.locator('.missions li.passed')).not.toHaveCount(0, { timeout: 30_000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const axe = await new AxeBuilder({ page }).include(`[data-lab="${lab}"]`).analyze();
+    expect(axe.violations).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}

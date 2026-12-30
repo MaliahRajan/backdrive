@@ -145,6 +145,10 @@ The lab assumes that a chip can sink 3 mA while holding a line at 0.4 V, a figur
 
 When an I²C part does not answer, list what is on the bus. On Linux the tool `i2cdetect` does this, shown at the end of this page. No address at all suggests power, ground, swapped SDA and SCL, or missing pull-ups. Two identical chips with the same fixed address cannot share one bus, because both answer together.
 
+Now both buses at work: text to a monitor over UART, and a temperature from a sensor over I2C. The sensor is invented and sends one byte, in degrees.
+
+<Lab id="uno-bus" title="Virtual Uno: a serial monitor and a sensor" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board. The bus here is ideal: pull-ups and wiring faults are not modelled." />
+
 <Turn id="serial-buses:t2" />
 
 </Part>

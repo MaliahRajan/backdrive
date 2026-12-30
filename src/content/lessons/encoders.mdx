@@ -129,6 +129,10 @@ Electrical noise matters too. A long signal wire beside motor wires picks up spi
 
 Many incremental encoders have a third signal, usually called **Z** or index, which pulses once per turn. It gives one known place in each revolution. A robot can turn until it sees the pulse and set the count there. Together with an end stop or a switch to say which turn it is in, this is **homing**: moving to a known reference so the count means something.
 
+Turn the shaft under each program and compare where it really is with what the program says.
+
+<Lab id="uno-enc" title="Virtual Uno: count an encoder" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
 <Turn id="encoders:t2" />
 
 </Part>

@@ -209,6 +209,10 @@ Feed it in one place, after the work that proves the program is healthy. Feeding
 
 <Example k="3.1" title="Choosing a timeout" problem="A healthy trip takes at most 40 ms. A motor out of control for more than a quarter of a second would be unacceptable. What range of timeouts makes sense?" steps={[{ do: 'Lower limit', math: 'more than 40 ms', why: 'Otherwise healthy trips cause resets.' }, { do: 'Upper limit', math: '250 ms' }, { do: 'Choose with margin', math: 'for example 100 ms' }]} answer="Between 40 and 250 ms; 100 ms leaves room on both sides." />
 
+Now run these ideas as firmware. Press the button under each program, then unplug the sensor and see which one comes back.
+
+<Lab id="uno-blink" title="Virtual Uno: miss a press, then hang it" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
 <Turn id="firmware:t3" />
 
 </Part>

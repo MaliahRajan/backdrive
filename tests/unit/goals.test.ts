@@ -198,6 +198,14 @@ const labs: Record<string, Lab> = {
   opencv: { start: { noise: 8, blur: 1, off: 1 }, grid: { noise: [0, 20], blur: [0, 1], off: [1, 20, null] } },
   lerobot: { start: null, grid: { demos: [1, 2], pushed: both, reached: both, onCourse: both } },
   microduck: { start: { fault: 'none', at: 'sense', last: false }, grid: { fault: ['none', 'imu', 'slow'], at: ['sense', 'policy', 'act'], last: both } },
+  'uno-blink': { start: { program: 'delay', seen: 0, missed: 0, unplugged: false, still: 0, resets: 0, recovered: false }, grid: { program: ['delay', 'millis', 'stuck', 'watchdog'], seen: [0, 3], missed: [0, 1], unplugged: both, still: [0, 2500], resets: [0, 2], recovered: both } },
+  'uno-pins': { start: { program: 'floating', down: false, presses: 0, flickers: 0, quiet: 0, led: false, duty: 0, settled: false }, grid: { program: ['floating', 'pullup', 'fade'], down: both, presses: [0, 1], flickers: [0, 8], quiet: [0, 2000], led: both, duty: [0, 0.25], settled: both } },
+  'uno-torn': { start: { program: 'unsafe', rate: 2000, ms: 0, torn: 0, lost: 0 }, grid: { program: ['unsafe', 'safe', 'slow'], rate: [2000, 20000], ms: [0, 4000], torn: [0, 1], lost: [0, 500] } },
+  'uno-adc': { start: { program: 'read', volts: 1, loose: false, reading: -1, shown: -1, spread: 0 }, grid: { program: ['read', 'intmath'], volts: range(0, 5, 0.1), loose: both, reading: [0, 512], shown: [2, 500], spread: [0, 200] } },
+  'uno-bus': { start: { program: 'hello', garbled: false, temp: false, silent: false, found: false }, grid: { program: ['hello', 'temp', 'wrong', 'scan'], garbled: both, temp: both, silent: both, found: both } },
+  'uno-enc': { start: { program: 'poll', speed: 0, turning: false, true: 0, position: 0 }, grid: { program: ['poll', 'irq'], speed: [-500, 200, 1500], turning: both, true: [-500, 200, 1500], position: [-500, 200, 700, 1500] } },
+  'uno-servo': { start: { program: 'angle', knobAt: 50, angle: 90, stalled: false, settled: false }, grid: { program: ['angle', 'half', 'wide'], knobAt: range(0, 100, 1), angle: range(0, 180, 1), stalled: both, settled: both } },
+  'uno-loop': { start: { print: 'none', fast: false, ticks: 0, worst: 0 }, grid: { print: ['none', 'short', 'long'], fast: both, ticks: [0, 200], worst: [10, 40] } },
 };
 
 const modules = import.meta.glob<{ tasks: { id: string }[]; met: (s: never) => string[] }>('../../src/labs/goals/*.ts', { eager: true });

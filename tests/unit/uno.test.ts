@@ -158,7 +158,6 @@ describe('virtual Uno', { timeout: 60_000 }, () => {
 });
 
 it('keeps the programs of paid labs inside the paid files', async () => {
-  // @ts-expect-error a plain script, without types
   const { paidLabFiles } = await import('../../scripts/paid-labs.mjs');
   const paid = [...(paidLabFiles() as Set<string>)];
   expect(paid.filter((f) => f.endsWith('uno_delay.hex?raw'))).toHaveLength(1);

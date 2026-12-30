@@ -1,6 +1,10 @@
 # backdrive
 
-A robotics course of 17 modules and 173 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
+A free, open-source robotics course of 17 modules and 173 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
+
+**Read it at https://maliahrajan.github.io/backdrive/**
+
+No robotics engineer has reviewed the safety advice in the lessons. Treat it with care around real hardware.
 
 ## Run it
 
@@ -16,30 +20,18 @@ A robotics course of 17 modules and 173 lessons (status in docs/curriculum.md), 
     npm run links            # internal links and anchors (after build)
     npm run test:e2e         # browser and accessibility tests (after build; uses Google Chrome)
 
-## Accounts and payments
+## Publish it
 
-`npm run dev` shows the site without a server. For sign-in, sync, paywall and checkout:
+The site is plain files. A push to `main` builds it and deploys it to GitHub Pages
+(`.github/workflows/pages.yml`; set Settings → Pages → Source to GitHub Actions).
 
-    cp .dev.vars.example .dev.vars   # then set BETTER_AUTH_SECRET
-    npm run dev:full                 # http://localhost:8787
-    npm run test:server              # uses its own throwaway database and a fake Razorpay
+    npm run build:pages      # the build GitHub Pages serves, under /backdrive/
 
-Free pages are listed in `src/lib/access.ts` (also the price). Add any new paid area to `gate()`.
-Practice questions, the glossary and the lab scripts are public by design.
+If your copy is served from another folder, change `build:pages` in `package.json`. At the root of a
+domain, `npm run build` is enough.
 
-### Going live
-
-1. `npx wrangler login`, then `npx wrangler d1 create backdrive` and put the id in `wrangler.jsonc`.
-2. `npm run build && npx wrangler d1 migrations apply backdrive --remote && npx wrangler deploy`
-3. Google Cloud console: create an OAuth web client with redirect URI
-   `https://<your domain>/api/auth/callback/google`.
-4. Razorpay dashboard: get test keys, turn on automatic capture, and add a webhook to
-   `https://<your domain>/api/webhook` for `order.paid` and `refund.processed`.
-5. Set each secret with `npx wrangler secret put NAME`: `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`,
-   `GOOGLE_CLIENT_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.
-   Never set `ALLOW_PASSWORD` or `RAZORPAY_API` in production.
-6. Fill in the [brackets] on `/terms`, `/privacy` and `/refunds`.
-7. Buy once with test keys before switching to live keys.
+In scripts, write site paths with `import.meta.env.BASE_URL`. Links in pages can stay as `/learn`:
+`scripts/base-path.mjs` prefixes them after the build.
 
 ## Duck Lab (`/lab`)
 
@@ -63,3 +55,14 @@ meshes from `microduck_rl`**: they are non-commercial. To rebuild the model:
 | Colours and type | `src/styles/tokens.css` |
 
 Progress is stored in the browser only, through `src/lib/progress.ts`.
+
+## Contribute
+
+Corrections are welcome, above all to anything about safety or hardware. Run the checks above, and
+`node scripts/check-lessons.mjs` after changing a lesson; `docs/lesson-standard.md` says what a lesson needs.
+
+## Licence
+
+- Code: MIT, in `LICENSE`.
+- Lessons, figures, quizzes and project guides: CC BY 4.0, in `LICENSE-CONTENT`. Credit "the Backdrive authors".
+- Third-party work keeps its own licence: `public/third-party.txt` and `public/sim/`.

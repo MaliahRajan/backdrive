@@ -1,0 +1,16 @@
+---
+// Every question, for the Practice page to fetch.
+import Quiz from '../components/lesson/Quiz.astro';
+import { allQuestions } from '../data/quiz';
+import { allLessons, fullTitle } from '../lib/lessons';
+const lessons = await allLessons();
+const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
+const questions = allQuestions().filter((q) => q.lesson in title);
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Question bank</title></head>
+  <body>
+    {questions.map((q) => <div data-q={q.id}><Quiz id={q.id} label={title[q.lesson]!} /></div>)}
+  </body>
+</html>

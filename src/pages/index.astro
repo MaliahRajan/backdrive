@@ -1,6 +1,5 @@
 ---
 import HomeLayout from '../layouts/HomeLayout.astro';
-import Plans from '../components/Plans.astro';
 import Folder from '../components/art/Folder.astro';
 import { coverFor } from '../components/art/skills';
 import { curriculum, place, placed } from '../data/curriculum';
@@ -12,7 +11,8 @@ const faqs = [
   ['Where does the material come from?', 'The lessons are written for this site. Claims are checked against official documentation and textbooks, and each lesson lists its sources.'],
   ['What do I need to know first?', 'School algebra. The early lessons teach the Python, and each idea starts in plain words with small numbers.'],
   ['Do I need to buy a robot?', 'No. Every lab runs in your browser. Projects say clearly when hardware is needed, and several run entirely in simulation.'],
-  ['What does it cost?', 'The first two lessons of every module, the Duck Lab and daily practice are free. Full access, a single payment with no subscription, goes on sale when every module is published.'],
+  ['What does it cost?', 'Nothing. Every lesson and lab is free, there is no account, and your progress stays in your browser.'],
+  ['Is it open source?', 'Yes. The code is under the MIT licence, and the lessons, figures and quizzes are under CC BY 4.0. You can read, change and reuse them on GitHub.'],
   ['Does it work on a phone?', 'Lessons, labs and practice work on a phone. Projects need a computer.'],
 ];
 const art = (d: string) => `<svg viewBox="0 0 240 200" fill="none" stroke="#1D1C1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -95,11 +95,6 @@ const more = [
       <img src="/img/lab.jpg" width="800" height="500" loading="lazy" alt="A small duck-like robot walking on a grid floor in the Duck Lab" />
       <span class="key key-dark">Open the Duck Lab</span>
     </a>
-  </section>
-
-  <section class="sec" id="plans" aria-labelledby="plans-title">
-    <div class="sec-head"><h2 class="display" id="plans-title">One <i>payment</i>.</h2><p>Start free. Pay once if you want the rest.</p></div>
-    <Plans />
   </section>
 
   <section class="sec" id="faq" aria-labelledby="faq-title">

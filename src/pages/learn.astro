@@ -3,10 +3,9 @@ import StudyLayout from '../layouts/StudyLayout.astro';
 import Folder from '../components/art/Folder.astro';
 import { allLessons } from '../lib/lessons';
 import { curriculum, fields, moduleLabel, placed } from '../data/curriculum';
-import { FREE_LESSONS } from '../lib/access';
 
 const lessons = await allLessons();
-const first = lessons.find((l) => FREE_LESSONS.includes(l.id))!;
+const first = lessons[0]!;
 const italic = (name: string) => { const at = name.lastIndexOf(' '); return at < 0 ? ['', name] : [name.slice(0, at), name.slice(at + 1)]; };
 ---
 <StudyLayout title="Learn" page="learn" crumbs={[{ label: 'Learn' }]}>
@@ -16,7 +15,7 @@ const italic = (name: string) => { const at = name.lastIndexOf(' '); return at <
       <p class="lede">{placed.length} lessons in {curriculum.length} modules across {fields.length} fields. {lessons.length} are published so far. Each is marked Beginner, Expert or Pro.</p>
       <p class="meta"><span class="bar" aria-hidden="true"><i id="total-bar"></i></span><span id="total-text" data-slugs={lessons.map((l) => l.id).join(' ')}>0 of {lessons.length} done</span></p>
     </div>
-    <a class="btn dark" href={`/lessons/${first.id}`}>Start with a free lesson</a>
+    <a class="btn dark" href={`/lessons/${first.id}`}>Start the first lesson</a>
   </header>
   {fields.map((f) => (
     <section class="shelf" id={f.id} aria-labelledby={`${f.id}-h`}>

@@ -35,8 +35,8 @@ async function boot() {
   };
   const [mj, xml, session] = await Promise.all([
     loadMujoco({ locateFile: () => mujocoWasm }),
-    get('/sim/microduck.xml').then((r) => r.text()),
-    get('/sim/walking.onnx').then((r) => r.arrayBuffer()).then((b) => ort.InferenceSession.create(new Uint8Array(b))),
+    get(`${import.meta.env.BASE_URL}sim/microduck.xml`).then((r) => r.text()),
+    get(`${import.meta.env.BASE_URL}sim/walking.onnx`).then((r) => r.arrayBuffer()).then((b) => ort.InferenceSession.create(new Uint8Array(b))),
   ]);
   let ms = 0;
   const duck = await createDuck(mj, xml, async (obs) => {

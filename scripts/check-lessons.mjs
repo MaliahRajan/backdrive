@@ -107,6 +107,6 @@ const tally = (s) => all.filter((r) => r.state === s).length;
 const summary = `${tally('passes')} of ${all.length} lessons pass · ${tally('short draft')} short drafts · ${tally('failing')} failing · ${tally('not started')} not started`;
 console.log(summary);
 if (args.includes('--write-status')) {
-  writeFileSync('docs/curriculum.md', `# Curriculum status\n\nWritten by \`node scripts/check-lessons.mjs --write-status\`. ${summary}.\n\nSales stay closed (\`SALES_OPEN\` unset) until every lesson passes.\n${status.map((m) => `\n## ${m.name}\n\n| # | Lesson | Slug | Status |\n|---|---|---|---|\n${m.rows.map((r) => `| ${r.n} | ${r.title} | \`${r.slug}\` | ${r.state} |`).join('\n')}\n`).join('')}`);
+  writeFileSync('docs/curriculum.md', `# Curriculum status\n\nWritten by \`node scripts/check-lessons.mjs --write-status\`. ${summary}.\n${status.map((m) => `\n## ${m.name}\n\n| # | Lesson | Slug | Status |\n|---|---|---|---|\n${m.rows.map((r) => `| ${r.n} | ${r.title} | \`${r.slug}\` | ${r.state} |`).join('\n')}\n`).join('')}`);
 }
 process.exit(bad ? 1 : 0);

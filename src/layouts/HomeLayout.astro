@@ -9,7 +9,6 @@ const links = [
   { label: 'Practice', href: '/practice' },
   { label: 'Projects', href: '/projects' },
   { label: 'Progress', href: '/progress' },
-  { label: 'Pricing', href: '/pricing' },
   { label: 'FAQ', href: '#faq' },
 ];
 ---
@@ -43,7 +42,7 @@ const links = [
   </div>
   <footer class="foot">
     <div class="foot-mark" aria-hidden="true">{site.wordmark[0]}<i>{site.wordmark[1]}</i></div>
-    <nav aria-label="Footer">{links.slice(0, -1).map((l) => <a href={l.href}>{l.label}</a>)}<a href="/settings">Settings</a><a href="/account">Account</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></nav>
+    <nav aria-label="Footer">{links.slice(0, -1).map((l) => <a href={l.href}>{l.label}</a>)}<a href="/settings">Settings</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href={site.repo} rel="noopener">GitHub</a></nav>
     <p>Independent. Tool names belong to their projects.</p>
   </footer>
   <script>

@@ -95,31 +95,3 @@ button, input, textarea, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-
-/* Pricing plans, shared by the home section and /pricing */
-.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 760px; width: 100%; margin: 0 auto; padding: 0; list-style: none; }
-.plan { display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; background: var(--card); box-shadow: var(--lift-2); }
-.plan.soon { background: var(--card-2); box-shadow: inset 0 0 0 1.5px var(--rule-2); }
-.plan h3 { margin: 0; font: 750 28px/1.15 var(--display); letter-spacing: -.02em; }
-.plan p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
-.plan .price { font: 800 34px/1.2 var(--dot); color: var(--ink); }
-.plan .price small { display: block; font: 400 13.5px/1.5 var(--sans); color: var(--ink-2); }
-.plan ul { margin: 6px 0 18px; padding-left: 18px; font-size: 15.5px; line-height: 1.8; }
-.plan .key, .plan .plan-note { margin-top: auto; }
-.study .plan .key { text-decoration: none; }
-
-/* Pricing plans, shared by the home section and /pricing */
-.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 760px; width: 100%; margin: 0 auto; padding: 0; list-style: none; }
-.plan { display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; background: var(--card); box-shadow: var(--lift-2); }
-.plan.soon { background: var(--card-2); box-shadow: inset 0 0 0 1.5px var(--rule-2); }
-.plan h3 { margin: 0; font: 750 28px/1.15 var(--display); letter-spacing: -.02em; }
-.plan p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
-.plan .price { font: 800 34px/1.2 var(--dot); color: var(--ink); }
-.plan .price small { display: block; font: 400 13.5px/1.5 var(--sans); color: var(--ink-2); }
-.plan ul { margin: 6px 0 18px; padding-left: 18px; font-size: 15.5px; line-height: 1.8; }
-.plan .key, .plan .plan-note { margin-top: auto; }
-.study .plan .key { text-decoration: none; }
-.plan .buy { margin-top: auto; display: grid; gap: 8px; }
-.plan .buy .plan-note { font-size: 13px; }
-.plan .buy a { text-decoration: underline; }
-.key[disabled] { opacity: .5; cursor: default; transform: none; }

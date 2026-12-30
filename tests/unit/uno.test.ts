@@ -156,9 +156,3 @@ describe('virtual Uno', { timeout: 60_000 }, () => {
     expect(loop.met(at('long', true))).toEqual(['fast']);
   });
 });
-
-it('keeps the programs of paid labs inside the paid files', async () => {
-  const { paidLabFiles } = await import('../../scripts/paid-labs.mjs');
-  const paid = [...(paidLabFiles() as Set<string>)];
-  expect(paid.filter((f) => f.endsWith('uno_delay.hex?raw'))).toHaveLength(1);
-});

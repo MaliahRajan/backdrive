@@ -10,14 +10,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check && wrangler types --strict-vars false >/dev/null && tsc -p worker",
+    "check": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "links": "node scripts/check-links.mjs",
-    "dev:full": "astro build && wrangler d1 migrations apply backdrive --local && wrangler dev",
-    "test:server": "astro build && playwright test -c playwright.server.config.ts",
     "lessons": "node scripts/check-lessons.mjs",
-    "firmware": "node scripts/build-firmware.mjs"
+    "firmware": "node scripts/build-firmware.mjs",
+    "build:pages": "BASE_PATH=/backdrive/ astro build && node scripts/base-path.mjs /backdrive/ && node scripts/check-links.mjs /backdrive/"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
@@ -27,7 +26,6 @@
     "@mujoco/mujoco": "^4.2.0",
     "astro": "^7.5.3",
     "avr8js": "0.21.2",
-    "better-auth": "^1.7.32",
     "onnxruntime-web": "^1.31.1",
     "three": "^0.188.0"
   },
@@ -37,7 +35,7 @@
     "@playwright/test": "^1.66.1",
     "@types/three": "^0.188.0",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
-  }
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT"
 }

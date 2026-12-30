@@ -2,8 +2,6 @@
 
 Written by `node scripts/check-lessons.mjs --write-status`. 173 of 173 lessons pass · 0 short drafts · 0 failing · 0 not started.
 
-Sales stay closed (`SALES_OPEN` unset) until every lesson passes.
-
 ## Robot basics
 
 | # | Lesson | Slug | Status |

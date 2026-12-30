@@ -1,13 +1,5 @@
 ---
 import StudyLayout from '../layouts/StudyLayout.astro';
-import Quiz from '../components/lesson/Quiz.astro';
-import { allQuestions } from '../data/quiz';
-import { FREE_LESSONS } from '../lib/access';
-import { allLessons, fullTitle } from '../lib/lessons';
-const lessons = await allLessons();
-const order = new Map(lessons.map((l) => [l.id, l.data.order]));
-const questions = allQuestions().filter((q) => FREE_LESSONS.includes(q.lesson)).sort((a, b) => order.get(a.lesson)! - order.get(b.lesson)!);
-const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
 ---
 <StudyLayout title="Practice" description="Five robotics questions a day, with missed ones returning." page="practice" crumbs={[{ label: 'Practice' }]}>
   <header class="card pad">
@@ -35,9 +27,6 @@ const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
     </div>
     <p class="cl-note" id="cl-note" role="status"></p>
   </section>
-  <div id="pr-pool" hidden>
-    {questions.map((q) => <div data-q={q.id}><Quiz id={q.id} label={title[q.lesson]!} /></div>)}
-  </div>
   <script>
     import { dailySet } from '../lib/practice';
     import { load, today } from '../lib/progress';
@@ -45,7 +34,7 @@ const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
 
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
     const entries = (from: ParentNode) => [...from.querySelectorAll<HTMLElement>('[data-q]')].map((e) => [e.dataset.q!, e.firstElementChild as HTMLElement] as const);
-    const pool = new Map(entries(document));
+    const pool = new Map<string, HTMLElement>();
     let set: string[] = [], i = 0, score = 0;
 
     function start() {
@@ -82,12 +71,12 @@ const title = Object.fromEntries(lessons.map((l) => [l.id, fullTitle(l.data)]));
     }
     $('#pr-next').addEventListener('click', () => { i++; if (i < set.length) show(); else finish(); });
     $('#pr-more').addEventListener('click', start);
-    // Pro accounts get the paid lessons' questions too; everyone else is refused and keeps the free set.
-    async function addPaid() {
-      const res = await fetch('/lessons/question-bank/').catch(() => null);
+    // The questions are a page of their own, fetched once, so this one stays small.
+    async function addAll() {
+      const res = await fetch(`${import.meta.env.BASE_URL}question-bank/`).catch(() => null);
       if (res?.ok) for (const [id, el] of entries(new DOMParser().parseFromString(await res.text(), 'text/html'))) pool.set(id, document.importNode(el, true));
     }
-    void addPaid().then(start);
+    void addAll().then(start);
 
     import { drill } from '../lib/drills';
     import { update, touchDay } from '../lib/progress';

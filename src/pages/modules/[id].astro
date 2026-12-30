@@ -2,7 +2,6 @@
 import StudyLayout from '../../layouts/StudyLayout.astro';
 import Folder from '../../components/art/Folder.astro';
 import LevelTag from '../../components/LevelTag.astro';
-import { FREE_LESSONS } from '../../lib/access';
 import { allLessons, fullTitle } from '../../lib/lessons';
 import { curriculum, fieldOf, moduleLabel, levelOf } from '../../data/curriculum';
 
@@ -44,7 +43,6 @@ const [start, last] = at < 0 ? ['', m.name] : [m.name.slice(0, at), m.name.slice
         <h3 class="mtopic">{t.name}</h3>
         <ol>
           {t.rows.map(({ slug, title, idea, num, lesson }) => {
-            const free = FREE_LESSONS.includes(slug);
             const row = (
               <Fragment>
                 <span class="mrow-num">{num}</span>
@@ -54,7 +52,7 @@ const [start, last] = at < 0 ? ['', m.name] : [m.name.slice(0, at), m.name.slice
                   <LevelTag level={levelOf(slug)} />
                 </span>
                 {lesson && <span class="mrow-state" data-state></span>}
-                <span class:list={['pill', !lesson ? 'soon' : free ? 'free' : 'pro']}>{!lesson ? 'Coming' : free ? 'Free' : 'Full access'}</span>
+                {!lesson && <span class="pill soon">Coming</span>}
               </Fragment>
             );
             return <li>{lesson ? <a class="mrow" href={`/lessons/${slug}`} data-card={slug}>{row}</a> : <div class="mrow">{row}</div>}</li>;

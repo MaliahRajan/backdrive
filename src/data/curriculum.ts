@@ -1,8 +1,6 @@
 /** The whole course, in order: field, module, topic, lesson.
  *  A lesson is published once src/content/lessons/<slug>.mdx exists.
- *  The first FREE_PER_MODULE lessons of every module are free.
  *  tests/unit/curriculum.test.ts checks that no lesson needs one that comes later. */
-export const FREE_PER_MODULE = 2;
 
 /** [slug, title, the one idea it teaches, slugs to learn first (space separated)] */
 export type Lesson = [slug: string, title: string, idea: string, needs?: string];
@@ -375,4 +373,3 @@ export const placed: Placed[] = curriculum.flatMap((m) => m.topics
   .map((p, i) => ({ ...p, n: i + 1, order: 0 })));
 placed.forEach((p, i) => { p.order = i + 1; });
 export const place = new Map(placed.map((p) => [p.slug, p]));
-export const freeSlugs = placed.filter((p) => p.n <= FREE_PER_MODULE).map((p) => p.slug);

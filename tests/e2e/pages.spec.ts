@@ -3,13 +3,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const lessons = readdirSync('src/content/lessons').map((f) => f.replace('.mdx', ''));
-const routes = ['/', '/learn', '/modules/control', '/modules/toolkit', '/modules/basics', '/practice', '/projects', '/progress', '/pricing', '/lab', '/glossary', '/account', '/pro', '/terms', '/privacy', '/refunds', '/settings', ...lessons.map((l) => `/lessons/${l}`), ...lessons.filter((l) => existsSync(`src/content/projects/${l}.mdx`)).map((l) => `/projects/${l}`)];
+const routes = ['/', '/learn', '/modules/control', '/modules/toolkit', '/modules/basics', '/practice', '/projects', '/progress', '/lab', '/glossary', '/terms', '/privacy', '/settings', ...lessons.map((l) => `/lessons/${l}`), ...lessons.filter((l) => existsSync(`src/content/projects/${l}.mdx`)).map((l) => `/projects/${l}`)];
 
 function watch(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // The static preview has no server, so account calls 404 here; tests/server covers them for real.
-  page.on('console', (m) => { if (m.type() === 'error' && !/\/api\/|api\.fontshare\.com/.test(m.location().url)) errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/api\.fontshare\.com/.test(m.location().url)) errors.push(m.text()); });
   return errors;
 }
 
@@ -27,7 +26,7 @@ for (const route of routes) {
   });
 }
 
-for (const route of ['/', '/learn', '/modules/control', '/practice', '/projects/mujoco', '/progress', '/pricing', '/lab', '/glossary', '/account', '/pro', '/terms', '/privacy', '/refunds', '/settings', ...lessons.map((l) => `/lessons/${l}`)]) {
+for (const route of ['/', '/learn', '/modules/control', '/practice', '/projects/mujoco', '/progress', '/lab', '/glossary', '/terms', '/privacy', '/settings', ...lessons.map((l) => `/lessons/${l}`)]) {
   for (const theme of route === '/' ? ['light'] : ['light', 'dark']) {
     test(`axe: ${route} (${theme})`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem('backdrive.theme', t), theme);

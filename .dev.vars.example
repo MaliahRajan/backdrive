@@ -1,8 +1,0 @@
-# Copy to .dev.vars for local runs. Never commit real values.
-BETTER_AUTH_SECRET=replace-with-32-or-more-random-characters
-ALLOW_PASSWORD=1
-# GOOGLE_CLIENT_ID=
-# GOOGLE_CLIENT_SECRET=
-# RAZORPAY_KEY_ID=rzp_test_...
-# RAZORPAY_KEY_SECRET=
-# RAZORPAY_WEBHOOK_SECRET=

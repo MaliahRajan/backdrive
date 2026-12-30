@@ -1,4 +1,3 @@
-import { startSync } from './account';
 const root = document.documentElement;
 const THEME = 'backdrive.theme';
 
@@ -58,7 +57,7 @@ async function open() {
   if (!dialog.open) dialog.showModal();
   input.value = '';
   sel = 0;
-  items ??= await fetch('/search.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  items ??= await fetch(`${import.meta.env.BASE_URL}search.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   render();
   input.focus();
 }
@@ -82,5 +81,3 @@ input?.addEventListener('keydown', (e) => {
   }
 });
 dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-
-startSync();

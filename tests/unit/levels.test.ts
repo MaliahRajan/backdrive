@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { BEGINNER, levelOf, placed, PRO } from '../../src/data/curriculum';
-import { gate } from '../../src/lib/access';
 import { badgeKey, labKey, pickQuestions, standing } from '../../src/lib/levels';
 import { empty } from '../../src/lib/progress';
 
@@ -25,9 +24,6 @@ describe('a level badge', () => {
   });
   it('stays earned', () => {
     expect(standing('Beginner', { ...needs, total: 3 }, { ...empty(), badges: [badgeKey('Beginner')] }).state).toBe('earned');
-  });
-  it('has a test that only full-access accounts can open', () => {
-    expect(gate('/lessons/level-test/beginner/')).toBe('pro');
   });
 });
 

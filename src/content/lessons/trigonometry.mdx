@@ -2,21 +2,21 @@
 full: true
 title: "Trigonometry"
 em: "for robots"
-summary: "Sine and cosine turn an angle into how far across and how far up. Swing a link round a circle, then find the angle again from the point."
-minutes: 40
+summary: "Sine and cosine turn an angle into how far across and how far up. Swing an arm round a circle, then find the angle again from the point."
+minutes: 10
 parts:
-  - { title: "Measuring a turn", goal: "Change between degrees and radians, and find the length of an arc." }
-  - { title: "Across and up", goal: "Use sine, cosine and tangent to find positions from angles and lengths." }
-  - { title: "Back to the angle", goal: "Find an angle from x and y with atan2, and say why atan is not enough." }
+  - { title: "Measuring a turn", goal: "Change between degrees and radians, and find how far the end of an arm travels." }
+  - { title: "Across and up", goal: "Use sine and cosine to find where the end of an arm is." }
+  - { title: "Back to the angle", goal: "Find a direction with atan2, and say why atan is not enough." }
 remember:
-  - "A radian is the angle whose arc is as long as the radius, so arc length is radius times angle."
-  - "For a link of length L at angle θ from the x axis, its end is at x = L cos θ, y = L sin θ."
+  - "In radians, the length of the path round a circle is radius times angle."
+  - "The end of a link is its length times cos θ across and its length times sin θ up."
   - "Code wants radians; people usually think in degrees."
-  - "To find a direction use atan2(y, x), not atan(y / x)."
+  - "To find a direction use atan2(y, x), with y first."
 recap:
-  - { head: "Angles", points: ["360° = 2π radians", "radians = degrees × π / 180", "arc = radius × angle in radians"] }
-  - { head: "Ratios", points: ["sin = opposite / hypotenuse", "cos = adjacent / hypotenuse", "tan = opposite / adjacent"] }
-  - { head: "Going back", points: ["atan2(y, x): y comes first", "Its answer runs from -180° to 180°", "Length comes from x² + y²"] }
+  - { head: "Turning", points: ["360° is 2π radians", "radians = degrees × π / 180", "arc = radius × angle in radians"] }
+  - { head: "Across and up", points: ["x = L cos θ", "y = L sin θ", "Left and below are negative"] }
+  - { head: "Going back", points: ["atan2(y, x) gives the direction", "math.hypot(x, y) gives the distance", "Check joint limits before moving"] }
 glossary:
   - { term: "Radian", def: "The angle at the centre of a circle that cuts off an arc as long as the radius, about 57.3 degrees." }
   - { term: "Sine and cosine", def: "For a point on a circle of radius 1, the sine of its angle is its height y and the cosine is its distance across x." }
@@ -32,62 +32,41 @@ links:
   - { title: "OpenStax: right triangle trigonometry", url: "https://openstax.org/books/algebra-and-trigonometry-2e/pages/7-2-right-triangle-trigonometry", note: "Sine, cosine and tangent as ratios of sides." }
   - { title: "OpenStax: unit circle", url: "https://openstax.org/books/algebra-and-trigonometry-2e/pages/7-3-unit-circle", note: "The same functions for any angle." }
   - { title: "Python math module", url: "https://docs.python.org/3/library/math.html", note: "sin, cos, atan2, radians and degrees as used here." }
+style: 2
 ---
 
-Your robot arm is made of stiff bars, called **links**, connected at turning points called **joints**. The upper link is 0.20 m long and runs from the shoulder joint to the elbow, above a table. A sensor on the shoulder says the link is at 40 degrees. Where is the far end? How far across the table, and how far up?
+Hold your arm out straight and slowly raise it. Your hand goes up, and it also comes closer to your body. You know this without thinking. A robot has to calculate it.
 
-No sensor on the joint measures that. You have to work it out from an angle and a length. Try it first. The lab swings a link round a circle and reports the end point. It also tries to work the angle out again from that point, in two different ways. One of them sometimes gets it badly wrong.
+A robot arm is made of stiff bars, called **links**, joined at turning points called **joints**. Its sensor reports an angle, such as 40 degrees. No sensor says where the far end is. Swing a link round and watch the end.
 
-<Lab id="trig-circle" title="Try it first: swing a link round" note="Drawn to scale from the formulas in this lesson. Press Check to test a mission." />
+<Lab id="trig-circle" title="Try it first: swing a link round" note="Drawn to scale. Move the angle and the length, pick a way to get the angle back, then press Check. The dashed line is that answer." />
 
-The whole lesson is about that picture: from an angle to a point, and from a point back to an angle. It assumes the Python from the first two Python lessons, school algebra and Pythagoras' rule, which says that in a triangle with a right angle, the square on the longest side equals the sum of the squares on the other two.
+The readout turned an angle into a point, and then tried to turn the point back into the angle. One of the two methods was sometimes badly wrong.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-First, agree how to say "how much turn". We measure the angle of the link from a line pointing to the right, the **x axis**. Turning **anticlockwise** counts as positive, clockwise as negative. So 90° points straight up, and -90° straight down. Angles are usually written θ, a Greek letter said "theta".
+We measure the angle from a line pointing right, called the **x axis**. Turning against the clock is positive. So 90° points straight up and −90° straight down. The angle is often written θ, a Greek letter said "theta".
 
-Degrees split a full turn into 360 parts. That number is a human choice. There is a measure that comes from the circle itself.
-
-<Term name="Radian">The angle at the centre of a circle that cuts off an arc as long as the radius, about 57.3 degrees.</Term>
-
-An **arc** is a piece of the edge of a circle. Take the radius, lay it along the edge like a piece of string, and the angle it covers is one radian.
+Splitting a full turn into 360 degrees is only a human habit. Maths and code use a measure taken from the circle itself. Take the **radius**, the distance from centre to edge, and lay it along the edge like a piece of string.
 
 <Walk n={1} src="trigonometry/radian" caption="Laying radius lengths round the edge of a circle." steps={[
   { say: 'One radius, straight out from the centre.', alt: 'A circle with a single radius drawn to the right.' },
-  { say: 'Bend the same length round the edge. The angle it covers is 1 radian, about 57°.', alt: 'An arc as long as the radius, subtending about 57 degrees.' },
+  { say: 'Bend the same length round the edge. The angle it covers is 1 radian, about 57°.', alt: 'An arc as long as the radius, covering about 57 degrees.' },
   { say: 'Three lengths reach 3 radians, a little short of half a turn.', alt: 'An arc covering about 172 degrees.' },
   { say: 'A full turn takes 2π lengths: six and a bit.', alt: 'Six arcs of one radian and a small remaining piece complete the circle.' },
 ]} />
 
-The distance round a circle is 2π times its radius, where π is about 3.14159. So a full turn holds 2π radians, about 6.28, and half a turn is π.
+<Term name="Radian">The angle at the centre of a circle that cuts off an arc as long as the radius, about 57.3 degrees.</Term>
 
-| Degrees | 30 | 90 | 180 | 360 |
-| --- | --- | --- | --- | --- |
-| Radians | π/6 ≈ 0.524 | π/2 ≈ 1.571 | π ≈ 3.142 | 2π ≈ 6.283 |
+A full turn is 2π radians, about 6.28, where π is about 3.14. Half a turn is π. To get radians from degrees, multiply by π / 180. In Python that is `math.radians`.
 
-To go from degrees to radians, multiply by π / 180. To come back, multiply by 180 / π. In Python these are `math.radians` and `math.degrees`.
-
-Why bother? Because with radians, the length of an arc is simply
+The reward is a very short rule. A piece of a circle's edge is called an **arc**, and its length is the radius times the angle in radians:
 
 s = r × θ
 
-where r is the radius and s the arc length. Twice the angle gives twice the arc, and twice the radius does too. With degrees you would need an extra factor every time.
+A 0.20 m link turning 90° (1.571 rad) moves its far end 0.20 × 1.571 = 0.314 m. A point further out on the arm travels further for the same turn. That is why a small error at the shoulder matters most at the hand.
 
-<Example k="1.1" title="How far does the elbow travel?" problem="The 0.20 m upper link turns through 90°. How long is the path of its far end?" steps={[{ do: 'Change the angle to radians', math: '90 × π / 180 = 1.571 rad' }, { do: 'Multiply by the radius', math: 's = 0.20 × 1.571 = 0.314 m', why: 'The link length is the radius of the circle the end moves on.' }]} answer="About 0.314 m, a quarter of the circle." />
-
-The same rule runs wheels. A wheel of radius 3 cm that turns through one radian without slipping rolls 3 cm. One whole turn rolls 2π × 3, about 18.8 cm. Counting how far a wheel has turned therefore tells a robot how far it has probably gone.
-
-<Run file="trigonometry/01_angles.py" title="Degrees, radians and an arc" />
-
-The same formula handles speed. If the angle changes by so many radians each second, the end moves along its circle at radius times that rate. A shoulder turning at 2 radians per second moves the elbow at 0.20 × 2 = 0.40 m/s. The rate of turning is called **angular speed**.
-
-Angles can exceed a full turn. A joint that has gone round once and a quarter has turned 450°, or 7.85 radians, though the link points the same way as at 90°. A wheel's sensor usually needs that running total, to know how far the robot has rolled, while a picture of where a link points does not.
-
-<Predict q="The elbow is 0.20 m from the shoulder and the hand is about 0.35 m from it with the arm straight. The shoulder turns 30°. Which travels further, and by how much?">
-
-**The hand, 1.75 times as far.** Both turn through the same angle, so each arc is its radius times the same number. The elbow moves about 10.5 cm and the hand about 18.3 cm. This is why a small error in a shoulder angle matters most at the tip.
-
-</Predict>
+<Run file="trigonometry/01_angles.py" title="Degrees, radians and an arc" folded />
 
 <Turn id="trigonometry:t1" />
 
@@ -95,65 +74,38 @@ Angles can exceed a full turn. A joint that has gone round once and a quarter ha
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Now the question from the start: how far across and how far up is the end of the link?
+Now find the end of the link. Drop a line straight down from it to the x axis. You get a triangle with a right angle: the link, a distance across and a distance up.
 
-Drop a line straight down from the end to the x axis. You get a triangle with a right angle. The link is the longest side, the **hypotenuse**. The side along the axis, next to your angle, is the **adjacent**. The upright side, facing your angle, is the **opposite**.
+<Figure n={2} src="trigonometry/triangle" alt="A right triangle with a 40 degree angle at the left. The sloping side is 0.20 m, the base 0.153 m and the upright 0.129 m." caption="A 0.20 m link at 40°, drawn to scale." />
 
-<Figure n={2} src="trigonometry/triangle" alt="A right triangle with a 40 degree angle at the left. The sloping side is 0.20 m, the base 0.153 m and the upright 0.129 m." caption="The upper link at 40°, drawn to scale." />
-
-If you keep the angle and double the link, both other sides double. So the *ratios* between the sides depend only on the angle. Those ratios have names.
-
-| Name | Ratio | So |
-| --- | --- | --- |
-| sine, sin θ | opposite ÷ hypotenuse | opposite = L sin θ |
-| cosine, cos θ | adjacent ÷ hypotenuse | adjacent = L cos θ |
-| tangent, tan θ | opposite ÷ adjacent | opposite = adjacent × tan θ |
-
-A triangle only has angles between 0° and 90° beside its right angle, but a joint can turn much further. The circle gives the wider meaning. Draw a circle of radius 1 around the shoulder and put a point on it at angle θ.
+Keep the angle and double the link, and both other sides double too. So how much of the length goes across, and how much goes up, depends only on the angle. Those two shares have names. The share that goes across is the **cosine** of the angle, written cos θ. The share that goes up is its **sine**, sin θ.
 
 <Term name="Sine and cosine">For a point on a circle of radius 1, the sine of its angle is its height y and the cosine is its distance across x.</Term>
 
-For angles below 90° this agrees with the triangle, because the hypotenuse is 1. Beyond 90° it keeps working: x goes negative when the point is left of the centre, and y goes negative when it is below. For a link of length L, scale both:
+For a link of length L, in words: across is length times cosine, up is length times sine.
 
 x = L cos θ and y = L sin θ
 
-<Walk n={3} src="trigonometry/circle" caption="One point going round. Watch the signs of x and y." steps={[
-  { say: 'At 40°, the point is right and up: both positive.', alt: 'A link at 40 degrees with positive x and y.' },
+This works all the way round the circle. Left of the joint, x is negative. Below it, y is negative.
+
+<Walk n={3} src="trigonometry/circle" caption="One link going round. Watch the signs of x and y." steps={[
+  { say: 'At 40°, the end is right and up: both positive.', alt: 'A link at 40 degrees with positive x and y.' },
   { say: 'At 140°, it is left and up: x has turned negative, y is the same as at 40°.', alt: 'A link at 140 degrees with negative x and positive y.' },
   { say: 'At 220°, left and down: both negative.', alt: 'A link at 220 degrees with negative x and y.' },
   { say: 'At 320°, right and down: x positive, y negative.', alt: 'A link at 320 degrees with positive x and negative y.' },
 ]} />
 
-<Run file="trigonometry/03_circle.py" title="Where the elbow is" />
+<Predict q="A level link rises to 60°. Is its end now half as far across, or half as high as the link is long?">
 
-Read the rows for 40 and 140 degrees. The heights are equal and the distances across are opposite. Two different angles share one sine, which will matter in Part 3.
-
-Plot the two against the angle and each traces a smooth wave between -1 and 1. They have the same shape, with the sine running 90° behind the cosine.
-
-<Figure n={4} src="trigonometry/waves" alt="Curves of cosine and sine from 0 to 360 degrees. Cosine starts at 1, sine starts at 0." caption="Cosine says how far across, sine how far up, for a radius of 1." />
-
-Programming languages expect **radians**. The next program shows what happens if you forget.
-
-<Run file="trigonometry/02_triangle.py" title="Three ratios, and a classic mistake" />
-
-`math.sin(30)` is the sine of 30 radians, nearly five full turns, and the answer is a negative number that looks plausible enough to slip through. Keep angles in radians inside the program and change to degrees only when you show them to a person.
-
-A few values are worth knowing by heart, because they let you catch a wrong answer at a glance.
-
-| Angle | 0° | 30° | 45° | 60° | 90° |
-| --- | --- | --- | --- | --- | --- |
-| sin | 0 | 0.5 | 0.707 | 0.866 | 1 |
-| cos | 1 | 0.866 | 0.707 | 0.5 | 0 |
-
-Computers store these as decimal approximations. `math.cos(math.radians(90))` prints a tiny number, about 0.00000000000000006, instead of exactly 0. Do not test such results with `==`. Ask whether they are smaller than some tolerance that matters for your robot.
-
-<Predict q="The link is level at 0°, then rises to 60°. Its end is now how far across, compared with when it was level?">
-
-**Exactly half as far**, because cos 60° = 0.5. Its height is not half the length: sin 60° is about 0.866. Across and up do not share the length evenly, except at 45°. This is also why a level arm is hardest to hold up: its weight is furthest out, so it needs the most turning force, called torque.
+**Half as far across**, because cos 60° is 0.5. Its height is not half the length: sin 60° is about 0.866.
 
 </Predict>
 
-<Example k="2.1" title="How high is the shelf?" problem="A distance sensor is 2.0 m horizontally from a wall. When tilted up by 35°, its beam meets the corner where a shelf joins the wall. How high above the sensor is that corner?" steps={[{ do: 'Name the sides', why: 'The 2.0 m is adjacent to the angle; the height is opposite.' }, { do: 'Pick the ratio with those two', math: 'tan 35° = height / 2.0' }, { do: 'Solve', math: 'height = 2.0 × 0.700 = 1.40 m' }]} answer="About 1.40 m above the sensor." />
+One trap catches everyone. Code expects radians. `math.sin(30)` is the sine of 30 radians, nearly five full turns, and it returns a believable negative number with no error.
+
+<Run file="trigonometry/02_triangle.py" title="Three ratios, and a classic mistake" folded />
+
+<Run file="trigonometry/03_circle.py" title="Where the end of the link is" folded />
 
 <Turn id="trigonometry:t2" />
 
@@ -161,48 +113,40 @@ Computers store these as decimal approximations. `math.cos(math.radians(90))` pr
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Now reverse the problem. A camera has found an object 0.16 m to the left of the shoulder and 0.12 m above it. What angle should the link point at?
+Now go backwards. A camera sees an object 0.16 m left of the shoulder and 0.12 m above it. Which way should the link point?
 
-The length is Pythagoras: √(0.16² + 0.12²) = 0.20 m. For the angle you need a function that undoes tangent. It is called **arctangent**, written `atan`: give it the ratio y / x and it returns an angle.
+The distance is Pythagoras' rule: √(0.16² + 0.12²) = 0.20 m. For the angle, there is a function called `atan` (arctangent). You give it up divided by across, and it returns an angle.
 
-But look at what goes in. For our object, y / x = 0.12 / -0.16 = -0.75. A point 0.16 m to the *right* and 0.12 m *below* gives -0.12 / 0.16, which is also -0.75. Two opposite directions, one number. The division has thrown away which was negative. `atan` can only answer between -90° and 90°, the right-hand half, so it picks the second.
+Look at what goes in. Here y / x = 0.12 / −0.16 = −0.75. A point to the right and *below* gives −0.12 / 0.16, also −0.75. Two opposite directions become one number, so `atan` cannot tell them apart.
 
 <Term name="atan2">A function that takes y and x separately and returns the direction of the point, in any of the four quarters.</Term>
 
-Because it gets both signs, it knows the quarter. Note the order: **y first, then x**. It answers from -180° to 180°.
+The order is **y first, then x**. It answers from −180° to 180°.
 
-<Walk n={5} src="trigonometry/atan2" caption="The point is up and to the left. Watch what each function says." steps={[
-  { say: 'The object is at x = -0.16, y = 0.12.', alt: 'A point up and to the left of the centre.' },
-  { say: 'atan(y / x) gets only -0.75 and answers -36.9°: the opposite direction.', alt: 'An arrow pointing down and right, away from the point.' },
+<Walk n={4} src="trigonometry/atan2" caption="The point is up and to the left. Watch what each function says." steps={[
+  { say: 'The object is at x = −0.16, y = 0.12.', alt: 'A point up and to the left of the centre.' },
+  { say: 'atan(y / x) gets only −0.75 and answers −36.9°: the opposite direction.', alt: 'An arrow pointing down and right, away from the point.' },
   { say: 'atan2(y, x) gets both numbers and answers 143.1°: straight at it.', alt: 'An arrow pointing from the centre to the point.' },
 ]} />
 
-<Run file="trigonometry/04_atan2.py" title="Four quarters" />
+A program that uses `atan` can pass every test in front of the robot, then swing the wrong way the first time a target is behind it.
 
-The two agree on the right-hand side and differ by 180° on the left. A program that uses `atan` can therefore pass every test you do in front of the robot and then swing the arm the wrong way the first time a target is behind it. `atan2` also copes with x = 0, straight up or down, where y / x would stop the program with a division by zero.
+<Run file="trigonometry/04_atan2.py" title="Four quarters" folded />
 
-<Predict q="What does atan2(-0.2, 0.0) give, in degrees?">
-
-**-90°.** The point has no distance across and is below the centre, so the direction is straight down. Writing it as atan(-0.2 / 0.0) would fail before `atan` was ever reached.
-
-</Predict>
-
-<Example k="3.1" title="Pointing at a target" problem="A target is at x = -0.10 m, y = -0.10 m from the shoulder. Find its distance and direction." steps={[{ do: 'Distance by Pythagoras', math: '√(0.01 + 0.01) = 0.141 m' }, { do: 'Direction', math: 'atan2(-0.10, -0.10) = -135°', why: 'Left and down, halfway between.' }, { do: 'Compare with atan', math: 'atan(1) = 45°', why: 'The two minus signs cancelled, and the answer points the opposite way.' }]} answer="0.141 m away, at -135°." />
-
-Two warnings for real code. At the exact centre, x = 0 and y = 0, there is no direction at all; `atan2` returns 0 there without complaint, so check for a very small distance first. And the answer jumps from 180° to -180° as a point crosses the negative x axis. Subtracting two such angles can suggest a turn of nearly 360° when the true difference is tiny. To get the short way round, add or subtract 360° until the difference lies between -180° and 180°.
-
-A joint also has physical limits. An angle that is correct on paper may be one your arm cannot reach, or can reach only by going the long way, so check it against the limits before sending it.
-
-The distance and the direction together are called **polar coordinates**; x and y are **Cartesian coordinates**. You can always go from one pair to the other. In Python, `math.hypot(x, y)` gives the distance and `math.atan2(y, x)` the direction, while `r * math.cos(a)` and `r * math.sin(a)` bring you back. A distance sensor that sweeps round a robot reports in the first form, and a map is usually drawn in the second.
-
-A round trip makes a good test for your own code. Pick an angle in each of the four quarters, turn it into x and y, turn those back into an angle and check that you get what you started with. A test with angles only between 0° and 90° would let the `atan` mistake through.
+Two more cautions. At the exact centre there is no direction, yet `atan2` returns 0 without complaint, so check for a very small distance first. And an angle that is right on paper may be past a joint's limit.
 
 <Turn id="trigonometry:t3" />
 
 </Part>
 
-<Meet interview="“Why use atan2 rather than atan?” Say that the division y / x loses the signs, so atan cannot tell opposite directions apart, and that atan2 also handles x = 0. Add the jump at ±180° to show you have used it." job="Before a computed angle goes to a motor, check the units and the joint limits. A value in degrees read as radians, or the reverse, can command a violent swing. Try new angle code with the motor unpowered or the arm clear of people, and keep the power switch within reach.">
+<TryIt online={[
+  { href: '#lab-trig-circle', label: 'The lab above', what: 'find a point in each of the four quarters where atan and atan2 disagree or agree, and say why.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'watch joint angles become a hand position.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/trigonometry', label: 'The four programs', what: 'run them with Python alone.' },
+]}>
 
-The next lesson writes the across and up of a point as one object, a vector. Later, the kinematics lessons chain these formulas along both links of the arm to find the hand.
+On your computer, pick an angle in each quarter, turn it into x and y, then turn those back with `math.atan2`. You should get your angle again. Try the same with `math.atan(y / x)` and note which quarters fail.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Why use atan2 rather than atan?” Say that the division y / x loses the signs, so atan cannot tell opposite directions apart, and that atan2 also copes with x = 0." job="Before a computed angle goes to a motor, check the units and the joint limits. Degrees read as radians can command a violent swing. Try new angle code with the motor unpowered or the arm clear of people, and keep the power switch within reach." />

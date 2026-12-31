@@ -3,19 +3,19 @@ full: true
 title: "Least squares and"
 em: "optimisation"
 summary: "Give every guess a score, the total of its squared misses, and then search for the guess with the lowest score."
-minutes: 45
+minutes: 10
 parts:
   - { title: "Scoring a guess", goal: "Turn a set of misses into one number that says how good a guess is." }
-  - { title: "Walking downhill", goal: "Use partial derivatives to step towards the best guess, or solve for it directly." }
-  - { title: "When the best answer is wrong", goal: "Recognise an outlier, a poor model and a valley that is not the deepest." }
+  - { title: "Walking downhill", goal: "Improve a guess step by step, or solve for the best one directly." }
+  - { title: "When the best answer is wrong", goal: "Recognise a bad reading and a valley that is not the deepest." }
 remember:
-  - "A residual is what your model says minus what you measured, and the cost adds up their squares."
-  - "The gradient points uphill, so step the opposite way."
+  - "A residual is the gap between a measurement and the model's value; the cost adds up their squares."
+  - "Step against the gradient, which points uphill."
   - "A step that is too large makes the cost grow."
-  - "Least squares answers the question you asked, even when a bad reading or a wrong model makes it the wrong question."
+  - "Least squares answers the question you asked, even when a bad reading makes it the wrong question."
 recap:
   - { head: "Score", points: ["Residual for each reading", "Square and add", "Smaller is better"] }
-  - { head: "Search", points: ["Gradient: the partial derivatives", "New guess = old − step size × gradient", "A straight line can be solved directly"] }
+  - { head: "Search", points: ["Step downhill and repeat", "Watch that the cost falls", "A straight line can be solved directly"] }
   - { head: "Doubt", points: ["Plot the data", "Look for outliers and curves", "Try more than one starting point"] }
 glossary:
   - { term: "Residual", def: "The difference between one measured value and the value the model predicts for it." }
@@ -32,48 +32,48 @@ links:
   - { title: "OpenStax Introductory Statistics 2e: the regression equation", url: "https://openstax.org/books/introductory-statistics-2e/pages/12-3-the-regression-equation", note: "The line that makes the sum of squared errors smallest." }
   - { title: "OpenStax Calculus Volume 3: the gradient", url: "https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient", note: "Why the gradient is the direction of fastest increase." }
   - { title: "numpy.linalg.lstsq", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html", note: "NumPy's least squares solver." }
+style: 2
 ---
 
-You point a distance sensor at a wall from 10, 20, 30, 40 and 50 cm, measured with a ruler. It reports 12.1, 21.8, 32.5, 41.9 and 52.2 cm. It reads high, and unevenly. These numbers are made up for this lesson, but the problem is an everyday one: you want a rule that turns the sensor's reading into the true distance.
+You mark five dots on squared paper and lay a ruler across them. It will not touch all five, so you shuffle it until it looks about right. A computer needs a way to say what "about right" means.
 
-No straight line goes through all five points. So the question is not "which line fits?" but "which line misses least?", and that first needs a way to count the missing. Try your hand.
+A robot's distance sensor was tried at 10, 20, 30, 40 and 50 cm from a wall. It said 12.1, 21.8, 32.5, 41.9 and 52.2. (These readings are made up for the lesson.) Find the line that fits them.
 
-<Lab id="fit-line" title="Try it first: fit a line to five readings" note="Distances are measured from 30 cm in steps of 10 cm. Move the line yourself and score it, or let it take downhill steps. The dashed stalks are the misses." />
-
-You scored guesses, and then watched a rule improve them without looking at the picture. This lesson explains both.
+<Lab id="fit-line" title="Try it first: fit a line to five readings" note="Move the two sliders and press Score my line, or press One step downhill. The dashed stalks are the misses." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-To keep the numbers small, measure distance in units of 10 cm, and measure the true distance **from the middle**: u = −2, −1, 0, 1, 2 stands for 10 to 50 cm. A reading of 12.1 cm is 1.21.
-
-Our guess at how the sensor behaves is a straight line:
+To keep numbers small, count in units of 10 cm, from the middle distance: u = −2, −1, 0, 1, 2. Our guess about the sensor is a straight line:
 
 reading = a × u + c
 
-The slope a says how much the reading grows for each 10 cm, and c is the reading at 30 cm. An equation like this, with numbers still to be chosen, is a **model**, and a and c are its **parameters**.
+The slope a says how fast the reading grows, and c is the reading at 30 cm. A rule like this, with numbers still to be chosen, is a **model**.
 
 <Figure n={1} src="least-squares/data" alt="Five dots rising from left to right, nearly but not exactly in a straight line." caption="The five readings." />
 
-For each reading, the model predicts a value. The difference between that and what was measured is a **residual**. Its sign depends on which you subtract from which. In this lesson's code it is model minus reading, and after squaring it makes no difference.
+For each reading, the gap between the model and the measurement is a **residual**.
 
 <Term name="Residual">The difference between one measured value and the value the model predicts for it.</Term>
 
-<Predict q="Why not add up the residuals as they are, and pick the line with the smallest total?">
+<Predict q="Why not just add the residuals and pick the smallest total?">
 
-**Because misses above and below cancel.** A line that is far too high on the left and far too low on the right can have a total of exactly zero. You need a measure in which every miss counts against the line.
+**Because misses above and below cancel.** A very bad line can total exactly zero.
 
 </Predict>
 
-Square each residual and add. The result is called the **cost**, or the sum of squared errors. A perfect line scores 0 and every miss adds to the score.
+So square each residual, then add. That number is the **cost**. A perfect line scores 0.
 
 <Walk n={2} src="least-squares/miss" caption="Scoring one line, then a better one." steps={[
   { say: 'Guess a = 1.0 and c = 3.0.', alt: 'The five dots with a line passing just below all of them.' },
-  { say: 'Each reading has a residual, the vertical gap to the line.', alt: 'A short vertical segment joins each dot to the line.' },
+  { say: 'Each reading has a residual, the upright gap to the line.', alt: 'A short vertical segment joins each dot to the line.' },
   { say: 'Square each gap and add them. The cost is 0.2235.', alt: 'A small square stands on each gap.' },
   { say: 'Raise the line with c = 3.2. The cost falls to 0.0035.', alt: 'The line now passes almost through the dots.' },
 ]} />
 
-The first three programs share the readings and the cost. Save this file as `_data.py` in the same folder as the program, then run the program with `python3`. You need NumPy.
+The first three programs use one shared file. Save it as `_data.py` beside them and run them with `python3`. You need NumPy.
+
+<details>
+<summary>The shared file _data.py</summary>
 
 ```python
 """Made-up readings from a distance sensor. Distances are in units of 10 cm (decimetres)."""
@@ -89,13 +89,9 @@ def cost(a, c, y=reading, x=u):
     return np.sum(miss ** 2)
 ```
 
-<Run file="least-squares/01_score.py" title="Two guesses, two scores" />
+</details>
 
-In the function `cost`, `** 2` squares every residual and `np.sum` adds them.
-
-Why squares and not just the sizes without their signs? Squaring makes a miss of 4 count sixteen times as much as a miss of 1, so the line prefers several small misses to one large one. It also gives a smooth cost with no corners, so the slopes in Part 2 exist everywhere and the straight line problem can be solved exactly. The price is a strong reaction to bad readings, which Part 3 shows.
-
-<Example k="1.1" title="Score by hand" problem="Three readings have residuals 0.2, −0.1 and −0.1. Another line gives 0.3, 0.0 and 0.0. Which is better?" steps={[{ do: 'Square the first set', math: '0.04 + 0.01 + 0.01 = 0.06' }, { do: 'Square the second', math: '0.09 + 0 + 0 = 0.09' }, { do: 'Compare', why: 'Lower is better, even though the second line is exact on two readings.' }]} answer="The first line." />
+<Run file="least-squares/01_score.py" title="Two guesses, two scores" folded />
 
 <Turn id="least-squares:t1" />
 
@@ -103,57 +99,28 @@ Why squares and not just the sizes without their signs? Squaring makes a miss of
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Every pair (a, c) has a cost. Hold c at a good value and plot the cost against a alone, and you get a bowl.
+Change only the slope and plot the cost: you get a bowl. The best slope is at the bottom.
 
-<Figure n={3} src="least-squares/bowl" alt="A U shaped curve of cost against slope, with its lowest point near slope 1." caption="The cost against the slope. The best slope is at the bottom." />
+<Figure n={3} src="least-squares/bowl" alt="A U shaped curve of cost against slope, with its lowest point near slope 1." caption="The cost against the slope." />
 
-With both parameters, the bowl is a surface over a flat plane of (a, c) pairs. Finding the best values, **optimisation**, means finding the bottom.
-
-You cannot see the whole surface, but at any guess you can find its slope. Take the partial derivative of the cost with respect to each parameter. The pair of them is the **gradient**, and it points in the direction in which the cost rises fastest. So go the other way:
-
-new a = a − step size × ∂cost/∂a<br />
-new c = c − step size × ∂cost/∂c
-
-This is **gradient descent**.
+You cannot see the bowl from inside, but you can feel which way is downhill. For each number, work out how fast the cost changes when you nudge it. Those rates together are the **gradient**, and it points uphill. So step the other way, and repeat.
 
 <Term name="Gradient descent">A search that repeatedly takes a small step against the gradient, the direction in which the cost rises fastest.</Term>
-
-For our line the partial derivatives are short. Call one residual r. Nudge a by a tiny h, and r changes by u × h. Its square becomes (r + uh)² = r² + 2ruh + u²h², and for a tiny h the last term hardly counts. So each reading contributes 2ru to the slope in a. Nudge c and r changes by h itself, so each contributes 2r.
-
-∂cost/∂a = sum of 2 r u<br />
-∂cost/∂c = sum of 2 r
-
-If you doubt a formula like this, check it with a central difference, as in the last lesson.
 
 <Walk n={4} src="least-squares/down" caption="Steps on the bowl, changing only the slope." steps={[
   { say: 'Start with a slope of 0.5. The bowl is steep here.', alt: 'A point high on the left side of the bowl.' },
   { say: 'One step of size 0.02 goes a good way down.', alt: 'A second point lower down, joined to the first.' },
-  { say: 'Later steps shrink by themselves, because the slope gets gentler near the bottom.', alt: 'Five points crowding towards the bottom.' },
-  { say: 'With a step size of 0.11, one step leaps across the bowl and lands higher than it started.', alt: 'A long line from the left side to a higher point on the right side.' },
+  { say: 'Later steps shrink by themselves, as the slope gets gentler.', alt: 'Five points crowding towards the bottom.' },
+  { say: 'With a step size of 0.11, one step leaps across the bowl and lands higher.', alt: 'A long line from the left side to a higher point on the right side.' },
 ]} />
 
-<Predict q="With step size 0.11 the first step on both parameters lowers the total cost. Is it safe to conclude that this step size is fine?">
+For this data any step size below 0.1 settles and above it grows without limit. Another problem has another limit, so watch the cost and shrink the step if it rises.
 
-**No.** One parameter can be homing in while the other overshoots further each time. The program below shows the cost falling once and then rising for ever. Watch several steps.
+<Run file="least-squares/02_downhill.py" title="A good step size and a bad one" folded />
 
-</Predict>
+A straight line can also be solved in one go, because the bottom is where the slopes are zero. NumPy's `lstsq` does it. The answer is a = 1.003, c = 3.210. Run it backwards and a reading of 37.0 cm means 34.9 cm. This correcting of a sensor is **calibration**.
 
-<Run file="least-squares/02_downhill.py" title="A good step size and a bad one" />
-
-For this data, any step size below 0.1 settles and anything above it grows without limit. The limit depends on how sharply the bowl curves, so there is no step size that suits every problem. A usual practice is to try one, watch the cost, and cut the step if the cost ever rises.
-
-For a straight line there is also a direct route. At the bottom of the bowl both partial derivatives are zero. That gives two ordinary equations in a and c. Because our u values add up to zero, they separate:
-
-c = the average of the readings<br />
-a = (sum of u × reading) / (sum of u²)
-
-NumPy's `lstsq` does this for any model in which the parameters are multiplied by known numbers and added. You give it a table A with one row per reading and one column per parameter: here u, and then 1. It returns the parameters that make the sum of squared residuals smallest.
-
-<Run file="least-squares/03_direct.py" title="Solved in one go" />
-
-The best line is a = 1.003, c = 3.210. To use it, run it backwards: distance from the middle is (reading − c) / a. A reading of 37.0 cm means 34.9 cm. This correction is what **calibration** of a simple sensor amounts to.
-
-<Example k="2.1" title="One downhill step" problem="At a = 1.0, c = 3.0 the residuals are −0.21, −0.18, −0.25, −0.19, −0.22. Take one step of size 0.02." steps={[{ do: 'Slope in c: twice the sum', math: '2 × (−1.05) = −2.10' }, { do: 'Slope in a: twice the sum of r u', math: '2 × (0.42 + 0.18 + 0 − 0.19 − 0.44) = −0.06' }, { do: 'Step against it', math: 'a = 1.0 + 0.0012, c = 3.0 + 0.042' }]} answer="a = 1.001, c = 3.042. Almost all the movement is in c, which is the one that was badly wrong." />
+<Run file="least-squares/03_direct.py" title="Solved in one go" folded />
 
 <Turn id="least-squares:t2" />
 
@@ -161,54 +128,39 @@ The best line is a = 1.003, c = 3.210. To use it, run it backwards: distance fro
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Least squares always returns an answer. It does not tell you whether the answer deserves to be believed.
-
-Suppose the last echo bounced off something nearer and the sensor reported 20 cm at a distance of 50 cm. That is an **outlier**.
+Least squares always returns an answer, believable or not. Suppose an echo bounced off something nearer, and the sensor said 20 cm at 50 cm.
 
 <Term name="Outlier">A reading that lies far from the pattern of the others, often because something went wrong.</Term>
 
 <Walk n={5} src="least-squares/outlier" caption="One bad reading against four good ones." steps={[
   { say: 'With five good readings the line passes close to all of them.', alt: 'Five dots on a rising line.' },
   { say: 'The reading at 50 cm drops to 20.', alt: 'The rightmost dot is now far below the line.' },
-  { say: 'The new best line tilts towards the outlier and misses the good readings too.', alt: 'A much flatter line, with the old one dashed.' },
+  { say: 'The new best line tilts towards it and misses the good readings too.', alt: 'A much flatter line, with the old one dashed.' },
 ]} />
 
-The slope falls from 1.003 to 0.359, and the line now misses the good reading at 50 cm by 19.4 cm. Its large residual, once squared, outweighs everything else, so the cheapest thing to do is to move towards it.
+Squaring makes one big miss count enormously, so the line runs towards it. It now misses the true value at 50 cm by 19.4 cm. Plot your data first, and drop a reading only when you have a reason.
 
-<Predict q="The outlier is at the end of the range. Would the same size of error in the middle reading, at 30 cm, tilt the line as much?">
+Some models give a cost with more than one dip.
 
-**No.** At u = 0 the middle reading has no say in the slope at all: it appears in the sum of u × reading multiplied by zero. It shifts the whole line down instead. Readings at the ends have the most leverage.
-
-</Predict>
-
-What can you do? Plot the data before trusting any fit. Take several readings at each distance and use the middle one. Set aside a reading only when you have a reason, such as an obstacle you can find, and record that you did.
-
-A second trap is the wrong model. If the sensor's readings curve, a straight line still returns its best a and c. Look at the residuals in order: a good fit leaves them scattered above and below, while a pattern such as positive, negative, positive says the model has the wrong shape.
-
-A third appears when the parameters are not simply multiplied and added, for example when a joint angle sits inside a sine. Then the cost need not be a single bowl. It can have several valleys.
-
-<Figure n={6} src="least-squares/valleys" alt="A curve with two dips. The left dip is deeper than the right one." caption="A cost with two valleys. Downhill steps stop in whichever they start above." />
-
-The bottom of a shallower valley is a **local minimum**. Every direction from it goes up, the gradient is zero, and gradient descent stops there satisfied.
+<Figure n={6} src="least-squares/valleys" alt="A curve with two dips. The left dip is deeper than the right one." caption="Downhill steps stop in whichever dip they start above." />
 
 <Term name="Local minimum">A point lower than everything close to it, though something farther off may be lower still.</Term>
 
-The next program uses a made-up cost of one parameter x, chosen to have two valleys. It is not fitted to any data. Its slope formula comes from a calculus rule that this course has not covered, so check it with a central difference if you like.
+Nothing tells you a deeper one exists. Start from a good guess, or try several starts.
 
-<Run file="least-squares/04_two_valleys.py" title="Two starts, two answers" />
-
-Nothing in the second run says that a better answer exists. The usual defences are to start from a good guess, such as the robot's last known pose, or to start from several places and keep the lowest result. Neither proves you have found the lowest.
-
-<Example k="3.1" title="Read the residuals" problem="A fitted line leaves residuals, in order of distance, of +0.3, −0.1, −0.4, −0.1, +0.3. What do they say?" steps={[{ do: 'Add them', math: '0.0', why: 'A best line with a free height always leaves a total of zero, so this says nothing.' }, { do: 'Look at the order', math: 'plus, minus, minus, minus, plus' }]} answer="The data curve. Fit a model with a curve in it, for example by adding a column of u² to the table given to lstsq." />
-
-The same recipe, a model, residuals and a search, fits motor models, camera lenses and robot poses. All that changes is how many parameters there are and how hard the valleys are to search.
+<Run file="least-squares/04_two_valleys.py" title="Two starts, two answers" folded />
 
 <Turn id="least-squares:t3" />
 
 </Part>
 
-<Meet interview="“Why least squares?” Say that it gives one smooth score that punishes large misses, that linear problems have a direct solution, and then name its weakness: one outlier can dominate." job="After calibrating a sensor, check it at a distance you did not use for the fit. A line can fit its own five points well and still be wrong between or beyond them.">
+<TryIt online={[
+  { href: '#lab-fit-line', label: 'The lab above', what: 'make the cost climb with a big step, then beat the bad reading by hand.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/least-squares', label: 'The programs', what: 'run them with Python and NumPy.' },
+]}>
 
-Gradient descent is also how large learned models are trained, with far more parameters. The idea does not change: a cost, its gradient, and a step size chosen with care.
+On your computer, change which reading is bad in the third program and compare how far the line moves.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Why least squares?” It gives one smooth score that punishes large misses, and straight-line problems have a direct solution. Its weakness is that one outlier can dominate." job="After calibrating a sensor, check it at a distance you did not use for the fit. A line can suit its own five points and still be wrong between or beyond them." />

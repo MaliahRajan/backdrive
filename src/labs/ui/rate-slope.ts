@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { position, slope, speed } from '../logic/rate';
 import { met, tasks } from '../goals/rate-slope';
 import { missions, onAct } from '../missions';
+import { cart, scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('rts-t', 'Start of the interval (s)', 0, 3, 0.5, 0)}
@@ -10,6 +11,7 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="rts-view"></div>
     <div class="seg" role="group" aria-label="Measure"><button type="button" id="rts-go">Measure the speed</button></div>
     <p class="status" role="status" id="rts-status"></p>`);
+  const show = scene(el, $('#rts-view'));
   let h = 2, whole = false, measured = false;
   const read = () => ({ t: Number($<HTMLInputElement>('#rts-t').value), h, whole });
   const paint = () => {
@@ -23,6 +25,7 @@ export default function mount(el: HTMLElement) {
       <text class="dim" x="48" y="20">position (cm)</text><path class="line" d="${curve}"/>
       <line class="accent" x1="${X(s.t)}" y1="${Y(value(s.t))}" x2="${X(s.t + s.h)}" y2="${Y(value(s.t + s.h))}"/>
       <circle class="fill-accent" cx="${X(s.t)}" cy="${Y(value(s.t))}" r="4"/><circle class="fill-accent" cx="${X(s.t + s.h)}" cy="${Y(value(s.t + s.h))}" r="4"/></svg>`;
+    show(4, (t) => cart(position(t), 0, 80, undefined, `sensor reads ${+value(t).toFixed(1)} cm`));
     const out = $('#rts-status');
     if (!measured) { out.textContent = 'Choose an interval, then press Measure.'; out.className = 'status'; return; }
     const got = slope(s), miss = Math.abs(got - speed(s.t));

@@ -7,7 +7,7 @@ export default {
   ],
   check: [
     { q: "How many degrees are π/2 radians?", right: "90", wrong: ["45", "180", "57.3"], why: "π radians is 180 degrees, so half of π is 90." },
-    { q: "In a right triangle, cosine of an angle is which ratio?", right: "Adjacent side divided by hypotenuse", wrong: ["Opposite side divided by hypotenuse", "Opposite side divided by adjacent side", "Hypotenuse divided by adjacent side"], why: "Cosine gives the share of the hypotenuse that lies beside the angle." },
+    { q: "A link points up and to the left of its joint. What are the signs of x and y?", right: "x is negative and y is positive", wrong: ["x is positive and y is negative", "Both are negative", "Both are positive"], why: "Left of the joint x is negative, and above it y is positive." },
     { q: "A program calls math.sin(90), meaning 90 degrees. What is wrong?", right: "math.sin takes radians, so the angle must be converted first", wrong: ["Sine is not defined at a right angle", "math.sin needs both x and y", "The answer comes back in degrees and must be converted"], why: "Use math.sin(math.radians(90)). The result of sine is a ratio with no unit." },
   ],
 } satisfies LessonQuiz;

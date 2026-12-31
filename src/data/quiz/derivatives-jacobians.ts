@@ -2,7 +2,7 @@ import type { LessonQuiz } from './index';
 export default {
   turns: [
     { q: "An output is 5.0 at input 2.0 and 5.6 at input 2.2. What is the estimate of the derivative near 2.1?", right: "3", wrong: ["0.6", "0.33", "28"], why: "0.6 divided by 0.2 is 3." },
-    { q: "For the two link arm, why does the 0.20 m link not appear in the partial derivatives with respect to the elbow angle?", right: "Turning the elbow does not move the first link", wrong: ["The first link has no length at the elbow", "The first link's sine is always zero", "Only the longer link can be held still"], why: "Only the term containing θ₁ + θ₂ changes." },
+    { q: "For the two joint arm, only the elbow is nudged. What moves?", right: "Just the forearm, about the elbow", wrong: ["The whole arm, about the shoulder", "Only the upper link", "Nothing moves"], why: "One input changes and the shoulder is held still." },
     { q: "A Jacobian is used for a step that is twice as large as before. What happens to the error of the guess, roughly, for small steps?", right: "It becomes about four times as large", wrong: ["It stays the same", "It becomes half as large", "It becomes zero"], why: "The error comes from the bend and grows with the square of the step." },
   ],
   check: [

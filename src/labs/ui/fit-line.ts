@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { cost, downhill, readings, U } from '../logic/fitting';
 import { met, tasks, type Fit } from '../goals/fit-line';
 import { missions } from '../missions';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('ftl-a', 'Slope a', 0, 2, 0.01, 0.7)}${slider('ftl-c', 'Height c, the value at 30 cm', 1, 5, 0.01, 2.5)}
@@ -19,6 +20,17 @@ export default function mount(el: HTMLElement) {
       $(`#ftl-${k}-out`).textContent = s[k].toFixed(2);
     }
   };
+  const picture = scene(el, $('#ftl-view'));
+  /** The sensor backing away from the wall, from 10 to 50 cm, with what the line expects it to read. */
+  const bench = (y: number[], a: number, c: number) => (t: number) => {
+    const cm = 10 + 10 * t, x = 290 - cm * 4.6, i = Math.round(t);
+    const read = Math.abs(t - i) < 0.15 ? `sensor read ${(10 * y[i]!).toFixed(1)} cm` : 'between readings';
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="A distance sensor ${cm.toFixed(0)} cm from a wall; the line expects a reading of ${(10 * (a * (t - 2) + c)).toFixed(1)} cm">
+      <rect class="soft" x="290" y="60" width="14" height="86"/><line class="axis" x1="10" x2="310" y1="146" y2="146"/>
+      <rect class="box" x="${x - 30}" y="92" width="30" height="34" rx="4"/><circle class="fill-ink" cx="${x}" cy="101" r="4"/><circle class="fill-ink" cx="${x}" cy="117" r="4"/>
+      <line class="line" x1="${x - 15}" x2="${x - 15}" y1="126" y2="146"/><line class="accent dash" x1="${x + 6}" x2="288" y1="109" y2="109"/>
+      <text class="dim" x="10" y="22">true distance ${cm.toFixed(0)} cm</text><text class="dim" x="10" y="40">your line expects ${(10 * (a * (t - 2) + c)).toFixed(1)} cm</text><text class="dim" x="10" y="168">${read}</text></svg>`;
+  };
   const paint = (say: string) => {
     const y = readings(s.outlier);
     $('#ftl-view').innerHTML = `<svg viewBox="0 0 540 310" role="img" aria-label="Five readings and the line a = ${s.a.toFixed(2)}, c = ${s.c.toFixed(2)}">
@@ -27,6 +39,7 @@ export default function mount(el: HTMLElement) {
       <text class="dim" x="6" y="12">reading (cm)</text>
       <line class="accent" clip-path="url(#ftl-clip)" x1="${X(-2.2)}" y1="${Y(s.a * -2.2 + s.c)}" x2="${X(2.2)}" y2="${Y(s.a * 2.2 + s.c)}"/>
       ${U.map((u, i) => `<line class="line dash" x1="${X(u)}" y1="${Y(y[i]!)}" x2="${X(u)}" y2="${Y(s.a * u + s.c)}"/><circle class="fill-ink" cx="${X(u)}" cy="${Y(y[i]!)}" r="5"/><text class="dim" x="${X(u) + 8}" y="${Y(y[i]!) + 14}">${(10 * y[i]!).toFixed(1)}</text><text class="dim" x="${X(u)}" y="306" text-anchor="middle">${30 + 10 * u} cm</text>`).join('')}</svg>`;
+    picture(4, bench(y, s.a, s.c));
     $('#ftl-status').textContent = say;
   };
   const clear = () => { s.steps = 0; s.scored = false; s.rose = false; };

@@ -3,20 +3,20 @@ full: true
 title: "Moving points with"
 em: "matrices"
 summary: "A small grid of numbers can turn, stretch, mirror or squash a whole drawing at once, and often it can put it back."
-minutes: 40
+minutes: 10
 parts:
-  - { title: "A grid that moves points", goal: "Multiply a matrix by a point, and read a matrix from where the two axis arrows go." }
-  - { title: "One matrix after another", goal: "Combine two matrices into one, and say why the order matters." }
-  - { title: "Undoing", goal: "Use the identity and the inverse, and spot a matrix that cannot be undone." }
+  - { title: "A grid that moves points", goal: "Read a matrix from where the two axis arrows go, and apply it to a point." }
+  - { title: "One change after another", goal: "Combine two matrices, and say why the order matters." }
+  - { title: "Undoing", goal: "Use the inverse, and spot a matrix that cannot be undone." }
 remember:
   - "The columns of a matrix are where the x and y unit arrows end up."
-  - "Matrix times point: each row of the matrix is dotted with the point."
-  - "A B applies B first, then A. In general A B is not B A."
-  - "A matrix that squashes space flat has no inverse."
+  - "In A B, B acts first. In general A B is not B A."
+  - "The inverse of a matrix undoes it."
+  - "A matrix that squashes everything flat has no inverse."
 recap:
-  - { head: "Acting on a point", points: ["[a b; c d] (x, y) = (ax + by, cx + dy)", "In NumPy: M @ p", "The sign * multiplies item by item"] }
-  - { head: "Combining", points: ["(rows × n) @ (n × columns)", "Rightmost acts first", "Grouping is free, swapping is not"] }
-  - { head: "Undoing", points: ["I leaves every point alone", "inverse @ M = I", "2 by 2: no inverse when ad − bc = 0"] }
+  - { head: "Moving a point", points: ["Each row times the point, added", "In NumPy: M @ p", "The sign * multiplies item by item"] }
+  - { head: "Combining", points: ["Rightmost acts first", "Swapping changes the answer", "One matrix can do a whole chain"] }
+  - { head: "Undoing", points: ["The identity changes nothing", "inverse @ M = identity", "Determinant zero: no inverse"] }
 glossary:
   - { term: "Matrix", def: "A grid of numbers arranged in rows and columns." }
   - { term: "Identity matrix", def: "The square matrix with ones on the diagonal and zeros elsewhere, which leaves every vector unchanged." }
@@ -33,60 +33,51 @@ links:
   - { title: "OpenStax Algebra and Trigonometry 2e: solving systems with inverses", url: "https://openstax.org/books/algebra-and-trigonometry-2e/pages/11-7-solving-systems-with-inverses", note: "The identity and the inverse, with the 2 by 2 formula." }
   - { title: "numpy.matmul", url: "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html", note: "The @ operator." }
   - { title: "numpy.linalg.solve", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html", note: "Solving for the input without forming an inverse." }
+style: 2
 ---
 
-A robot that draws with a pen has a list of corner points for the letter F. Today it must draw the letter lying on its side. Tomorrow, twice as wide. After that, as a mirror image for a printing stamp.
+On your phone you can flip a photo, stretch it or turn it on its side. Every dot in the picture moves, yet you give only one instruction. Robots need the same trick: one rule that moves many points.
 
-You could write a new list by hand each time. Better is one rule that moves every point, whatever the drawing. Many of the most useful rules of this kind fit in four numbers. Find out what the four numbers do before reading about them.
+A drawing robot holds the corner points of a letter F. Four numbers can turn it, mirror it or widen it. Find out what they do.
 
-<Lab id="m3-matrix" title="Try it first: move a letter with four numbers" note="The dashed letter is the start. The four sliders fill a grid of two rows and two columns. Set them, then press the button." />
+<Lab id="m3-matrix" title="Try it first: move a letter with four numbers" note="Start from the upright or slanted F, set the four sliders, then press Apply the matrix. The small picture shows a pen robot tracing the result." />
 
-Whatever you chose, the dot at the origin stayed put, straight lines stayed straight and parallel lines stayed parallel. That is what these rules can do. They cannot bend a line, and on their own they cannot slide the whole drawing somewhere else.
+The dot at the centre never moved, and straight lines stayed straight. These rules cannot bend a line or slide a drawing elsewhere.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **matrix** is a grid of numbers. Ours has two rows (across) and two columns (down), and is called 2 by 2. Rows come first when giving the size.
+A grid of numbers is called a **matrix**. Ours has two rows, running across, and two columns, running down.
 
 <Term name="Matrix">A grid of numbers arranged in rows and columns.</Term>
 
-We write one on a single line as [a b; c d], where the semicolon ends the first row. To apply it to the point (x, y), take one row at a time, multiply its entries by the point's numbers, and add:
+We write it on one line as [a b; c d], where the semicolon ends the first row. To move a point (x, y), take one row at a time, multiply by x and y, and add:
 
 new x = a × x + b × y
 <br />
 new y = c × x + d × y
 
-Each line is the dot product of a row with the point.
+<Figure n={1} src="matrices/rowcol" alt="A 2 by 2 matrix times a column of x and y gives a column of two sums. The top row and top answer are shaded." caption="One row and the point give one number of the answer." />
 
-<Figure n={1} src="matrices/rowcol" alt="A 2 by 2 matrix times a column of x and y gives a column of two sums. The top row and top answer are shaded." caption="One row and the column of the point give one number of the answer." />
-
-There is a quicker way to see what a matrix does. Feed it the unit arrow along x, (1, 0). You get (a, c): the first column. Feed it the unit arrow along y, (0, 1), and you get (b, d): the second column. So **the columns of a matrix say where the two axis arrows end up**. Every other point follows, because (x, y) means x steps of the first arrow plus y steps of the second, and it still means that after the move.
+There is an easier way to see it. An arrow of length 1 along x lands on the first **column**, (a, c). An arrow of length 1 along y lands on the second, (b, d). Every other point follows those two.
 
 <Walk n={2} src="matrices/columns" caption="Reading a matrix from its columns." steps={[
-  { say: 'Start with the unit arrows along x and along y.', alt: 'A blue arrow to the right and an orange arrow upwards from the origin.' },
-  { say: 'This matrix sends the x arrow to (0, 1) and the y arrow to (−1, 0). Those are its two columns.', alt: 'The blue arrow now points up and the orange arrow points left.' },
-  { say: 'Now picture a letter F drawn on the same grid.', alt: 'A dashed letter F stands above the origin.' },
-  { say: 'Every corner follows the arrows. The whole letter has turned a quarter turn anticlockwise.', alt: 'A blue letter lies on its side to the left of the dashed one.' },
+  { say: 'Start with the arrows of length 1 along x and along y.', alt: 'One arrow to the right and another upwards from the origin.' },
+  { say: 'This matrix sends the x arrow to (0, 1) and the y arrow to (−1, 0). Those are its columns.', alt: 'The first arrow now points up and the second points left.' },
+  { say: 'Now picture a letter F on the same grid.', alt: 'A dashed letter F stands above the origin.' },
+  { say: 'Every corner follows the arrows. The letter has turned a quarter turn anticlockwise.', alt: 'A letter lies on its side to the left of the dashed one.' },
 ]} />
 
-This works backwards too. To **build** the matrix for a change you want, decide where the two arrows should go and write those down as columns. No formula to memorise.
+So to build a matrix, decide where the two arrows should go and write them down as columns.
 
-<Predict q="You want the drawing mirrored left to right. Where must the two arrows go, and what is the matrix?">
+<Predict q="You want the drawing mirrored left to right. What is the matrix?">
 
-The x arrow must point the other way, to (−1, 0). The y arrow stays at (0, 1). Written as columns, that is **[−1 0; 0 1]**. A point (3, 2) goes to (−3, 2).
+The x arrow must point the other way, to (−1, 0), and the y arrow stays. As columns that is **[−1 0; 0 1]**.
 
 </Predict>
 
-A NumPy array with two levels of brackets is a matrix, and the `@` sign does the row-by-column multiplication. You can also hand it many points at once, one per column, and all of them are moved in one line.
+In NumPy, a Python library for arrays of numbers, the `@` sign does this, for many points at once. The plain `*` multiplies matching entries instead, a different thing that may raise no error.
 
-The programs here are short. To run one yourself, save it to a file and type `python` and the file name, with NumPy installed as in Python with NumPy.
-
-<Run file="matrices/01_apply.py" title="Moving three corners at once" />
-
-A shape of (2, 3) means 2 rows and 3 columns: three points. The rule for sizes is that the number of columns of the left matrix must equal the number of rows of the right one. A 2 by 2 times a 2 by 3 works and gives a 2 by 3. The other way round, 2 by 3 times 2 by 2, is refused with an error.
-
-The plain `*` sign is a different operation. It multiplies matching entries, one by one, and when the shapes happen to fit it does not complain. Using it where `@` was meant is a fault that gives believable nonsense.
-
-<Example k="1.1" title="Apply a matrix by hand" problem="Apply [2 1; 0 3] to the point (4, 5)." steps={[{ do: 'Top row with the point', math: '2 × 4 + 1 × 5 = 13' }, { do: 'Bottom row with the point', math: '0 × 4 + 3 × 5 = 15' }, { do: 'Check with the columns', why: '4 of the first column (2, 0) plus 5 of the second (1, 3) is (8, 0) + (5, 15).' }]} answer="(13, 15), the same both ways." />
+<Run file="matrices/01_apply.py" title="Moving three corners at once" folded />
 
 <Turn id="matrices:t1" />
 
@@ -94,35 +85,19 @@ The plain `*` sign is a different operation. It multiplies matching entries, one
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Suppose the letter must be made twice as wide **and** turned a quarter turn. Call the stretch S = [2 0; 0 1] and the quarter turn Q = [0 −1; 1 0].
+Now make the letter twice as wide **and** turn it a quarter turn. The stretch is S = [2 0; 0 1] and the turn is Q = [0 −1; 1 0].
 
-You could move every point by S and then move the results by Q. Or you can work out one matrix that does both, and use it on every point. That single matrix is the **product** of Q and S, written Q S.
-
-Find it by the column idea. Where does the x arrow end up? S sends it to (2, 0), and Q turns that to (0, 2). The y arrow: S leaves it at (0, 1), and Q turns it to (−1, 0). So Q S = [0 −1; 2 0]. In general, **each column of A B is A applied to the matching column of B**.
-
-Read a product from **right to left**. In Q S p, the matrix standing next to the point, S, acts first.
+One matrix can do both. It is written Q S, and you read it from **right to left**: the one next to the point, S, acts first.
 
 <Walk n={3} src="matrices/order" caption="The same two changes made in the two possible orders." steps={[
   { say: 'Two copies of the same letter.', alt: 'Two identical dashed letters side by side.' },
   { say: 'On the left it is stretched first. On the right it is turned first.', alt: 'The left letter is wide, the right letter lies on its side.' },
-  { say: 'Then each gets the other change. The results differ: one is tall and one is long.', alt: 'The two final letters have different shapes.' },
+  { say: 'Then each gets the other change. One ends tall and one long.', alt: 'The two final letters have different shapes.' },
 ]} />
 
-On the left the letter's own width was doubled, then the whole thing was tipped over, so the doubled width now runs up the page. On the right it was tipped over first, so the stretch, which only ever acts left to right, doubled what used to be its height.
+With ordinary numbers 3 × 5 equals 5 × 3. With matrices you may not assume it. What you may do is group them: ten moves can be multiplied into one matrix once, then used on a thousand points.
 
-<Predict q="Two matrices both only stretch: [2 0; 0 1] and [1 0; 0 3]. Does the order matter for these two?">
-
-**No.** Either way x is doubled and y is tripled, giving [2 0; 0 3]. Some pairs do agree. The point is that you may not **assume** it: for a general pair, A B and B A are different matrices.
-
-</Predict>
-
-With ordinary numbers, 3 × 5 and 5 × 3 are the same, and habit carries that over. Do not let it. What does carry over is grouping: (A B) p and A (B p) give the same answer. That is why a chain of ten moves can be multiplied into one matrix once, and then applied to a thousand points.
-
-<Run file="matrices/02_order.py" title="Two orders, two answers" />
-
-The last lines show `turn * stretch`, the item-by-item product. It is all zeros here, which would squash every drawing to a single dot.
-
-<Example k="2.1" title="Multiply two matrices by hand" problem="Find A B for A = [1 2; 0 1] and B = [3 0; 1 4]." steps={[{ do: 'First column of B is (3, 1); apply A', math: '(1 × 3 + 2 × 1, 0 × 3 + 1 × 1) = (5, 1)' }, { do: 'Second column of B is (0, 4); apply A', math: '(1 × 0 + 2 × 4, 0 × 0 + 1 × 4) = (8, 4)' }, { do: 'Stand the two results side by side', math: '[5 8; 1 4]' }]} answer="A B = [5 8; 1 4]. B A works out as [3 6; 1 6], which is different." />
+<Run file="matrices/02_order.py" title="Two orders, two answers" folded />
 
 <Turn id="matrices:t2" />
 
@@ -130,55 +105,46 @@ The last lines show `turn * stretch`, the item-by-item product. It is all zeros 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-One matrix does nothing at all. Its columns leave both arrows where they are: [1 0; 0 1]. It is the **identity matrix**, written I, and it plays the part that 1 plays for numbers.
+One matrix does nothing: [1 0; 0 1]. It leaves both arrows where they are.
 
 <Term name="Identity matrix">The square matrix with ones on the diagonal and zeros elsewhere, which leaves every vector unchanged.</Term>
 
-The **inverse** of a matrix M is the matrix that undoes it. It is written M⁻¹, and M⁻¹ M = I: do, then undo, and nothing has changed. Some you can write down from what they mean. The inverse of "twice as wide" is "half as wide". The inverse of a quarter turn anticlockwise is a quarter turn clockwise.
+The **inverse** of a matrix undoes it. The inverse of "twice as wide" is "half as wide".
 
 <Term name="Inverse matrix">The matrix that undoes another: multiplying the two gives the identity.</Term>
 
 <Walk n={4} src="matrices/undo" caption="A matrix that can be undone, and one that cannot." steps={[
   { say: 'The letter before anything is done.', alt: 'A dashed upright letter F.' },
-  { say: 'K = [1 1; 0 1] slides each point right by its height, so the letter leans.', alt: 'A blue letter leans to the right.' },
-  { say: 'The inverse of K, [1 −1; 0 1], slides each point back. The letter stands up again.', alt: 'The blue letter covers the dashed one.' },
-  { say: 'B = [1 1; 0.5 0.5] puts every corner on one line. No matrix can spread them out again.', alt: 'The whole letter has collapsed into a single slanting line.' },
+  { say: 'One matrix slides each point right by its height, so the letter leans.', alt: 'A letter leans to the right.' },
+  { say: 'Its inverse slides each point back. The letter stands up again.', alt: 'The new letter covers the dashed one.' },
+  { say: 'Another matrix puts every corner on one line. No matrix can spread them out again.', alt: 'The whole letter has collapsed into a single slanting line.' },
 ]} />
 
-Why can B not be undone? Its two columns, (1, 0.5) and (1, 0.5), point the same way. Many different starting points land on the same spot: (2, 0) and (0, 2) both go to (2, 1). Given only (2, 1), there is no telling where it came from.
-
-For a 2 by 2 matrix one number settles the matter:
-
-determinant = a d − b c
-
-This is the **determinant**. Its size is the factor by which areas are multiplied. A negative sign means the drawing has been flipped over. Zero means areas vanish: everything is flat, and there is no inverse.
+Once flat, many starting points share one landing spot, so there is no way back. One number warns you. For [a b; c d] it is a × d − b × c, the **determinant**. It says how much areas are multiplied. Zero means flat.
 
 <Term name="Determinant">A single number worked out from a square matrix that is zero exactly when the matrix cannot be undone.</Term>
 
-When the determinant is not zero, the inverse of [a b; c d] is [d −b; −c a], with every entry divided by the determinant.
-
-<Predict q="A matrix has determinant 0.000001 rather than exactly zero. Can you undo it, and would you trust the result on a robot?">
-
-It has an inverse, but the entries of that inverse are **huge**, about a million times larger than the originals. A tiny error in a measurement is then magnified into a large move. A matrix that is nearly flat needs the same care as one that is exactly flat. A small determinant alone does not prove this, since it also comes from shrinking evenly. Look at whether the two columns point nearly the same way.
-
-</Predict>
-
-Here is where a robot needs this. Some drawing machines and 3D printers move one carriage with two motors working together. In an idealised version, the pen moves in x by half the **sum** of the two motor travels, and in y by half their **difference**. That is a matrix: [0.5 0.5; 0.5 −0.5] takes motor travel to pen movement. The program has the opposite question: which motor travel gives the pen move I want? That calls for the inverse.
+Some drawing machines and 3D printers move one carriage with two motors together. In an idealised version a matrix turns motor travel into pen movement. To find the motor travel for a wanted pen move, you need the inverse.
 
 <Figure n={5} src="matrices/motors" alt="An arrow for motor 1 alone, then an arrow for motor 2 alone, adding up to the wanted pen move of thirty by ten millimetres." caption="40 mm on motor 1 and 20 mm on motor 2 add up to the wanted move." />
 
-<Run file="matrices/03_undo.py" title="Which motor travel gives this pen move?" />
+A nearly flat matrix raises no error but asks for huge motor moves. Check the size of an answer before sending it.
 
-`np.linalg.solve(M, b)` finds the p with M @ p = b. It is usually preferred to building the inverse and multiplying, since it does less work and loses less accuracy to rounding. When the matrix is exactly flat it raises an error, caught here with `try` and `except`. A nearly flat matrix raises nothing and returns enormous numbers, so check the size of an answer before sending it to a motor. The program is a calculation only and has not been run on such a machine.
+<Run file="matrices/03_undo.py" title="Which motor travel gives this pen move?" folded />
 
-<Example k="3.1" title="Undo a lean" problem="Find the inverse of [2 1; 1 1] and check it on the point (3, 4)." steps={[{ do: 'Determinant', math: '2 × 1 − 1 × 1 = 1' }, { do: 'Swap a and d, change the signs of b and c, divide by 1', math: '[1 −1; −1 2]' }, { do: 'Move the point', math: '[2 1; 1 1] (3, 4) = (10, 7)' }, { do: 'Move it back', math: '[1 −1; −1 2] (10, 7) = (3, 4)' }]} answer="[1 −1; −1 2] returns (3, 4), so it is the inverse." />
+This is a calculation only, not run on such a machine.
 
 <Turn id="matrices:t3" />
 
 </Part>
 
-<Meet interview="“What does a matrix do to space, and what does it mean if it is singular?” Its columns are the images of the axis directions. Singular means the determinant is zero: at least one direction is flattened away, different inputs give the same output, and no inverse exists." job="When a matrix from a calibration or a datasheet drives motors, test it with one axis at a time and a small travel, with the pen or tool lifted clear. Ask for +x only and watch which way it goes. A swapped row or a wrong sign shows at once, and a hand on the power switch is cheap insurance.">
+<TryIt online={[
+  { href: '#lab-m3-matrix', label: 'The lab above', what: 'stand the slanted F upright, then squash it flat.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/matrices', label: 'The three programs', what: 'run them with Python and NumPy.' },
+]}>
 
-Matrices come back at once. Rotation in 2D builds a special one from an angle, and Rotation in 3D grows it to 3 by 3. Robot arms also use matrices to turn joint speeds into hand speed, and a nearly flat one is the trouble an arm meets when it is stretched out straight.
+On your computer, change the matrix in the first program. Sketch where the three corners will go before you run it.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What does it mean if a matrix is singular?” Its determinant is zero: a direction is flattened away, different inputs give the same output, and no inverse exists." job="When a matrix from a calibration drives motors, test one axis at a time with a small travel and the pen or tool lifted clear. A swapped row or wrong sign shows at once. Keep a hand near the power switch." />

@@ -2,21 +2,21 @@
 full: true
 title: "Derivatives and"
 em: "Jacobians"
-summary: "Nudge an input, watch the output, and write down the ratios. With several inputs and outputs, those ratios make a table that turns joint steps into hand movement."
-minutes: 45
+summary: "Nudge a joint, watch the hand, and write down the ratios. Those ratios make a small table that turns joint steps into hand movement."
+minutes: 10
 parts:
-  - { title: "How much does the output move?", goal: "Measure a derivative by nudging, and choose a sensible nudge." }
-  - { title: "Two inputs, one at a time", goal: "Find the partial derivatives of the hand position with respect to each joint." }
-  - { title: "The table of all of them", goal: "Build the Jacobian, use it to predict a small movement, and know where the prediction fails." }
+  - { title: "Nudge and measure", goal: "Find how fast an output changes by nudging its input." }
+  - { title: "The table of nudges", goal: "Nudge one joint at a time and build the Jacobian." }
+  - { title: "Predict, and where it fails", goal: "Predict a small hand movement, and know when the prediction is bad." }
 remember:
   - "A derivative is output change divided by input change, for a very small change."
   - "A partial derivative changes one input and holds the others still."
   - "The Jacobian has one row for each output and one column for each input."
-  - "Jacobian times a small input step predicts the output step, and the prediction worsens as the step grows."
+  - "Jacobian times a small step predicts the movement, and gets worse as the step grows."
 recap:
-  - { head: "Nudging", points: ["Central difference: nudge both ways", "Too large bends, too small rounds away", "Angles in radians"] }
-  - { head: "Partials", points: ["One input moves, the rest stay", "Rate of sin is cos", "Rate of cos is minus sin"] }
-  - { head: "Jacobian", points: ["Outputs down, inputs across", "Output step is about J times input step", "Parallel columns lose a direction"] }
+  - { head: "Nudging", points: ["Nudge both ways", "Too large bends, too small rounds away", "Angles in radians"] }
+  - { head: "The table", points: ["Outputs down, inputs across", "One joint moves per column", "Valid for one pose"] }
+  - { head: "Limits", points: ["Error grows with step squared", "Straight arm: a direction is lost", "Move in small steps"] }
 glossary:
   - { term: "Central difference", def: "An estimate of a derivative made by nudging the input both ways and dividing the change in output by the full width of the two nudges." }
   - { term: "Partial derivative", def: "The rate at which an output changes when one input changes and all the other inputs are held still." }
@@ -30,60 +30,45 @@ links:
   - { title: "OpenStax Calculus Volume 1: defining the derivative", url: "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative", note: "The derivative as the limit of a slope between two nearby points." }
   - { title: "OpenStax Calculus Volume 3: partial derivatives", url: "https://openstax.org/books/calculus-volume-3/pages/4-3-partial-derivatives", note: "Changing one variable while the others are held constant." }
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapter 5 opens with the Jacobian of a two link arm like this one." }
+style: 2
 ---
 
-Your arm's hand is a few centimetres below where you want it. You cannot command the hand. You can only command the two joints. So which way should each joint turn, and by how much, to move the hand straight up?
+In a strange shower you turn the tap a tiny bit and feel how much hotter it gets. Then you know how far to turn it next. You have just measured a derivative.
 
-In most poses neither joint moves the hand straight up on its own. Each swings it along an arc, in a different direction, and those directions change with the pose. What you need is a local price list: at this pose, one degree of shoulder moves the hand so far across and so far up, and one degree of elbow so far and so far. This lesson builds that list. First, feel the problem.
+A robot arm needs this. Its hand should go straight up, but it can only turn its two joints, and each swings the hand along an arc. Nudge the joints and see.
 
-<Lab id="fit-nudge" title="Try it first: move the hand by nudging joints" note="The links are 20 cm and 15 cm. Set the pose, set a step for each joint, then press Nudge. The line with a dot is a straight-line guess and the ring is where the hand really goes." />
+<Lab id="fit-nudge" title="Try it first: move the hand by nudging joints" note="Links of 20 cm and 15 cm. Set the pose and a step for each joint, then press Nudge. The dot is a straight-line guess; the ring is where the hand really goes." />
 
-The guess and the truth sat almost on top of each other for small steps and drifted apart for large ones. Both halves of that observation matter.
+Small steps: guess and truth agreed. Large steps: they drifted apart.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Take just the first link, 0.20 m long, turned by an angle θ from the x axis. Its tip has x = 0.20 cos θ. At θ = 30° that is 0.173 m. If the angle grows a little, how much does x change for each unit of angle?
-
-You met this in the lesson on rates and sums, with time as the input: a rate is a change in output divided by a change in input, and the derivative is what it settles towards. Here the input is an angle. Change θ by a small amount h, the **nudge**, and work out
+Take one link, 0.20 m long, at angle θ. Its tip is x = 0.20 cos θ across. Change θ a little, by a **nudge** h, and see how much x changes for each unit of angle:
 
 (x(θ + h) − x(θ)) / h
 
-where x(θ) means "the x you get at angle θ". On a graph of x against θ, this is the slope of the straight line through two points on the curve.
+Here x(θ) means "the x you get at angle θ". Angles are in **radians**, the unit in which a full turn is about 6.28.
 
 <Walk n={1} src="derivatives-jacobians/nudge" caption="Shrinking the nudge. The angle axis is in radians." steps={[
-  { say: 'A big nudge of 0.8 radians. The line through the two points has slope -0.155 metres per radian.', alt: 'A falling curve with a straight line through two widely separated points on it.' },
-  { say: 'A nudge of 0.4. The second point is closer and the slope is -0.132.', alt: 'The two points are closer and the line is less steep.' },
-  { say: 'A nudge of 0.1 gives -0.108. The line is nearly touching the curve at one point.', alt: 'The two points almost coincide.' },
-  { say: 'The slopes settle towards -0.100. That settled value is the derivative at 30 degrees.', alt: 'A line that just touches the curve at one point.' },
+  { say: 'A big nudge of 0.8. The line through the two points has slope −0.155 m per radian.', alt: 'A falling curve with a straight line through two widely separated points.' },
+  { say: 'A nudge of 0.4 gives −0.132.', alt: 'The two points are closer and the line is less steep.' },
+  { say: 'A nudge of 0.1 gives −0.108.', alt: 'The two points almost coincide.' },
+  { say: 'The slopes settle towards −0.100. That is the derivative at 30 degrees.', alt: 'A line that just touches the curve at one point.' },
 ]} />
 
-The value the slopes settle towards is the **derivative** of x with respect to θ at this angle. The minus sign says x falls as the angle grows. The size says that near 30°, one radian of turn would take about 0.100 m off x, if the curve stayed as it is here, which it does not. For one degree, which is 0.01745 radians, the change is about −1.7 mm.
+The **derivative** is the value these settle towards. Minus means x falls as the angle grows.
 
-A better estimate costs one more calculation. Nudge both ways, and divide by the full width:
-
-(x(θ + h) − x(θ − h)) / 2h
-
-This is the **central difference**. The bend of the curve pushes the two sides in opposite senses, so most of the error cancels.
+Nudging **both** ways and dividing by the full width is far more accurate, because the errors from the curve's bend mostly cancel.
 
 <Term name="Central difference">An estimate of a derivative made by nudging the input both ways and dividing the change in output by the full width of the two nudges.</Term>
 
-<Predict q="If smaller nudges give better answers, what will a computer report with a nudge of 0.00000000000000001?">
+<Predict q="If smaller nudges are better, what does a computer report with a nudge of 0.00000000000000001?">
 
-**Zero.** A computer keeps about 16 significant digits. Adding something that small to 0.52 gives exactly 0.52 again, so the two outputs are identical and their difference is nothing. There is a best size in between.
+**Zero.** A computer keeps about 16 digits, so adding that changes nothing. There is a best size in between.
 
 </Predict>
 
-<Run file="derivatives-jacobians/01_nudge.py" title="One side, both sides, and too small" />
-
-With a nudge of 0.01, one side is wrong in the third decimal place and both sides agree with the exact value to five. For the arm, a nudge of 0.00001 radians with a central difference is far more accurate than any joint sensor you are likely to fit.
-
-Where does the exact answer come from? Put a point on a circle of radius 1 at angle θ and let the angle grow. The point moves at right angles to its radius. For one radian per second it moves at one unit per second, which is what defines the radian. That velocity is an arrow of length 1, turned 90° ahead of the radius: its across part is −sin θ and its up part is cos θ.
-
-<Figure n={2} src="derivatives-jacobians/tangent" alt="A quarter circle with a radius at 30 degrees and an arrow at its tip, at right angles to the radius, split into a leftward part and an upward part." caption="The point's velocity gives the rates of cosine and sine." />
-
-So the derivative of cos θ is −sin θ, and the derivative of sin θ is cos θ. Both are true **only in radians**. For our link the exact value is −0.20 × sin 30° = −0.100 m per radian, which is what the nudges were closing in on.
-
-<Example k="1.1" title="A derivative from two readings" problem="A joint sensor's voltage is 1.20 V at 0.50 radians and 1.26 V at 0.54 radians. Estimate the volts per radian near 0.52." steps={[{ do: 'Change in output', math: '1.26 − 1.20 = 0.06 V' }, { do: 'Change in input', math: '0.54 − 0.50 = 0.04 rad' }, { do: 'Divide', math: '0.06 / 0.04' }]} answer="1.5 volts per radian. The two readings sit either side of 0.52, so this is a central difference." />
+<Run file="derivatives-jacobians/01_nudge.py" title="One side, both sides, and too small" folded />
 
 <Turn id="derivatives-jacobians:t1" />
 
@@ -91,68 +76,28 @@ So the derivative of cos θ is −sin θ, and the derivative of sin θ is cos θ
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The hand of the two link arm depends on two angles. Add the two link vectors, as in the lesson on vectors, and you have:
-
-x = 0.20 cos θ₁ + 0.15 cos(θ₁ + θ₂)<br />
-y = 0.20 sin θ₁ + 0.15 sin(θ₁ + θ₂)
-
-Here θ₁ is the shoulder angle from the x axis and θ₂ the elbow angle measured from the first link. Two inputs, two outputs. To ask how the output changes, first say which input you are nudging.
-
-Nudge one input and hold the other still. The result is a **partial derivative**, written ∂x/∂θ₁ and read "partial x by theta one". The curly ∂ is a reminder that other inputs exist and are being held.
+The hand depends on two angles, shoulder θ₁ and elbow θ₂. So nudge one and hold the other still. That gives a **partial derivative**, written ∂x/∂θ₁: how x changes with the shoulder alone.
 
 <Term name="Partial derivative">The rate at which an output changes when one input changes and all the other inputs are held still.</Term>
 
-<Walk n={3} src="derivatives-jacobians/partial" caption="The same pose, nudging one joint at a time. The step is drawn much larger than a nudge so that you can see it." steps={[
+<Walk n={2} src="derivatives-jacobians/partial" caption="Moving one joint at a time. The step is drawn much larger than a nudge." steps={[
   { say: 'The arm at 30 and 60 degrees. The hand is at (0.173, 0.250).', alt: 'The two link arm.' },
-  { say: 'Change only the shoulder. The whole arm swings as one piece about the shoulder.', alt: 'A dashed copy of the arm rotated about the shoulder, and an arrow from the old hand to the new one.' },
-  { say: 'Change only the elbow. Just the forearm swings, about the elbow.', alt: 'A dashed forearm rotated about the elbow, with a shorter arrow.' },
+  { say: 'Change only the shoulder. The whole arm swings as one piece.', alt: 'A dashed copy of the arm rotated about the shoulder, and an arrow from the old hand to the new one.' },
+  { say: 'Change only the elbow. Just the forearm swings.', alt: 'A dashed forearm rotated about the elbow, with a shorter arrow.' },
 ]} />
 
-<Predict q="At this pose the forearm points straight up. If only the elbow moves a tiny amount, does the height of the hand change?">
-
-**Hardly at all.** A point moves at right angles to the line from the pivot. That line is vertical, so the hand moves sideways. The partial derivative ∂y/∂θ₂ is zero at this pose, though not at other poses.
-
-</Predict>
-
-The four partial derivatives follow from the two rules of Part 1. When θ₁ changes, both angles θ₁ and θ₁ + θ₂ change with it. When θ₂ changes, only θ₁ + θ₂ does, so the first link's term drops out.
-
-∂x/∂θ₁ = −0.20 sin θ₁ − 0.15 sin(θ₁ + θ₂)<br />
-∂x/∂θ₂ = −0.15 sin(θ₁ + θ₂)<br />
-∂y/∂θ₁ = 0.20 cos θ₁ + 0.15 cos(θ₁ + θ₂)<br />
-∂y/∂θ₂ = 0.15 cos(θ₁ + θ₂)
-
-Look at the first and third lines. They say that ∂x/∂θ₁ = −y and ∂y/∂θ₁ = x: turning the shoulder moves the hand at right angles to the line from the shoulder, and faster the farther out it is. That is how any point turning about a centre moves, as on the circle in Part 1, and it is a quick check on your algebra.
-
-<Example k="2.1" title="Four numbers at one pose" problem="Find the four partial derivatives at θ₁ = 30° and θ₂ = 60°." steps={[{ do: 'Find the sines and cosines', math: 'sin 30 = 0.5, cos 30 = 0.866, sin 90 = 1, cos 90 = 0' }, { do: 'x rows', math: '−0.10 − 0.15 = −0.25 and −0.15' }, { do: 'y rows', math: '0.173 + 0 = 0.173 and 0' }, { do: 'Attach units', why: 'Each is metres of hand movement per radian of joint.' }]} answer="∂x/∂θ₁ = −0.25, ∂x/∂θ₂ = −0.15, ∂y/∂θ₁ = 0.173, ∂y/∂θ₂ = 0." />
-
-Units are worth keeping in view. A value of −0.25 m per radian is about −4.4 mm per degree. If a number comes out 57 times too big or too small, degrees and radians have been mixed: there are 57.3 degrees in a radian.
-
-<Turn id="derivatives-jacobians:t2" />
-
-</Part>
-
-<Part n={3} {...frontmatter.parts[2]}>
-
-Set the four numbers out with one **row** for each output and one **column** for each input:
-
-J = [ ∂x/∂θ₁ &nbsp; ∂x/∂θ₂ ]<br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ ∂y/∂θ₁ &nbsp; ∂y/∂θ₂ ]
-
-This table is the **Jacobian**, named after the mathematician Carl Jacobi. At our pose its rows are (−0.25, −0.15) and (0.173, 0).
+There are two outputs, across and up, and two inputs, so there are four ratios. Set them out with one **row** per output and one **column** per input. At this pose the rows are (−0.25, −0.15) and (0.173, 0), in metres per radian. That table is the **Jacobian**.
 
 <Term name="Jacobian">The table of every partial derivative of several outputs with respect to several inputs, one row per output and one column per input.</Term>
 
-It was laid out this way so that matrix times vector does the bookkeeping. Put the two small joint steps in a vector Δθ, where the Greek Δ means "a change in". Then
+Each column is an arrow you can see: the way the hand moves when one joint turns.
 
-Δhand ≈ J Δθ
+<Figure n={3} src="derivatives-jacobians/columns" alt="The arm with two arrows drawn from the hand, one up and to the left and one straight left." caption="The two columns, drawn at the hand and scaled to fit." />
 
-The sign ≈ means "is approximately". The top row says: the change in x is so much from the shoulder step plus so much from the elbow step.
+The programs below share one file. Save it as `_arm.py` beside them and run them with `python3`. Its function `numerical` fills the table by nudging.
 
-Each column is something you can see. Column 1 is how the hand moves when only the shoulder turns, and column 2 when only the elbow turns. Any small hand movement is so much of the first arrow plus so much of the second.
-
-<Figure n={4} src="derivatives-jacobians/columns" alt="The arm with two arrows drawn from the hand, one up and to the left and one straight left." caption="The two columns of J, drawn at the hand and scaled to fit." />
-
-You do not need the formulas to get J. Nudge each input in turn, and every nudge fills one column. A function called `numerical` does that, which is useful for checking formulas you derived by hand. It is in the file below, together with `hand` and `jacobian`, which the next two programs share. Save it as `_arm.py` in the same folder as the program, then run the program with `python3`.
+<details>
+<summary>The shared file _arm.py</summary>
 
 ```python
 """The two-link arm used by the next two programs. Angles in radians, lengths in metres."""
@@ -185,44 +130,54 @@ def numerical(f, q, h=1e-5):
     return np.array(columns).T
 ```
 
-Here `q` is the array of joint angles in radians, `f` is the function that returns the hand position, `1e-5` means 0.00001, and `.T` turns the list of columns into a table with them standing upright.
+</details>
 
-<Run file="derivatives-jacobians/02_jacobian.py" title="Nudged and derived" />
+<Run file="derivatives-jacobians/02_jacobian.py" title="Nudged and derived" folded />
 
-In the last line, `np.allclose` is True when every pair of entries agrees to within a small tolerance.
+<Turn id="derivatives-jacobians:t2" />
 
-Now the warning. J describes the arm at one pose. Move far, and the true path curves away from the straight-line guess.
+</Part>
 
-<Walk n={5} src="derivatives-jacobians/predict" caption="A large step of 25 degrees at both joints." steps={[
+<Part n={3} {...frontmatter.parts[2]}>
+
+Now use the table. In words: hand movement is about the Jacobian J times the joint steps Δθ (Δ means "a change in").
+
+Δhand ≈ J Δθ
+
+So much of column one for the shoulder step, plus so much of column two for the elbow step. But J belongs to one pose. Move far and the real path curves away.
+
+<Walk n={4} src="derivatives-jacobians/predict" caption="A large step of 25 degrees at both joints." steps={[
   { say: 'The starting pose. J is worked out here.', alt: 'The arm at its starting pose.' },
-  { say: 'J times the step gives a straight arrow to a guessed hand position.', alt: 'A straight arrow from the hand up and to the left.' },
+  { say: 'J times the step gives a straight arrow to a guessed position.', alt: 'A straight arrow from the hand up and to the left.' },
   { say: 'The arm really ends somewhere else, because both links swung along arcs.', alt: 'The new arm drawn dashed; its hand is well away from the guessed point.' },
 ]} />
 
-<Predict q="The guess is about 0.1 mm out for a step of 1 degree at each joint. Roughly how far out is it for 5 degrees: five times, or about twenty five times?">
+<Predict q="The guess is about 0.1 mm out for 1 degree at each joint. For 5 degrees, is it five times worse or about twenty five?">
 
-**About twenty five times**, near 2.7 mm. The error of a straight-line guess comes from the bend, and grows roughly with the square of the step. Halving your step cuts the error to about a quarter.
+**About twenty five**, near 2.7 mm. The error grows roughly with the square of the step. That is why controllers move in small steps and work J out again each time.
 
 </Predict>
 
-<Run file="derivatives-jacobians/03_predict.py" title="How good is the guess?" />
+<Run file="derivatives-jacobians/03_predict.py" title="How good is the guess?" folded />
 
-That is why controllers move in many small steps, working out J again at each new pose.
+There is one more limit. With the arm straight, both columns point sideways. No small joint step can push the hand directly outwards or pull it in. Such a pose is a **singularity**. Near it, asking for that movement demands huge joint steps.
 
-The end of the output shows the other limit. With the arm straight, θ₂ = 0, both columns point at right angles to the arm. No mixture of them has any part along the arm, so no small joint step can push the hand directly outwards or pull it directly in. The same happens when the arm is folded back on itself. Such a pose is called a **singularity**. Going the other way, from a wanted hand movement to joint steps, means solving J Δθ = Δhand, and near a singularity that asks for enormous joint steps.
+<Figure n={5} src="derivatives-jacobians/straight" alt="A straight arm with two arrows from the hand, both at right angles to the arm and lying on top of each other." caption="Straight arm: the two columns lie along one line." />
 
-<Figure n={6} src="derivatives-jacobians/straight" alt="A straight arm with two arrows from the hand, both at right angles to the arm and lying on top of each other." caption="Straight arm: the two columns lie along one line." />
-
-<Example k="3.1" title="Predict a movement" problem="At θ₁ = 30°, θ₂ = 60°, the shoulder turns 2° and the elbow turns −4°. How does the hand move?" steps={[{ do: 'Change to radians', math: 'Δθ = (0.0349, −0.0698)' }, { do: 'Top row of J', math: '−0.25 × 0.0349 − 0.15 × (−0.0698) = 0.0017' }, { do: 'Bottom row', math: '0.173 × 0.0349 + 0 = 0.0060' }]} answer="About 1.7 mm right and 6.0 mm up: mostly upwards, from two joints that each move the hand sideways as well." />
-
-These are calculations on an ideal arm. A real one has play in its gears and links that bend, so its measured Jacobian will differ a little.
+These are calculations on an ideal arm. A real one has play in its gears and links that bend.
 
 <Turn id="derivatives-jacobians:t3" />
 
 </Part>
 
-<Meet interview="“What is a Jacobian?” Say it is the table of partial derivatives of outputs against inputs, that for an arm it maps small joint changes, or joint speeds, to hand changes, and that it loses a direction at a singularity." job="Test any hand movement computed from a Jacobian with small steps and a speed limit, well away from a straight elbow, with nothing in reach that the arm could hit.">
+<TryIt online={[
+  { href: '#lab-fit-nudge', label: 'The lab above', what: 'find the pose where no small step moves the hand towards the shoulder.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'straighten the arm and watch what it cannot do.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/derivatives-jacobians', label: 'The programs', what: 'run them with Python and NumPy.' },
+]}>
 
-Divide both sides of the small-step rule by the time the step took, and J turns joint speeds into hand speeds. The same table, for any set of inputs and outputs, is also what the next lesson uses to walk downhill towards a best fit.
+On your computer, change the angles in the second program and watch which entries become zero.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What is a Jacobian?” The table of partial derivatives of outputs against inputs. For an arm it maps small joint changes to hand changes, and it loses a direction at a singularity." job="Test any hand movement computed from a Jacobian with small steps and a speed limit, well away from a straight elbow, with nothing in reach that the arm could hit." />

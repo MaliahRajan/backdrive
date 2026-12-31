@@ -7,7 +7,7 @@ export default {
   ],
   check: [
     { q: "What is [1 2; 3 4] applied to (1, 1)?", right: "(3, 7)", wrong: ["(4, 6)", "(1, 4)", "(3, 4)"], why: "Each row is dotted with the point: 1 + 2 and 3 + 4." },
-    { q: "You have 100 points stored one per column in an array of shape (2, 100), and a matrix M of shape (2, 2). Which line moves them all?", right: "M @ points", wrong: ["points @ M", "M * points", "M + points"], why: "Matrix multiplication needs the column count of the left, 2, to match the row count of the right, 2." },
+    { q: "In NumPy, which line applies the matrix M to the points?", right: "M @ points", wrong: ["M * points", "M + points", "points - M"], why: "The @ sign multiplies rows by columns. The * sign multiplies matching entries." },
     { q: "What does the identity matrix do?", right: "Leaves every vector unchanged", wrong: ["Turns every vector by 90 degrees", "Sends every vector to (1, 1)", "Mirrors the drawing"], why: "Its columns are the two unit arrows themselves." },
   ],
 } satisfies LessonQuiz;

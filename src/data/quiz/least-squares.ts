@@ -2,7 +2,7 @@ import type { LessonQuiz } from './index';
 export default {
   turns: [
     { q: "A line's residuals are 0.1, −0.2 and 0.1. What is its cost as a sum of squares?", right: "0.06", wrong: ["0", "0.4", "0.16"], why: "0.01 + 0.04 + 0.01 = 0.06." },
-    { q: "The partial derivative of the cost with respect to a is positive. What does gradient descent do to a?", right: "Makes it smaller", wrong: ["Makes it larger", "Leaves it alone", "Sets it to zero"], why: "The cost rises as a grows, so the step goes the other way." },
+    { q: "The cost rises as the slope a grows. What does gradient descent do to a?", right: "Makes it smaller", wrong: ["Makes it larger", "Leaves it alone", "Sets it to zero"], why: "The gradient points uphill, so the step goes the other way." },
     { q: "Gradient descent stops changing. What can you be sure of?", right: "The gradient there is zero or nearly so", wrong: ["This is the lowest cost that exists", "The model has the right shape", "The data contain no outliers"], why: "A flat spot can be a local minimum of a cost built from a poor model or bad data." },
   ],
   check: [

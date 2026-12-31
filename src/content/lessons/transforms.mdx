@@ -3,19 +3,19 @@ full: true
 title: "Homogeneous"
 em: "transforms"
 summary: "One matrix that turns a point and shifts it too, so a whole chain of moves becomes a single multiplication."
-minutes: 40
+minutes: 10
 parts:
-  - { title: "One matrix for a turn and a shift", goal: "Write a turn and a shift as one 3 by 3 matrix, and use it on a point." }
-  - { title: "Moves in a chain", goal: "Multiply transforms along an arm, and say why the order matters." }
-  - { title: "Into three dimensions, and back", goal: "Read a 4 by 4 transform and undo it without solving anything." }
+  - { title: "A turn and a shift in one", goal: "Write a turn and a shift as one 3 by 3 matrix, and use it on a point." }
+  - { title: "Moves in a chain", goal: "Multiply moves along an arm, and say why the order matters." }
+  - { title: "Into 3D, and back", goal: "Use a camera's pose, and undo it without solving anything." }
 remember:
-  - "A homogeneous transform holds a rotation and a shift in one square matrix."
+  - "A homogeneous transform holds a turn and a shift in one square matrix."
   - "A point gets an extra 1 at the end; a direction gets an extra 0."
   - "Multiplying two transforms chains two moves, and swapping them usually changes the answer."
-  - "The inverse has the transposed rotation, and the shift turned by it and negated."
+  - "The inverse turns back with the transpose, and its shift is not just minus the old one."
 recap:
-  - { head: "The matrix", points: ["Top left: the rotation R", "Right column: the shift t", "Bottom row: zeros, then 1"] }
-  - { head: "Chaining", points: ["T_ab is the pose of b seen from a", "T_ac = T_ab T_bc", "Order matters"] }
+  - { head: "The matrix", points: ["Top left: the turn R", "Right column: the shift t", "Bottom row: zeros, then 1"] }
+  - { head: "Chaining", points: ["T_ab is the pose of b seen from a", "T_ac = T_ab T_bc", "Inner names must match"] }
   - { head: "Undoing", points: ["Turn part: R transposed", "Shift part: minus R transposed times t", "Minus t alone is wrong"] }
 glossary:
   - { term: "Translation", def: "A move that shifts every point by the same amount in the same direction, with no turning." }
@@ -30,64 +30,49 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 3.3.1 defines the 4 by 4 transformation matrix, its inverse and homogeneous coordinates." }
   - { title: "numpy.matmul", url: "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html", note: "The @ operator that multiplies the matrices in the programs." }
   - { title: "numpy.linalg.inv", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.inv.html", note: "The general inverse, used here to check the short cut." }
+style: 2
 ---
 
-Your arm has a camera on a stand beside it. The camera says a cup is 45 cm in front of its lens, a little to one side. To pick the cup up, the arm needs the cup's position measured from the table, then from its own shoulder, perhaps from its hand. Every one of those changes of viewpoint is a turn followed by a shift.
+"From the station, turn left, walk 200 metres, turn right, walk to the red door." Good directions are turns and walks, one after another. A robot arm is described the same way.
 
-You already know how to do one of them. In the lesson on rotation in 2D you turned a pair of numbers with a matrix and then added the position of the elbow. Doing that once is easy. Doing it five times in a row, with brackets inside brackets, is where mistakes breed. This lesson packs a turn and a shift into one matrix, so that any number of moves becomes a row of multiplications.
-
-Start by moving something.
-
-<Lab id="tf-move" title="Try it first: turn a part and shift it" note="Lengths in centimetres. A 10 cm part starts at the middle, pointing along x. Choose a turn, a shift and an order, then press the button." />
-
-You may have noticed that the two orders usually disagree, and that for some settings they agree exactly. By the end of Part 2 you will be able to say why.
-
-<Part n={1} {...frontmatter.parts[0]}>
-
-Two words first. A **rotation** swings points round a fixed centre, and you have a matrix for it. A shift that moves every point by the same amount, with no turning, is called a **translation**.
+A **rotation** turns points about a centre. A shift that moves every point by the same amount is called a **translation**.
 
 <Term name="Translation">A move that shifts every point by the same amount in the same direction, with no turning.</Term>
 
-Turning is a matrix multiplication, R p. Shifting is an addition, p + t. The conversion from a link's frame to the table needs both, in that order:
+Turn a part and shift it, and try both orders.
+
+<Lab id="tf-move" title="Try it first: turn a part and shift it" note="Lengths in centimetres. A 10 cm part starts at the middle, pointing along x. Choose a turn, a shift and an order, then press Move the part." />
+
+<Part n={1} {...frontmatter.parts[0]}>
+
+To turn a point you multiply by a rotation matrix R, a small grid of numbers. To shift it you add t:
 
 p′ = R p + t
 
-The addition is the awkward part. A 2 by 2 matrix cannot add a constant to anything: whatever its four numbers are, it sends the point (0, 0) to (0, 0). A shift has to move that point.
+The adding is awkward. A 2 by 2 matrix can never move the point (0, 0), and a shift must.
 
-The way out is a small trick. Write the point with a third number that is always 1, so (x, y) becomes (x, y, 1). Then use a 3 by 3 matrix built like this:
+The trick is to write the point with an extra 1: (x, y, 1). Then use a 3 by 3 matrix.
 
-<Figure n={1} src="transforms/blocks" alt="A 3 by 3 grid. The top left 2 by 2 block holds cosine and sine, the right column holds x and y, and the bottom row is 0, 0, 1." caption="The rotation sits in the top left corner and the shift in the right column." />
+<Figure n={1} src="transforms/blocks" alt="A 3 by 3 grid. The top left 2 by 2 block holds cosine and sine, the right column holds x and y, and the bottom row is 0, 0, 1." caption="The turn sits in the top left corner and the shift in the right column." />
 
-Multiply it out and see what the third number does. The top row gives cos θ × x − sin θ × y + t<sub>x</sub> × 1. That is the turned x component with the shift added. The middle row does the same for y. The bottom row gives 0 + 0 + 1, so the answer again ends in 1 and is ready for the next multiplication.
-
-The extra 1 is what lets a multiplication carry an addition. Numbers written this way are called **homogeneous coordinates**, and the matrix is a **homogeneous transform**.
+Each row is multiplied with the point and added up. The extra 1 picks up the shift. This matrix is a **homogeneous transform**.
 
 <Term name="Homogeneous transform">A square matrix that holds a rotation and a translation together, one size larger than the space it works in.</Term>
 
-<Walk n={2} src="transforms/augment" caption="The mark from the sensor, carried from the link's frame to the table. One matrix does both moves." steps={[
-  { say: 'The sensor on the link reports the mark at (0.10, 0.05), measured in the link frame.', alt: 'An arrow from the origin to a dot.' },
-  { say: 'The left 2 by 2 block turns it 90 degrees, to (-0.05, 0.10).', alt: 'The arrow has swung a quarter turn anticlockwise; a ring marks where the dot was.' },
+<Walk n={2} src="transforms/augment" caption="A mark seen by the arm's sensor, carried to the table by one matrix." steps={[
+  { say: 'The sensor reports the mark at (0.10, 0.05), measured from the forearm.', alt: 'An arrow from the origin to a dot.' },
+  { say: 'The top left block turns it 90 degrees, to (−0.05, 0.10).', alt: 'The arrow has swung a quarter turn anticlockwise; a ring marks where the dot was.' },
   { say: 'The right column then shifts it by the elbow position. It lands at (0.123, 0.200).', alt: 'A second arrow carries the turned dot up and to the right.' },
-  { say: 'The shift was the elbow position, and the turn was the direction of the second link.', alt: 'The two link arm drawn in, with the elbow joint.' },
+  { say: 'The shift was the elbow position and the turn was the forearm direction.', alt: 'The two link arm drawn in, with the elbow joint.' },
 ]} />
 
-<Predict q="The third number of a point is 1. Suppose you multiply the same matrix by (1, 0, 0), with a 0 at the end. Which of the two moves still happens?">
-
-**Only the turn.** The right column is multiplied by 0, so the shift vanishes. That is what you want for a **direction**, such as "straight ahead". Moving the elbow does not change which way ahead points.
-
-</Predict>
-
-Here it is in NumPy. `np.array` builds the matrix row by row, `@` multiplies, and `[:2]` keeps the first two numbers of the answer.
-
-<Run file="transforms/01_one_matrix.py" title="One matrix, one point, one direction" />
-
-Read the printed matrix column by column, the habit from the rotation lesson. The first column, (0, 1, 0), is where the link's x direction points on the table: up. The second, (−1, 0, 0), is where its left points. The third column is where the link's own origin sits. So the matrix is also a full description of the link: its position and its direction. Those two together are called a **pose**.
+That matrix says where the forearm is and which way it faces. Together those are its **pose**.
 
 <Term name="Pose">Where something is and which way it faces, taken together.</Term>
 
-We will name such a matrix with two labels. T<sub>ab</sub> is the pose of frame b as seen from frame a. It also converts coordinates: give it a point measured in b and it returns the same point measured in a. The matrix above is T<sub>table link</sub>. In code, write `T_table_link`, so that the reader of your program never has to guess.
+A direction, such as "straight ahead", gets a 0 instead of a 1. It is turned but not shifted.
 
-<Example k="1.1" title="Use a transform by hand" problem="A frame sits at (0.30, 0.10) on the table and is turned 90 degrees. A point is at (0.04, 0.02) in that frame. Where is it on the table?" steps={[{ do: 'Write the matrix rows', math: '0, −1, 0.30 then 1, 0, 0.10 then 0, 0, 1' }, { do: 'Add the 1 to the point', math: '(0.04, 0.02, 1)' }, { do: 'Top row', math: '0 × 0.04 − 1 × 0.02 + 0.30 = 0.28' }, { do: 'Middle row', math: '1 × 0.04 + 0 × 0.02 + 0.10 = 0.14' }]} answer="(0.28, 0.14) on the table." />
+<Run file="transforms/01_one_matrix.py" title="One matrix, one point, one direction" folded />
 
 <Turn id="transforms:t1" />
 
@@ -95,46 +80,28 @@ We will name such a matrix with two labels. T<sub>ab</sub> is the pose of frame 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Now the reason for all this. Take the two link arm, with its 0.20 m upper link and 0.15 m second link, the shoulder turned 30° and the elbow bent another 60°.
+Name each matrix with two labels. T<sub>ab</sub> is the pose of b as seen from a, and it converts points measured in b into points measured in a. A set of axes on a part, such as `table` or `hand`, is its **frame**.
 
-Stand at the shoulder. The first move is a turn of 30° followed by a walk of 0.20 m along the new x axis. You arrive at the elbow, facing along the first link. From there the second move is a turn of 60° and a walk of 0.15 m. You arrive at the hand.
-
-Each move is a transform: T<sub>table elbow</sub> and T<sub>elbow hand</sub>. To go from the table to the hand, multiply them:
+Take an arm with a 0.20 m upper link and a 0.15 m forearm, shoulder at 30° and elbow bent a further 60°. From the table, turn 30° and walk 0.20 m: you are at the elbow. Turn 60° and walk 0.15 m: you are at the hand.
 
 T<sub>table hand</sub> = T<sub>table elbow</sub> T<sub>elbow hand</sub>
 
-Look at the labels. The two "elbow" labels sit next to each other in the middle and drop out, leaving table and hand. Lynch and Park call this the subscript cancellation rule. It is the cheapest error check in robotics: if the inner labels do not match, the product means nothing.
+The two "elbow" labels meet in the middle and drop out. If the inner labels do not match, the product means nothing.
 
-<Walk n={3} src="transforms/chain" caption="Frames along the arm. Each small pair of arrows is one frame's x (blue) and y (orange)." steps={[
-  { say: 'The table frame sits at the shoulder, with x to the right and y up.', alt: 'The arm with a pair of axes at the shoulder.' },
+<Walk n={3} src="transforms/chain" caption="Frames along the arm. Each pair of small arrows is one frame's x and y." steps={[
+  { say: 'The table frame sits at the shoulder, with x right and y up.', alt: 'The arm with a pair of axes at the shoulder.' },
   { say: 'The first transform ends at the elbow, turned 30 degrees.', alt: 'A second pair of axes at the elbow, tilted 30 degrees.' },
-  { say: 'The second transform starts from those axes and ends at the hand, turned 60 degrees more.', alt: 'A third pair of axes at the hand, turned 90 degrees from the table.' },
-  { say: 'Their product is one matrix that goes from the table straight to the hand.', alt: 'A dashed line from the shoulder directly to the hand.' },
+  { say: 'The second ends at the hand, turned 60 degrees more.', alt: 'A third pair of axes at the hand, turned 90 degrees from the table.' },
+  { say: 'Their product is one matrix from the table straight to the hand.', alt: 'A dashed line from the shoulder directly to the hand.' },
 ]} />
 
-Each step is itself made of two simpler matrices: a pure turn, with zeros in the right column, and a pure shift, with no turning in the top left. "Turn yourself, then walk along your new x axis" is written turn @ shift. The program builds the arm that way.
+<Run file="transforms/02_chain.py" title="Two links, one matrix" folded />
 
-Careful with the word "then". Here it describes **you**, moving from frame to frame, and the product is read left to right, like turns about your own axes in the lesson on rotation in 3D. The lab described what happens to the **part**, read right to left, as in the lesson on matrices. So the lab's "turn, then shift" is shift @ turn, and its "shift, then turn" is turn @ shift.
-
-<Run file="transforms/02_chain.py" title="Two links, one matrix" />
-
-The third column of the printed matrix says the hand is at (0.173, 0.250), and the top left block says it faces 90°. The angles added up, 30 + 60, without anyone asking them to.
-
-The last two lines swap the order. `turn(30) @ shift(0.20, 0.0)` ends at (0.173, 0.100), which is the elbow. `shift(0.20, 0.0) @ turn(30)` ends at (0.200, 0.000): you walked first, along the old x axis, and then turned on the spot. In the lab's words, that first product shifted the point and then turned it. Same two ingredients, different place.
+Swap the order and you end up elsewhere. Turning then walking is not walking then turning.
 
 <Figure n={4} src="transforms/order" alt="Two end points from the same turn and shift: one lies 30 degrees above the x axis, the other stays on the x axis." caption="Turn yourself then walk, against walk then turn on the spot." />
 
-<Predict q="When do the two orders give the same answer? Think of a turn or a shift that would make the difference disappear.">
-
-**When the turn does not change the shift.** In the flat plane that means a shift of zero, or a turn of zero (or a whole number of full turns). Turning leaves a point at the origin where it is, so with no shift there is nothing to disagree about.
-
-</Predict>
-
-Reading a chain can go either way, and both readings are right. Read **left to right** and each matrix is a move made from where you now stand, along your own current axes: turn, walk, turn, walk. Read **right to left** and you are converting a point: start with its numbers in the hand frame, convert to the elbow frame, then to the table. Pick one story per sentence and do not mix them.
-
-<Example k="2.1" title="Where is a point held by the hand?" problem="A pen tip is 0.05 m straight ahead of the hand, in the arm pose above. Where is it on the table?" steps={[{ do: 'Write the point in the hand frame', math: '(0.05, 0, 1)' }, { do: 'Take the chained matrix', math: 'rows: 0, −1, 0.173 then 1, 0, 0.250 then 0, 0, 1' }, { do: 'Multiply', math: '(0 + 0 + 0.173, 0.05 + 0 + 0.250)' }]} answer="(0.173, 0.300). Ahead of the hand is up the table, so only y grew." />
-
-Because multiplying is associative, meaning (A B) C equals A (B C), you may work out any neighbouring pair first. A robot program uses this: the part of the chain that never moves, such as a camera bolted to the table, can be multiplied out once and reused.
+One warning about "then". Read a product left to right and you describe *yourself* moving: turn, then walk. Read right to left and you describe what happens to a *part*. So the lab's "turn, then shift" is written shift @ turn.
 
 <Turn id="transforms:t2" />
 
@@ -142,54 +109,46 @@ Because multiplying is associative, meaning (A B) C equals A (B C), you may work
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Nothing new is needed for three dimensions. The rotation is now the 3 by 3 matrix from the lesson on rotation in 3D, the shift has three numbers, and the transform is 4 by 4: the rotation top left, the shift in the right column, and a bottom row 0, 0, 0, 1. A point is (x, y, z, 1).
+In three dimensions the turn is 3 by 3, the shift has three numbers and the transform is 4 by 4. A point is (x, y, z, 1).
 
-The camera from the opening is a good case. It hangs 0.50 m above the table, at table position x = 0.10, y = 0.20, looking straight down. Camera makers and robot software choose axes in different ways, so you have to be told which way a camera's axes point. In this example, z points out of the lens, x points the same way as the table's x, and y points opposite to the table's y.
+A camera hangs 0.50 m above the table, looking straight down. Which way its axes point must be stated: here z comes out of the lens, x matches the table's x and y is opposite to the table's y.
 
-<Figure n={5} src="transforms/camera" alt="A side view: a camera above a table with its x axis to the right and its z axis pointing down towards a cup." caption="The camera looks down, so its z axis is the table's downward direction." />
+<Figure n={5} src="transforms/camera" alt="A side view: a camera above a table with its x axis to the right and its z axis pointing down towards a cup." caption="The camera looks down, so its z axis points down." />
 
-The first three columns of the matrix say those three things in numbers: (1, 0, 0), then (0, −1, 0), then (0, 0, −1). The fourth column is the camera's position. You can build a transform by filling in columns like this, without working out a single angle.
+A cup seen at (0.05, −0.02, 0.45) by the camera is 45 cm in front of the lens. Multiply, and it is at (0.15, 0.22, 0.05) on the table.
 
-A cup seen at (0.05, −0.02, 0.45) by the camera is 45 cm in front of the lens. Multiply, and it is at (0.15, 0.22, 0.05) on the table: 5 cm above the surface.
-
-Now go the other way. You know where the cup is on the table and want to know what the camera should see. You need T<sub>camera table</sub>, the **inverse**: the matrix that undoes this one.
-
-Undo the two moves in the opposite order, as with socks and shoes. The last thing done was the shift, so subtract t first. Then turn back with the transpose:
-
-p = Rᵀ (p′ − t) = Rᵀ p′ − Rᵀ t
-
-So the inverse is again a transform. Its rotation is Rᵀ and its shift is −Rᵀ t. It is not −t.
+To go the other way you need the **inverse**, the matrix that undoes this one. Undo the two moves in reverse order, as with socks and shoes: take the shift off first, then turn back with the transpose (rows and columns swapped).
 
 <Walk n={6} src="transforms/back" caption="Undoing the move from Part 1, in reverse order." steps={[
   { say: 'Start with the mark on the table.', alt: 'A single dot.' },
   { say: 'Subtract the shift. The dot returns to where it was just after turning.', alt: 'An arrow carries the dot back down and to the left.' },
-  { say: 'Turn back by 90 degrees with the transpose. The numbers are the sensor reading again.', alt: 'An arc swings the dot clockwise to its first place.' },
+  { say: 'Turn back by 90 degrees. The numbers are the sensor reading again.', alt: 'An arc swings the dot clockwise to its first place.' },
 ]} />
 
-<Predict q="Someone inverts a transform by transposing the rotation and writing minus t in the right column. In which special case does their code still give the right answer?">
+So the inverse has Rᵀ as its turn and −Rᵀ t as its shift. It is not −t.
 
-**When there is no rotation**, or when the shift lies along the axis of rotation. Then Rᵀ t equals t. A test using only shifted frames, with no turn, would pass and hide the bug.
+<Predict q="Someone writes minus t in the inverse. A test with frames that are only shifted, not turned, passes. Why?">
+
+**With no turn, Rᵀ t is just t.** The bug hides until a frame is rotated.
 
 </Predict>
 
-<Run file="transforms/03_inverse_3d.py" title="A camera, its inverse and a tempting mistake" />
+<Run file="transforms/03_inverse_3d.py" title="A camera, its inverse and a tempting mistake" folded />
 
-`T[:3, :3]` picks the first three rows and first three columns, and `T[:3, 3]` picks the first three numbers of the fourth column. `np.eye(4)` makes a 4 by 4 identity matrix to fill in, and `.copy()` makes a separate copy, so the original is left alone.
-
-The mistaken version puts the cup 42 cm to one side of the lens and behind it, since z is negative. A camera cannot see behind itself, so this error announces itself. Many are quieter.
-
-NumPy's `np.linalg.inv` would also invert the matrix, and the program checks that the two agree. The short formula is still worth knowing: it involves no division, and it works only because the top left block is a rotation. If that block has picked up errors, so that its columns are no longer at right angles and of length 1, the short formula is wrong while `inv` still answers. That gives a useful test for a matrix you have been handed: Rᵀ R should be the identity, to within rounding.
-
-<Example k="3.1" title="Invert a 2D transform" problem="Invert the transform with a 90 degree turn and shift (0.173, 0.100)." steps={[{ do: 'Transpose the rotation', math: 'rows: 0, 1 and −1, 0' }, { do: 'Multiply it by the shift', math: '(0.100, −0.173)' }, { do: 'Change the signs', math: '(−0.100, 0.173)' }, { do: 'Check on the elbow', math: '(0.100 − 0.100, −0.173 + 0.173) = (0, 0)' }]} answer="Rows 0, 1, −0.100 then −1, 0, 0.173 then 0, 0, 1. The elbow is the origin of its own frame." />
-
-These programs use made-up poses. A real camera's pose has to be measured, and any error in that measurement moves every object the camera reports. A tilt is worse than a shift of the same apparent size, because its effect grows with distance: one degree of tilt moves a point 0.45 m away by about 8 mm.
+A real camera's pose must be measured. One degree of tilt moves a point 0.45 m away by about 8 mm. These programs use made-up poses.
 
 <Turn id="transforms:t3" />
 
 </Part>
 
-<Meet interview="“What is a homogeneous transform and how do you invert one?” Say it holds R and t in one square matrix so that moves chain by multiplication. The inverse has R transposed and minus R transposed times t, which you can justify by undoing the shift and then the turn." job="Before letting an arm move to a camera position, check the chain on an object you can see: put it in an obvious spot, such as near one corner of the table, print its table coordinates with the motors off, and compare them with a ruler.">
+<TryIt online={[
+  { href: '#lab-tf-move', label: 'The lab above', what: 'land the part on the targets with each order, and compare the shift numbers.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'picture one frame at each joint.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/transforms', label: 'The three programs', what: 'run them with Python and NumPy.' },
+]}>
 
-The labels on T<sub>ab</sub> are doing more work than they seem. The next lesson, on frame trees, organises many such matrices so that a program can find the chain between any two frames by itself.
+On your computer, move the camera in the third program. Say where the cup should end up before you run it.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What is a homogeneous transform and how do you invert one?” It holds R and t in one square matrix so moves chain by multiplication. The inverse has R transposed and minus R transposed times t." job="Before letting an arm move to a camera position, check the chain on an object you can see: place it in an obvious spot, print its table coordinates with the motors off, and compare with a ruler." />

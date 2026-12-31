@@ -3,25 +3,23 @@ full: true
 title: "Working with"
 em: "vectors"
 summary: "Where is the cup from the hand? Two numbers answer it, and a little arithmetic on them moves a robot there."
-minutes: 35
+minutes: 10
 parts:
-  - { title: "Arrows written as numbers", goal: "Write a position or a move as two components." }
-  - { title: "Adding, subtracting and scaling", goal: "Chain two moves, and find the move from one point to another." }
-  - { title: "Length and direction", goal: "Turn components into a distance and an angle, and back." }
-  - { title: "Unit vectors", goal: "Separate which way from how far, and step towards a target." }
+  - { title: "A move as two numbers", goal: "Write a position or a move as across and up." }
+  - { title: "Adding and subtracting moves", goal: "Chain two moves, and find the move from the hand to the cup." }
+  - { title: "How far, and which way", goal: "Find a distance and a direction, and step towards a target." }
 remember:
   - "A vector has a size and a direction; on a table it is written as two numbers, x and y."
-  - "Add and subtract vectors one component at a time."
+  - "Add and subtract vectors one part at a time."
   - "The move from A to B is B minus A, not A minus B."
-  - "A unit vector keeps the direction and has length 1. A zero vector has no direction, so check before dividing."
+  - "A unit vector has length 1. A zero vector has no direction, so check before dividing."
 recap:
   - { head: "Writing them", points: ["(x, y): across, then up", "A position is measured from the origin", "A displacement is a change of position"] }
-  - { head: "Arithmetic", points: ["a + b = (ax + bx, ay + by)", "cup − hand points from the hand to the cup", "k a stretches by k; a negative k also flips"] }
-  - { head: "Size and way", points: ["length = √(x² + y²)", "direction = atan2(y, x)", "unit vector = a / length"] }
+  - { head: "Arithmetic", points: ["Add x to x and y to y", "cup − hand points from hand to cup", "A number times a vector stretches it"] }
+  - { head: "Size and way", points: ["length = √(x² + y²)", "direction = atan2(y, x)", "unit vector = vector / length"] }
 glossary:
   - { term: "Vector", def: "A quantity with both a size and a direction, drawn as an arrow and written as a list of numbers." }
   - { term: "Component", def: "One of the numbers in a vector: how far it goes along one axis." }
-  - { term: "Scalar", def: "A plain single number with no direction, such as a mass or a length." }
   - { term: "Magnitude", def: "The length of a vector, found from its components with Pythagoras." }
   - { term: "Unit vector", def: "A vector of length 1, used to give a direction on its own." }
 tryIt:
@@ -34,53 +32,39 @@ links:
   - { title: "OpenStax University Physics: coordinate systems and components", url: "https://openstax.org/books/university-physics-volume-1/pages/2-2-coordinate-systems-and-components-of-a-vector", note: "Components, magnitude and direction angle." }
   - { title: "numpy.linalg.norm", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html", note: "The function the last program uses for length." }
   - { title: "Python math module", url: "https://docs.python.org/3/library/math.html", note: "hypot and atan2." }
+style: 2
 ---
 
-A small robot arm sits on a table. It has two straight pieces joined by a hinge, and its hand is at the far end. A cup stands a little way off. You can see at once that the hand must go "a bit left and a bit up". A program cannot see that. It needs numbers, and it needs rules for working with them.
+"Where are my keys?" "Two steps left and one forward from where you are." That answer works because it gives both a distance and a way. A robot needs the same answer in numbers.
 
-This lesson gives you both, and the same arm comes back later, in Rotation in 2D and the two kinematics lessons. Try the problem first.
+A small arm lies on a table, with its hand a little way from a cup. Move the hand there.
 
-<Lab id="arm-vectors" title="Try it first: move the hand to the cup" note="Lengths in centimetres. Set the sliders, then press the button. The arm drawing stays still; the blue line shows where your step takes the hand." />
+<Lab id="arm-vectors" title="Try it first: move the hand to the cup" note="Lengths in centimetres. Set the two parts of the step arrow and its scale, then press Move the hand. The arm drawing stays still; the blue line shows where your step takes the hand." />
 
-You described a move with two numbers, one for across and one for up. The lab rounds positions to whole centimetres; the text below keeps them in metres, to the millimetre. That pair is the main idea of the lesson.
+You described a move with two numbers, one for across and one for up. That pair is the whole idea.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Put a pair of measuring lines on the table. Both start at the arm's first hinge, its **shoulder**. The x axis runs to the right and the y axis runs up the page, which is away from you as you look down on the table. The point where they cross is the **origin**.
+Draw two measuring lines from the arm's first hinge, its **shoulder**. The x axis runs right and the y axis runs up the page. Where they cross is the **origin**.
 
-Now any spot on the table can be named by two numbers: how far along x, then how far along y. In one pose of our arm the hand is at x = 0.173 m and y = 0.250 m. We write that as (0.173, 0.250).
-
-You can think of the pair as a dot, but it is just as useful to think of an arrow from the origin to the dot. Step through it.
+Now two numbers name any spot: how far along x, then how far along y. The hand is at (0.173, 0.250), in metres. It helps to picture an arrow from the origin to the hand.
 
 <Walk n={1} src="vectors/parts" caption="The hand's position as an arrow, then as two numbers." steps={[
   { say: 'The arm, seen from above. Its shoulder is the origin, and the black dot is the hand.', alt: 'A two piece arm from the origin, up and to the right, then straight up to the hand.' },
-  { say: 'Draw one arrow straight from the shoulder to the hand. It ignores the elbow and records only where the hand ended up.', alt: 'A blue arrow from the origin to the hand.' },
-  { say: 'How far to the right does the arrow reach? 0.173 metres. That is its x part.', alt: 'A dashed line along the x axis labelled 0.173.' },
-  { say: 'How far up does it reach? 0.250 metres. That is its y part.', alt: 'A second dashed line going up, labelled 0.250.' },
+  { say: 'Draw one arrow from the shoulder to the hand. It records only where the hand is.', alt: 'An arrow from the origin to the hand.' },
+  { say: 'How far to the right does it reach? 0.173 metres. That is its x part.', alt: 'A dashed line along the x axis labelled 0.173.' },
+  { say: 'How far up? 0.250 metres. That is its y part.', alt: 'A second dashed line going up, labelled 0.250.' },
 ]} />
 
-A quantity like this arrow, with a size and a direction, is a **vector**. The two numbers in it are its **components**.
+An arrow like this, with a size and a direction, is a **vector**. Its two numbers are its **components**.
 
 <Term name="Vector">A quantity with both a size and a direction, drawn as an arrow and written as a list of numbers.</Term>
 
-In writing, a vector usually gets a bold letter, such as **p** for the hand's position. A single ordinary number, with no direction, is called a **scalar**. The mass of the cup is a scalar. So is the length of a link, which is the name for one rigid piece of the arm.
+<Term name="Component">One of the numbers in a vector: how far it goes along one axis.</Term>
 
-Vectors describe two slightly different things, and it pays to keep them apart:
+A vector can say two things. A **position** says where something is, measured from the origin. A **displacement** says how to move from one place to another. The displacement (−0.080, 0.060) means 8 cm left and 6 cm up, wherever you start.
 
-- A **position** says where something is. It is an arrow from the origin.
-- A **displacement** says how something moved, or should move. It is an arrow from the old place to the new one, wherever those are.
-
-A displacement of (−0.080, 0.060) means 8 cm left and 6 cm up. It is the same displacement whether you start at the hand, at the cup or at the corner of the room. Only the change is stored. Force, speed in a direction and the push of a motor on a hand are vectors too, and they follow the same arithmetic.
-
-<Predict q="Two points on the table are (0.1, 0.3) and (0.3, 0.1). They are made of the same two numbers. Are they the same place?">
-
-**No.** The order matters: the first number is always x and the second always y. (0.1, 0.3) is a little to the right and far up. (0.3, 0.1) is far to the right and a little up.
-
-</Predict>
-
-The order matters in code as well. A program that sends y where x is expected will move the arm to a mirror-image place, with no error message, because both are perfectly good numbers. Units matter in the same way. Robot code normally works in metres, while a ruler or a drawing may give centimetres or millimetres. A vector does not remember its unit, so write it in the variable name or a comment.
-
-<Example k="1.1" title="Reading a position off a ruler" problem="A bolt is 12 cm to the left of the shoulder and 25 cm up the table. Write its position in metres." steps={[{ do: 'Decide the signs', why: 'Left is against the x axis, so x is negative. Up the table is along y, so y is positive.' }, { do: 'Convert centimetres to metres', math: '12 cm = 0.12 m, 25 cm = 0.25 m' }, { do: 'Write x first, then y', math: '(−0.12, 0.25)' }]} answer="The bolt is at (−0.12, 0.25) m." />
+Order and units matter. Swap x and y and a robot goes to a mirror-image place with no error message. Robot code normally works in metres.
 
 <Turn id="vectors:t1" />
 
@@ -88,50 +72,36 @@ The order matters in code as well. A program that sends y where x is expected wi
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Our arm is two displacements in a row. The first link takes you from the shoulder to the elbow: (0.173, 0.100). The second takes you from the elbow to the hand: (0.000, 0.150). Where do you end up?
-
-Do the first move, then the second. All the across parts add together, and all the up parts add together:
+The arm is two moves in a row. The first piece, called a **link**, goes from shoulder to elbow: (0.173, 0.100). The second goes from elbow to hand: (0.000, 0.150). Add the across parts, then add the up parts:
 
 (0.173, 0.100) + (0.000, 0.150) = (0.173, 0.250)
 
-That is the hand. In general, **a** + **b** = (a<sub>x</sub> + b<sub>x</sub>, a<sub>y</sub> + b<sub>y</sub>), where the small letter says which component is meant. In a drawing, you slide the second arrow so that its tail starts at the tip of the first. This is called adding **tip to tail**.
+That is the hand.
 
 <Walk n={2} src="vectors/tip" caption="Adding the two link vectors gives the hand's position." steps={[
-  { say: 'The first link: an arrow from the shoulder to the elbow.', alt: 'One blue arrow from the origin, up and to the right.' },
-  { say: 'The second link starts where the first stopped. Its tail sits on the first arrow tip.', alt: 'A second arrow goes straight up from the tip of the first.' },
-  { say: 'The sum runs straight from the very first tail to the very last tip.', alt: 'A dashed arrow from the origin to the end of the second arrow.' },
-  { say: 'Take the two moves in the other order and you finish at the same spot. The two routes make a parallelogram.', alt: 'The same two arrows drawn in the other order, closing a four sided shape.' },
+  { say: 'The first link: an arrow from the shoulder to the elbow.', alt: 'One arrow from the origin, up and to the right.' },
+  { say: 'The second link starts where the first stopped. This is adding tip to tail.', alt: 'A second arrow goes straight up from the tip of the first.' },
+  { say: 'The sum runs from the very first tail to the very last tip.', alt: 'A dashed arrow from the origin to the end of the second arrow.' },
+  { say: 'Take the two moves in the other order and you finish at the same spot.', alt: 'The same two arrows drawn in the other order, closing a four sided shape.' },
 ]} />
 
-The order of adding does not change the sum. It would change the arm, though: a robot with the short link first is a different machine whose elbow sits elsewhere. Only the final point agrees.
+Lengths do not simply add. The links are 0.20 m and 0.15 m, but the hand is only 0.304 m from the shoulder, because the arm is bent.
 
-Notice too that lengths do not simply add. The links are 0.20 m and 0.15 m long, but the hand is only 0.304 m from the shoulder, not 0.35 m, because the arm is bent.
-
-<Predict q="You walk 3 m east, then 4 m in some other direction. Can you end up 1 m from where you started? Can you end up 8 m away?">
-
-**1 m, yes; 8 m, no.** If the second walk goes due west you finish 1 m away. The furthest you can get is when both walks point the same way, and that is 7 m. The sum of two arrows is never longer than the two lengths added.
-
-</Predict>
-
-**Subtracting** also works component by component, and it answers the question you started with. The cup is at (0.093, 0.310). The move that takes the hand to the cup is
+Subtracting answers the first question. The cup is at (0.093, 0.310). The move from hand to cup is where you want to be, minus where you are:
 
 cup − hand = (0.093 − 0.173, 0.310 − 0.250) = (−0.080, 0.060)
 
-Read it as "where you want to be, minus where you are". Check it: hand + (−0.080, 0.060) gives the cup exactly. The other order, hand − cup, gives (0.080, −0.060): the same length, pointing the opposite way. An arm told to move by that goes directly away from the cup.
+<Figure n={3} src="vectors/subtract" alt="Arrows from the origin to the hand and to the cup, and a short arrow from the hand to the cup." caption="cup − hand runs from the tip of the hand arrow to the tip of the cup arrow." />
 
-<Figure n={3} src="vectors/subtract" alt="Arrows from the origin to the hand and to the cup, and a short blue arrow from the hand to the cup." caption="cup − hand runs from the tip of the hand arrow to the tip of the cup arrow." />
+<Predict q="A program computes hand − cup by mistake and moves the hand by it. Where does the hand go?">
 
-**Scaling** means multiplying a vector by a scalar. Both components are multiplied: 0.5 × (−0.080, 0.060) = (−0.040, 0.030). That is half the move, in the same direction. Multiplying by 2 doubles it, and multiplying by −1 turns it round. So the halfway point between hand and cup is hand + 0.5 × (cup − hand).
+**Directly away from the cup.** The move has the right length and the opposite direction.
 
-<Term name="Component">One of the numbers in a vector: how far it goes along one axis.</Term>
+</Predict>
 
-The program below does all of this. A NumPy array is a list of numbers that adds and scales component by component, which is just what a vector needs. In the code, `0.5 * d` scales the whole array.
+Multiplying a vector by a plain number stretches it. Half of the move is (−0.040, 0.030), which takes the hand halfway. Multiplying by −1 turns it round.
 
-<Run file="vectors/01_add.py" title="Adding, subtracting and halving" />
-
-The last line is the mistake written out: the hand ends at (0.253, 0.190), further from the cup than where it began.
-
-<Example k="2.1" title="Where is the elbow from the cup?" problem="The elbow is at (0.173, 0.100) and the cup at (0.093, 0.310). Find the displacement from the cup to the elbow." steps={[{ do: 'Say which is the destination', why: 'We go from the cup to the elbow, so the elbow is where we want to be.' }, { do: 'Destination minus start', math: '(0.173 − 0.093, 0.100 − 0.310)' }, { do: 'Subtract each component', math: '(0.080, −0.210)' }]} answer="(0.080, −0.210): 8 cm right and 21 cm down." />
+<Run file="vectors/01_add.py" title="Adding, subtracting and halving" folded />
 
 <Turn id="vectors:t2" />
 
@@ -139,88 +109,54 @@ The last line is the mistake written out: the hand ends at (0.253, 0.190), furth
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Components are good for arithmetic, but people often ask two other questions: **how far?** and **which way?**
-
-The components of a vector are the two short sides of a right-angled triangle, and the arrow is the long side. So Pythagoras gives its length:
+People also ask two other questions: how far, and which way? The two components are the short sides of a right-angled triangle, so Pythagoras gives the length. In words, square both parts, add them, and take the square root:
 
 length = √(x² + y²)
 
-The length is also called the **magnitude**, written |**a**|. It is never negative, even when the components are.
+This length is called the **magnitude**. The direction is `atan2(y, x)`, the function from the trigonometry lesson that returns the angle from the x axis.
 
 <Term name="Magnitude">The length of a vector, found from its components with Pythagoras.</Term>
 
-The direction is the angle from the x axis, anticlockwise counting as positive. You met the right tool for it in the trigonometry lesson: `atan2(y, x)` takes both components and returns the angle in the correct quarter of the circle.
-
 <Walk n={4} src="vectors/length" caption="From two components to a length and a direction." steps={[
-  { say: 'Start with the hand vector, (0.173, 0.250).', alt: 'A blue arrow up and to the right.' },
+  { say: 'Start with the hand vector, (0.173, 0.250).', alt: 'An arrow up and to the right.' },
   { say: 'Its components close a right-angled triangle under the arrow.', alt: 'Dashed lines along the bottom and right side make a triangle.' },
-  { say: 'Pythagoras: √(0.173² + 0.250²) = √(0.0299 + 0.0625) = 0.304 m.', alt: 'The length 0.304 metres is noted.' },
-  { say: 'atan2(0.250, 0.173) gives the angle at the origin, about 55.3 degrees.', alt: 'An arc marks the angle between the x axis and the arrow.' },
+  { say: 'Pythagoras gives a length of 0.304 m.', alt: 'The length 0.304 metres is noted.' },
+  { say: 'atan2 gives the angle at the origin, about 55.3 degrees.', alt: 'An arc marks the angle between the x axis and the arrow.' },
 ]} />
 
-<Predict q="The hand-to-cup move is (−0.080, 0.060). Is its length positive or negative, and is it more or less than 0.14 m?">
+A real arm should not leap at the cup. It moves in small steps, so it needs the direction with the distance taken out. Divide a vector by its own length and you get a vector of length 1 that points the same way.
 
-**Positive, and less: exactly 0.10 m.** Squaring removes the minus sign: 0.0064 + 0.0036 = 0.01, whose square root is 0.1. Adding the two sizes would give 0.14, but that is the length of going across and then up, not of the straight line.
+<Term name="Unit vector">A vector of length 1, used to give a direction on its own.</Term>
 
-</Predict>
+From hand to cup, (−0.080, 0.060) / 0.100 = (−0.8, 0.6). Multiply by 0.03 and you have a 3 cm step.
 
-The journey works backwards too. Given a length and a direction, sine and cosine give the components:
+<Walk n={5} src="vectors/step" caption="A close view: 3 cm steps towards the cup, with a short last step." steps={[
+  { say: 'The first step is 3 cm. 7 cm remain.', alt: 'One short arrow from the start towards the cup.' },
+  { say: 'The second step adds another 3 cm in the same direction.', alt: 'Two arrows in a straight line.' },
+  { say: 'After the third step only 1 cm is left.', alt: 'Three arrows, ending just short of the cup.' },
+  { say: 'So the last step is just the remaining 1 cm. A full step would overshoot.', alt: 'A short fourth arrow lands on the cup.' },
+]} />
 
-(length × cos(angle), length × sin(angle))
+When the hand is already on the cup, the length is zero. Zero divided by zero is not a number, and it spoils every later sum. So the program checks the distance before it divides. On a real robot, use a small tolerance instead of exact zero, because sensor readings jitter.
 
-The first link is 0.20 m at 30°, so it is (0.20 × cos 30°, 0.20 × sin 30°) = (0.173, 0.100). That is where the numbers above came from.
+<Run file="vectors/02_length.py" title="Length and direction" folded />
 
-<Run file="vectors/02_length.py" title="Length and direction" />
+<Run file="vectors/03_step.py" title="Stepping to the cup" folded />
 
-`hypot(x, y)` computes √(x² + y²) for you. Note the direction of the hand-to-cup vector: 143.1°. It points left and up, past the 90° mark. A plain arctangent of y/x would have answered −36.9°, which points the opposite way, and that is why robot code uses atan2.
-
-The **distance** between two points is the length of their difference: |cup − hand|. It is the number a robot checks to decide whether it has arrived. In practice it compares it with a small tolerance, such as 2 mm, since measured positions rarely match to the last decimal.
-
-<Example k="3.1" title="Is the bolt within reach?" problem="The arm's two links are 0.20 m and 0.15 m. A bolt is at (−0.12, 0.25). Is it close enough to touch?" steps={[{ do: 'Find the distance from the shoulder', math: '√(0.12² + 0.25²) = √0.0769 = 0.277 m' }, { do: 'Compare with the arm straightened out', math: '0.20 + 0.15 = 0.35 m' }, { do: 'Check the other limit', why: 'Folded back on itself the hand is 0.05 m from the shoulder, and 0.277 m is further than that.' }]} answer="Yes, it is in reach, as long as nothing is in the way and the joints can turn that far." />
+These programs have not been run on a physical arm.
 
 <Turn id="vectors:t3" />
 
 </Part>
 
-<Part n={4} {...frontmatter.parts[3]}>
+<TryIt online={[
+  { href: '#lab-arm-vectors', label: 'The lab above', what: 'finish all four missions, including the classic wrong-way subtraction.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'watch the two link vectors add up to the hand.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/vectors', label: 'The three programs', what: 'run them with Python and NumPy.' },
+]}>
 
-A robot arm should not leap at the cup. A common plan is to move in small steps: 3 cm towards it, look again, 3 cm more. For that you need the direction of the cup on its own, with the distance taken out.
+On your computer, put the cup somewhere new in the first program. Work out cup − hand on paper first, then run it and compare.
 
-Divide a vector by its own length and you get a vector of length 1 that points the same way. It is a **unit vector**.
+</TryIt>
 
-<Term name="Unit vector">A vector of length 1, used to give a direction on its own.</Term>
-
-For the hand-to-cup move, (−0.080, 0.060) / 0.100 = (−0.8, 0.6). A unit vector has no length unit, because metres divided by metres cancel. Multiply it by any distance and you get a move of that distance in that direction: 0.03 × (−0.8, 0.6) = (−0.024, 0.018), a 3 cm step.
-
-<Walk n={5} src="vectors/step" caption="A close view: 3 cm steps along the unit vector towards the cup, with a short last step." steps={[
-  { say: 'The first step is 3 cm along the unit vector. 7 cm remain.', alt: 'One short arrow from the start towards the cup.' },
-  { say: 'The second step adds another 3 cm in the same direction.', alt: 'Two arrows in a straight line.' },
-  { say: 'After the third step only 1 cm is left, which is less than a whole step.', alt: 'Three arrows, ending just short of the cup.' },
-  { say: 'So the last step is just the remaining distance. A full 3 cm would have overshot by 2 cm.', alt: 'A short fourth arrow lands on the cup.' },
-]} />
-
-<Predict q="The loop computes the unit vector as d divided by the length of d. What happens when the hand is already exactly on the cup?">
-
-The length is zero, so the program divides zero by zero. A vector of length zero **has no direction**. NumPy does not stop: it warns and produces `nan`, "not a number", which then spreads into every later calculation.
-
-</Predict>
-
-That is why the program below checks the distance **before** it divides. If what remains is no more than one step, it goes straight to the target and stops.
-
-<Run file="vectors/03_step.py" title="Stepping to the cup" />
-
-The unit vector is the same every time here, because each step runs along the straight line to the cup. If the cup were moved half way through, the next pass would compute a new direction and follow it. These are positions of the hand only; turning them into motor angles is the job of a later lesson, on inverse kinematics.
-
-Code for a real arm needs one more guard: a tolerance in place of an exact test for zero, so that sensor noise of a fraction of a millimetre does not produce a unit vector pointing in a random direction. None of these programs has been run on a physical robot.
-
-<Example k="4.1" title="A step of a chosen size" problem="From (0.10, 0.10), move 5 cm towards the point (0.22, 0.26). Where do you end?" steps={[{ do: 'Find the displacement', math: '(0.22 − 0.10, 0.26 − 0.10) = (0.12, 0.16)' }, { do: 'Find its length', math: '√(0.12² + 0.16²) = 0.20 m' }, { do: 'Make the unit vector', math: '(0.6, 0.8)' }, { do: 'Scale and add', math: '(0.10, 0.10) + 0.05 × (0.6, 0.8) = (0.13, 0.14)' }]} answer="(0.13, 0.14) m, one quarter of the way." />
-
-<Turn id="vectors:t4" />
-
-</Part>
-
-<Meet interview="“Given the robot's position and a goal, how do you get the direction to drive or reach?” Subtract position from goal, find the length, and divide by it, and say that you check for a length near zero first." job="Before sending any computed move to real hardware, print it. Check the sign of each component against what you expect to see, check the length against a sensible largest step, and keep a way to stop the arm within reach. Start with steps of a few millimetres.">
-
-Nearly everything later in the course is written with vectors. Later lessons on this arm turn them about a point, chain them along the links, and then run the chain backwards. In three dimensions a vector simply gains a third component, z, and the length becomes √(x² + y² + z²). There are also two ways of multiplying vectors together, called the dot and cross products.
-
-</Meet>
+<Meet interview="“Given the robot's position and a goal, how do you get the direction to drive or reach?” Subtract position from goal, find the length and divide by it, after checking for a length near zero." job="Before sending a computed move to real hardware, print it. Check the sign of each component and the length against a sensible largest step. Start with steps of a few millimetres and keep a way to stop the arm within reach." />

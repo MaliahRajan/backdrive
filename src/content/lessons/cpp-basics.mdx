@@ -2,12 +2,11 @@
 full: true
 title: "C++"
 em: "basics"
-summary: "You say what kind each value is, and a compiler checks the whole program before any of it runs. Build a tiny one, make it refuse, then make it quietly wrong."
-minutes: 45
+summary: "You say what kind each value is, and a compiler checks the program before any of it runs. Build a tiny one, make it refuse, then make it quietly wrong."
+minutes: 12
 parts:
-  - { title: "Types, and building a program", goal: "Declare int, double and bool values, then compile and run a program." }
-  - { title: "Functions and header files", goal: "Write a function with typed inputs and outputs, and split a program across files." }
-  - { title: "Copies and references", goal: "Say whether a function gets its own copy of a value or your variable itself." }
+  - { title: "Types, and building", goal: "Declare int, double and bool values, then compile and run." }
+  - { title: "Functions: copy or reference", goal: "Say whether a function gets a copy of your value or the variable itself." }
   - { title: "What the compiler catches", goal: "Read a compile error, and name faults the compiler will not find." }
 remember:
   - "Every variable has a type, fixed when you declare it."
@@ -16,12 +15,11 @@ remember:
   - "A program that compiles can still be wrong."
 recap:
   - { head: "Types", points: ["int: whole number", "double: may have a fraction", "bool: true or false", "int divided by int drops the fraction"] }
-  - { head: "Files", points: [".h declares what exists", ".cpp defines how it works", "#include copies a header in"] }
   - { head: "Passing values", points: ["T: a copy", "T&: may change yours", "const T&: may only read yours"] }
+  - { head: "Files", points: [".h declares what exists", ".cpp defines how it works", "#include copies a header in"] }
 glossary:
-  - { term: "Compiler", def: "A program that checks source code and translates it into a program the computer can run." }
   - { term: "Type", def: "The kind of a value, which decides what it can hold and what you can do with it." }
-  - { term: "Header file", def: "A file of declarations that other files include, so that they know what they may use." }
+  - { term: "Compiler", def: "A program that checks source code and translates it into a program the computer can run." }
   - { term: "Reference", def: "Another name for a variable that already exists." }
   - { term: "Compile error", def: "A fault the compiler finds, which stops it from making a program." }
 tryIt:
@@ -34,19 +32,22 @@ links:
   - { title: "C++ working draft: declarations", url: "https://raw.githubusercontent.com/cplusplus/draft/main/source/declarations.tex", note: "Search for dcl.ref for the rules on references." }
   - { title: "C++ working draft: preprocessing", url: "https://raw.githubusercontent.com/cplusplus/draft/main/source/preprocessor.tex", note: "Search for cpp.include to see what #include does." }
   - { title: "C++ Core Guidelines", url: "https://raw.githubusercontent.com/isocpp/CppCoreGuidelines/master/CppCoreGuidelines.md", note: "Advice from the language's designers and others. ES.20, F.16, F.17 and SF.8 cover this lesson's habits." }
+style: 2
 ---
 
-Your Python wall robot works. Then you move to a small control board, and the program you are given for it looks like this: `double gap_cm = 100;`. Every value announces what kind it is, lines end in semicolons, and nothing runs until another program has read the whole thing and approved it.
+In a tidy kitchen every jar has a label: rice, sugar, salt. Nobody pours flour into the salt jar, because the label says what belongs there. **C++** (say "see plus plus") labels every value in the same way.
 
-That language is **C++**. A great deal of robot software is written in it, especially the parts that must run fast and on time. Before the explanation, build some. The lab shows six lines of C++. Choose the options, press **Compile and run**, and see whether you get an answer, a wrong answer or a refusal.
+Much robot software is written in it, especially the parts that must be fast.
+
+<Figure n={1} src="cpp-basics/values" alt="A robot near a wall with three labelled values: int gap_cm is 100, double speed_cm_s is 20.0 and bool motors_on is true." caption="Three of the things a robot keeps, each with its kind." />
+
+Build a few lines before the explanation. Choose the options, press **Compile and run**, and see whether you get an answer, a surprising answer or a refusal.
 
 <Lab id="cpp-types" title="Try it first: build six lines of C++" note="The compiler is modelled in your browser. Its copy and reference cases were compiled with g++ 13 and the results compared." />
 
-In the lab, `void advance(...)` is a function, the line starting `for` calls it several times, and `std::cout <<` prints. The rest of the lesson takes each piece slowly.
+In the lab, `void advance(...)` is a function, the `for` line calls it several times and `std::cout <<` prints.
 
 <Part n={1} {...frontmatter.parts[0]}>
-
-In Python you wrote `gap_cm = 100` and Python worked out that 100 is a whole number. A name could later point at text instead. C++ asks you to say what a variable will hold at the moment you create it, and it never changes its mind.
 
 ```cpp
 int gap_cm = 100;           // a whole number
@@ -54,63 +55,35 @@ double speed_cm_s = 20.0;   // a number with a fraction
 bool motors_on = true;      // true or false
 ```
 
-Writing this is a **declaration**: it states a name and what that name is. Everything after `//` on a line is a comment for people.
-
 <Term name="Type">The kind of a value, which decides what it can hold and what you can do with it.</Term>
 
-| Type | Holds | Python's nearest |
-| --- | --- | --- |
-| `int` | Whole numbers, within limits | `int` |
-| `double` | Numbers that may have a fraction | `float` |
-| `bool` | `true` or `false`, with small first letters | `bool` |
+Python works the kind out for itself. C++ wants you to say it, and the variable never changes kind. Lines end with a semicolon, and `//` starts a note for people.
 
-A Python `int` can grow as large as memory allows. A C++ `int` has a fixed size. The language only promises at least 16 bits, and on ordinary computers today it is usually 32 bits, reaching about plus or minus two billion. The next lesson shows what happens past the edge.
+The type changes what arithmetic does. An `int` divided by an `int` throws the fraction away, so `7 / 2` is 3. If either side is a `double`, you get 3.5. This catches nearly everyone who comes from Python.
 
-<Figure n={1} src="cpp-basics/types" alt="Three boxes showing int with 100, double with 20.0 and bool with true, above the two different results of dividing 7 by 2." caption="The type travels with the value, and it changes what division means." />
-
-The type decides how arithmetic behaves. Divide one `int` by another and you get an `int`: the fraction is thrown away, so `7 / 2` is 3. If either side is a `double`, the fraction survives. Python's `/` always keeps it, so this catches nearly everyone who arrives from Python.
-
-A Python file runs straight from its text. C++ takes two steps. First a **compiler** reads your text and translates it into a new file that the computer can run. Then you run that file.
+A Python file runs straight from its text. C++ needs a step in between.
 
 <Term name="Compiler">A program that checks source code and translates it into a program the computer can run.</Term>
 
-"Source code" means the text you wrote. The compiler used here is called **g++**. These install commands were not run for this lesson:
-
-| Computer | How to get a compiler |
-| --- | --- |
-| Ubuntu or Debian Linux | `sudo apt install g++` |
-| macOS | `xcode-select --install`, which gives a compiler called clang that also answers to `g++` |
-| Windows | Install the Windows Subsystem for Linux with `wsl --install`, then follow the Ubuntu line inside it |
-
-Check it with `g++ --version` in a terminal. Now save this as `01_hello.cpp`.
-
-<Run file="cpp-basics/01_hello.cpp" title="Your first C++ program" />
-
-Read it from the top. `#include <iostream>` brings in the part of the standard library that prints. `int main()` is where every C++ program starts, and the curly braces `{ }` mark its block, as indentation does in Python. `std::cout` is the screen output, `std::` meaning "from the standard library", and each `<<` sends one more thing to it. `"\n"` ends a line. Every statement ends with a semicolon. `return 0` reports that all went well. A `bool` prints as 1 or 0 unless you ask otherwise.
-
-In the terminal, move to the folder that holds the file, then compile and run:
+The one used here is **g++**. On Ubuntu, `sudo apt install g++` installs it; on macOS, `xcode-select --install` gives one that answers to the same name; on Windows, use Ubuntu through WSL. These commands were not run for this lesson.
 
 ```bash
 g++ -std=c++17 -Wall -Wextra 01_hello.cpp -o hello
 ./hello
 ```
 
-`-std=c++17` picks a version of the language. `-Wall` and `-Wextra` ask for more warnings, which you want. `-o hello` names the new file, and `./hello` means "run the file called hello in this folder". The output on this page came from g++ 13 on Linux.
+The first line builds a program called `hello`, with extra warnings on. The second runs it.
 
-<Walk n={2} src="cpp-basics/build" caption="From text to a running program. The middle step is the one Python did not ask you to do." steps={[
+<Walk n={2} src="cpp-basics/build" caption="From text to a running program." steps={[
   { say: 'You write the source file and save it.', alt: 'The first of four boxes, the source file, is lit.' },
   { say: 'The compiler reads the whole file and checks names and types.', alt: 'The compiler box is lit.' },
   { say: 'If it is satisfied, it writes a new file, the program.', alt: 'The program box is lit.' },
   { say: 'You run the program. The source text is not needed for this step.', alt: 'The output box is lit.' },
 ]} />
 
-<Predict q="You change 20.0 to 30.0 in the file, save it and type ./hello without compiling. What time does it print?">
+Change the text and forget to compile, and the **old** program runs. "I changed it and nothing happened" is often this.
 
-**The old one, 3.5 s.** The program file was made from the old text, and saving the source does not touch it. Compile again to get a new program. "I changed it and nothing happened" is very often this.
-
-</Predict>
-
-<Example k="1.1" title="Which division?" problem="int gap_cm = 100 and int speed_cm_s = 20. What does (gap_cm - 30) / speed_cm_s give, and what should it give?" steps={[{ do: 'Subtract', math: '100 - 30 = 70' }, { do: 'Divide int by int', math: '70 / 20 = 3', why: 'The exact answer is 3.5, and the fraction is discarded, not rounded.' }, { do: 'Make one side a double', math: 'double speed_cm_s = 20.0, giving 3.5' }]} answer="3 with two ints, 3.5 once the speed is a double. The compiler gives no warning for either." />
+<Run file="cpp-basics/01_hello.cpp" title="Your first C++ program" folded />
 
 <Turn id="cpp-basics:t1" />
 
@@ -118,103 +91,18 @@ g++ -std=c++17 -Wall -Wextra 01_hello.cpp -o hello
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A function works as in Python: a named block that takes values in and hands one back. In C++ you also state the type of every input and of the result.
+A C++ function states the type of every input and of its result. `void` means it hands nothing back.
 
-```cpp
-double next_gap(double gap_cm, double speed_cm_s, double dt_s) {
-    return gap_cm - speed_cm_s * dt_s;
-}
-```
-
-Reading left to right: this returns a `double`, is called `next_gap`, and takes three `double` values. A function that returns nothing has the result type `void`, meaning "nothing".
-
-The compiler reads a file from top to bottom, and it must have seen a function's name and types before the line that calls it. A **declaration** gives just that: the first line followed by a semicolon. The full version with its braces is the **definition**. You may declare something in many places, but a program should define each function once.
-
-A robot program soon becomes too long for one file. The habit in C++ is to split each topic in two. A **header file**, ending in `.h`, holds declarations. A `.cpp` file holds the definitions.
-
-<Term name="Header file">A file of declarations that other files include, so that they know what they may use.</Term>
-
-This is the whole of `02_wall.h`:
-
-```cpp
-#ifndef BACKDRIVE_WALL_H
-#define BACKDRIVE_WALL_H
-
-// Declarations: what exists, not how it works.
-bool must_stop(double gap_cm, double limit_cm);
-double next_gap(double gap_cm, double speed_cm_s, double dt_s);
-
-#endif
-```
-
-And this is the whole of `02_wall.cpp`:
-
-```cpp
-#include "02_wall.h"
-
-// Definitions: how each function works.
-bool must_stop(double gap_cm, double limit_cm) {
-    return gap_cm <= limit_cm;
-}
-
-double next_gap(double gap_cm, double speed_cm_s, double dt_s) {
-    return gap_cm - speed_cm_s * dt_s;
-}
-```
-
-`#include "02_wall.h"` means "put the text of that file here". Quotes are for your own files and angle brackets, as in `<iostream>`, for the library's. The three lines starting `#ifndef`, `#define` and `#endif` are an **include guard**: if the header gets included twice by way of other headers, the second copy is skipped.
-
-C++ also has Python's `for i in range(4):`, written `for (int i = 0; i < 4; ++i)`. The brackets hold three parts: make `i` and set it to 0; go on while `i < 4`; after each trip, add 1 to `i`, which is what `++i` does.
-
-The main file includes the header and uses the functions. `!` means "not", and `while` has its condition in brackets.
-
-<Run file="cpp-basics/02_main.cpp" title="The wall robot in three files" />
-
-Name both `.cpp` files when you compile. You do not name the header, because `#include` has already brought it in.
-
-```bash
-g++ -std=c++17 -Wall -Wextra 02_main.cpp 02_wall.cpp -o wall
-./wall
-```
-
-<Walk n={3} src="cpp-basics/headers" caption="Two source files share one header. Each is compiled alone, and the pieces are joined at the end." steps={[
-  { say: 'The main file includes the header, so the compiler knows what must_stop takes and returns.', alt: 'The header and the main file are lit, with an arrow from one to the other.' },
-  { say: 'The wall file includes the same header, so the compiler can check that the definitions agree with it.', alt: 'The header and the wall file are lit.' },
-  { say: 'Each .cpp file becomes a separate piece of machine code. The main piece still lacks the body of must_stop.', alt: 'Two compiled pieces appear below the source files.' },
-  { say: 'The linker, a step that g++ runs for you, joins the pieces and fills in the gaps.', alt: 'The two pieces join into one program.' },
-]} />
-
-<Predict q="You forget to name 02_wall.cpp on the command line. The main file still includes the header. What happens?">
-
-**The build fails at the last step.** The main file compiles, because the header declares both functions. Then the linker looks for their definitions, finds none and reports an "undefined reference". The message is about a missing piece, not a mistake in the line it mentions.
-
-</Predict>
-
-<Example k="2.1" title="Where does it go?" problem="You write a function double to_metres(double cm) that another file must use. What goes in the header and what in the .cpp file?" steps={[{ do: 'Header: the declaration', math: 'double to_metres(double cm);' }, { do: 'Source file: the definition', math: 'double to_metres(double cm) { return cm / 100; }' }, { do: 'Include the header in both', why: 'The user learns the types, and the compiler checks that the definition matches.' }]} answer="Declaration in the .h file, body in the .cpp file, and both .cpp files named when building." />
-
-<Turn id="cpp-basics:t2" />
-
-</Part>
-
-<Part n={3} {...frontmatter.parts[2]}>
-
-Here is the surprise you may have met in the lab. A function subtracted from `gap_cm`, yet the caller's `gap_cm` stayed at 100.
-
-A C++ parameter is normally a **copy**. When you call `advance(gap_cm)`, the function receives a new variable holding the same number. It may change that variable as it likes; it is thrown away when the function ends. This is called passing **by value**.
-
-To let a function change yours, put `&` after the type. The parameter is then a **reference**.
+A plain parameter is a **copy**. The function may change it, and your variable stays as it was. That is why the lab's gap can stay at 100. To let a function change yours, put `&` after the type.
 
 <Term name="Reference">Another name for a variable that already exists.</Term>
 
 ```cpp
-void by_reference(double& gap_cm) {
-    gap_cm = gap_cm - 10;   // changes the caller's variable
-}
+void by_value(double gap_cm)      { gap_cm = gap_cm - 10; }
+void by_reference(double& gap_cm) { gap_cm = gap_cm - 10; }
 ```
 
-Nothing changes at the call: you still write `by_reference(gap_cm)`. Only the function's first line tells you that your variable may come back different, so read it.
-
-<Walk n={4} src="cpp-basics/refs" caption="The same call made two ways. A copy is a second box; a reference is a second name for the first box." steps={[
+<Walk n={3} src="cpp-basics/refs" caption="A copy is a second box; a reference is a second name for the first box." steps={[
   { say: 'main has a variable holding 100.', alt: 'One box, gap_cm 100, inside main.' },
   { say: 'by_value is called. It gets a new box holding a copy of 100.', alt: 'A second box appears inside the function.' },
   { say: 'It subtracts 10 from the copy. The box in main still holds 100.', alt: 'The copy shows 90 and the original 100.' },
@@ -222,86 +110,50 @@ Nothing changes at the call: you still write `by_reference(gap_cm)`. Only the fu
   { say: 'It subtracts 10, and the box in main now holds 90.', alt: 'The box in main shows 90.' },
 ]} />
 
-<Run file="cpp-basics/03_refs.cpp" title="By value, by reference, by const reference" />
+`const double&` is a promise the compiler enforces: look, but do not touch. It avoids copying something large, such as a long list of readings.
 
-The third function takes `const double&`. The word **const** makes a promise the compiler enforces: through this name, you may look but not touch.
+<Run file="cpp-basics/03_refs.cpp" title="By value, by reference, by const reference" folded />
 
-<Figure n={5} src="cpp-basics/passing" alt="Three boxes comparing a plain parameter, which is a safe copy, a reference, which may change the caller's variable, and a const reference, which may only read it." caption="Choose by what the function is meant to do." />
+Bigger programs are split across files. A **header file** (ending `.h`) lists what functions exist, a `.cpp` file holds how they work, and `#include "02_wall.h"` copies the list in where it is needed. Name every `.cpp` file when you compile.
 
-Why would anyone want a reference that cannot change anything? A reference avoids making a copy. That hardly matters for one number, but it matters for something large, such as a long list of sensor readings. The Core Guidelines advise passing small values like `int` and `double` by value, larger ones by const reference, and using a plain reference when the function is meant to change them.
+<Run file="cpp-basics/02_main.cpp" title="The wall robot in three files" folded />
 
-<Predict q="A function is declared void reset(int count) and its body is count = 0. After int errors = 5; reset(errors); what does errors hold?">
-
-**5.** `count` is a copy. The function sets the copy to zero and discards it. It still compiles and runs. With `-Wall -Wextra`, g++ 13 warns that `count` is set but not used, which is your only clue, so read warnings. Declaring `void reset(int& count)` gives 0.
-
-</Predict>
-
-References also bring back the `int` trap. In the lab, `int` with `&` and four calls ends at 28. Each result, such as 100 - 17.5 = 82.5, is squeezed back into an `int`, and the fraction is cut off: 82, 64, 46, 28. With `double` the same four calls end at exactly 30.
-
-<Example k="3.1" title="Trace a reference" problem="double x = 8; a function void halve(double& v) sets v = v / 2. What is x after calling halve(x) twice?" steps={[{ do: 'First call: v is another name for x', math: '8 / 2 = 4' }, { do: 'Second call: x is now 4', math: '4 / 2 = 2' }, { do: 'Compare with void halve(double v)', why: 'Each call would halve a copy, and x would stay 8.' }]} answer="x is 2." />
-
-<Turn id="cpp-basics:t3" />
+<Turn id="cpp-basics:t2" />
 
 </Part>
 
-<Part n={4} {...frontmatter.parts[3]}>
+<Part n={3} {...frontmatter.parts[2]}>
 
-Python finds most mistakes when it reaches the line. A robot can drive for an hour before it first runs the rarely used line that says `sped_cm_s`. The C++ compiler reads every line before anything runs, including lines that may never be reached.
+Python finds many mistakes only when it reaches the line. The compiler reads every line before anything runs.
 
 <Term name="Compile error">A fault the compiler finds, which stops it from making a program.</Term>
 
-Here is a program with two faults, saved as `04_oops.cpp`:
-
-```cpp
-#include <iostream>
-
-void slow_down(const double& speed_cm_s) {
-    speed_cm_s = speed_cm_s / 2;
-}
-
-int main() {
-    double speed_cm_s = 20;
-    slow_down(speed_cm_s);
-    std::cout << sped_cm_s << "\n";
-    return 0;
-}
-```
-
-The script below compiles it and keeps only the lines containing "error". `2>` sends the compiler's messages into a file so that `grep` can search them. You can ignore the script and just run `g++ 04_oops.cpp` to see the full report. `LC_ALL=C` asks for plain English with plain quote marks.
-
-<Run file="cpp-basics/04_errors.sh" title="Ask the compiler about a broken program" />
-
-<Walk n={6} src="cpp-basics/error" caption="The first error line, piece by piece." steps={[
+<Walk n={4} src="cpp-basics/error" caption="The first error line, piece by piece." steps={[
   { say: 'The file the compiler was reading.', alt: 'The file name is lit.' },
   { say: 'The line number in that file.', alt: 'The line number 4 is lit.' },
   { say: 'The column: how far along the line.', alt: 'The column number is lit.' },
   { say: 'What is wrong. Here the function promised not to change speed_cm_s and then tried to.', alt: 'The message about a read-only reference is lit.' },
 ]} />
 
-Unlike a Python traceback, which you read from the bottom, read compiler output from the **top**. Fix the first error and compile again. One early mistake, such as a missing semicolon or brace, can cause a long trail of later messages that vanish once it is fixed.
+<Run file="cpp-basics/04_errors.sh" title="Ask the compiler about a broken program" folded />
 
-A **warning** is different: the program is still built, but the compiler has noticed something suspicious. Treat warnings as faults to fix.
+Read compiler messages from the **top**, fix the first and compile again. One missing semicolon can cause a long trail of complaints. A **warning** still builds the program, but treat it as a fault.
 
-Now the other side. Nothing you saw in the lab's `a copy` or `int` choices was reported. The compiler checks that the program is legal C++. It cannot know what you meant.
+The compiler checks that your text is legal C++. It cannot know what you meant. A limit typed as 3 instead of 30, a wrong formula or an accidental copy all compile cleanly. A variable declared with no value, such as `int count;`, may hold nonsense, so always give it one.
 
-<Figure n={7} src="cpp-basics/catches" alt="Two columns. The compiler catches a misspelt name, writing to a const and text where a number goes. It does not catch a wrong formula, an accidental copy or a limit that is too small." caption="A clean compile is the start of testing, not the end." />
+Before loading a build onto anything that moves, check that it succeeded, and lift driven wheels off the table for the first run.
 
-One trap deserves its own line. A variable declared with no value, `int count;` inside a function, does not start at zero as far as you can rely on. Using it before giving it a value can give nonsense. The Core Guidelines say simply: always initialise.
-
-<Predict q="The limit is written as 3 instead of 30 in must_stop(gap_cm, 3.0). Will the compiler complain?">
-
-**No.** 3.0 is a perfectly good `double`. The robot would stop 3 cm from the wall or, if it is fast, not stop in time. Only a test of the behaviour can find this.
-
-</Predict>
-
-<Example k="4.1" title="Two errors, one build" problem="Fix 04_oops.cpp using the two error lines." steps={[{ do: 'Line 4: assignment to a read-only reference', why: 'The function is meant to change the speed, so take double& instead of const double&.' }, { do: 'Line 10: sped_cm_s was not declared', why: 'A spelling slip. Write speed_cm_s.' }, { do: 'Compile again and run', math: 'it prints 10' }]} answer="Remove const on line 3 and correct the name on line 10." />
-
-<Turn id="cpp-basics:t4" />
+<Turn id="cpp-basics:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between passing by value, by reference and by const reference?” Say what the function receives in each case, whether the caller can be affected, and why you might use a const reference for something large." job="Before loading a new build onto anything that moves, check that the build you just made really succeeded. After a failed compile the old program may still be there, and running it can look as if your fix did nothing. Lift driven wheels off the table for a first run.">
+<TryIt online={[
+  { href: '#lab-cpp-types', label: 'The C++ lab above', what: 'find the choices that compile cleanly and still give a number you did not expect.' },
+  { href: '/lessons/cpp-robots', label: 'C++ for robot code', what: 'next, make a loop keep a steady beat.' },
+]}>
 
-The next lesson writes C++ for code that must be on time: storage of a fixed size, constants, numbers that overflow and loops that keep a steady beat.
+<h3>On your computer</h3>
 
-</Meet>
+With g++ installed, type a program that prints `7 / 2` and `7.0 / 2`. Then remove one semicolon and read the first error.
+
+</TryIt>

@@ -1,7 +1,7 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "def area(width, height): return width * height. What is area(3, area(1, 2))?", right: "6", wrong: ["5", "9", "It is an error, because a call cannot be an argument"], why: "The inner call returns 2 first, and then area(3, 2) returns 6." },
+    { q: "def must_stop(gap_cm, limit_cm=30): return gap_cm <= limit_cm. What does must_stop(50, 40) return?", right: "False", wrong: ["True", "None", "40"], why: "gap_cm is 50 and limit_cm is 40, and 50 <= 40 is False." },
     { q: "d = {\"left\": 4, \"right\": 7}. Which line gives 7?", right: "d[\"right\"]", wrong: ["d[1]", "d[\"left\"]", "d[7]"], why: "A dictionary is looked up by key. There is no key 1 or 7, and the key \"left\" holds 4." },
     { q: "A file tools.py ends with: if __name__ == \"__main__\": print(\"test\"). Another program says import tools. Is test printed by that import?", right: "No, because the file was imported rather than run", wrong: ["Yes, every line of an imported file is printed", "Yes, once for each function in the file", "No, because import never runs any line of the file"], why: "Import does run the file, but __name__ is then \"tools\", so the block is skipped." },
   ],

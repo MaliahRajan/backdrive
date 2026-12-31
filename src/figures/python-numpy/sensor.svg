@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="386" y="48" width="70" height="38" rx="8"/>
+<circle class="box" cx="402.0" cy="89.0" r="11"/>
+<circle class="box" cx="440.0" cy="89.0" r="11"/>
+<circle class="fill-accent" cx="449.0" cy="60.0" r="5"/>
+<line class="line" x1="560.0" y1="22.0" x2="560.0" y2="100.0"/>
+<text class="dim" x="590.0" y="70.0" text-anchor="middle">wall</text>
+<line class="axis" x1="20.0" y1="100.0" x2="620.0" y2="100.0"/>
+<line class="line dash" x1="456.0" y1="60.0" x2="560.0" y2="60.0"/>
+<text class="t-accent" x="508.0" y="52.0" text-anchor="middle">26 cm</text>
+<rect class="box" x="68" y="128" width="56" height="34" rx="6"/>
+<text x="96.0" y="150.0" text-anchor="middle">92</text>
+<rect class="box" x="132" y="128" width="56" height="34" rx="6"/>
+<text x="160.0" y="150.0" text-anchor="middle">81</text>
+<rect class="box" x="196" y="128" width="56" height="34" rx="6"/>
+<text x="224.0" y="150.0" text-anchor="middle">67</text>
+<rect class="box" x="260" y="128" width="56" height="34" rx="6"/>
+<text x="288.0" y="150.0" text-anchor="middle">55</text>
+<rect class="soft" x="324" y="128" width="56" height="34" rx="6"/>
+<text x="352.0" y="150.0" text-anchor="middle">0</text>
+<rect class="box" x="388" y="128" width="56" height="34" rx="6"/>
+<text x="416.0" y="150.0" text-anchor="middle">34</text>
+<rect class="box" x="452" y="128" width="56" height="34" rx="6"/>
+<text x="480.0" y="150.0" text-anchor="middle">28</text>
+<rect class="box" x="516" y="128" width="56" height="34" rx="6"/>
+<text x="544.0" y="150.0" text-anchor="middle">26</text>
+<text class="dim" x="320.0" y="182.0" text-anchor="middle">readings in cm, oldest first</text>
+</svg>

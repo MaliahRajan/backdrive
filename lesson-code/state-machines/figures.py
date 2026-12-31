@@ -99,3 +99,26 @@ for n, ways in enumerate([[("IDLE", "start")], [("IDLE", "start"), ("FAULT", "re
         f.arrow(200, y + 23, 440, 75 + i * 20, "second" if s == "FAULT" else "line")
         f.text(300, y + 14 if i == 0 else y + 30, e, "dim")
     f.save(f"state-machines/ways-{n}")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+for n, (state, gap, motors) in enumerate([("IDLE", 80, "off"), ("DRIVING", 60, "on"), ("ARRIVED", 30, "off"), ("FAULT", 50, "off")], 1):
+    f = Fig(640, 170)
+    f.rect(220, 8, 200, 34, "soft"); f.text(320, 30, state)
+    facing(f, gap, 130, note=f"motors {motors}")
+    f.save(f"state-machines/robot-{n}")

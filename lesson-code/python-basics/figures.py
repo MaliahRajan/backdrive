@@ -73,3 +73,25 @@ for cm in (0, 30, 50, 100):
     f.line(x(cm), 66, x(cm), 74); f.text(x(cm), 92, f"{cm} cm", "dim")
 f.text(320, 114, "gap to the wall; 30 and 50 belong to the band on their left", "dim")
 f.save("python-basics/bands")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+for n, (gap, say) in enumerate([(100, "gap_cm = 100: motors on"), (60, "gap_cm = 60: motors on"), (30, "gap_cm = 30: motors off")], 1):
+    f = Fig(640, 140)
+    facing(f, gap, 100, note=say)
+    f.save(f"python-basics/drive-{n}")

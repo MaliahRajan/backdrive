@@ -2,13 +2,12 @@
 full: true
 title: "Containers"
 em: ""
-summary: "Pack a program together with the files and settings it needs, so that it runs the same on another computer. Lose a log, keep a log and catch yourself running old code."
-minutes: 40
+summary: "Pack a program with the files and settings it needs, so that it runs the same on another computer. Lose a log, keep a log and catch yourself running old code."
+minutes: 11
 parts:
-  - { title: "Images and containers", goal: "Say what an image is, what a container is and how they differ from a virtual machine." }
-  - { title: "Writing a Dockerfile", goal: "Read and write a short recipe for an image, and order it so that rebuilding is quick." }
-  - { title: "Keeping data: volumes", goal: "Say where a container's files go and keep the ones that matter." }
-  - { title: "Reaching hardware: devices", goal: "Hand a device to a container and give it no more access than it needs." }
+  - { title: "Pack it once", goal: "Say what an image and a container are, and write a short recipe." }
+  - { title: "Keeping data", goal: "Say where a container's files go and keep the ones that matter." }
+  - { title: "Reaching hardware", goal: "Hand one device to a container and no more." }
 remember:
   - "An image is the packed files; a container is one running use of them."
   - "An image does not change. Edit your code and you must build again."
@@ -38,85 +37,41 @@ links:
   - { title: "docker container run", url: "https://docs.docker.com/reference/cli/docker/container/run/", note: "The options, including --rm, --device and --privileged." }
   - { title: "Install Docker Engine", url: "https://docs.docker.com/engine/install/", note: "Installing on Linux, and the way to Docker Desktop for Windows and macOS." }
   - { title: "Linux steps after installing", url: "https://docs.docker.com/engine/install/linux-postinstall/", note: "Read the warning about the docker group first." }
+style: 2
 ---
 
-Your wall robot program runs perfectly on your laptop. You copy it to the robot's computer and it stops at the first line: a different version of Python, a library that is missing, a folder that is not there. Nothing is wrong with your code. Everything *around* it is different.
+You cook well at home. At a friend's house the pan is wrong, the oven is different and there is no cumin. Pack a lunch box instead, and the meal arrives as you made it.
 
-A container is a way of shipping the surroundings with the program. The lab below is a small pretend version of the tool called **Docker**. It has your file, a packed copy of it, one running box and a separate store. Press the buttons and see what survives.
+Your robot program has the same trouble. It works on your laptop, then fails on the robot's computer: another version of Python, a missing library.
+
+<Figure n={1} src="containers/ship" alt="A laptop and a two-wheeled robot each hold the same box labelled image." caption="Ship the surroundings with the program." />
+
+The usual tool is **Docker**. The lab is a small pretend version. Press the buttons and see what survives.
 
 <Lab id="cpp-container" title="Try it first: build, run, remove" note="A model in your browser, not real Docker. Run keeps the container afterwards, under the name wall." />
 
-No command beginning with `docker` on this page was run while writing it, because Docker's background service was not available. The commands follow Docker's documentation, linked below. The Python programs were run, and their output is real.
+No `docker` command on this page was run while writing it. They follow Docker's documentation, linked below.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-To run, a program needs more than its own file. It needs the program that runs your code (for Python, the interpreter), libraries of particular versions, settings and folders. Writing those down as a list of manual steps works until someone skips one.
-
-A **container image** is all of that packed into one thing you can copy.
-
 <Term name="Container image">A package of the files, programs and default command that a container starts from.</Term>
 
-Once built, an image never changes. To change what is in it, you build a new one. An image is made of **layers**, each a set of file changes stacked on the one below, and images can share layers.
+To change what is in an image, you build a new one.
 
 <Term name="Container">A program run from an image, kept apart from the rest of the computer.</Term>
 
-A container is an ordinary process, which means a running program, but it sees its own set of files and is walled off from your other programs. One image can start many containers, much as one recipe can be cooked many times.
+A container is a running program that sees its own set of files. One image can start many. Unlike a **virtual machine**, which pretends to be a whole computer, a container shares the host's **kernel**, the core of the operating system. The **host** is the real computer underneath.
 
-<Walk n={1} src="containers/build" caption="From recipe to running containers." steps={[
-  { say: 'You write a recipe in a text file.', alt: 'One box, the Dockerfile.' },
-  { say: 'Building follows the recipe once and saves the result as an image.', alt: 'An arrow from the Dockerfile to an image box.' },
-  { say: 'Running the image makes a container.', alt: 'An arrow from the image to a container box.' },
-  { say: 'Running it again makes another, separate container. The image is untouched.', alt: 'Two container boxes hang from one image.' },
-]} />
+The program here is `wall.py`, a pretend drive that stops at `STOP_CM`, a setting read from outside called an **environment variable**. If `LOG_DIR` names a folder, it also adds a line to a log there.
 
-You may have met **virtual machines**, which pretend to be a whole computer and run their own operating system inside. A container does not. All containers on a machine share that machine's **kernel**, the core of the operating system that talks to the hardware. That makes a container quick to start and small, and also means the separation is thinner than between two computers.
+<Run file="containers/wall.py" title="The program to pack" folded />
 
-<Figure n={2} src="containers/vm" alt="Two stacks: virtual machines each carry their own operating system on virtual hardware, while containers carry only the program and its files and share one kernel." caption="What each one carries with it." />
-
-To install Docker, follow the official pages. On Linux this is usually Docker Engine; on Windows and macOS it is an application called Docker Desktop, which larger companies must pay for. On Linux, commands need `sudo`, which runs them with the administrator's full rights, or membership of a group called `docker`. The documentation warns that this group grants root-level privileges: its members can in effect do anything to the computer.
-
-<Predict q="Two containers run from the same image. One of them deletes a file. Does the other one still have it?">
-
-**Yes.** Each container has its own writable layer on top of the shared, unchanging image. A delete in one is recorded in that layer only.
-
-</Predict>
-
-<Example k="1.1" title="Image or container?" problem="Which of these would you copy to a second robot: the image or a container that is running on the first?" steps={[{ do: 'Ask what must be the same', why: 'The program and everything it needs, as built.' }, { do: 'Ask what a container adds', why: 'Its own changes, such as files written while running.' }, { do: 'Choose the unchanging one', math: 'the image' }]} answer="The image. It starts clean on the second robot, the same as on the first." />
-
-<Turn id="containers:t1" />
-
-</Part>
-
-<Part n={2} {...frontmatter.parts[1]}>
-
-The program to be packed is the wall robot again, with two changes. It reads the stopping distance from a **setting** named `STOP_CM`, and, if a setting `LOG_DIR` names a folder, it adds a line to a log file there. A setting of this kind, handed to a program from outside, is called an **environment variable**, and `os.environ.get("STOP_CM", "30")` reads it, using `"30"` if it is absent. With no second value, it gives `None`, Python's word for "nothing", which an `if` treats as false. Save this as `wall.py`:
-
-```python
-import os
-from pathlib import Path
-
-stop_cm = int(os.environ.get("STOP_CM", "30"))   # a setting from outside
-folder = os.environ.get("LOG_DIR")               # None if not set
-
-gap_cm = 100
-while gap_cm > stop_cm:
-    gap_cm -= 10
-print(f"stopped at {gap_cm} cm")
-
-if folder:
-    log = Path(folder) / "wall.log"
-    with log.open("a") as f:                     # "a" adds to the end
-        f.write(f"stopped at {gap_cm} cm\n")
-    print(f"the log holds {len(log.read_text().splitlines())} line(s)")
-```
-
-`Path` is the standard library's way of naming a file, and `/` here joins a folder and a file name. `with` closes the file when the block ends. First check the program without any container. This helper script runs it twice in an empty temporary folder:
-
-<Run file="containers/01_run_here.py" title="The program on its own, twice" />
-
-Now the recipe. It is a file called exactly `Dockerfile`, with no ending, saved next to `wall.py`.
+The recipe is a file saved beside it.
 
 <Term name="Dockerfile">A text file of instructions for building an image.</Term>
+
+<details open>
+<summary>Dockerfile</summary>
 
 ```dockerfile
 FROM python:3.13-slim
@@ -126,48 +81,58 @@ COPY wall.py .
 CMD ["python3", "wall.py"]
 ```
 
-<Walk n={3} src="containers/lines" caption="Five instructions, one at a time." steps={[
-  { say: 'FROM names a base image to build on. This one is meant to be an official Python image, so you do not install Python yourself.', alt: 'The FROM line is lit.' },
-  { say: 'WORKDIR sets the folder that later lines work in, creating it if needed.', alt: 'The WORKDIR line is lit.' },
-  { say: 'ENV sets an environment variable inside the image, so the program writes its log in /app unless told otherwise.', alt: 'The ENV line is lit.' },
-  { say: 'COPY puts your file into the image. The dot means the current folder, /app.', alt: 'The COPY line is lit.' },
-  { say: 'CMD records the command to run when a container starts. It does nothing during the build.', alt: 'The CMD line is lit.' },
-]} />
+</details>
 
-One more instruction, `RUN`, is for work done **during the build**, such as installing a library. Build and run like this, from the folder holding both files (not run here):
+<Walk n={2} src="containers/lines" caption="Five instructions, one at a time." steps={[
+  { say: 'FROM starts from a ready-made image, here meant to be an official Python one.', alt: 'The FROM line is lit.' },
+  { say: 'WORKDIR sets the folder that later lines work in.', alt: 'The WORKDIR line is lit.' },
+  { say: 'ENV sets an environment variable, so the log goes in /app unless told otherwise.', alt: 'The ENV line is lit.' },
+  { say: 'COPY puts your file into the image.', alt: 'The COPY line is lit.' },
+  { say: 'CMD records what to run when a container starts.', alt: 'The CMD line is lit.' },
+]} />
 
 ```bash
 docker build -t wall .
-docker run --rm wall
 docker run --rm -e STOP_CM=50 wall
 ```
 
-`-t wall` gives the image a name. The final dot says "use the files in this folder". `--rm` removes the container when it finishes, and `-e` sets an environment variable.
+The first makes an image called `wall`. The second runs it, changes a setting with `-e`, and removes the container afterwards with `--rm`.
 
-<Predict q="You edit wall.py so that it prints something new, then type docker run --rm wall without building. What do you see?">
+On Linux these need `sudo` or membership of the `docker` group, and that group can in effect do anything to the computer.
 
-**The old output.** `COPY` took a copy when the image was built. Editing your file changes nothing inside the image. Build again, then run.
-
-</Predict>
-
-<Walk n={4} src="containers/stale" caption="The commonest surprise: a new container from an old image." steps={[
+<Walk n={3} src="containers/stale" caption="The commonest surprise: a new container from an old image." steps={[
   { say: 'After a build, your file and the image agree.', alt: 'File, image and container all show STOP_CM 30.' },
-  { say: 'You change the default in wall.py, the 30 that is used when STOP_CM is not set, to 40.', alt: 'Only the file shows 40.' },
+  { say: 'You change the default in wall.py, the 30 used when STOP_CM is not set, to 40.', alt: 'Only the file shows 40.' },
   { say: 'A new container is made from the image, so it still has 30.', alt: 'The container shows 30.' },
   { say: 'Build again. Containers made from now on have 40.', alt: 'All three show 40.' },
 ]} />
 
-This is about the default written inside the file. Passing `-e STOP_CM=40` to `docker run` changes the setting for that container and needs no rebuild.
+Docker reuses the result of steps whose inputs have not changed. After the first changed step, everything below runs again, so put slow installs above your code.
 
-Building can be slow, so Docker keeps the result of each step and reuses it when its inputs have not changed. This is the **build cache**. When one step changes, it and **every step after it** run again. So put what changes rarely, such as installing libraries, before what changes often, such as your code. The next program is a model of that rule.
+<Turn id="containers:t1" />
 
-You do not need to follow every line of this program or the one in Part 3; read the printed result.
+</Part>
 
-<Run file="containers/02_cache.py" title="Which steps are rebuilt?" />
+<Part n={2} {...frontmatter.parts[1]}>
 
-<Example k="2.1" title="Order the recipe" problem="A recipe copies all your files and then runs a slow library install. You edit code twenty times a day. What should change?" steps={[{ do: 'See what an edit invalidates', why: 'The copy step changes, so the install after it runs again.' }, { do: 'Copy the list of libraries alone first', math: 'COPY requirements.txt .', why: 'A file with this name usually lists the Python libraries a program needs.' }, { do: 'Install, then copy the code', math: 'RUN pip install -r requirements.txt, then COPY wall.py .', why: 'pip is the tool that installs Python libraries; -r tells it to read the list.' }]} answer="The slow install is reused until the list of libraries changes." />
+Each container has its own thin layer for new files. Remove the container and that layer goes too, log and all. For a robot, the log you want most is from the run that just failed.
 
-The same cache has a catch: a `RUN` line that downloads something is not repeated just because a newer version exists somewhere. `docker build --no-cache` forces every step.
+<Term name="Volume">Storage that Docker manages outside any container, so that it outlives them.</Term>
+
+```bash
+docker run --rm -v wall-data:/data -e LOG_DIR=/data wall
+```
+
+<Walk n={4} src="containers/data" caption="The same log line, with and without a volume." steps={[
+  { say: 'Without a volume, the program writes into the container’s own layer.', alt: 'The container layer holds line 1.' },
+  { say: 'Remove the container and the line is gone.', alt: 'The container is removed; nothing holds the line.' },
+  { say: 'With a volume, the line is written to storage outside the container.', alt: 'An arrow from the container to a volume holding line 1.' },
+  { say: 'Remove the container and the volume keeps the line for the next one.', alt: 'The container is removed and the volume still holds line 1.' },
+]} />
+
+<Run file="containers/03_layers.py" title="A model of three runs" folded />
+
+A **bind mount** instead shows a real folder of yours inside the container. It is easy to open, but what the container deletes there is really deleted. Add `:ro` (read only) when it should only look.
 
 <Turn id="containers:t2" />
 
@@ -175,82 +140,38 @@ The same cache has a catch: a `RUN` line that downloads something is not repeate
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A container gets a writable layer of its own on top of the image. The program's log goes there, unless you say otherwise. Stop the container and the layer remains. **Remove** the container and the layer goes with it. With `--rm`, that happens the moment the program ends. Without `--rm` the container is kept: `docker run --name wall wall` runs it under the name `wall`, and `docker rm wall` removes it (not run here).
-
-For a robot this matters: the log you want most is the one from the run that just failed.
-
-<Term name="Volume">Storage that Docker manages outside any container, so that it outlives them.</Term>
-
-You attach a volume with `-v`, giving its name, a colon and the folder where the container should see it (not run here):
-
-```bash
-docker run --rm -v wall-data:/data -e LOG_DIR=/data wall
-```
-
-Run that three times and the log should hold three lines, because every new container is shown the same store.
-
-<Walk n={5} src="containers/data" caption="The same log line, with and without a volume." steps={[
-  { say: 'Without a volume, the program writes into the container’s own layer.', alt: 'The container layer holds line 1.' },
-  { say: 'Remove the container and the line is gone. The image never had it.', alt: 'The container is removed; nothing holds the line.' },
-  { say: 'With a volume, the line is written to storage outside the container.', alt: 'An arrow from the container to a volume holding line 1.' },
-  { say: 'Remove the container and the volume keeps the line for the next one.', alt: 'The container is removed and the volume still holds line 1.' },
-]} />
-
-<Run file="containers/03_layers.py" title="A model of three runs" />
-
-The other choice is a **bind mount**: a folder of your own computer shown inside the container. You write a path instead of a name, as in `-v "$(pwd)/logs":/data`. You can then open the logs with your ordinary tools. A volume is managed by Docker and depends less on how the host computer's folders are laid out. The **host** is the computer running the containers.
-
-<Predict q="You mount your project folder into the container and the program deletes a file there. Is your copy safe?">
-
-**No.** A bind mount is your real folder, not a copy. What the container deletes is deleted on your computer. Mount only what is needed, and add `:ro` (read only) after the folder inside the container, as in `-v "$(pwd)/logs":/data:ro`, when the container should only look.
-
-</Predict>
-
-<Example k="3.1" title="Where should it go?" problem="A robot container produces logs you need after crashes, temporary files you never read and a calibration file you edit by hand. Where does each belong?" steps={[{ do: 'Logs must survive removal', math: 'a volume or bind mount' }, { do: 'Temporary files need not survive', math: 'the container layer' }, { do: 'Hand-edited file must be easy to open', math: 'a bind mount, read only' }]} answer="Logs in a volume, temporary files left inside, and the calibration file bind mounted with :ro." />
-
-<Turn id="containers:t3" />
-
-</Part>
-
-<Part n={4} {...frontmatter.parts[3]}>
-
-A robot program has to reach things: a motor controller on a USB cable, a camera. Linux presents each as a name under `/dev`.
+Linux presents each piece of hardware as a name under `/dev`.
 
 <Term name="Device file">A name under /dev through which programs on Linux talk to a piece of hardware.</Term>
 
-A USB serial adapter, a small converter that lets the computer exchange bytes with a board, might appear as `/dev/ttyUSB0`. The number depends on what was plugged in and in what order, so check it each time, for example with `ls /dev/tty*` before and after plugging in.
-
-A container does not get your devices just because your computer has them. You pass each one (not run here, and not tried with hardware):
+A USB motor board might be `/dev/ttyUSB0`. The number can change when you replug, so check it each time. A container does not see it unless you pass it in:
 
 ```bash
 docker run --rm --device /dev/ttyUSB0 wall
 ```
 
-<Walk n={6} src="containers/device" caption="What has to be true before a containerised program can talk to a motor board." steps={[
+<Walk n={5} src="containers/device" caption="What has to be true before the program can talk to a motor board." steps={[
   { say: 'The board is connected to the host.', alt: 'The motor board box is lit.' },
   { say: 'The host creates a name for it under /dev.', alt: 'The host box is lit.' },
   { say: 'The --device option passes that one name into the container.', alt: 'The device option box is lit.' },
   { say: 'Only now can the program inside open it.', alt: 'The container box is lit.' },
 ]} />
 
-You will find advice to add `--privileged` when a device does not work. That gives the container nearly everything the host can do, and throws away most of the protection. Pass the one device instead. These commands are written for Linux; how devices reach containers under Docker Desktop differs and is not covered here.
+You will see advice to add `--privileged` when a device does not work. That gives the container nearly all the host's powers. Pass the one device instead. None of this was tried with hardware.
 
-A container changes where a program's files live, not what the program does to the motors. A faulty command is just as faulty from inside one. Stopping or removing a container also does not promise that a motor stops, since the motor board may keep its last command.
+A container does not make motors safer. A wrong command is just as wrong from inside one, and removing the container may not stop a motor, because its board can keep the last command. Before testing, lift the wheels or unpower the motors, and have a way to cut power that needs no software. This advice was not checked against a written safety standard.
 
-<Predict q="The container works with the adapter today and says the device does not exist after you replug it. The command is unchanged. Why might that be?">
-
-The adapter may now be `/dev/ttyUSB1`. The command still names `ttyUSB0`. Check the name on the host. Linux also offers longer, steadier names under `/dev/serial/by-id` on many systems.
-
-</Predict>
-
-<Example k="4.1" title="Build the command" problem="The program needs the serial device /dev/ttyACM0, a setting STOP_CM of 40 and logs kept in a volume called runs." steps={[{ do: 'Pass the device', math: '--device /dev/ttyACM0' }, { do: 'Set the variable', math: '-e STOP_CM=40' }, { do: 'Attach the volume and point the log at it', math: '-v runs:/data -e LOG_DIR=/data' }]} answer="docker run --rm --device /dev/ttyACM0 -e STOP_CM=40 -v runs:/data -e LOG_DIR=/data wall. Our small wall.py does not actually open the device." />
-
-<Turn id="containers:t4" />
+<Turn id="containers:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between an image and a container, and where does a container's data go?” Say that the image is the unchanging package and a container is a run of it with its own writable layer, which is lost on removal, so data that matters goes in a volume or a mounted folder." job="Before testing a containerised program on a robot, lift the wheels or unpower the motors, check which version of the image you are about to run, and have a way to cut motor power that does not depend on any software. This advice was not checked against a written safety standard.">
+<TryIt online={[
+  { href: '#lab-cpp-container', label: 'The build and run lab above', what: 'make the robot run old code, then fix it.' },
+  { href: '/lessons/shell-linux', label: 'Shell and Linux', what: 'revisit the commands and processes that containers are built on.' },
+]}>
 
-A later lesson on testing and deployment builds on this: test away from the robot, and keep the previous image so that you have a way back.
+<h3>On your computer</h3>
 
-</Meet>
+Save the recipe above as `Dockerfile`, beside `wall.py`. With Python alone, run `wall.py` twice with `LOG_DIR` set to a folder and watch the log grow. If you have Docker, build the image too; that step was not tried here.
+
+</TryIt>

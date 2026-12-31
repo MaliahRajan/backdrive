@@ -2,7 +2,6 @@ import type { LessonQuiz } from './index';
 export default {
   turns: [
     { q: "A machine in IDLE has one rule out of it: start leads to DRIVING. It receives stop, then start. Where is it?", right: "DRIVING", wrong: ["IDLE", "FAULT", "Half way between IDLE and DRIVING"], why: "stop has no rule in IDLE and is ignored; start then moves it to DRIVING." },
-    { q: "rules is a dictionary with the single entry (A, go) giving B. What is rules.get((B, go), B)?", right: "B, the fallback value", wrong: ["A", "An error, because the key is missing", "go"], why: "There is no key (B, go), so get returns the second value it was given." },
     { q: "Readings arrive every 0.1 s. Which timeout is sensible for a slow indoor robot?", right: "0.4 s", wrong: ["0.05 s", "30 s", "0 s"], why: "It must exceed the normal gap with some room, yet stop the robot soon after real silence." },
     { q: "Which reset rule is safest after a sensor fault?", right: "FAULT leads to IDLE, and a separate start is needed", wrong: ["FAULT leads straight to DRIVING", "FAULT leads to DRIVING as soon as one reading arrives", "FAULT leads to ARRIVED, then to DRIVING by itself"], why: "Nothing should move until a person has deliberately asked for it." },
   ],

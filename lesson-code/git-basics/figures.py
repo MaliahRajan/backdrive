@@ -49,3 +49,26 @@ for n, (hot, words) in enumerate([(0, "an edit that was never added: git restore
     chain(f, 24, stages, (hot,))
     f.text(320, 108, words, "dim")
     f.save(f"git-basics/undo-{n}")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+f = Fig(640, 220)
+for y, gap, name in [(90, 30, "Tuesday, saved: stops short"), (196, 0, "Wednesday, edited: hits the wall")]:
+    facing(f, gap, y)
+    f.text(40, y - 62, name, "", "start")
+f.save("git-basics/versions")

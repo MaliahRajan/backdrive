@@ -1,7 +1,9 @@
 import { html, onSeg, seg, slider } from '../dom';
+import { at, scene } from '../scene';
 import { atLevel, CAUSE_OF, logLines, record, thin, type Cause, type Level, type Run } from '../logic/tool-log';
 import { met, tasks, type LogState } from '../goals/tool-log-plot';
 import { missions, onAct } from '../missions';
+import { wallBot } from '../toolkit-robot';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('tlp-run', 'Recorded run', [['a', 'Run A'], ['b', 'Run B'], ['c', 'Run C']], 'a')}
@@ -13,6 +15,21 @@ export default function mount(el: HTMLElement) {
     <div class="seg"><button type="button" id="tlp-go">Check</button></div>
     <p class="status" role="status" id="tlp-status"></p>`);
   let run: Run = 'a', level: Level = 'INFO', cause: Cause = 'none', checked = false;
+  const update = scene(el, $('#tlp-view'));
+  let shown: Run | null = null;
+  /** The robot as you would have watched it: its true distance, with what the sensor said beside it. */
+  const watch = (which: Run) => {
+    let gap = 100;
+    const moves = record(which).map((p) => {
+      const here = { ...p, gap };
+      gap -= p.speed * 0.1;
+      return here;
+    });
+    update(moves.at(-1)!.t, (t) => {
+      const now = at(moves, t);
+      return wallBot(now.gap, `sensor says ${now.reading} cm`);
+    });
+  };
   const num = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
   const read = (): LogState => ({ run, level, cause, checked, every: num('tlp-every'), mark: num('tlp-mark') });
   const X = (t: number) => 40 + t * 125;
@@ -33,6 +50,7 @@ export default function mount(el: HTMLElement) {
     $('#tlp-log').textContent = lines.length
       ? lines.slice(0, 5).map((l) => `${l.t.toFixed(1)} s  ${l.level}  ${l.text}`).join('\n') + (lines.length > 5 ? `\n(${lines.length - 5} more)` : '')
       : 'No lines at this level from the marker onwards.';
+    if (s.run !== shown) watch((shown = s.run));
     const out = $('#tlp-status');
     const right = s.cause === CAUSE_OF[s.run];
     out.textContent = !s.checked ? 'Set the controls, then press Check.'

@@ -100,3 +100,27 @@ for x, head, items, cls in [(20, "the compiler catches", ["a misspelt name", "wr
     for k, item in enumerate(items):
         f.text(x + 145, 80 + k * 32, item)
 f.save(f"{N}/catches")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+f = Fig(640, 200)
+facing(f, 30, 180)
+for x, w, text in [(12, 180, "int gap_cm = 100;"), (204, 236, "double speed_cm_s = 20.0;"), (452, 176, "bool motors_on = true;")]:
+    f.rect(x, 16, w, 36, "box"); f.text(x + w / 2, 39, text)
+f.text(320, 78, "each value is declared with its kind", "dim")
+f.save("cpp-basics/values")

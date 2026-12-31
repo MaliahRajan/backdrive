@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="40" y="50" width="170" height="90" rx="8"/>
+<path class="line" d="M20.0 152.0 L230.0 152.0"/>
+<text x="125.0" y="92.0" text-anchor="middle">$ ls</text>
+<text class="dim" x="125.0" y="172.0" text-anchor="middle">your laptop</text>
+<rect class="soft" x="490" y="96" width="70" height="38" rx="8"/>
+<circle class="box" cx="506.0" cy="137.0" r="11"/>
+<circle class="box" cx="544.0" cy="137.0" r="11"/>
+<circle class="fill-accent" cx="553.0" cy="108.0" r="5"/>
+<rect class="box" x="498" y="70" width="54" height="24" rx="4"/>
+<text class="dim" x="525.0" y="87.0" text-anchor="middle">Linux</text>
+<text class="dim" x="525.0" y="172.0" text-anchor="middle">the robot's computer</text>
+<line class="accent" x1="230.0" y1="80.0" x2="470.0" y2="80.0"/>
+<path class="accent" d="M463.0 83.8 L470.0 80.0 L463.0 76.2"/>
+<text class="dim" x="350.0" y="70.0" text-anchor="middle">what you type</text>
+<line class="line" x1="470.0" y1="120.0" x2="230.0" y2="120.0"/>
+<path class="line" d="M237.0 116.2 L230.0 120.0 L237.0 123.8"/>
+<text class="dim" x="350.0" y="140.0" text-anchor="middle">what it prints back</text>
+</svg>

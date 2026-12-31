@@ -2,11 +2,10 @@
 full: true
 title: "Version control with"
 em: "Git"
-summary: "Save every working version so that you can always go back. Commit, branch and merge a one-line robot setting, then lose an edit on purpose."
-minutes: 40
+summary: "Save every working version so that you can go back. Commit, branch and merge a one-line robot setting, then lose an edit on purpose."
+minutes: 11
 parts:
-  - { title: "Commits", goal: "Make a repository, choose what to save and commit it." }
-  - { title: "Looking back", goal: "Read the history and the difference between two versions." }
+  - { title: "Saving versions", goal: "Choose what to save, commit it and read what changed." }
   - { title: "Branches and merging", goal: "Try an idea on a branch and bring it into the main line." }
   - { title: "Undoing safely", goal: "Pick the right way to undo, and know which one destroys work." }
 remember:
@@ -36,19 +35,22 @@ links:
   - { title: "git restore", url: "https://git-scm.com/docs/git-restore", note: "Exactly what is copied from where." }
   - { title: "git revert", url: "https://git-scm.com/docs/git-revert", note: "Undoing a commit by recording a new one." }
   - { title: "gitignore", url: "https://git-scm.com/docs/gitignore", note: "Telling Git which files to leave alone." }
+style: 2
 ---
 
-On Tuesday the robot stopped neatly in front of the wall. On Wednesday you changed a few things, and now it does not. Which change did it? If your only copy is the file as it is now, you are left trying to remember.
+In a video game you save before the difficult bit. If it goes badly, you load the save and try again. Without one, you start from nothing.
 
-**Git** is a program that keeps the history of a folder, so that you can return to any version you saved. Try it on a file with one line in it, the robot's speed. Change the line, save versions, try a second line of work and undo.
+Your robot stopped neatly on Tuesday. On Wednesday you changed some things, and now it does not.
+
+<Figure n={1} src="git-basics/versions" alt="Two robots facing walls: the saved version stops 30 cm short, the edited version has reached the wall." caption="Which change did it? A saved history can tell you." />
+
+**Git** is a program that keeps those save points for a folder. Try it on a file with one line in it, the robot's speed. Edit, save versions, try a second idea and undo.
 
 <Lab id="tool-git" title="Try it first: a repository with one file" note="A simplified model in your browser. The star marks the branch you are on. The numbers under the circles are the saved speeds." />
 
-You may have noticed that **commit** sometimes did nothing, and that one kind of undo could not be taken back. Both follow from how Git stores things.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-On Windows, work in the Ubuntu window that the last lesson set up, and type every command on this page there. In Ubuntu, install Git with `sudo apt install git`; on other systems, get it from git-scm.com. That is a fair use of `sudo`: installing software for the whole computer. Check it with `git --version`: the scripts need 2.32 or newer. Then tell Git who you are, once, since every saved version records it:
+Install Git from git-scm.com, or on Ubuntu with `sudo apt install git`. Then tell it your name and email once, since every saved version records them:
 
 ```bash
 git config --global user.name "Your Name"
@@ -56,37 +58,33 @@ git config --global user.email "you@example.com"
 git config --global init.defaultBranch main
 ```
 
-Put your own name and email in the quotes. They are stored in every commit and can be seen by anyone you share the history with. The last line makes new histories start on a branch called `main`, the name used on this page.
+Anyone you share the history with can see them.
 
 <Term name="Repository">A folder together with the history that Git keeps for it.</Term>
 
-Inside your project folder, `git init` creates one. The history lives in a hidden folder called `.git`. Delete that folder and the history is gone, though your files remain.
+`git init` inside your project folder makes one. The history lives in a hidden folder, `.git`.
 
 <Term name="Commit">A saved snapshot of the files, with a message, an author and a time.</Term>
 
-Saving takes two steps. First `git add` copies the current content of a file into the **staging area**, a list of what will go into the next commit. Then `git commit` saves what is staged. The two steps let you edit five files and commit the two that belong together.
+Saving takes two steps. `git add` copies a file as it is now into the **staging area**, the waiting list. `git commit -m "message"` saves what is waiting.
 
-<Walk n={1} src="git-basics/stages" caption="Where your change is after each step." steps={[
+<Walk n={2} src="git-basics/stages" caption="Where your change is after each step." steps={[
   { say: 'You edit a file in the working folder. Git has saved nothing yet.', alt: 'Three boxes: working folder, lit, then staging area and repository.' },
   { say: 'git add copies the file as it is now into the staging area.', alt: 'The staging area is lit.' },
   { say: 'git commit stores the staged content as a new commit in the repository.', alt: 'The repository is lit.' },
 ]} />
 
-`git status` tells you where things stand, and is the command to run when unsure. In its short form, `??` marks a file Git is not tracking, `A` one that is newly added and `M` one that was modified. Run the script with `sh 01_commit.sh`. It works in a new temporary folder and ignores your own Git settings, so it cannot harm anything of yours.
+`git status` says where things stand. Edit a file again after `git add`, and only the first edit is committed. A new file is never included until you add it.
 
-<Run file="git-basics/01_commit.sh" title="Two commits" />
+<Run file="git-basics/01_commit.sh" title="Two commits" folded />
 
-`-m` gives the message. Leave it out and `git commit` opens a text editor in the terminal for you to type one. A merge that needs a new commit and `git revert` open it too, with a message already written that you can keep. In the editor called nano, press Ctrl and O, then Enter, then Ctrl and X. In the one called Vim, press Esc, type `:wq` and press Enter (`:q!` leaves without saving). `git log` and `git diff` may show long output one screen at a time; press q to leave. `commit -a` also stages every change to files Git already tracks; it never picks up a new file. `git log --format=%s` prints one message per line, newest first.
+<Term name="Diff">A listing of the lines that differ between two versions of a file.</Term>
 
-<Predict q="You edit drive.py, run git add drive.py, edit it again and then commit. Which version is saved?">
+`git diff` shows edits not yet staged, and `git log --oneline` lists your commits. In a diff, `-` marks a removed line and `+` an added one.
 
-**The first edit.** `git add` copied the file as it was at that moment. The later change is still only in your working folder, and `git status` lists the file as both staged and modified. Run `git add` again to include it.
+<Figure n={3} src="git-basics/diff" alt="A commit message above a removed line with STOP_AT_CM 30 and an added line with 40." caption="The message says why. The diff says what." />
 
-</Predict>
-
-Not everything belongs in a history: large recordings, the CSV logs of each run, the virtual environment folder. List their names in a file called `.gitignore` and Git leaves them alone. Above all, never commit passwords or keys. Removing them in a later commit does not remove them from the earlier one.
-
-<Example k="1.1" title="Choosing what to commit" problem="The folder has drive.py (changed), run.log (new, large) and notes.txt (changed, unrelated). You fixed a bug in drive.py. What do you do?" steps={[{ do: 'Look', math: 'git status' }, { do: 'Stage only the fix', math: 'git add drive.py' }, { do: 'Commit with a message', math: 'git commit -m "Fix stop test"' }, { do: 'Keep logs out for good', math: 'add *.log to .gitignore' }]} answer="One commit holding only the fix. The notes can be committed separately." />
+List files that do not belong in history, such as large logs, in a file called `.gitignore`. Never commit passwords or keys: deleting them later leaves them in the old commit.
 
 <Turn id="git-basics:t1" />
 
@@ -94,45 +92,11 @@ Not everything belongs in a history: large recordings, the CSV logs of each run,
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Each commit remembers the one before it, its **parent**, so the commits form a chain. Git names each with a long string of letters and digits, and the first seven or so are usually enough to point at one.
-
-<Walk n={2} src="git-basics/log" caption="A history grows one commit at a time. The name main moves to the newest." steps={[
-  { say: 'The first commit, A. The name main points at it.', alt: 'One circle labelled A with main above it.' },
-  { say: 'A second commit, B, has A as its parent. main moves to B.', alt: 'A and B joined, main above B.' },
-  { say: 'A third commit, C, follows. All three can still be reached.', alt: 'A, B and C in a row, main above C.' },
-]} />
-
-`git log` lists commits, newest first, with author, date and message; `git log --oneline` gives one short line each. `HEAD` is Git's name for the commit you are on now.
-
-<Term name="Diff">A listing of the lines that differ between two versions of a file.</Term>
-
-`git diff` shows edits that are not yet staged, and `git diff --staged` shows what the next commit will contain. Two commit names, as in `git diff a1b2c3d e4f5a6b`, compare those versions. Lines starting `-` were removed and lines starting `+` were added. A changed line appears as one of each. The line starting `@@` says where in the file the change is.
-
-<Figure n={3} src="git-basics/diff" alt="A commit message above a removed line with STOP_AT_CM 30 and an added line with 40." caption="The message says why. The diff says what." />
-
-A good message is for the person reading it in three months, probably you. "Stop earlier: braking was too late at 35 cm/s" answers a question that "changes" does not. Commit small steps that each work. When something breaks, a short diff is quick to search.
-
-To look at how a file was in an older commit, without changing anything, use `git show a1b2c3d:drive.py`.
-
-<Predict q="git diff prints nothing, but you know you changed drive.py an hour ago. Give a likely reason.">
-
-**The change is already staged, or already committed.** Plain `git diff` compares your working folder with the staging area. Try `git diff --staged` and then `git log`. A third possibility is that the editor never saved the file.
-
-</Predict>
-
-<Example k="2.1" title="Finding the change that broke it" problem="The log, newest first, reads: Tidy comments; Raise speed to 35; Add stop rule. The robot now hits the wall. Where do you look?" steps={[{ do: 'Pick the likely commit', math: 'Raise speed to 35', why: 'Speed changes how far the robot moves between readings.' }, { do: 'Read its diff', math: 'git show a1b2c3d', why: 'git show prints one commit and its changes.' }, { do: 'Test the idea', why: 'Put the speed back and try again, safely.' }]} answer="Read the speed commit first. The history narrows the search; the test confirms it." />
-
-<Turn id="git-basics:t2" />
-
-</Part>
-
-<Part n={3} {...frontmatter.parts[2]}>
-
-You want to try a new stop rule without disturbing the version that works.
+You want to try a new stopping rule without disturbing the version that works.
 
 <Term name="Branch">A movable name for a commit, which moves forward as you commit on it.</Term>
 
-`git switch -c gentle-stop` makes a branch here and moves to it. New commits go on it, while `main` stays where it was. `git switch main` goes back, and the files in your folder change to match. To bring the work in, switch to `main` and run `git merge gentle-stop`.
+`git switch -c try` makes a branch and moves to it. `git switch main` goes back, and your files change to match. On `main`, `git merge try` brings the work in.
 
 <Walk n={4} src="git-basics/branch" caption="A branch, work on both lines, and a merge." steps={[
   { say: 'git switch -c try: a second name for the same commit, B.', alt: 'A and B, with both main and try above B.' },
@@ -141,31 +105,21 @@ You want to try a new stop rule without disturbing the version that works.
   { say: 'git merge try, run on main, makes a commit M with two parents that holds both changes.', alt: 'M joins E and D, with main above M.' },
 ]} />
 
-<Run file="git-basics/02_branch.sh" title="Try an idea on a branch" />
+<Run file="git-basics/02_branch.sh" title="Try an idea on a branch" folded />
 
-Watch the file list: `stop.py` disappears when you switch to `main`, and returns with the merge. It was never lost; it belonged to the other branch. In this script `main` had no new commits of its own, so Git only had to move `main` forward. That is called a **fast-forward**.
+If both sides changed the same line differently, Git cannot choose. That is a **merge conflict**: it writes both versions into the file. Keep the one you want, delete the three marker lines, then `git add` and `git commit`. Or give up with `git merge --abort`. Commit your work before you merge.
 
-When both branches changed the same lines differently, Git cannot choose. That is a **merge conflict**, and it marks both versions in the file for you to decide.
+<Run file="git-basics/03_conflict.sh" title="A conflict" folded />
 
-<Run file="git-basics/03_conflict.sh" title="A conflict" />
+A merge that Git accepts can still be wrong. It compares lines of text, not meaning, so run the code afterwards.
 
-Between `<<<<<<<` and `=======` is your current branch's version, and from there to `>>>>>>>` the other. To finish, edit the file so that it holds what you want, remove the three marker lines, then `git add` it and `git commit`, which opens the editor described in Part 1. Commit your work before you merge. To give up instead, `git merge --abort` goes back to how things were before the merge. It discards any editing you have done to settle the conflict, and if you had uncommitted changes when you started, it may not be able to bring them back. Then run the code: a merge that Git accepts without complaint can still be wrong.
-
-<Predict q="Two branches each changed a different file, and you merge one into the other. Is there a conflict?">
-
-**No.** Git combines them by itself. The result may still misbehave, for instance if one change raised the speed and the other shortened the stopping distance. Git compares lines of text, not what they mean.
-
-</Predict>
-
-<Example k="3.1" title="Resolving the speed" problem="main says 10 and faster says 35. After testing you want 25. What do you do?" steps={[{ do: 'Start the merge', math: 'git merge faster' }, { do: 'Edit the file', math: 'leave only SPEED_CM_S = 25', why: 'Delete all three marker lines.' }, { do: 'Mark it resolved', math: 'git add drive.py' }, { do: 'Finish', math: 'git commit', why: 'Save and close the editor it opens.' }]} answer="A merge commit in which the speed is 25. A resolution may differ from both sides." />
-
-<Turn id="git-basics:t3" />
+<Turn id="git-basics:t2" />
 
 </Part>
 
-<Part n={4} {...frontmatter.parts[3]}>
+<Part n={3} {...frontmatter.parts[2]}>
 
-How to undo depends on how far the change has travelled.
+How to undo depends on how far the change has gone.
 
 <Walk n={5} src="git-basics/undo" caption="Three places a mistake can be, and the command for each." steps={[
   { say: 'Only edited: git restore drive.py overwrites it with the staged copy, or the last commit if nothing is staged. The edit is gone.', alt: 'The working folder is lit.' },
@@ -173,34 +127,29 @@ How to undo depends on how far the change has travelled.
   { say: 'Committed: git revert makes a new commit that applies the opposite change.', alt: 'The repository is lit.' },
 ]} />
 
-The first is the dangerous one. Git has no copy of an edit that was never added or committed, so `git restore` on it cannot be taken back. Run `git diff` first and read what you are about to discard.
-
-<Run file="git-basics/04_undo.sh" title="Restore and revert" />
-
-`git revert` keeps the history honest: both the mistake and its undoing stay in the log. Here `--no-edit` accepts the message Git suggests. Revert needs a clean working folder.
+The first is the dangerous one. Git has no copy of an edit you never added or committed, so restoring over it cannot be taken back. Read `git diff` first.
 
 <Figure n={6} src="git-basics/revert" alt="Three commits: 20, then 90, then a third that sets 20 again, with main above it." caption="A revert adds to the history and removes nothing." />
 
-You will also read about `git reset --hard`, which moves the branch back and overwrites your files. It can destroy uncommitted work. Do not use it until you understand exactly what it will discard.
+<Run file="git-basics/04_undo.sh" title="Restore and revert" folded />
 
-If you only committed too soon, `git commit --amend` replaces the last commit with a corrected one. Do this only with commits you have not yet shared.
+You will read about `git reset --hard`. It can destroy uncommitted work, so leave it alone until you know exactly what it discards.
 
-Git on your computer is not a backup: a broken disk takes the history with it. `git push` copies commits to a repository elsewhere, on a server such as GitHub, and `git clone` makes a full copy of one. Then the robot's computer can fetch exactly the version you tested.
+Git on one computer is not a backup. `git push` copies your commits to another place, such as GitHub.
 
-<Predict q="You committed something, then made a mess of the file without committing. Can you get the committed version back?">
+Before running new code on a real robot, commit it and note the commit's name. If the run goes wrong, you know exactly what was running.
 
-**Yes.** `git restore` with the file's name brings it back from the last commit, as long as you staged nothing in between. The mess itself is what you lose, so copy it elsewhere first if any of it was useful.
-
-</Predict>
-
-<Example k="4.1" title="Which undo?" problem="A commit from yesterday, already shared with a teammate, set the speed to 90. How do you undo it?" steps={[{ do: 'Has it been committed?', why: 'Yes, so restore is not the tool.' }, { do: 'Has it been shared?', why: 'Yes, so do not rewrite history.' }, { do: 'Find its name', math: 'git log --oneline' }, { do: 'Revert it', math: 'git revert a1b2c3d', why: 'Use the name from your log, then save and close the editor.' }]} answer="git revert with that commit's name, then share the new commit." />
-
-<Turn id="git-basics:t4" />
+<Turn id="git-basics:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between git reset, git restore and git revert?” Say that restore copies files back, revert adds a commit that undoes another, and reset moves the branch and can discard work." job="Before you run new code on a real robot, commit it, and note the commit name in your log. When the run goes wrong, you then know exactly which code was running and can go back to the last one that worked.">
+<TryIt online={[
+  { href: '#lab-tool-git', label: 'The repository lab above', what: 'lose an edit with git restore, then save one so that you cannot.' },
+  { href: '/lessons/cpp-basics', label: 'C++ basics', what: 'next, a language where a commit worth keeping must first compile.' },
+]}>
 
-A history of small commits, each tested, is the cheapest safety net a robot programmer has.
+<h3>On your computer</h3>
 
-</Meet>
+Make an empty folder, run `git init`, write one line in `drive.py`, add and commit it. Change the line, read `git diff`, then commit again. The scripts above need Git 2.32 or newer.
+
+</TryIt>

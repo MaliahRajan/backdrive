@@ -106,3 +106,36 @@ for x, head, items, cls in [(20, "before the loop", ["make arrays", "open device
     for k, item in enumerate(items):
         f.text(x + 145, 76 + k * 30, item)
 f.save(f"{N}/setup")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+# Where a robot at 20 cm/s is at each look: the trips of 20 ms move it 0.4 cm, one of 65 ms moves it 1.3 cm.
+f = Fig(640, 200)
+looks = [0]
+for ms in [20, 20, 20, 65, 20]:
+    looks.append(looks[-1] + 20 * ms / 1000)
+X = lambda cm: 100 + cm * 160
+robot(f, X(looks[-1]) + 35, 96)
+f.line(20, 96, 620, 96, "axis")
+for i, cm in enumerate(looks):
+    f.line(X(cm), 108, X(cm), 130, "accent")
+for a, b in zip(looks, looks[1:]):
+    f.text((X(a) + X(b)) / 2, 150, f"{b - a:.1f} cm", "t-accent" if b - a > 0.5 else "dim")
+f.line(X(0), 120, X(looks[-1]), 120)
+f.text(320, 184, "distance moved between looks (ruler much enlarged)", "dim")
+f.save("cpp-robots/beat")

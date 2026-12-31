@@ -2,22 +2,22 @@
 full: true
 title: "Python"
 em: "from zero"
-summary: "A program is a list of steps with names for the values it keeps. Step through one line by line, then write the parts of it yourself."
-minutes: 40
+summary: "A program is a list of steps, with names for the values it keeps. Run one a line at a time, then write its parts."
+minutes: 12
 parts:
-  - { title: "Running a program: values and names", goal: "Run a program, and keep numbers, text and yes-or-no answers under names." }
-  - { title: "Arithmetic and choices", goal: "Calculate with values and pick between actions with if, elif and else." }
-  - { title: "Repeating with loops", goal: "Repeat steps with while and for, and say when a loop will stop." }
-  - { title: "When it goes wrong", goal: "Read an error message from the bottom up and fix the line it points to." }
+  - { title: "Names for values", goal: "Run a program and keep numbers, text and yes-or-no answers under names." }
+  - { title: "Choosing what to do", goal: "Calculate with values and pick an action with if, elif and else." }
+  - { title: "Doing it again", goal: "Repeat steps with while and for, and say when a loop will stop." }
+  - { title: "When it goes wrong", goal: "Read an error message from the bottom up and fix the line it names." }
 remember:
-  - "A program runs from the top, one line at a time, and only does what the lines say."
+  - "A program runs from the top, one line at a time, and does only what the lines say."
   - "A single = gives a name to a value; a double == asks whether two values are equal."
   - "The indented lines belong to the if, while or for above them."
   - "Read an error message from its last line: it names what went wrong."
 recap:
-  - { head: "Values", points: ["int: whole number", "float: number with a decimal point", "str: text", "bool: True or False"] }
+  - { head: "Values", points: ["int: whole number", "float: has a decimal point", "str: text", "bool: True or False"] }
   - { head: "Control", points: ["if, elif, else pick one block", "while repeats as long as a test is true", "for repeats once per item"] }
-  - { head: "Errors", points: ["Read the last line first", "Then find the line number", "Change one thing and run again"] }
+  - { head: "Errors", points: ["Read the last line first", "Find the line number", "Change one thing and run again"] }
 glossary:
   - { term: "Program", def: "A list of instructions, written as text, that a computer carries out in order." }
   - { term: "Variable", def: "A name that refers to a value the program is keeping." }
@@ -36,57 +36,33 @@ links:
   - { title: "Python tutorial: an informal introduction", url: "https://docs.python.org/3/tutorial/introduction.html", note: "Numbers, text and first steps, from the makers of Python." }
   - { title: "Python tutorial: control flow", url: "https://docs.python.org/3/tutorial/controlflow.html", note: "if, for and range in full." }
   - { title: "Python tutorial: errors and exceptions", url: "https://docs.python.org/3/tutorial/errors.html", note: "The kinds of error message and how to read them." }
+style: 2
 ---
 
-The wall robot from the first lesson did the same things again and again: read the distance, compare it with a limit, move or stop. You chose the numbers, and somebody else had written the instructions. Now you write them.
+You leave a note for a neighbour who will water your plants. "Take the green can. Fill it. Water each pot. If the soil is already wet, skip that one." They follow it from the top, one line at a time. A program is that kind of note, written for a computer that does exactly what it says.
 
-You do not need to have programmed before. Below are five lines that drive a pretend robot, shown with the value they are keeping. Press **Step** and watch which line runs next. Then change the settings and break it.
+Here is a note of five lines that drives a pretend robot. Press **Step** and watch which line runs next, and what the value called `gap_cm` (the distance to a wall) becomes.
 
 <Lab id="py-loop" title="Try it first: run a program line by line" note="A tiny program traced in your browser. It gives up after 40 trips round the loop." />
 
-If the highlighted line jumped back up and ran again, you have seen the central idea of a robot program. The rest of this lesson builds up the pieces of those five lines.
-
 <Part n={1} {...frontmatter.parts[0]}>
-
-A computer does not guess what you meant. It follows instructions written in a strict form, one after another.
 
 <Term name="Program">A list of instructions, written as text, that a computer carries out in order.</Term>
 
-The language used here is **Python**. You write the instructions in a plain text file whose name ends in `.py`. A plain text editor is one that saves only the characters you type, with no fonts or styling, so a word processor will not do. Then you ask Python to run the file.
+The language here is **Python**. You type the instructions into a plain text file whose name ends in `.py`, using an editor that saves only the characters you type. Then you ask Python to run the file.
 
-Python is a free program that you install once. Install it like this, depending on your computer:
+Python is free. On Windows or macOS, download it from python.org/downloads; Linux usually has it already. You run a file from a **terminal**, a window where you type a command and press Enter. In it, go to your program's folder with `cd` followed by the folder's path, then type `python3 wall.py` (on Windows, `py wall.py`).
 
-| Computer | How to get Python |
-| --- | --- |
-| Windows | Install the "Python install manager" from the Microsoft Store, or download it from python.org/downloads |
-| macOS | Download the macOS installer from python.org/downloads and open it |
-| Linux | It is usually there already. If not, install the `python3` package with your system's software installer |
-
-To run a file you use a **terminal**: a window where you type a command and press Enter. To open one, on Windows press the Start button, type `terminal` or `powershell` and press Enter. On macOS open the Applications folder, then Utilities, then Terminal. On many Linux desktops, look for Terminal in the list of applications.
-
-First check that Python is there. Type `python3 --version` and press Enter (on Windows, `py --version` or `python --version`). It should answer with the word Python and a number starting with 3.
-
-Next, make a folder for your programs and save a file in it called `wall.py` containing one line, `print("hello")`. The terminal always has a current folder, and it must be yours. Type `cd`, a space and then the folder's path, or drag the folder onto the terminal window after the space if your system allows it, and press Enter. Put quote marks round a path that contains spaces. Now run `python3 wall.py` (on Windows, `py wall.py` or `python wall.py`). The word `hello` should appear.
-
-Running the file means Python starts at the first line, does what it says, moves to the next and carries on to the bottom. When there are no lines left, the program ends.
-
-A robot program has to remember things: how far away the wall is, how fast to drive, whether the motors are on. Each of these is a **value**, and you give it a name so that you can use it later.
+A program has to remember things, such as how far away the wall is. Each is a **value**, and you give it a name.
 
 <Term name="Variable">A name that refers to a value the program is keeping.</Term>
 
-You make a variable with a single equals sign:
-
 ```python
 gap_cm = 100
-```
-
-Read it as "from now on, `gap_cm` means 100". It is not a statement of fact as in school algebra. It is an action: work out whatever is on the right, then point the name on the left at it. That is why the next line makes sense:
-
-```python
 gap_cm = gap_cm - 10
 ```
 
-In algebra no number equals itself minus ten. In Python it says: take the current gap, subtract ten, and let `gap_cm` mean the result.
+The single `=` is an action, not a statement of fact: work out the right side, then point the name on the left at the result. So the second line takes 100, subtracts 10 and lets `gap_cm` mean 90.
 
 <Walk n={1} src="python-basics/names" caption="Two names and the values they point to, line by line." steps={[
   { say: 'gap_cm = 100 makes a name and points it at the value 100.', alt: 'The name gap_cm points to 100.' },
@@ -95,32 +71,11 @@ In algebra no number equals itself minus ten. In Python it says: take the curren
   { say: 'Then the name gap_cm is moved to the new value, 90.', alt: 'gap_cm now points to 90 and speed_cm_s still points to 20.' },
 ]} />
 
-Notice the names. `gap_cm` carries its unit, centimetres, and `speed_cm_s` means centimetres per second. Python does not care what you call things, but you will. A variable called `x` holding a distance in who knows what unit is how robots end up driving a hundred times too far.
+Put the unit in the name: `gap_cm` is in centimetres, `speed_cm_s` in centimetres per second. Anything after a `#` is a **comment**, a note for people.
 
-A name may contain letters, digits and underscores, but cannot start with a digit and cannot contain spaces. Capitals matter: `Gap` and `gap` are two different names. Anything after a `#` on a line is a **comment**, a note for people that Python ignores.
+Every value has a **type**, its kind. `100` is an `int` (whole number), `20.0` a `float` (number with a decimal point), `"Pip"` a `str` (**string**, meaning text), and `True` or `False` a `bool`. `print` shows values on the screen.
 
-Every value has a **type**, which says what kind of thing it is. You will meet four at first.
-
-| Type | Holds | Example |
-| --- | --- | --- |
-| `int` | A whole number | `100` |
-| `float` | A number with a decimal point | `20.0` |
-| `str` | Text, between quote marks | `"Pip"` |
-| `bool` | A yes or no | `True` or `False` |
-
-`str` is short for **string**, a string of characters. `bool` is named after the mathematician George Boole, and it has only those two values, spelled with a capital letter.
-
-The instruction `print` shows values on the screen. Put what you want shown inside the brackets, separated by commas. Here is a program that makes one of each type and asks Python what they are. `type(x)` reports the type of `x`; Python writes it as `<class 'int'>`, which means "the type int".
-
-<Run file="python-basics/01_values.py" title="Four kinds of value" />
-
-Compare the output with the code, line by line. Nothing appears unless a `print` asks for it: the line `gap_cm = 100` did its work silently.
-
-<Predict q="A program says a = 5, then b = a, then a = 8. What is b now?">
-
-**b is still 5.** The line `b = a` pointed `b` at the value that `a` meant at that moment. Moving `a` afterwards does not drag `b` along. Assignment happens once, when the line runs; it is not a lasting link between two names.
-
-</Predict>
+<Run file="python-basics/01_values.py" title="Four kinds of value" folded />
 
 <Turn id="python-basics:t1" />
 
@@ -128,32 +83,15 @@ Compare the output with the code, line by line. Nothing appears unless a `print`
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Python is a calculator with a memory. The signs `+`, `-`, `*` and `/` add, subtract, multiply and divide, and brackets work as you expect. Multiplication and division happen before addition and subtraction.
+Python does sums with `+`, `-`, `*` and `/`. One surprise: `0.1 + 0.2` comes out as `0.30000000000000004`, because a float is stored with a limited number of digits. So never test whether two floats are exactly equal. Test whether one has passed a limit.
 
-Three more signs are worth knowing. `//` divides and rounds down to a whole number, `%` gives the remainder, and `**` raises to a power.
+<Run file="python-basics/02_sums.py" title="Sums, and one surprise" folded />
 
-Text can have values dropped into it. Put an `f` just before the opening quote and write a name, or a calculation, in curly braces. This is called an **f-string**. After a colon you can say how to show a number: `{total:.2f}` means two digits after the point.
-
-<Run file="python-basics/02_sums.py" title="Sums, and one surprise" />
-
-Look at the last three lines of output. `0.1 + 0.2` is not exactly `0.3`. A `float` is stored in binary, using a fixed number of digits, and most decimal fractions cannot be written exactly that way. The error is tiny, but `==` demands an exact match. So do not test whether two floats are equal. Test whether one is beyond a limit, or whether they are close enough.
-
-<Example k="2.1" title="How long to drive?" problem="The robot starts 100 cm from the wall, should stop at 30 cm and drives at 20 cm/s. For how many seconds should it drive?" steps={[{ do: 'Find the distance to cover', math: '100 - 30 = 70 cm' }, { do: 'Divide by the speed', math: '70 / 20 = 3.5 s', why: 'Centimetres divided by centimetres per second leaves seconds.' }, { do: 'Write it in code', math: 'time_s = (start_cm - stop_cm) / speed_cm_s', why: 'The brackets make the subtraction happen first.' }]} answer="3.5 seconds, if the speed really is 20 cm/s all the way." />
-
-A robot that only calculates cannot react. It needs to choose. First it asks a question.
+A robot also has to choose, and first it asks a question.
 
 <Term name="Condition">A question in code whose answer is True or False.</Term>
 
-| Sign | Asks |
-| --- | --- |
-| `==` | Is it equal? |
-| `!=` | Is it different? |
-| `<` and `>` | Is it less? Is it greater? |
-| `<=` and `>=` | Less or equal? Greater or equal? |
-
-One equals sign gives a name. Two equals signs ask a question. Mixing them up is among the commonest first mistakes, and Python stops you with an error if you write one `=` where a question belongs.
-
-The word `if` runs some lines only when a condition is true. Add `elif`, short for "else if", to ask another question when the first answer was no, and `else` to catch everything left over.
+`<`, `>`, `<=` and `>=` compare two values, `==` asks "are they equal?" and `!=` asks "are they different?". `if` runs some lines only when the answer is yes. `elif` ("else if") asks another question, and `else` catches the rest.
 
 ```python
 if gap_cm <= 30:
@@ -164,27 +102,19 @@ else:
     speed_cm_s = 20
 ```
 
-Two details carry the meaning. The `if`, `elif` and `else` lines each end with a **colon**, and the lines that belong to them are **indented**, pushed to the right, usually by four spaces. In Python the indentation is not decoration: it is how Python knows which lines are inside the `if`. A group of lines indented together is called a **block**.
+Each of those lines ends with a colon, and the lines that belong to it are **indented**, usually by four spaces. The indentation is how Python knows what is inside.
 
-<Walk n={2} src="python-basics/branch" caption="Three gaps go down the same ladder of questions. Python takes the first branch whose answer is yes and skips the rest." steps={[
+<Walk n={2} src="python-basics/branch" caption="Python takes the first branch whose answer is yes and skips the rest." steps={[
   { say: 'Gap 80. Is 80 <= 30? No. Is 80 <= 50? No. So the else block runs.', alt: 'With a gap of 80 the else branch is lit: speed 20.' },
   { say: 'Gap 45. The first answer is no, the second is yes: slow down.', alt: 'With a gap of 45 the elif branch is lit: speed 10.' },
   { say: 'Gap 20. The first answer is yes. Python does not even ask the second question.', alt: 'With a gap of 20 the if branch is lit: speed 0.' },
 ]} />
 
-<Run file="python-basics/03_decide.py" title="Choosing a speed" />
+<Predict q="Swap the two questions, so that the program asks gap_cm <= 50 first. What speed does a gap of 20 cm get?">
 
-<Figure n={3} src="python-basics/bands" alt="A line from 0 to 100 cm divided at 30 and 50: stop from 0 to 30, speed 10 above 30 up to 50, speed 20 above 50." caption="The same ladder drawn to scale. The gap decides which band you are in." />
-
-The last `print` is not indented, so it runs whichever branch was taken.
-
-<Predict q="Swap the two questions, so that the program asks gap_cm <= 50 first and gap_cm <= 30 second. What speed does a gap of 20 cm get?">
-
-**10, so it never stops.** 20 is less than or equal to 50, so the first branch wins and the stop test is never reached. When conditions overlap, ask the most urgent one first.
+**10, so it never stops.** 20 is below 50, so the first branch wins and the stop test is never reached. Ask the most urgent question first.
 
 </Predict>
-
-You can join conditions with `and` (both must be true), `or` (at least one) and `not` (the opposite). For example, `gap_cm > 30 and motors_on` is true only when there is room and the motors are on.
 
 <Turn id="python-basics:t2" />
 
@@ -192,45 +122,29 @@ You can join conditions with `and` (both must be true), `or` (at least one) and 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-One decision is not enough. The robot has to keep looking until it arrives. A **loop** is a block that runs again and again.
+One decision is not enough. The robot has to keep looking until it arrives.
 
 <Term name="While loop">A block of lines that repeats for as long as its condition is true.</Term>
 
-A `while` loop looks like an `if`, with a colon and an indented block. The difference is what happens at the bottom of the block: Python goes back up and asks the question again.
+A `while` loop looks like an `if`. The difference is at the bottom of the block: Python goes back up and asks again.
 
 ```python
 while gap_cm > 30:
-    gap_cm = gap_cm - speed_cm_s * dt_s
+    gap_cm = gap_cm - 10
+print("motors off")
 ```
 
-`dt_s` is the time between one look and the next, in seconds. At 20 cm/s and half a second, each trip moves the robot 10 cm.
-
-<Walk n={4} src="python-basics/while" caption="The question is asked before every trip, including the first." steps={[
-  { say: 'The gap is 50. Ask: is 50 > 30? Yes, so run the block.', alt: 'A flow diagram with the question lit and a gap of 50.' },
-  { say: 'Run the block: the gap becomes 40. Go back to the question.', alt: 'The block is lit and the gap is 40.' },
-  { say: 'Ask: is 40 > 30? Yes. Run the block again: the gap becomes 30.', alt: 'The block is lit and the gap is 30.' },
-  { say: 'Ask: is 30 > 30? No. Skip the block and carry on below.', alt: 'The line after the loop is lit.' },
+<Walk n={3} src="python-basics/drive" caption="The pretend drive: 20 cm/s, looking every half second." steps={[
+  { say: 'The gap is 100. Is 100 > 30? Yes, so drive on.', alt: 'A robot 100 cm from a wall, motors on.' },
+  { say: 'Four trips later the gap is 60. Still more than 30.', alt: 'The robot is 60 cm from the wall, motors on.' },
+  { say: 'At 30 the question is 30 > 30. No. The loop ends and the motors go off.', alt: 'The robot is 30 cm from the wall, motors off.' },
 ]} />
 
-<Run file="python-basics/04_while.py" title="Drive until 30 cm" />
+<Run file="python-basics/04_while.py" title="Drive until 30 cm" folded />
 
-This is a pretend drive: the program calculates the gap instead of reading a sensor. The shape is the same as on a real robot, where the first line of the block would read the sensor.
+If the test were `gap_cm != 30` and each trip removed 15, the gap would jump from 40 to 25 and never equal 30. The loop would not stop by itself. In a terminal, holding Ctrl and pressing C stops a program. With moving hardware, lift the wheels for the first run and have a way to cut motor power that does not depend on the program.
 
-<Example k="3.1" title="Counting the trips" problem="The gap starts at 100 cm and each trip removes 15 cm. The loop runs while gap_cm > 30. How many trips, and what is left?" steps={[{ do: 'List the gap after each trip', math: '85, 70, 55, 40, 25' }, { do: 'Check the question before each trip', why: 'At 40 the answer is still yes, so one more trip happens.' }, { do: 'Stop when the question fails', math: '25 > 30 is False' }]} answer="Five trips, ending at 25 cm: 5 cm past the limit." />
-
-<Predict q="The loop says while gap_cm != 30, the gap starts at 100 and each trip removes 15. What happens?">
-
-**It never stops by itself.** The gap goes 40, 25, 10 and on below zero. It is never exactly 30, so "different from 30" stays true. You stop a runaway program in the terminal by holding Ctrl and pressing C. On a robot, a loop like this keeps the motors running. Test with `>`, which stays false once you have passed the limit.
-
-</Predict>
-
-When you know in advance how many times to repeat, a **for loop** is tidier. `range(1, 5)` supplies the whole numbers 1, 2, 3 and 4: it starts at the first number and stops *before* the second. `range(4)`, with one number, starts at 0 and gives 0, 1, 2 and 3.
-
-<Run file="python-basics/05_for.py" title="Exactly four readings" />
-
-The name `number` takes the next value on each trip. The final line is outside the block, so it runs once, after the loop has finished. Move it four spaces to the right and it would run four times. In Python, where a line sits changes what the program does.
-
-Choose `for` when you can say "do this ten times", and `while` when you can only say "do this until something happens". Two words change the flow inside either loop: `break` leaves the loop at once, and `continue` skips to the next trip. A loop written `while True:` repeats until a `break` or until the program is stopped, and robot programs are often built around exactly that.
+When you know how many times to repeat, use a **for loop**. `for number in range(1, 5):` runs its block with `number` as 1, 2, 3 and 4. It stops before the 5.
 
 <Turn id="python-basics:t3" />
 
@@ -238,67 +152,35 @@ Choose `for` when you can say "do this ten times", and `while` when you can only
 
 <Part n={4} {...frontmatter.parts[3]}>
 
-You will make mistakes, many of them every day, and so does everyone who programs. The useful skill is reading what Python tells you.
+Everyone makes mistakes, many times a day. The skill is reading what Python says back.
 
-There are two broad kinds. A **syntax error** means Python cannot make sense of the text: a missing colon, bracket or quote. It is found before any line runs. An **exception** happens while the program is running: the text was fine, but a step could not be done. Python then stops, so lines above the fault have run and lines below have not.
+A **syntax error** means Python cannot make sense of the text, such as a missing colon or quote. Nothing runs. Other errors happen while the program runs: the lines above have run and the lines below have not.
 
 <Term name="Traceback">The report Python prints when a program stops on an error, showing where it happened and what kind it was.</Term>
 
-This four-line program counts the gap down and then tries to report it.
-
-```python
-gap_cm = 100
-while gap_cm > 30:
-    gap_cm = gap_cm - 10
-print("stopped at " + gap_cm)
-```
-
-Running it gives this. The folder part of the file path has been shortened.
-
-```text
-Traceback (most recent call last):
-  File "wall.py", line 4, in <module>
-    print("stopped at " + gap_cm)
-          ~~~~~~~~~~~~~~^~~~~~~~
-TypeError: can only concatenate str (not "int") to str
-```
-
-<Walk n={5} src="python-basics/traceback" caption="Read a traceback from the bottom up." steps={[
+<Walk n={4} src="python-basics/traceback" caption="Read a traceback from the bottom up." steps={[
   { say: 'Start at the last line. It names the kind of error and says what went wrong.', alt: 'The last line, TypeError, is lit.' },
   { say: 'Move up to the file and line number: where Python was when it stopped.', alt: 'The line naming wall.py and line 4 is lit.' },
   { say: 'Read the code shown there. The marks under it point at the exact spot.', alt: 'The line of code and the marks under it are lit.' },
 ]} />
 
-"Concatenate" means join end to end. The `+` sign can add two numbers or join two pieces of text, but it will not join text to a number. An f-string fixes it: `print(f"stopped at {gap_cm}")`.
+Here the program tried to glue text to a number. "Concatenate" means join end to end. The fix is an **f-string**, text with an `f` before the quote, where a name in curly braces is replaced by its value: `print(f"stopped at {gap_cm}")`.
 
-Here are the errors you are likely to meet first.
+Other last lines you will meet: `NameError` (a misspelt or missing name), `IndentationError` (a line pushed in wrongly) and `ZeroDivisionError`.
 
-| Last line begins | Usual cause |
-| --- | --- |
-| `SyntaxError` | A missing colon, bracket or quote |
-| `IndentationError` | A line pushed in too far or not enough |
-| `NameError` | A misspelt name, or one used before it was made |
-| `TypeError` | Mixing kinds of value, such as text and a number |
-| `ZeroDivisionError` | Dividing by zero |
-
-<Example k="4.1" title="Fixing a NameError" problem="A program creates gap_cm and then prints gap_m. It stops with: NameError: name 'gap_m' is not defined. What now?" steps={[{ do: 'Read the last line', why: 'Python has no value under the name gap_m.' }, { do: 'Go to the line number it gives', why: 'That is where the unknown name was used.' }, { do: 'Compare with the names you made', math: 'gap_cm, not gap_m' }, { do: 'Change one thing and run again', why: 'If a new error appears further down, that is progress.' }]} answer="Correct the spelling to gap_cm. Recent versions of Python may even suggest it." />
-
-<Predict q="A program prints three messages on three lines, and the middle line divides by zero. How many messages appear?">
-
-**One.** The first line runs, the second raises an error and the program stops there, so the third never runs. Had the middle line been a syntax error, such as a missing bracket, **none** would appear, because Python checks the whole file's grammar before starting.
-
-</Predict>
-
-The line number is where Python noticed the problem, which is usually but not always where you made it. A missing closing bracket is sometimes reported on a different line. If the line named looks fine, read the one above.
-
-Worse than any error message is a program that runs and does the wrong thing. No traceback appears when you write `>` where you meant `<`. For those, add `print` lines that show the values as the program goes, and compare them with what you expected. It is the same halving idea as finding a fault in wiring: find the last point where the values were right.
+A program can also run happily and do the wrong thing, for instance with `>` where you meant `<`. No message appears. Add `print` lines, and find the last place where the values were still right.
 
 <Turn id="python-basics:t4" />
 
 </Part>
 
-<Meet interview="“What is the difference between = and ==, and between a syntax error and an error at run time?” Say that one names a value and the other compares, then that a syntax error stops the program before it starts while a run-time error stops it part way." job="Before running a loop that drives motors, read its condition and ask what makes it false. Lift the wheels off the table for the first run, know that Ctrl and C stops a program in the terminal, and have a way to cut motor power that does not depend on the program. Stopping a program does not always stop the motors.">
+<TryIt online={[
+  { href: '#lab-py-loop', label: 'The line-by-line lab above', what: 'make a loop that never ends, then fix it.' },
+  { href: '/lessons/python-functions', label: 'Functions and data', what: 'next, give a piece of this program a name and use it again.' },
+]}>
 
-The next lesson gives a piece of work a name, so that you can reuse it, and groups several values together. The one after that handles a whole row of numbers at once.
+<h3>On your computer</h3>
 
-</Meet>
+Save the three lines of the `while` loop in `wall.py`, with `gap_cm = 100` above them and a `print(gap_cm)` inside the loop. Run it. Then delete the colon on purpose and read what Python says.
+
+</TryIt>

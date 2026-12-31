@@ -1,8 +1,7 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "A container writes a file inside itself. A second container is then started from the same image. What does it see?", right: "No such file, because the file is in the first container's own layer", wrong: ["The file, because both share every layer", "The file, but it cannot be read", "An error: an image can only be run once"], why: "Containers share the unchanging image, and each has its own writable layer." },
-    { q: "Which Dockerfile instruction runs a command while the image is being built?", right: "RUN", wrong: ["CMD", "COPY", "FROM"], why: "CMD only records what to run when a container starts." },
+    { q: "In a Dockerfile, what does the CMD line do?", right: "Records what to run when a container starts", wrong: ["Runs a command while the image is built", "Copies your files into the image", "Chooses the image to start from"], why: "CMD does nothing during the build." },
     { q: "Which keeps a log after its container has been removed?", right: "Writing it into a volume", wrong: ["Writing it into the container's /app folder", "Printing it from a second Python file inside", "Adding --rm to the run command"], why: "A volume lives outside the container. --rm removes the container." },
     { q: "A program in a container must use one serial adapter. What do you add?", right: "--device with that adapter's name", wrong: ["--privileged, which is the narrowest choice", "COPY of the device in the Dockerfile", "Nothing, since containers see all devices"], why: "--device passes just the one device." },
   ],

@@ -2,7 +2,6 @@ import type { LessonQuiz } from './index';
 export default {
   turns: [
     { q: "int a = 9; int b = 4; What does a / b give?", right: "2", wrong: ["2.25", "3", "A compile error"], why: "Both are int, so the fraction of 2.25 is thrown away." },
-    { q: "main.cpp includes motor.h and calls a function defined in motor.cpp. Which files do you name to g++?", right: "main.cpp and motor.cpp", wrong: ["main.cpp only", "main.cpp and motor.h only", "motor.h only"], why: "The header is brought in by #include; the definitions are in motor.cpp, which must be compiled too." },
     { q: "Which parameter lets a function change the caller's double?", right: "double& x", wrong: ["double x", "const double& x", "const double x"], why: "Only a reference without const is the caller's variable and may be written to." },
     { q: "Which fault would a C++ compiler refuse to build?", right: "Using a name that was never declared", wrong: ["A stopping limit of 3 where 30 was meant", "Adding where the formula should subtract", "Changing a copy when the original was meant"], why: "An unknown name is not legal C++. The others are legal and merely wrong." },
   ],

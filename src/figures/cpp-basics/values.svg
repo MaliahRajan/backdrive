@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="370" y="128" width="70" height="38" rx="8"/>
+<circle class="box" cx="386.0" cy="169.0" r="11"/>
+<circle class="box" cx="424.0" cy="169.0" r="11"/>
+<circle class="fill-accent" cx="433.0" cy="140.0" r="5"/>
+<line class="line" x1="560.0" y1="102.0" x2="560.0" y2="180.0"/>
+<text class="dim" x="590.0" y="150.0" text-anchor="middle">wall</text>
+<line class="axis" x1="20.0" y1="180.0" x2="620.0" y2="180.0"/>
+<line class="line dash" x1="440.0" y1="140.0" x2="560.0" y2="140.0"/>
+<text class="t-accent" x="500.0" y="132.0" text-anchor="middle">30 cm</text>
+<rect class="box" x="12" y="16" width="180" height="36" rx="8"/>
+<text x="102.0" y="39.0" text-anchor="middle">int gap_cm = 100;</text>
+<rect class="box" x="204" y="16" width="236" height="36" rx="8"/>
+<text x="322.0" y="39.0" text-anchor="middle">double speed_cm_s = 20.0;</text>
+<rect class="box" x="452" y="16" width="176" height="36" rx="8"/>
+<text x="540.0" y="39.0" text-anchor="middle">bool motors_on = true;</text>
+<text class="dim" x="320.0" y="78.0" text-anchor="middle">each value is declared with its kind</text>
+</svg>

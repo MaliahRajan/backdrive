@@ -2,6 +2,7 @@ import { html, onSeg, seg } from '../dom';
 import { run, type Event, type State, type Table } from '../logic/tool-fsm';
 import { met, tasks } from '../goals/tool-fsm';
 import { missions, onAct } from '../missions';
+import { picture, wallBot } from '../toolkit-robot';
 
 const EVENTS: [Event, string][] = [['start', 'Press Start'], ['far', 'Reading: far'], ['near', 'Reading: 30 cm or less'], ['quiet', 'Wait 0.3 s, no reading'], ['stop', 'Press Stop'], ['reset', 'Press Reset']];
 const AT: Record<State, [number, number]> = { IDLE: [20, 20], DRIVING: [300, 20], ARRIVED: [300, 120], FAULT: [20, 120] };
@@ -13,8 +14,16 @@ export default function mount(el: HTMLElement) {
     <div class="seg" role="group" aria-label="Send an event">${EVENTS.map(([v, t]) => `<button type="button" data-e="${v}">${t}</button>`).join('')}<button type="button" data-e="clear">Clear the model</button></div>
     <p class="status" role="status" id="tfs-status"></p>`);
   let table: Table = 'careful', timeout = true, events: Event[] = [];
+  const show = picture($('#tfs-view'));
   const paint = () => {
     const { state, silent, trace } = run(events, table, timeout);
+    // Where the robot is: it moves on while the state is DRIVING, even when no reading arrives.
+    let gap = 90;
+    for (const step of trace) {
+      if (step.to === 'ARRIVED' && step.from === 'DRIVING') gap = Math.min(gap, 30);
+      else if (step.from === 'DRIVING' && (step.event === 'far' || step.event === 'quiet')) gap = Math.max(0, gap - (step.event === 'far' ? 10 : 6));
+    }
+    show(wallBot(gap, gap === 0 ? 'it has driven into the wall' : `${state}: motors ${state === 'DRIVING' ? 'on' : 'off'}`));
     $('#tfs-view').innerHTML = `<svg viewBox="0 0 480 190" role="img" aria-label="The machine is in ${state}">
       ${(Object.keys(AT) as State[]).map((s) => { const [x, y] = AT[s]; return `<rect class="${s === state ? 'soft' : 'box'}" x="${x}" y="${y}" width="160" height="44" rx="8"/><text x="${x + 80}" y="${y + 27}" text-anchor="middle">${s}${s === state ? ' (now)' : ''}</text>`; }).join('')}
       <text class="dim" x="240" y="100" text-anchor="middle">motors ${state === 'DRIVING' ? 'on' : 'off'}</text>

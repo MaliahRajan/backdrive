@@ -76,3 +76,28 @@ f = Fig(640, 130)
 chain(f, 30, [("program", "runs"), ("CSV file", "numbers"), ("plot", "shapes"), ("you", "decide")], (1,))
 f.text(320, 116, "the robot can be switched off before you look", "dim")
 f.save("plotting-logs/path")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+for n, (t, gap, read) in enumerate([("1.1", 78, "78.0"), ("1.2", 76, "0"), ("1.3", 74, "74.0")], 1):
+    f = Fig(640, 180)
+    facing(f, gap, 100)
+    for i, (head, value) in enumerate([("t_s", t), ("reading_cm", read), ("speed_cm_s", "20")]):
+        x = 125 + i * 130
+        f.text(x + 65, 128, head, "dim"); f.rect(x, 136, 130, 32, "soft" if value == "0" else "box", 0); f.text(x + 65, 157, value)
+    f.save(f"plotting-logs/record-{n}")

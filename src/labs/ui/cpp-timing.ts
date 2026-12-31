@@ -1,7 +1,9 @@
 import { html, onSeg, seg, slider } from '../dom';
-import { PERIOD, runLoop, type Loop } from '../logic/cpp-timing';
+import { scene } from '../scene';
+import { PERIOD, runLoop, TRIPS, type Loop } from '../logic/cpp-timing';
 import { met, tasks } from '../goals/cpp-timing';
 import { missions, onAct } from '../missions';
+import { robot } from '../toolkit-robot';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('cpl-method', 'How the loop waits', [['for', 'sleep for 20 ms'], ['until', 'sleep until the next deadline']], 'for')}
@@ -11,6 +13,18 @@ export default function mount(el: HTMLElement) {
     <div class="seg" role="group" aria-label="Run the loop"><button type="button" id="cpl-go">Run 100 trips</button></div>
     <p class="status" role="status" id="cpl-status"></p>`);
   let method: Loop['method'] = 'for', slow = false, ran = false;
+  const update = scene(el, $('#cpl-view'));
+  /** Two robots that take one step for each trip: one on the wanted beat, one on the loop's real starts. */
+  const race = (starts: number[] | null, total: number) => update(total / 1000, (t) => {
+    const ms = t * 1000;
+    const steps = (done: number) => 62 + done * 2.4;
+    const wanted = Math.min(TRIPS, Math.ceil(ms / PERIOD));
+    const real = starts ? starts.filter((s) => s < ms).length : 0;
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="Wanted: ${wanted} trips. This loop: ${real} trips.">
+      <line class="axis" x1="10" x2="310" y1="74" y2="74"/><line class="axis" x1="10" x2="310" y1="152" y2="152"/>
+      ${robot(steps(wanted), 74)}${robot(steps(real), 152)}
+      <text class="dim" x="10" y="20">wanted: ${wanted} of ${TRIPS} trips</text><text class="dim" x="10" y="98">your loop: ${starts ? `${real} of ${TRIPS} trips` : 'press Run'}</text></svg>`;
+  });
   const read = (): Loop => ({ method, slow, work: Number($<HTMLInputElement>('#cpl-work').value) });
   const paint = () => {
     const s = read();
@@ -19,9 +33,12 @@ export default function mount(el: HTMLElement) {
       $('#cpl-view').innerHTML = `<svg viewBox="0 0 540 60" role="img" aria-label="No run yet"><text class="dim" x="270" y="34" text-anchor="middle">press Run to see when each trip starts</text></svg>`;
       out.textContent = 'Not run yet.';
       out.className = 'status';
+      // Before a run, only the wanted beat moves.
+      race(null, TRIPS * PERIOD);
       return;
     }
     const r = runLoop(s);
+    race(r.starts, r.total);
     const X = (ms: number) => 20 + ms;
     // The first 25 trips' worth of time, at one unit per millisecond.
     const marks = (times: number[], y: number, cls: string) => times.filter((t) => t <= 500).map((t) => `<line class="${cls}" x1="${X(t)}" x2="${X(t)}" y1="${y}" y2="${y + 24}"/>`).join('');

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+<rect class="box" x="50" y="50" width="170" height="90" rx="8"/>
+<path class="line" d="M30.0 152.0 L240.0 152.0"/>
+<text class="dim" x="135.0" y="176.0" text-anchor="middle">your laptop</text>
+<rect class="soft" x="470" y="100" width="70" height="38" rx="8"/>
+<circle class="box" cx="486.0" cy="141.0" r="11"/>
+<circle class="box" cx="524.0" cy="141.0" r="11"/>
+<circle class="fill-accent" cx="533.0" cy="112.0" r="5"/>
+<text class="dim" x="505.0" y="176.0" text-anchor="middle">the robot</text>
+<rect class="soft" x="90" y="76" width="90" height="44" rx="4"/>
+<text x="135.0" y="103.0" text-anchor="middle">image</text>
+<rect class="soft" x="462" y="50" width="90" height="44" rx="4"/>
+<text x="507.0" y="77.0" text-anchor="middle">image</text>
+<line class="accent" x1="240.0" y1="90.0" x2="440.0" y2="76.0"/>
+<path class="accent" d="M433.3 80.3 L440.0 76.0 L432.7 72.7"/>
+<text class="dim" x="340.0" y="66.0" text-anchor="middle">copy it across</text>
+</svg>

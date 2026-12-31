@@ -72,3 +72,27 @@ for k, v in enumerate([2, -1, 0]):
 f.text(520, 76, "(2, 3) - (3,)", "t-accent", "start")
 f.text(137, 134, "table, 2 rows of 3", "dim"); f.text(392, 134, "offsets, reused per row", "dim")
 f.save("python-numpy/broadcast")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+f = Fig(640, 190)
+facing(f, 26, 100)
+for i, v in enumerate([92, 81, 67, 55, 0, 34, 28, 26]):
+    f.rect(68 + i * 64, 128, 56, 34, "soft" if v == 0 else "box", 6); f.text(96 + i * 64, 150, v)
+f.text(320, 182, "readings in cm, oldest first", "dim")
+f.save("python-numpy/sensor")

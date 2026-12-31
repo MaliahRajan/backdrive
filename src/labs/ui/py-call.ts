@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { callText, run, type Body, type Call, type Style } from '../logic/python-call';
 import { met, tasks } from '../goals/py-call';
 import { missions, onAct } from '../missions';
+import { picture, wallBot } from '../toolkit-robot';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `<p>The question: is a gap of <b id="pyc-g">40</b> cm within a limit of <b id="pyc-l">30</b> cm?</p>
@@ -12,11 +13,13 @@ export default function mount(el: HTMLElement) {
     <div class="seg"><button type="button" id="pyc-call">Call</button></div>
     <p class="status" role="status" id="pyc-status"></p>`);
   let style: Style = 'order', body: Body = 'return', called = false;
+  const show = picture($('#pyc-view'));
   const read = (): Call => ({ gap: Number($<HTMLInputElement>('#pyc-gap').value), limit: Number($<HTMLInputElement>('#pyc-limit').value), style, body });
   const paint = () => {
     const s = read();
     const r = run(s);
     const last = s.body === 'return' ? 'return gap_cm &lt;= limit_cm' : 'print(gap_cm &lt;= limit_cm)';
+    show(wallBot(s.gap, !called ? 'not called yet' : r.received === null ? 'the program gets None' : `the program is told ${r.received ? 'True: stop' : 'False: drive on'}`, { gap: s.limit, text: `limit ${s.limit}` }));
     $('#pyc-g').textContent = String(s.gap);
     $('#pyc-l').textContent = String(s.limit);
     $('#pyc-view').innerHTML = `<svg viewBox="0 0 540 150" role="img" aria-label="The function and the call ${callText(s.style, s.gap, s.limit)}">

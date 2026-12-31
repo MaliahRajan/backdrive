@@ -2,12 +2,12 @@
 full: true
 title: "Python"
 em: "with NumPy"
-summary: "One line can act on a whole array of numbers at once. Pick readings out of a list of sensor data, including the bad one."
-minutes: 40
+summary: "One line can act on a whole array of numbers at once. Pick readings out of sensor data, including a bad one."
+minutes: 10
 parts:
-  - { title: "One array, many numbers", goal: "Make an array, read its shape and dtype, and do arithmetic on all of it." }
-  - { title: "Picking out what you want", goal: "Select items by index, slice and Boolean mask." }
-  - { title: "Summing up and lining up", goal: "Reduce an array along an axis and use simple broadcasting." }
+  - { title: "One array, many numbers", goal: "Make an array, read its shape and do arithmetic on all of it." }
+  - { title: "Picking what you want", goal: "Select items by index, slice and mask." }
+  - { title: "Summing up a table", goal: "Reduce an array along an axis and use simple broadcasting." }
 remember:
   - "An array holds many values of one type, and arithmetic acts on each of them."
   - "A slice looks into the same data; a mask gives you a copy."
@@ -34,67 +34,42 @@ links:
   - { title: "NumPy: broadcasting", url: "https://numpy.org/doc/stable/user/basics.broadcasting.html", note: "The exact rule for which shapes fit." }
   - { title: "Python: venv, virtual environments", url: "https://docs.python.org/3/library/venv.html", note: "Creating and activating one on each system, including the PowerShell setting." }
   - { title: "NumPy: installing", url: "https://numpy.org/install/", note: "Ways to install it on each system." }
+style: 2
 ---
 
-A distance sensor on your robot has reported eight readings in the last few seconds: 92, 81, 67, 55, 0, 34, 28 and 26 cm. You want to know how close the wall came. The smallest number is 0, which would mean the sensor was touching the wall, and the robot never touched it.
+A shop adds tax to your bill. The assistant could work out each price one by one. The till just does "every price times 1.1". This lesson is that second way, for robot numbers.
 
-That zero is a **dropout**, a reading where the sensor failed and sent a filler value. Choose which readings to look at and what to ask of them. Find a way to get the truth.
+A robot's distance sensor has sent eight readings, and one says 0 cm, although the robot never touched the wall. That is a **dropout**: the sensor failed and sent a filler value.
+
+<Figure n={1} src="python-numpy/sensor" alt="A robot 26 cm from a wall, with eight sensor readings listed below; the fifth reading, 0, is highlighted." caption="Seven readings make sense. One cannot be true." />
+
+Choose which readings to look at and what to ask of them. Find a way to get the truth.
 
 <Lab id="py-mask" title="Try it first: eight readings, one of them bad" note="The readings are made up. Press Run to apply your choice." />
 
-Choosing items by position, choosing them by a test and boiling them down to one number are the daily work of this lesson. The tool for it is **NumPy**, a library for working with large sets of numbers.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-NumPy does not come with Python itself. One usual way to install it is inside a **virtual environment**, a private folder of add-ons for your project. In a terminal on Linux or macOS:
-
-```bash
-python3 -m venv my-env
-source my-env/bin/activate
-pip install numpy
-```
-
-On Windows type `py -m venv my-env`, then `my-env\Scripts\activate`, then the same `pip` line. In every new terminal, do the activate line again before you run a program, and then run it with `python file.py`. If PowerShell says that running scripts is disabled, the Python `venv` page in the links shows the setting to change. `pip` is Python's tool for installing libraries. Your programs then begin with `import numpy as np`, which imports the module and lets you call it by the short name `np`.
+The tool is **NumPy**, a free library (an add-on) for working with many numbers. With Python installed, `pip install numpy` in a terminal fetches it. `pip` is Python's installer. Some computers ask you to do this in a **virtual environment**, a private folder of add-ons; the links below show how. Your program starts with `import numpy as np`.
 
 <Term name="Array">A NumPy grid of values that all have the same type.</Term>
 
-You can make one from a list: `np.array([100, 90, 80, 70])`. It looks like a list, and you index it like one, but it behaves differently in two ways. All its items are one type, and arithmetic applies to every item.
+`np.array([100, 90, 80, 70])` looks like a list, but arithmetic reaches every item.
 
-<Term name="Shape">How many items an array has along each of its directions.</Term>
-
-A single row of four numbers has shape `(4,)`, a tuple with one entry. A table of 4 rows and 3 columns has shape `(4, 3)`. The type of the items is the **dtype**, short for data type: whole numbers, decimals or True and False.
-
-<Walk n={1} src="python-numpy/each" caption="Subtracting 30 from an array. Every item gets the same treatment, with no loop written by you." steps={[
+<Walk n={2} src="python-numpy/each" caption="Subtracting 30 from an array, with no loop written by you." steps={[
   { say: 'The array has four readings.', alt: 'Four boxes holding 100, 90, 80 and 70.' },
   { say: 'readings_cm - 30 subtracts 30 from each one.', alt: 'An arrow with minus 30 under each box.' },
   { say: 'The result is a new array of the same shape. The old one is unchanged.', alt: 'A second row holds 70, 60, 50 and 40.' },
 ]} />
 
-<Run file="python-numpy/01_arrays.py" title="Arrays and their arithmetic" />
+<Term name="Shape">How many items an array has along each of its directions.</Term>
 
-NumPy prints arrays without commas. `1.` means the decimal number 1.0, and `float64` is the dtype for decimal numbers.
+Four numbers in a row have shape `(4,)`. A table of 4 rows and 3 columns has shape `(4, 3)`. The kind of number inside is called the **dtype**.
 
-Compare the two lines that say `* 2`. Multiplying a list by 2 repeats the list. Multiplying an array by 2 doubles each number. When a calculation gives strangely long results, check whether you still have a list.
+Two traps. A list times 2 repeats the list, while an array times 2 doubles each number. And an array made from whole numbers holds only whole numbers: store 7.9 and you get 7, with no warning. Write `10.0` if you mean decimals.
 
-The last line of output is a trap worth remembering. The array was made from whole numbers, so it can only hold whole numbers, and `7.9` lost its decimal part without any warning. If you mean decimals, write them: `np.array([10.0, 20.0, 30.0])`.
+<Run file="python-numpy/01_arrays.py" title="Arrays and their arithmetic" folded />
 
-You do not have to type every value. `np.zeros(5)` makes five zeros, ready to be filled with readings. `np.arange(0, 10, 2)` counts 0, 2, 4, 6, 8, stopping before 10 just as `range` does. `np.linspace(0, 1, 5)` gives five evenly spaced values that include both ends: 0, 0.25, 0.5, 0.75 and 1. The first is useful for storage, the other two for a row of time stamps.
-
-An array is created with a fixed number of items. There is an `np.append`, but it builds a whole new array every time, so collecting readings one by one is better done with a list, or with an array of the right size made at the start and filled by index.
-
-<Predict q="a = np.array([1, 2, 3]) and b = np.array([10, 20, 30]). What is a * b?">
-
-**[10, 40, 90].** Arithmetic between two arrays of the same shape pairs them item by item: 1 × 10, 2 × 20, 3 × 30. This is not matrix multiplication, a different rule for grids of numbers, which uses a different sign, `@`.
-
-</Predict>
-
-Why not simply write a loop? A loop in Python does each step with the full machinery of the language: find the next item, check its type, do the sum, store it. An array's items are all one type, packed together, so NumPy can hand the whole job to compiled code, which is code already translated into the processor's own instructions. This style, with no visible loop, is called **vectorised**.
-
-<Run file="python-numpy/05_speed.py" title="Loop against array" />
-
-The program times both ways on a million numbers. It prints a yes-or-no answer because the exact times differ from computer to computer. On a small robot computer that reads a camera, this difference decides whether the program keeps up.
-
-<Example k="1.1" title="Changing units" problem="An array holds wheel speeds in centimetres per second: 20, 25, 18. You need metres per second. What do you write, and what do you get?" steps={[{ do: 'Choose the operation', math: '1 m = 100 cm, so divide by 100' }, { do: 'Apply it to the whole array', math: 'speed_m_s = speed_cm_s / 100', why: 'No loop: the division reaches every item.' }, { do: 'Read the result', math: '0.20, 0.25, 0.18', why: 'Division gives decimals even from whole numbers.' }]} answer="speed_cm_s / 100, giving 0.2, 0.25 and 0.18 m/s." />
+Arrays are also fast, because one call hands the whole job to code already translated for the processor.
 
 <Turn id="python-numpy:t1" />
 
@@ -102,43 +77,27 @@ The program times both ways on a million numbers. It prints a yes-or-no answer b
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-An **index** picks one item, counting from zero, just as with a list. A **slice** picks a run of items: `a[1:4]` means from index 1 up to but not including 4, so three items. Leave out a number to mean "from the start" or "to the end". `a[-3:]` is the last three.
+An **index** picks one item, counting from zero. A **slice** picks a run of items: `a[1:4]` takes indexes 1, 2 and 3, and stops before 4.
 
-<Walk n={2} src="python-numpy/slice" caption="Slicing the eight readings. The numbers under the boxes are indexes." steps={[
+<Walk n={3} src="python-numpy/slice" caption="Slicing the eight readings. The numbers under the boxes are indexes." steps={[
   { say: 'a[1:4] takes indexes 1, 2 and 3. Index 4 is where it stops.', alt: 'Three boxes with indexes 1 to 3 are lit.' },
   { say: 'a[5:] starts at index 5 and runs to the end.', alt: 'The last three boxes are lit.' },
   { say: 'a[:2] starts at the beginning and takes two items.', alt: 'The first two boxes are lit.' },
 ]} />
 
-Position is not always what you care about. Often you want "all the readings that make sense". A comparison on an array gives an array of answers, one per item.
+Often you do not care about position. You want "every reading that makes sense".
 
 <Term name="Boolean mask">An array of True and False used to pick out the items marked True.</Term>
 
-`readings_cm > 0` is such a mask. Putting it in the square brackets keeps the items where it is True: `readings_cm[readings_cm > 0]`.
+`readings_cm > 0` is such a mask: one True or False per reading. Put it in square brackets to keep the True ones: `readings_cm[readings_cm > 0]`.
 
-<Figure n={3} src="python-numpy/mask" alt="Eight readings, a row of True and False under them with False below the zero, and the seven kept values." caption="The mask has one answer per reading. Only the True ones survive." />
+<Figure n={4} src="python-numpy/mask" alt="Eight readings, a row of True and False under them with False below the zero, and the seven kept values." caption="The mask has one answer per reading. Only the True ones survive." />
 
-<Run file="python-numpy/02_pick.py" title="Index, slice and mask" />
+<Run file="python-numpy/02_pick.py" title="Index, slice and mask" folded />
 
-The end of the program shows a difference that surprises people. A **slice is a view**: it looks at the same stored numbers as the original. Changing `recent[0]` changed `readings_cm` as well. A slice of a list would have been a copy. A mask selection is a copy. When you want a slice you can change safely, write `readings_cm[5:].copy()`.
+A slice looks into the same stored numbers, so changing the slice changes the original. A mask gives you a separate copy. To change a slice safely, add `.copy()`.
 
-<Predict q="readings = np.array([0, 40, 0, 35]). What is readings[readings > 0], and what is its shape?">
-
-**[40 35], with shape (2,).** Both zeros fail the test and are left out. The result is shorter than the original, so its positions no longer say when each reading was taken. If time matters, keep the mask or the indexes alongside.
-
-</Predict>
-
-Two tests are joined with `&` for "and" and `|` for "or", and each test needs its own brackets: `readings_cm[(readings_cm > 0) & (readings_cm < 40)]`. The words `and` and `or` from earlier work on single True or False values, not on arrays, and give an error here.
-
-<Example k="2.1" title="Readings that are close but real" problem="From 92, 81, 67, 55, 0, 34, 28, 26, keep the readings above 0 and below 30. What is left?" steps={[{ do: 'Test above 0', math: 'True for all except the 0' }, { do: 'Test below 30', math: 'True for 0, 28 and 26' }, { do: 'Keep where both are True', math: '28, 26', why: '& means both tests must pass.' }]} answer="28 and 26. The dropout passes the second test, which is why the first is needed." />
-
-What counts as impossible depends on the sensor. Its documentation says what it sends when it fails and what range it can measure. Some send zero, some a very large number and some a special value. Find out before writing the mask, and count how many readings you throw away: if it is most of them, the fault is in the wiring or the sensor, and no filter will fix that.
-
-A mask can also be counted. True counts as 1 and False as 0, so `(readings_cm == 0).sum()` is the number of dropouts, and `(readings_cm == 0).mean()` is the share of readings that were dropouts. That share is a useful health check to print in a log.
-
-Sometimes you must keep every position, so that each reading still lines up with its time. `np.where(test, a, b)` builds an array that takes from `a` where the test is True and from `b` where it is False. For example, `np.where(readings_cm > 0, readings_cm, np.nan)` replaces each dropout with `nan`, short for "not a number", a special decimal value that marks a gap. Take care afterwards: an ordinary `min` or `mean` of an array containing `nan` returns `nan`. The functions `np.nanmin` and `np.nanmean` skip the gaps.
-
-A mask on the left of an equals sign changes the chosen items: `speed[speed > 20] = 20` caps every speed at 20. NumPy also has `np.clip(speed, -20, 20)`, which returns a new array held between two limits.
+What counts as impossible depends on the sensor, so read its documentation. Before a reading moves a motor, check that it is possible. If too few good readings remain, stop the robot.
 
 <Turn id="python-numpy:t2" />
 
@@ -146,52 +105,41 @@ A mask on the left of an equals sign changes the chosen items: `speed[speed > 20
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A **reduction** turns many numbers into fewer: `min`, `max`, `sum` and `mean` (the sum divided by the count, also called the average). Written as `a.min()`, it gives one number from the whole array.
+To **reduce** an array is to boil many numbers down to fewer: `min`, `max`, `sum` and `mean` (the average).
 
-Real logs are often tables: one row per moment, one column per sensor. Then "the minimum" could mean three different things, and the word **axis** says which. Axis 0 runs down the rows and axis 1 runs across the columns. The axis you name is the one that gets squashed away.
+Logs are often tables, one row per moment and one column per sensor. The word **axis** says which way to boil. Axis 0 runs down the rows, axis 1 across the columns, and the one you name disappears.
 
-<Walk n={4} src="python-numpy/axis" caption="A table of 4 moments by 3 sensors, reduced three ways." steps={[
+<Walk n={5} src="python-numpy/axis" caption="A table of 4 moments by 3 sensors, reduced three ways." steps={[
   { say: 'No axis: one minimum for the whole table, 50.', alt: 'The whole table is lit and the result is 50.' },
   { say: 'axis=0 goes down each column: one minimum per sensor.', alt: 'Each column gives 50, 65 and 84.' },
   { say: 'axis=1 goes across each row: one minimum per moment.', alt: 'Each row gives 80, 70, 60 and 50.' },
 ]} />
 
-<Run file="python-numpy/03_axis.py" title="One table, several questions" />
+<Run file="python-numpy/03_axis.py" title="One table, several questions" folded />
 
-A table takes two indexes, row first: `table_cm[1, 2]` is row 1, column 2. A bare colon means "all of them", so `table_cm[:, 2]` is the whole of column 2.
-
-<Predict q="A table has shape (100, 8): 100 moments of 8 sensors. What is the shape of table.mean(axis=0)?">
-
-**(8,).** Axis 0, the 100 moments, is squashed away, leaving one mean for each of the 8 sensors. A quick check on the shape catches most mix-ups between rows and columns.
-
-</Predict>
-
-<Example k="3.1" title="Which sensor is the odd one?" problem="Three sensors look at the same wall. Their mean readings are 65, 80 and 87 cm. You expected them to agree. What could you compute next?" steps={[{ do: 'Take the middle value of the three', math: 'median = 80' }, { do: 'Subtract it from each mean', math: '-15, 0, 7', why: 'One line with an array: means - 80.' }, { do: 'Look for the largest difference', why: 'The first sensor differs most. Check where it points before trusting any of them.' }]} answer="The differences -15, 0 and 7 cm show which to check first. They do not prove which one is right." />
-
-Often you want to know *where* the smallest value is, not only what it is. `argmin` returns its index, so with one row of sensor readings `row.argmin()` tells you which sensor sees the closest thing, and a robot can steer away from that side. `argmax` does the same for the largest. If several items tie, you get the first.
-
-Reductions can follow a selection. `table_cm[-2:].mean(axis=0)` first takes the last two rows and then averages them, giving a smoothed value per sensor. Averaging a few recent readings quietens random noise, but it also makes the answer lag behind a wall that is coming closer, because older, larger distances are mixed in.
-
-Now you want to correct each sensor. The first sensor reads 2 cm too far and the second 1 cm too near. There are three corrections and a table of many rows. You do not need to copy the corrections onto each row yourself.
+Now correct each sensor: one reads 2 cm too far, another 1 cm too near. That is three corrections for a table of many rows.
 
 <Term name="Broadcasting">NumPy's rule for doing arithmetic on arrays of different shapes by repeating the smaller one.</Term>
 
-You have already used it: `readings_cm - 30` stretches the single number 30 to match the array. For two arrays, NumPy compares their shapes **from the right**. Each pair of sizes must be equal, or one of them must be 1. A missing size on the left counts as 1.
+NumPy compares the two shapes from the right. Each pair of sizes must be equal, or one must be 1.
 
-<Figure n={5} src="python-numpy/broadcast" alt="A table with 2 rows and 3 columns minus a row of 3 offsets; the row is shown repeated under itself in dashed outline." caption="The row of offsets is reused on each row of the table. No copy is really made in memory." />
+<Figure n={6} src="python-numpy/broadcast" alt="A table with 2 rows and 3 columns minus a row of 3 offsets; the row is shown repeated under itself in dashed outline." caption="The row of corrections is reused on each row of the table." />
 
-<Run file="python-numpy/04_broadcast.py" title="Correcting three sensors at once" />
+So `(2, 3)` with `(3,)` fits, and `(2, 3)` with `(2,)` does not. When a result has a surprising shape, print the shapes of both inputs.
 
-Shapes `(2, 3)` and `(3,)` fit, because the last sizes are both 3. Shapes `(2, 3)` and `(2,)` do not, because 3 and 2 are different and neither is 1. The program catches that error with `try` and `except`: the lines under `try` are attempted, and if a `ValueError` occurs, the `except` block runs instead of stopping the program.
-
-Broadcasting can also succeed when you did not mean it to. A column of shape `(4, 1)` minus a row of shape `(4,)` does not give four differences. It gives a 4 × 4 table. When a result has a surprising shape, print the shapes of both inputs.
+<Run file="python-numpy/04_broadcast.py" title="Correcting three sensors at once" folded />
 
 <Turn id="python-numpy:t3" />
 
 </Part>
 
-<Meet interview="“Why is NumPy faster than a Python loop, and what is broadcasting?” Say that items of one type are processed in compiled code, then that shapes are compared from the right and sizes of 1 are repeated." job="Before a sensor value moves a motor, check that it is possible: inside the sensor's range and not its failure value. If too few good readings remain, stop the robot. The minimum of an empty selection is an error, and a program that dies must not leave the motors running.">
+<TryIt online={[
+  { href: '#lab-py-mask', label: 'The readings lab above', what: 'get the true closest distance in two different ways.' },
+  { href: '/lessons/plotting-logs', label: 'Plotting and logs', what: 'next, draw a whole run and spot the dropouts by eye.' },
+]}>
 
-Camera images, joint angles and logs all arrive as arrays, so much of the rest of this course uses them.
+<h3>On your computer</h3>
 
-</Meet>
+Make an array of the eight readings 92, 81, 67, 55, 0, 34, 28 and 26. Print the minimum, then the minimum of the readings above zero.
+
+</TryIt>

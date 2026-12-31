@@ -75,3 +75,28 @@ for i, words in enumerate(["the image holds a copy of the file from build time",
         f.box(x, 30, 176, 60, head, value, "soft" if hot else "box")
     f.text(320, 130, words)
     f.save(f"{N}/stale-{i}")
+
+def robot(f, x, y):
+    """A two-wheeled robot seen from the side. x is its front and y the ground."""
+    f.rect(x - 70, y - 52, 70, 38, "soft"); f.circle(x - 54, y - 11, 11); f.circle(x - 16, y - 11, 11)
+    f.circle(x - 7, y - 40, 5, "fill-accent")
+
+
+def facing(f, gap, y, wall=560, note=""):
+    """The robot `gap` cm short of a wall, drawn at 4 units to the cm."""
+    x = wall - gap * 4
+    robot(f, x, y)
+    f.line(wall, y - 78, wall, y, "line"); f.text(wall + 30, y - 30, "wall", "dim")
+    f.line(20, y, 620, y, "axis")
+    if gap:
+        f.line(x, y - 40, wall, y - 40, "line dash"); f.text((x + wall) / 2, y - 48, f"{gap:g} cm", "t-accent")
+    if note:
+        f.text(320, y + 24, note, "dim")
+
+f = Fig(640, 190)
+f.rect(50, 50, 170, 90, "box"); f.path([(30, 152), (240, 152)], "line"); f.text(135, 176, "your laptop", "dim")
+robot(f, 540, 152); f.text(505, 176, "the robot", "dim")
+for x, y in [(90, 76), (462, 50)]:
+    f.rect(x, y, 90, 44, "soft", 4); f.text(x + 45, y + 27, "image")
+f.arrow(240, 90, 440, 76, "accent"); f.text(340, 66, "copy it across", "dim")
+f.save("containers/ship")

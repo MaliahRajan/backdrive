@@ -1,7 +1,9 @@
 import { html } from '../dom';
+import { at, scene } from '../scene';
 import { repo, type Action } from '../logic/tool-git';
 import { met, tasks } from '../goals/tool-git';
 import { missions, onAct } from '../missions';
+import { wallBot } from '../toolkit-robot';
 
 const GROUPS: [string, [Action, string][]][] = [
   ['Edit drive.py', [['set20', 'speed 20'], ['set35', 'speed 35'], ['set90', 'speed 90']]],
@@ -15,6 +17,20 @@ export default function mount(el: HTMLElement) {
     <div class="seg"><button type="button" data-a="clear">New repository</button></div>
     <div class="draw" id="tg-view"></div><p class="status" role="status" id="tg-status"></p>`);
   let history: Action[] = [], full = false;
+  const update = scene(el, $('#tg-view'));
+  let shown = 0;
+  /** The robot drives at the file's speed, looks twice a second and stops at 30 cm or less. */
+  const drive = (speed: number) => {
+    const looks = [{ t: 0, gap: 100 }];
+    while (looks.at(-1)!.gap > 30) looks.push({ t: looks.length / 2, gap: looks.at(-1)!.gap - speed / 2 });
+    const end = looks.at(-1)!;
+    update(end.t, (t) => {
+      const i = Math.min(looks.length - 2, Math.floor(t * 2));
+      const a = at(looks, i / 2), b = at(looks, (i + 1) / 2);
+      const gap = a.gap + (b.gap - a.gap) * Math.min(1, t * 2 - i);
+      return wallBot(gap, t < end.t ? `drive.py says ${speed} cm/s` : `${speed} cm/s: stopped at ${Math.round(end.gap)} cm`);
+    });
+  };
   const paint = () => {
     const r = repo(history);
     const gap = Math.min(80, 500 / Math.max(1, r.commits.length - 1));
@@ -25,6 +41,7 @@ export default function mount(el: HTMLElement) {
       ${r.commits.map((c) => `<circle class="${c.id === r.tips[r.head] ? 'soft' : 'box'}" cx="${at(c.id)[0]}" cy="${at(c.id)[1]}" r="11"/><text class="dim" x="${at(c.id)[0]}" y="${at(c.id)[1] + 28}" text-anchor="middle">${c.speed}</text>`).join('')}
       ${names.map(([name, id]) => `<text class="t-accent" x="${at(id)[0]}" y="${at(id)[1] - (name === 'try' && r.tips.main === id ? 32 : 18)}" text-anchor="middle">${name}${name === r.head ? ' *' : ''}</text>`).join('')}
       <text x="10" y="180">file: ${r.working}  |  staged: ${r.staged}  |  last commit: ${r.commits[r.tips[r.head]!]!.speed}</text></svg>`;
+    if (r.working !== shown) drive((shown = r.working));
     const out = $('#tg-status');
     out.textContent = full ? 'The drawing was full, so a new repository was started.' : r.note;
     out.className = `status ${/Conflict|refuses|gone|Nothing/.test(r.note) ? 'bad' : ''}`;

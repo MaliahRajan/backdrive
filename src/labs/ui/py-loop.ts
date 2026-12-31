@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { trace, type Loop, type Op } from '../logic/python-loop';
 import { met, tasks } from '../goals/py-loop';
 import { missions, onAct } from '../missions';
+import { picture, wallBot } from '../toolkit-robot';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('pyl-start', 'Starting gap (cm)', 20, 100, 5, 100)}${slider('pyl-move', 'Distance moved each trip (cm)', 5, 25, 1, 15)}
@@ -10,11 +11,13 @@ export default function mount(el: HTMLElement) {
     <div class="seg" role="group" aria-label="Run the program"><button type="button" id="pyl-step">Step</button><button type="button" id="pyl-run">Run to end</button><button type="button" id="pyl-reset">Start again</button></div>
     <p class="status" role="status" id="pyl-status"></p>`);
   let op: Op = '>', at = 0;
+  const show = picture($('#pyl-view'));
   const read = (): Loop => ({ start: Number($<HTMLInputElement>('#pyl-start').value), move: Number($<HTMLInputElement>('#pyl-move').value), op });
   const paint = () => {
     const s = read();
     const { steps, trips, runaway } = trace(s);
     const now = steps[at]!;
+    show(wallBot(now.gap, now.gap <= 0 ? 'it has hit the wall' : now.line === 4 ? 'motors off' : 'still in the program'));
     const lines = [`gap_cm = ${s.start}`, `move_cm = ${s.move}`, `while gap_cm ${s.op} 30:`, '    gap_cm = gap_cm - move_cm', 'print("motors off")'];
     $('#pyl-view').innerHTML = `<svg viewBox="0 0 540 170" role="img" aria-label="Line ${now.line + 1} has just run. gap_cm is ${now.gap}.">
       <rect class="soft" x="8" y="${8 + now.line * 30}" width="330" height="26" rx="5"/>

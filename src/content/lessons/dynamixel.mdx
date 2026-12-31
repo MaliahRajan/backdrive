@@ -2,23 +2,22 @@
 full: true
 title: "Smart"
 em: "servos"
-summary: "A smart servo is a motor you talk to in bytes. Build the packets, learn the control table, and make a first movement that cannot surprise you."
-minutes: 40
+summary: "A smart servo is a motor you talk to in bytes. Learn how a message is built, which numbers to write, and how to make a first move that cannot surprise you."
+minutes: 12
 repo: { name: "DynamixelSDK", url: "https://github.com/ROBOTIS-GIT/DynamixelSDK", license: "Apache-2.0" }
 parts:
-  - { title: "A motor with an address", goal: "Say what is inside a smart servo, how several share one cable, and whether one can hold your joint." }
-  - { title: "The packet", goal: "Build and check a Protocol 2.0 packet byte by byte." }
-  - { title: "The control table", goal: "Turn register addresses and raw numbers into real actions and real units." }
+  - { title: "A motor with a name", goal: "Say what is inside a smart servo and how several share one cable." }
+  - { title: "Messages and settings", goal: "Read the parts of a packet and write to the control table." }
   - { title: "The first movement", goal: "Move a joint slowly and weakly, and know what to do when it refuses." }
 remember:
-  - "A smart servo holds its own motor, gears, position sensor and controller. You send it numbers."
-  - "A packet is header, ID, length, instruction, parameters, CRC. Numbers go low byte first."
-  - "Torque off means no movement. Settings in EEPROM can only be changed with torque off."
-  - "Before the first move: set a slow speed, limit the output, and set the goal to where the joint already is."
+  - "A smart servo holds its own motor, gears, sensor and computer. You send it numbers."
+  - "Each servo on a cable needs its own ID."
+  - "No movement until torque is switched on."
+  - "Before the first move: set a slow speed, limit the drive, and set the goal to where the joint is."
 recap:
-  - { head: "Hardware", points: ["One data wire, many servos, unique IDs", "XL330-M288 at 5 V: 0.52 N·m stall, 103 rpm no load", "4096 ticks per turn"] }
-  - { head: "Protocol", points: ["FF FF FD 00 starts a packet", "Length = parameters + 3", "A 16-bit CRC ends it"] }
-  - { head: "X-series addresses", points: ["11 operating mode", "64 torque enable", "100 goal PWM, 112 profile velocity", "116 goal position, 132 present position"] }
+  - { head: "Hardware", points: ["One data wire, many servos", "4096 ticks per turn"] }
+  - { head: "Protocol", points: ["Header, ID, length, instruction, values, check", "Low byte first"] }
+  - { head: "Safety", points: ["Start slow and weak", "Torque off at the end"] }
 glossary:
   - { term: "Smart servo", def: "A motor, gearbox, position sensor and controller in one case, commanded with digital messages." }
   - { term: "Half duplex", def: "Both directions share one path, so only one side talks at a time." }
@@ -42,54 +41,37 @@ links:
   - { title: "CRC calculation (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/dxl/protocol/crc/", note: "The maker's table-based version of the check value." }
   - { title: "U2D2 adapter (ROBOTIS e-Manual)", url: "https://docs.robotis.com/docs/parts/interface/u2d2/", note: "Connectors, and the need for a separate power supply." }
   - { title: "Python code in DynamixelSDK", url: "https://github.com/ROBOTIS-GIT/DynamixelSDK/tree/main/python", note: "The library and example programs, including read_write.py." }
+style: 2
 ---
 
-You have a small arm: a 0.5 kg weight on a light rod, 0.2 m from the joint. You want to say "go to 30 degrees", have it go there, and ask afterwards where it really is. A plain motor cannot do any of that. It turns when you apply a voltage, and it tells you nothing.
+A teacher calls the register. Everyone hears every name, but only the one who is called answers. If two children have the same name, both shout at once.
 
-You could build the rest yourself: a gearbox, a position sensor, a driver circuit, a small computer running a control loop, and wires for all of it, once for every joint. Or you can buy a part that has those things inside one case and accepts messages. This lesson is about that part, using the DYNAMIXEL XL330-M288 from ROBOTIS as the worked case. Its manual is public, so every address and byte here can be checked against it.
+**Smart servos** on a robot work like that. We use one real model, the DYNAMIXEL XL330-M288 from ROBOTIS, whose manual is public. You do not need to own one. Nothing here has been run on real hardware by us.
 
-You do not need the servo. The programs build the same bytes and rehearse the movement in plain Python. Nothing in this lesson has been run on physical hardware by us, so treat every hardware step as untested until you have tried it yourself.
+<Term name="Smart servo">A motor, gearbox, position sensor and controller in one case, commanded with digital messages.</Term>
+
+<Lab id="dynamixel" title="Build and send a packet" note="The servo is pretend: it has ID 1, starts with torque off (its motor cannot push), and its horn (the small disc it turns) carries no load. Press Send packet." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A hobby servo, from the earlier lesson, takes a pulse on a wire that says which angle you want. The message goes one way. A **smart servo** takes digital messages, and it answers them.
+A hobby servo takes pulses and says nothing back. A smart servo takes messages and **answers**. Inside are a small motor, gears (288.4 turns of the motor for one of the horn), a sensor that knows the angle as soon as power arrives, and a tiny computer.
 
-<Term name="Smart servo">A motor, gearbox, position sensor and controller in one case. You send it numbers over a data wire, and it can send numbers back.</Term>
+It has three wires: ground, power and data. That one data wire carries messages both ways.
 
-Inside the XL330-M288 the manual lists a small motor, a gear train of 288.4 to 1, a magnetic position sensor that knows the angle as soon as power arrives, and a 32-bit microcontroller that runs the control loop. The whole thing weighs 18 g. Gears and sensors have lessons of their own, so here they are just parts in the box.
+<Term name="Half duplex">Both directions share one path, so only one side talks at a time.</Term>
 
-The connector has three pins: ground, power and data. That single data wire carries messages both ways.
+So many servos can share the cable, each with a number called its **ID**.
 
-<Term name="Half duplex">Both directions share one path, so only one side talks at a time. The others listen.</Term>
-
-Because the servos only listen until spoken to, several can hang on the same wire. Each one has a number, its **ID**, and each message says which ID it is for. You plug one servo into the next, which is often called a daisy chain.
-
-<Figure n={1} src="dynamixel/chain" alt="A computer connects to a USB adapter, then a data line runs through servo ID 1 to servo ID 2. A separate power supply feeds the cable that joins the servos." caption="One data wire shared by every servo, and power from a separate supply. The ID, not the position in the chain, picks who answers." />
-
-The adapter turns your computer's USB port into the half-duplex signal. ROBOTIS sells one called U2D2, and its manual is clear that it **does not power the servos**: you need a supply of the right voltage as well. The XL330 accepts 3.7 to 6 V, and 5 V is recommended. A 12 V supply meant for larger servos is far outside that range. The data signal is 3.3 V, and the manual says it tolerates 5 V logic.
-
-<Predict q="You buy two new servos and plug them into the same chain. You send 'where are you?' to ID 1. What comes back?">
-
-**Garbage, or nothing.** New servos all leave the factory as ID 1, so both answer at the same moment and their bytes collide on the single wire. Connect them one at a time first, and give each its own ID. Valid IDs are 0 to 252. The number 254 is the **broadcast** ID, which addresses every servo at once (for instructions such as write and ping; a plain read is not answered).
-
-</Predict>
-
-Step through one question on the shared wire.
-
-<Walk n={2} src="dynamixel/talk" caption="Every servo hears every message; only the one named should answer." steps={[
-  { say: "The computer asks for the position of ID 2. There is one data wire, so both servos hear it.", alt: "A message travelling along the data wire past servo ID 1 and servo ID 2." },
-  { say: "ID 1 sees that the number is not its own and stays silent.", alt: "Servo ID 1 not replying." },
-  { say: "ID 2 answers on the same wire, while everyone else listens.", alt: "An arrow from servo ID 2 back to the adapter." },
-  { say: "Had both kept the factory ID 1, both would answer a message to ID 1 together, and the bytes would be garbled.", alt: "Two servos both labelled ID 1 sending arrows back at once." },
+<Walk n={1} src="dynamixel/talk" caption="Every servo hears every message. Only the one named answers." steps={[
+  { say: "The computer asks ID 2 where it is. Both servos hear.", alt: "A message travelling along the data wire past servo ID 1 and servo ID 2." },
+  { say: "ID 1 sees another number and stays silent.", alt: "Servo ID 1 not replying." },
+  { say: "ID 2 answers.", alt: "An arrow from servo ID 2 back to the adapter." },
+  { say: "New servos all arrive as ID 1. Two of them answer together and the bytes are garbled, so set their IDs one at a time.", alt: "Two servos both labelled ID 1 sending arrows back at once." },
 ]} />
 
-How strong is it? At 5 V the manual gives a **stall torque** of 0.52 N·m and a **no-load speed** of 103 revolutions per minute (rpm). Stall torque is the push when the output is held still and the motor is giving everything, drawing 1.47 A. No-load speed is how fast it turns with nothing attached. You never get both at once.
+An adapter joins your computer's USB port to the cable. It **does not power the servos**. The XL330 needs its own supply of 3.7 to 6 V, with 5 V recommended. A 12 V supply meant for bigger servos is far too much.
 
-<Example k="1.1" title="Can one hold the arm?" problem="The arm has 0.5 kg at 0.2 m. Can an XL330-M288 at 5 V hold it level?" steps={[{ do: "Find the gravity torque on the level arm", math: "0.5 kg × 9.81 × 0.2 m = 0.981 N·m" }, { do: "Compare with stall torque", math: "0.981 / 0.52 = 1.9", why: "The load needs nearly twice the most the servo can do even for a moment." }, { do: "Find the longest rod that stall torque could hold", math: "0.52 / (0.5 × 9.81) = 0.106 m" }]} answer="No. Even at about 10 cm it would be at stall, so you would need a much shorter rod, a lighter weight or a stronger servo." />
-
-Holding near stall heats the motor, and the servo will eventually switch itself off to protect itself. So the movements on this page assume an unloaded horn, the small disc the servo turns. Matching a servo to a joint, with margin, is the job of the next lesson.
-
-Current matters for the supply too. One stalled XL330 draws 1.47 A, so six stalled together could ask for almost 9 A. A supply that sags can make servos reset in the middle of a move.
+How strong is it? Its **stall torque**, the most it pushes while held still, is 0.52 N·m (newton metres, a turning push). Holding a 0.5 kg weight 0.2 m out needs 0.981 N·m, so it cannot hold our course arm. That is why the moves here use an empty horn.
 
 <Turn id="dynamixel:t1" />
 
@@ -97,56 +79,60 @@ Current matters for the supply too. One stalled XL330 draws 1.47 A, so six stall
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The computer sends an **instruction packet**. The servo that is named sends back a **status packet**. The servo never starts a conversation.
+One complete message is a **packet**. The computer sends one, and the servo replies with one. The servo never speaks first.
 
-<Term name="Packet">One complete message: a start marker, who it is for, how long it is, what to do, and a check value at the end.</Term>
+<Term name="Packet">One complete message, with a start marker, a length and a check value.</Term>
 
-Protocol 2.0, the maker's current message format, lays an instruction out like this:
+A packet is a row of **bytes**, small numbers from 0 to 255, written here in hexadecimal (counting in sixteens, using 0 to 9 and A to F).
 
-| Field | Bytes | Meaning |
+<Figure n={2} src="dynamixel/packet" alt="Sixteen bytes of a write packet, grouped as header, ID, length, write instruction, address 116, the value 1024 and a check. A bracket shows that the length counts the last nine bytes." caption="Telling servo 1 to go to position 1024." />
+
+Reading from the left: a header that says "a packet starts here", the ID, how many bytes follow, what to do, where to write, what to write, and a check.
+
+The check is a number worked out from all the other bytes. If it does not match, the servo ignores the message.
+
+<Term name="CRC">A check value computed from the bytes, so damage on the wire is noticed.</Term>
+
+Numbers longer than one byte travel smallest part first.
+
+<Term name="Little-endian">The low byte of a number is sent first.</Term>
+
+What does "write" mean? The servo's memory has numbered places. Writing to a place changes what it does.
+
+<Term name="Control table">Numbered memory inside the servo. You read and write it to control the servo.</Term>
+
+| Address | Name | What it does |
 | --- | --- | --- |
-| Header | FF FF FD 00 | A packet starts here |
-| ID | 1 | Who it is for |
-| Length | 2 | How many bytes follow this field |
-| Instruction | 1 | Ping is 01, read is 02, write is 03 |
-| Parameters | any | Usually an address and a value |
-| CRC | 2 | Check value over everything before it |
+| 11 | Operating mode | 3 means "go to an angle" |
+| 64 | Torque enable | 0 off, 1 on |
+| 100 | Goal PWM | Limits how hard it drives |
+| 112 | Profile velocity | Speed limit for a move |
+| 116 | Goal position | Where to go |
+| 132 | Present position | Where it is |
 
-A **ping** asks "are you there?" and has no parameters. For servo 1 the whole packet is FF FF FD 00 01 03 00 01 19 4E. The length is 3 because it counts the instruction and the two CRC bytes. In general, length is the number of parameters plus 3.
+<Term name="Torque enable">The switch that lets the motor apply force.</Term>
 
-A write is longer. Its parameters are the address to write to, then the value.
+Addresses below 64 keep their values with the power off. They are called EEPROM, and are locked while torque is on.
 
-<Figure n={3} src="dynamixel/packet" alt="Sixteen bytes of a write packet, grouped as header, ID, length, write instruction, address 116, the four-byte value 1024, and CRC. A bracket shows that the length counts the last nine bytes." caption="The packet that tells servo 1 to go to tick 1024. The length field counts everything after itself." />
+<Term name="EEPROM">Memory that keeps its contents without power.</Term>
 
-<Predict q="The value 1024 is 00 00 04 00 as a 32-bit hexadecimal number. In what order do those four bytes appear in the packet?">
+<Walk n={3} src="dynamixel/lock" caption="Torque enable locks the settings below address 64." steps={[
+  { say: "Torque is off. Writing 1 to address 11 is accepted.", alt: "Operating mode changes to 1 while torque enable is 0; the reply is error 0." },
+  { say: "Switch torque on. Those settings are now locked.", alt: "Torque enable becomes 1 and the EEPROM box reads locked." },
+  { say: "Try to change the mode. The servo refuses with error 7.", alt: "A write to address 11 answered with error 7; mode still 1." },
+  { say: "Switch torque off first.", alt: "Torque enable back to 0 and EEPROM open." },
+  { say: "Now the write succeeds.", alt: "Operating mode changes to 3 with error 0." },
+]} />
 
-**Backwards from how you wrote them: 00 04 00 00.** The smallest part of the number is sent first. The same applies to the length, the address and the CRC.
+Positions are counted in **ticks**, 4096 to a turn, so 90 degrees is 1024 ticks.
 
-</Predict>
+<Term name="Tick">The smallest step of the position reading: 1/4096 of a turn on this servo.</Term>
 
-<Term name="Little-endian">The low byte of a number comes first. 3072 is 0C00 in hexadecimal and travels as 00 0C.</Term>
+<Run file="dynamixel/01_packet.py" title="Five instruction packets" folded />
 
-<Figure n={4} src="dynamixel/little-endian" alt="The number 3072 equals 12 times 256. Its four bytes are sent as 00, 0C, 00, 00, weighted by 1, 256, 65536 and 16777216." caption="Each later byte is worth 256 times the one before. Reading the four bytes in the wrong order turns 3072 into 786,432." />
+<Run file="dynamixel/02_status.py" title="Reading the replies" folded />
 
-The last two bytes are the **CRC**, short for cyclic redundancy check. The sender computes a 16-bit number from all the earlier bytes. The receiver computes it again, and if the two differ, something was damaged and the packet is not obeyed. A CRC catches accidents such as electrical noise. It is not a secret and gives no protection against someone sending bytes on purpose.
-
-<Term name="CRC">A check value worked out from the bytes of a message, so that the receiver can tell whether they arrived unchanged.</Term>
-
-The program below builds packets from nothing. Three of its lines (the ping, the goal of 512 and the read) match examples printed in the protocol manual byte for byte.
-
-<Run file="dynamixel/01_packet.py" title="Five instruction packets" />
-
-There is one trap. A parameter could happen to contain FF FF FD, which looks like the start of a new packet. So the sender adds an extra FD after any such run, and the receiver removes it again. This is called **byte stuffing**. The length counts the added byte, and the CRC is computed after adding it. The `stuff` function above does this, and the official SDK does it for you.
-
-A status packet has instruction number 55 and then an **error** byte before any data. Zero means the instruction was carried out. Otherwise the low seven bits give a number: 3 for a bad CRC, 4 for data out of range, 6 for a value outside a configured limit, 7 for an access that is not allowed. The top bit is an **alert**: the servo has a hardware problem to report.
-
-<Run file="dynamixel/02_status.py" title="Reading the replies" />
-
-<Example k="2.1" title="Decode a reply by hand" problem="After a position read you receive FF FF FD 00 01 08 00 55 00 A6 00 00 00 8C C0. Where is the joint?" steps={[{ do: "Skip the header and read the ID", math: "01", why: "Servo 1 is answering." }, { do: "Read the length", math: "08 00 = 8", why: "Instruction, error, four data bytes and two CRC bytes." }, { do: "Check the instruction and error", math: "55, 00: a status packet with no error" }, { do: "Join the data, low byte first", math: "A6 00 00 00 = 166" }, { do: "Convert ticks to degrees", math: "166 × 360 / 4096 = 14.6°" }]} answer="Servo 1 is at tick 166, about 14.6 degrees." />
-
-Now build packets yourself. The lab's pretend servo has ID 1 and starts with torque off.
-
-<Lab id="dynamixel" title="Build and send a packet" note="The bytes and CRCs follow Protocol 2.0. The servo is simulated: it answers instantly and its horn carries no load." />
+<Run file="dynamixel/03_units.py" title="Converting, and timing the bus" folded />
 
 <Turn id="dynamixel:t2" />
 
@@ -154,134 +140,55 @@ Now build packets yourself. The lab's pretend servo has ID 1 and starts with tor
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A servo has no special command for "move". It has memory with numbered locations, and writing to the right one changes what it does. Reading from others tells you what is happening.
+The first move is where things break, so make any mistake slow and weak.
 
-<Term name="Control table">Numbered memory inside the servo. Each entry has an address, a size in bytes and a meaning. Controlling the servo means reading and writing it.</Term>
+The speed limit matters most. Its factory value 0 means **no limit**, so the joint jumps at full speed.
 
-These are the entries you need, for the XL330. Other X-series models share many of them, but check your own model's page, because other families use different addresses.
+<Term name="Profile velocity">The speed limit the servo uses when it plans a move.</Term>
 
-| Address | Bytes | Name | What it does |
-| --- | --- | --- | --- |
-| 7 | 1 | ID | Factory value 1 |
-| 8 | 1 | Baud Rate | 1 means 57,600 bits per second, the factory value |
-| 11 | 1 | Operating Mode | 3, position control, is the factory value |
-| 48, 52 | 4 | Max and Min Position Limit | 4095 and 0 from the factory |
-| 64 | 1 | Torque Enable | 0 off, 1 on |
-| 70 | 1 | Hardware Error Status | Why the servo shut down |
-| 100 | 2 | Goal PWM | In position mode, limits the drive output |
-| 112 | 4 | Profile Velocity | Speed limit for a move; 0 means none |
-| 116 | 4 | Goal Position | Where to go |
-| 132 | 4 | Present Position | Where it is |
+1. Hold the servo firmly, take everything off the horn and keep fingers clear.
+2. **Ping** it ("are you there?").
+3. Check the mode is 3.
+4. Set a slow speed and a low drive limit (goal PWM 300, out of 885).
+5. Switch torque on, then read the position and write it as the goal.
+6. Move a small step and watch.
+7. Torque off, even if something failed. A loaded joint drops when torque goes off.
 
-The table is split in two. Addresses below 64 are **EEPROM**, memory that survives power off, used for settings such as the ID. Address 64 upward is **RAM**, which returns to its starting values at every power-on.
-
-<Term name="EEPROM">Memory that keeps its contents with the power off. On this servo it can only be written while torque is off.</Term>
-
-<Figure n={5} src="dynamixel/table" alt="The control table in two columns. EEPROM: ID at 7, baud rate at 8, operating mode at 11, position limits at 48 and 52. RAM: torque enable at 64, hardware error at 70, goal PWM at 100, profile velocity at 112, goal position at 116, present position at 132." caption="Settings on the left, live controls on the right. Turning torque on locks the whole left side." />
-
-<Predict q="Torque is on. You write a new operating mode to address 11. What happens?">
-
-The servo **refuses** and replies with an access error, number 7. Turning torque on locks the EEPROM area. Write 0 to address 64, change the mode, then switch torque on again. Note that changing the mode also resets the gains and profile settings, so set the mode first and the speed afterwards. It also puts goal PWM back to its maximum, so set that again too.
-
-</Predict>
-
-The figure runs those writes against the pretend servo used later in this lesson.
-
-<Walk n={6} src="dynamixel/lock" caption="Torque enable at address 64 locks the settings below it." steps={[
-  { say: "Torque is off, as at power-on. Writing 1 to address 11 selects velocity control, and the servo accepts it.", alt: "Operating mode changes to 1 while torque enable is 0; the reply is error 0." },
-  { say: "Write 1 to address 64. Torque is on and the EEPROM area is now locked.", alt: "Torque enable becomes 1 and the EEPROM box reads locked." },
-  { say: "Try to set position control again. The servo refuses with error 7, and the mode stays 1.", alt: "A write to address 11 answered with error 7, access; mode still 1." },
-  { say: "Turn torque off first.", alt: "Torque enable back to 0 and EEPROM open." },
-  { say: "The same write now succeeds: the mode is 3.", alt: "Operating mode changes to 3 with error 0." },
+<Walk n={4} src="dynamixel/first" caption="A first move of 30 degrees, on a pretend servo." steps={[
+  { say: "With torque off, set speed 33 (about 45 degrees per second) and PWM 300.", alt: "A joint at tick 1000 with torque off." },
+  { say: "Torque on, and make the goal where it already is, 1000.", alt: "Goal and present position both at 1000 with torque on." },
+  { say: "Write 1341. After 0.3 s it is at 1155.", alt: "Goal at 1341 and the joint part of the way there at 1155." },
+  { say: "It arrives after 0.7 s.", alt: "The joint at the goal, 1341." },
+  { say: "Torque off.", alt: "The joint at 1341 with torque off." },
 ]} />
 
-The **operating mode** decides which goal the servo follows. Position control (3) moves to an angle within one turn. Velocity control (1) spins at a speed, like a wheel. Extended position control (4) counts many turns. Other modes control current, position with a current limit, or drive voltage. This lesson stays in mode 3.
+<Run file="dynamixel/04_first_move.py" title="The first move, rehearsed" folded />
 
-The numbers are raw counts, so you must convert them. Position is measured in ticks.
+A servo that is overloaded or too hot **shuts itself down** and blinks. Find the cause at address 70, fix it, let it cool, then restart it. Writing torque on alone will not bring it back.
 
-<Term name="Tick">The smallest step of the position value. 4096 ticks make one turn, so one tick is about 0.088 degrees.</Term>
-
-<Figure n={7} src="dynamixel/ticks" alt="A front view of the horn: tick 0 at the bottom, 1024 on the right, 2048 at the top and 3072 on the left, increasing anticlockwise." caption="Seen from the front of the servo, the value increases anticlockwise in the normal drive mode." />
-
-Velocity uses its own unit: one count is 0.229 rpm. That is about 1.37 degrees per second.
-
-<Example k="3.1" title="Ask for 90 degrees at 45 degrees per second" problem="What should you write to addresses 116 and 112, and how long will a move from tick 0 take?" steps={[{ do: "Convert the angle to ticks", math: "90 / 360 × 4096 = 1024" }, { do: "Convert the speed to rpm", math: "45 / 6 = 7.5 rpm", why: "One rpm is 360 degrees in 60 seconds, which is 6 degrees per second." }, { do: "Convert rpm to counts", math: "7.5 / 0.229 = 32.75, so write 33" }, { do: "Estimate the time", math: "90 / 45 = 2 s", why: "An approximation: it ignores speeding up and slowing down." }]} answer="Write 33 to address 112 and 1024 to address 116. The move takes about 2 seconds." />
-
-<Run file="dynamixel/03_units.py" title="Converting, and timing the bus" />
-
-The second half of that output matters for a whole robot. Each byte takes ten bit times on the wire, and by default the servo waits 500 microseconds before answering. Reading six servos one after another at 57,600 bits per second takes about 33 ms, so a loop cannot run faster than about 30 times a second.
-
-<Figure n={8} src="dynamixel/bus-time" alt="Time to read servos one at a time rises in a straight line with their number. At 57,600 bits per second it reaches about 66 ms for twelve; at a million it stays under 10 ms." caption="A lower bound from bytes and the servo's default reply delay. Delays in the computer and USB adapter add to it." />
-
-A higher baud rate helps a lot. So do the **sync read** and **sync write** instructions, which address several servos in one packet. Learn single reads and writes first.
+| Symptom | Check first |
+| --- | --- |
+| No reply | Power, ID, speed setting of the line, cable |
+| Replies but no movement | Torque enable, mode, hardware error |
+| Worked, then went limp | Overload or a sagging supply |
 
 <Turn id="dynamixel:t3" />
 
 </Part>
 
-<Part n={4} {...frontmatter.parts[3]}>
+<TryIt online={[
+  { href: '#lab-dynamixel', label: 'The packet lab above', what: 'send a goal before switching torque on, and read what happens. Then send it to ID 2.' },
+  { href: 'https://docs.robotis.com/docs/dxl/protocol/protocol2/', label: 'The maker’s protocol manual', what: 'find the ping example and compare its bytes with the lab.' },
+]}>
 
-The first move on a real servo is where things break. The joint may be attached to something, a cable may cross its path, and you do not yet know which way "up" is. So arrange the settings so that a mistake is slow and weak.
+<h3>If you have a real one</h3>
 
-<Term name="Torque enable">The switch at address 64. With it off the motor applies no force and ordinary movement commands are not carried out.</Term>
+Label every servo with its ID. Never plug or unplug a servo cable with the power on, keep a switch within reach that cuts servo power, and leave the horn empty.
 
-<Predict q="Profile velocity is left at its factory value of 0. The joint is at tick 1000 and you write a goal of 3072. How does it move?">
+<details>
+<summary>The program, with the maker's Python library (not run on hardware)</summary>
 
-**As fast as it can.** Zero does not mean "do not move". The manual says 0 stands for unlimited profile velocity, so the goal becomes a sudden step, roughly half a turn at full speed.
-
-</Predict>
-
-<Term name="Profile velocity">A speed limit the servo applies when it plans the path to a new goal. Zero means no limit.</Term>
-
-<Figure n={9} src="dynamixel/profile" alt="Position against time for a move from 1000 to 2000 ticks. With no speed limit it arrives in under 0.2 seconds; at 45 degrees per second it is a gentle ramp lasting almost 2 seconds." caption="Simulated with no load and no acceleration time, so a real trace will have rounded corners." />
-
-A careful first move goes in this order:
-
-1. **Secure the servo** and take everything off the horn. Keep fingers clear.
-2. **Ping** it, to prove the ID, baud rate, wiring and power.
-3. **Check the operating mode** is position control.
-4. **Set a slow profile velocity** and a **low goal PWM**. PWM is the share of the supply voltage the motor is driven with, so lowering it limits how hard and fast the servo can push. The maximum is 885; we use 300.
-5. **Torque on**, then immediately **read the present position and write it as the goal**, so the servo is being asked to stay put.
-6. **Move a small step**, and watch the position until it arrives or a timeout expires.
-7. **Torque off** at the end, even if something failed. A `finally` block does that. Remember that a loaded joint will drop when torque goes off.
-
-The order in step 5 matters. In position mode, turning torque on resets the present position to a value within one turn, so a reading taken before may not match the one after.
-
-The program rehearses this against a pretend servo. It is a stand-in written for this page: it understands the packets and the few rules described above, and turns at exactly the speed limit. It is not a model of the motor.
-
-<Run file="dynamixel/04_first_move.py" title="The first move, rehearsed" />
-
-The last line shows a goal of 5000 being refused. The position limits at addresses 48 and 52 are a guard you can tighten. Set them, with torque off, to the range your joint can physically reach.
-
-The figure steps through that rehearsal.
-
-<Walk n={10} src="dynamixel/first" caption="A first move of 30 degrees: slow, weak, and starting from where the joint is." steps={[
-  { say: "Secure the servo and take everything off the horn. Ping it and check it is in position mode (3). Then, with torque off, set profile velocity 33 (about 45 degrees per second) and goal PWM 300.", alt: "A joint at tick 1000 with torque off." },
-  { say: "Torque on, then read the position, 1000, and write it as the goal. The joint is asked to stay where it is.", alt: "Goal and present position both at 1000 with torque on." },
-  { say: "Write the new goal, 1341. The joint travels at the limited speed; after 0.3 s it is at 1155.", alt: "Goal at 1341 and the joint part of the way there at 1155." },
-  { say: "It arrives after 0.7 s. A real program also gives up after a timeout.", alt: "The joint at the goal, 1341." },
-  { say: "Torque off, in a finally block so that it happens even after an error. A loaded joint will drop when torque goes off.", alt: "The joint at 1341 with torque off." },
-]} />
-
-What if the servo stops obeying? It can **shut itself down** after an overload, overheating, a bad input voltage or an electrical fault. Torque switches off and the LED blinks. Read Hardware Error Status at address 70 to find out why, fix the cause (after overheating, let it cool first; a loaded joint can drop), then send a **reboot** instruction or cycle the power. Writing 1 to torque enable alone will not recover it.
-
-A second guard is the **bus watchdog** at address 98, off by default. Once set, the servo stops if your program falls silent (write 0 to address 98 before it accepts goals again) for longer than the chosen time. That helps when a script crashes while a wheel is spinning.
-
-| Symptom | Check first |
-| --- | --- |
-| No reply at all | Power, ID, baud rate, cable, port name |
-| Replies, but no movement | Torque enable, operating mode, hardware error |
-| Data limit error on a goal | Position limits |
-| Access error on a setting | Torque is still on |
-| Worked, then went limp | Overload or voltage drop |
-
-<Turn id="dynamixel:t4" />
-
-</Part>
-
-<Meet interview="'The servo answers every ping but never moves. Walk me through it.' Say that the ping already proves power, wiring, ID and baud rate. Then check torque enable, the operating mode, the error byte of your writes, the position limits, the hardware error status, and whether the goal equals the present position." job="Label every servo with its ID as you set it. Never plug or unplug a servo cable with the power on, which the manual warns against, and keep a switch within reach that cuts servo power.">
-
-With the official SDK the framing is hidden: you read and write addresses. This is a shortened version of the sequence (the first read stands in for the ping, and a short wait for watching the move) for a real servo with ID 1 at the factory baud rate. **It has not been run on hardware.** Change the port name to yours, and leave the horn empty.
+Change the port name to yours. It assumes servo ID 1 at the factory line speed.
 
 ```python
 import time
@@ -320,6 +227,8 @@ finally:
     port.closePort()
 ```
 
-One detail for later: the SDK's read functions return unsigned numbers. A position can be negative in multi-turn use or with torque off, so subtract 4294967296 from any four-byte value of 2147483648 or more.
+</details>
 
-</Meet>
+</TryIt>
+
+<Meet interview="“The servo answers every ping but never moves. What do you check?” The ping proves power, wiring, ID and line speed. So check torque enable, the mode, the error byte of your writes, the position limits and the hardware error." job="Label every servo with its ID as you set it. Never plug or unplug a cable with the power on." />

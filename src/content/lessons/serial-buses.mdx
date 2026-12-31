@@ -141,7 +141,7 @@ The sensor in that lab is invented and sends one byte, in degrees.
 
 So to read a sensor you must still send something, often zeros. Chips also differ in how the clock behaves (four "modes"), so read the data sheet.
 
-| | UART | I²C | SPI |
+| Feature | UART | I²C | SPI |
 | --- | --- | --- | --- |
 | Wires besides ground | 2 | 2 | 3, plus 1 per chip |
 | How a device is picked | One at the other end | Address | Chip select |

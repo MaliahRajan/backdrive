@@ -39,7 +39,7 @@ const check = quizzes[lesson.id]!.check;
 const toc = [
   ...d.parts.map((p, i) => ({ id: `part-${i + 1}`, n: String(i + 1), title: p.title })),
   ...(d.style === 2 ? [{ id: 'try', n: '', title: 'Try it' }] : []),
-  { id: 'meet', n: '', title: "Where you'll meet it" },
+  ...(lesson.body?.includes('<Meet') ? [{ id: 'meet', n: '', title: "Where you'll meet it" }] : []),
   { id: 'check', n: '', title: 'Check yourself' },
   { id: 'remember', n: '', title: 'What to remember' },
   { id: 'recap', n: '', title: 'Recap and going further' },

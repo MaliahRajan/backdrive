@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="28.0" text-anchor="start">start: 10 cm to go</text>
+<line class="axis" x1="20.0" y1="86.0" x2="620.0" y2="86.0"/>
+<rect class="soft" x="70" y="48" width="50" height="22" rx="4"/>
+<line class="line" x1="120.0" y1="59.0" x2="140.0" y2="59.0"/>
+<path class="accent" d="M160.0 44.0 L140.0 44.0 L140.0 74.0 L160.0 74.0"/>
+<rect class="box" x="500" y="42" width="40" height="44" rx="3"/>
+<text class="dim" x="520.0" y="68.0" text-anchor="middle">box</text>
+<text x="20.0" y="120.0" text-anchor="start">5 cm to go: the demonstrator waits 6 steps</text>
+<line class="axis" x1="20.0" y1="178.0" x2="620.0" y2="178.0"/>
+<rect class="soft" x="240" y="140" width="50" height="22" rx="4"/>
+<line class="line" x1="290.0" y1="151.0" x2="310.0" y2="151.0"/>
+<path class="accent" d="M330.0 136.0 L310.0 136.0 L310.0 166.0 L330.0 166.0"/>
+<rect class="box" x="500" y="134" width="40" height="44" rx="3"/>
+<text class="dim" x="520.0" y="160.0" text-anchor="middle">box</text>
+<text x="20.0" y="212.0" text-anchor="start">then 5 cm more: at the box</text>
+<line class="axis" x1="20.0" y1="270.0" x2="620.0" y2="270.0"/>
+<rect class="soft" x="410" y="232" width="50" height="22" rx="4"/>
+<line class="line" x1="460.0" y1="243.0" x2="480.0" y2="243.0"/>
+<path class="accent" d="M500.0 228.0 L480.0 228.0 L480.0 258.0 L500.0 258.0"/>
+<rect class="box" x="500" y="226" width="40" height="44" rx="3"/>
+<text class="dim" x="520.0" y="252.0" text-anchor="middle">box</text>
+</svg>

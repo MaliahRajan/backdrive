@@ -112,3 +112,28 @@ for i in range(3):
           hot=((0, 1), (2,), (3,))[i])
     f.text(320, 108, "one tick of the recorder", "dim")
     f.save(f"{S}/row-{i + 1}")
+
+
+def limb(f, pts, cls="accent", width=9):
+    """A robot arm seen from the side or above: thick links with round joints."""
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        f.raw(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" style="stroke-width:{width}"/>')
+    for x, y in pts[:-1]:
+        f.circle(x, y, 8, "box")
+    f.circle(pts[-1][0], pts[-1][1], 7, "fill-ink")
+
+
+f = Fig(640, 300)
+f.line(20, 260, 620, 260, "line")
+for x in (130, 510):
+    f.rect(x - 28, 236, 56, 24, "soft", 5)
+limb(f, [(130, 236), (170, 150), (262, 204)])
+limb(f, [(510, 236), (550, 150), (610, 200)])
+f.rect(252, 240, 26, 20, "box", 3)
+f.rect(232, 40, 56, 32, "box", 6).circle(260, 72, 8, "fill-ink")
+f.line(260, 80, 190, 236, "line dash").line(260, 80, 330, 236, "line dash")
+f.text(300, 52, "camera: the picture", "", "start")
+f.text(130, 284, "follower: its angles are the state", "dim")
+f.text(510, 284, "leader: its angles are the action", "dim")
+f.text(265, 228, "box", "dim", "start")
+f.save(f"{S}/cell")

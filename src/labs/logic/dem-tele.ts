@@ -21,13 +21,15 @@ export function follow({ elbow, add, delayMs, speed }: Setup) {
   const late = Math.round(delayMs / 20);
   const q: [number, number] = [START[0], START[1]];
   const path: P[] = [hand(q)];
+  const angles: [number, number][] = [[q[0], q[1]]];
   let gap = 0;
   for (let i = 1; i <= 150; i++) {
     const old = leader((i - late) * dt);
     const goal = [old[0], elbow * old[1] + add + OFFSET];
     for (const j of [0, 1] as const) q[j] += Math.min(Math.max(goal[j]! - q[j], -speed * dt), speed * dt);
     path.push(hand(q));
+    angles.push([q[0], q[1]]);
     gap = Math.max(gap, length(sub(hand(q), hand(leader(i * dt)))));
   }
-  return { miss: length(sub(hand(q), hand(END))), gap, path, q };
+  return { miss: length(sub(hand(q), hand(END))), gap, path, q, angles };
 }

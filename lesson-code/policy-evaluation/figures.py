@@ -74,3 +74,24 @@ f = Fig(640, 130)
 chain(f, 24, [("write the rules", "what counts"), ("fix the starts", "mark them"), ("run, mixed", "blind if you can"), ("report", "counts, failures")])
 f.text(320, 112, "settle the rules, the starts and the order before the first trial", "dim")
 f.save(f"{S}/protocol")
+
+
+def limb(f, pts, cls="accent", width=9):
+    """A robot arm seen from the side or above: thick links with round joints."""
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        f.raw(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" style="stroke-width:{width}"/>')
+    for x, y in pts[:-1]:
+        f.circle(x, y, 8, "box")
+    f.circle(pts[-1][0], pts[-1][1], 7, "fill-ink")
+
+
+f = Fig(640, 250)
+for i, (title, verdict, bx, by) in enumerate([("in the bin", "success", 130, 170), ("on the rim", "? decide before testing", 108, 128), ("beside the bin", "failure", 62, 184)]):
+    x = 10 + 210 * i
+    f.line(x, 200, x + 200, 200, "axis")
+    f.path([(x + 108, 138), (x + 112, 198), (x + 164, 198), (x + 168, 138)], "line")
+    limb(f, [(x + 30, 198), (x + 50, 70), (x + 128, 96)])
+    f.rect(x + bx - 10, by, 22, 22, "soft", 3)
+    f.text(x + 100, 222, title)
+    f.text(x + 100, 242, verdict, "dim")
+f.save(f"{S}/trial")

@@ -80,3 +80,36 @@ for i in range(3):
     if i == 2:
         f.text(345, 290, "the average goes straight on", "t-accent", "start")
     f.save(f"{S}/two-ways-{i + 1}")
+
+
+def limb(f, pts, cls="accent", width=9):
+    """A robot arm seen from the side or above: thick links with round joints."""
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        f.raw(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" style="stroke-width:{width}"/>')
+    for x, y in pts[:-1]:
+        f.circle(x, y, 8, "box")
+    f.circle(pts[-1][0], pts[-1][1], 7, "fill-ink")
+
+
+from _arm import L1, expert
+
+box = np.array([24.0, 8.0])
+q = START.copy()
+poses = [q]
+for _ in range(30):
+    q = q + expert(q, box)
+    poses.append(q)
+X = lambda cm: 170 + 9 * cm
+Y = lambda cm: 280 - 9 * cm
+f = Fig(640, 320)
+f.line(40, 280, 600, 280, "axis")
+f.rect(X(box[0]) - 11, Y(box[1]) - 11, 22, 22, "soft", 3)
+for step, cls, width in [(0, "line dash", 3), (5, "line dash", 3), (30, "accent", 9)]:
+    a = np.radians(poses[step][0])
+    b = a + np.radians(poses[step][1])
+    elbow = (X(L1 * np.cos(a)), Y(L1 * np.sin(a)))
+    tip = tuple(hand(poses[step]))
+    limb(f, [(X(0), Y(0)), elbow, (X(tip[0]), Y(tip[1]))], cls, width)
+    f.text(X(tip[0]) + 12, Y(tip[1]) - 6, f"step {step}", "dim", "start")
+f.text(X(box[0]) + 18, Y(box[1]) + 18, "box", "", "start")
+f.save(f"{S}/reach")

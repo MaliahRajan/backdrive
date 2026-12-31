@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="30.0" y1="240.0" x2="610.0" y2="240.0"/>
+<rect class="box" x="107.0" y="204" width="36" height="36" rx="4"/>
+<text x="125.0" y="262.0" text-anchor="middle">red block</text>
+<text class="dim" x="125.0" y="282.0" text-anchor="middle">-15 cm</text>
+<rect class="box" x="237.0" y="204" width="36" height="36" rx="4"/>
+<text x="255.0" y="262.0" text-anchor="middle">green block</text>
+<text class="dim" x="255.0" y="282.0" text-anchor="middle">-5 cm</text>
+<rect class="box" x="529.5" y="204" width="36" height="36" rx="4"/>
+<text x="547.5" y="262.0" text-anchor="middle">blue block</text>
+<text class="dim" x="547.5" y="282.0" text-anchor="middle">17.5 cm</text>
+<rect class="soft" x="292" y="214" width="56" height="26" rx="5"/>
+<line class="accent" x1="320.0" y1="214.0" x2="300.0" y2="120.0" style="stroke-width:9"/>
+<line class="accent" x1="300.0" y1="120.0" x2="255.0" y2="178.0" style="stroke-width:9"/>
+<circle class="box" cx="320.0" cy="214.0" r="8"/>
+<circle class="box" cx="300.0" cy="120.0" r="8"/>
+<circle class="fill-ink" cx="255.0" cy="178.0" r="7"/>
+<rect class="box" x="360" y="30" width="250" height="44" rx="12"/>
+<text x="485.0" y="57.0" text-anchor="middle">“reach for the green block”</text>
+</svg>

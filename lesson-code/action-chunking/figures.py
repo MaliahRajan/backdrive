@@ -93,3 +93,16 @@ for i in range(3):
           hot=((0,), (1,), (2, 3))[i])
     f.text(320, 108, "ACT when it is running (the training-only encoder is left out)", "dim")
     f.save(f"{S}/act-{i + 1}")
+
+
+f = Fig(640, 300)
+for y, d, name in [(20, 10, "start: 10 cm to go"), (112, 5, "5 cm to go: the demonstrator waits 6 steps"), (204, 0, "then 5 cm more: at the box")]:
+    f.text(20, y + 8, name, "", "start")
+    f.line(20, y + 66, 620, y + 66, "axis")
+    x = 500 - 34 * d
+    f.rect(x - 90, y + 28, 50, 22, "soft", 4)
+    f.line(x - 40, y + 39, x - 20, y + 39, "line")
+    f.path([(x, y + 24), (x - 20, y + 24), (x - 20, y + 54), (x, y + 54)], "accent")
+    f.rect(500, y + 22, 40, 44, "box", 3)
+    f.text(520, y + 48, "box", "dim")
+f.save(f"{S}/hand")

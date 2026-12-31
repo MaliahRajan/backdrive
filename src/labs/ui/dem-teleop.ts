@@ -1,7 +1,9 @@
 import { html, onSeg, seg } from '../dom';
-import { END, follow, hand, leader, type Setup } from '../logic/dem-tele';
+import { forward } from '../logic/arm';
+import { END, START, follow, hand, leader, type Setup } from '../logic/dem-tele';
 import { met, tasks } from '../goals/dem-teleop';
 import { missions } from '../missions';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('dt-elbow', 'Follower elbow counts', [['1', 'the same way'], ['-1', 'backwards']], '1')}
@@ -14,7 +16,25 @@ export default function mount(el: HTMLElement) {
   const X = (v: number) => 200 + v * 6, Y = (v: number) => 260 - v * 6;
   const d = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join('');
   const target = hand(END);
+  const show = scene(el, $('#dt-view'));
+  /** The leader arm (dashed) and the follower arm (solid) at time t, from the same numbers as the chart. */
+  const arms = (t: number, angles: [number, number][] | null) => {
+    const x = (cm: number) => (100 + cm * 4).toFixed(1), y = (cm: number) => (158 - cm * 4).toFixed(1);
+    const links = (q: readonly [number, number], cls: string, width: number) => {
+      const { elbow, hand: h } = forward(q[0], q[1]);
+      return `<path class="${cls}" d="M${x(0)} ${y(0)}L${x(elbow.x)} ${y(elbow.y)}L${x(h.x)} ${y(h.y)}" style="stroke-width:${width}"/>
+        <circle class="box" cx="${x(elbow.x)}" cy="${y(elbow.y)}" r="4"/><circle class="box" cx="${x(h.x)}" cy="${y(h.y)}" r="4"/>`;
+    };
+    const q = angles ? angles[Math.min(angles.length - 1, Math.round(t / 0.02))]! : START;
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="The leader arm, dashed, and the follower arm, solid, seen from the side with the box">
+      <line class="axis" x1="20" x2="300" y1="168" y2="168"/><rect class="soft" x="84" y="160" width="32" height="8" rx="2"/>
+      <rect class="box" x="${Number(x(target.x)) - 7}" y="${Number(y(target.y)) - 7}" width="14" height="14"/>
+      ${links(q, 'accent', 8)}${links(leader(t), 'line dash', 2)}<circle class="fill-ink" cx="${x(0)}" cy="${y(0)}" r="5"/>
+      <text class="dim" x="314" y="16" text-anchor="end">dashed: leader</text><text class="dim" x="314" y="30" text-anchor="end">${angles ? 'solid: follower' : 'solid: follower, waiting'}</text></svg>`;
+  };
   const paint = (ran: boolean) => {
+    const angles = ran ? follow(s).angles : null;
+    show(3, (t) => arms(t, angles));
     const path = ran ? follow(s).path : [];
     const lead = Array.from({ length: 101 }, (_, i) => hand(leader(i / 50)));
     $('#dt-view').innerHTML = `<svg viewBox="0 0 560 280" role="img" aria-label="Paths of the leader hand and the follower hand, seen from the side">

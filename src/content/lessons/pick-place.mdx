@@ -2,20 +2,20 @@
 full: true
 title: "Pick and"
 em: "place"
-summary: "Approach, close, lift, carry and set down, and after each step ask whether it really happened."
-minutes: 45
+summary: "Above, down, close, lift, carry, set down, and after each step ask whether it really happened."
+minutes: 9
 parts:
-  - { title: "The stops along the way", goal: "Plan a pick and place as a list of poses, and turn each into joint angles." }
+  - { title: "The stops along the way", goal: "Plan a pick and place as a list of positions for the arm." }
   - { title: "Check every step", goal: "Add a test after each step that can fail, and a safe state to go to." }
-  - { title: "Room for error", goal: "Work out how much position error and how much acceleration a pick can stand." }
+  - { title: "Room for error", goal: "Work out how much position error and speed a pick can stand." }
 remember:
-  - "Come from above: go to a point over the object, then move straight down."
-  - "Equal steps of the joints do not move the hand in a straight line."
-  - "A command being sent is not the same as the thing having happened, so check."
-  - "Jaw opening, camera error and speed limit each other."
+  - "Go to a point above the object, then move straight down."
+  - "A command being sent is not the same as the thing happening."
+  - "The gap beside each finger absorbs the robot's error."
+  - "Lower until contact, then open."
 recap:
   - { head: "Sequence", points: ["Approach, descend, close", "Lift, carry", "Lower, open, retreat"] }
-  - { head: "Checks", points: ["Jaw width after closing", "Still holding after lifting", "Any failure goes to FAULT"] }
+  - { head: "Checks", points: ["Jaw width after closing", "Again after lifting", "A failure goes to FAULT"] }
   - { head: "Margins", points: ["Clearance = (opening − width) / 2", "Faster needs more squeeze", "Lower, never drop"] }
 glossary:
   - { term: "Pick and place", def: "Taking an object from one place and setting it down in another." }
@@ -30,13 +30,14 @@ links:
   - { title: "MoveIt: pick and place with MoveIt Task Constructor", url: "https://moveit.picknik.ai/main/doc/tutorials/pick_and_place_with_moveit_task_constructor/pick_and_place_with_moveit_task_constructor.html", note: "A motion planning library builds the same task from stages. Not run for this lesson." }
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Background on trajectories and on grasping and manipulation." }
   - { title: "MuJoCo: computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "How the simulator used here treats contact and friction." }
+style: 2
 ---
 
-Your arm can reach a point, your gripper can hold the box, and you know where to put the fingers. The job now is to move the box from one side of the table into a tray on the other.
+Moving a full mug from the counter into a high cupboard is easy. Still, you do not sweep your hand in sideways through the other mugs. You come from above, you feel that you have the handle, and you do not let go until you feel the shelf.
 
-It sounds like four lines of code. Run it, and then find the ways it goes wrong without telling anyone.
+A robot must be told each of those habits. Run a cycle and see what happens without them.
 
-<Lab id="grp-cycle" title="Try it first: run the cycle" note="A simplified model: a box with a neighbour beside it, two fingers and a list of states. It assumes that with checks on the arm also feels a collision on the way down. No real arm or sensor is involved." />
+<Lab id="grp-cycle" title="Try it first: run the cycle" note="A simplified model: a box with a neighbour beside it, two fingers and a list of steps. It assumes that with checks on the arm also feels a collision on the way down. No real arm or sensor is involved." />
 
 The most dangerous result is not a crash. It is "done", when nothing was done.
 
@@ -46,38 +47,30 @@ Moving an object from one place to another with a robot is called **pick and pla
 
 <Term name="Pick and place">Taking an object from one place and setting it down in another.</Term>
 
-You cannot send the arm straight to the box. A diagonal route would sweep the open fingers into it. So the gripper first goes to a point directly above the box, and then moves straight down. That point is the **approach pose**. Leaving is the same: straight up first, then sideways.
+A **pose** is where the hand is and which way it faces. A diagonal dive at the box would sweep the open fingers into it. So the gripper first goes to a pose right above it, the **approach pose**, then moves straight down. It leaves the same way.
 
 <Term name="Approach pose">A pose a short way off from the grasp, from which the gripper moves straight in.</Term>
 
-<Walk n={1} src="pick-place/stops" caption="The two-link arm, with a wrist that keeps the jaws pointing down, moving a box from 22 cm to 12 cm from the shoulder." steps={[
+<Walk n={1} src="pick-place/stops" caption="An arm with a wrist that keeps the two fingers (the jaws) pointing down, moving a box nearer its shoulder." steps={[
   { say: 'Approach: stop above the box with the jaws open.', alt: 'The arm with open jaws above a box.' },
   { say: 'Descend straight down until the jaws are round the box.', alt: 'The open jaws round the box.' },
   { say: 'Close, and check what the jaws met.', alt: 'The jaws closed on the box.' },
   { say: 'Lift, and check that the box came too.', alt: 'The box held above the table.' },
-  { say: 'Carry it over to the tray.', alt: 'The arm moved towards the shoulder with the box.' },
-  { say: 'Lower until it rests, open, and go straight up.', alt: 'The box set down.' },
+  { say: 'Carry it across.', alt: 'The arm moved towards the shoulder with the box.' },
+  { say: 'Lower until it rests, open, and go straight up.', alt: 'The box on the table with the open jaws above it.' },
 ]} />
 
-The arm is the two-link arm from the lesson on inverse kinematics, with link lengths of 20 cm and 15 cm, standing on the table. Two links can place a point but cannot choose which way the gripper faces, so we add a small third joint, a wrist, that keeps the jaws pointing down. The **grasp point**, midway between the fingertips, then hangs 8 cm below the wrist. To put the grasp point at (x, y), solve the two-link arm for (x, y + 0.08), and set the wrist angle to make the three angles add up to −90 degrees.
+The arm's motors turn angles, so each pose must be turned into joint angles. That is [inverse kinematics](/lessons/inverse-geometry). Keep the elbow bent the same way throughout, or the arm swings through the space between.
 
-<Figure n={2} src="pick-place/curve" alt="The path of the grasp point between two stops bulges a few millimetres to one side of the straight vertical line." caption="Changing both joints at a steady share gives a curved path." />
+<Predict q="The arm goes from above the box down to it by changing each joint angle in equal steps. Does the hand move in a straight vertical line?">
 
-<Predict q="The arm goes from above the box to the box by changing each joint angle in equal steps. Does the grasp point move in a straight vertical line?">
-
-**No.** In this move it swings about 4.5 mm outwards halfway down and comes back. Sine and cosine are curved, so equal steps of the angles are not equal steps of the hand. To move straight, plan several points along the line and solve each one.
+**No.** In this move it swings about 4.5 mm outwards halfway down. To go straight, plan several points along the line and solve each one.
 
 </Predict>
 
-Save each program on this page to a file and type `python` followed by the file name. The first two need no extra packages.
+<Figure n={2} src="pick-place/curve" alt="The path of the hand between two stops bulges a few millimetres to one side of the straight vertical line." caption="Equal joint steps give a curved path. The sideways scale is stretched." />
 
-<Run file="pick-place/01_waypoints.py" title="Joint angles for each stop" />
-
-The inverse kinematics here uses the elbow-up solution throughout. Switching elbow between two stops would swing the whole arm through the space between them, possibly through the table or the box.
-
-<Example k="1.1" title="Pose above the tray" problem="The tray is 12 cm from the shoulder along the table. The grasp point should be 10 cm up. Where must the wrist go, and is it in reach?" steps={[{ do: 'Add the hang', math: 'wrist = (0.12, 0.10 + 0.08) = (0.12, 0.18)' }, { do: 'Distance from the shoulder', math: '√(0.12² + 0.18²) = 0.216 m' }, { do: 'Compare with the reach', math: '0.05 < 0.216 < 0.35' }]} answer="Yes. The wrist target is (0.12, 0.18)." />
-
-On a larger robot, planning libraries do this work. MoveIt, in ROS 2, has a tool called the Task Constructor whose tutorial builds a pick and place from stages with names such as approach object and lift object, and checks the planned motion against obstacles. It was not run for this lesson.
+<Run file="pick-place/01_waypoints.py" title="Joint angles for each stop" folded />
 
 <Turn id="pick-place:t1" />
 
@@ -85,45 +78,37 @@ On a larger robot, planning libraries do this work. MoveIt, in ROS 2, has a tool
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A program that says "close the gripper" has not held anything. It has asked. The box may be missing, the fingers may have caught a cable, or the box may slide out on the way up. So each step that can fail is followed by a **grasp check**.
+A program that says "close the gripper" has not held anything. It has only asked. The box may be missing, or slip out on the way up. So each risky step is followed by a **grasp check**.
 
 <Term name="Grasp check">A test after closing or lifting that asks whether the object really is in the gripper.</Term>
 
 The cheapest check uses something many grippers already report: how far apart the jaws are.
 
-<Walk n={3} src="pick-place/width" caption="One number from the gripper, read after closing." steps={[
+<Walk n={3} src="pick-place/width" caption="One number from the gripper." steps={[
   { say: 'Before closing, the jaws are 60 mm apart.', alt: 'Open jaws with nothing between.' },
   { say: 'They stop at 40 mm, the width of the box. Something is there.', alt: 'Jaws stopped against a box.' },
   { say: 'They close fully. There is nothing between them.', alt: 'Jaws touching each other.' },
   { say: 'They stop much wider than expected. Something else is there.', alt: 'Jaws stopped on a wider object.' },
 ]} />
 
-<Predict q="The width check reads 40 mm after closing. The arm lifts. Can you now be sure the box is in the gripper?">
+<Predict q="The jaws read 40 mm after closing. The arm lifts. Is the box surely in the gripper?">
 
-**No.** The box may have slipped out during the lift, or the fingers may be stuck at 40 mm. Read the width again after lifting. A camera looking at the empty spot, or the extra load on the joints, gives a second opinion.
+**No.** It may have slipped out, or the fingers may be stuck at 40 mm. Read the width again after lifting. A camera looking at the empty spot gives a second opinion.
 
 </Predict>
 
-The sequence is a state machine, from the lesson on state machines. Each state does one thing, waits for it to finish, checks, and chooses the next state. A failed check leads to a `FAULT` state in which the arm stops and holds still. Every wait also needs a timeout, or a jaw that never arrives will freeze the program for ever.
+The steps form a **state machine**: the program is always in one named state, finishes it, checks, and picks the next. A failed check leads to `FAULT`, where the arm stops and holds still. Every wait needs a **timeout**, a limit on how long it waits.
 
-<Walk n={4} src="pick-place/states" caption="The main states of the cycle only, with the checks marked. CARRY, OPEN and RETREAT are left out." steps={[
+<Walk n={4} src="pick-place/states" caption="The main states, with CARRY, OPEN and RETREAT left out." steps={[
   { say: 'Each state makes one move and finishes before the next begins.', alt: 'Six main states in a row, the first two lit.' },
   { say: 'After closing comes the width check.', alt: 'The close state lit.' },
   { say: 'After lifting comes a second check.', alt: 'The lift state lit.' },
   { say: 'Either check can send the machine to FAULT.', alt: 'Arrows from the close and lift states to a fault box.' },
 ]} />
 
-<Run file="pick-place/02_machine.py" title="The cycle with injected faults" />
+After a failure the robot must not carry an empty gripper to the tray, or open its jaws while a half-held object hangs over something fragile. Stopping and calling a person is the safe default.
 
-The faults are put in on purpose. Testing that a robot notices a missing box is as important as testing that it moves one. Look at the last line: with checks off, the program reports success with an empty gripper, and whatever comes next in the factory believes it.
-
-<Example k="2.1" title="Choosing the width test" problem="The box is 40 mm wide. The gripper reports width to within 1 mm, and the box itself varies from 39 to 41 mm. Which readings should count as holding it?" steps={[{ do: 'Narrowest expected reading', math: '39 − 1 = 38 mm' }, { do: 'Widest expected reading', math: '41 + 1 = 42 mm' }]} answer="38 to 42 mm. Below that, treat it as a miss or a wrong object; above it, as a jam or a wrong object." />
-
-Where should the checks come from? The best ones are independent of the command. Jaw width is measured by the gripper, motor current tells how hard it is working, and a camera sees the table. If two of them disagree, for instance the width says 40 mm and the camera still sees the box in its old place, believe neither and go to FAULT.
-
-It also matters what the robot does **not** do after a failure. It should not carry on to the tray with an empty gripper, and it should not open its jaws to start again while a half-held object hangs over something fragile.
-
-What should FAULT do next? Stopping and calling a person is the safe default. Trying again is reasonable for a simple miss, a limited number of times.
+<Run file="pick-place/02_machine.py" title="The cycle with faults put in on purpose" folded />
 
 <Turn id="pick-place:t2" />
 
@@ -131,53 +116,52 @@ What should FAULT do next? Stopping and calling a person is the safe default. Tr
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The robot never knows exactly where the box is. The camera is a little off and the arm sags. The margin that absorbs this is the gap between each open finger and the box:
-
-clearance = (opening − box width) / 2
+The robot never knows exactly where the box is. The camera is a little off and the arm sags. What absorbs this is the **clearance**, the gap between each open finger and the box. It is the opening minus the box width, halved.
 
 <Figure n={5} src="pick-place/clearance" alt="Jaws open to 60 millimetres around a 40 millimetre box, leaving 10 millimetres each side, with a neighbouring object 18 millimetres from the box." caption="Opening wider forgives more error, until a finger meets the neighbour." />
 
 <Predict q="The jaws open to 60 mm for a 40 mm box, and the camera is wrong by 12 mm. What happens on the way down?">
 
-**A finger lands on the box.** The clearance is (60 − 40) / 2 = 10 mm, less than the error. Width checks come too late to help here. Only if the arm also watches force or joint current on the way down, with a low limit, can it notice and stop. The program and the lab simply assume that with checks on it does.
+**A finger lands on the box.** The clearance is only 10 mm. The width check comes too late to help. The arm would have to feel the push on the way down and stop.
 
 </Predict>
 
-Opening wider helps with error and hurts in clutter, because each finger has thickness and needs room outside the box. Here the neighbour is 18 mm away and a finger is 5 mm thick.
+Speed is the other margin. Speeding up and stopping need more **squeeze**, the force of each jaw, as in [grippers](/lessons/grippers). You can watch this in MuJoCo, a physics simulator. In its model, 1.5 N per jaw leaves the box behind and 2 N carries it. These are invented values, not a test of a real gripper.
 
-<Example k="3.1" title="Which openings work?" problem="The camera may be wrong by up to 6 mm either way. The box is 40 mm, fingers are 5 mm thick and the neighbour is 18 mm from the box. Which openings are safe?" steps={[{ do: 'Clear the box', math: 'clearance ≥ 6, so opening ≥ 52 mm' }, { do: 'Clear the neighbour', math: 'clearance + 5 + 6 ≤ 18, so clearance ≤ 7' }, { do: 'Convert', math: 'opening ≤ 54 mm' }]} answer="Between 52 and 54 mm. If the error were 8 mm, no opening would work and you would need a better camera or a thinner finger." />
+<Run file="pick-place/03_lift.py" title="Lift the box with four different squeezes" folded />
 
-Speed is the other margin. From the lesson on grippers, two jaws hold the box if 2 μ N ≥ m (g + a). Starting and stopping the carry adds sideways acceleration; this lesson's model simply adds it to g, which errs on the safe side.
+<details>
+<summary>Installing the simulator</summary>
 
-<Figure n={6} src="pick-place/speed" alt="The least squeeze per jaw rising in a straight line with acceleration, crossing 2 newtons a little above 2 metres per second squared." caption="With 2 N of squeeze, a fast move drops the box." />
+The third program needs MuJoCo. Install it in a virtual environment, as in [Python with NumPy](/lessons/python-numpy), with `pip install mujoco`.
 
-You can watch this happen in a physics simulator. MuJoCo computes the contacts between shapes, so nothing tells it whether the box should slip. Install it in a virtual environment, as in the lesson on Python with NumPy, with `pip install mujoco`, then run the program. A later lesson explains how such a simulator works.
+</details>
 
-<Run file="pick-place/03_lift.py" title="Lift the box with four different squeezes" />
+Finally, set the box down. A fixed height is a gamble, so lower until something says it has touched, then open.
 
-The hand-worked limit for μ = 0.6 is about 1.64 N per jaw at rest and a little more while speeding up. The simulation agrees about which side of the limit each case falls: 1.5 N leaves the box behind and 2 N carries it. It is a model with invented values, not a test of a real gripper.
-
-Finally, set the object down. The robot does not know the exact height of the tray floor any better than it knows the box, so a fixed height is a gamble. Lower slowly until something says it has touched, such as a rise in force or joint current, then open.
-
-<Walk n={7} src="pick-place/down" caption="Setting the box down, and one way to get it wrong." steps={[
-  { say: 'Lower the box slowly. It has not reached the surface yet.', alt: 'A box held in jaws a little above a line.' },
-  { say: 'The force rises, which means the box is resting on something. Stop.', alt: 'The box on the line with an arrow marked contact.' },
-  { say: 'Open the jaws to the same width as before, and go straight up.', alt: 'Open jaws lifted above the box.' },
-  { say: 'If the jaws open before contact, the box falls the rest of the way.', alt: 'Open jaws around a box still above the line, with an arrow marked falls.' },
+<Walk n={6} src="pick-place/down" caption="Setting down, and one way to get it wrong." steps={[
+  { say: 'Lower slowly. The box has not reached the surface yet.', alt: 'A box held in jaws a little above a line.' },
+  { say: 'The force rises: the box is resting on something. Stop.', alt: 'The box on the line with an arrow marked contact.' },
+  { say: 'Open the jaws and go straight up.', alt: 'Open jaws lifted above the box.' },
+  { say: 'If the jaws open before contact, the box drops.', alt: 'Open jaws around a box still above the line, with an arrow marked falls.' },
 ]} />
 
-A touch has to be told apart from noise, which is the threshold problem from the lesson on force and touch sensing: too low and the arm stops in mid-air, too high and it presses hard before noticing. Add a lower limit on height too, so that a missed signal cannot drive the box into the table. Retreat straight up, because a sideways exit can catch a finger on the box and drag it away from where you set it.
+Also set a lowest allowed height, so a missed signal cannot drive the box into the table.
 
-Time is the last thing to budget. Slow moves are forgiving and cost cycle time. A sensible habit is to move quickly through free space and slowly near anything: the last few centimetres of the descent, the closing of the jaws and the set-down. Each of those is a place where a small error meets something solid.
-
-A first run on a real arm should be slow, with a low force limit, the space clear and a way to cut motor power within reach. Keep hands away from the fingers and from between the links, and remember that cutting power may let the arm or the object fall. This is general advice; it is not taken from a safety standard, and no hardware was tried.
+A first run on a real arm should be slow, with a low force limit, the space clear and a way to cut motor power within reach. Keep hands away from the fingers and from between the links, and remember that cutting power may let the arm or the object fall. This is general advice, not from a safety standard, and no hardware was tried.
 
 <Turn id="pick-place:t3" />
 
 </Part>
 
-<Meet interview="“Design a pick and place for one kind of part.” List the states, say which check follows each, say what happens when a check fails, then give the margins: camera error against jaw clearance, and acceleration against squeeze." job="Run each step on its own, started manually, before chaining them, at low speed, and log every state change with the jaw width. Keep fingers out of the gripper while it can move. Count the cycles that fail and why, because a sequence that works nine times may still fail on the tenth.">
+<TryIt online={[
+  { href: '#lab-grp-cycle', label: 'The lab above', what: 'turn the checks off and find a setting where the robot reports success wrongly.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'move a two-link arm to a point above an imagined box, then straight down.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/pick-place', label: 'The Python programs', what: 'the first two need only Python; the third needs MuJoCo.' },
+]}>
 
-This sequence is the backbone of most robot arms that handle things. What grows is the number of checks and the ways to recover.
+In the third program, change the friction number from 0.6 to 0.3 and find the least squeeze that still carries the box.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Design a pick and place for one kind of part.” List the states, say which check follows each and what happens when it fails, then give the margins: camera error against finger clearance, and acceleration against squeeze." job="Run each step on its own, started by hand, before chaining them, at low speed, and log every state change with the jaw width. Keep fingers out of the gripper while it can move. Count the cycles that fail and why: a sequence that works nine times may fail on the tenth." />

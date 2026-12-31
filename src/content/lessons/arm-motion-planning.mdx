@@ -2,21 +2,21 @@
 full: true
 title: "Motion planning"
 em: "for arms"
-summary: "Knowing where the hand should end up is not enough. Every link has to get there without hitting anything, so plan all the joints together."
-minutes: 45
+summary: "Both ends of a move can be clear while the middle hits something. So check every link, and plan all the joints together."
+minutes: 11
 parts:
-  - { title: "The whole arm has to fit", goal: "Check a joint-space move for collisions, with a check step you can defend." }
-  - { title: "Search the joint space", goal: "Plan round an obstacle with a random tree, then tidy and time the path." }
+  - { title: "The whole arm has to fit", goal: "Check a move for collisions, with a step size you can defend." }
+  - { title: "Search, tidy and time", goal: "Plan round an obstacle with a random tree, then shorten and time the path." }
   - { title: "MoveIt 2", goal: "Name the parts of MoveIt and say what each needs you to get right." }
 remember:
-  - "A goal for the hand can have several joint solutions, and their paths differ."
-  - "Every link must be checked, at poses close enough that nothing thin slips between them."
-  - "A planner returns a path; times that respect the joint limits are added afterwards."
+  - "Clear ends do not make a clear move."
+  - "Check every link, at poses close enough that nothing thin slips between."
+  - "A planner returns a path; times are added afterwards."
   - "A plan is only as good as the planning scene it was made in."
 recap:
-  - { head: "Checking", points: ["Pose by pose along the move", "Whole links, not just the hand", "Small enough step, with a margin"] }
-  - { head: "Planning", points: ["Goal from inverse kinematics", "Random tree in joint space", "Shortcut, then add timing"] }
-  - { head: "MoveIt", points: ["Planning scene", "OMPL planner", "Timing, then the controller"] }
+  - { head: "Checking", points: ["Pose by pose", "Whole links, not only the hand", "Small steps, with a margin"] }
+  - { head: "Planning", points: ["Random tree of joint angles", "Shortcut", "Add timing"] }
+  - { head: "MoveIt", points: ["Planning scene", "Planner", "Timing, then the controller"] }
 glossary:
   - { term: "Shortcutting", def: "Shortening a planned path by joining two of its poses directly wherever the direct move is clear." }
   - { term: "Time parameterisation", def: "Giving each point of a path a time, so that speed and acceleration limits are respected." }
@@ -31,31 +31,43 @@ links:
   - { title: "MoveIt: planning scene monitor", url: "https://moveit.picknik.ai/main/doc/concepts/planning_scene_monitor.html", note: "How the record of the world is kept up to date." }
   - { title: "MoveIt: OMPL planner", url: "https://moveit.picknik.ai/main/doc/examples/ompl_interface/ompl_interface_tutorial.html", note: "Planner settings, including how finely motions are checked." }
   - { title: "MoveIt: planning around objects", url: "https://moveit.picknik.ai/main/doc/tutorials/planning_around_objects/planning_around_objects.html", note: "The tutorial that the C++ fragment on this page is about. Not run for this lesson." }
+style: 2
 ---
 
-Your arm is resting near the table and you want the hand up and to the left, on the far side of a post. Inverse kinematics gives you the joint angles for the far end. So you send them to the motors, both joints turn steadily, and halfway there the forearm strikes the post.
+The salt is on the far side of a tall glass. Your hand knows where it wants to be. But reach straight for it and your forearm sends the glass flying.
 
-Both ends of the move were fine. The trouble was in between. Try it. The lab shows the arm on the left, and on the right every pose it could have, with the colliding ones hatched.
+An arm planner has to think about the forearm too. Below, the arm is on the left. On the right is every pair of angles it could take, with the colliding ones hatched.
 
 <Lab id="arm-plan" title="Try it first: get past the post" note="A flat two-link arm with links of 20 cm and 15 cm, a round post and a table. Collisions are calculated in your browser. No real arm is involved." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **pose** of this arm is two numbers, the shoulder and elbow angles. A move that changes both joints in equal shares is a straight line on the right-hand picture. That is what many controllers do if you give them only a goal. It is a straight line in [configuration space](/lessons/configuration-space), and, as the lesson on [pick and place](/lessons/pick-place) showed, usually a curve in the room.
+A **pose** of this arm is two numbers, the shoulder and elbow angles. Move both joints steadily from one pose to another and the move looks like this.
 
-<Walk n={1} src="arm-motion-planning/straight" caption="A straight move in joint space whose two ends are both clear." steps={[
+<Walk n={1} src="arm-motion-planning/straight" caption="A steady joint move whose two ends are both clear." steps={[
   { say: 'The start pose touches nothing.', alt: 'The arm reaching low to the right, with a post above.' },
-  { say: 'Part of the way there, the forearm passes through the post.', alt: 'The arm in orange with its hand end inside the post.' },
+  { say: 'Part of the way there, the forearm passes into the post.', alt: 'The arm with the end of its forearm inside the post, and the start pose dashed.' },
   { say: 'The goal pose is clear again. Checking only the ends would have missed the hit.', alt: 'The arm reaching up and to the left, clear of the post.' },
 ]} />
 
-The goal itself hides a choice. For most hand points a two-link arm has two solutions, one with the elbow bent each way, as in [inverse kinematics by geometry](/lessons/inverse-geometry). Here goal A is shoulder 82°, elbow 105°, and goal B is shoulder 166°, elbow −105°. The hand ends at the same place, and the routes there are quite different. With six joints there can be many solutions, and trying several is often the easiest way to find a short path.
+The goal hides a choice. For most points, a two-link arm can reach with the elbow bent either way, and the two routes there are quite different.
 
 <Figure n={2} src="arm-motion-planning/goals" alt="Two arm poses, one bent each way, sharing the same hand position." caption="Two ways to put the hand at the same point." />
 
-So check the move. Take poses along it and, at each one, ask whether any **link** touches anything. Checking only the hand is not enough: on the move to goal B the hand stays clear of the post while the middle of the arm hits it. The check below treats each link as a line with some width, the [collision shape](/lessons/collision-checking) of an earlier lesson.
+So check the move: take poses along it and ask at each whether any **link** (any stiff piece of the arm) touches anything. The hand alone is not enough.
 
-How close together must the poses be? Save this first file as `_scene.py`, save the programs beside it, and run them with `python` followed by the file name (`python3` on many Linux and Mac systems).
+<Predict q="A check of the move to goal A says clear when poses are 10° or 45° apart. Is the move clear?">
+
+**No.** At 5° and finer it hits. A coarse check can step over a thin obstacle: one pose is before the post, the next is past it.
+
+</Predict>
+
+How small a step? Turning a shoulder by 1° moves a hand 35 cm away by about 6 mm. If the thinnest thing you care about, plus a margin, is 2 cm across, use 1° or 2°. Finer is safer but slower.
+
+<Run file="arm-motion-planning/01_check.py" title="The same moves, checked coarsely and finely" folded />
+
+<details>
+<summary>The shared file _scene.py, needed by the programs on this page</summary>
 
 ```python
 """The two-link arm, a table and a post. Angles in degrees, lengths in metres."""
@@ -105,19 +117,7 @@ def first_hit(a, b, step):
     return None
 ```
 
-<Run file="arm-motion-planning/01_check.py" title="The same moves, checked coarsely and finely" />
-
-<Predict q="The check of the move to goal A says clear at 10° and at 45°. Is the move clear?">
-
-**No.** At 5° and finer it hits. A coarse check can step right over a thin obstacle: one pose is before the post, the next is past it, and nothing looks at the pass in between.
-
-</Predict>
-
-A safe choice of step comes from the far end of the arm. The shoulder turning 1° moves a hand 35 cm away by 0.35 × 0.0175 rad, about 6 mm. With both joints turning, the hand can move somewhat more. If the thinnest thing you care about, plus your margin, is 2 cm across, a step of 1° or 2° leaves no room to slip through; 10° moves the hand several centimetres.
-
-<Example k="1.1" title="Choose a check step" problem="The arm reaches 80 cm. You must not miss a cable tray that, with the arm's width, is 3 cm thick. Only the shoulder moves. What is the largest step that cannot jump it?" steps={[{ do: 'Hand movement per radian', math: '0.80 m' }, { do: 'Angle that moves the hand 3 cm', math: '0.03 / 0.80 = 0.0375 rad' }, { do: 'In degrees', math: '0.0375 × 57.3 = 2.1°' }]} answer="About 2°. Use less, such as 1°, to keep a margin." />
-
-Finer is safer and slower. Collision checking is usually where a planner spends most of its time; MoveIt's documentation puts it at close to 90%.
+</details>
 
 <Turn id="arm-motion-planning:t1" />
 
@@ -125,47 +125,35 @@ Finer is safer and slower. Collision checking is usually where a planner spends 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Look at the joint space. Each point is a whole pose, so a path for one point across this picture is a motion for the whole arm. The post has become an odd slanting shape, and the job is to get from start to goal without entering it.
+Now picture all poses at once: shoulder angle across, elbow angle up. This is the **joint space**. One point is a whole pose, so a line drawn here is a motion of the whole arm.
 
-<Figure n={3} src="arm-motion-planning/cspace" alt="A square with shoulder angle across and elbow angle up, with hatched bands of colliding poses and marks for the start and both goals." caption="The joint space of the arm. Hatched poses touch the post or the table." />
+<Figure n={3} src="arm-motion-planning/cspace" alt="A square with shoulder angle across and elbow angle up, with hatched bands of colliding poses and marks for the start and both goals." caption="Hatched poses touch the post or the table." />
 
-With two joints you could cut this into a grid and search it, as [graph search](/lessons/graph-search) did. With six joints and 50 values each there are 50⁶, about 16 billion, cells. Arm planners therefore sample. The [rapidly exploring random tree](/lessons/sampling-planners) from the lesson on sampling planners works unchanged: the only differences are that a point is now a list of joint angles and that the collision test draws the arm.
+With two joints you could cut this into a grid and search it. With six joints and 50 values each there are about 16 billion cells. So arm planners try random poses instead, growing a [random tree](/lessons/sampling-planners) of clear moves until it reaches the goal.
 
 <Walk n={4} src="arm-motion-planning/plan" caption="Planning from the start to goal A." steps={[
   { say: 'The direct line passes through a hatched band.', alt: 'A straight line from start to goal crossing the middle hatched band.' },
-  { say: 'The random tree finds a chain of short moves that stays outside.', alt: 'A route of seven poses bending above the band.' },
-  { say: 'Joining poses that can see each other leaves three.', alt: 'A route with one corner.' },
+  { say: 'The random tree finds a chain of short moves that stays outside.', alt: 'A route of several poses bending above the band.' },
+  { say: 'Joining poses directly, where it is clear, leaves three.', alt: 'A route with one corner.' },
 ]} />
 
-<Predict q="You run the planner twice on the same problem with different random seeds. Do you get the same path?">
-
-**Usually not.** The tree grows towards random points. Each run finds a clear route, with its own wiggles and sometimes a quite different way round.
-
-</Predict>
-
-The wiggles matter on a real arm, which would follow every one of them. A cheap cure is **shortcutting**: try to join a pose directly to one much further along, check that move, and if it is clear, drop everything between.
+A real arm would follow every wiggle, so we cut them out. That is **shortcutting**.
 
 <Term name="Shortcutting">Shortening a planned path by joining two of its poses directly wherever the direct move is clear.</Term>
 
-<Run file="arm-motion-planning/02_rrt.py" title="Random tree, then shortcuts" />
+<Run file="arm-motion-planning/02_rrt.py" title="Random tree, then shortcuts" folded />
 
-The straight line from start to goal A is 101° long in joint space. After shortcutting, the five routes round the post are between 2 and 13 degrees longer than that. They are not promised to be the shortest; a basic random tree does not aim for that.
-
-A path still says nothing about **when**. Sending the next pose as fast as possible would ask the motors for impossible accelerations. Each joint has a top speed and a top acceleration. There is a second rule too: all joints must be at the same share of the leg at every moment, or the arm leaves the line you checked. So time the share, which runs from 0 to 1. Its top speed is the smallest of speed ÷ distance over the joints, and its top acceleration the smallest of acceleration ÷ distance. Choosing these times is **time parameterisation**.
+A path still says nothing about **when**. Motors have a top speed and a top acceleration. Giving each point a time within those limits is **time parameterisation**.
 
 <Term name="Time parameterisation">Giving each point of a path a time, so that speed and acceleration limits are respected.</Term>
 
-<Figure n={5} src="arm-motion-planning/timing" alt="Speed against time for one leg. Both joints speed up, cruise and slow together over 1.15 seconds, the elbow at a greater speed than the shoulder." caption="The two speed curves have the same shape, so the joints stay at the same share of the leg. Here the elbow's limit sets the time." />
+The joints must also stay in step, or the arm leaves the line you checked. Here the elbow, with further to go, sets the pace for both.
 
-<Run file="arm-motion-planning/03_time.py" title="How long each leg takes" />
+<Figure n={5} src="arm-motion-planning/timing" alt="Speed against time for one leg. Both joints speed up, cruise and slow together over 1.15 seconds, the elbow at a greater speed than the shoulder." caption="Same shape, so the joints stay in step." />
 
-For a move too short to reach top speed, the fastest way is to speed up for half the distance and slow for the other half, taking 2 √(distance / acceleration). Longer moves take distance / speed, plus speed / acceleration for the two ramps. The same function serves the share, with a distance of 1.
+For a short move from rest to rest, one joint speeds up for half the way and slows for the other half. That takes twice the square root of (distance ÷ acceleration). A longer move also has a steady cruise: distance ÷ speed, plus speed ÷ acceleration.
 
-Look at the third leg in the output. Each joint alone would need 1.167 s at most, but moving in step takes 1.206 s: one joint limits the top speed and the other the acceleration. Simply taking the slower joint's own time would have broken a limit.
-
-<Example k="2.1" title="Time one joint" problem="A joint must turn 90° with a top speed of 60°/s and acceleration of 120°/s². How long?" steps={[{ do: 'Distance used by the two ramps', math: '60² / 120 = 30°, which is less than 90°' }, { do: 'So there is a cruise', math: '90 / 60 + 60 / 120 = 1.5 + 0.5' }]} answer="2.0 seconds." />
-
-The program stops at the middle pose, which is simple and slow. Better methods round the corner without stopping and work out the fastest timing along the whole path. MoveIt uses one called time-optimal trajectory generation by default. Its documentation notes that the result can stray from the planned path within a tolerance, so extra collision checks may be needed.
+<Run file="arm-motion-planning/03_time.py" title="How long each leg takes" folded />
 
 <Turn id="arm-motion-planning:t2" />
 
@@ -173,23 +161,32 @@ The program stops at the middle pose, which is simple and slow. Better methods r
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-**MoveIt 2** is the usual motion planning software for arms in ROS 2. You do not write the tree or the collision tests. You describe the robot and the world, ask for a goal, and receive a timed trajectory. Nothing in this part was run for this course; it follows MoveIt's documentation.
+**MoveIt 2** is the usual arm planning software in ROS 2, the robot software used in this course. You describe the robot and the world, ask for a goal, and receive a timed path. Nothing in this part was run for this course; it follows MoveIt's documentation.
 
 <Walk n={6} src="arm-motion-planning/moveit" caption="One request through MoveIt." steps={[
-  { say: 'A program, or a person using RViz, the ROS viewer, asks for a goal: joint angles or a hand pose.', alt: 'A chain of five boxes with the request lit.' },
+  { say: 'A program or a person asks for a goal: joint angles or a hand pose.', alt: 'A chain of five boxes with the request lit.' },
   { say: 'The planning scene supplies the robot\'s present pose and the objects around it.', alt: 'The planning scene box lit.' },
-  { say: 'A planner, by default one from the OMPL library, finds a collision-free path.', alt: 'The planner box lit.' },
-  { say: 'A later step adds times within the velocity and acceleration limits.', alt: 'The timing box lit.' },
-  { say: 'The trajectory is sent to the controller through a ROS action.', alt: 'The controller box lit.' },
+  { say: 'A planner, by default from the OMPL library, finds a clear path.', alt: 'The planner box lit.' },
+  { say: 'Times are added within the speed limits.', alt: 'The timing box lit.' },
+  { say: 'The result goes to the arm\'s controller.', alt: 'The controller box lit.' },
 ]} />
 
-A central node called `move_group` ties these together. It learns the robot's shape from the URDF, the robot description from the lesson on [robot models](/lessons/robot-model), and extra facts from a second file, the SRDF, which says for instance which joints form the arm. A setup assistant writes most of the configuration.
+A central program, `move_group`, ties these together. It reads the robot's shape from its [description file](/lessons/robot-model), the URDF, and extra facts from a second file, the SRDF.
 
-The world as MoveIt knows it is the **planning scene**.
+The world as MoveIt knows it is the **planning scene**. You can add boxes by hand or from a depth camera.
 
 <Term name="Planning scene">A planner's record of the robot's present pose, the objects around it and anything it is holding.</Term>
 
-It can be filled by hand, with boxes and cylinders, or from a depth camera. This C++ fragment, shortened from the planning-around-objects tutorial and **not run**, adds one box:
+<Predict q="The gripper picks up a 30 cm ruler. The planning scene is not told. The next plan passes 10 cm from a lamp. What can happen?">
+
+**The ruler hits the lamp.** A held object must be added to the scene as attached to the hand, so that it moves with the arm and is checked too.
+
+</Predict>
+
+<details>
+<summary>Adding a box to the scene (C++, not run)</summary>
+
+This fragment, shortened from the planning-around-objects tutorial and **not run**, adds one box:
 
 ```cpp
 moveit_msgs::msg::CollisionObject post;
@@ -209,15 +206,12 @@ planning_scene_interface.applyCollisionObject(post);
 
 It is not a complete program. The tutorial gives the includes, the node and the build steps.
 
-<Predict q="The gripper picks up a 30 cm ruler. The planning scene is not told. The next plan passes 10 cm from a lamp. What can happen?">
+</details>
 
-**The ruler hits the lamp.** The planner checked the arm and gripper it knows about. A held object must be added to the scene as attached to the hand, so that it moves with the arm and is checked too.
+<details>
+<summary>How finely MoveIt checks a motion (YAML, not run)</summary>
 
-</Predict>
-
-The planner also skips pairs of parts that the robot description says may touch, such as neighbouring links, using a table called the allowed collision matrix. If a pair is wrongly marked there, the planner will happily drive one through the other.
-
-One setting deserves a name because you have just met the idea. `longest_valid_segment_fraction`, in the planner's YAML file, sets how finely OMPL checks along a motion, as a fraction of the size of the joint space. MoveIt's documentation warns that too large a value misses small or narrow obstacles, and too small a value makes planning very slow.
+`longest_valid_segment_fraction`, in the planner's YAML file, sets how finely OMPL checks along a motion, as a fraction of the size of the joint space. MoveIt's documentation warns that too large a value misses small or narrow obstacles, and too small a value makes planning very slow.
 
 ```yaml
 # fragment of ompl_planning.yaml, not run; the group name is your arm's
@@ -225,16 +219,22 @@ manipulator:
   longest_valid_segment_fraction: 0.005
 ```
 
-**A plan is not a promise of safety.** It is correct only for the world in the scene. A person who reaches in, an unmodelled cable or a camera that has not updated are not in it. On a real arm, look at the planned motion in RViz first, execute at a small fraction of full speed, stay out of the arm's reach, and keep a hand on a stop that removes motor power, with the arm unable to fall on anything when it does. This advice is general caution, has not been checked against a safety standard, and no hardware was tried.
+</details>
 
-<Example k="3.1" title="What goes in the scene?" problem="An arm clamped to a bench loads a tray while a camera looks down. List what the planning scene needs." steps={[{ do: 'Fixed things', why: 'Bench, clamp, camera and its mount, any wall in reach: add by hand once.' }, { do: 'Things that move between jobs', why: 'Tray and parts: from perception, updated before each plan.' }, { do: 'Things in the hand', why: 'Attach the part after grasping and detach it after releasing.' }]} answer="All three kinds. The camera mount is the one people forget, because the camera cannot see it." />
+**A plan is not a promise of safety.** It is correct only for the world in the scene. A person who reaches in, a loose cable or a stale camera picture are not in it. On a real arm, look at the planned motion on screen first (in RViz, the ROS viewer), run at a small fraction of full speed, stay out of reach, and keep a hand on a stop that removes motor power, with the arm unable to fall on anything when it does. This is general caution, not checked against a safety standard, and no hardware was tried.
 
 <Turn id="arm-motion-planning:t3" />
 
 </Part>
 
-<Meet interview="“How does a motion planner move a six-joint arm round an obstacle?” Say that it searches joint space with a sampling method, checks the whole arm along each edge at some resolution, then smooths and times the path. Mention what it cannot see: anything missing from the planning scene." job="When a plan fails, look at the start and goal poses in RViz first: a start already in collision or a goal out of reach is the usual cause. When a plan succeeds but looks wild, check the scene and the joint limits before running it, and run it slowly the first time.">
+<TryIt online={[
+  { href: '#lab-arm-plan', label: 'The lab above', what: 'find a move that a 45° check passes and a 1° check rejects.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'move the joints yourself and watch where the whole arm goes.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/arm-motion-planning', label: 'The Python programs', what: 'checking, planning and timing, with Python alone.' },
+]}>
 
-The same pieces, a scene, a sampling planner, shortcuts and timing, sit behind most arm planners. The lesson on [trajectory optimisation](/lessons/trajectory-optimisation) showed another family, which improves a first guess and can be used to polish what a sampling planner finds.
+In the second program, change the tree's step from 20 to 60 degrees and compare the path lengths.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How does a motion planner move a six-joint arm round an obstacle?” It searches joint space by random sampling, checks the whole arm along each move at some resolution, then shortens and times the path. It cannot see anything missing from the planning scene." job="When a plan fails, look at the start and goal poses in RViz first: a start already in collision or a goal out of reach is the usual cause. When a plan looks wild, check the scene and joint limits before running it, and run it slowly the first time." />

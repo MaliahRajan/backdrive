@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="20.0" y1="260.0" x2="620.0" y2="260.0"/>
+<rect class="soft" x="102" y="236" width="56" height="24" rx="5"/>
+<rect class="soft" x="482" y="236" width="56" height="24" rx="5"/>
+<line class="accent" x1="130.0" y1="236.0" x2="170.0" y2="150.0" style="stroke-width:9"/>
+<line class="accent" x1="170.0" y1="150.0" x2="262.0" y2="204.0" style="stroke-width:9"/>
+<circle class="box" cx="130.0" cy="236.0" r="8"/>
+<circle class="box" cx="170.0" cy="150.0" r="8"/>
+<circle class="fill-ink" cx="262.0" cy="204.0" r="7"/>
+<line class="accent" x1="510.0" y1="236.0" x2="550.0" y2="150.0" style="stroke-width:9"/>
+<line class="accent" x1="550.0" y1="150.0" x2="610.0" y2="200.0" style="stroke-width:9"/>
+<circle class="box" cx="510.0" cy="236.0" r="8"/>
+<circle class="box" cx="550.0" cy="150.0" r="8"/>
+<circle class="fill-ink" cx="610.0" cy="200.0" r="7"/>
+<rect class="box" x="252" y="240" width="26" height="20" rx="3"/>
+<rect class="box" x="232" y="40" width="56" height="32" rx="6"/>
+<circle class="fill-ink" cx="260.0" cy="72.0" r="8"/>
+<line class="line dash" x1="260.0" y1="80.0" x2="190.0" y2="236.0"/>
+<line class="line dash" x1="260.0" y1="80.0" x2="330.0" y2="236.0"/>
+<text x="300.0" y="52.0" text-anchor="start">camera: the picture</text>
+<text class="dim" x="130.0" y="284.0" text-anchor="middle">follower: its angles are the state</text>
+<text class="dim" x="510.0" y="284.0" text-anchor="middle">leader: its angles are the action</text>
+<text class="dim" x="265.0" y="228.0" text-anchor="start">box</text>
+</svg>

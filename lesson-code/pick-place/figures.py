@@ -80,8 +80,8 @@ f.text(320, 24, "60 mm between the open fingers, each 5 mm thick", "dim")
 f.save("pick-place/clearance")
 
 # Walk: what the jaw width says after closing.
-for i, (gap, has, words) in enumerate([(100, False, "open before closing: 60 mm"), (81, True, "stops at 40 mm: something of the right size"),
-                                       (2, False, "closes to 0 mm: nothing there"), (121, True, "stops at 60 mm: not the thing expected")], 1):
+for i, (gap, has, words) in enumerate([(121, False, "open before closing: 60 mm"), (81, True, "stops at 40 mm: something of the right size"),
+                                       (2, False, "closes to 0 mm: nothing there"), (105, True, "stops at 52 mm: not the thing expected")], 1):
     f = Fig(640, 230)
     if has:
         f.rect(320 - (gap - 1) / 2, 90, gap - 1, 80, "soft", 2)

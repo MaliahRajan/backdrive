@@ -2,21 +2,21 @@
 full: true
 title: "Choosing"
 em: "grippers"
-summary: "Jaws squeeze, suction cups use the pressure of the air, soft fingers wrap round. The thing you must hold decides which."
-minutes: 40
+summary: "Squeeze it, suck it or wrap round it. The object you must hold decides which gripper to fit."
+minutes: 9
 parts:
-  - { title: "Two fingers and friction", goal: "Work out how hard two jaws must press to hold a load, and whether they open wide enough." }
-  - { title: "Holding with suction", goal: "Work out the force of a suction cup, and say when it cannot seal." }
-  - { title: "Soft fingers and the choice", goal: "Choose a gripper for an object and name what each kind cannot do." }
+  - { title: "Two jaws", goal: "Work out how hard two jaws must press, and whether they open wide enough." }
+  - { title: "Suction", goal: "Work out the force of a suction cup, and say when it cannot seal." }
+  - { title: "Soft fingers and the choice", goal: "Choose a gripper for an object and name what it cannot do." }
 remember:
-  - "Two jaws hold a box by friction, so the least squeeze is weight divided by twice the friction coefficient, more when speeding up."
-  - "Too little squeeze drops the object and too much damages it."
-  - "A suction cup holds with pressure difference times area, and no more than the outside air can give."
-  - "No gripper suits everything: check size, weight, surface, fragility and air leaks."
+  - "Two jaws hold a box by friction, and lifting faster needs more squeeze."
+  - "Too little squeeze drops an object; too much damages it."
+  - "A suction cup holds with pressure difference times area."
+  - "No gripper suits everything: ask about the object first."
 recap:
-  - { head: "Jaws", points: ["Hold if 2 μ N ≥ m (g + a)", "Stroke sets the sizes", "Finger force = torque / length"] }
-  - { head: "Suction", points: ["F = pressure difference × area", "Needs a smooth, airtight patch", "Lets go when the pump stops"] }
-  - { head: "Soft", points: ["Pads spread the load", "Underactuated fingers wrap", "Harder to say where the object is"] }
+  - { head: "Jaws", points: ["Least squeeze: m (g + a) / (2 μ)", "Stroke limits the sizes", "Longer finger, less force"] }
+  - { head: "Suction", points: ["Force = pressure difference × area", "Needs an airtight patch", "Lets go when the pump stops"] }
+  - { head: "Soft", points: ["Spreads the load", "Wraps uneven shapes", "Less exact position"] }
 glossary:
   - { term: "Gripper", def: "A device at the end of an arm that takes hold of objects and lets them go." }
   - { term: "Stroke", def: "How far the jaws of a gripper can travel, which limits the sizes it can hold between them." }
@@ -33,66 +33,55 @@ links:
   - { title: "Universal robotic gripper based on the jamming of granular material", url: "https://arxiv.org/abs/1009.4444", note: "A bag of grains that moulds round an object and then stiffens under vacuum." }
   - { title: "University Physics: fluids, density and pressure", url: "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure", note: "Pressure as force over area, and the pressure of the air." }
   - { title: "University Physics: friction", url: "https://openstax.org/books/university-physics-volume-1/pages/6-2-friction", note: "Static friction and typical coefficients." }
+style: 2
 ---
 
-Your two-link arm can now put its hand over a small cardboard box on the table. The box weighs 0.2 kg. The hand is still just the end of a rod, so the arm can point at the box but cannot take it.
+Think about laying the table. You pinch a fork between finger and thumb. You cup an egg loosely. To peel one sheet off a pile of paper napkins, you might wet a fingertip. One hand, three ways of holding.
 
-Something has to go on the end. Before reading how to choose it, try to pick a few things up.
+A robot's hand is usually far simpler than yours, so you must pick the right one for the job. Try a few.
 
 <Lab id="grp-pick" title="Try it first: pick something up" note="A model with invented masses and damage limits. Friction: 0.5 for hard jaws, 0.8 for soft pads. Suction cup 20 mm across. Not a measurement of any real gripper." />
 
-You will have seen things slide out, crack, refuse to fit and refuse to stick. Each failure has a short sum behind it.
+Things slid out, cracked, would not fit or would not stick. Each of those has a short reason.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **gripper** is whatever the arm uses to hold things. It is one kind of end effector. The commonest simple kind has two flat fingers, called **jaws**, that move towards each other. They are often called parallel jaws, because the two faces stay parallel while they move.
+A **gripper** is whatever the arm uses to hold things. The commonest simple kind has two flat fingers, called **jaws**, that move towards each other.
 
 <Term name="Gripper">A device at the end of an arm that takes hold of objects and lets them go.</Term>
 
 <Figure n={1} src="grippers/families" alt="Three panels: two straight jaws clamping a block, a suction cup on top of a block, and two curved fingers wrapped round a ball." caption="Three families: squeeze, pressure difference and wrapping." />
 
-The first question is whether the object fits. The distance the jaws can travel is the **stroke**. Jaws that open to 80 mm take a 40 mm box with 20 mm to spare on each side, and cannot take a 150 mm plate across its width at all.
+First, does the object fit? The distance the jaws can travel is the **stroke**. Jaws that open to 80 mm cannot take a 150 mm plate across its width.
 
 <Term name="Stroke">How far the jaws of a gripper can travel, which limits the sizes it can hold between them.</Term>
 
-The second question is whether it stays in. Look at the box between the two pads. Gravity pulls it down with its weight, m g. The pads press inwards, sideways, with a force N each. Those two presses cancel each other and hold nothing up. What holds the box up is friction at the two pads, which you met in the lesson on contact and friction: each pad can give at most μ N, where μ is the coefficient of friction.
+Second, does it stay in? Our running example is a 0.2 kg box. Each jaw presses sideways with a force called the **squeeze**, N. The two presses cancel each other. What holds the box up is **friction**, the grip between two surfaces that resists sliding. Each pad can give at most μ × N of it. The number μ, said "mu", is the **friction coefficient**: higher means grippier.
 
-<Figure n={2} src="grippers/forces" alt="A box between two jaws. Arrows press in from both sides, friction arrows point up at each pad and the weight arrow points down." caption="The squeeze does not carry the weight. The friction that the squeeze makes possible does." />
+There are two pads, so in words: twice the friction coefficient times the squeeze must be at least the weight.
 
-There are two pads, so the box stays if
-
-2 μ N ≥ m g
-
-which gives the least squeeze per pad: N = m g / (2 μ). Step through a box of 0.2 kg with μ = 0.6, a figure chosen for this example.
-
-<Walk n={3} src="grippers/squeeze" caption="The same box, with the squeeze turned up." steps={[
-  { say: 'No squeeze, no friction. The box falls.', alt: 'A box below its starting place with a downward arrow.' },
+<Walk n={2} src="grippers/squeeze" caption="The same box, with μ = 0.6 and the squeeze turned up." steps={[
+  { say: 'No squeeze, no friction. The box falls.', alt: 'A box between two jaws with a downward arrow marked slides down.' },
   { say: '1 N per pad gives 1.2 N of friction. The weight is 1.96 N, so the box still slides.', alt: 'Small squeeze arrows and the box sliding down.' },
   { say: '1.64 N per pad gives just enough. Any bump would lose it.', alt: 'The box held, with medium squeeze arrows.' },
   { say: '3.30 N per pad leaves about as much again in reserve.', alt: 'The box held, with long squeeze arrows.' },
 ]} />
 
-<Predict q="You lift the box faster: it speeds up upwards at 10 m/s², about as hard as gravity pulls. How does the least squeeze change?">
+So the **least squeeze** is the weight, m × g, divided by 2 μ. Here m is the mass and g is 9.81 m/s², the pull of gravity. Lifting faster needs more: add the upward acceleration a to g.
 
-**It roughly doubles.** To speed the box up, friction must supply its weight and also mass times acceleration: m (g + a) = 0.2 × 19.81 = 3.96 N, against 1.96 N at rest.
+<Predict q="You speed the box upwards at 10 m/s², about as hard as gravity pulls. How does the least squeeze change?">
+
+**It roughly doubles.** Friction must now supply m × (g + a) = 0.2 × 19.81 = 3.96 N, against 1.96 N at rest.
 
 </Predict>
 
-So the rule with motion is 2 μ N ≥ m (g + a), where a is the upward acceleration. Acceleration sideways along the faces of the pads adds a load too. It combines with the weight at right angles, and friction has to match the total. Acceleration towards one pad is carried by that pad pushing back, as long as the squeeze is large enough to stop the box leaving the other.
+The squeeze often comes from a small motor turning a finger about a hinge. The force at the tip is the motor's **torque** (its turning effort) divided by the finger's length. A longer finger reaches further and presses more weakly.
 
-To run a program in this course, save it to a file and type `python` followed by the file name, as in the lesson on Python from zero. The ones here need no extra packages.
+<Figure n={3} src="grippers/pivot" alt="A finger of length 5 centimetres turning about a hinge with 0.2 newton metres of torque, pressing on a block with 4 newtons." caption="The same torque on a longer finger gives less force at the tip." />
 
-<Run file="grippers/01_squeeze.py" title="Least squeeze, and force from a motor" />
+Keep a **safety factor**, a reserve for a guessed friction figure or a jerk. Do not make it huge, because the same force can crush the object, or a finger. Keep fingers out of the jaws, start with a low force limit, and treat that limit as a protection that can fail. This is general advice, not from a safety standard, and no hardware was tried for this page.
 
-<Figure n={4} src="grippers/need" alt="Least squeeze per jaw against friction coefficient, falling as friction rises; the curve for fast lifting lies about twice as high." caption="Grippier pads need less squeeze. Fast moves need more." />
-
-Where does the squeeze come from? Often from a small motor, turning a finger about a hinge. From the lesson on speed, force and torque, a torque τ at a distance r from the hinge makes a force F = τ / r. A longer finger reaches further and presses more weakly. Real gears lose some of this to friction.
-
-<Figure n={5} src="grippers/pivot" alt="A finger of length 5 centimetres turning about a hinge with 0.2 newton metres of torque, pressing on a block with 4 newtons." caption="The same torque on a longer finger gives less force at the tip." />
-
-<Example k="1.1" title="Will this finger do?" problem="A finger 5 cm long is driven with 0.2 N·m. Two of them hold the 0.2 kg box with μ = 0.6, lifting at 2 m/s². Is it enough, with a factor of 2 in reserve?" steps={[{ do: 'Force at each pad', math: '0.2 / 0.05 = 4 N' }, { do: 'Least squeeze', math: '0.2 × (9.81 + 2) / (2 × 0.6) = 1.97 N' }, { do: 'With the reserve', math: '2 × 1.97 = 3.94 N' }]} answer="Yes, just: 4 N against 3.94 N." />
-
-The reserve is called a safety factor. It covers a friction figure that was guessed, a dusty pad and a jerk in the motion. Do not make it huge: the same motor that holds a box can crush something delicate, or a finger. Jaws are a trap for skin. Keep fingers out of them, start with a low force limit, and treat that limit as a protection that can fail. This is general advice; no hardware was tried for this page, and it is not taken from a safety standard.
+<Run file="grippers/01_squeeze.py" title="Least squeeze, and force from a motor" folded />
 
 <Turn id="grippers:t1" />
 
@@ -100,40 +89,32 @@ The reserve is called a safety factor. It covers a friction figure that was gues
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Some things have no two sides you can get at: a flat sheet, a box packed tightly between others. For these, many robots use a **suction cup**.
+A flat sheet has no two sides to pinch. For things like that, many robots use a **suction cup**.
 
 <Term name="Suction cup">A flexible cup that holds a surface because air is pumped out from under it.</Term>
 
-"Sucks" is a slightly misleading word. Nothing pulls on the object. The air all round presses on every surface, all the time. Pressure is force divided by area. Take some air out from under the cup and the pressure there drops, so the air outside now presses harder than the air inside, and the difference holds the object against the cup.
+Nothing actually pulls. The air all round us presses on every surface. **Pressure** is that force shared over an area. Take air out from under the cup, and the outside air presses harder than the air inside.
 
-<Walk n={6} src="grippers/suction" caption="One lift by suction." steps={[
-  { say: 'The soft rim of the cup meets the surface and seals round it.', alt: 'A cup resting on a box.' },
-  { say: 'A pump takes air out from inside the cup.', alt: 'An arrow shows air leaving the cup.' },
-  { say: 'The pressure inside is now lower than outside, so the outside air pushes the box up into the cup.', alt: 'Arrows push up on the underside of the box.' },
+<Walk n={4} src="grippers/suction" caption="One lift by suction." steps={[
+  { say: 'The soft rim of the cup meets the box and seals round it.', alt: 'A cup resting on a box on the table.' },
+  { say: 'A pump takes air out from inside the cup.', alt: 'An arrow marked air out leaves the cup.' },
+  { say: 'The outside air now presses harder than the inside air, and pushes the box into the cup.', alt: 'Long arrows push up under the box and a short arrow pushes down.' },
   { say: 'The arm lifts. Letting air back in releases the box.', alt: 'The box and cup above the table.' },
 ]} />
 
-The holding force is
+The holding force is the **pressure difference** (outside minus inside) times the **area** inside the cup. Pressure is measured in pascals (Pa); 1 kPa is 1000 of them.
 
-F = Δp × A
+<Predict q="A cup is 20 mm across. What is the most it could ever hold, using a perfect pump?">
 
-where Δp, read "delta p", is the difference in pressure in pascals and A is the area inside the cup in square metres.
-
-<Predict q="A cup has a 20 mm diameter. What is the most it could ever hold, using a perfect pump?">
-
-About **32 N**. A perfect pump leaves nothing inside, so the difference is the whole pressure of the air, about 101.3 kPa (101 300 Pa). The area is π × 0.01² = 0.000314 m², and the product is 31.8 N. No pump can do better, because there is nothing left to remove.
+About **32 N**. A perfect pump leaves nothing inside, so the difference is the whole pressure of the air, about 101.3 kPa. Times an area of 0.000314 m², that is 31.8 N.
 
 </Predict>
 
-<Run file="grippers/02_suction.py" title="Cup sizes and pressure differences" />
+On **top** of the box, the cup carries the whole weight. On a **side**, it presses against the box and only friction stops it sliding down, so it needs more. With friction 0.5, our box needs about 6 kPa on top and 12 kPa on the side, before any reserve.
 
-Doubling the diameter gives four times the area and four times the force. A larger cup also needs a larger flat patch.
+Suction fails on cloth, foam or anything that lets air through, and on rough or sharply curved surfaces where the rim cannot seal. If the pump stops or a pipe splits, the object falls. Never carry a load over a hand or a foot.
 
-The direction of the pull matters. With the cup **on top**, it must hold the whole weight, plus mass times any upward acceleration. With the cup **on a side face**, the force presses the box against the cup and only friction stops it sliding down, just as with jaws. Then the cup needs Δp × A ≥ m g / μ. A box held by its side also tries to peel the cup off from the top edge, which this sum leaves out.
-
-<Example k="2.1" title="Top or side?" problem="Hold the 0.2 kg box with a 20 mm cup. Friction between cup and box is 0.5." steps={[{ do: 'Weight', math: '0.2 × 9.81 = 1.96 N' }, { do: 'Cup area', math: 'π × 0.01² = 0.000314 m²' }, { do: 'On top: least difference', math: '1.96 / 0.000314 = 6.2 kPa' }, { do: 'On the side: divide by friction too', math: '6.2 / 0.5 = 12.5 kPa' }]} answer="About 6 kPa on top and 12 kPa on the side, before any reserve." />
-
-Suction fails in its own ways. On cloth, foam, bare cardboard with holes or anything else that lets air through, air keeps leaking in and the pressure under the cup barely drops. On a rough or sharply curved surface the rim does not seal. Dust wears the rim. And if the pump stops or a pipe splits, the object falls. Never carry a load over a hand or a foot.
+<Run file="grippers/02_suction.py" title="Cup sizes and pressure differences" folded />
 
 <Turn id="grippers:t2" />
 
@@ -141,56 +122,52 @@ Suction fails in its own ways. On cloth, foam, bare cardboard with holes or anyt
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Hard flat jaws meet a round or uneven object at a few small spots. All the squeeze goes through those spots. A soft pad changes that, by giving way. The amount of give is **compliance**.
+Hard jaws touch a round thing at one small spot on each side. A soft pad gives way instead. That give is called **compliance**.
 
 <Term name="Compliance">How much something gives way when it is pushed.</Term>
 
-<Walk n={7} src="grippers/soft" caption="A compliant finger meeting a round object." steps={[
-  { say: 'A stiff, straight finger touches a ball at one small patch on each side.', alt: 'Two straight fingers touching a circle at one point each.' },
-  { say: 'A padded finger gives way, so the patch is larger and the force is spread.', alt: 'The fingers bend slightly round the circle.' },
-  { say: 'A finger with several loose joints or a soft body curls round, and the object rests against it.', alt: 'Two curved fingers surrounding the circle.' },
+<Walk n={5} src="grippers/soft" caption="A compliant finger meeting a round object." steps={[
+  { say: 'As the finger arrives, it touches the ball at one small patch on each side.', alt: 'Two nearly straight fingers touching a circle at one point each.' },
+  { say: 'The pad gives way, so the patch grows and the force is spread.', alt: 'The fingers bend slightly round the circle.' },
+  { say: 'A finger with loose joints or a soft body curls round, and the object rests against it.', alt: 'Two curved fingers surrounding the circle.' },
 ]} />
 
-A spread force presses less hard on any one part, so a fragile thing survives a larger total squeeze. Rubber pads also tend to give a higher friction coefficient than bare metal or hard plastic, which lowers the squeeze needed. And when a finger wraps underneath an object, the object rests on it, so friction no longer has to carry all the weight.
-
-Some fingers wrap by themselves. An **underactuated gripper** has fewer motors than joints. One motor pulls a cord or a linkage, and each joint stops when its own piece of finger meets something, while the others keep closing.
+Some fingers wrap by themselves. An **underactuated gripper** has fewer motors than joints: each joint stops when its part of the finger meets something, while the others keep closing.
 
 <Term name="Underactuated gripper">A gripper with fewer motors than joints, so that some joints settle according to what they touch.</Term>
 
-<Predict q="A soft gripper wraps a part and holds it safely. You then need to push the part into a tight slot, within half a millimetre. What goes wrong?">
+<Predict q="A soft gripper holds a part safely. You then need to push it into a slot with half a millimetre to spare. What goes wrong?">
 
-**You no longer know exactly where the part is.** It can shift and tilt inside soft fingers, and they give way when the slot pushes back. Compliance that forgives a clumsy approach also costs precision.
+**You no longer know exactly where the part is.** It can shift inside soft fingers, and they give way when the slot pushes back.
 
 </Predict>
 
-There are other tools. A magnet holds iron and most steels and ignores aluminium, plastic and wood. A bag of grains can be pressed round an object and made stiff by pumping the air out of the bag; the paper linked below found that friction, suction and interlocking all help it hold. Hands with many fingers can do much more and are much harder to control.
-
-Soft does not mean harmless. Soft or cord-driven fingers can still trap a finger, and strong magnets can snap onto metal with skin between.
-
-Choosing is a matter of asking about the object before asking about the gripper.
+Soft does not mean harmless: cord-driven fingers can still trap a finger. Magnets, another choice, hold iron and most steels and can snap together with skin between.
 
 | Ask about the object | It rules out |
 | --- | --- |
 | Is it wider than the stroke? | Jaws across that side |
 | Is it heavy for its size? | Small cups and weak fingers |
 | Does air pass through it? | Ordinary suction |
-| Is it fragile or soft? | Hard jaws with a high force |
-| Must it be placed precisely? | Very soft fingers |
+| Is it fragile? | Hard jaws with a high force |
+| Must it be placed exactly? | Very soft fingers |
 
-The program below runs the same rules as the lab on four objects. Its numbers are invented: what matters is the pattern of which tool fails where.
+Also ask what happens when the power goes. A suction cup and an electromagnet let go. Jaws may stay shut or open, depending on how they are built. Check the maker's documents.
 
-<Run file="grippers/03_choose.py" title="Three tools on four objects" />
-
-<Example k="3.1" title="Choose for a bread roll" problem="A robot must move soft rolls, about 80 g each and of uneven shape, from a tray to a bag. Which gripper would you try first?" steps={[{ do: 'Surface', why: 'Bread is full of holes, so a suction cup leaks.' }, { do: 'Fragility', why: 'Hard jaws dent it.' }, { do: 'Precision', why: 'A bag does not need half-millimetre placing.' }]} answer="Soft fingers that wrap round it, then test on real rolls, because this is reasoning and not a measurement." />
-
-Also think about what happens when the power goes. Jaws driven through a screw or a high gear ratio may stay shut, jaws with a spring may open or close, a suction cup lets go once the pressure returns, and an electromagnet drops its load at once. Which you want depends on whether a falling object or a trapped one is worse. Check the maker's documents for your own gripper.
+<Run file="grippers/03_choose.py" title="Three tools on four objects" folded />
 
 <Turn id="grippers:t3" />
 
 </Part>
 
-<Meet interview="“How would you choose a gripper for a new product?” Ask about its size, mass, surface, fragility and how precisely it must be placed. Then compare jaws, suction and soft fingers against those answers, work out the force with a reserve, and say you would test on real samples." job="Try a new gripper with the arm still and the object a little above a soft mat. Set the lowest force limit that might work and raise it slowly. Keep fingers, hair and loose sleeves out of the jaws, know how to open the gripper by hand, and ask what drops if the power fails. This is general advice, not checked against a standard or tried on the hardware of this page.">
+<TryIt online={[
+  { href: '#lab-grp-pick', label: 'The lab above', what: 'find one object that only one of the three tools can lift without harm.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'move an arm and picture which gripper you would put on its end.' },
+  { href: '/lessons/grasp-geometry', label: 'Grasp geometry', what: 'the next step: where on the object the two jaws should go.' },
+]}>
 
-The next lesson asks a sharper question about two fingers: where on the object should they go? The squeeze you have worked out here assumed two flat faces and a grip through the middle. Neither is always true.
+With kitchen tongs, pick up a full tin and something delicate, and notice how differently you squeeze. Press a rubber suction hook on glass, bare wood and cloth, and see where it lets go.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How would you choose a gripper for a new product?” Ask its size, mass, surface, fragility and how exactly it must be placed. Compare jaws, suction and soft fingers, work out the force with a reserve, and say you would test on real samples." job="Try a new gripper with the arm still and the object a little above a soft mat. Set the lowest force limit that might work and raise it slowly. Keep fingers, hair and loose sleeves out of the jaws, know how to open the gripper by hand, and ask what drops if the power fails. This is general advice, not checked against a standard or tried on hardware." />

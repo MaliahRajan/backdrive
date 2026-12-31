@@ -2,21 +2,21 @@
 full: true
 title: "Diffusion"
 em: "policies"
-summary: "Start from a random action and clean it up in steps, so that a task with two good answers gets one of them and not the average."
-minutes: 45
+summary: "Start from a random action and clean it up in steps, so the robot picks one good way and not the average."
+minutes: 10
 parts:
-  - { title: "Bury an action in noise", goal: "Add a chosen amount of noise to an action and say what the network is asked to learn." }
-  - { title: "Clean it up again", goal: "Work a denoising step by hand and say why one step gives the average." }
-  - { title: "From one number to a policy", goal: "Explain how observations, chunks and running part of a chunk make a robot policy." }
+  - { title: "Bury an action in noise", goal: "Add noise to an action and say what the network learns." }
+  - { title: "Clean it up again", goal: "Explain why it takes several steps to choose a side." }
+  - { title: "A policy for a robot", goal: "Explain how observations and chunks make a robot policy." }
 remember:
   - "Training adds noise to demonstrated actions and asks the network to guess the noise."
   - "Running starts from pure noise and cleans it in several steps."
   - "Different starting noise can end at different good answers."
-  - "Each denoising step is one pass of the network, so steps cost time."
+  - "Each step is one pass of the network, so steps cost time."
 recap:
-  - { head: "Noising", points: ["Mix clean action and noise", "A schedule says how much of each", "The target is the noise"] }
-  - { head: "Sampling", points: ["Guess the clean action", "Move part of the way", "Repeat down to no noise"] }
-  - { head: "Policy", points: ["The observation steers the cleaning", "A whole chunk is denoised together", "Run part, then look again"] }
+  - { head: "Noising", points: ["Mix clean action and noise", "A schedule says how much", "The network guesses the noise"] }
+  - { head: "Cleaning", points: ["Guess the clean action", "Move part of the way", "Repeat"] }
+  - { head: "Policy", points: ["The observation steers it", "A whole chunk at once", "Run part, then look again"] }
 glossary:
   - { term: "Noise schedule", def: "The rule that says, for each noise level, how much of the clean value is left and how much noise is mixed in." }
   - { term: "Denoising", def: "Turning a noisy value back into a clean one, in a diffusion model by a series of small steps." }
@@ -31,53 +31,42 @@ links:
   - { title: "Denoising Diffusion Probabilistic Models (Ho, Jain and Abbeel)", url: "https://arxiv.org/abs/2006.11239", note: "Noise added step by step, and a network trained to guess it. The examples are pictures." }
   - { title: "Denoising Diffusion Implicit Models (Song, Meng and Ermon)", url: "https://arxiv.org/abs/2010.02502", note: "A sampling rule that needs far fewer steps with the same trained network." }
   - { title: "LeRobot source: diffusion policy settings", url: "https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/policies/diffusion/configuration_diffusion.py", note: "The defaults for horizons, noise levels and denoising steps." }
+style: 2
 ---
 
-A post stands between the hand and the box. Half of your demonstrations pass it on the left and half on the right. A network trained with squared error answers with the average, which is straight into the post. You met this trap in [behaviour cloning](/lessons/lerobot), and one cure offered there was to tell the policy which way to go.
+Two friends meet a lamp post. One says "go left", the other "go right". If you take the average of their advice, you walk into the post.
 
-What if nobody can say which way, because both ways are fine? Then you want a policy that picks **one** of them, sometimes left, sometimes right and, if it works well, not the middle. Here is a method that can do it, starting from random numbers. Try it.
+A robot taught with plain copying does exactly that when half its demonstrations pass on each side. You met this in [behaviour cloning](/lessons/lerobot).
+
+<Figure n={1} src="diffusion-policies/post" alt="Seen from above, an arm's hand, a post and a box. Two curved paths pass the post left and right; a straight path labelled the average hits it." caption="Two good ways, one bad average." />
+
+What we want is a robot that picks **one** side, sometimes left and sometimes right. Surprisingly, a way to do it starts with random numbers.
 
 <Lab id="pol-diffuse" title="Try it first: clean up twenty random numbers" note="The action is one number: how far to the side the hand goes at the post. -1 passes left, +1 passes right, between -0.5 and 0.5 hits. Calculated exactly from ten made-up demonstrations, with no trained network." />
 
-With one step everything can land on the post. With more steps the twenty lines split and go to the two sides. The rest of the lesson explains what each step does.
+Try 1 step, then 10.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **diffusion model** learns to make new examples of something by learning to remove noise from it. The idea became well known for making pictures. Here the thing being made is an action.
+**Noise** means random numbers. A **diffusion model** learns to make something new by learning to take noise away. It is famous for pictures. Here it makes actions.
 
-Begin with the easy direction: spoiling. Take a demonstrated action, a clean number such as −1. Draw a random number from the familiar bell-shaped spread, with average 0 and standard deviation 1, and mix the two. Do it with a lot of noise and nothing of the original can be seen.
+Start with the easy direction, spoiling. Take a demonstrated action, say −1, and mix random noise into it. With enough noise, nothing of the original is left.
 
-<Walk n={1} src="diffusion-policies/noising" caption="200 demonstrated actions, half near −1 and half near +1, at three noise levels." steps={[
-  { say: 'Level 0: the clean demonstrations. Two narrow piles, and nothing in the post.', alt: 'A histogram with two tall bars near minus 1 and plus 1.' },
-  { say: 'Level 30: each value has been shrunk and shaken. The two piles are spreading.', alt: 'Two broad humps.' },
+<Walk n={2} src="diffusion-policies/noising" caption="200 demonstrated actions, half near −1 and half near +1, at three noise levels." steps={[
+  { say: 'Level 0: the clean demonstrations. Two narrow piles, nothing in the post.', alt: 'A histogram with two tall bars near minus 1 and plus 1.' },
+  { say: 'Level 30: each value has been shrunk and shaken. The piles spread.', alt: 'Two broad humps.' },
   { say: 'Level 100: pure noise. Which side a value came from can no longer be told.', alt: 'One broad hump centred on zero.' },
 ]} />
 
-The mix is chosen by a single number s, between 0 and 1. It sets how much of the clean action is left, since the action is multiplied by sqrt(s):
+One number, s, between 0 and 1, says how much of the clean action is left. The mix is: a share of the clean action plus a share of noise, with the shares being square roots.
 
 noisy = sqrt(s) × clean + sqrt(1 − s) × noise
 
-The square roots keep the overall spread steady when the clean actions have a spread of about 1: the two multipliers, squared, add to 1. Our programs use levels from 0 to 100, and the rule that gives s for every level is the **noise schedule**.
+With s = 0.64, an action of 1 and noise of −0.5 give 0.8 × 1 + 0.6 × (−0.5) = 0.5. The rule that sets s for each level, from 0 to 100, is the **noise schedule**.
 
 <Term name="Noise schedule">The rule that says, for each noise level, how much of the clean value is left and how much noise is mixed in.</Term>
 
-<Figure n={2} src="diffusion-policies/schedule" alt="A smooth curve falling from 1 at level 0 to 0 at level 100." caption="The schedule used here, shaped like a cosine. The diffusion policy paper reports that a cosine-shaped schedule worked best on its control tasks." />
-
-<Example k="1.1" title="Spoil one action" problem="The clean action is 1, the noise drawn is -0.5 and the share left is 0.64. What is the noisy action?" steps={[{ do: 'Square roots', math: 'sqrt(0.64) = 0.8 and sqrt(0.36) = 0.6' }, { do: 'Mix', math: '0.8 × 1 + 0.6 × (-0.5)' }]} answer="0.5." />
-
-Now training. Pick a demonstrated action, pick a level, draw noise, mix. Show the network the noisy value and the level, and ask: **what noise was added?** The loss is the mean squared error between its guess and the true noise. This is ordinary supervised learning, and the right answers cost nothing, since we drew the noise ourselves. The method follows the paper on denoising diffusion probabilistic models listed below.
-
-<Predict q="The network must guess the noise from a value at level 100, which is pure noise. Is that hard?">
-
-**It is nearly trivial.** At level 100 the value shown **is** the noise, so the network only has to repeat it. Hardness varies. In the middle, the network cannot be sure which side the value came from. At the very lowest levels the noise is so small that it is lost among the demonstrations' own small differences.
-
-</Predict>
-
-<Run file="diffusion-policies/02_train.py" title="Train a noise guesser, then use it" />
-
-The program is a small network of the kind you have built, with two hidden layers and `np.tanh`, a smooth S-shaped bend that runs from −1 to 1. It imports the helpers `_diff.py`, listed in Part 2. The error falls and then stops well above zero. That is expected. A noisy value of 0.3 could have come from the left pile with one noise draw or from the right pile with another, so no guesser can be exact. It can only be right on average.
-
-The sampling at the end of the program is the subject of Part 2. It also holds the guessed action between −1.5 and 1.5, because a small mistake at a high noise level is divided by a very small number and can otherwise fly off.
+Now training. Mix noise into a demonstrated action, show the network the result and the level, and ask: **what noise was added?** We drew the noise ourselves, so we know the right answer for every example.
 
 <Turn id="diffusion-policies:t1" />
 
@@ -85,103 +74,30 @@ The sampling at the end of the program is the subject of Part 2. It also holds t
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-To make an action, run the other way. Start from pure noise and remove it a bit at a time. This is **denoising**.
+To make an action, run it backwards. Start from pure noise and remove it a bit at a time. This is **denoising**.
 
 <Term name="Denoising">Turning a noisy value back into a clean one, in a diffusion model by a series of small steps.</Term>
 
-A guess of the noise is also a guess of the clean action, because the mix can be solved backwards: clean = (noisy − sqrt(1 − s) × noise) / sqrt(s). So what is the best possible guess of the clean action? A network trained with squared error, if it were perfect, would give the average of all the clean actions that could have produced this noisy value, each counted by how likely it is. With only ten demonstrations we can work out that average directly, with no network. Ask of each demonstration how well it explains the noisy value: how likely is it that this one, with some bell-shaped noise, produced what we see? Softmax turns those scores into shares, and the guess is the weighted average of the demonstrations. It has the shape of [attention](/lessons/transformers): scores, softmax, weighted average.
+A guess of the noise is also a guess of the clean action. From pure noise, though, there is nothing to go on, so the best guess is the average of all demonstrations.
 
-The score comes from the bell curve. Its height at a distance g from its centre is proportional to e to the power −g² / (2 × variance), where the variance is the standard deviation squared. Here the centre is sqrt(s) × demonstration and the variance is 1 − s. So the score is the power of e, and softmax does the raising of e for us.
+<Predict q="You denoise in one single step. Half the demonstrations are on each side. What comes out?">
 
-```python
-"""Diffusion for one action number, worked out exactly from the demonstrations.
-
-The action is how far to the side the hand goes at the post: -1 passes it on the left,
-+1 on the right, and anything between -0.5 and 0.5 hits it."""
-import numpy as np
-
-T = 100                     # noise levels: 0 is clean, T is (almost) pure noise
-
-
-def signal_share(t):
-    """How much of the clean action is left at noise level t (a cosine schedule)."""
-    f = lambda u: np.cos((u / T + 0.008) / 1.008 * np.pi / 2) ** 2
-    return max(float(f(t) / f(0)), 1e-4)
-
-
-def demos(left):
-    """Ten demonstrated actions, `left` of them passing on the left."""
-    spread = np.linspace(-0.1, 0.1, 10)
-    side = np.where(np.arange(10) < left, -1.0, 1.0)
-    return (side + spread)[:, None]
-
-
-def add_noise(clean, noise, t):
-    s = signal_share(t)
-    return np.sqrt(s) * clean + np.sqrt(1 - s) * noise
-
-
-def denoise(x, data, t):
-    """The best guess of the clean action, given the noisy x (one row per sample).
-
-    Each demonstration is scored by how well it explains x; softmax turns the scores
-    into shares, and the guess is the weighted average."""
-    s = signal_share(t)
-    gap = x[:, None, :] - np.sqrt(s) * data[None, :, :]
-    score = -(gap ** 2).sum(-1) / (2 * (1 - s))
-    share = np.exp(score - score.max(1, keepdims=True))
-    share /= share.sum(1, keepdims=True)
-    return share @ data
-
-
-def sample(noise, data, steps):
-    """Start from noise and clean it in `steps` jumps (the DDIM rule, with no new noise).
-    Returns every stage, the first being the noise itself."""
-    levels = [round(T * (steps - i) / steps) for i in range(steps + 1)]
-    x, stages = noise.copy(), [noise.copy()]
-    for t, after in zip(levels[:-1], levels[1:]):
-        s = signal_share(t)
-        clean = denoise(x, data, t)
-        guess_noise = (x - np.sqrt(s) * clean) / np.sqrt(1 - s)
-        x = add_noise(clean, guess_noise, after) if after > 0 else clean
-        stages.append(x.copy())
-    return stages
-
-
-def outcome(a):
-    """How many samples pass left, hit the post and pass right."""
-    a = np.ravel(a)
-    return int((a <= -0.5).sum()), int((np.abs(a) < 0.5).sum()), int((a >= 0.5).sum())
-```
-
-`x[:, None, :]` adds an empty axis, so that every sample is compared with every demonstration at once by broadcasting.
-
-<Figure n={3} src="diffusion-policies/guess" alt="The best guess against the noisy action. At level 100 it is a flat line at zero, at level 60 a gentle S shape, and at level 20 a sharp step from minus 1 to plus 1." caption="Much noise: the guess is the average. Little noise: it commits to a side." />
-
-Look at the flat line. At the highest level the noisy value says nothing, so every demonstration gets the same share and the guess is the plain average. That is the answer squared error gave, straight into the post.
-
-<Predict q="You denoise in a single step: take the best guess at level 100 and call it the action. With half the demonstrations on each side, what comes out?">
-
-**About 0, for every starting number.** One step is squared-error regression in disguise. The choice between sides is only made in the later steps.
+**About 0, for every starting number.** That is the average, straight into the post.
 
 </Predict>
 
-So do not trust the first guess. Move only part of the way: keep the guessed clean action, keep the guessed noise, and mix them again at a **lower** level. Then guess afresh. A value that drifts slightly to the right is explained better by the right-hand demonstrations, so the next guess leans right, and the lean grows.
+So do not trust the first guess. Move only part of the way, to a lower noise level, and guess again. A value that has drifted slightly right now looks more like a right-hand demonstration, so the next guess leans right, and the lean grows.
 
-<Walk n={4} src="diffusion-policies/denoise" caption="Twenty samples, ten denoising steps, half the demonstrations on each side." steps={[
-  { say: 'The start: twenty random numbers, many of them inside the post band.', alt: 'Dots in a column at step 0.' },
-  { say: 'After 4 steps they have barely moved. The noise level is still high.', alt: 'Nearly flat lines up to step 4.' },
+<Walk n={3} src="diffusion-policies/denoise" caption="Twenty samples, ten steps, half the demonstrations on each side." steps={[
+  { say: 'Twenty random numbers, many of them inside the post band.', alt: 'Dots in a column at step 0.' },
+  { say: 'After 4 steps they have barely moved. The noise is still high.', alt: 'Nearly flat lines up to step 4.' },
   { say: 'After 7 steps most have begun to lean to one side.', alt: 'Lines starting to spread apart.' },
   { say: 'After 10 they sit in two tight groups, clear of the post.', alt: 'Lines ending at minus 1 and plus 1.' },
 ]} />
 
-This rule, which adds no new randomness on the way down, is the one from the paper on denoising diffusion implicit models, **DDIM**. The first method, **DDPM**, adds a little fresh noise at every step. DDIM's authors report that it needs far fewer steps for samples of similar quality, with the same trained network.
+This gentle rule, which adds no new randomness on the way, is called **DDIM**. Too few steps still fail: with 2 or 4 steps some samples end on the post.
 
-<Example k="2.1" title="One DDIM step" problem="At a level with share 0.36 the noisy value is 0.7 and the guess of the clean action is 0.5. Move to a level with share 0.64." steps={[{ do: 'Guess of the noise', math: '(0.7 - 0.6 × 0.5) / 0.8 = 0.5' }, { do: 'Mix again at the new level', math: '0.8 × 0.5 + 0.6 × 0.5' }]} answer="0.7. The value happens to stay put while its meaning changes: more of it is now action." />
-
-<Run file="diffusion-policies/01_sample.py" title="How many steps" />
-
-Two results deserve a second look. With 2 or 4 steps some samples still end on the post: too few steps are a real failure. And with 8 demonstrations on the right and 2 on the left, one step gives the average, +0.60, which misses the post by luck and copies no demonstration. More steps give answers on both sides. The split is 1 to 19, although the demonstrations would suggest about 4 to 16: twenty samples are few.
+<Run file="diffusion-policies/01_sample.py" title="How many steps" folded />
 
 <Turn id="diffusion-policies:t2" />
 
@@ -189,58 +105,33 @@ Two results deserve a second look. With 2 or 4 steps some samples still end on t
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A robot policy must depend on what the robot sees. In a **diffusion policy** the network that guesses the noise gets the observation as an extra input, so the cleaning is steered by the camera pictures and joint positions. Training is the same, with one more input per example.
+A robot's action must depend on what it sees. So the network also gets the observation: camera pictures and joint angles. That is a **diffusion policy**.
 
 <Term name="Diffusion policy">A policy that produces actions by starting from random noise and denoising it, steered by the observation.</Term>
 
-The pictures are turned into features once, by a vision network, and that result is reused at every denoising step. The paper stresses that this saves much computing.
+It cleans a whole **chunk**, a list of future moves, all together. If each move were cleaned alone, each would pick its own side, and the path would zigzag.
 
-The second change is what gets denoised. Not one action but a whole **chunk**, as in [action chunking](/lessons/action-chunking): a list of future actions is one long list of numbers, and noise is added to all of them. Why not denoise each future move separately?
+<Figure n={4} src="diffusion-policies/together" alt="Left: two straight paths, one on each side of a dashed centre line. Right: two paths that jump from side to side." caption="Cleaned together, or each move on its own." />
 
-<Predict q="Eight moves are denoised one at a time, each with its own noise. The demonstrations pass entirely left or entirely right. What path comes out?">
+It predicts more moves than it uses, runs the first few, then looks again. The number it runs is called the **action horizon**.
 
-**A zigzag.** Each move picks a side on its own, so the path swaps sides and crosses the post line again and again. Denoised together, the eight numbers are scored against whole demonstrated paths and settle on one.
-
-</Predict>
-
-<Run file="diffusion-policies/03_chunk.py" title="Together or alone" />
-
-<Figure n={5} src="diffusion-policies/together" alt="Left: two straight vertical paths, one on each side of a dashed centre line. Right: two paths that jump from side to side." caption="Two of the six paths from the program." />
-
-The paper names three lengths. The policy looks at the last few observations (the **observation horizon**), predicts a longer run of actions (the **prediction horizon**), and carries out only the first part of it (the **action horizon**) before looking again. This is [receding-horizon control](/lessons/mpc) once more.
-
-<Walk n={6} src="diffusion-policies/receding" caption="Predict 16 moves, carry out 8, look again." steps={[
+<Walk n={5} src="diffusion-policies/receding" caption="Predict 16 moves, carry out 8, look again." steps={[
   { say: 'At step 0, predict moves 0 to 15 and carry out the first 8.', alt: 'One row of sixteen boxes, the first eight shaded.' },
   { say: 'At step 8, look again and predict 8 to 23. The old moves 8 to 15 are dropped.', alt: 'A second row, shifted right by eight.' },
-  { say: 'And again at step 16. Plans overlap, but only fresh ones are used.', alt: 'A third row, shifted further.' },
+  { say: 'And again at step 16. Only fresh plans are used.', alt: 'A third row, shifted further.' },
 ]} />
 
-The paper reports that an action horizon of 8 worked best on most of its tasks. Too short, and the movement is inconsistent and idle pauses in the demonstrations cause trouble. Too long, and the robot reacts slowly.
+Each cleaning step is one pass of the network, so it takes time. The authors of the method used 10 steps on their robot, about 0.1 s for a prediction on their graphics card.
 
-Each denoising step is one pass of the network. The authors used DDIM with 100 noise levels in training and 10 denoising steps on the robot, giving about 0.1 s for one prediction on their graphics card. In their pushing task on a real arm the policy gave commands 10 times a second, and these were filled in to 125 a second for the arm.
-
-<Example k="3.1" title="Is it fast enough?" problem="A prediction takes 0.1 s. The policy runs at 10 actions a second and carries out 8 of each chunk. How long is one chunk in use, and what fraction of that time is spent predicting?" steps={[{ do: 'Time the chunk lasts', math: '8 / 10 = 0.8 s' }, { do: 'Predicting', math: '0.1 / 0.8 = 0.125' }]} answer="0.8 s, with about an eighth of it spent computing. The robot also needs the next chunk to be ready in time, so the computer must not be busy with much else." />
-
-LeRobot includes a diffusion policy. These are defaults in its source as read for this course; they may change.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| n_obs_steps | 2 | Observations given to the policy |
-| horizon | 64 | Actions predicted |
-| n_action_steps | 32 | Actions carried out before looking again |
-| num_train_timesteps | 100 | Noise levels in training |
-| num_inference_steps | None | Denoising steps when running; None means all 100 |
-
-The last line matters on a real robot: 100 passes take about ten times as long as 10. The default sampler there is DDPM (`noise_scheduler_type`). To use few steps as in this lesson, set the noise scheduler type to DDIM as well as the number of inference steps, and test the result. To train it you would give `lerobot-train` the option `--policy.type=diffusion` in place of `act`, with the rest as in the behaviour cloning lesson. **Neither training nor running it was done for this course.** A trained policy moves the arm by itself: rest it low, clear the space, keep the power switch or plug within reach and stay clear while it returns to its start.
-
-When should you choose it? The paper reports better results than the earlier methods it compared against, across 15 tasks, and names the handling of several good answers as one reason. ACT, from the last lesson, needs one pass per chunk and is lighter. Neither ranking carries over to your task without trials.
+LeRobot, a free robot learning library, has a diffusion policy. By default it cleans with all 100 steps and a different rule, DDPM, which adds a little fresh noise each step. That is about ten times slower than 10 steps. To use few steps, set the noise scheduler type to DDIM and the number of inference steps, and test the result. To train it you give `lerobot-train` the option `--policy.type=diffusion`. **Neither training nor running it was done for this course.** A trained policy moves the arm by itself: rest it low, clear the space, keep the power switch or plug within reach and stay clear while it returns to its start.
 
 <Turn id="diffusion-policies:t3" />
 
 </Part>
 
-<Meet interview="“Why use a diffusion model for a policy?” It can represent several separate good actions where squared-error regression returns their average, and it produces a whole chunk at once. Then give the price: several network passes for every prediction." job="Time one full prediction, all denoising steps included, on the computer that will run the robot, and compare it with the time one chunk lasts. Because the output starts from random noise, two runs from the same view can differ: test many times. Limit the size of each command in ordinary code. This safety advice is general practice and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-pol-diffuse', label: 'The lab above', what: 'get at least five samples past each side with none in the post.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/diffusion-policies', label: 'The Python programs', what: 'with NumPy installed, run 02_train.py, which trains a real noise guesser.' },
+]} />
 
-Denoising is one of the ways large robot models turn pictures and words into smooth actions, as the next lesson shows.
-
-</Meet>
+<Meet interview="“Why use a diffusion model for a policy?” It can hold several separate good actions where plain copying returns their average. Then give the price: several network passes for every prediction." job="Time one full prediction on the computer that will run the robot, and compare it with the time one chunk lasts. The output starts from random noise, so two runs from the same view can differ: test many times, and limit the size of each command in ordinary code. This safety advice is general practice and has not been checked against a safety standard." />

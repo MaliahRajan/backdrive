@@ -71,3 +71,28 @@ for i, upto in enumerate([0, 5, 10]):
             p.series(list(enumerate(path[: upto + 1, j])), "accent")
         p.circle(p.X(upto), p.Y(path[upto, j]), 3, "fill-ink")
     p.save(f"{S}/flow-{i + 1}")
+
+
+def limb(f, pts, cls="accent", width=9):
+    """A robot arm seen from the side or above: thick links with round joints."""
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        f.raw(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" style="stroke-width:{width}"/>')
+    for x, y in pts[:-1]:
+        f.circle(x, y, 8, "box")
+    f.circle(pts[-1][0], pts[-1][1], 7, "fill-ink")
+
+
+from _vla import BLOCKS
+
+f = Fig(640, 300)
+X = lambda cm: 320 + 13 * cm
+f.line(30, 240, 610, 240, "line")
+for cm, name in zip(BLOCKS, ["red", "green", "blue"]):
+    f.rect(X(cm) - 18, 204, 36, 36, "box", 4)
+    f.text(X(cm), 262, f"{name} block")
+    f.text(X(cm), 282, f"{cm:g} cm", "dim")
+f.rect(292, 214, 56, 26, "soft", 5)
+limb(f, [(320, 214), (300, 120), (X(BLOCKS[1]), 178)])
+f.rect(360, 30, 250, 44, "box", 12)
+f.text(485, 57, "“reach for the green block”")
+f.save(f"{S}/blocks")

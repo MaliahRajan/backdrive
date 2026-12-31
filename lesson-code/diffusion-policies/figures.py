@@ -85,3 +85,29 @@ for i, begin in enumerate([0, 8, 16]):
     f.text(320, 168, "shaded: the 8 moves that are carried out; open: the 8 that are dropped", "dim")
     f.text(320, 20, f"steps {begin} to {begin + 15} predicted at step {begin}", "t-accent")
     f.save(f"{S}/receding-{i + 1}")
+
+
+def limb(f, pts, cls="accent", width=9):
+    """A robot arm seen from the side or above: thick links with round joints."""
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        f.raw(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" style="stroke-width:{width}"/>')
+    for x, y in pts[:-1]:
+        f.circle(x, y, 8, "box")
+    f.circle(pts[-1][0], pts[-1][1], 7, "fill-ink")
+
+
+from math import pi, sin
+
+f = Fig(640, 340)
+f.rect(296, 14, 48, 30, "box", 4).text(368, 34, "box", "", "start")
+f.circle(320, 140, 40, "soft")
+f.text(320, 145, "post")
+for side in (-1, 1):
+    f.path([(320 + side * 100 * sin(pi * s / 30), 260 - s * 7) for s in range(31)], "accent")
+f.line(320, 260, 320, 182, "second")
+f.line(310, 172, 330, 190, "second").line(330, 172, 310, 190, "second")
+limb(f, [(400, 318), (380, 262), (320, 260)])
+f.text(206, 140, "pass left", "t-accent", "end").text(434, 140, "pass right", "t-accent", "start")
+f.text(306, 224, "the average", "dim", "end")
+f.text(420, 322, "arm, seen from above", "dim", "start")
+f.save(f"{S}/post")

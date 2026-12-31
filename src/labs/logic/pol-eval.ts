@@ -20,7 +20,11 @@ export function random(seed: number) {
   };
 }
 
-export function trials(pair: Pair, n: number, run: number): [number, number] {
+/** Every trial of A, then every trial of B, in order: true is a success. */
+export function outcomes(pair: Pair, n: number, run: number): [boolean[], boolean[]] {
   const next = random(1000 * n + 17 * run + { same: 1, close: 2, apart: 3 }[pair]);
-  return RATES[pair].map((p) => Array.from({ length: n }, () => (next() < p ? 1 : 0)).reduce((s: number, v) => s + v, 0)) as [number, number];
+  return RATES[pair].map((p) => Array.from({ length: n }, () => next() < p)) as [boolean[], boolean[]];
+}
+export function trials(pair: Pair, n: number, run: number): [number, number] {
+  return outcomes(pair, n, run).map((list) => list.filter(Boolean).length) as [number, number];
 }

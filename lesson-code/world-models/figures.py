@@ -71,3 +71,17 @@ for turn in range(1, 4):
         v = nv
     rows = np.vstack([rows, features(seen_u, seen_v)])
     change = np.concatenate([change, seen_c])
+
+
+f = Fig(640, 220)
+f.line(30, 170, 610, 170, "line")
+f.rect(100, 100, 120, 46, "soft", 8).circle(128, 156, 14, "box").circle(192, 156, 14, "box")
+f.text(160, 128, "cart")
+f.arrow(30, 123, 96, 123, "accent")
+f.text(30, 96, "motor push", "t-accent", "start")
+f.line(500, 70, 500, 170, "line dash")
+f.path([(500, 70), (540, 84), (500, 98)], "accent")
+f.text(500, 58, "the mark")
+f.line(160, 196, 500, 196, "line").line(160, 188, 160, 204, "line").line(500, 188, 500, 204, "line")
+f.text(330, 214, "1 m", "dim")
+f.save(f"{S}/cart")

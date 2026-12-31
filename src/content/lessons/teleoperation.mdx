@@ -2,21 +2,21 @@
 full: true
 title: "Demonstrations and"
 em: "teleoperation"
-summary: "Show a robot a task by driving it yourself, and learn what has to be right before the recording is worth keeping."
-minutes: 40
+summary: "Show a robot a task by moving it yourself, and check the recording is worth learning from."
+minutes: 10
 parts:
   - { title: "One arm drives another", goal: "Turn a leader arm's readings into commands for a follower." }
-  - { title: "What is lost on the way", goal: "Explain how delay and speed limits change a movement, and which signal is the action." }
-  - { title: "A demonstration worth copying", goal: "Plan a recording session that a policy can learn from." }
+  - { title: "Late, slow and pushing", goal: "Say what delay and speed limits do, and which signal is the action." }
+  - { title: "A recording worth copying", goal: "Plan a recording session that a robot can learn from." }
 remember:
-  - "A demonstration records what the robot saw and what it was told to do, at the same moments."
-  - "Leader and follower need the same zero and the same direction on every joint."
-  - "The action is the leader's angle. The follower's angle is part of what was observed."
-  - "Do the task the same way each time, but from varied starting places."
+  - "You move the leader arm, and the follower copies it."
+  - "Both arms need the same zero and the same direction on every joint."
+  - "Record the leader's angle as the action."
+  - "Do the task the same way, from varied starting places."
 recap:
-  - { head: "Mapping", points: ["Ticks to degrees", "Correct each zero", "Check each sign"] }
-  - { head: "Losses", points: ["Delay makes the follower trail", "Slow motors cut corners", "Push shows as leader minus follower"] }
-  - { head: "Sessions", points: ["One try is one episode", "Record again after a mistake", "Vary start positions on purpose"] }
+  - { head: "Copying", points: ["Ticks to degrees", "Correct each zero", "Check each direction"] }
+  - { head: "Losses", points: ["Delay: the follower trails", "Slow motors cut corners", "Push: leader minus follower"] }
+  - { head: "Sessions", points: ["One try is one episode", "Record again after a mistake", "Vary starts on purpose"] }
 glossary:
   - { term: "Teleoperation", def: "A person controlling a robot's movements live, for example through a leader arm." }
   - { term: "Leader and follower", def: "You move the leader arm; the follower arm copies it." }
@@ -34,62 +34,40 @@ links:
   - { title: "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (Zhao and others)", url: "https://arxiv.org/abs/2304.13705", note: "A leader and follower system, and why the leader's angles are recorded as actions." }
   - { title: "SO-ARM100 README (TheRobotStudio)", url: "https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/main/README.md", note: "Parts list, including which supply voltage goes with which motors." }
   - { title: "LeRobot source: SO follower settings", url: "https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/robots/so_follower/config_so_follower.py", note: "Torque off at disconnect, and the optional limit on how far one command may move a joint." }
+style: 2
 ---
 
-You want your two-link arm to pick up a box. The earlier way was to write the rule yourself: find the box, solve for the joint angles, move, close. That works for a box on a clear table. Now ask for a sock to be folded. What is the rule? You can do it without thinking, and you could not write it down.
+Try telling someone in words how to tie a shoelace. It is painful. Now take their hands and guide them through it. Much easier.
 
-So turn it round. Do the task yourself, with the robot's body, and record everything while you do it. Later a program can learn from the recording. This lesson is about the first half: driving the robot well enough that the recording is worth learning from.
+Robots have the same problem. "Pick up the box" can be written as a rule. "Fold this sock" nearly cannot. So we do the task ourselves, with the robot's own body, and record everything. Later a program learns from the recording.
 
-Drive it first.
+<Lab id="dem-teleop" title="Try it first: copy a movement" note="A simulated arm with 20 cm and 15 cm links. The leader's movement is a fixed recording of a reach for a box. The follower's elbow was fitted 10 degrees low. Nothing here touches hardware." />
 
-<Lab id="dem-teleop" title="Try it first: copy a movement" note="A simulated arm with 20 cm and 15 cm links. The leader's movement is a fixed recording of a person reaching for a box. The follower's elbow was fitted 10 degrees low. Nothing here touches hardware." />
-
-Some setups land on the box and some do not. A few land on it after wandering far from the path on the way. The rest of this page explains each of those.
+Press **Move the leader**. With the settings as they are, the hand misses. Change the settings and watch which ones matter.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-**Teleoperation** means a person controlling a robot's movements live. You have met the idea already: a radio-control car is teleoperated. For an arm, a joystick is awkward, because an arm has many joints and you have two thumbs.
+Moving a robot yourself, live, is called **teleoperation**. A radio-control car is a simple case. An arm has too many joints for a joystick, so we use a second arm of the same shape.
+
+You hold one, the **leader**, and move it. Sensors in its joints read the angles. The computer tells the motors of the other one, the **follower**, to go to the same angles.
 
 <Term name="Teleoperation">A person controlling a robot's movements live, for example through a leader arm.</Term>
 
-The neat answer is a second arm of the same shape. You hold one and move it. It has position sensors in its joints, the computer reads them, and the other arm's motors are told to go to the same angles. The one you hold is the **leader**. The one that copies is the **follower**.
-
 <Term name="Leader and follower">You move the leader arm; the follower arm copies it.</Term>
 
-<Figure n={1} src="teleoperation/pair" alt="Two identical two-link arms side by side. An arrow labelled joint angles runs from the leader, moved by a person, to the follower, moved by motors." caption="The leader is a measuring instrument shaped like the robot." />
+<Figure n={1} src="teleoperation/pair" alt="Two identical two-link arms side by side. An arrow labelled joint angles runs from the leader, moved by a person, to the follower, moved by motors." caption="The leader is a measuring tool shaped like the robot." />
 
-Copying angle for angle is called **joint-space mapping**: joint 1 drives joint 1, joint 2 drives joint 2. The other choice is to say where the hand should be and solve for the angles with inverse kinematics, which is how you might use a game controller or a hand tracker. Joint-space mapping needs no solving, has no unreachable targets and lets you feel the arm's shape. Its price is a second arm.
+Copying joint 1 to joint 1 and joint 2 to joint 2 is called **joint-space mapping**. There is nothing to solve, but you need a second arm.
 
 <Term name="Joint-space mapping">Controlling a robot by copying joint angles, one joint to one joint.</Term>
 
-The paper that introduced the low-cost ALOHA system chose this. Its authors report that the weight of the leader arm stopped the user from moving too fast and damped small shakes. A leader also has to be easy to move. On the SO-101, a small arm used with the LeRobot software, most of the leader's joints use less heavily geared motors than the follower's, so that it can hold its own weight and still be moved by hand. You know why from backdrivability: a high gear ratio is hard to turn from the output side.
+One snag catches many beginners. A smart servo (a motor that reports its own angle) reports **ticks**, small equal steps, 4096 to a full turn. Which tick means "straight" depends on how the arm was screwed together. Two identical kits can disagree by many degrees.
 
-The controller runs a short loop, many times a second. Step through one turn of it.
+<Figure n={2} src="teleoperation/zero" alt="Two joints given the same motor reading. The leader's link is straight and the follower's is bent 10 degrees downwards." caption="The same number, two different poses." />
 
-<Walk n={2} src="teleoperation/loop" caption="One tick of a teleoperation loop. The ALOHA paper runs this 50 times a second." steps={[
-  { say: 'Read the angle of every joint on the leader.', alt: 'Four boxes in a chain with the first, read leader, shaded.' },
-  { say: 'Convert each reading into the follower’s terms: its zero and its direction.', alt: 'The second box, convert, is shaded.' },
-  { say: 'Send the results to the follower as goal positions.', alt: 'The third box, send, is shaded.' },
-  { say: 'Write down one row: what was commanded and what the robot sensed. Then wait for the next tick.', alt: 'The fourth box, record, is shaded.' },
-]} />
+So each joint's zero and range are measured first. This is **calibration**. A motor mounted as a mirror image also counts backwards, and its angle needs the sign flipped.
 
-The second step is where beginners lose an afternoon. A smart servo reports ticks, 4096 to a turn. Which tick means "straight" depends on how the horn was pushed onto the shaft during assembly. Two arms built from the same parts can disagree by many degrees.
-
-<Figure n={3} src="teleoperation/zero" alt="Two joints given the same motor reading. The leader's link is straight and the follower's is bent 10 degrees downwards." caption="Without a correction, the same number means two different poses." />
-
-<Predict q="The follower's elbow reports 0 degrees when it is really bent 10 degrees low. You send it the leader's angle unchanged. Does the hand miss by the same distance wherever the arm is?">
-
-**The elbow is 10 degrees low everywhere, and the hand miss is the same everywhere too, about 2.6 cm**, because the forearm is 15 cm long and turning it 10 degrees always moves its end that far. A wrong zero on the shoulder is worse when the arm is stretched out, since the hand is then further from the shoulder.
-
-</Predict>
-
-Finding each joint's zero and range is called **calibration** here. LeRobot does it with a command that asks you to hold the arm in a middle pose and then move each joint through its range, and it stores the result under the name you give the arm.
-
-<Run file="teleoperation/01_mapping.py" title="From leader ticks to follower ticks" />
-
-Direction matters as much as zero. If one motor is mounted mirrored, its count goes down where the leader's goes up. In the lab, "backwards" shows what that looks like: the hand ends 30 cm from the box.
-
-<Example k="1.1" title="Convert one joint by hand" problem="The leader's shoulder reads 2560 ticks and its zero is 2048. The follower's zero for that joint is 2000 and it counts the same way. What do you send?" steps={[{ do: 'Ticks away from the leader zero', math: '2560 − 2048 = 512' }, { do: 'As an angle', math: '512 × 360 / 4096 = 45°' }, { do: 'The same angle from the follower zero', math: '2000 + 512 = 2512' }]} answer="Send 2512 ticks." />
+To convert a joint: see how far the leader is from its zero, then go that far from the follower's zero. If the leader reads 2560 with zero 2048, it is 512 ticks, or 45°. With a follower zero of 2000, send 2512.
 
 <Turn id="teleoperation:t1" />
 
@@ -97,79 +75,27 @@ Direction matters as much as zero. If one motor is mounted mirrored, its count g
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A follower never copies perfectly. Its news arrives late: the reading takes time to travel, to be processed and to be sent on. That delay is **latency**, which you met with sensors. And its motors can only turn so fast.
+A follower is never a perfect copy. Its news arrives late. That delay is called **latency**. And its motors can only turn so fast.
 
-<Predict q="The delay grows from 100 ms to 600 ms. Nothing else changes, and the person holds still at the end. Does the follower still reach the box?">
+<Predict q="The delay grows from 100 ms to 600 ms (a millisecond, ms, is a thousandth of a second), and the leader holds still at the end. Does the follower still reach the box?">
 
-**Yes, but it trails far behind on the way.** It gets the same list of goals, only later, so it arrives later. In the middle of the movement the two hands are up to 14.4 cm apart instead of 2.5 cm.
+**Yes, but it trails far behind on the way.** It gets the same goals, only later. The gap between the two hands grows from 2.5 cm to 14.4 cm.
 
 </Predict>
 
-<Run file="teleoperation/02_follow.py" title="Four ways to get it wrong, one right" />
+Delay matters because you watch the follower and correct your hand. If what you see is old, you overshoot and correct again. People cope by moving slowly and pausing, and those pauses get recorded.
 
-The programs on this page import `_follow.py`. Save it in the same folder:
+Now the key question. For every joint you have two angles: the leader's and the follower's. Which one is the **action**, the command a learned program should later give?
 
-```python
-"""A leader arm moved by a person, and a follower arm that tries to copy it. Degrees and centimetres."""
-from math import cos, dist, radians, sin
-
-L1, L2 = 20, 15
-START, END = (100.0, -50.0), (51.4, -91.2)   # joint angles of the leader, first and last
-OFFSET = -10.0                               # the follower's elbow sits 10 degrees low
-
-
-def hand(q):
-    a = radians(q[0])
-    b = a + radians(q[1])
-    return (L1 * cos(a) + L2 * cos(b), L1 * sin(a) + L2 * sin(b))
-
-
-def leader(t):
-    """Where the person has the leader at time t: 2 s of smooth movement, then still."""
-    u = min(max(t / 2, 0), 1)
-    s = u * u * (3 - 2 * u)
-    return [START[0] + (END[0] - START[0]) * s, START[1] + (END[1] - START[1]) * s]
-
-
-def follow(elbow=1, add=0, delay_ms=100, speed=45):
-    """Run 3 s in 20 ms steps. Returns (final miss, largest gap between the hands), in cm."""
-    dt = 0.02
-    late = round(delay_ms / 20)          # how many steps old the follower's news is
-    q = list(START)
-    gap = 0
-    for i in range(1, 151):
-        old = leader((i - late) * dt)
-        goal = [old[0], elbow * old[1] + add + OFFSET]
-        for j in range(2):
-            step = min(max(goal[j] - q[j], -speed * dt), speed * dt)
-            q[j] += step
-        gap = max(gap, dist(hand(q), hand(leader(i * dt))))
-    return dist(hand(q), hand(END)), gap
-```
-
-`**settings` passes the entries of a dictionary to the function as named arguments, and `math.dist` is the distance between two points.
-
-<Figure n={4} src="teleoperation/lag" alt="Distance between the leader hand and the follower hand over 3 seconds. With 100 ms delay it peaks near 2.5 cm; with 600 ms it peaks near 14 cm. Both fall to zero." caption="Delay costs nothing at rest and a lot in motion." />
-
-Why care, if it ends in the right place? Because you are part of the loop. You watch the follower and correct the leader, which is closed-loop control with a human controller. With a long delay you correct for something that has already changed, overshoot, and correct again. People cope by moving slowly and waiting, and those pauses go into the recording.
-
-A speed limit is different. With motors held to 15 degrees a second the simulated follower never catches up in the 3 seconds, and ends 2.9 cm short. If the recording stops there, it shows a reach that failed.
-
-Now the question that decides what you record. At each tick you have two angles for every joint: where the leader is, and where the follower is. Which is the action, the command that a learned program should later produce? Step through a joint that meets an obstacle.
-
-<Walk n={5} src="teleoperation/push" caption="A follower joint stopped by a shelf while the leader carries on. The stiffness is made up." steps={[
-  { say: 'In free space the follower keeps up, and the two angles are about equal.', alt: 'One line from a joint: the follower angle.' },
+<Walk n={3} src="teleoperation/push" caption="A follower joint stopped by a shelf while the leader carries on. The stiffness is made up." steps={[
+  { say: 'In free space the follower keeps up, so the two angles are about equal.', alt: 'One line from a joint: the follower angle.' },
   { say: 'The leader goes on to 40 degrees. The shelf holds the follower at 30.', alt: 'A dashed leader line above the follower line, with a shelf between them.' },
-  { say: 'The follower’s servo pushes in proportion to the difference. Only the leader’s angle says how hard the person meant to press.', alt: 'The same picture with the torque, 0.50 newton metres, written below.' },
+  { say: 'The motor pushes harder the bigger the gap. Only the leader’s angle says how hard you meant to press.', alt: 'The same picture with the torque, 0.50 newton metres, written below.' },
 ]} />
 
-**Record the leader's angle as the action.** The ALOHA authors give exactly this reason: the force applied is set by the difference between leader and follower, through the servo's own controller. A policy that learned the follower's angles would learn to go to the surface of the sponge and not to squeeze it. The follower's angle is still recorded, as part of what the robot **observed**. In the reinforcement learning lessons you met these two words, observation and action, and they mean the same here. (This action is not the "action" of ROS 2, which is a long-running job.)
+**Record the leader's angle as the action.** A robot that learned the follower's angles would touch a sponge and never squeeze it. The follower's angle is still recorded, as the **observation**: what the robot sensed.
 
-<Run file="teleoperation/03_push.py" title="The push is the difference" />
-
-<Term name="Demonstration">A recorded run of a task, made to show how the task is done.</Term>
-
-<Example k="2.1" title="How far behind?" problem="Your hand moves the leader at a steady 20 cm each second and the follower is 0.3 s late. How far behind is the follower's hand?" steps={[{ do: 'Distance covered during the delay', math: '20 cm/s × 0.3 s = 6 cm', why: 'This holds for a steady movement and motors fast enough to copy it.' }, { do: 'Compare with the task', why: 'A jaw opening of 4 cm cannot absorb a 6 cm surprise.' }]} answer="6 cm. Slow down near the object, or reduce the delay." />
+<Run file="teleoperation/03_push.py" title="The push is the difference" folded />
 
 <Turn id="teleoperation:t2" />
 
@@ -177,34 +103,33 @@ Now the question that decides what you record. At each tick you have two angles 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A recording session is many short tries. Each try, from a reset scene to a finished task, is one **episode**, the same word as in reinforcement learning.
+A recording session is many short tries. One try, from a fresh scene to a finished task, is an **episode**.
 
 <Term name="Episode">One attempt at a task, from reset to finish. In imitation learning, one recorded demonstration.</Term>
 
-<Walk n={6} src="teleoperation/episode" caption="The rhythm of a recording session." steps={[
-  { say: 'Put the scene back. This time is not recorded, but the follower is still copying the leader, so hold the leader still or rest it safely and keep clear of the follower.', alt: 'The reset box is shaded.' },
-  { say: 'Start from the same kind of pose, with your hand still on the leader. The follower has been following it all along.', alt: 'The start box is shaded.' },
+<Walk n={4} src="teleoperation/episode" caption="The rhythm of a recording session." steps={[
+  { say: 'Put the scene back. The follower still copies the leader, so hold the leader still or rest it safely, and keep clear of the follower.', alt: 'The reset box is shaded.' },
+  { say: 'Start from the same kind of pose, with your hand on the leader.', alt: 'The start box is shaded.' },
   { say: 'Do the task once, at an even pace, without long stops.', alt: 'The do it box is shaded.' },
   { say: 'If you fumbled, throw the episode away and record it again.', alt: 'The keep box is shaded.' },
 ]} />
 
-What makes a good set? A program that copies you learns whatever you did, including the accidents. Three habits help.
+A recorded run made to show how a task is done is a **demonstration**. A program that copies you learns your accidents too, so:
 
-**Be consistent in how.** If you grasp the box from the left in one episode and from the right in the next, the learner sees two different right answers for the same picture. The next lessons show what can go wrong then. The LeRobot guide advises keeping the grasping behaviour the same throughout.
+<Term name="Demonstration">A recorded run of a task, made to show how the task is done.</Term>
 
-**Be varied in where.** If the box is always in one spot, the recording says nothing about other spots. The guide suggests at least 50 episodes, with 10 for each of several box positions, and cameras that do not move. Its rule of thumb is that you should be able to do the task while looking only at the camera pictures. If you peek over the table, the robot will not have what you had.
+- **Same way every time.** Grasp from the left once and from the right next, and the learner sees two answers for one picture.
+- **Different places.** If the box never moves, the robot learns nothing about other spots. A guide from LeRobot, a free robot learning library, suggests at least 50 episodes, 10 for each of several box positions, with cameras that stay put.
+- **See only what the robot sees.** You should be able to do the task looking only at the camera pictures.
 
-**Be honest about failures.** A large study of learning from human demonstrations found that the results depend strongly on the quality of the data. Delete the episodes you would not want copied.
+Thirty seconds of task plus twenty of reset, with one try in five redone, makes 50 good episodes take about 53 minutes.
 
-<Predict q="You record 50 perfect episodes with the box in exactly the same place. The robot is then asked to fetch it from 8 cm to the left. What would you expect?">
+On real arms, driving and calibrating are LeRobot commands. They were **not run for this course**.
 
-**Poor results.** Nothing in the data shows what to do differently when the box moves. A policy may simply reach to the old place. Vary on purpose what will vary in use.
+<details>
+<summary>The real-arm commands and their safety notes</summary>
 
-</Predict>
-
-<Example k="3.1" title="Plan the session" problem="Each episode takes 30 s and each reset 20 s. You want 50 good episodes and expect to redo one in five." steps={[{ do: 'Tries needed', math: '50 / (4/5) = 62.5, so about 63' }, { do: 'Time per try', math: '30 + 20 = 50 s' }, { do: 'Total', math: '63 × 50 = 3,150 s' }]} answer="About 53 minutes. Plan a break: tired hands demonstrate differently." />
-
-On a real pair of arms the driving step is one LeRobot command. **It was not run for this course**, which had no arm and no LeRobot installed. It follows the guide linked below. LeRobot needs Python 3.12 or newer and is installed with `pip install 'lerobot[core_scripts,feetech]'`; the commands are written for a Linux or macOS shell. On Windows you can use WSL, as the Linux shell lesson explains, though it may need extra set-up to reach USB devices; this was not tried. The `lerobot-find-port` command tells you the two port names, and `lerobot-calibrate` must be run for each arm first.
+On a real pair of arms the driving step is one LeRobot command. **It was not run for this course**, which had no arm and no LeRobot installed. It follows the [LeRobot guide](https://huggingface.co/docs/lerobot/il_robots). LeRobot needs Python 3.12 or newer and is installed with `pip install 'lerobot[core_scripts,feetech]'`; the commands are written for a Linux or macOS shell. On Windows you can use WSL, as the Linux shell lesson explains, though it may need extra set-up to reach USB devices; this was not tried. The `lerobot-find-port` command tells you the two port names, and `lerobot-calibrate` must be run for each arm first.
 
 **Before you run any LeRobot command:** rest the follower low and stable, and support it. The program releases the motors while it connects and sets them up, so a raised arm can drop at the start as well as at the end. During calibration the arm is completely limp while you move it. Clear the space, keep fingers out of the joints, and keep the follower's power switch or plug within reach.
 
@@ -228,12 +153,16 @@ lerobot-teleoperate \
 
 Stop it with Ctrl-C, with the arm resting low, because torque goes off as it ends.
 
+</details>
+
 <Turn id="teleoperation:t3" />
 
 </Part>
 
-<Meet interview="“How would you collect demonstrations for a new manipulation task?” Say how the person drives the robot, what is recorded as observation and as action, how start positions are varied, and how bad episodes are found and removed." job="Before a long session, record three episodes, rest the follower low, replay one with nothing in the way and your hand by the power, and look at the camera pictures. A wrong zero, a loose camera or a full disk is cheap to find after three episodes and expensive after fifty. Replaying moves the arm by itself: rest it low before you start, clear the space, set the same limit on each command, keep the power within reach, and expect it to go limp when the program ends. These commands have not been run for this course.">
+<TryIt online={[
+  { href: '#lab-dem-teleop', label: 'The lab above', what: 'find a setup that ends on the box although the follower was far behind on the way.' },
+  { href: '/lab/arm', label: 'The arm in the Lab', what: 'the other way to drive an arm: say where the gripper should be and it works out its own joint angles.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/teleoperation', label: 'The Python programs', what: 'run them with Python alone, then set the elbow’s zero error to 5 degrees and find the correction that works.' },
+]} />
 
-Teleoperation is how much of the training data for today's learned robot arms is made. What it produces is a table of rows, and the next lesson is about that table.
-
-</Meet>
+<Meet interview="“How would you collect demonstrations for a new task?” Say how the person drives the robot, what is recorded as observation and as action, how start positions are varied, and how bad episodes are removed." job="Before a long session, record three episodes, rest the follower low, replay one with nothing in the way and your hand by the power, and look at the camera pictures. Replaying moves the arm by itself: rest it low before you start, clear the space, set the same limit on each command, keep the power within reach, and expect it to go limp when the program ends. These commands have not been run for this course." />

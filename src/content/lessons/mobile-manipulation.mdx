@@ -2,21 +2,21 @@
 full: true
 title: "Mobile"
 em: "manipulation"
-summary: "Put an arm on wheels and it can work anywhere, if the wheels leave it somewhere it can work from."
-minutes: 45
+summary: "An arm on wheels can work anywhere, if the wheels leave it somewhere it can work from."
+minutes: 9
 parts:
-  - { title: "Where to stand", goal: "Work out the parking distances from which the arm reaches without the base colliding." }
-  - { title: "The base is never quite there", goal: "Allow for parking error, and measure again after stopping." }
-  - { title: "Drive, then reach", goal: "Order the steps safely and say when the base and arm should move together." }
+  - { title: "Where to stand", goal: "Work out the parking distances from which the arm can reach without the base colliding." }
+  - { title: "Never quite there", goal: "Allow for parking error, and measure again after stopping." }
+  - { title: "Drive, then reach", goal: "Order the steps safely." }
 remember:
   - "Choose the parking spot from the arm's reach and the base's size together."
-  - "A navigation goal counts as reached within a tolerance, which can be far wider than a gripper allows."
-  - "After parking, measure the object again from where you actually are."
-  - "Arm folded while driving, base still while reaching, unless you have planned both together."
+  - "A robot can report arrival while it is far off for a gripper."
+  - "After parking, measure the object again."
+  - "Arm folded while driving, base still while reaching."
 recap:
-  - { head: "Standing place", points: ["Near limit: base and table", "Far limit: reach", "Shrink both by the parking error"] }
-  - { head: "Uncertainty", points: ["Position and heading errors", "Look again, then plan", "Check reach before reaching"] }
-  - { head: "Sequence", points: ["Tuck, drive, look, reach, tuck", "Watch for tipping", "Moving together needs a joint plan"] }
+  - { head: "Standing place", points: ["Near limit: base and table", "Far limit: reach", "Shrink both by the error"] }
+  - { head: "Error", points: ["Position and heading", "Look again, then plan"] }
+  - { head: "Order", points: ["Fold, drive, look, reach, fold", "Watch for tipping"] }
 glossary:
   - { term: "Mobile manipulation", def: "Using an arm mounted on a base that moves, coordinating where the base goes with what the arm does." }
   - { term: "Base placement", def: "Choosing where the base should stop, and which way it should face, so that the arm can do its task." }
@@ -31,45 +31,45 @@ links:
   - { title: "Nav2: simple goal checker", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/controller_server/controller_server_plugins/simple_goal_checker/", note: "The position and heading tolerances that decide when a goal counts as reached." }
   - { title: "Nav2: docking server", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/configuring_docking_server/", note: "A part of Nav2 for precise final approaches, for instance to a charger or conveyor." }
   - { title: "MoveIt: the move_group node", url: "https://moveit.picknik.ai/main/doc/concepts/move_group.html", note: "Uses the transform from the map to the base, and joint states from arm and base." }
+style: 2
 ---
 
-Your robot can drive across a room with [Nav2](/lessons/nav2). Your arm can [plan a reach](/lessons/arm-motion-planning). Put the arm on the robot, send it to the table where the box is, and ask it to pick the box up.
+You pull up beside a ticket machine in a car. Stop too far off and your arm cannot reach the button. Steer too close and you scrape the post. There is only a narrow strip where both work.
 
-It arrives, and the box is 4 cm beyond the gripper's furthest reach. Both halves did their jobs. Nobody decided where the robot should stand. Try it, looking down on the table from above.
+A robot with an arm on wheels faces this at every table. Look down on one from above and park it.
 
 <Lab id="arm-base" title="Try it first: park and reach" note="A round base of 15 cm radius with an arm that reaches from 12 to 35 cm from its middle. Parking errors are random within the range you choose. All sizes are invented; no robot was driven." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Using an arm on a base that moves is **mobile manipulation**. It lets one arm serve many places: shelves in a shop, benches in a laboratory, doors along a corridor. The price is that the arm no longer starts from a known point.
+Using an arm on a base that moves is **mobile manipulation**. One arm can serve many places, but it no longer starts from a known point.
 
 <Term name="Mobile manipulation">Using an arm mounted on a base that moves, coordinating where the base goes with what the arm does.</Term>
 
-The course arm moves in an upright plane, so here we give it one more joint: the shoulder can turn about a vertical axis, towards any point in front of the robot. Seen from above, what matters is then the distance from the shoulder to the box. It must be no more than 35 cm, the outstretched length, and here no less than 12 cm, because a fully folded arm cannot work close to itself.
-
-Real reach depends on more than distance. The height of the object, the direction the gripper must face and the joint limits all cut into it, and near full stretch the arm is close to a [singularity](/lessons/singularities). Treat the 35 cm as generous.
-
-The base adds a second limit. It is a circle of 15 cm radius with the shoulder at its centre, and the box sits 8 cm in from the edge of the table. So the shoulder cannot come closer to the box than 15 + 8 = 23 cm without the base driving into the table.
+Our arm's shoulder sits at the middle of a round base of 15 cm radius and can turn towards the box. It reaches at most 35 cm. The box lies 8 cm in from the table edge, so the shoulder cannot come closer than 15 + 8 = 23 cm without the base hitting the table.
 
 <Walk n={1} src="mobile-manipulation/window" caption="One distance to choose, with a limit on each side." steps={[
   { say: 'At 19 cm from the box the base would be inside the table.', alt: 'A circle for the robot overlapping the table edge.' },
-  { say: 'At 40 cm the base is well clear, but the box is beyond the furthest reach.', alt: 'The robot far from the table with a line to the box longer than the reach arc.' },
+  { say: 'At 40 cm the base is clear, but the box is out of reach.', alt: 'The robot far from the table with a line to the box longer than the reach arc.' },
   { say: 'Between 23 and 35 cm, both rules are met.', alt: 'The robot close to the table but not touching, with the box inside its reach.' },
 ]} />
 
-<Predict q="The window runs from 23 to 35 cm. The base may stop up to 5 cm short of or past its goal. What range of goals is safe every time?">
+<Predict q="The window runs from 23 to 35 cm. The base may stop up to 5 cm short of or past its goal. Which goals are safe every time?">
 
-**28 to 30 cm.** Each end of the window moves in by the error. A window 12 cm wide, with 5 cm of error on each side, leaves 2 cm to aim at.
+**28 to 30 cm.** Each end of the window moves in by the error, leaving only 2 cm to aim at.
 
 </Predict>
 
-Choosing where the base stops and which way it faces is **base placement**.
+Choosing where the base stops and which way it faces is **base placement**. Aim to face the object nearly straight on.
 
 <Term name="Base placement">Choosing where the base should stop, and which way it should face, so that the arm can do its task.</Term>
 
-<Run file="mobile-manipulation/01_window.py" title="The range of safe parking goals" />
+Real reach also depends on height, gripper direction and joint limits, so treat 35 cm as generous.
 
-Save the shared file below as `_cell.py`, save the programs beside it, and run them with `python` followed by the file name (`python3` on many Linux and Mac systems). The first and second programs use it.
+<Run file="mobile-manipulation/01_window.py" title="The range of safe parking goals" folded />
+
+<details>
+<summary>The shared file _cell.py, needed by the programs on this page</summary>
 
 ```python
 """A robot on wheels parks at a table and reaches for a box. Metres, seen from above."""
@@ -120,13 +120,7 @@ def park(standoff, tolerance, heading_deg, look, drives=50, seed=1):
     return hit, reach, grasp
 ```
 
-The first program ignores the small sideways error, which lengthens the reach a little at the far end. The `park` function includes it.
-
-<Example k="1.1" title="A larger base" problem="A base of 25 cm radius carries an arm that reaches 70 cm. The object is 10 cm in from the table edge, and parking is good to 8 cm either way. Where should the shoulder aim to be?" steps={[{ do: 'Nearest', math: '25 + 10 = 35 cm, plus 8 = 43 cm' }, { do: 'Furthest', math: '70 − 8 = 62 cm' }, { do: 'Middle', math: '(43 + 62) / 2 = 52.5 cm' }]} answer="Aim between 43 and 62 cm, for instance 52 cm." />
-
-Heading is part of the choice too. A spot that is close enough but facing the wrong way leaves the camera looking past the object, or the shoulder at the end of its turning range. Pick the pose so that the object is nearly straight ahead, where there is most room for the base to end up turned a little either way. A round base makes the collision rule simple: whichever way it faces, it meets the table only if its middle comes within one radius of the edge.
-
-With more than one object to handle, choose a spot from which all are in reach, or plan several stops. A table's far side may simply be out of reach from this side.
+</details>
 
 <Turn id="mobile-manipulation:t1" />
 
@@ -134,15 +128,18 @@ With more than one object to handle, choose a spot from which all are in reach, 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-How close to its goal does a driving robot really stop? Two things limit it: how well it knows where it is, from [localisation](/lessons/localisation), and how close the controller is asked to get. Nav2 declares a goal reached when the robot is within a tolerance. In the documented defaults of its simple goal checker, that is 0.25 m in position and 0.25 rad, about 14°, in heading.
+[Nav2](/lessons/nav2), the usual ROS 2 driving software, says a goal is reached when the robot is within a **tolerance**, an allowed error. In the documented defaults of its simple goal checker that is 0.25 m in position and 0.25 rad (about 14°) in heading, the direction it faces.
 
-<Predict q="Your blind grasp needs the box within 1 cm of where you planned. You leave Nav2's tolerance at 0.25 m. How often will a plan made before driving work?">
+<Predict q="A grasp planned before driving needs the box within 1 cm of its place. With those defaults, how often will it work?">
 
-**Almost never.** The robot may stop anywhere in a circle of 25 cm radius and still report success. Even the parking window above is narrower than that.
+**Almost never.** The robot may stop anywhere within 25 cm and still report success.
 
 </Predict>
 
-You can tighten the tolerance:
+You can tighten the tolerance, but asking for more than the robot can do makes it shuffle and fail. The surer cure is to **look again**: once parked, measure the box with the camera from where you now are, and plan from that.
+
+<details>
+<summary>Tighter goal tolerances (YAML, not run)</summary>
 
 ```yaml
 # fragment of a Nav2 parameter file, not run; values are examples
@@ -155,31 +152,27 @@ controller_server:
       yaw_goal_tolerance: 0.05
 ```
 
-Asking for more than the robot can do makes it shuffle and fail instead. A tighter number is a demand, not an improvement in the sensors. Nav2 also has a docking server for precise final approaches that use sight of the target.
+</details>
 
-The other cure works with whatever error is left: **look again**. Once parked, use the camera to measure where the box is from where the robot now is, and plan the reach from that. The map position was only good enough to get close.
+<Figure n={2} src="mobile-manipulation/scatter" alt="Fifty stopping points for errors of 2, 5 and 10 centimetres. Only the largest error puts some beyond the dashed line near the table." caption="Where the shoulder ends up over 50 drives. Open dots hit the table." />
 
-<Figure n={2} src="mobile-manipulation/scatter" alt="Fifty stopping points for errors of 2, 5 and 10 centimetres. Only the largest error puts some beyond the dashed line near the table." caption="Where the shoulder ends up over 50 drives, aiming 29 cm from the box. Open dots are drives that hit the table." />
+<Run file="mobile-manipulation/02_park.py" title="Fifty drives, blind and looking" folded />
 
-<Run file="mobile-manipulation/02_park.py" title="Fifty drives, blind and looking" />
+In the program's first row of results, all 50 drives end with the box in reach, yet only 8 grasps succeed blind. Looking again gets 50, though in this model looking is perfect and a real camera is not.
 
-The first row is the important one. All 50 drives end with the box in reach, yet only 8 grasps succeed blind. Being in reach is not the same as knowing where. Looking again turns 8 into 50.
+Heading errors matter too.
 
-In this model looking is perfect. A real camera has its own error, which must be inside the gripper's clearance, and it needs a [calibrated](/lessons/calibration) position on the robot, or it will report the box confidently in the wrong place. The usual tool is the [frame tree](/lessons/frame-trees): camera to arm to base, so a measurement made by one part can be used by another.
-
-Heading matters in its own way.
-
-<Walk n={3} src="mobile-manipulation/heading" caption="A turn of the base, seen from the world and from the robot." steps={[
+<Walk n={3} src="mobile-manipulation/heading" caption="A turn of the base." steps={[
   { say: 'The plan assumes the robot faces the table squarely.', alt: 'A robot circle with a heading arrow pointing straight at a box.' },
-  { say: 'It stops slightly turned. Nothing about the box has changed.', alt: 'The heading arrow tilted to one side of the box.' },
-  { say: 'From the robot\'s point of view it is the box that has moved, by more the further away it is.', alt: 'The box drawn to one side of its planned place.' },
+  { say: 'It stops slightly turned. The box has not moved.', alt: 'The heading arrow tilted to one side of the box.' },
+  { say: 'As the robot sees it, the box has shifted sideways, more the further away it is.', alt: 'The box drawn to one side of its planned place.' },
 ]} />
 
-<Run file="mobile-manipulation/03_heading.py" title="What a heading error does" />
+For a small turn, the sideways shift is roughly the distance times the angle in **radians** (degrees × 0.01745). At 0.3 m, only about 2° uses up 10 mm.
 
-<Example k="2.1" title="Heading error against clearance" problem="The box is 0.3 m ahead and the gripper allows 10 mm. What heading error alone uses it all up?" steps={[{ do: 'For a small angle, sideways shift is about distance × angle in radians', math: '0.3 × angle = 0.010' }, { do: 'Solve', math: 'angle = 0.033 rad' }, { do: 'In degrees', math: '0.033 × 57.3 = 1.9°' }]} answer="About 2°, far tighter than the 14° default tolerance." />
+<Run file="mobile-manipulation/03_heading.py" title="What a heading error does" folded />
 
-So after parking, do three things in order: measure the object, check that it lies comfortably inside the reach, and only then plan. If it does not, drive to a corrected spot and measure again, with a [retry limit](/lessons/failure-recovery). Stretching for an object at the very edge of reach tends to fail in the last centimetre.
+So after parking, measure, check that the object is comfortably in reach, and only then plan. If not, move and measure again, a limited number of times.
 
 <Turn id="mobile-manipulation:t2" />
 
@@ -187,39 +180,25 @@ So after parking, do three things in order: measure the object, check that it li
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The simplest arrangement moves one thing at a time.
+The simplest way is to move one thing at a time.
 
 <Walk n={4} src="mobile-manipulation/sequence" caption="Park, then manipulate." steps={[
-  { say: 'Fold the arm into a compact pose before the wheels turn.', alt: 'A chain of five steps with tuck lit.' },
-  { say: 'Navigate to the chosen base placement.', alt: 'Drive lit.' },
+  { say: 'Fold the arm before the wheels turn.', alt: 'A chain of five steps with tuck lit.' },
+  { say: 'Drive to the chosen spot.', alt: 'Drive lit.' },
   { say: 'With the base stopped, measure the object.', alt: 'Look lit.' },
-  { say: 'Plan the arm motion with the table in the planning scene, and execute it.', alt: 'Reach lit.' },
-  { say: 'Fold again, with the object held, and drive on.', alt: 'The second tuck lit.' },
+  { say: 'Plan the reach, with the table as an obstacle, and do it.', alt: 'Reach lit.' },
+  { say: 'Fold again, object held, and drive on.', alt: 'The second tuck lit.' },
 ]} />
 
-That folded pose is the **stow pose**.
+That folded arm shape is the **stow pose**.
 
 <Term name="Stow pose">A compact arm pose, inside the base's outline where possible, used while driving.</Term>
 
-The navigation stack plans for the outline it was told about. An arm that sticks out past it is invisible to the costmaps, and will sweep through doorways and people that the base itself misses. If the arm must stay out, with a tray held level for instance, give Nav2 the larger outline.
+Nav2 avoids obstacles only for the outline it was told. An arm sticking out past it can sweep into doorways and people. An arm also moves weight: stretched out with a load, it can tip the robot, especially when braking.
 
-An arm also moves weight. A [centre of mass](/lessons/centre-of-mass) that was safely between the wheels can move past the front pair when the arm stretches out with a load, and the robot tips. A moving base makes it worse: braking adds to the tipping effect.
+<Figure n={5} src="mobile-manipulation/tipping" alt="Side view of a base with an outstretched arm. A load hangs beyond the front wheel and the base weight acts behind it." caption="Load in front of the wheel against base weight behind it." />
 
-<Figure n={5} src="mobile-manipulation/tipping" alt="Side view of a base with an outstretched arm. A load hangs beyond the front wheel and the base weight acts behind it." caption="Tipping is a contest of torques about the front wheel." />
-
-<Example k="3.1" title="Will it tip?" problem="A 4 kg base has its centre of mass 0.12 m behind the front wheels. The arm's 0.6 kg is centred 0.10 m ahead of them and holds 0.2 kg at 0.30 m ahead. Does it tip while still?" steps={[{ do: 'Torque holding it down, per unit of g', math: '4 × 0.12 = 0.48 kg·m' }, { do: 'Torque tipping it', math: '0.6 × 0.10 + 0.2 × 0.30 = 0.12 kg·m' }, { do: 'Compare', math: '0.48 is 4 times 0.12' }]} answer="No, with a factor of 4 while still. A sharp brake, a bump or someone leaning on the arm eats into it." />
-
-Looking after parking has one more use. The table itself may not be where the map says, and the arm's planner must not trust an old picture of it. Add the table to the planning scene from the fresh measurement, with a little extra height and depth as margin, before planning the reach. Then remove or update it before the next stop, because an obstacle left over from the last table will make good plans fail, or let bad ones through, at this one.
-
-The order also tells you where to put checks. Before driving, confirm from the joint sensors that the arm really is stowed, rather than trusting that the fold command was sent. Before reaching, confirm that the base reports no speed. Before driving away with an object, check that it is still held, as in [pick and place](/lessons/pick-place), and remember that a carried object can stick out further than the arm that holds it.
-
-Moving base and arm **together** can be needed, for instance to open a sliding door or wipe a long surface. The two then form one machine with more joints. The lesson on [Jacobians](/lessons/jacobians) linked joint speeds to hand speed; here the Jacobian gets extra columns for the wheels, and the hand velocity is the sum of what the wheels contribute and what the arm contributes, as Modern Robotics sets out. That is more capable and much harder: the arm must now correct for the base's errors as they happen. Start with park-then-manipulate.
-
-<Predict q="The arm is reaching into a shelf and navigation receives a new goal. What should happen?">
-
-**The base should not move yet.** The arm first withdraws along its way in and folds. Something in the program, often a [behaviour tree](/lessons/behaviour-trees), must forbid driving unless the arm is stowed, and must forbid reaching unless the base is stopped.
-
-</Predict>
+Check from the sensors that the arm really is folded before driving, and that the base is still before reaching. Moving both at once is possible, as for sliding open a door, but much harder. The hand's speed is then the wheels' part and the arm joints' part added together.
 
 **A mobile arm can reach a person wherever it can drive.** It can crush against a wall, strike at face height, or run over a foot, and a stop that only halts the arm leaves the wheels free to turn. On a real robot the emergency stop must cut base and arm together, the arm must not fall when it does (use brakes, or a pose and support that make a drop harmless), a moving base needs room to coast to a stop, speeds should be low near people, and first trials belong in a cleared, marked area with someone at the stop. Keep hands away while the motors have power. These are general precautions, not checked against a safety standard, and nothing in this lesson was run on hardware.
 
@@ -227,8 +206,14 @@ Moving base and arm **together** can be needed, for instance to open a sliding d
 
 </Part>
 
-<Meet interview="“The robot navigates to the shelf and then fails to grasp. Why, and what would you change?” Say that navigation tolerance is much looser than grasp clearance: choose the base placement with margin, measure the object after stopping, check reach before planning, and reposition if needed." job="Log where the robot actually stopped on every visit, relative to the object. The spread of those points tells you the real error, and whether your parking window survives it. Test with the arm stowed first, then reach with the wheels disabled.">
+<TryIt online={[
+  { href: '#lab-arm-base', label: 'The lab above', what: 'find settings where at least 48 of 50 drives end in a grasp.' },
+  { href: '/lab/rover', label: 'The rover lab', what: 'drive a robot and see how hard it is to stop exactly on a spot.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/mobile-manipulation', label: 'The Python programs', what: 'parking and heading errors, with Python alone.' },
+]}>
 
-Warehouses, laboratories and care settings all want this combination. It is also where the separate parts of this course have to work together: mapping, planning, seeing, reaching and recovering.
+Make the base smaller in `_cell.py` and see how the parking window grows.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“The robot drives to the shelf and then fails to grasp. Why, and what would you change?” Navigation tolerance is much looser than grasp clearance: choose the spot with margin, measure the object after stopping, check reach before planning, and reposition if needed." job="Log where the robot actually stopped on every visit, relative to the object. The spread of those points shows the real error, and whether your parking window survives it. Test with the arm stowed first, then reach with the wheels disabled." />

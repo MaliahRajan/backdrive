@@ -2,21 +2,21 @@
 full: true
 title: "Force and"
 em: "impedance"
-summary: "Stop telling the arm exactly where to be. Tell it how strongly to be pulled there, and the force on whatever it meets becomes something you chose."
-minutes: 45
+summary: "Tell the arm how strongly to be pulled towards a target, not exactly where to be. Then you choose the force on whatever it meets."
+minutes: 10
 parts:
-  - { title: "Choose the stiffness", goal: "Calculate the force a soft or stiff arm puts on a surface that is not where you expected." }
-  - { title: "From a spring to motor torques", goal: "Turn a virtual spring and damper at the hand into torques for two joints." }
-  - { title: "Delay and the other way round", goal: "Say why delay limits stiffness, and when to measure force and move instead." }
+  - { title: "A spring made of code", goal: "Calculate the force a soft or stiff arm puts on a surface." }
+  - { title: "From the hand to the motors", goal: "Turn a spring and damper at the hand into torques for two joints." }
+  - { title: "Delay, and the other way round", goal: "Say why delay limits stiffness, and when to measure force and move instead." }
 remember:
-  - "A position target that lies inside an object is a request for force."
-  - "Stiffness decides how much a wrong height changes the force."
-  - "A virtual spring does not soften the first impact much; speed and mass matter there."
-  - "Delay limits how stiff and how strongly damped a controller can safely be."
+  - "A target inside an object is a request for force."
+  - "A stiffer arm turns a small height error into a big force."
+  - "Speed, not the spring, decides the first bump."
+  - "Delay limits how stiff and how damped a controller can safely be."
 recap:
-  - { head: "Spring", points: ["F = K × (target − hand) − D × speed", "Soft forgives height errors", "Soft also sags under model errors"] }
-  - { head: "Joints", points: ["τ = Jᵀ F + gravity", "Different stiffness in different directions", "Torque limits still apply"] }
-  - { head: "Two schemes", points: ["Impedance: motion in, force out", "Admittance: force in, motion out", "Delay can make either shake"] }
+  - { head: "Spring", points: ["Force = stiffness × distance", "Soft forgives errors", "Soft also sags"] }
+  - { head: "Joints", points: ["Jacobian turns force into torque", "Add gravity", "Limit the force"] }
+  - { head: "Two schemes", points: ["Impedance: motion in, force out", "Admittance: force in, motion out"] }
 glossary:
   - { term: "Impedance control", def: "Making a robot respond to being moved as a chosen mass, spring and damper would, by commanding forces from the measured motion." }
   - { term: "Virtual spring", def: "A spring that exists only in software: a force in proportion to the distance from a target." }
@@ -30,57 +30,44 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 11.7: impedance and admittance control, and why stiff virtual surfaces are hard." }
   - { title: "ros2_controllers: admittance controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/admittance_controller/doc/userdoc.html", note: "The parameters of a ready-made admittance controller. Not run for this lesson." }
   - { title: "Modern Robotics wiki", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "The book's home page." }
+style: 2
 ---
 
-Your arm has to set a finger down on a table. The table is where the drawing says, give or take a few millimetres. Under a stiff position controller those few millimetres decide everything: stop short and the finger hangs in the air, go too far and the motors drive on as hard as they can, because from their point of view something is in the way and must be overcome.
+You walk down stairs in the dark and there is one step fewer than you thought. Your foot lands hard. A stiff leg jars your whole body; a loose knee soaks it up. You never knew exactly where the floor was. What saved you was how much you gave way.
 
-Try it. The target in this lab lies a little **below** the table, on purpose. Change how stiffly the arm holds its target, move the real table up and down, and watch the force.
+A robot arm lowering a finger to a table has the same trouble. Here the target lies a little **below** the table, on purpose.
 
 <Lab id="arm-impedance" title="Try it first: lower a finger on to a table" note="A simulation of one fingertip of 1 kg moving straight down, with a made-up table of stiffness 20 000 N/m and a motor force limit of 30 N. Gravity is assumed to be cancelled exactly. No real arm is involved." />
 
+Change the stiffness and the real table height, and watch the force.
+
 <Part n={1} {...frontmatter.parts[0]}>
 
-A position controller is told where to be. From the lessons on feedback, it pushes in proportion to the error, and often adds the error up over time so that no gap remains. That is excellent in empty space. Against a solid object the gap cannot be closed, so the push grows until something gives: the object, the gearbox, or your finger.
+An ordinary position controller is told where to be and pushes until it gets there. Against something solid it cannot get there, so it pushes harder and harder until something gives.
 
-The alternative is to choose, on purpose, the relation between distance and force. Imagine a spring tied between the hand and the target. The hand is pulled towards the target with a force in proportion to how far away it is:
-
-F = K × (target − hand)
-
-K is the stiffness, in newtons per metre, the same idea as in [loads and materials](/lessons/loads-materials). The difference is that no spring exists. Software measures where the hand is, works out the force this imaginary spring would give, and asks the motors for it. This is a **virtual spring**.
+Instead, imagine a spring tied between the hand and the target. In words: the force is the **stiffness** times the distance from hand to target. Stiffness is how many newtons the spring pulls for each metre it is stretched. No spring exists. Software measures where the hand is and asks the motors for the force the spring would give. This is a **virtual spring**.
 
 <Term name="Virtual spring">A spring that exists only in software: a force in proportion to the distance from a target.</Term>
 
 <Walk n={1} src="force-impedance/spring" caption="A spring that is only a line of code." steps={[
-  { say: 'The hand is on its target. The imaginary spring is relaxed and gives no force.', alt: 'A circle marked hand sitting on a dashed target line.' },
-  { say: 'The target moves down. The spring is stretched and pulls the hand towards it.', alt: 'A zigzag spring from the hand down to the target and a downward arrow.' },
-  { say: 'A table stops the hand. It cannot reach the target, so the stretch stays, and the force stays with it.', alt: 'The same, with a table line under the hand above the target.' },
+  { say: 'The hand is on its target. The spring gives no force.', alt: 'A circle marked hand sitting on a dashed target line.' },
+  { say: 'The target moves down. The stretched spring pulls the hand towards it.', alt: 'A zigzag spring from the hand down to the target and a downward arrow.' },
+  { say: 'A table stops the hand. The stretch stays, and so does the force.', alt: 'The same, with a table line under the hand above the target.' },
 ]} />
 
-Look at the third frame. You set a target below the table, and what you really chose was a force: the stiffness times the distance by which the target lies inside the table. Put the target 10 mm inside with K = 400 N/m and the finger presses with about 4 N.
+A target 10 mm inside the table with a stiffness of 400 N/m presses with about 4 N.
 
-<Predict q="The table is really 5 mm higher than you thought. Which arm presses harder than planned by more newtons: the one with K = 400 N/m or the one with K = 4000 N/m?">
+<Predict q="The table is really 5 mm higher than you thought. Which arm presses harder than planned by more newtons: stiffness 400 N/m or 4000 N/m?">
 
-**The stiff one.** Every millimetre of error costs K × 0.001 newtons. At 400 N/m, 5 mm adds 2 N. At 4000 N/m it adds 20 N. Those figures are for a perfectly rigid surface; a real table gives a little, so they are somewhat less.
+**The stiff one.** At 400 N/m, 5 mm adds about 2 N. At 4000 N/m it adds about 20 N. A real table gives a little, so the true figures are somewhat less.
 
 </Predict>
 
-The table is a spring too, a very stiff one. The arm's spring and the table's spring are squeezed one after the other, which engineers call being in series. The pair together is a little softer than the softer of the two:
+<Figure n={2} src="force-impedance/series" alt="Three rising curves of force against arm stiffness. The curve for a high table is steepest, the one for a low table is flattest." caption="A soft arm keeps the three table heights close together. A stiff one spreads them apart." />
 
-combined stiffness = K × K<sub>table</sub> / (K + K<sub>table</sub>)
+So why not always be soft? Anything that pushes the hand moves a soft arm a long way. You trade accuracy of position for accuracy of force. A good choice is often soft towards the table and stiff along it.
 
-Multiply by how far the target lies below the real surface and you have the force once everything is still.
-
-<Run file="force-impedance/01_spring.py" title="Force for a table that is high or low" />
-
-To run a program here, save it to a file and type `python` followed by the file name (`python3` on many Linux and Mac systems).
-
-Read the table of output down the columns. At 100 N/m the force changes by half a newton for 5 mm of error. At 4000 N/m it changes by about 17 N. The last row is an arm as stiff as the table, and 5 mm of error now moves the force by 50 N. In the program there is no limit on the motors, so these are what the springs would ask for.
-
-<Figure n={2} src="force-impedance/series" alt="Three rising curves of force against arm stiffness. The curve for a high table is steepest, the one for a low table is flattest." caption="A soft arm keeps the three cases close together. A stiff one spreads them apart." />
-
-<Example k="1.1" title="Stiffness for a gentle press" problem="You want about 3 N on a surface whose height you know to within 4 mm either way, and you can accept 2 to 4 N. What stiffness and depth will do? Treat the surface as far stiffer than the arm." steps={[{ do: 'The force may vary by 1 N for 4 mm of error', math: 'K ≤ 1 / 0.004 = 250 N/m' }, { do: 'Depth that gives 3 N at that stiffness', math: '3 / 250 = 0.012 m' }, { do: 'Check the ends', math: '250 × 0.008 = 2 N and 250 × 0.016 = 4 N' }]} answer="250 N/m with the target 12 mm below the expected surface." />
-
-So why not make every arm as soft as possible? Because softness works in both directions. Anything that pushes the hand, or any mistake in the controller's model of the arm, moves a soft arm a long way. A soft arm cannot place a peg to a tenth of a millimetre. You are trading accuracy of position for accuracy of force, and the right trade depends on the job, and often on the direction: soft towards the table, stiff along it.
+<Run file="force-impedance/01_spring.py" title="Force for a table that is high or low" folded />
 
 <Turn id="force-impedance:t1" />
 
@@ -88,45 +75,29 @@ So why not make every arm as soft as possible? Because softness works in both di
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A spring alone would ring: pull it and let go, and it bounces to and fro. So add a damper, a force against motion, as the derivative term did in [control](/lessons/derivative):
-
-F = K × (target − hand) − D × hand speed
-
-Making the hand respond like a chosen spring and damper, and sometimes a chosen mass, is **impedance control**. Impedance is a borrowed word for how strongly something resists being moved.
+A spring alone bounces. So add a **damper**: a force against motion, in proportion to the hand's speed. Making the hand respond like a chosen spring and damper is **impedance control**. Impedance means how strongly something resists being moved.
 
 <Term name="Impedance control">Making a robot respond to being moved as a chosen mass, spring and damper would, by commanding forces from the measured motion.</Term>
 
-How much damping? With a mass M on the spring, the value D = 2 √(K M) is the critical damping from the lesson on the [derivative term](/lessons/derivative): the least that gives no overshoot in free space. The **damping ratio** in the lab is your D divided by that value, so 1 means critical and 0.1 means very lightly damped.
+The lab's **damping ratio** says how much damper you have: 1 is just enough to stop overshoot in free space, and 0.1 is very little.
 
-<Predict q="The finger arrives at the table at 5 cm/s. You lower K from 1000 to 100 N/m. Does the first impact force fall to a tenth?">
+<Predict q="The finger arrives at 5 cm/s. You lower the stiffness from 1000 to 100 N/m. Does the first impact fall to a tenth?">
 
-**No.** In the lab model, with damping ratio 0.7, the final force falls from 9.5 N to 1 N, but the highest force only falls from about 9.7 N to about 6.6 N. At the instant of contact the spring has had no time to matter. The moving mass, its speed and the stiffness of what it hits decide the bump. Lower the approach speed to lower it.
+**No.** In the lab, with damping ratio 0.7, the final force falls from 9.5 N to 1 N, but the highest force only falls from about 9.7 N to about 6.6 N. At the first touch the spring has had no time to matter. Approach more slowly.
 
 </Predict>
 
-That is worth remembering when an arm is said to be compliant. A virtual spring controls the force that is **held**. The force of the first knock depends on inertia, and no software running a hundred or a thousand times a second can take the mass out of a moving link in the first millisecond. Slow approaches, light links and soft finger pads do that.
-
-Now the two-link arm. Its motors make torques, not forces at the hand. The bridge is the [Jacobian](/lessons/jacobians): the torques that produce a hand force F are Jᵀ F. Add the gravity torques from [gravity compensation](/lessons/gravity-compensation), which hold the arm's own weight:
-
-τ = Jᵀ (K × error − D × hand velocity) + g(q)
-
-Here K can differ by direction: one number for x and one for y. The hand velocity is J × the joint speeds, so everything on the right comes from the joint sensors. No force sensor is needed. The price is that the motors must really deliver the torque asked for, which needs little gearbox friction or a torque sensor at the joint.
+A real arm has motors at its joints, not a motor at its hand. Each must make a **torque**, a turning effort. A table of numbers called the [Jacobian](/lessons/jacobians), written J, links joint motion to hand motion. Turned on its side (the "transpose"), it turns a force at the hand into joint torques: each joint's torque is its column of J times the force, x with x and y with y, added up. Then add the torques that hold the arm's own weight ([gravity compensation](/lessons/gravity-compensation)).
 
 <Walk n={3} src="force-impedance/torque" caption="From a distance at the hand to torques at the joints." steps={[
   { say: 'The hand is 1 cm short of its target in x and in y.', alt: 'A two-link arm with a small target up and to the right of the hand.' },
-  { say: 'With a soft x direction and a stiff y direction, the spring force is not aimed at the target. It points mostly upwards.', alt: 'The same arm with a nearly upright force arrow at the hand.' },
-  { say: 'Multiplying by the transpose of J gives the torque each motor must add.', alt: 'Torque labels at the shoulder and the elbow.' },
+  { say: 'With a soft x direction and a stiff y direction, the spring force points mostly upwards, not at the target.', alt: 'The same arm with a nearly upright force arrow at the hand.' },
+  { say: 'The transpose of J gives the torque each motor must add.', alt: 'Torque labels at the shoulder and the elbow.' },
 ]} />
 
-<Run file="force-impedance/03_arm.py" title="Joint torques for a stiffness at the hand" />
+No force sensor is needed, but the motors must really deliver the torque asked for. A spring also asks for more force without end. If a bug moves a 2000 N/m target 20 cm, it asks for 400 N. So limit the force, move targets gradually and refuse targets far from the hand.
 
-In the output, the same 1 cm error gives very different torques depending on which direction is stiff. That is the point: you choose the feel of the hand in the hand's own directions, and the arithmetic finds the joints.
-
-<Example k="2.1" title="Torques for one pose" problem="At shoulder 30° and elbow 60°, J has rows (−0.25, −0.15) and (0.173, 0). The spring force is 2 N straight down. What torques does it add to gravity compensation?" steps={[{ do: 'F = (0, −2), and each joint takes a column of J', math: 'shoulder: −0.25 × 0 + 0.173 × (−2) = −0.346 N·m' }, { do: 'Elbow', math: '−0.15 × 0 + 0 × (−2) = 0 N·m' }, { do: 'Add gravity, 0.595 and 0.000', math: '0.595 − 0.346 = 0.249 N·m' }]} answer="0.249 N·m at the shoulder and 0 at the elbow." />
-
-The last lines of the program show the cost of softness. Suppose the gravity model is wrong by 0.1 N·m at the shoulder. At this pose that acts like 0.58 N at the hand, and a spring of 50 N/m gives way by more than a centimetre before it pushes back that hard. The force you feel and the sag you see are one spring.
-
-The formula also has a limit you must not forget. A spring asks for more force the further the hand is from the target, without end. If the target jumps 20 cm because of a bug, a 2000 N/m spring asks for 400 N. So clip the force or torque, move targets gradually, and refuse targets far from the hand.
+<Run file="force-impedance/03_arm.py" title="Joint torques for a stiffness at the hand" folded />
 
 <Turn id="force-impedance:t2" />
 
@@ -134,42 +105,35 @@ The formula also has a limit you must not forget. A spring asks for more force t
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Every controller acts on old news. Sensors are read, numbers travel over a bus, a computer works, and the motor current builds. If the total is 10 ms, the force you apply now is the one that suited the arm 10 ms ago. For a soft spring that hardly matters. For a stiff one the hand has moved on, and the old force can push it the way it is already going. Each swing gets fed instead of drained.
+Every controller acts on old news: reading sensors and computing takes time. For a soft spring a 10 ms delay hardly matters. A stiff one pushes with a force that suited where the hand **was**, and each bounce gets fed instead of drained.
 
-<Predict q="With a 10 ms delay and K = 3000 N/m, you see the finger chattering on the table and raise the damping ratio from 0.5 to 1.0. Does it calm down?">
+<Predict q="With a 10 ms delay and 3000 N/m, the finger chatters on the table. You raise the damping ratio from 0.5 to 1.0. Does it calm down?">
 
-**No, it gets worse in this model.** The damping force is delayed too. Late damping can push along with the motion, and more of it pushes harder. Damping is only a friend while it is fresh.
+**No, it gets worse in this model.** The damping force is late too, and more of a late force pushes harder.
 
 </Predict>
 
-<Run file="force-impedance/02_touch.py" title="The lab's model, with and without delay" />
+<Figure n={4} src="force-impedance/delay" alt="Force against time for a stiffness of 2000 newtons per metre. Without delay the force rises and settles. With a 10 ms delay it spikes again and again, shrinking only slowly." caption="Stiffness 2000 N/m and damping ratio 0.2, with and without 10 ms of delay." />
 
-`waiting` is a list of forces on their way to the motor. Each 0.1 ms step adds the newest to the end and takes the oldest from the front.
+<Run file="force-impedance/02_touch.py" title="The lab's model, with and without delay" folded />
 
-The rows with `yes` in the last column are still bouncing after two seconds. A real arm doing this is loud, hard on its gears and dangerous to be near.
-
-<Figure n={4} src="force-impedance/delay" alt="Force against time for a stiffness of 2000 newtons per metre. Without delay the force rises and settles. With a 10 ms delay it spikes again and again, shrinking only slowly." caption="The same spring and damper, K = 2000 N/m and damping ratio 0.2, with and without 10 ms of delay." />
-
-So the highest usable stiffness is set by the hardware: delay, sensor noise, the size of the encoder step and friction. Modern Robotics makes the same point: high virtual stiffness means high effective gain, which with delays and sensor errors can lead to oscillation or instability.
-
-There is a second way to get a springy arm, which suits a robot with a stiff, strongly geared body. Keep its good position controller. Fit a force sensor at the wrist. Measure the force F on the hand, work out how a mass on a spring and damper **would** move under it, and send that motion to the position controller:
-
-M × acceleration = F − D × speed − K × displacement
-
-This is **admittance control**. Impedance control takes in motion and gives out force; admittance control takes in force and gives out motion.
+A strongly geared arm can be springy another way. Keep its good position controller, and fit a force sensor at the wrist. Work out how a weight on a spring and damper **would** move under the measured force, then send that motion to the controller. This is **admittance control**: force in, motion out.
 
 <Term name="Admittance control">Measuring the force on a robot and moving it as a chosen mass, spring and damper would move under that force.</Term>
 
 <Walk n={5} src="force-impedance/admittance" caption="The admittance loop." steps={[
-  { say: 'A force and torque sensor at the wrist reports what is pushing on the hand.', alt: 'A chain of four boxes with the force sensor lit.' },
-  { say: 'The software integrates the mass, spring and damper equation to get a new target.', alt: 'The spring model box lit.' },
-  { say: 'The arm\'s ordinary position controller follows that target.', alt: 'The position controller box lit.' },
-  { say: 'Moving changes the contact force, which the sensor reads on the next cycle.', alt: 'The arm box lit and the return line highlighted.' },
+  { say: 'A sensor at the wrist reports what is pushing on the hand.', alt: 'A chain of four boxes with the force sensor lit.' },
+  { say: 'Software works out how the spring model would move.', alt: 'The spring model box lit.' },
+  { say: 'The ordinary position controller follows that.', alt: 'The position controller box lit.' },
+  { say: 'Moving changes the contact force, which is measured again.', alt: 'The arm box lit and the return line highlighted.' },
 ]} />
 
-The two have opposite weak spots. A light arm with little friction can imitate something soft well by impedance control, and struggles to imitate a hard wall. A highly geared arm under admittance control can feel firm, but imitating something very light makes small forces into large accelerations, which can become unstable, especially against a stiff surface.
+The weight of the gripper must be subtracted from the reading, or the arm thinks something is pushing it.
 
-In ROS 2 there is a ready-made admittance controller in the ros2_controllers collection. This is a fragment of the kind of parameters it takes, with values chosen to show the shape only. **It has not been run**, and it is not a complete configuration:
+<details>
+<summary>A ready-made admittance controller in ROS 2</summary>
+
+The ros2_controllers collection has one. This is a fragment of the kind of parameters it takes, with values chosen to show the shape only. **It has not been run**, and it is not a complete configuration:
 
 ```yaml
 admittance_controller:
@@ -183,16 +147,22 @@ admittance_controller:
 
 `selected_axes` picks which of x, y, z and the three rotations give way. The full file also names the joints, the sensor and the weight of the tool, which must be subtracted or the arm will think its own gripper is being pushed. The controller's documentation lists them all.
 
-**An arm in contact can crush a hand.** A spring in software is not a safety device: a crashed program, a wrong sensor sign or a delayed message removes it. A wrong sign in admittance control makes the arm move **into** the force, pushing harder the harder you push back. Before a first trial set low speed and torque limits in the drive itself, keep hands out from between links and between the hand and any surface, have a stop button that removes motor power within reach, and support the arm so it cannot fall when power goes. These are general precautions, not checked against a safety standard, and nothing here was tried on hardware.
+</details>
 
-<Example k="3.1" title="How far will it give?" problem="An admittance controller uses K = 200 N/m in z. A steady 6 N pushes up on the tool. How far does the target move once it has settled, and what must be true of the sensor reading with nobody touching?" steps={[{ do: 'At rest, speed and acceleration are zero', math: '0 = F − K × displacement' }, { do: 'Solve', math: 'displacement = 6 / 200 = 0.03 m' }, { do: 'With no contact', why: 'The reading must be zero after the tool\'s weight is removed. A 0.3 kg tool left in would read 2.9 N and the arm would creep about 15 mm.' }]} answer="3 cm upwards. The tool's weight must be subtracted first." />
+**An arm in contact can crush a hand.** A spring in software is not a safety device: a crash, a wrong sensor sign or a late message removes it. A wrong sign in admittance control makes the arm move **into** the force. Before a first trial set low speed and torque limits in the drive itself, keep hands out from between links and between the hand and any surface, have a stop button that removes motor power within reach, and support the arm so it cannot fall. These are general precautions, not checked against a safety standard, and nothing here was tried on hardware.
 
 <Turn id="force-impedance:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between impedance and admittance control?” Say which signal goes in and which comes out, what hardware each suits, and why delay limits the stiffness of both. Then give the trade: a soft arm controls force well and position poorly." job="Start with a soft spring, a low force limit and a slow approach, against foam rather than a table. Raise stiffness in small steps and stop at the first buzz. Check the sign of each sensor axis by pushing gently with the motors off. Keep hands clear whenever motor power is on.">
+<TryIt online={[
+  { href: '#lab-arm-impedance', label: 'The lab above', what: 'turn on the delay and find a stiffness where the finger is still shaking after 2 seconds.' },
+  { href: '/lessons/gravity-compensation', label: 'Gravity compensation', what: 'the torques you add underneath the spring.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/force-impedance', label: 'The Python programs', what: 'the sums behind this page, to run with Python alone.' },
+]}>
 
-Polishing, inserting a plug, wiping a surface and being led by the hand all use this idea: say how the robot should give way, and let the world decide where it ends up.
+In the first program, find the stiffness that keeps the force under 10 N even with the table 5 mm high.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What is the difference between impedance and admittance control?” Say which signal goes in and which comes out, what hardware each suits, and why delay limits both. A soft arm controls force well and position poorly." job="Start with a soft spring, a low force limit and a slow approach, against foam rather than a table. Raise stiffness in small steps and stop at the first buzz. Check the sign of each sensor axis by pushing gently with the motors off. Keep hands clear whenever motor power is on." />

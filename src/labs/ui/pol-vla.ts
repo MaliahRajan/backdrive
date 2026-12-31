@@ -17,7 +17,7 @@ export default function mount(el: HTMLElement) {
     $('#pv-view').innerHTML = `<svg viewBox="0 0 560 150" role="img" aria-label="Three blocks on a line: red on the left, green left of the middle and blue on the right${r ? `, with the hand at ${r.hand.toFixed(1)} centimetres` : ''}">
       <line class="line" x1="30" x2="530" y1="100" y2="100"/>
       ${BLOCKS.map((b, i) => `<rect class="box" x="${X(b) - 16}" y="68" width="32" height="30" rx="4"/><text x="${X(b)}" y="122" text-anchor="middle">${['red', 'green', 'blue'][i]}</text>`).join('')}
-      ${r ? `<line class="accent" x1="${X(r.hand)}" x2="${X(r.hand)}" y1="30" y2="66"/><circle class="fill-accent" cx="${X(r.hand)}" cy="66" r="6"/><text x="${X(r.hand)}" y="22" text-anchor="middle">hand</text>` : ''}
+      ${r ? `<path class="accent" d="M280 6L${(280 + X(r.hand)) / 2} 16L${X(r.hand)} 44" style="stroke-width:7"/><path class="accent" d="M${X(r.hand) - 19} 82V54H${X(r.hand) + 19}V82M${X(r.hand)} 44V54"/><circle class="box" cx="280" cy="6" r="5"/><circle class="box" cx="${(280 + X(r.hand)) / 2}" cy="16" r="5"/><text x="${X(r.hand) + 26}" y="46">hand</text>` : ''}
       <text class="dim" x="530" y="142" text-anchor="end">table, seen from the front</text></svg>`;
   };
   const changed = () => { paint(false); $('#pv-status').textContent = 'Settings changed. Give the instruction.'; $('#pv-status').className = 'status'; };

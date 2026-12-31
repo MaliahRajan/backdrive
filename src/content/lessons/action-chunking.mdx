@@ -2,24 +2,23 @@
 full: true
 title: "Action"
 em: "chunking"
-summary: "Predict the next stretch of movement in one go, and see what that buys and what it costs."
-minutes: 45
+summary: "Predict the next few moves in one go, and see what that buys and what it costs."
+minutes: 9
 parts:
-  - { title: "Several moves at once", goal: "Explain how predicting a chunk helps with pauses and compounding errors." }
-  - { title: "Joining the chunks", goal: "Average overlapping predictions and say what that changes." }
-  - { title: "ACT, and choosing a length", goal: "Name the parts of ACT and pick a chunk length for a task." }
+  - { title: "Several moves at once", goal: "Explain how a chunk gets a robot through a pause." }
+  - { title: "Looking again", goal: "Say what a long chunk costs and how averaging helps." }
+  - { title: "ACT and chunk length", goal: "Name the parts of ACT and pick a chunk length." }
 remember:
-  - "A chunk is the next k actions predicted together from one observation."
+  - "A chunk is several actions predicted together from one look."
   - "Longer chunks mean fewer decisions, and longer stretches without looking."
-  - "Temporal ensembling asks every step and averages the guesses for this moment."
+  - "Temporal ensembling asks every step and averages the guesses."
   - "Choose the chunk length by trying it on the task."
 recap:
-  - { head: "Why", points: ["Fewer decisions to compound", "A pause fits inside one chunk"] }
-  - { head: "Cost", points: ["Blind to changes until the next look", "Jerks where chunks join"] }
-  - { head: "ACT", points: ["A transformer outputs the chunk", "Absolute error loss", "Optional temporal ensemble"] }
+  - { head: "Why", points: ["Fewer decisions", "A pause fits inside one chunk"] }
+  - { head: "Cost", points: ["Blind until the next look", "Jerks where chunks join"] }
+  - { head: "ACT", points: ["A transformer outputs the chunk", "Optional averaging", "Try the length"] }
 glossary:
   - { term: "Action chunk", def: "A short sequence of future actions predicted together, so the policy makes fewer separate decisions and small errors have fewer chances to build up." }
-  - { term: "Effective horizon", def: "The number of separate decisions a policy makes to finish a task." }
   - { term: "Temporal ensembling", def: "Combining the predictions that several overlapping chunks make for the same moment, by a weighted average." }
   - { term: "ACT", def: "Action Chunking with Transformers: a policy that predicts several actions at once." }
   - { term: "Median", def: "The middle value when the values are put in order; with an even number of them, halfway between the middle two." }
@@ -33,102 +32,48 @@ links:
   - { title: "LeRobot: ACT", url: "https://huggingface.co/docs/lerobot/act", note: "The policy's parts and how to train and run it." }
   - { title: "LeRobot source: ACT settings", url: "https://raw.githubusercontent.com/huggingface/lerobot/main/src/lerobot/policies/act/configuration_act.py", note: "Default chunk length, steps run per chunk and the ensemble coefficient." }
   - { title: "Diffusion Policy (Chi and others)", url: "https://arxiv.org/abs/2303.04137", note: "Another policy that predicts a sequence and then runs part of it." }
+style: 2
 ---
 
-A demonstrator reaches towards a box, stops above it for a moment to line up, and goes down. You clone this. The robot reaches, stops above the box and stays there for ever.
+Reading aloud one letter at a time, you lose your place. Reading a phrase at a time, you glide. A robot that decides one tiny move at a time can lose its place too.
 
-Nothing is broken. At the stopping point, almost every recorded moment says "do not move", so that is what a policy that decides one step at a time will say, again and again. There is a simple change that gets it moving: ask for more than one step. Try it.
+Here is how. A person reaches for a box, stops just above it to line up, then goes on. You clone this. The robot reaches, stops above the box and stays there for ever.
 
 <Lab id="dem-chunk" title="Try it first: choose the chunk length" note="A hand must close 10 cm to a box. The demonstrator moved 5 cm, waited six steps and moved 5 cm more. The policy is calculated exactly from that one demonstration, not trained. A moved box ends up 3 cm further away." />
 
+Run it with 1 move, then with 8.
+
 <Part n={1} {...frontmatter.parts[0]}>
 
-A policy of the last lesson looks, decides one action, and looks again. A policy with **action chunking** looks and predicts the next *k* actions together. The robot then carries them out one by one before looking again. Those *k* actions are a **chunk**.
+A **policy** is what chooses the robot's actions. With **action chunking** it looks once and predicts the next several actions together. The robot carries them out one by one before looking again. Those actions are a **chunk**.
 
 <Term name="Action chunk">A short sequence of future actions predicted together, so the policy makes fewer separate decisions and small errors have fewer chances to build up.</Term>
 
-<Figure n={1} src="action-chunking/looks" alt="Two rows of 16 steps. With one move per look every step is shaded; with four moves per look every fourth step is shaded." caption="A chunk of four needs a quarter as many decisions." />
+A 600-step task with chunks of 50 needs only 12 decisions, not 600, so there are fewer chances for small mistakes to build on each other.
 
-Count the decisions needed to finish the task. That count is the **effective horizon**, and a chunk of *k* divides it by *k*. You saw that mistakes can compound over decisions, so fewer decisions give them fewer chances.
+<Figure n={1} src="action-chunking/hand" alt="Three rows showing a gripper and a box: 10 cm away, then 5 cm away where the demonstrator waits six steps, then at the box." caption="The one demonstration." />
 
-<Term name="Effective horizon">The number of separate decisions a policy makes to finish a task.</Term>
+Why does the robot freeze? Its only observation is the distance to the box. Seven recorded moments are at 5 cm: six of waiting and one of moving on. It cannot tell them apart. ACT, the method this lesson leads to, is trained to keep the size of its errors small. The answer that does this best is the **median**, the middle value when the values are put in order.
 
-<Example k="1.1" title="Decisions in a grasp" problem="A task takes 10 s at 50 steps a second. How many decisions with one action at a time, and with chunks of 100?" steps={[{ do: 'Steps', math: '10 × 50 = 500' }, { do: 'One at a time', math: '500 decisions' }, { do: 'Chunks of 100', math: '500 / 100 = 5 decisions' }]} answer="500 against 5. Those 5 are each 2 seconds of movement." />
-
-Chunking also deals with the pause. To see why exactly, we need to know what a well-trained policy would answer. ACT, the policy this lesson builds up to, is trained to make the **absolute** error small: the size of the difference, without squaring. For a list of examples, the single answer with the smallest total absolute error is their **median**, the middle value.
+<Walk n={2} src="action-chunking/median" caption="The seven moments at 5 cm, and what followed each. 1 means move, 0 means wait." steps={[
+  { say: 'Each row is one recorded moment. Read along it to see the moves that followed.', alt: 'A table of seven rows of zeros and ones with a row of medians below.' },
+  { say: 'The very next move: six say wait, one says move. The middle value is wait.', alt: 'The first column is shaded; its median is 0.' },
+  { say: 'Three moves further on, four of seven are moving again. The middle value is move.', alt: 'The fourth column is shaded; its median is 1.' },
+]} />
 
 <Term name="Median">The middle value when the values are put in order; with an even number of them, halfway between the middle two.</Term>
 
-So our stand-in policy needs no network. Its only observation is the distance to the box, *d*. It finds every demonstration frame with that distance and, for each step ahead, takes the median of what the demonstrator did. Save it as `_chunk.py`:
+So the chunk predicted at 5 cm is 0, 0, 0, 1, 1, 1, 1.
 
-```python
-"""A reach with a pause in it, and a policy that predicts the next k moves.
+<Predict q="The robot uses a chunk of 3. What happens?">
 
-The only thing observed is how far the hand still is from the box, d, in cm.
-A move of 1 takes the hand 1 cm closer."""
-from math import exp
-from statistics import median
-
-# The demonstration: five moves, six steps of waiting, five moves.
-DEMO_MOVES = [1] * 5 + [0] * 6 + [1] * 5
-DEMO_D = [10 - sum(DEMO_MOVES[:t]) for t in range(len(DEMO_MOVES))]
-
-
-def chunk(d, k):
-    """The k moves predicted at distance d: for each step ahead, the median of what the
-    demonstrator did from every frame with this distance."""
-    key = min(10, max(0, round(d)))
-    rows = [t for t, seen in enumerate(DEMO_D) if seen == key]
-    if not rows:                                   # d = 0: the demonstration is over
-        return [0] * k
-    later = lambda t: DEMO_MOVES[t] if t < len(DEMO_MOVES) else 0
-    return [median([later(t + i) for t in rows]) for i in range(k)]
-
-
-def run(k, ensemble=False, box_moves=False, steps=24, m=0.01):
-    """Returns the distance after every step and how many times the policy was asked."""
-    d, asked, queue, past, trace = 10.0, 0, [], [], [10.0]
-    for t in range(steps):
-        if box_moves and t == 9:
-            d += 3                                 # someone moves the box 3 cm further away
-        if ensemble:
-            past.append((t, chunk(d, k)))
-            asked += 1
-            # Every earlier chunk that reaches as far as now, oldest first.
-            guesses = [c[t - born] for born, c in past if t - born < k]
-            weights = [exp(-m * i) for i in range(len(guesses))]
-            move = sum(g * w for g, w in zip(guesses, weights)) / sum(weights)
-        else:
-            if not queue:
-                queue = chunk(d, k)
-                asked += 1
-            move = queue.pop(0)
-        d -= move
-        trace.append(d)
-    return trace, asked
-```
-
-`lambda t: ...` is a small function written in one line, and `queue.pop(0)` takes the first item off a list.
-
-Seven frames of the demonstration have *d* = 5: the six moments of waiting and the moment it moves on. The observation cannot tell them apart. Step through what each says about the steps ahead.
-
-<Walk n={2} src="action-chunking/median" caption="The seven frames at distance 5 and what the demonstrator did in the steps after each." steps={[
-  { say: 'Each row is one frame. Reading along it gives the moves that followed: 1 means move, 0 means wait.', alt: 'A table of seven rows of zeros and ones with a row of medians below.' },
-  { say: 'The next move: six rows say wait and one says move. The median is wait.', alt: 'The first column is shaded; its median is 0.' },
-  { say: 'Three moves further on: four rows of seven have left the pause. The median is move.', alt: 'The fourth column is shaded; its median is 1.' },
-]} />
-
-<Predict q="The chunk asked for at distance 5 is 0, 0, 0, 1, 1, 1, 1. What happens with a chunk length of 3?">
-
-**It is stuck for ever.** The first three entries are all 0. The hand does not move, so the next look sees distance 5 again and gets the same three zeros. A chunk of 4 includes a 1, the hand moves, and the pause is behind it.
+**It is stuck for ever.** All three are 0. The hand does not move, so the next look is the same and gives the same three zeros. A chunk of 4 contains a 1, and the robot is through.
 
 </Predict>
 
-<Run file="action-chunking/01_pause.py" title="Which lengths get through" />
+The pause depends on **time**, not on anything the robot can see. A chunk counts out its own steps, so it can carry a pause.
 
-The pause is an example of behaviour that depends on **time** and not only on what can be seen. The ACT paper points to exactly this: pauses in demonstrations are hard for a policy that predicts one step from the current observation, and a chunk can help when the pause fits inside it. It helps here because the chunk, once started, counts out its own steps.
-
-<Figure n={3} src="action-chunking/pause" alt="Distance to the box over 24 steps. With chunks of 3 it stays at 5 cm; with chunks of 8 it waits and then reaches 0." caption="The same demonstration, two chunk lengths." />
+<Run file="action-chunking/01_pause.py" title="Which lengths get through" folded />
 
 <Turn id="action-chunking:t1" />
 
@@ -136,45 +81,25 @@ The pause is an example of behaviour that depends on **time** and not only on wh
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A chunk has a price. While it is being carried out, the robot is running a plan made from an old observation. If the box moves, the plan does not.
+A chunk has a price. While it runs, the robot follows an old plan. If someone moves the box, the plan does not move with it.
 
-<Predict q="The chunk is 24 long, the whole episode. After 9 steps someone moves the box 3 cm further away. Where does the hand end?">
+<Figure n={3} src="action-chunking/moved" alt="Distance to the box over 24 steps with the box moved at step 9. The chunk of 24 ends 3 cm short; the chunk of 4 reaches zero." caption="A long chunk cannot react until it is used up." />
 
-**3 cm short.** The policy was asked once, before the box moved. The hand carries out the plan for the old place. Compare open-loop control: commands sent without using a measurement of the result.
+Also, one chunk may not agree with the next, and the arm jerks at the join.
 
-</Predict>
-
-<Figure n={4} src="action-chunking/moved" alt="Distance to the box over 24 steps with the box moved at step 9. The chunk of 24 ends 3 cm short; the chunk of 4 reaches zero. The two lines overlap until step 15." caption="A long chunk cannot react until it has been used up." />
-
-There is a second problem. Two chunks predicted at different looks need not agree, and where one ends and the next begins, the command can jump. On a real arm that is a jerk.
-
-**Temporal ensembling** is the ACT paper's answer to both. Ask the policy at **every** step. Each answer covers the next *k* steps, so at any moment several old chunks each have a guess for now. Take a weighted average of those guesses.
+**Temporal ensembling** helps with both. Ask the policy at **every** step. Several overlapping chunks then each have a guess for this moment, and you average them.
 
 <Term name="Temporal ensembling">Combining the predictions that several overlapping chunks make for the same moment, by a weighted average.</Term>
 
-<Walk n={5} src="action-chunking/ensemble" caption="Chunks of four, one asked at every step. Each column is one moment." steps={[
-  { say: 'Step 0: only one chunk has been asked for, so use its first entry.', alt: 'One row of four boxes with the first shaded.' },
-  { say: 'Step 1: two chunks cover this moment. Average the second entry of the first with the first entry of the second.', alt: 'Two staggered rows with one column shaded.' },
+<Walk n={4} src="action-chunking/ensemble" caption="Chunks of four, a new one at every step. Each column is one moment." steps={[
+  { say: 'Step 0: only one chunk so far, so use it.', alt: 'One row of four boxes with the first shaded.' },
+  { say: 'Step 1: two chunks cover this moment. Average their two guesses.', alt: 'Two staggered rows with one column shaded.' },
   { say: 'Step 2: three guesses to average. From step 3 on there are always four.', alt: 'Three staggered rows with the third column shaded.' },
 ]} />
 
-The weight of guess number *i* is exp(−*m* × *i*), with *i* = 0 for the **oldest**, and the weights are then divided by their sum. With *m* = 0.01, the value the paper's code uses according to LeRobot's notes, over a few guesses the weights are nearly equal, and older guesses count slightly more. Over 100 guesses the difference is large: the newest counts only about 0.37 as much as the oldest. A smaller *m* lets new observations in faster.
+If three chunks say 20, 23 and 26 degrees, the answer is close to 23. The newest look is only one voice in three: averaging smooths, and also waits to be persuaded. With the box moved and a chunk of 24, it ends 1.2 cm short instead of 3.
 
-<Example k="2.1" title="Average three guesses" problem="For this moment, three chunks predict a joint angle of 20, 23 and 26 degrees, oldest first. Use weights 1, 1, 1 as a close approximation to m = 0.01." steps={[{ do: 'Sum', math: '20 + 23 + 26 = 69' }, { do: 'Divide by the weights', math: '69 / 3 = 23°' }, { do: 'Effect of the true weights', why: '1, 0.990 and 0.980 give almost the same, a touch below 23.' }]} answer="23 degrees. The newest look, 26, is only one voice in three." />
-
-That last line is the catch. Averaging smooths, and it also waits to be persuaded. Run both ways with the box moved.
-
-<Run file="action-chunking/02_moved.py" title="Whole chunks or ensemble" />
-
-Read the table with care. The ensemble rescues the 24-long chunk only partly: 1.2 cm short, not 3. At some other lengths running the whole chunk ends nearer than ensembling. And the whole-chunk column is uneven, because what matters is **when the next look happens to fall** after the box moves. A length of 12 misses and 16 does not. Do not read a rule into one run.
-
-What the ensemble does reliably is remove jumps. The next program gives every chunk its own small random offset, as if the policy disagreed with itself from one look to the next.
-
-<Run file="action-chunking/03_smooth.py" title="Jerks at the joins" />
-
-<Figure n={6} src="action-chunking/smooth" alt="Error against step. Running whole chunks gives flat stretches with sudden jumps every ten steps; the ensemble gives a gently varying line." caption="One large jump every chunk, against many small ripples." />
-
-The ensemble costs computing: one pass of the network every step instead of one every *k* steps. It also costs nothing at training time, since the same network is used. And it does not help everything: the authors report that it improved their method and one baseline, and hurt another.
+It costs computing, one prediction every step, and it does not help every method.
 
 <Turn id="action-chunking:t2" />
 
@@ -182,50 +107,37 @@ The ensemble costs computing: one pass of the network every step instead of one 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-**ACT**, short for Action Chunking with Transformers, is the policy from the paper that this lesson has been following.
+**ACT** stands for Action Chunking with Transformers. A **transformer** is a kind of network that relates many pieces of input to each other. This one has two halves: an **encoder** that reads the input and a **decoder** that writes the chunk.
 
 <Term name="ACT">Action Chunking with Transformers: a policy that predicts several actions at once.</Term>
 
-<Walk n={7} src="action-chunking/act" caption="One pass of ACT on the robot." steps={[
-  { say: 'Take the newest picture from each camera and the follower’s joint positions.', alt: 'A chain of four boxes with the first shaded.' },
-  { say: 'The encoder lets all the tokens attend to one another, so that a patch showing the box can be related to where the arm is.', alt: 'The encoder box is shaded.' },
-  { say: 'The decoder fills k slots at once, one for each future step. Together they are the chunk.', alt: 'The decoder and chunk boxes are shaded.' },
+<Walk n={5} src="action-chunking/act" caption="One pass of ACT on the robot." steps={[
+  { say: 'Take the newest camera pictures and joint positions.', alt: 'A chain of four boxes with the first shaded.' },
+  { say: 'The encoder relates the pieces: where the box is, where the arm is.', alt: 'The encoder box is shaded.' },
+  { say: 'The decoder fills one slot for each future step. Together they are the chunk.', alt: 'The decoder and chunk boxes are shaded.' },
 ]} />
 
-Its input is the camera pictures and the follower's joint positions at one moment. A convolutional network turns each picture into a grid of features, one token for each patch, and the joint angles become one more token. Then come two transformers in a row. The first, called the **encoder**, lets all these tokens attend to each other. The second, called the **decoder**, has *k* slots, one for each future step, and each slot takes its attention keys and values from the encoder's output. (This encoder has nothing to do with the shaft encoder that measures a joint.) Out come *k* sets of target joint positions.
+The actions are target joint positions. One more part is used only in training: a second encoder looks at the true chunk and notes the demonstrator's "style" in a few numbers, because people do the same thing differently each time. On the robot there is no true chunk, so those numbers are set to zero.
 
-The actions are **target positions**, as in the teleoperation lesson: the leader's angles. The authors report that predicting changes in position instead worked worse.
-
-One part is used only in training. Human demonstrations vary: the same view is handled a little differently each time, and an average of those ways can be poor. So during training a second small encoder looks at the true chunk and squeezes its "style" into a few numbers, which the policy gets as an extra input. When the robot runs, there is no true chunk, and those numbers are set to zero. The method is called a conditional variational autoencoder. The paper found it essential with human data; you do not need its mathematics to use ACT.
-
-The paper's model had about 80 million weights, trained in about 5 hours per task on one graphics processor, from 50 demonstrations per task (100 for one). It took about 0.01 s for one pass. In its ablation, an experiment that removes one part to see what it was worth, the average success over four simulated settings rose from 1% with no chunking to 44% at the best length, then fell slightly for still longer chunks. Those are results from their robots and tasks, not from yours.
-
-LeRobot's ACT settings, as read from its source for this course:
+LeRobot, a free robot learning library, sets ACT up like this by default:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | chunk_size | 100 | Actions predicted each time |
-| n_action_steps | 100 | How many of them are run before asking again |
-| temporal_ensemble_coeff | None (off) | *m*; if set, n_action_steps must be 1 |
+| n_action_steps | 100 | How many are run before looking again |
+| temporal_ensemble_coeff | None (off) | Averaging. If set, n_action_steps must be 1, so it looks at every step |
 
-The second setting is a middle way: predict 100, run the first 50, look again. It keeps the chunk's benefit for pauses and shortens the blind stretch. Diffusion policy, in the lesson after this, does something similar and calls it receding-horizon control, an idea you met in model predictive control.
+At 30 steps a second, 100 steps is about 3.3 seconds without reacting. A middle way is to predict 100 and run 50.
 
-<Predict q="A policy runs at 30 steps a second with chunk_size 100 and n_action_steps 100. How long can the robot go without reacting to anything it sees?">
-
-**About 3.3 seconds**: 100 / 30. For folding a cloth that lies still this may be fine. For catching something that rolls, it is far too long.
-
-</Predict>
-
-<Example k="3.1" title="Choose a first length" problem="Your task runs at 30 steps a second. The longest pause in your demonstrations is 1 s, and the object can be nudged, after which you want a reaction within 2 s." steps={[{ do: 'To bridge the pause, predict more than it', math: 'more than 30 steps' }, { do: 'To react within 2 s, look again at least every', math: '2 × 30 = 60 steps' }, { do: 'A starting choice', why: 'Predict 100 and run 50 before looking again.' }]} answer="Start at chunk_size 100 and n_action_steps 50, then measure success with the object nudged and not nudged." />
-
-To train and run ACT with LeRobot you use the `lerobot-train` and `lerobot-rollout` commands of the last lesson. To change the lengths, add `--policy.chunk_size=100 --policy.n_action_steps=50` to training. **Neither command was run for this course.** Running a policy moves the arm on its own: rest it low first, clear the space, keep the power switch or plug within reach, stay clear at the end while it moves back to its starting pose before going limp, and be especially ready with long chunks, since the arm will finish its plan even if you have moved something into the way. The lesson on behaviour cloning gives the full commands and warnings.
+To change the lengths you add `--policy.chunk_size=100 --policy.n_action_steps=50` to the `lerobot-train` command of the last lesson, and run with `lerobot-rollout`. **Neither was run for this course.** Running a policy moves the arm on its own: rest it low first, clear the space, keep the power switch or plug within reach, stay clear at the end while it moves back to its starting pose before going limp, and be especially ready with long chunks, since the arm will finish its plan even if you have moved something into the way.
 
 <Turn id="action-chunking:t3" />
 
 </Part>
 
-<Meet interview="“Why predict a sequence of actions?” Fewer decisions for errors to compound over, and behaviour such as a pause can be carried through. Then give the cost, slower reaction and joins between chunks, and name running part of a chunk or temporal ensembling." job="Write the chunk length, the steps run per look and the control rate next to every result. A success figure without them cannot be repeated. Before a long chunk drives a real arm, limit how far each command may go (on the SO-101 follower, --robot.max_relative_target=5.0, a starting value not tested here), because nothing the policy sees will stop it early. This safety advice is general practice and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-dem-chunk', label: 'The lab above', what: 'move the box and find a setting that still reaches it.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/action-chunking', label: 'The Python programs', what: 'run 02_moved.py and compare the two columns (the third program also needs NumPy).' },
+]} />
 
-Predicting a stretch of movement instead of one step is now common in learned robot policies, including the diffusion policies and vision-language-action models that come next.
-
-</Meet>
+<Meet interview="“Why predict a sequence of actions?” Fewer decisions for errors to build on, and a pause can be carried through. Then give the cost: slower reaction and joins between chunks." job="Write the chunk length, the steps run per look and the control rate next to every result. Before a long chunk drives a real arm, limit how far each command may go (on the SO-101 follower, --robot.max_relative_target=5.0, a starting value not tested here), because nothing the policy sees will stop it early. This safety advice is general practice and has not been checked against a safety standard." />

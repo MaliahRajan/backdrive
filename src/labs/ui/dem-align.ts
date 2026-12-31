@@ -2,6 +2,7 @@ import { html, onSeg, seg } from '../dom';
 import { angle, pairs, worstError, type Pairing, type Rule, type Stamp } from '../logic/dem-align';
 import { met, tasks } from '../goals/dem-align';
 import { missions } from '../missions';
+import { joint, scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('da-delay', 'Camera delay', [['0', 'none'], ['50', '50 ms'], ['100', '100 ms'], ['200', '200 ms']], '0')}
@@ -12,7 +13,14 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="da-view"></div><p class="status" role="status" id="da-status">Choose how to pair, then check.</p>`);
   const s: Pairing = { delayMs: 0, stamp: 'arrival', rule: 'latest', jointHz: 20 };
   const X = (t: number) => 50 + ((t - 1) / 2) * 490, Y = (v: number) => 210 - (v / 60) * 180;
+  const show = scene(el, $('#da-view'));
+  const rad = (deg: number) => (deg * Math.PI) / 180;
   const paint = (ran: boolean) => {
+    const got = ran ? pairs(s) : null;
+    show(2, (t) => {
+      const truth = angle(1 + t), seen = got?.[Math.min(got.length - 1, Math.floor(t * 30))];
+      return joint(rad(truth), seen && rad(seen.paired), seen ? 'dashed: angle filed with the picture' : 'the true joint');
+    });
     const truth = Array.from({ length: 101 }, (_, i) => 1 + i / 50);
     $('#da-view').innerHTML = `<svg viewBox="0 0 560 240" role="img" aria-label="The true joint angle against time, and the angle paired with each picture">
       ${[0, 30, 60].map((v) => `<line class="axis" x1="50" x2="540" y1="${Y(v)}" y2="${Y(v)}"/><text class="dim" x="44" y="${Y(v) + 4}" text-anchor="end">${v}°</text>`).join('')}

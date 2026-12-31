@@ -2,22 +2,22 @@
 full: true
 title: "Behaviour"
 em: "cloning"
-summary: "Train a network to do what the demonstrator did, then find out where it goes wrong and what to do about it."
-minutes: 45
+summary: "Teach a robot to copy what you did, then find out where the copy goes wrong."
+minutes: 10
 repo: { name: "LeRobot", url: "https://github.com/huggingface/lerobot", license: "Apache-2.0" }
 parts:
-  - { title: "Copying as a lesson for a network", goal: "Turn demonstrations into inputs and wanted outputs and train on them." }
-  - { title: "Why copying drifts", goal: "Explain why a policy fails in places it was never shown, and two ways to cover them." }
-  - { title: "Two answers, and an honest score", goal: "Spot a task with two right answers, and measure a policy by trying it." }
+  - { title: "Learning from examples", goal: "Turn demonstrations into examples a network can learn from." }
+  - { title: "Why copying drifts", goal: "Explain why the robot fails where it was never shown, and what helps." }
+  - { title: "Two answers, honest scores", goal: "Spot a task with two right answers, and judge a robot by trying it." }
 remember:
-  - "Behaviour cloning is ordinary supervised learning: observation in, demonstrator's action out."
-  - "A small error on recorded data says little about how the policy drives."
+  - "Behaviour cloning learns from pairs: what was sensed, and what you did."
+  - "Off the paths it was shown, the robot can only guess."
   - "Varied demonstrations beat more copies of the same one."
-  - "Judge a policy by how often it succeeds in trials, with the start positions written down."
+  - "Judge it by how often it succeeds, from starts chosen beforehand."
 recap:
-  - { head: "Training", points: ["Pairs of observation and action", "Squared or absolute error", "Same scaling when running"] }
-  - { head: "Drift", points: ["Errors lead to new places", "Vary the starts", "Or label what the policy visits"] }
-  - { head: "Judging", points: ["Averaged answers can be wrong", "Count successes over many trials"] }
+  - { head: "Training", points: ["Observation in, action out", "Make the difference small", "Then let it drive"] }
+  - { head: "Drift", points: ["Small errors lead to new places", "Vary the starts", "Or label what the robot visits"] }
+  - { head: "Judging", points: ["An average of two answers can be wrong", "Count successes over many trials"] }
 glossary:
   - { term: "Behaviour cloning", def: "Training a model to predict the demonstrator's action." }
   - { term: "Policy", def: "The function, usually a small neural network, that picks actions." }
@@ -34,143 +34,42 @@ links:
   - { title: "LeRobot: imitation learning on real-world robots", url: "https://huggingface.co/docs/lerobot/il_robots", note: "Recording, training and running a policy on an arm." }
   - { title: "What Matters in Learning from Offline Human Demonstrations (Mandlekar and others)", url: "https://arxiv.org/abs/2108.03298", note: "How design choices, data quality and stopping rules change the results." }
   - { title: "Diffusion Policy (Chi and others)", url: "https://arxiv.org/abs/2303.04137", note: "A policy built to handle tasks with several good answers." }
+style: 2
 ---
 
-You have demonstrations: thousands of rows, each with what the robot sensed and what you told it to do. Now you want the robot to do it without you.
+You learnt to make tea by watching someone at home. Then one day the kettle is missing, and you stand there. Copying works well until something is not as it was when you watched.
 
-The simplest idea possible is to say: in a situation like this, do what the demonstrator did. Here it is in its plainest form. Draw some demonstrations, then let the "policy" drive.
+A robot that learns by copying has exactly this strength and this weakness.
 
-<Lab id="lerobot" title="Try it first: demonstrate a path" note="Draw from the green dot to the blue ring, or use the example buttons. The policy here copies the step of the nearest recorded point. A neural network fills gaps more smoothly, but it too is only trustworthy near its data." />
+<Lab id="lerobot" title="Try it first: demonstrate a path" note="Draw from the green dot to the blue ring, or use the example buttons. The robot here copies the step of the nearest recorded point. A neural network fills gaps more smoothly, but it too is only trustworthy near its data." />
 
-Start it off course and it stays off course, because it copies steps and knows nothing about where the path was. Keep that picture in mind.
+Now press **Start it off course** and run again. It has no idea where the path was.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **policy** is a function from observations to actions, as in the reinforcement learning lessons. **Behaviour cloning** builds one from demonstrations alone: no reward, no trial and error. Each row is one training example. The input is the observation and the wanted output is the action you gave.
-
-<Term name="Behaviour cloning">Training a model to predict the demonstrator's action.</Term>
-
-That is called **supervised learning**: learning from examples that come with the right answer, as you did with the grab-or-miss log. Two things differ. The output is a few numbers rather than a choice between classes. And so the loss is different: for numbers, a usual one is the **mean squared error**, the average of (predicted − demonstrated)², the quantity least squares made small.
-
-<Walk n={1} src="lerobot/pipeline" caption="One training step, with the demonstrator's action as the right answer." steps={[
-  { say: 'Take the observation from one recorded row.', alt: 'A chain of four boxes with the first, observation, shaded.' },
-  { say: 'The network turns it into an action of its own.', alt: 'The network and action boxes are shaded.' },
-  { say: 'Compare with the recorded action, and nudge the weights so that the two come closer.', alt: 'The loss box is shaded.' },
-]} />
-
-Our task: the two-link arm must bring its hand to a box. The observation is four numbers, the two joint angles and where the box is. The action is how many degrees to turn each joint this step. Instead of a person, a few lines of code demonstrate: work out the joint angles for the box, and move a fifth of the way there, at most 5 degrees. A stand-in like this is often called a **scripted expert**. It lets us make as much data as we like and, later, ask it questions.
-
-Everything is in `_arm.py`. Save it beside the programs:
-
-```python
-"""The two-link arm, a demonstrator written as code, and a small network that copies it."""
-import numpy as np
-
-L1, L2 = 20.0, 15.0
-
-
-def hand(q):
-    """Where the hand is, in cm, for joint angles in degrees."""
-    a = np.radians(q[..., 0])
-    b = a + np.radians(q[..., 1])
-    return np.stack([L1 * np.cos(a) + L2 * np.cos(b), L1 * np.sin(a) + L2 * np.sin(b)], -1)
-
-
-def goal(box):
-    """The joint angles that put the hand on the box (elbow up)."""
-    x, y = box[..., 0], box[..., 1]
-    c = (x * x + y * y - L1**2 - L2**2) / (2 * L1 * L2)
-    s = -np.sqrt(1 - c * c)
-    return np.degrees(np.stack([np.arctan2(y, x) - np.arctan2(L2 * s, L1 + L2 * c), np.arctan2(s, c)], -1))
-
-
-def expert(q, box):
-    """The demonstrator: a fifth of the way to the goal each step, at most 5 degrees."""
-    return np.clip(0.2 * (goal(box) - q), -5, 5)
-
-
-START = np.array([90.0, -60.0])
-
-
-def boxes(rng, n):
-    return np.stack([rng.uniform(18, 28, n), rng.uniform(4, 12, n)], -1)
-
-
-def demos(rng, n, spread, steps=30):
-    """n demonstrations starting within `spread` degrees of START. Returns observations, actions."""
-    X, Y = [], []
-    box = boxes(rng, n)
-    q = START + rng.uniform(-spread, spread, (n, 2))
-    for t in range(steps):
-        a = expert(q, box)
-        X.append(np.hstack([q, box]))
-        Y.append(a)
-        q = q + a
-    return np.vstack(X), np.vstack(Y)
-
-
-def train(X, Y, hidden=32, steps=3000, rate=0.05):
-    """One hidden layer, mean squared error, gradient descent. Returns the policy as a function."""
-    rng = np.random.default_rng(0)
-    mean, std = X.mean(0), X.std(0)
-    out_mean, out_std = Y.mean(0), Y.std(0)
-    A, B = (X - mean) / std, (Y - out_mean) / out_std
-    n_in, n_out = X.shape[1], Y.shape[1]
-    W1, b1 = rng.normal(0, 0.5, (n_in, hidden)), np.zeros(hidden)
-    W2, b2 = rng.normal(0, 0.1, (hidden, n_out)), np.zeros(n_out)
-    for _ in range(steps):
-        H = np.maximum(0, A @ W1 + b1)
-        slope = 2 * (H @ W2 + b2 - B) / len(A)      # of the squared error, at the output
-        back = (slope @ W2.T) * (H > 0)             # passed back through ReLU
-        W2 -= rate * H.T @ slope
-        b2 -= rate * slope.sum(0)
-        W1 -= rate * A.T @ back
-        b1 -= rate * back.sum(0)
-
-    def policy(obs):
-        H = np.maximum(0, (obs - mean) / std @ W1 + b1)
-        return (H @ W2 + b2) * out_std + out_mean
-
-    return policy
-
-
-def rollout(policy, rng, n, spread, steps=40):
-    """Let the policy drive n times. Returns the observations it met and how far each try missed."""
-    box = boxes(rng, n)
-    q = START + rng.uniform(-spread, spread, (n, 2))
-    seen = []
-    for t in range(steps):
-        obs = np.hstack([q, box])
-        seen.append(obs)
-        q = q + policy(obs)
-    return np.vstack(seen), np.linalg.norm(hand(q) - box, axis=1)
-
-
-def success(policy, spread, n=500):
-    """Share of 500 tries that end within 2 cm of the box."""
-    miss = rollout(policy, np.random.default_rng(2), n, spread)[1]
-    return (miss < 2).mean()
-```
-
-The network is the two-layer one you trained before, normalisation included. `q[..., 0]` takes the first column of an array of any depth, `np.hstack` joins columns and `np.vstack` stacks rows. `train` returns a function defined inside it, which keeps the weights with it.
-
-<Predict q="After training, the error on the demonstration rows is under a tenth of a degree per step. Is the policy therefore good?">
-
-**Not necessarily.** That number says it can reproduce moves in situations taken from the demonstrations. It says nothing about situations they never visited. You have to let it drive.
-
-</Predict>
-
-<Run file="lerobot/01_clone.py" title="Train, then drive" />
-
-A **rollout** is one run with the policy in charge: it sees, acts, sees the result of its own action, and so on. Here a try succeeds if the hand ends within 2 cm of the box. The share of successful tries is the **success rate**.
+The thing that chooses a robot's actions is called a **policy**. It takes an **observation** (what the robot senses now) and gives an **action** (what to do now).
 
 <Term name="Policy">The function, usually a small neural network, that picks actions.</Term>
 
-<Example k="1.1" title="Count the training pairs" problem="50 demonstrations of 8 seconds are recorded at 30 rows a second. How many observation and action pairs is that, and how often is each used in 3,000 training steps that each use all the pairs (full-batch steps)?" steps={[{ do: 'Rows per demonstration', math: '8 × 30 = 240' }, { do: 'Pairs', math: '50 × 240 = 12,000' }, { do: 'Uses', why: 'A full-batch step uses every pair once, so each is used 3,000 times.' }]} answer="12,000 pairs. They are far less varied than the number suggests, since neighbouring rows are nearly the same." />
+**Behaviour cloning** builds a policy from demonstrations alone. No reward, no trial and error. Each recorded moment is one example: here is what was sensed, and here is what you did.
 
-What goes into the observation matters as much as the network. The box position is there because the right move depends on it. Leave it out, and every demonstration from the same pose with a different box asks for a different action from identical inputs, which training can only average. On a real arm the position is not handed to you: the policy gets camera pictures and must find the box in them, which is why those pictures need to show it, and why a bigger vision network sits in front of real policies.
+<Term name="Behaviour cloning">Training a model to predict the demonstrator's action.</Term>
 
-The opposite mistake is to include something that gives the answer away in the recording and not at run time. If a lamp happens to be on in every episode where you reach left, the network may learn the lamp. Before training, ask of each input: will it mean the same thing when the robot is on its own?
+Our task: a two-link arm must bring its hand to a box. The observation is four numbers, the two joint angles and the box position. The action is how far to turn each joint. A few lines of code play the demonstrator, moving a fifth of the way to the goal each step.
+
+<Figure n={1} src="lerobot/reach" alt="A two-link arm drawn at step 0, step 5 and step 30, reaching further each time until its hand is on the box." caption="One demonstration by the code demonstrator." />
+
+A **network**, a program full of adjustable numbers, learns to answer like the demonstrator.
+
+<Walk n={2} src="lerobot/pipeline" caption="One training step." steps={[
+  { say: 'Take the observation from one recorded moment.', alt: 'A chain of four boxes with the first, observation, shaded.' },
+  { say: 'The network turns it into an action of its own.', alt: 'The network and action boxes are shaded.' },
+  { say: 'Compare with the recorded action, and nudge the numbers so the two come closer.', alt: 'The loss box is shaded.' },
+]} />
+
+The measure of difference is called the **loss**. Here it is the difference squared, averaged over all the examples.
+
+After training, the error on the recorded moments is under a tenth of a degree. Is the robot good? You do not know yet. That only says it can repeat moves in situations it has seen. You have to let it drive. One such run, with the policy in charge, is a **rollout**.
 
 <Turn id="lerobot:t1" />
 
@@ -178,48 +77,36 @@ The opposite mistake is to include something that gives the answer away in the r
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The same policy scored 100%, then 69%, then 58%. Only the starting pose changed. Look at where the demonstrations went.
+The demonstrations all started within 2 degrees of one pose. From such starts the policy succeeded 100% of the time, meaning its hand ended within 2 cm of the box. From starts within 30 degrees: 69%. Within 60 degrees: 58%.
 
-<Figure n={2} src="lerobot/coverage" alt="Elbow angle against shoulder angle. The filled dots from narrow starts lie in a thin band; the open dots from varied starts fill a much wider area." caption="Every dot is a situation the demonstrator was asked about. The network has no answers from elsewhere, only guesses." />
+<Walk n={3} src="lerobot/drift" caption="How a small error grows. A sketch, not measured data." steps={[
+  { say: 'The policy is a little wrong, so the robot is slightly off the shown path.', alt: 'A blue path leaves a black path slightly.' },
+  { say: 'Slightly strange inputs give slightly worse actions, which lead further out.', alt: 'The blue path reaches the dashed edge of the covered region.' },
+  { say: 'Outside the data the answer can be anything, and nothing pulls it back.', alt: 'The blue path is far above the covered region.' },
+]} />
 
-Meeting inputs unlike the training data is called **distribution shift**. In most supervised learning it comes from outside: new lighting, a new camera. In behaviour cloning the policy causes it itself.
+Meeting inputs unlike the training examples is called **distribution shift**. Here the robot causes it itself, and the mistakes pile up: **compounding error**.
 
 <Term name="Distribution shift">Meeting inputs unlike the ones the model learned from.</Term>
 
-<Walk n={3} src="lerobot/drift" caption="How a small error grows. A sketch, not measured data." steps={[
-  { say: 'The policy is a little wrong. The robot is now slightly off the demonstrated path.', alt: 'A blue path leaves a black path slightly.' },
-  { say: 'Slightly unfamiliar inputs give slightly worse actions, which lead further out.', alt: 'The blue path reaches the dashed edge of the covered region.' },
-  { say: 'Outside the data the output can be anything. Nothing pulls it back.', alt: 'The blue path is far above the covered region.' },
-]} />
-
 <Term name="Compounding error">Small mistakes that lead the robot to unfamiliar places, where it makes larger ones.</Term>
 
-Theory agrees. In the worst case, the expected number of mistakes of a cloned policy can grow with the **square** of the number of steps, where you might hope for growth in proportion. Twice as long a task can be four times as bad. That is a bound on the worst case, not a promise about your robot.
+<Predict q="You record 30 more demonstrations, all from the same narrow starts. What happens to the 69%?">
 
-<Predict q="The narrow policy succeeds 69% of the time from starts within 30 degrees. You record 30 more demonstrations, still from within 2 degrees. What happens to the 69%?">
-
-**Almost nothing.** It measures 68%. More of the same data makes the policy surer of what it already knew. The gap is in places the data does not go.
+**Almost nothing.** It measures 68%. More of the same only makes the policy surer of what it already knew.
 
 </Predict>
 
-<Run file="lerobot/02_coverage.py" title="More, wider, or corrected" />
-
-Two cures work here. The first is to **demonstrate from varied starts**, including poor ones, so that "how to get back" is in the data. With a person at a leader arm, that means beginning some episodes from odd poses, and keeping the episode where you fumbled and then recovered, if the recovery is one you would want copied.
-
-The second is to let the policy drive, notice the situations it gets itself into, and ask the demonstrator what to do **there**. Add those answers to the data, train again, repeat. The method is called **DAgger**, short for dataset aggregation.
+Two cures work here. **Demonstrate from varied starts**, including poor ones, so that "how to get back" is in the data. That gave 100%. Or let the policy drive and ask the demonstrator what to do wherever it ends up. This is called **DAgger**, short for dataset aggregation (adding to the data).
 
 <Walk n={4} src="lerobot/dagger" caption="The DAgger loop." steps={[
-  { say: 'Collect demonstrations and train a first policy.', alt: 'The demonstrate box is shaded.' },
-  { say: 'Let the policy drive. It visits places the demonstrator never did.', alt: 'The policy drives box is shaded.' },
-  { say: 'For each of those situations, ask the demonstrator for the right action.', alt: 'The expert labels box is shaded.' },
-  { say: 'Add the new pairs to the old ones and train again.', alt: 'The add and retrain box is shaded.' },
+  { say: 'Record demonstrations and train a first policy.', alt: 'The demonstrate box is shaded.' },
+  { say: 'Let it drive. It visits places you never did.', alt: 'The policy drives box is shaded.' },
+  { say: 'For those situations, the demonstrator says what was right.', alt: 'The expert labels box is shaded.' },
+  { say: 'Add the new examples and train again.', alt: 'The add and retrain box is shaded.' },
 ]} />
 
-The data now comes from where the policy actually goes. Our expert is code, so asking it is free. A person must either label recorded moments afterwards, which is hard to do well, or watch the robot and take over when it goes wrong, which LeRobot offers as human-in-the-loop collection. On a real robot the half-trained policy can move badly, so this needs the same care as any autonomous run.
-
-<Example k="2.1" title="Where did it fail?" problem="A policy succeeds in 18 of 20 trials with the box near the middle of the table and in 3 of 10 with the box near the left edge. All demonstrations had the box near the middle. What do you collect next?" steps={[{ do: 'Read the two rates', math: '90% and 30%' }, { do: 'Compare with the data', why: 'The left edge was never shown.' }, { do: 'Choose', why: 'Demonstrations with the box near the left edge, more than a bigger network.' }]} answer="Record episodes at the left edge and in between, then test both regions again." />
-
-Neither cure makes the policy trustworthy everywhere. A policy trained from starts within 30 degrees was tested within 30 degrees; at 60 the varied policy happens to do well on this simple arm, where the demonstrator's rule is smooth and easy to carry on. Camera pictures are far less forgiving than two joint angles, because there are many more ways for a picture to be new: a different tablecloth, evening light, a sleeve at the edge of the frame. State the conditions a success rate was measured under, and do not quote it for others.
+On a real robot a half-trained policy can move badly, so take the same care as for any run without a person steering.
 
 <Turn id="lerobot:t2" />
 
@@ -227,31 +114,34 @@ Neither cure makes the policy trustworthy everywhere. A policy trained from star
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-There is a second trap, and more coverage does not cure it. Suppose a post stands between the hand and the box. You can pass it on the left or on the right, and in your demonstrations you did both.
+Put a post between the hand and the box. You can pass it on the left or on the right, and you did both.
 
-<Predict q="The loss is mean squared error. At the point just before the post, half the examples say 'left' and half say 'right'. What does the trained network output?">
+<Predict q="Just before the post, half the examples say left and half say right. The loss is squared error. What does the policy say?">
 
-**About straight ahead, into the post.** The single answer with the smallest mean squared error is the average, and the average of left and right is neither.
+**Roughly straight ahead, into the post.** The single answer with the smallest squared error is the average, and the average of left and right is neither.
 
 </Predict>
 
-<Walk n={5} src="lerobot/two-ways" caption="Two sets of demonstrations and what squared error makes of them." steps={[
-  { say: 'Some demonstrations pass the post on the right. Copying these alone would work.', alt: 'One dashed path curves to the right of a round post.' },
+<Walk n={5} src="lerobot/two-ways" caption="Two good ways, and their average." steps={[
+  { say: 'Some demonstrations pass the post on the right.', alt: 'One dashed path curves to the right of a round post.' },
   { say: 'Others pass on the left, and they are just as good.', alt: 'A second dashed path curves to the left.' },
-  { say: 'The network must give one number for one input. The one with the least squared error lies halfway, through the post.', alt: 'A blue path runs straight through the post.' },
+  { say: 'The network must give one answer. The average goes through the post.', alt: 'A blue path runs straight through the post.' },
 ]} />
 
-<Run file="lerobot/03_two_ways.py" title="The average of two good paths" />
+Such a task is called **multimodal**: several separate good answers. Demonstrate one way only, tell the policy which side, or use a model that can hold both, such as a diffusion policy (a later lesson).
 
-A task like this is called **multimodal**: for the same observation there are several good actions, separate from each other. Human demonstrators create it all the time. The cures are to demonstrate one way only, to put into the observation whatever decides the choice, as the program does, or to use a model that can represent several answers. Diffusion policies are one such model, and their authors give handling of multimodal action distributions as a strength.
+To judge a real policy, try it. Choose start positions beforehand, run a fixed number of trials and count. The share that succeed is the **success rate**. Do not trust a small difference: 14 and 16 successes out of 20 cannot be told apart.
 
-<Figure n={6} src="lerobot/success" alt="Success bars for starts within 2, 30 and 60 degrees. The narrow policy scores 100, 69 and 58 percent; the varied one 100 percent each time." caption="One number hides this. Report success for each condition you care about." />
+<Term name="Success rate">The share of trials in which the task was completed.</Term>
 
-How do you judge a real policy? By trying it. Choose start positions beforehand, including some not demonstrated, run a fixed number of trials and count. The training loss can keep falling while success gets worse, and the study of human demonstrations listed below found results sensitive to when training was stopped. Twenty trials give a rough figure: 14 out of 20 is compatible with a true rate anywhere from about one half to nearly nine in ten.
+<Run file="lerobot/02_coverage.py" title="More, wider or corrected" folded />
 
-<Example k="3.1" title="Is the new policy better?" problem="Policy A succeeds in 14 of 20 trials and policy B in 16 of 20." steps={[{ do: 'Rates', math: '70% and 80%' }, { do: 'Difference in tries', math: '2 out of 20', why: 'Two lucky or unlucky tries would reverse it.' }]} answer="You cannot tell yet. Run more trials, with the same start positions for both, in mixed order so that changes of light affect both." />
+On a real arm the whole path is three commands: record, train, run. **None was run for this course.**
 
-With an SO-101 the whole path is three commands: record, train, run. **None of them was run for this course.** They follow the LeRobot guide. Installing for training is `pip install 'lerobot[core_scripts,training,feetech]'`; the arms must be calibrated, and you must have run `hf auth login` with an access token that has write permission. That token is a long password made in your account settings on the Hugging Face Hub, a website for sharing datasets and models. The commands are written for a Linux or macOS shell, and `HF_USER` stands for your Hub user name: set it first with `HF_USER=your-name`. Recording uploads the video to the Hub unless you add `--dataset.push_to_hub=false`.
+<details>
+<summary>The real-arm commands and their safety notes</summary>
+
+With an SO-101 the whole path is three commands. **None of them was run for this course.** They follow the LeRobot guide. Installing for training is `pip install 'lerobot[core_scripts,training,feetech]'`; the arms must be calibrated, and you must have run `hf auth login` with an access token that has write permission. That token is a long password made in your account settings on the Hugging Face Hub, a website for sharing datasets and models. The commands are written for a Linux or macOS shell, and `HF_USER` stands for your Hub user name: set it first with `HF_USER=your-name`. Recording uploads the video to the Hub unless you add `--dataset.push_to_hub=false`.
 
 **Before any of the arm commands:** check each supply (5 V for the 7.4 V motors, 12 V only for a follower built with 12 V motors), rest the follower low and stable, clear the space and keep the power switch or plug within reach. The motors are released while the program connects, so a raised arm can drop at the start.
 
@@ -288,12 +178,15 @@ lerobot-rollout --strategy.type=base --policy.path=${HF_USER}/my_policy \
     --robot.max_relative_target=5.0
 ```
 
+</details>
+
 <Turn id="lerobot:t3" />
 
 </Part>
 
-<Meet interview="“The policy succeeds only when the object starts in one spot. Why, and what do you do?” The data covered one spot. Vary positions on purpose, include recoveries, test on positions held out, and report success for each region." job="Keep a sheet of trials: policy version, start position, success or how it failed. While a new policy is being tried, limit the size of each command (on the SO-101 follower, --robot.max_relative_target=5.0, a starting value not tested here), watch the first run with your hand on the power, and stay clear at the end while the arm returns to its start. This advice is general practice and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-lerobot', label: 'The lab above', what: 'make an off-course start succeed by showing it how to get back.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/lerobot', label: 'The Python programs', what: 'with NumPy installed, run 01_clone.py, then change the narrow starts from 2 degrees to 10.' },
+]} />
 
-Behaviour cloning is short to state and it is the base of much of current robot learning. The lessons that follow keep its recipe and change what the network predicts and how.
-
-</Meet>
+<Meet interview="“The robot succeeds only when the object starts in one spot. Why?” The data covered one spot. Vary positions on purpose, include recoveries, test on positions held out, and report success for each." job="Keep a sheet of trials: policy version, start position, success or how it failed. While a new policy is being tried, limit the size of each command (on the SO-101 follower, --robot.max_relative_target=5.0, a starting value not tested here), watch the first run with your hand on the power, and stay clear at the end while the arm returns to its start. This advice is general practice and has not been checked against a safety standard." />

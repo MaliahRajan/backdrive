@@ -2,21 +2,21 @@
 full: true
 title: "Designing parts"
 em: "in CAD"
-summary: "A good part drawing is a set of numbers you can change. A good part also leaves room for the things that go into it."
-minutes: 40
+summary: "Draw parts whose sizes you can change, and leave room for the things that go into them."
+minutes: 10
 parts:
-  - { title: "Numbers that can change", goal: "Build a part from a sketch, constraints and named sizes that stay linked." }
-  - { title: "Measure the real thing", goal: "Measure a part with a caliper and record a size you can design against." }
-  - { title: "Room to fit", goal: "Choose a gap for two parts and test it before printing the whole part." }
+  - { title: "Numbers that can change", goal: "Build a part from a drawing whose sizes stay linked." }
+  - { title: "Measure the real thing", goal: "Measure a part and record a size you can trust." }
+  - { title: "Room to fit", goal: "Choose a gap between two parts and test it small." }
 remember:
-  - "Describe positions by their relation to other features, not by numbers that happened to work once."
-  - "Measure the real part, in several places, before drawing anything that must meet it."
+  - "Say where a feature is in relation to other features, not as a number that happened to work once."
+  - "Measure the real part, several times, before drawing what must meet it."
   - "A hole drawn the same size as a pin will usually not take the pin."
-  - "Print a small test piece to find a fit on your own machine."
+  - "Try a fit on a small test piece first."
 recap:
-  - { head: "Drawing", points: ["Sketch, constrain, dimension", "Pad to add, pocket to remove", "Link sizes to named values"] }
-  - { head: "Measuring", points: ["Outside, inside and depth", "Several readings, take the middle one", "Note what you measured and how"] }
-  - { head: "Fitting", points: ["Clearance, transition, interference", "Tolerances add up along a chain", "Test coupon first"] }
+  - { head: "Drawing", points: ["Sketch, constrain, pad", "Link sizes to names"] }
+  - { head: "Measuring", points: ["Outside, inside, depth", "Take the middle reading"] }
+  - { head: "Fitting", points: ["Gap or squeeze", "Errors add up", "Test coupon first"] }
 glossary:
   - { term: "CAD", def: "Computer-aided design: drawing parts as exact shapes on a computer." }
   - { term: "Parametric model", def: "A model built from named sizes and relations, so that changing one size updates what depends on it." }
@@ -37,54 +37,47 @@ links:
   - { title: "FreeCAD documentation: export to STL or OBJ", url: "https://raw.githubusercontent.com/FreeCAD/FreeCAD-documentation/main/wiki/Export_to_STL_or_OBJ.md", note: "Why an STL file has no units." }
   - { title: "CadQuery: introduction", url: "https://raw.githubusercontent.com/CadQuery/cadquery/master/doc/intro.rst", note: "CAD written as Python code, with a short parametric example." }
   - { title: "Cura's print setting definitions", url: "https://raw.githubusercontent.com/Ultimaker/Cura/main/resources/definitions/fdmprinter.def.json", note: "Search for hole_xy_offset: a slicer setting that changes the size of holes." }
+style: 2
 ---
 
-You need a small plate to hold a motor on your robot: two holes, a fixed distance apart. You draw it, make it, and find the motor is 2 mm wider than you thought. So you stretch the plate. Now one hole is where it was, the other has not moved either, and the plate no longer fits anything.
+You measure a shelf for a box, buy the box, and find it is one finger too wide. Making a robot part goes the same way, except that you also get to change the drawing and try again.
 
-The drawing remembered numbers. It should have remembered what you meant. See the difference, then try a pin in a hole.
+**CAD**, computer-aided design, means drawing a part with exact sizes on a computer. The good kind of drawing lets you change one size and have the rest follow.
 
-<Lab id="des-fit" title="Try it first: a plate and a pin" note="Two small models in your browser. The printer in the second one is imaginary and its numbers are chosen for the exercise." />
+<Lab id="des-fit" title="A plate and a pin" note="Two small models. The printer in the second is imaginary and its numbers are chosen for the exercise." />
 
-In the top half, change the length of the plate and press **Rebuild the plate**, first with the holes placed by typed numbers and then linked to the length. In the bottom half, try to get an 8 mm pin into a hole. Drawing the hole at 8 mm is the obvious choice. See what happens.
+Make the plate longer and press **Rebuild the plate**, with both ways of placing holes. Then try to get an 8 mm pin into a hole drawn at 8 mm.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-**CAD**, computer-aided design, means drawing a part as an exact shape, with sizes, that a machine or a person can make. This lesson uses the ideas of **FreeCAD**, which is free and open source. Its installers are on the FreeCAD project's releases page on GitHub. Other CAD programs use much the same ideas under slightly different names. I wrote these steps from FreeCAD's documentation and have not run them myself.
+The steps here follow the documentation of **FreeCAD**, a free program; the author has not run them. Other programs work in much the same way.
 
-Most parts start as a flat drawing called a **sketch**, drawn on one face of an imaginary box. You draw roughly, then tell the program what you meant.
+A part usually starts as a flat drawing called a **sketch**.
 
-<Walk n={1} src="cad/build" caption="Building the plate. Each stage records an intention, not only a shape." steps={[
-  { say: 'Sketch: draw four lines, roughly. Do not try to be accurate yet.', alt: 'A slightly crooked four-sided shape.' },
-  { say: 'Constrain and dimension: make opposite sides level and upright, then give the length and width.', alt: 'A true rectangle with its 60 mm length and 30 mm width marked.' },
-  { say: 'Pad: pull the flat shape up into a solid 5 mm thick.', alt: 'A thick plate drawn in a slanted view.' },
-  { say: 'Holes: sketch two circles on the face, place each 8 mm in from its own end, and cut them through.', alt: 'The plate with two holes, each dimensioned from its nearer end.' },
+<Walk n={1} src="cad/build" caption="Building a plate." steps={[
+  { say: 'Sketch four lines, roughly.', alt: 'A crooked four-sided shape.' },
+  { say: 'Add rules: sides level and upright. Then give length and width.', alt: 'A 60 by 30 mm rectangle.' },
+  { say: 'Pad: pull it up into a solid 5 mm thick.', alt: 'A thick plate in a slanted view.' },
+  { say: 'Draw two circles, each 8 mm from its own end, and cut them through.', alt: 'The plate with two holes, dimensioned from the nearer ends.' },
 ]} />
+
+Those rules are called constraints. When nothing in the sketch can still move, it is **fully constrained**, and it cannot drift.
 
 <Term name="Sketch constraint">A rule on a flat drawing, such as two points touching or a line being level, that takes away a way for it to move.</Term>
 
-FreeCAD's documentation puts it in terms of freedom. A line on its own can move across, move up, stretch and turn: four ways. Making it level removes one. Pinning an end to the starting point removes two. Giving it a length removes the last. A sketch with nothing left free is **fully constrained**, and that is what you want: it cannot drift when you change something else.
+<Predict q="Holes are placed 8 mm and 52 mm from the left end of a 60 mm plate. You make it 80 mm long. Where are they?">
 
-Make a solid from the sketch by **padding** it, pushing it out to a thickness. Cut material away with a **pocket**. Each of these steps is called a **feature**, and the program keeps them as a list that it replays from the top whenever something changes. You can go back and alter step one, and the rest follows.
-
-That following only works if the steps refer to the right things.
-
-<Predict q="A plate is 60 mm long. Its holes were placed 8 mm and 52 mm from the left end. You change the length to 80 mm and rebuild. Where are the holes?">
-
-**Still at 8 and 52.** The left one is 8 mm from its end, the right one is now 28 mm from its end. Nothing is wrong as far as the program knows. You told it "52", not "8 from the right".
+**Still at 8 and 52.** You said "52", not "8 from the right".
 
 </Predict>
 
+So write the rule, not the number: *length minus 8*. A drawing built this way is a parametric model.
+
 <Term name="Parametric model">A model built from named sizes and relations, so that changing one size updates what depends on it.</Term>
-
-In FreeCAD you can keep named values in a spreadsheet inside the file and type a name, or a sum, where a number would go. The position of the right hole becomes *length minus 8*. Other tools write the whole part as a program; CadQuery does it in Python. Here is the same idea in plain Python, without drawing anything.
-
-<Run file="cad/01_plate.py" title="Typed positions against linked ones" />
-
-At 50 mm the typed version has a margin of −4 mm: the hole has run off the end. A CAD program may show that as a notch in the edge, or a feature that fails to rebuild. The linked version is right at every length here. It is not right at every length there could be: make the plate shorter than the two margins and two holes need, and the holes overlap. Good models are checked at their extremes.
 
 <Figure n={2} src="cad/linked" alt="Plates of 60, 80 and 50 mm. With typed positions the right hole drifts and leaves the 50 mm plate; with linked positions both holes stay 6 mm inside." caption="The same change applied to both models." />
 
-<Example k="1.1" title="Write the rule, not the number" problem="A bracket is W mm wide. A hole 5 mm across must sit in the middle, and a second must leave 4 mm of material between its edge and the right-hand side. Where are the two centres, measured from the left?" steps={[{ do: 'Middle', math: 'W / 2' }, { do: 'Second hole: step in by the margin and then by half the hole', math: 'W − 4 − 2.5' }, { do: 'Try W = 40', math: '20 and 33.5' }]} answer="W / 2 and W − 6.5. Both move correctly when W changes." />
+Check the extremes too. Make a plate short enough and even linked holes overlap.
 
 <Turn id="cad:t1" />
 
@@ -92,39 +85,29 @@ At 50 mm the typed version has a margin of −4 mm: the hole has run off the end
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Your part has to meet real things: a motor, a bearing, a screw. A shop page may say "22 mm". Measure the one in your hand.
+A shop page says "22 mm". Measure the one in your hand with a **caliper**, a ruler with sliding jaws.
 
-The tool for this is a **caliper**: a ruler with sliding jaws and, on a digital one, a screen. It measures three kinds of size.
-
-<Walk n={3} src="cad/caliper" caption="The three measuring faces of a caliper, drawn simply." steps={[
-  { say: 'Outside: the large jaws close on the part. Close them gently. Squeezing harder reads smaller on anything soft.', alt: 'A caliper with its large jaws around a round part.' },
-  { say: 'Inside: the small jaws open inside a hole or slot. Move them a little until the reading is at its largest.', alt: 'The small jaws of a caliper opened inside a gap.' },
-  { say: 'Depth: a thin rod comes out of the far end. Rest the end of the caliper flat and lower the rod to the bottom.', alt: 'A rod extending from the end of the caliper into a pocket.' },
+<Walk n={3} src="cad/caliper" caption="The three ways a caliper measures." steps={[
+  { say: 'Outside: close the large jaws gently. Squeezing reads small on soft things.', alt: 'Large jaws round a part.' },
+  { say: 'Inside: open the small jaws in a hole until the reading is largest.', alt: 'Small jaws inside a gap.' },
+  { say: 'Depth: rest the end flat and lower the rod to the bottom.', alt: 'A rod reaching into a pocket.' },
 ]} />
 
-Close the jaws and set the screen to zero before you start. The jaws are pointed, so keep them away from eyes, and do not measure anything that is moving or powered. That is general caution, not taken from a safety standard.
+Set it to zero with the jaws closed. The jaws are pointed, so keep them from eyes, and never measure anything moving or powered.
+
+The size on the label is the **nominal size**. The real part differs a little. How far it may differ is the **tolerance**, written like 8 ± 0.05 mm.
 
 <Term name="Nominal size">The size a part is named by, such as an 8 mm pin, which the real part is close to but rarely exactly.</Term>
 
-<Term name="Tolerance">How far a real size is allowed to differ from the nominal one. It is written as 8 ± 0.05 mm, or as a smallest and largest size.</Term>
+<Term name="Tolerance">How far a real size is allowed to differ from the nominal one.</Term>
 
-A screen that shows two decimal places is not a promise that both are right. The maker's leaflet gives the accuracy, and your own hand adds to it: a tilted jaw reads large on an outside size.
+<Predict q="Five readings: 21.98, 22.01, 21.99, 22.00 and 22.14 mm. What size do you design with?">
 
-<Predict q="Five readings of one bearing are 21.98, 22.01, 21.99, 22.00 and 22.14 mm. Which single number would you design with?">
-
-**About 22.00.** Four readings agree within 0.03 mm and one is far off: a speck of dirt or a tilted jaw. The middle value ignores it. The average is dragged up to 22.02.
+**About 22.00**, the middle reading when sorted, called the median. One stray reading, from dirt or a tilted jaw, drags the average up to 22.02.
 
 </Predict>
 
-<Run file="cad/02_measure.py" title="Mean against middle value" />
-
-The **median**, the middle reading when they are sorted, is a good habit. But do not simply throw away what you dislike. A large spread may be telling you the part is not round, so turn it and measure in several places.
-
-Write the measurements beside the model, with the date and what was measured. A named value called *bearing_outside = 22.00* explains itself a month later. The number 22 buried in a sketch does not.
-
-Some sizes are easier to take from the maker's drawing than from a caliper: the spacing between screw holes, for instance, which is awkward to measure from edge to edge. Use the drawing when there is one, and then check one of its sizes on your own part.
-
-<Example k="2.1" title="Distance between two holes" problem="Two holes of the same size are too awkward to measure centre to centre. The gap between their nearest edges is 26.1 mm and between their furthest edges 34.1 mm. Where are the centres?" steps={[{ do: 'The far-edge distance is the spacing plus one hole', math: 'spacing + d = 34.1' }, { do: 'The near-edge distance is the spacing minus one hole', math: 'spacing − d = 26.1' }, { do: 'Add the two and halve', math: '(34.1 + 26.1) / 2 = 30.1' }]} answer="The centres are 30.1 mm apart, and each hole is 4.0 mm across." />
+Do not just throw away what you dislike. Turn the part and measure again: it may not be round.
 
 <Turn id="cad:t2" />
 
@@ -132,57 +115,44 @@ Some sizes are easier to take from the maker's drawing than from a caliper: the 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Two parts that go together need a relationship between their sizes.
+The gap between a hole and what goes into it is the **clearance**: hole size minus pin size.
 
-<Term name="Clearance">The space between two parts that fit together: the hole size minus the size of what goes in it. A negative clearance is called interference.</Term>
+<Term name="Clearance">The space between two parts that fit together: the hole size minus the size of what goes in it.</Term>
 
-<Figure n={4} src="cad/fits" alt="Three hole and pin pairs: a clearance fit with a gap, a transition fit with almost none, and an interference fit where the hole is smaller than the pin." caption="Three kinds of fit. Each is the right choice somewhere." />
+<Figure n={4} src="cad/fits" alt="Three hole and pin pairs: a clearance fit with a gap, a transition fit with almost none, and an interference fit where the hole is smaller than the pin." caption="A pivot needs a gap. A pressed-in bearing wants a squeeze." />
 
-- A **clearance fit** always has a gap. A pivot needs one, so that it can turn.
-- An **interference fit** never has one. The part is pressed in and stays, as a bearing often is in its seat.
-- A **transition fit** sits between, and may come out as either.
+A **clearance fit** has a gap. An **interference fit** has a negative one, so the part is pressed in. A **transition fit** may come out either way.
 
-Engineering standards give tables of these for machined metal. A home printer is less predictable, and in particular its holes may not come out the size you drew. Slicers, the programs that prepare a model for printing, have settings to enlarge or shrink holes for this reason. The amount depends on your machine, material and settings, so this lesson does not quote a number for yours.
-
-<Predict q="On the imaginary printer, holes come out 0.3 mm small. You draw an 8.2 mm hole for an 8 mm pin. Does the pin go in?">
-
-**No.** The hole prints at about 7.9 mm. And since each print varies a little, some 8.2 mm holes might just take the pin and others not.
-
-</Predict>
-
-The way to find out is to try, on a piece that takes minutes rather than hours.
+Home printers often make holes smaller than drawn, by an amount that depends on your machine and material. So print a small **test coupon**.
 
 <Term name="Test coupon">A small piece printed or cut only to try out a fit or a setting before making the whole part.</Term>
 
-<Walk n={5} src="cad/coupon" caption="One coupon with four hole sizes, on the lab's imaginary printer with no scatter. Label the sizes on the model so the print tells you which is which." steps={[
-  { say: 'Try the pin in the 8.0 mm hole. It will not go.', alt: 'A strip with four holes; the first is marked as not fitting.' },
-  { say: '8.2 mm: still not.', alt: 'The first two holes are marked as not fitting.' },
-  { say: '8.4 mm: it slides in. This is the one for a pivot.', alt: 'The third hole is marked as sliding.' },
-  { say: '8.6 mm also slides, with more play. Choose the smallest that moves freely.', alt: 'The third and fourth holes are both marked as sliding.' },
+<Walk n={5} src="cad/coupon" caption="Four holes for an 8 mm pin, on the lab's imaginary printer." steps={[
+  { say: '8.0 mm: it will not go.', alt: 'A strip with four holes; the first marked as not fitting.' },
+  { say: '8.2 mm: still not.', alt: 'Two holes marked as not fitting.' },
+  { say: '8.4 mm: it slides in.', alt: 'The third hole marked as sliding.' },
+  { say: '8.6 mm also slides, with more play. Pick the smallest that moves freely.', alt: 'Two holes marked as sliding.' },
 ]} />
 
-Real prints vary from one to the next, so ask what happens with the smallest hole and the largest pin, and with the largest hole and the smallest pin.
+Do not force a pin. A printed part can crack and a slipping tool can cut you. Label the hole sizes on the coupon.
 
-<Run file="cad/03_fit.py" title="Worst cases for the pin and hole" />
+Gaps add up as well. Four spacers of 10 ± 0.2 mm make a row from 39.2 to 40.8 mm.
 
-Do not force a pin that will not go. A printed part can crack, and a slip with a tool in your other hand is an easy way to cut yourself. That is ordinary workshop caution which I have not checked against a safety standard. Nothing here has been printed or tried.
+To print, you usually export an **STL** file: just the surface, as small triangles, with no units. If a part arrives 25 times too big or small, check units. Keep your CAD file for editing.
 
-Gaps also add up. Four spacers, each 10 ± 0.2 mm, can make a row anywhere from 39.2 to 40.8 mm long. This is called a **tolerance stack**.
-
-<Figure n={6} src="cad/stack" alt="Four spacers in a row, each 10 plus or minus 0.2 mm, giving a total of 40 plus or minus 0.8 mm at worst." caption="Worst-case tolerances add. Errors in opposite directions often cancel, but a design should survive the bad day." />
-
-Where the total matters, measure from one reference face, or make the length in one piece.
-
-Finally, hand the part on. Keep the CAD file, which holds your features and names. To print, you usually export a **mesh**, an STL file, which describes the surface as many small triangles and nothing else. FreeCAD's documentation points out that STL carries no units; FreeCAD assumes millimetres when it writes one. If a part arrives in a slicer 25 times too big or too small, units are the first thing to suspect. For sharing an editable solid with another CAD program, export a **STEP** file.
-
-<Example k="3.1" title="Sizing a sliding hole" problem="Your coupon shows that a drawn 8.4 mm hole takes an 8 mm pin smoothly. Your model needs a second pivot for a 5 mm pin. What do you draw?" steps={[{ do: 'Extra that worked at 8 mm', math: '8.4 − 8.0 = 0.4 mm' }, { do: 'Apply it as a first guess', math: '5.0 + 0.4 = 5.4 mm' }, { do: 'Test it', why: 'Small holes need not behave like large ones.' }]} answer="Draw 5.4 mm, on a coupon, and confirm before relying on it." />
+<Run file="cad/03_fit.py" title="Worst cases for the pin and hole" folded />
 
 <Turn id="cad:t3" />
 
 </Part>
 
-<Meet interview="“How do you design a part so that it survives a change?” Say that you name the key sizes, place features from the things they relate to, keep sketches fully constrained and test the model at its extreme values." job="Keep a small box of your coupons, each marked with the material, printer and settings. The next time you need a press fit or a pivot, you start from a measured answer instead of a guess.">
+<TryIt online={[
+  { href: '#lab-des-fit', label: 'The lab above', what: 'find a plate length that breaks a typed hole out of the edge.' },
+  { href: '/lessons/printing-3d', label: '3D printing', what: 'what the printer does with your drawing.' },
+]}>
 
-The [3D printing lesson](/lessons/printing-3d) looks at what the printer does with your model, and why the direction you print it in matters.
+<h3>On your desk</h3>
 
-</Meet>
+Measure one thing at home five times, in different places, and write down the middle value and the spread. A caliper is best, but a ruler shows the idea. Then, if you like, draw it in FreeCAD. Nothing here has been printed or tried by the author.
+
+</TryIt>

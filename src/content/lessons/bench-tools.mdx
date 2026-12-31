@@ -2,23 +2,22 @@
 full: true
 title: "Bench tools"
 em: "and the multimeter"
-summary: "Set up a safe bench, learn the four things a multimeter measures, and check a circuit before power reaches it."
-minutes: 45
+summary: "Set up a safe bench, learn what a multimeter can tell you, and check a circuit before power reaches it."
+minutes: 12
 parts:
-  - { title: "A bench that forgives mistakes", goal: "Set up a safe place to work and choose tools by what they must do." }
-  - { title: "Voltage, continuity and resistance", goal: "Take three kinds of reading and know what each one can miss." }
-  - { title: "Current, the risky reading", goal: "Measure current without turning the meter into a short circuit." }
-  - { title: "First power", goal: "Set a current limit and check a circuit before switching it on." }
+  - { title: "A forgiving bench", goal: "Set up a safe place to work and choose tools by their job." }
+  - { title: "Volts, beeps and ohms", goal: "Take three kinds of reading and know what each can miss." }
+  - { title: "Current, the risky one", goal: "Measure current without making a short circuit." }
+  - { title: "First power", goal: "Check a circuit and set a current limit before switching on." }
 remember:
   - "Voltage is measured across two points. Current is measured in line, through the meter."
-  - "Resistance and continuity are measured only with the power off."
+  - "Measure resistance and continuity only with the power off."
   - "A meter left set for current is nearly a piece of wire."
-  - "Set the supply's voltage and current limit before you connect anything."
-  - "Check for shorts and swapped wires before the first power-up."
+  - "Check for shorts and swapped wires, and set the supply's limit, before the first power-up."
 recap:
   - { head: "Bench", points: ["Dry, clear, non-metal top", "Eye protection on, rings and watch off", "Low voltage DC only; never open mains equipment"] }
   - { head: "Meter", points: ["Black lead in COM", "Test it on a known source", "Red lead back to V Ω after current"] }
-  - { head: "Power", points: ["Look, beep, measure ohms", "Set volts and current limit", "Power on and watch; off at any surprise"] }
+  - { head: "First power", points: ["Look, beep, measure ohms", "Set volts and current limit", "Watch; switch off at any surprise"] }
 glossary:
   - { term: "Voltage", def: "The electrical push between two points, measured in volts (V)." }
   - { term: "Current", def: "The rate at which electric charge flows past a point, measured in amps (A)." }
@@ -42,58 +41,33 @@ links:
   - { title: "Klein Tools MM450 multimeter manual", url: "https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/MM450V2-1390975ART%20-%20WEB.pdf", note: "One maker's warnings and steps for each measurement. Your meter's own manual comes first." }
   - { title: "Rigol DP1116A power supply user's guide", url: "https://www.batronix.com/files/Rigol/Labornetzteile/DP1116A/DP1116A_UserGuide_EN.pdf", note: "Constant voltage and constant current explained for one supply." }
   - { title: "SparkFun: How to use a multimeter", url: "https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter/all", note: "A step-by-step tutorial, including changing a blown meter fuse." }
+style: 2
 ---
 
-You have wired a battery connector to a small motor board. It looks right. You plug it in, something clicks, and a thread of smoke rises from a part that cost more than every tool on the table. Afterwards you find the cause: two wires were the wrong way round. A meter would have shown it in under a minute, with the battery still on the shelf.
+You plug a battery into a small board you have just wired. Something clicks, and a thread of smoke rises. Two wires were the wrong way round. A minute with a meter, before the battery, would have shown it.
 
-This lesson is about that minute: a safe bench, a few tools, the **multimeter** (a hand-held instrument that measures several electrical things) and a **bench supply** (which turns mains electricity into an adjustable low voltage).
-
-The course author has not built or tried anything described here. The procedures rest on the manuals and safety guidance listed at the end, and the numbers on small programs and a simplified model. Your own equipment's manual comes first.
+A **multimeter** is a hand-held meter for several electrical things. A **bench supply** turns mains electricity into a low voltage that you can adjust. The author has not tried any of it on hardware. Your own equipment's manual comes first.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-**Mains electricity** can kill. Everything you probe in this lesson is direct current (DC, which flows one way) at 24 V or less, coming from a bench supply or a small battery. Never open the supply or a charger, and never probe a socket. Plug in only equipment whose case, lead and plug are undamaged. HSE, the British safety regulator, says that voltages below 120 V DC [reduce the risk of electric shock to a low level](https://www.hse.gov.uk/pubns/priced/gs38.pdf). One meter maker is more cautious and asks for care above [60 V DC](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/MM450V2-1390975ART%20-%20WEB.pdf).
+Start with what can hurt you. **Mains electricity can kill.** Everything here is direct current (DC, which flows one way) at 24 V or less. Never open a supply or charger, never probe a socket, and plug in only equipment with an undamaged case, lead and plug. HSE, the British safety regulator, says voltages below 120 V DC [reduce the shock risk to a low level](https://www.hse.gov.uk/pubns/priced/gs38.pdf). A meter maker asks for care above 60 V DC.
 
-**Batteries** can deliver a huge current. If metal joins the two terminals, it gets very hot very quickly and can [throw molten metal](https://www.hse.gov.uk/pubns/indg139.pdf). HSE's battery guidance says to remove watches, rings and chains, keep loose metal away, cover terminals and wear eye protection.
+A **battery** can burn you without shocking you. If metal joins its two terminals, a huge current flows and it can [throw molten metal](https://www.hse.gov.uk/pubns/indg139.pdf). That very easy path is a **short circuit**. Take off watches, rings and chains, keep loose metal away, cover the terminals and wear eye protection.
 
-<Predict q="A 12 V battery cannot give you a shock you would notice. So can a spanner dropped across its terminals do any harm?">
+**Voltage** is the electrical push between two points, in volts (V). **Current** is the flow of charge, in amps (A). **Resistance** is how much something holds that flow back, in ohms (Ω). Current equals voltage divided by resistance.
 
-**Yes.** Shock risk and burn risk are separate. The voltage pushes little current through dry skin, but the spanner has almost no resistance, so the current through *it* is enormous.
-
-</Predict>
-
-Three words are needed here. **Voltage** is the electrical push between two points, in volts (V). **Current** is the flow of charge, in amps (A). **Resistance** is how strongly something opposes that flow, in ohms (Ω). They are tied together by Ohm's law: current = voltage / resistance. The voltage and current lesson goes further.
-
-<Term name="Short circuit">A very low-resistance path between two points that should be kept apart, such as a tool or a blob of solder across plus and minus.</Term>
-
-<Example k="1.1" title="A spanner across a battery" problem="Assume a 12 V battery with 0.1 Ω of resistance inside it, and a spanner of 0.01 Ω. These are illustrative values. What current flows, and how much heat appears in the spanner?" steps={[{ do: 'Add the resistances in the loop', math: '0.1 + 0.01 = 0.11 Ω' }, { do: 'Apply Ohm’s law', math: '12 / 0.11 = 109 A' }, { do: 'Find the heating power in the spanner', math: '109² × 0.01 = 119 W', why: 'Power in a resistance is current squared times resistance. A watt (W) is the unit of power.' }]} answer="About 109 A, with about 119 W heating the spanner and far more heating the inside of the battery." />
-
-Here is the same sum, one step at a time.
-
-<Walk n={1} src="bench-tools/spanner" caption="The same spanner and battery, one step at a time. The resistances are illustrative." steps={[
-  { say: 'The terminals are apart, so there is no path and no current.', alt: 'A 12 V battery with two separate terminals.' },
-  { say: 'A spanner lands across both terminals. It has almost no resistance.', alt: 'A spanner bridging the two battery terminals.' },
-  { say: 'The loop now has very little resistance in total, so the current is enormous.', alt: 'A line shows the current through the spanner, with the loop resistance and current written beside the battery.' },
-  { say: 'That current heats the spanner, and the inside of the battery even more. Prevent it: rings and watches off, loose metal away, terminals covered, eye protection on.', alt: 'The same circuit with the heating power in the spanner written beside it.' },
+<Walk n={1} src="bench-tools/spanner" caption="A spanner and a 12 V battery. The resistances are made-up examples." steps={[
+  { say: 'Terminals apart: no path, no current.', alt: 'Battery, terminals apart.' },
+  { say: 'A spanner lands across both. It has almost no resistance.', alt: 'Spanner across the terminals.' },
+  { say: 'So the current is enormous: about 109 A here.', alt: 'Current through the spanner.' },
+  { say: 'It heats the spanner, and the inside of the battery even more.', alt: 'Heat in the spanner.' },
 ]} />
 
-Now the bench itself. Use a steady, clear, well-lit table with a dry top that does not conduct, such as wood. Keep drinks elsewhere, and put the power switch where you can reach it without passing over the work. A **capacitor** is a part that stores charge, and can stay charged after power is removed. HSE's guidance for electrical work is to disconnect every source and make sure [stored charge has been safely discharged](https://www.hse.gov.uk/pubns/priced/hsg85.pdf). If unsure how, follow the board maker's instructions.
+Choose a steady, well-lit table with a dry top that does not conduct, such as wood. No drinks. Have the off switch within reach without passing over the work. Some parts store charge after the power is off, so make sure [stored charge has gone](https://www.hse.gov.uk/pubns/priced/hsg85.pdf) before you touch a circuit. If you do not know how, follow the board maker's instructions.
 
-<Figure n={2} src="bench-tools/bench" alt="A clear bench holding a bench supply, a multimeter, the unpowered work, hand tools, eye protection and an off switch within reach." caption="A layout to copy, with the work unpowered until the checks are done." />
+<Figure n={2} src="bench-tools/bench" alt="A clear bench holding a bench supply, a multimeter, the unpowered work, hand tools, eye protection and an off switch within reach." caption="A layout to copy." />
 
-Choose each tool by the job it must do:
-
-| Tool | What it must do |
-| --- | --- |
-| Eye protection | Stop flying pieces of wire and metal |
-| Flush cutters | Cut wire and leads close and cleanly |
-| Wire strippers | Remove insulation without nicking the metal, in the sizes you use |
-| Small screwdrivers and hex keys | Fit your screws exactly, so heads are not damaged |
-| Fine pliers and tweezers | Hold and bend small parts |
-| Multimeter | DC volts, resistance, continuity and current, with fused current jacks and sound leads |
-| Bench supply | Adjustable voltage and an adjustable current limit |
-
-Put eye protection on before you cut: wire ends fly. HSE's guidance on protective equipment says to choose eye protection to suit the [kind of hazard, including flying pieces](https://www.hse.gov.uk/pubns/priced/l25.pdf). Hold the cut end if you can.
+You need eye protection, cutters, wire strippers, screwdrivers and hex keys that fit, tweezers, a multimeter with fused current sockets and sound leads, and a supply with a current limit. Put eye protection on **before** you cut, because wire ends [fly](https://www.hse.gov.uk/pubns/priced/l25.pdf). Hold the cut end if you can.
 
 <Turn id="bench-tools:t1" />
 
@@ -101,43 +75,19 @@ Put eye protection on before you cut: wire ends fly. HSE's guidance on protectiv
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-**Try it first.** Below is a two-pin plug, two wires hidden in a sleeve and a board. The harness is either sound or has one fault. Find out which. The board in this model behaves like a 1000 Ω resistor. Start with the supply off, choose *Continuity*, and move the probes.
+Is this wiring sound? The board acts like a 1000 Ω resistor. Leave the supply off, keep the dial on **Continuity** and move the two probes.
 
-<Lab id="bench-probe" title="Probe the unknown harness" note="A simplified model, not a real meter: the wires are 0.05 Ω, the voltmeter 10 MΩ, the current range 1 Ω with a 500 mA fuse, and the beep sounds below 50 Ω. Real values differ; check your meter's manual." />
+<Lab id="bench-probe" title="Probe the hidden wires" note="A simplified model, not a real meter. Real values differ; check your meter's manual." />
 
-The rest of this part explains the dial positions.
+Before a real reading, check the meter and leads and never use damaged ones. Keep fingers off the metal tips. The black lead goes in the socket marked **COM**, the red lead in **V Ω**. Then test the meter on something you know, because a dead meter and a dead circuit look alike.
 
-**Before any reading**, check the meter and leads, and do not use damaged ones. Keep your fingers away from the metal tips. Push the black lead into the jack marked **COM** (common). Push the red lead into the jack marked **V Ω**. Then test the meter on something you know, such as probes touched together on continuity. Klein's manual asks for a check on a [known voltage or current before each use](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/MM450V2-1390975ART%20-%20WEB.pdf), because a dead meter and a dead circuit both show nothing.
+<Figure n={3} src="bench-tools/meter" alt="A drawing of a multimeter front with a screen, a dial and four jacks labelled 10A, mA and µA, COM, and V Ω." caption="Read your own meter's labels." />
 
-<Figure n={3} src="bench-tools/meter" alt="A drawing of a multimeter front with a screen, a dial and four jacks labelled 10A, mA and µA, COM, and V Ω." caption="A common arrangement. Read the labels on your own meter." />
+**DC voltage** is measured between two points, with the circuit left as it is. Black goes to the negative side, red to the point you want to know about. Wear eye protection, and never let one tip touch two terminals: that is a short. If you pick the range by hand and do not know what to expect, start high. A minus sign means red is on the more negative side. Which side is plus is called **polarity**; getting it backwards damages many parts.
 
-**DC voltage** is a difference between two points, so the meter touches both and the circuit stays as it is. Set the dial to DC volts, often shown as a V with a solid and a dashed line. Black goes on the negative side, red on the point you want to know about. Wear your eye protection, touch one point with each tip and never let one tip bridge two terminals: on a battery or supply that is a short circuit, with sparks and hot metal. (These probe rules are general practice that we have not checked against a source.) On a meter where you pick the range yourself, start high if you do not know what to expect.
+**Continuity** asks: is there an easy path between these two points? The meter beeps if there is. The two ends of a wire must beep. Plus and minus must not give a lasting beep, though a brief chirp can be a board charging up. Wiggle a wire while you beep it, to catch a loose break.
 
-A minus sign is information, not a fault. It means the red probe is on the more negative point. In the lab, the swapped harness reads −12.00 V across the board.
-
-<Term name="Polarity">Which side is positive and which is negative. Many electronic parts are damaged when power arrives with reversed polarity.</Term>
-
-<Predict q="A wire has a break somewhere inside its insulation. The board at the end is fine. With power off, you measure across the board and read 1000 Ω, as expected. Does that show the harness is good?">
-
-**No.** The broken wire was not between your probes. A reading only describes the paths between the two points you touched, so to test a wire, probe both its ends.
-
-</Predict>
-
-**Continuity** asks one question: is there a low-resistance path between these points? The meter beeps if there is. The meter in Klein's manual beeps below [50 Ω](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/MM450V2-1390975ART%20-%20WEB.pdf); other meters use other thresholds. Points that should be joined, such as the two ends of a wire, must beep. Between plus and minus there must be no lasting beep.
-
-A brief chirp across a power input can be normal: capacitors on the board take charge from the meter and then [stop conducting](https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter/all).
-
-**Resistance** gives a number where continuity gives a beep. The meter sends a small test current of its own and works out the resistance from the voltage that results. So the circuit must have **no power of its own**. Switch off, unplug, deal with stored charge, and only then probe. Klein's manual says not to measure resistance or continuity on a live circuit. **OL** (over limit) means too high to measure, usually no connection.
-
-A part that is still fitted to a board is connected to other parts, and the meter's current takes every path it can. Two 1000 Ω paths side by side read as 500 Ω. To measure one part on its own, one of its ends has to be disconnected.
-
-<Term name="Continuity">An unbroken, low-resistance path between two points. It says nothing about whether that path can carry a large current.</Term>
-
-A wire hanging on by a single thread of copper still beeps. So look as well as beep.
-
-<Example k="2.1" title="What should the board read?" problem="A board draws 12 mA from 12 V and behaves like a simple resistor. What resistance do you expect between its power pins with the supply off?" steps={[{ do: 'Change milliamps to amps', math: '12 mA = 0.012 A', why: 'A milliamp (mA) is one thousandth of an amp.' }, { do: 'Rearrange Ohm’s law', math: 'resistance = voltage / current' }, { do: 'Divide', math: '12 / 0.012 = 1000 Ω' }]} answer="1000 Ω. Real electronics rarely behave like a plain resistor, so expect the unpowered reading to differ and drift. A reading near zero is still the thing to worry about." />
-
-<Run file="bench-tools/01_expect.py" title="What a resistance means at 12 V" />
+**Resistance** gives a number. The meter sends out a tiny current of its own, so **switch off, unplug and let stored charge go first**. **OL** on the screen means too high to measure, usually no connection. Other parts on a board give the current extra paths, so a reading there can be lower than the part's own.
 
 <Turn id="bench-tools:t2" />
 
@@ -145,56 +95,34 @@ A wire hanging on by a single thread of copper still beeps. So look as well as b
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Current flows *through* a place, so to measure it the whole flow must pass through the meter. You make a gap in one wire and let the meter bridge it.
+To measure current, the flow must pass *through* the meter.
 
 <Figure n={4} src="bench-tools/series-parallel" alt="Left: a voltmeter connected across a load with the circuit unchanged. Right: an ammeter inserted into a gap in the top wire, so all the current passes through it." caption="Voltage is measured across, current in line." />
 
-A meter in line must barely disturb the flow, so on a current setting its resistance is **very small**.
+A current setting has almost no resistance.
 
-<Predict q="The red lead is in the mA jack. You touch the probes across a 12 V battery pack to check its voltage. What does the meter show?">
+<Predict q="The red lead is still in mA. You probe a battery for its voltage. What happens?">
 
-It shows you a **short circuit**. The meter is now nearly a plain wire across the pack. A large current rushes through it, the fuse inside should blow within a moment, and the screen then reads zero.
+**A short circuit.** The meter is nearly a plain wire. Its fuse should blow, and the screen then reads zero.
 
 </Predict>
 
-<Run file="bench-tools/02_meter_across.py" title="A current range across a supply" />
+Replace a blown fuse only with the type the maker specifies.
 
-<Figure n={5} src="bench-tools/meter-across" alt="Bar chart of the current through a meter placed across a source: 9.23 A from a battery pack, 3 A from a supply limited to 3 A, and 0.1 A from a supply limited to 0.1 A, with the fuse rating marked at 0.5 A." caption="Only the low current limit stays under the fuse rating." />
+<Term name="Fuse">A part that breaks the circuit when too much current passes through it.</Term>
 
-A blown fuse hides well: the meter may still read volts, while on current it shows zero, as if nothing were flowing. HSE lists this wrong setting among the causes of [arcing accidents](https://www.hse.gov.uk/pubns/priced/gs38.pdf) on larger electrical systems.
+Before using the high-current socket, often marked 10 A, **check that it is fused**: look beside the socket and in the manual. Some cheap meters are reported to have no fuse there; that report is unverified. If you cannot confirm one, assume there is none, and never use that socket on a battery: the probes could get red hot and burn you. Read the current from a bench supply's display instead. If it is fused, check in the manual how much current it takes, and for how long.
 
-<Term name="Fuse">A part that breaks the circuit when too much current passes. Replace a blown one only with the type and ratings the meter's maker specifies.</Term>
+On bigger systems, a wrong meter setting can cause [arcing accidents](https://www.hse.gov.uk/pubns/priced/gs38.pdf).
 
-So current has a fixed routine:
-
-1. **Switch the power off** and make sure stored charge is gone.
-2. Decide the largest current you could see. Choose the jack for it. If unsure, start with the high-current jack, often marked 10 A, and check in the manual how much it takes and for how long.
-
-   **Check that the 10 A jack is fused** before you rely on it: look for the rating printed beside the jack and in your meter's manual. Some inexpensive meters are reported to have no fuse there. We could not open a source to confirm it, so that report is unverified. If you cannot confirm a fuse, assume there is none. Nothing inside would then stop a wrong connection, and probes across a battery could get red hot and burn you. Never use such a jack on a battery; read the current from a current-limited bench supply's display instead.
-3. Move the red lead to that jack and set the dial to DC current.
-4. Open the circuit at one point, usually the positive wire from the supply.
-5. Connect the meter into the gap so that both contacts are **secure** without being held, for instance with clips. Check that nothing bare can touch anything else.
-6. Switch on, read, switch off.
-7. Disconnect, and **move the red lead back to V Ω** straight away.
-
-The figure below steps through the routine with the meter and wires drawn.
-
-<Walk n={6} src="bench-tools/inline" caption="Putting the meter in line, here with the 1000 Ω model board on the mA range." steps={[
-  { say: 'Supply off and stored charge gone. About 12 mA is expected, well under the 500 mA fuse on this mA jack.', alt: 'A supply joined to a board by two wires, the meter below and not connected, red lead in V Ω.' },
-  { say: 'Move the red lead to the mA jack and set the dial to DC current.', alt: 'The meter, still not connected, with the red lead in the mA jack.' },
-  { say: 'Open the circuit at one point, here the plus wire.', alt: 'The plus wire has a gap in it.' },
-  { say: 'Clip the meter into the gap, red on the supply side, so that both contacts are secure without being held. Check that nothing bare can touch anything else.', alt: 'The meter clipped across the gap: red lead from the mA jack to the supply side, black lead from COM to the board side.' },
-  { say: 'Switch on, read, switch off. All the current for the board passes through the meter.', alt: 'The supply is on and the meter screen reads 12.0 mA.' },
-  { say: 'Disconnect, and move the red lead back to V Ω straight away.', alt: 'The meter is disconnected and the red lead is back in the V Ω jack.' },
+<Walk n={5} src="bench-tools/inline" caption="Putting the meter in line, on a model board that draws 12 mA." steps={[
+  { say: 'Supply off, stored charge gone. Pick the socket for the largest current you might see, not the usual one.', alt: 'Meter not connected.' },
+  { say: 'Move the red lead to the mA socket (thousandths of an amp) and set DC current.', alt: 'Red lead in mA.' },
+  { say: 'Open the circuit at one point, here the plus wire.', alt: 'Gap in plus wire.' },
+  { say: 'Clip the meter into the gap, so it holds without your hands. Nothing bare may touch anything else.', alt: 'Meter clipped across the gap.' },
+  { say: 'Switch on, read, switch off.', alt: 'Screen reads 12.0 mA.' },
+  { say: 'Disconnect and put the red lead back in V Ω straight away.', alt: 'Red lead back in V Ω.' },
 ]} />
-
-HSE's advice for test work agrees: make current connections [with the apparatus dead](https://www.hse.gov.uk/pubns/priced/gs38.pdf) and secure them before the power goes on.
-
-The meter's small resistance takes a little voltage, called the **burden voltage**. With the program's 1.2 Ω of meter and leads, 0.5 A loses 0.5 × 1.2 = 0.6 V. A 5 V board would get 4.4 V and might restart.
-
-<Example k="3.1" title="Which jack?" problem="A board is expected to draw about 80 mA, and it has a small motor that might take 1.5 A when it starts. Your mA jack is fused at 500 mA. Where does the red lead go?" steps={[{ do: 'Find the largest current, not the usual one', math: '1.5 A, when the motor starts' }, { do: 'Compare it with the mA fuse', math: '1.5 A > 0.5 A', why: 'The fuse responds to what actually flows, however briefly you expected it.' }, { do: 'Use the high-current jack', math: '10 A jack', why: 'It reads more coarsely, so small changes are harder to see.' }]} answer="In the 10 A jack. A bench supply that displays its own output current may make the meter unnecessary here." />
-
-For a whole board, the supply's own display, if it has one, gives the current without opening any wire or risking a fuse.
 
 <Turn id="bench-tools:t3" />
 
@@ -202,54 +130,24 @@ For a whole board, the supply's own display, if it has one, gives the current wi
 
 <Part n={4} {...frontmatter.parts[3]}>
 
-A battery gives a fault all the current it can, so it is a poor first power source for something you have just wired. A bench supply lets you limit the worst case in advance.
+A bench supply lets you set a ceiling before a fault can happen: you choose a voltage and a **current limit**. If the circuit asks for more than the limit, the supply lowers its voltage instead. **CV** on screen means it is holding the voltage; **CC**, the current.
 
-You set two numbers: a voltage and a **current limit**. Rigol's guide for one supply puts the rule plainly: neither the output voltage nor the current [can exceed the set values](https://www.batronix.com/files/Rigol/Labornetzteile/DP1116A/DP1116A_UserGuide_EN.pdf). While the load asks for less than the limit, the supply holds the voltage, called **CV** (constant voltage) mode. When the load would take more, it holds the current at the limit and lets the voltage fall, called **CC** (constant current) mode.
-
-<Term name="Current limit">The largest current the supply is set to give. To stay within it, the supply lowers its output voltage.</Term>
-
-<Predict q="The supply is set to 12 V with a 0.1 A limit. You connect a 24 Ω load, which at 12 V would draw 0.5 A. What voltage appears across the load?">
+<Predict q="Set to 12 V and 0.1 A, the supply meets a 24 Ω load. What voltage does it get?">
 
 **2.4 V.** The supply holds 0.1 A, and 0.1 A through 24 Ω needs only 2.4 V.
 
 </Predict>
 
-<Run file="bench-tools/03_supply.py" title="One supply setting, five loads" />
+<Figure n={6} src="bench-tools/cv-cc" alt="Output voltage against current drawn: flat at 12 V up to 100 mA, then dropping straight down along the 100 mA line as the load resistance falls." caption="An ideal supply set to 12 V with a 100 mA limit." />
 
-<Figure n={7} src="bench-tools/cv-cc" alt="Output voltage against current drawn: flat at 12 V up to 100 mA, then dropping straight down along the 100 mA line as the load resistance falls." caption="A 12 V supply limited to 100 mA, as an ideal model. The output travels along the flat line until it hits the limit, then down the steep one." />
+For a 12 mA board, start at about 50 mA. A limit cannot save a part from too high a voltage or swapped wires, and a real supply takes a moment to react, so it can give a brief surge. If it drops into CC, switch off and find out why before raising anything. Never set it by joining the output leads of a battery; follow your supply's manual.
 
-In the last two lines, with a 0.1 A limit the short receives 0.002 W, and with 3 A it receives 1.8 W, nine hundred times as much. A low limit turns many burnt parts into a supply quietly reading CC.
-
-The limit does nothing for a part destroyed by reversed polarity or too high a voltage at a current below the limit. A real supply also takes a moment to react and can give a brief surge. And if your supply has a separate *overcurrent protection* setting, that one [switches the output off](https://www.batronix.com/files/Rigol/Labornetzteile/DP1116A/DP1116A_UserGuide_EN.pdf) when exceeded, instead of holding the current.
-
-<Example k="4.1" title="Choosing a first limit" problem="You have just wired the power lead of a board documented to draw 12 mA at 12 V. What do you set?" steps={[{ do: 'Set the voltage from the board’s documentation', math: '12 V', why: 'The limit cannot protect against too high a voltage.' }, { do: 'Allow room above the expected current', math: 'about 4 × 12 mA ≈ 50 mA', why: 'The factor is a judgement, not a rule. Some boards draw a surge as they start.' }, { do: 'Check what a dead short would then receive', math: '0.05² × 0.2 = 0.0005 W in a 0.2 Ω bridge' }]} answer="12 V and 50 mA. If the supply drops into CC, switch off and find out why before raising anything." />
-
-Motors and computers take surges, and too low a limit makes them stall or restart. Raise it only when you can say why.
-
-How you set the limit differs between supplies. Some show it on screen, others only with the output leads deliberately joined. Follow the manual, and never do that with a battery.
-
-<Figure n={8} src="bench-tools/faults" alt="Four plug-and-board harnesses: a sound one reading 1000 ohms across the board, one with a broken plus wire reading 1000, one with a bridge across plus and minus reading 0.2, and one with swapped wires reading 1000." caption="Only the bridge changes the resistance across the board." />
-
-<Run file="bench-tools/04_checks.py" title="Every check, for every harness" />
-
-In the table, `+to+` is plug plus to board plus, `-to-` the same for minus, and `+to-` is across the plug. The last two columns show what powering it with a 100 mA limit would give. None of the four resistance columns separates all four cases, so you take several readings, in order:
-
-<Figure n={9} src="bench-tools/order" alt="Five steps in order: look with power off, beep each wire, measure ohms from plus to minus, set the supply voltage and limit, then power and watch." caption="The first three steps need no power." />
-
-1. **Look**, with power off, for stray wire ends, solder blobs and reversed connectors.
-2. **Beep each wire** from end to end, and check it does not reach the other side.
-3. **Read ohms from plus to minus.** Near zero means stop.
-4. **Set the supply** with its output off: voltage, then limit. Check the voltage at the output leads with the meter, red lead in V Ω. Switch the output off again.
-5. **Connect, check polarity, and power on** while watching the current. If a motor is connected, first clamp it or lift the wheels clear, and keep fingers, hair and loose leads away: it may move the moment power arrives. If it goes into CC, or anything smells, smokes or clicks, switch off.
-
-Step through the same checks on a sound harness.
-
-<Walk n={10} src="bench-tools/order" caption="The five checks on a sound harness. The first three need no power." steps={[
-  { say: 'Look first, with the power off.', alt: 'A plug joined by two wires to a board.' },
-  { say: 'Beep each wire from end to end.', alt: 'Meter probes on the two ends of the plus wire, reading a small fraction of an ohm.' },
-  { say: 'Read ohms from plus to minus. On this model board it is about 1000 Ω.', alt: 'Probes across the plus and minus wires.' },
-  { say: 'Set the voltage, then the current limit, with the output off and the board not yet connected. Check the voltage at the output leads with the meter, red lead in V Ω, then switch the output off again.', alt: 'The supply set to 12 V and 50 mA, with the plug end marked off.' },
-  { say: 'Connect and check polarity. If a motor is connected, first clamp it or lift the wheels clear, and keep fingers, hair and loose leads away: it may move the moment power arrives. Then power on while watching the current. The sound board draws 12 mA and the supply stays in CV.', alt: 'The supply output shows 12 volts, 12 milliamps, constant voltage.' },
+<Walk n={7} src="bench-tools/order" caption="Five checks, in order. The first three need no power." steps={[
+  { say: 'Look, with the power off, for stray wire ends and blobs of solder.', alt: 'Plug, wires, board.' },
+  { say: 'Beep each wire from end to end, and check it does not reach the other side.', alt: 'Probes on the plus wire.' },
+  { say: 'Read ohms from plus to minus. Near zero means stop.', alt: 'Probes across the board.' },
+  { say: 'Set volts, then the limit, board not yet connected. Check the voltage at the leads with the meter, red lead in V Ω, then switch the output off.', alt: 'Supply set, plug off.' },
+  { say: 'Clamp any motor or lift its wheels, keeping fingers, hair and loose leads away. Connect, check polarity, switch on and watch; a motor may move at once. CC, smoke, smell or a click: switch off.', alt: 'Supply shows 12 V, 12 mA, CV.' },
 ]} />
 
 Do not touch parts to see whether they are hot: a shorted part can burn you.
@@ -258,8 +156,13 @@ Do not touch parts to see whether they are hot: a shorted part can burn you.
 
 </Part>
 
-<Meet interview="“You have just assembled a board. How do you power it for the first time?” Say that you inspect it, check with power off for a short between each supply wire and ground (the shared return of the circuit), set a bench supply to the right voltage with a low current limit, then power on while watching the current, and only then measure the rails." job="A simulation cannot teach your hands. With no battery near, practise on real parts: beep spare wires, read a few resistors and compare each with the value on its packet or a colour-code chart, and read a supply set to 5 V. Then, with the output off, build a loop of supply, meter on its mA range and a 1 kilohm resistor rated 0.25 W. Set 5 V and a 20 mA limit, and expect 5 mA, which puts 0.025 W in the resistor. Finally put the red lead back.">
+<TryIt online={[
+  { href: '#lab-bench-probe', label: 'The probing lab', what: 'name a fault without ever switching the supply on.' },
+  { href: '/lessons/soldering', label: 'Soldering', what: 'the joints whose faults you will be hunting.' },
+]} need={['meter', 'breadboard', 'jumpers']}>
 
-Write down the expected reading **before** you touch the probes, so that each number is a pass or a fail. When a result surprises you, check the dial, jacks and a known source, then suspect the circuit.
+<h3>Practise with no battery near</h3>
 
-</Meet>
+A screen cannot teach your hands. Beep a few jumper wires. Read some resistors and compare each with the value on its packet. Before each reading, write down what you expect. If you have a bench supply, set 5 V with a 20 mA limit. With its output off, make a loop of supply, meter on mA and a 1000 Ω resistor rated 0.25 W. Switch on: expect 5 mA. Switch off and put the red lead back.
+
+</TryIt>

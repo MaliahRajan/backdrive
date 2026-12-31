@@ -2,22 +2,22 @@
 full: true
 title: "Hand"
 em: "soldering"
-summary: "Join metal with metal: what happens inside a joint, how to stay unhurt, how to make board and wire joints, and how to tell a bad one."
-minutes: 45
+summary: "Make a wire joint that holds, without burning yourself or breathing the smoke."
+minutes: 14
 parts:
-  - { title: "What a joint is", goal: "Explain how heat, flux and solder make a joint, and why a good contact beats more temperature." }
-  - { title: "Before you switch on", goal: "Set up so that heat, fume, lead and flying metal do not reach you." }
-  - { title: "Board and wire joints", goal: "Follow the order of work for a through-hole joint and a wire splice." }
-  - { title: "Reading and undoing joints", goal: "Recognise a bad joint, find its cause and take solder off." }
+  - { title: "Heat the joint", goal: "Say why solder flows onto one joint and not another." }
+  - { title: "Before the iron is on", goal: "Protect yourself from burns, short circuits, fume and lead." }
+  - { title: "Make the joint", goal: "Solder a leg into a board and join two wires." }
+  - { title: "Check it, undo it", goal: "Spot a bad joint and take solder off again." }
 remember:
-  - "Heat the parts, then let the parts melt the solder."
-  - "A slow joint usually needs a better contact or a wider tip before it needs more temperature."
-  - "A good joint wets both surfaces and has hollow, sloping sides."
-  - "Head to the side of the fume, glasses on, iron in its stand, hands washed before food."
+  - "Heat the joint, not the solder, and take the solder away before the iron."
+  - "Fume, lead, burns and flying wire ends are real: set up for them first."
+  - "Never solder to a battery, or to anything with power connected."
+  - "A meter beep does not prove a joint is good. Look at its shape."
 recap:
-  - { head: "The joint", points: ["Solder melts, the parts do not", "Flux removes oxide so solder can wet", "Tin-lead melts at 183 °C, SAC305 at 217 to 220 °C"] }
-  - { head: "The work", points: ["Heat pad and lead together", "Feed the joint, not the tip", "Solder away, then iron away, then keep still"] }
-  - { head: "The check", points: ["Ball or gap: not wetted", "Rough or cracked: cold or disturbed", "Bridge: two points joined by mistake"] }
+  - { head: "Heat", points: ["A wet tip passes heat well", "Flux cleans the metal", "Broader tip before hotter tip"] }
+  - { head: "Safety", points: ["Iron in its stand", "Extractor and glasses", "Wash before eating"] }
+  - { head: "Joints", points: ["Touch both parts, then feed solder", "Keep still", "Sleeve on before soldering a splice"] }
 glossary:
   - { term: "Solder", def: "A metal alloy with a low melting point, used to join other metals without melting them." }
   - { term: "Flux", def: "A chemical that removes oxide from hot metal so that solder can wet it." }
@@ -42,59 +42,34 @@ links:
   - { title: "NHS: treating burns and scalds", url: "https://www.nhs.uk/conditions/burns-and-scalds/treatment/", note: "First aid, and when to get medical help." }
   - { title: "Carnegie Mellon soldering safety guideline", url: "https://www.cmu.edu/ehs/Laboratory-Safety/chemical-safety/documents/ehs-guideline---soldering-safety.pdf", note: "A university's rules on eye protection, ventilation and fire." }
   - { title: "HSE INDG139: using electric storage batteries safely", url: "https://www.hse.gov.uk/pubns/indg139.pdf", note: "What happens when metal shorts a battery." }
+style: 2
 ---
 
-Your robot's motor lead has snapped. The two copper ends are in your hand. If you twist them together and tape them, the robot may work today and stop next week, when vibration loosens the twist or the copper darkens and stops conducting well. You want the two pieces to behave like one piece of wire.
+A motor wire on your robot has snapped. You twist the two ends together and wrap them in tape. It works today. Next week the robot shakes, the twist loosens and it stops.
 
-Soldering does that. You melt a soft metal into the gap between two harder ones, and when it freezes they are joined, electrically and well enough mechanically to hold a part on a board. The skill is in getting the right parts hot at the right moment.
-
-The course's author has not built or soldered any of it: the methods come from the sources linked here, and the heating numbers come from a simple model. A simulation can show you why a joint is slow, but it cannot teach your hands.
+**Soldering** does that: you melt a soft metal into the gap, and when it freezes the parts are joined. The author has not soldered any of this. It comes from the sources below and a simple model.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-**Try it first.** The lab below is a model of an iron touching a joint. It starts with a fine, dry tip on a small pad, and if you press *Touch the joint* as it stands, the solder never melts. Change one thing at a time and see which changes matter most.
-
 <Lab id="solder-heat" title="Get the joint hot" note="A rough model with chosen numbers, not measurements. Real times depend on your iron, tip, board and hands." />
+
+Press **Touch the joint**. The solder never melts. Change one thing at a time.
+
+**Solder** is a metal mix that melts easily. Tin-lead solder melts at 183 °C. A common lead-free kind is fully liquid at 220 °C. Copper stays solid.
 
 <Term name="Solder">A metal alloy with a low melting point, used to join other metals without melting them.</Term>
 
-An **alloy** is a mixture of metals. Two are common. Tin-lead solder with 63 parts tin to 37 parts lead melts at 183 °C. A lead-free alloy called SAC305 (tin with 3% silver and 0.5% copper) starts melting at 217 °C and is fully liquid at 220 °C. Copper does not melt until far hotter, so only the solder turns liquid.
+Hot metal grows a skin of **oxide** where it meets air, and solder will not stick to it. **Flux** is a chemical that clears it off. Most electronics solder wire has flux in its hollow core, often made from **rosin**, from pine resin.
 
-<Figure n={1} src="soldering/anatomy" alt="A cross-section of a wire lead through a circuit board: solder slopes with hollow sides from the lead down to a copper pad on each side." caption="A through-hole joint cut down the middle. The pad is a ring of copper on the board; the lead is the wire leg of the part." />
+<Figure n={1} src="soldering/anatomy" alt="A cross-section of a wire lead through a circuit board: solder slopes with hollow sides from the lead down to a copper pad on each side." caption="A good joint, cut down the middle. The pad is copper on the board; the lead is the part's wire leg." />
 
-The liquid solder must do more than sit there. On a clean, hot surface it spreads out and reacts very slightly with the copper, leaving a thin layer of the two metals combined. That spreading is **wetting**. On a dirty or oxidised surface it pulls itself into a ball, the way water does on wax.
+On clean, hot metal, solder spreads out and clings. That is **wetting**. On dirty metal it sits in a ball, like water on wax.
 
-<Term name="Flux">A chemical that removes oxide from hot metal so that solder can wet it.</Term>
+The joint is not the tip. Heat flows in from the tip and leaks away into the copper around. So the contact matters. A dry tip touches at only a few points. A little molten solder on it makes a wide road for heat. A black, oxidised tip blocks it.
 
-Oxide is the skin that forms where metal meets air, and heating makes it grow faster. Most solder wire for electronics has flux inside a hollow core, often based on **rosin**, which comes from pine resin. The flux melts first, runs over the surfaces and cleans them, and much of the smoke you see is that flux. It does not last: hold the iron on too long and it is used up, leaving the solder dull and stringy.
+<Figure n={2} src="soldering/contact" alt="Joint temperature against time for three tip states. A tip bridged with solder passes the flow temperature in about a second, a dry tip in about 3.4 seconds, and an oxidised tip never does." caption="Only the tip's condition differs." />
 
-<Predict q="Your iron is set to 340 °C and the solder melts at 183 °C. Is there any way the joint could stay too cold for the solder to flow, however long you wait?">
-
-Yes. The joint is not the tip. Heat flows in from the tip and leaks out into the lead, the pad and the copper around it. The joint settles where the two balance, and if little gets in, that balance can be **below** the melting point. In the model, an oxidised tip on a small pad levels off at 162 °C.
-
-</Predict>
-
-The model treats the joint as one lump with one temperature. It assumes the solder flows 20 °C above fully molten, and that a joint taking more than 5 seconds is too slow. None of these is a law.
-
-<Run file="soldering/02_heat.py" title="Which changes matter" />
-
-<Figure n={2} src="soldering/contact" alt="Joint temperature against time for three tip states. A tip bridged with solder passes the flow temperature in about a second, a dry tip in about 3.4 seconds, and an oxidised tip never does." caption="Same pad, same iron, same setting. The contact decides everything." />
-
-A dry tip touches a pad at only a few high points. A little molten solder on the tip fills the gap and gives heat a wide road. Thick oxide is a poor conductor and blocks it.
-
-<Example k="1.1" title="When does the solder flow?" problem="Small pad, clean chisel tip with a little solder, 340 °C. The model passes 0.1 W per degree from tip to joint, leaks 0.015 W per degree to a 20 °C room, and needs 0.1 J to warm the joint by one degree." steps={[{ do: 'Find where the joint would settle', math: '(0.1 × 340 + 0.015 × 20) / 0.115 = 298 °C' }, { do: 'Find the time constant', math: '0.1 / 0.115 = 0.87 s', why: 'The time to cover about 63% of the way.' }, { do: 'Compare the whole climb with what is left at 203 °C', math: '(298 − 20) / (298 − 203) = 2.93' }, { do: 'Take the natural logarithm (the ln key on a calculator) and multiply', math: '0.87 × ln 2.93 = 0.93 s' }]} answer="About 0.9 s, as the program prints." />
-
-Now join the same pad to a **ground plane**, a wide sheet of copper that many boards use as the common return for current. It drinks heat.
-
-<Figure n={3} src="soldering/plane" alt="Joint temperature against time. A small pad heats quickly; a ground-plane pad with a chisel tip takes over nine seconds to reach the flow temperature, and with a broad tip about three seconds." caption="A large piece of copper heats slowly. A broader tip does more than patience." />
-
-With the chisel tip it takes 9.2 s. Raising the setting to 400 °C still leaves 5.5 s. A broader tip at the original 340 °C takes 3.1 s. The broader tip passes more heat at once, without making anything hotter than it has to be. Hakko's manual for one of its stations says the same about temperature: use the lowest you can, because extra heat wears the tip and can damage parts.
-
-Kester's data sheet for one of its cored wires gives the tip temperatures most often used with it.
-
-<Run file="soldering/01_melt.py" title="How far above melting the tip sits" />
-
-<Example k="1.2" title="Choosing a starting temperature" problem="You have SAC305 wire of that kind and a station that can be set from 50 to 480 °C. Where do you start?" steps={[{ do: 'Read the data sheet range for lead-free alloys', math: '371 to 400 °C' }, { do: 'Start at the bottom', math: '371 °C, so set 370', why: 'A hotter tip oxidises faster and burns flux sooner.' }, { do: 'Check the headroom', math: '370 − 220 = 150 °C above fully molten' }, { do: 'If joints are slow', math: 'widen the tip first, then raise the setting a little' }]} answer="About 370 °C, adjusted by how your joints behave. Your own wire's data sheet comes first." />
+A wide sheet of copper drinks heat. In the model, a chisel tip takes 9.2 s on such a pad and a broader tip 3.1 s. So **try a broader tip before a hotter one**. Extra heat wears tips and can damage parts. Your solder's data sheet gives the temperature to start from; one maker gives 371 to 400 °C for lead-free wire.
 
 <Turn id="soldering:t1" />
 
@@ -102,43 +77,31 @@ Kester's data sheet for one of its cored wires gives the tip temperatures most o
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Read this before you touch a real iron.
+**Read this before you touch a real iron.**
 
-First, step through the bench as it gets set up.
-
-<Walk n={4} src="soldering/setup" caption="Setting the bench up, one hazard at a time. The rest of this part explains each." steps={[
-  { say: 'Solder only with nothing connected: supply off and battery out. Never solder to a battery.', alt: 'A board on the bench with the battery kept apart from it.' },
-  { say: 'Heat: the iron goes in its stand whenever it leaves your hand, the work is clamped, and the surface will not burn.', alt: 'The iron added in its stand, and clamps holding the board.' },
-  { say: 'Fume: draw it away with an extractor close to the work, not a desk fan, and keep your head out of the column.', alt: 'An extractor close beside the joint and a head off to one side.' },
-  { say: 'Eyes: safety glasses on for soldering and for cutting.', alt: 'The head now wears safety glasses.' },
-  { say: 'Lead: no food or drink at the bench. Afterwards wash your hands and face and wipe the bench.', alt: 'A note added about washing and wiping.' },
+<Walk n={3} src="soldering/setup" caption="Setting up the bench, one hazard at a time." steps={[
+  { say: 'Nothing connected: supply off and battery out.', alt: 'Board with the battery kept apart.' },
+  { say: 'Iron in its stand, work clamped, a surface that will not burn.', alt: 'Iron in its stand and clamps added.' },
+  { say: 'An extractor close to the work.', alt: 'An extractor beside the joint, head to one side.' },
+  { say: 'Safety glasses on.', alt: 'The head wears glasses.' },
+  { say: 'No food or drink. Wash afterwards.', alt: 'A note about washing and wiping.' },
 ]} />
 
-**Burns and fire.** The tip is hot enough to burn skin at once and to set things alight. Hakko's manual says not to touch the metal near the tip, to keep anything that burns easily away, to warn people nearby, and to switch off and unplug when you are not using it. Put the iron in its stand every time it leaves your hand. If the iron falls, let it fall: do not grab for it. Then pick it up by the handle. Work on a surface that will not burn, with the cable where nobody can catch it. A joint and a lead stay hot after the iron has gone, so hold wires with clamps, not fingers.
+**Burns and fire.** The tip burns skin at once and can start a fire. Keep things that burn away, warn people nearby, and never touch the metal near the tip. The iron goes in its stand every time it leaves your hand. If it falls, let it fall, then pick it up by the handle. Route the cable where nobody can catch it. Joints stay hot, so hold wires with clamps, not fingers. Switch off and unplug when you stop. Never flick or knock solder off the tip.
 
-If you do burn yourself, the NHS says to cool the burn under cool running water for 20 minutes, starting as soon as you can, then cover it loosely with cling film. No butter, creams or oils. Get emergency help for a large or deep burn.
+For a burn, the NHS says: [hold it under cool running water for 20 minutes](https://www.nhs.uk/conditions/burns-and-scalds/treatment/), then cover it loosely with cling film. No butter, creams or oils. Get emergency help for a large or deep burn.
 
-**Power.** Solder only boards and wires with nothing connected: supply off, battery out. **Never solder to a battery**, its cells, its tabs or its own leads. They are always live, heat can damage lithium cells, and one slip shorts them. Replace the pack or ask someone trained. These battery rules, and the advice here on a falling iron and hot parts, are general workshop practice that we have not checked against a source. A tip that touches two terminals is a piece of metal shorting them, and the HSE warns that a shorted battery makes metal very hot very quickly, and that if it explodes, molten metal can shower out. Remove rings and watches around batteries.
+**Batteries.** Never solder to a battery, its cells, tabs or leads. They are always live, heat can damage lithium cells, and one slip shorts them. Ask someone trained. A shorted battery gets metal very hot and, if it explodes, can shower molten metal. Take off rings and watches. (Battery and falling-iron advice is unchecked general practice.)
 
-**Fume.** Rosin flux fume is a common cause of occupational asthma, and the HSE says it can also irritate the skin, through the residue. In order of preference: use a flux without rosin, or one low in it; then draw the fume away at the source with **local exhaust ventilation**, meaning a fan with its mouth close to the work. A small box fan with a carbon pad may only spread the fume about. An open window helps the room but does not stop you breathing the plume.
+**Fume.** Rosin flux fume is a common cause of work-related asthma, and its residue can irritate skin, says [HSE](https://www.hse.gov.uk/pubns/indg249.pdf), the British safety regulator. Best is flux without rosin, or low in it. Then draw fume away with an extractor whose mouth is close to the joint. A small desk fan only spreads it. Even with an extractor, keep your head out of the rising smoke. A hotter tip makes more.
 
-<Predict q="You solder with your face directly above the board to see clearly. What one change costs nothing and cuts what you breathe?">
+**Lead.** It gets in by breathing dust or fume, or swallowing it from unwashed hands, though not through unbroken skin in these forms. So no eating, drinking, smoking or nail biting at the bench. [Wash hands and face](https://www.hse.gov.uk/pubns/indg305.pdf) and wipe the bench after. It matters most for children and in pregnancy. Lead-free solder avoids it, but still smokes.
 
-**Move your head out of the column.** Raise or tilt the work and sit so that you look in from the side. The HSE advises placing the work and yourself so that your head stays out of the fume. It is not a substitute for extraction.
+**Eyes.** Solder spits and trimmed wire flies. Wear glasses while soldering and cutting, and point cut ends down.
 
-</Predict>
-
-<Figure n={5} src="soldering/fume" alt="Fume rising straight up from a joint. A head directly above it is marked no, a head to one side is marked yes, and an extractor sits close beside the joint." caption="Keep your face out of the fume, and put the extractor close." />
-
-Temperature matters here too. A hotter tip drives off flux faster and makes more fume, so use no more heat than the joint needs.
-
-**Lead.** You take in lead by breathing its dust or fume, or by swallowing it, for instance from unwashed hands. The HSE says it is not absorbed through unbroken skin in the forms you meet here. So: no food, drink or smoking at the bench, no nail biting, and wash your hands and face afterwards. Wipe the bench. Lead builds up in the body and matters most for children and in pregnancy. Lead-free solder avoids this hazard, at the price of a hotter tip, but its flux fume is still there.
-
-**Eyes.** Solder and flux can spit, and trimmed leads fly. Wear safety glasses while soldering and while cutting, as Carnegie Mellon's guideline asks. Point the cut end down and hold it if you can.
+**The tip.** Wipe it on a damp sponge or brass wool before work. Before switching off, coat it with fresh solder, called **tinning**, to keep the air off. Never file it: that strips its thin protective coat.
 
 <Term name="Tinning">Coating a tip or a wire with a thin layer of solder before using it.</Term>
-
-**Look after the tip.** Wipe it on a moist sponge or brass wool before work. When you finish, clean it and coat it with fresh solder, then switch off: the coat keeps air off the metal. Do not file a tip to remove black oxide; Hakko warns that this shortens its life. Its plating is thin and is what stops the copper inside dissolving.
 
 <Turn id="soldering:t2" />
 
@@ -146,111 +109,73 @@ Temperature matters here too. A hotter tip drives off flux faster and makes more
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-**Through-hole** parts have wire legs that pass through holes in the board. Before starting: glasses on, extraction running, power disconnected, iron in its stand and up to temperature. Push the part in, bend the legs slightly so it cannot fall out, and clamp the board.
+A **through-hole** part has wire legs through the board. Glasses on, extractor running, nothing powered. Push the part in, bend the legs a little so it stays, and clamp the board.
 
-<Figure n={6} src="soldering/steps" alt="Four stages of a through-hole joint: the iron touching pad and lead, solder fed into the joint, the solder removed while the iron stays, and the iron removed leaving a cone of solder." caption="One joint, four moves. The solder always leaves before the iron." />
-
-1. Wipe the tip and give it a touch of fresh solder.
-2. Rest the tip so that it touches **both** the pad and the lead.
-3. After a moment, feed the wire into the joint on the far side from the tip. Kester's advice is to melt it on the hot parts, not on the tip.
-4. When the solder has flowed round the lead, take the wire away.
-5. Take the iron away, sliding up the lead.
-6. Keep everything still until the solder has frozen.
-7. Glasses on, hold the spare lead and cut it just above the solder.
-
-The same order of work, one step at a time.
-
-<Walk n={7} src="soldering/joint" caption="One through-hole joint, cut down the middle. The solder always leaves before the iron." steps={[
-  { say: 'Glasses on, extraction running, nothing powered. Wipe the tip, add a touch of fresh solder, then rest it on both pad and lead.', alt: 'An iron tip touching a copper pad and the wire leg through it.' },
-  { say: 'After a moment, feed the wire into the joint on the far side from the tip. It melts on the hot parts.', alt: 'Solder wire entering from the side opposite the iron, with a little solder round the lead.' },
-  { say: 'When the solder has flowed round the lead, take the wire away.', alt: 'A full sloping fillet with the solder wire moving away.' },
-  { say: 'Take the iron away, sliding up the lead.', alt: 'The iron moving up the lead, away from the joint.' },
-  { say: 'Keep everything still until the solder has frozen.', alt: 'The finished joint with both tools gone.' },
-  { say: 'Glasses on, hold the spare lead and cut it just above the solder.', alt: 'Cutters closing just above the joint while the spare lead is held.' },
+<Walk n={4} src="soldering/joint" caption="One joint, cut down the middle." steps={[
+  { say: 'Wipe the tip, add a touch of solder, and rest it on both pad and leg.', alt: 'Tip touching pad and leg.' },
+  { say: 'Feed solder in from the far side, so the hot parts melt it, not the tip.', alt: 'Solder wire entering opposite the iron.' },
+  { say: 'When it has flowed round the leg, take the wire away.', alt: 'A sloping ring of solder, wire moving away.' },
+  { say: 'Slide the iron up the leg and away.', alt: 'Iron leaving up the leg.' },
+  { say: 'Hold everything still until it freezes.', alt: 'The finished joint.' },
+  { say: 'Glasses on, hold the spare leg and cut it just above the solder.', alt: 'Cutters above the joint.' },
 ]} />
 
-<Predict q="You melt solder onto the tip first and then carry the blob to a cold joint. It looks covered. What is wrong with it?">
+To join two wires, slide **heat-shrink**, a sleeve that tightens when warmed, onto one wire **before** soldering, well away from the heat.
 
-The flux in that blob starts to burn off on the tip before it reaches the metal that needed cleaning, and the cold pad is never heated enough to be wetted. The blob freezes on top like a cap. It may even conduct when you test it, then fail when the board is knocked.
+NASA's [wiring standard](https://standards.nasa.gov/standard/nasa/nasa-std-87394) says: tin both ends. Lay them side by side, overlapping by three to six wire widths, with no twisting and no stray strands.
 
-</Predict>
+<Figure n={5} src="soldering/splice" alt="Two insulated wires with their bare ends overlapping by 3 to 6 millimetres, and a sleeve at least 13 millimetres long marked underneath." caption="A lap splice for a 1 mm wire: strip 4 mm, sleeve at least 13 mm." />
 
-<Term name="Fillet">The sloping ring or strip of solder that joins two surfaces.</Term>
+Clamp the wires and heat until the two coats flow into one, then keep still. Slide the sleeve over and shrink it with a hot-air gun. Gun, sleeve and wire can all burn you, so keep fingers clear and let them cool.
 
-**Joining two wires** needs one extra thought first: how will the joint be covered? Use **heat-shrink**, a plastic tube that tightens when warmed. Slide it on *before* soldering and park it well away from the heat.
-
-For a **lap splice**, the two ends lie side by side. NASA's wiring standard, written for flight hardware and a sound guide here, asks for both ends to be tinned first, an overlap of three to six wire diameters, no twisting together, no stray strands, and solder visibly joining them along the whole overlap with their outlines still showing. The sleeve should cover the joint and reach at least two diameters onto the insulation at each end.
-
-<Figure n={8} src="soldering/splice" alt="Two insulated wires with their bare ends overlapping by 3 to 6 millimetres, and a sleeve at least 13 millimetres long marked underneath." caption="A lap splice for a 1 mm wire. The program below computes the lengths." />
-
-<Run file="soldering/03_splice.py" title="How much to strip and sleeve" />
-
-The program reads "two diameters" as the diameter over the insulation, the more generous reading, and leaves a 1 mm gap that is our own choice.
-
-<Example k="3.1" title="Sizing a motor lead repair" problem="The conductor is 1.0 mm across and 2.0 mm over the insulation. Find the strip length and the shortest sleeve." steps={[{ do: 'Take three wire diameters of overlap', math: '3 × 1.0 = 3.0 mm' }, { do: 'Add the gap to get the strip length', math: '3.0 + 1.0 = 4.0 mm' }, { do: 'Find the sleeve reach onto each insulation', math: '2 × 2.0 = 4.0 mm' }, { do: 'Add the overlap, two gaps and two reaches', math: '3.0 + 2.0 + 8.0 = 13.0 mm' }]} answer="Strip 4 mm from each wire and cut at least 13 mm of sleeve." />
-
-Then: clamp both wires, tin each, move the clamps so that the tinned ends lie side by side, and heat until the two coats flow into one. Add a little solder if it looks thin. Keep still while it freezes, clean off flux if your flux needs it, slide the sleeve over and shrink it with a hot-air gun, without scorching the insulation. The gun, the sleeve and the wire are hot enough to burn: keep fingers clear and let them cool.
-
-One caution for robots. Solder creeps up between the strands and makes that length stiff. Where stiff meets flexible, movement concentrates and the copper can tire and break. NASA says not to put splices where a cable flexes. At a moving joint, move the splice, hold the wire on both sides, or use a crimp, a squeezed metal connection covered in the lesson on wire and connectors.
-
-<Turn id="soldering:t3" />
-
-</Part>
-
-<Part n={4} {...frontmatter.parts[3]}>
-
-Look at every joint, from the side as well as from above, under good light and with a magnifier if you have one.
-
-<Figure n={9} src="soldering/bad-joints" alt="Four joint profiles: a good one with hollow sloping sides, an unwetted ball, a starved joint with a small ring of solder, and a large dome that hides the lead and pad edge." caption="Shape tells you most of the story." />
-
-| What you see | Likely cause | What to do |
-| --- | --- | --- |
-| A ball, or a gap at the edge | Pad or lead not hot or clean enough | Heat both, add a little solder for its flux |
-| Rough, lumpy surface | **Cold joint**: the solder never fully flowed | Reheat until it flows |
-| Frosted or cracked | **Disturbed**: moved while freezing | Reheat and keep still |
-| Brown crust, dull solder | Too hot for too long | Clean off the crust, use fresh solder |
-| Small ring, hole not filled | Too little solder | Reheat and add some |
-| Big dome | Too much: you cannot see whether it wetted | Remove some |
-| Two pads joined | **Solder bridge** | Draw the iron between them, or wick it |
-| Copper pad peeling up | Too much heat or force | Stop heating; repair with a wire link |
-
-Lead-free joints tend to look less shiny than tin-lead ones even when they are sound, so judge the shape and the wetting, not the gloss.
-
-<Term name="Solder bridge">Solder that joins two points which should not be connected.</Term>
-
-<Predict q="A joint looks a little grainy, and a meter says the two sides are connected. Is it safe to leave it?">
-
-**Not on the strength of the meter.** A continuity check says that current can get through at this moment, with the board still. A cold or cracked joint can touch well enough to pass and then open when the robot vibrates. Reheat it. The check is still worth doing for bridges: between neighbouring points that should be separate, the meter should stay silent. The meter itself is the subject of another lesson in this module.
-
-</Predict>
-
-**Taking solder off.** Keep your glasses on, and never flick or knock the iron to shed solder. Two tools do the job:
-
-- A **solder sucker** is a spring-loaded pump. Melt the joint, put the nozzle close, and fire. It suits holes and big blobs.
-- **Solder wick** is flat braided copper that soaks up molten solder. Lay it on the joint, press the iron on the braid, then lift braid and iron **together**, or the braid freezes to the pad. It suits bridges and leftovers. The braid gets hot all along, so hold its reel.
-
-Here is the wick used on a bridge. Keep your glasses on, and hold the reel, not the braid.
-
-<Walk n={10} src="soldering/wick" caption="Clearing a bridge with wick. Keep your glasses on, and hold the reel, not the braid." steps={[
-  { say: 'Two pads that should be separate are joined by solder.', alt: 'A lump of solder spanning two copper pads.' },
-  { say: 'Lay the braid on the joint, holding its reel.', alt: 'A flat braid lying over the bridge, running to a reel.' },
-  { say: 'Press the iron on the braid, so heat reaches the solder through it.', alt: 'An iron tip pressing down on the braid.' },
-  { say: 'The molten solder soaks into the copper braid and leaves a thin coat on each pad.', alt: 'The braid is filled with solder and the two pads are no longer joined.' },
-  { say: 'Lift braid and iron together. If the iron leaves first, the braid freezes to the pad.', alt: 'Braid and iron both raised clear of two separate pads.' },
-]} />
-
-If old solder will not melt, add a little fresh solder: it improves the contact and brings new flux. Do not pull a part out while any of its legs is still frozen, because the pad comes with it.
-
-<Example k="4.1" title="Tracing a slow joint" problem="A joint that usually takes about a second will not flow. The station says 340 °C." steps={[{ do: 'Look at the tip', math: 'bright or black?', why: 'In the model an oxidised tip levels off at 162 °C.' }, { do: 'Measure the tip with a tip thermometer, a small meter that the tip touches, if you have one', math: '220 °C in the model levels off at 194 °C, below 203' }, { do: 'Look at the board', math: 'wide copper: 9.2 s instead of 0.9 s' }, { do: 'Change one thing and try again', math: 'clean and tin, correct the temperature, or widen the tip' }]} answer="Find which of the three it is before turning the temperature up." />
-
-**What to practise.** Use a scrap board and wire offcuts. Make rows of joints until they look alike, bridge two on purpose and clear them, then remove a part without lifting a pad. Splice some wire, tug it, and, with glasses on, cut one across the middle with flush cutters to look inside. Keep the iron off your robot until your practice joints pass.
+Solder creeps up the strands and makes the wire stiff. Where stiff meets bendy, copper tires and breaks. So keep soldered joins away from where a cable flexes.
 
 <Turn id="soldering:t4" />
 
 </Part>
 
-<Meet interview="“A board works on the bench but cuts out when the robot moves. How would you find the fault?” Say that movement points to a mechanical break: a cold or cracked joint, or a wire tired where solder stiffened it. Disconnect the power and inspect, check continuity while gently flexing, then melt the joint again or remake it, and tie the cable so that the joint takes no pull." job="Glasses on, extraction running and battery out before the iron heats. After soldering, look for bridges and check with a meter between the supply and ground for a short before any power goes on.">
+<Part n={4} {...frontmatter.parts[3]}>
 
-Change one thing at a time.
+Look at every joint from the side and above.
 
-</Meet>
+<Figure n={6} src="soldering/bad-joints" alt="Four joint profiles: a good one with hollow sloping sides, an unwetted ball, a starved joint with a small ring of solder, and a large dome that hides the lead and pad edge." caption="Shape tells most." />
+
+| What you see | What happened | Fix |
+| --- | --- | --- |
+| A ball, or a gap at the edge | Not hot or clean enough to wet | Heat both, add a little solder |
+| Lumpy, frosted or cracked | A **cold** joint, or moved while freezing | Reheat and keep still |
+| Brown crust, dull | Too hot for too long | Clean, use fresh solder |
+| Too little or a big dome | Wrong amount | Add or remove some |
+| Two pads joined | A **solder bridge** | Wick it away |
+| Copper pad lifting | Too much heat or force | Stop, and repair with a wire |
+
+<Term name="Solder bridge">Solder that joins two points which should not be connected.</Term>
+
+A meter can find a bridge, but a beep cannot pass a joint: a cracked one can open when the robot shakes.
+
+Remove solder with a **solder sucker**, a spring pump, or **wick**, a flat copper braid that soaks it up.
+
+<Walk n={7} src="soldering/wick" caption="Clearing a bridge with wick. Glasses on, and hold the reel, because the braid gets hot." steps={[
+  { say: 'Two pads are wrongly joined.', alt: 'Solder spanning two pads.' },
+  { say: 'Lay the braid on the joint.', alt: 'Braid over the bridge, from a reel.' },
+  { say: 'Press the iron on the braid.', alt: 'Iron pressing on the braid.' },
+  { say: 'Solder soaks into the braid.', alt: 'Braid filled, pads separate.' },
+  { say: 'Lift braid and iron together, or the braid freezes to the pad.', alt: 'Braid and iron raised.' },
+]} />
+
+If old solder will not melt, add a little fresh. Never pull a part while a leg is still frozen.
+
+<Turn id="soldering:t3" />
+
+</Part>
+
+<TryIt online={[
+  { href: '#lab-solder-heat', label: 'The heating lab', what: 'make a good lead-free joint on the wide copper pad, then find the fault on the second bench.' },
+  { href: '/lessons/wiring-connectors', label: 'Wire and connectors', what: 'crimps, the other way to join a wire.' },
+]} need={['meter', 'jumpers']}>
+
+<h3>Practise on scrap</h3>
+
+You also need an iron with a temperature control and stand, solder, a tip cleaner, safety glasses, fume extraction and a heat-resistant surface. With nothing powered, make rows of joints on a scrap board until they look alike. Bridge two on purpose and clear them. Splice some wire and tug it. A screen cannot teach this: only your hands can. Keep the iron off your robot until the practice joints look right.
+
+</TryIt>

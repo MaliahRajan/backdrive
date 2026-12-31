@@ -1,7 +1,7 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "A flat mechanism has 6 links, counting the frame, and 7 hinges. How many degrees of freedom does the counting rule give?", right: "1", wrong: ["2", "3", "7"], why: "3 × (6 − 1 − 7) + 7 = −6 + 7 = 1." },
+    { q: "In a four-bar linkage you turn the crank to one angle and hold it. What can the coupler and rocker still do?", right: "Nothing: their places are settled", wrong: ["Swing freely to any position", "Turn all the way round together", "Move only if a second motor lets them"], why: "For given bar lengths, one angle fixes the whole shape, so one motor is enough." },
     { q: "Crank 40, coupler 90, rocker 60 and ground 120. What can the crank do?", right: "Only swing: 40 + 120 is more than 90 + 60", wrong: ["Turn fully, because the crank is the shortest bar", "Turn fully, because the ground is the longest bar", "Nothing: the four bars cannot be joined at all"], why: "Shortest plus longest is 160 and the other two make 150, so no bar can turn fully. The bars still close at some angles." },
     { q: "A slider-crank has a crank of 20 mm and a rod of 70 mm. How long is its stroke?", right: "40 mm", wrong: ["20 mm", "50 mm", "90 mm"], why: "The stroke is twice the crank: from 70 + 20 = 90 mm down to 70 − 20 = 50 mm." },
   ],

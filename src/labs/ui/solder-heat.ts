@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { checks, CLAIMED, FAULTS, faultSetup, FLOW, flowTime, temperature, TOP, verdict, type Setup } from '../logic/soldering';
 import { missions } from '../missions';
 import { plot } from '../plot';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const state: Setup = { joint: 'pad', tip: 'fine', contact: 'dry', alloy: 'leaded', tipC: 340 };
@@ -24,7 +25,29 @@ export default function mount(el: HTMLElement) {
     { id: 'fault', task: 'Find what is wrong with the second bench.' },
   ]);
 
+  const show12 = scene(el, $('#sh-plot'));
+  /** The iron on the joint, seen from the side, t seconds after it touches. */
+  const picture = (s: Setup, t: number) => {
+    const deg = temperature(s, t), molten = deg >= FLOW[s.alloy];
+    const half = { pad: 34, plane: 135, splice: 34 }[s.joint];
+    const tip = { fine: 3, chisel: 9, broad: 18 }[s.tip];
+    const copper = s.joint === 'splice'
+      ? '<rect class="box" x="30" y="128" width="170" height="11" rx="5"/><rect class="box" x="110" y="139" width="180" height="11" rx="5"/>'
+      : `<rect class="soft" x="20" y="132" width="280" height="24" rx="3"/><rect class="fill-ink" x="${160 - half}" y="128" width="${half * 2}" height="5"/><rect class="box" x="156" y="70" width="8" height="58"/>`;
+    const top = 128;
+    const solder = molten ? `<path class="fill-accent" d="M130 ${top}Q153 ${top - 6} 156 ${top - 34}L164 ${top - 34}Q167 ${top - 6} 190 ${top}Z"/>`
+      : `<line class="second" x1="196" y1="${top - 8}" x2="262" y2="${top - 46}"/>`;
+    const state = s.contact === 'oxidised' ? '<circle class="fill-ink" cx="${156 - tip}" cy="${126 - tip / 2}" r="6"/>' : s.contact === 'bridged' ? '<circle class="fill-accent" cx="${156 - tip}" cy="${126 - tip / 2}" r="6"/>' : '';
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="An iron tip on the joint, which is at ${deg.toFixed(0)} degrees. The solder ${molten ? 'has flowed' : 'is still solid'}.">
+      ${copper}<path class="${s.contact === 'oxidised' ? 'fill-ink' : 'box'}" d="M${156 - 2 * tip} 128L156 ${128 - tip}L${104 + tip} 46L${84 - tip} 62Z"/>${state}${solder}
+      <text x="312" y="20" text-anchor="end">joint ${deg.toFixed(0)} °C</text><text class="dim" x="312" y="38" text-anchor="end">${molten ? 'solder flows' : 'not flowing yet'}</text></svg>`;
+  };
+  const replay = () => {
+    const now = { ...state };
+    show12(12, (t) => picture(now, t));
+  };
   const paint = () => {
+    replay();
     const points = Array.from({ length: 121 }, (_, i) => [i / 10, temperature(state, i / 10)] as [number, number]);
     $('#sh-plot').innerHTML = plot(points, { x: [0, 12], y: [0, 400], target: FLOW[state.alloy], label: `Joint temperature over 12 seconds. The dashed line at ${FLOW[state.alloy]} degrees is where the solder flows.` });
     $('#sh-status').className = 'status';
@@ -41,6 +64,7 @@ export default function mount(el: HTMLElement) {
     paint();
   });
   $('#sh-try').addEventListener('click', () => {
+    replay();
     const t = flowTime(state), v = verdict(state), out = $('#sh-status');
     out.className = `status ${v === 'good' ? 'good' : 'bad'}`;
     out.textContent = v === 'never' ? 'The solder never flows. The joint loses heat as fast as the tip supplies it.'

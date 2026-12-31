@@ -53,6 +53,15 @@ export const ROOMS = {
 } as const;
 export type RoomId = keyof typeof ROOMS;
 
+/** Maps for the path planners. Start and goal are the same on each: square (2, 13) and square (21, 2). */
+export const COURSES = {
+  warehouse: { name: 'Warehouse', map: room([[5, 3, 2, 8], [10, 5, 2, 8], [15, 3, 2, 8]]) },
+  slalom: { name: 'Slalom', map: room([[6, 1, 1, 11], [11, 4, 1, 11], [16, 1, 1, 11]]) },
+  maze: { name: 'Maze', map: room([[4, 3, 1, 12], [4, 3, 6, 1], [8, 6, 1, 6], [8, 11, 8, 1], [12, 1, 1, 7], [15, 4, 1, 8], [15, 4, 5, 1], [19, 7, 4, 1], [18, 10, 1, 5]]) },
+  clear: { name: 'Clear', map: room([]) },
+} as const;
+export type CourseId = keyof typeof COURSES;
+
 /** Is the point (in cm) in a free square of this map? */
 export const openAt = (map: readonly string[]) => (x: number, y: number) => map[Math.floor(y / CELL)]?.[Math.floor(x / CELL)] === '.';
 

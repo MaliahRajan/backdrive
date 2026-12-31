@@ -5,7 +5,7 @@ import { workbench } from '../../src/data/workbench';
 import { CELL } from '../../src/labs/logic/flat';
 import { bestFirst } from '../../src/labs/logic/grid-search';
 import { random, rrt } from '../../src/labs/logic/nav-rrt';
-import { ahead, joints, openAt, patrol, reach, ROOMS, score, sweep, type Bot, type Cells } from '../../src/labs/logic/workbench';
+import { ahead, COURSES, joints, openAt, patrol, reach, ROOMS, score, sweep, type Bot, type Cells } from '../../src/labs/logic/workbench';
 
 it('lists pages whose labs and lessons exist', () => {
   const labs = readdirSync('src/labs/ui').map((f) => f.replace('.ts', ''));
@@ -33,7 +33,7 @@ describe('reach', () => {
 
 describe('painted maps', () => {
   it('lets both planners cross every room', () => {
-    for (const { map } of Object.values(ROOMS)) {
+    for (const { map } of [...Object.values(ROOMS), ...Object.values(COURSES)]) {
       expect(bestFirst([...map], [2, 13], [21, 2], 1).route).not.toBeNull();
       const tree = rrt({ step: 30, tries: 3000, spacing: 2, seed: 1 }, 0.05, { start: [50, 270], goal: [430, 50], open: openAt(map) });
       expect(tree.route).not.toBeNull();

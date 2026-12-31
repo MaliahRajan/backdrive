@@ -19,6 +19,11 @@ const lessons = [...new Set([...item.lessons, ...parts.flatMap((p) => (p.lesson 
     <h1 class="h1">{item.title}</h1>
     <p class="lede">{item.summary}</p>
   </header>
+  {item.kind === 'Robot' && (
+    <nav class="robots" aria-label="Robots">
+      {workbench.filter((i) => i.kind === 'Robot').map((i) => <a class="btn" href={`/workbench/${i.id}`} aria-current={i.id === item.id ? 'page' : undefined}>{i.title}</a>)}
+    </nav>
+  )}
   <section class="card body">
     <Lab id={item.lab} title={item.title} note={item.note} />
     <h2>The lessons behind it</h2>

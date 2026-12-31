@@ -1,14 +1,34 @@
 /** Simplified models of real kinds of hardware, drawn from simple solids. Not copies of a product. */
 export type Role = 'compute' | 'sense' | 'control' | 'power' | 'body';
 export type Vec = [number, number, number];
-export type Shape = { /** Extra rotation in radians. */ turn?: Vec } & (
+/** Real-world colours. A shape without one takes the colour of its part's role. */
+export type Paint = 'alu' | 'steel' | 'dark' | 'black' | 'rubber' | 'white' | 'yellow' | 'orange' | 'red' | 'blue' | 'pcb' | 'gold' | 'glass';
+export interface Joint {
+  id: string; label: string; axis: 'x' | 'y' | 'z'; pivot: Vec; min: number; max: number; parent?: string;
+  /** Joints with the same control share one slider. */
+  control?: string;
+  /** Slides instead of turning: units moved for each unit of the slider. */
+  slide?: number;
+  /** What "Move by itself" does: swing about a middle value, or spin at so many degrees a second. */
+  move?: { swing?: number; phase?: number; middle?: number; spin?: number };
+}
+
+export type Shape = { /** Extra rotation in radians. */ turn?: Vec; paint?: Paint; /** The joint this shape hangs from. */ joint?: string } & (
   | { box: Vec; at?: Vec }
   /** radius, length. Lies along x (the shaft) unless `up`. */
   | { rod: [number, number]; at?: Vec; up?: boolean }
   /** ring radius, tube radius; faces along the shaft. */
   | { ring: [number, number]; at?: Vec }
   /** `count` copies of a shape spaced round the shaft. */
-  | { round: number; radius: number; box: Vec; at?: Vec });
+  | { round: number; radius: number; box: Vec; at?: Vec }
+  /** A tyre with tread, hub and spokes. radius, width; the axle lies along z. */
+  | { wheel: [number, number]; at: Vec }
+  /** Two twisted blades of this length, lying flat. */
+  | { blades: number; at: Vec }
+  /** Screw heads. */
+  | { screws: Vec[] }
+  /** A wire through these points. Hidden while the parts are pulled apart. */
+  | { cable: Vec[]; thick?: number });
 
 export interface Part { id: string; name: string; role: Role; what: string; home: Vec; away: Vec; shapes: Shape[];
   /** Slug of the lesson that explains it. */
@@ -20,7 +40,10 @@ export interface Assembly {
   links: { name: string; wires: string; carries: string }[];
   budget: { title: string; unit: string; total: number; stages: [string, number][] };
   /** Where the camera starts, in radians. */
-  view: { turn: number; tilt: number; size: number; /** Where the explode slider starts, in percent. */ apart?: number };
+  view: { turn: number; tilt: number; size: number };
+  /** A whole robot: a large view with a floor, starting assembled. */
+  showroom?: boolean;
+  joints?: Joint[];
 }
 
 export const roles: Record<Role, string> = { compute: 'Compute', sense: 'Sense', control: 'Control', power: 'Power', body: 'Mechanical' };

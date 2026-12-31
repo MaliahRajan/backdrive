@@ -24,6 +24,18 @@ describe.each(Object.entries({ actuator, board, rover, sixAxis, dog, drone }))('
   it('links only to lessons that exist', () => {
     for (const p of a.parts) if (p.lesson) expect(place.has(p.lesson), p.lesson).toBe(true);
   });
+  it('hangs shapes only from joints it has', () => {
+    const joints = a.joints ?? [];
+    const names = joints.map((j) => j.id);
+    expect(new Set(names).size).toBe(names.length);
+    for (const j of joints) {
+      expect(j.min).toBeLessThanOrEqual(0);
+      expect(j.max).toBeGreaterThanOrEqual(0);
+      if (j.parent) expect(names).toContain(j.parent);
+    }
+    for (const p of a.parts) for (const s of p.shapes) if (s.joint) expect(names, `${p.id}: ${s.joint}`).toContain(s.joint);
+    for (const j of joints) expect(a.parts.some((p) => p.shapes.some((s) => s.joint === j.id)) || joints.some((k) => k.parent === j.id), j.id).toBe(true);
+  });
   it('fits its time budget', () => {
     expect(a.budget.stages.reduce((s, [, n]) => s + n, 0)).toBeLessThan(a.budget.total);
   });

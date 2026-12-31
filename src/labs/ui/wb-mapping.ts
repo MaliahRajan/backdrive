@@ -14,6 +14,7 @@ export default function mount(el: HTMLElement) {
     ${slider('wbm-noise', 'Range error (cm)', 0, 30, 2, 0)}
     <p class="label">The room, and what the lidar sees now</p>
     <div class="draw" id="wbm-world"></div>
+    <dl class="cards"><div><dt>Mapped</dt><dd id="wbm-mapped"></dd></div><div><dt>Squares wrong</dt><dd id="wbm-wrong"></dd></div></dl>
     <p class="label">The map the robot has built. Shaded is unknown, dark is wall.</p>
     <div class="draw" id="wbm-map"></div>
     <p class="status" role="status" id="wbm-status"></p>`);
@@ -32,6 +33,8 @@ export default function mount(el: HTMLElement) {
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const v = state(cells, c, r); grid += rect(c, r, v === '#' ? 'fill-ink' : v === '.' ? 'box' : 'soft'); }
     $('#wbm-map').innerHTML = svg('The occupancy map built so far', `${grid}${robot()}`);
     const { mapped, wrong } = score(map, cells);
+    $('#wbm-mapped').textContent = `${mapped}%`;
+    $('#wbm-wrong').textContent = String(wrong);
     // While it drives by itself, the text would be read out many times a second.
     $('#wbm-status').setAttribute('aria-live', announce ? 'polite' : 'off');
     $('#wbm-status').textContent = `${mapped}% of the room mapped, ${wrong} ${wrong === 1 ? 'square' : 'squares'} wrong.`;

@@ -365,3 +365,31 @@ test('workbench: painting a wall changes the map, by keyboard too', async ({ pag
   await map.press('Enter');
   await expect(walls).not.toHaveCount(before);
 });
+
+test('workbench: a robot moves, comes apart and goes back', async ({ page }) => {
+  await page.goto('/workbench/arm');
+  const lab = page.locator('[data-lab="wb-arm"][data-ready]');
+  const canvas = lab.locator('canvas');
+  await canvas.waitFor();
+  const before = await canvas.screenshot();
+  await lab.locator('#ex-j-j2').fill('50');
+  expect((await canvas.screenshot()).equals(before)).toBe(false);
+  await lab.getByRole('button', { name: 'Exploded view' }).click();
+  await expect(lab.locator('#ex-apart')).toHaveValue('60');
+  await lab.getByRole('button', { name: 'Move by itself' }).click();
+  await expect.poll(() => lab.locator('#ex-j-j4').inputValue()).not.toBe('0');
+  await lab.getByRole('button', { name: 'Reset' }).click();
+  await expect(lab.locator('#ex-apart')).toHaveValue('0');
+  await expect(lab.locator('#ex-j-j2')).toHaveValue('0');
+  await page.getByRole('navigation', { name: 'Robots' }).getByRole('link', { name: 'Robot dog' }).click();
+  await expect(page).toHaveURL(/workbench\/dog/);
+});
+
+test('workbench presets set the reach target', async ({ page }) => {
+  await page.goto('/workbench/reach');
+  const lab = page.locator('[data-lab="wb-reach"][data-ready]');
+  await lab.getByRole('button', { name: 'Out of reach' }).click();
+  await expect(lab.locator('#wbr-status')).toContainText('Out of reach');
+  await lab.getByRole('button', { name: 'High shelf' }).click();
+  await expect(lab.locator('#wbr-status')).toContainText('Reached');
+});

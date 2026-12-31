@@ -1,24 +1,77 @@
 /** Take an assembly apart: a 3D view with a parts list. The list alone is enough to use it. */
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { controlOf, controls, jointMatrix, moving } from './logic/rig';
 import { place } from '../data/curriculum';
-import { pick, roles, type Assembly, type Part, type Shape } from './logic/assemblies';
+import { pick, roles, type Assembly, type Paint, type Part, type Shape } from './logic/assemblies';
 import { css, html, onSeg, seg, slider } from './dom';
 
 const colour = { compute: '--blue', sense: '--green', control: '--orange', power: '--red', body: '--ink-3' } as const;
 
-function meshes(shape: Shape, material: THREE.Material): THREE.Mesh[] {
-  const at = new THREE.Vector3(...(shape.at ?? [0, 0, 0]));
-  const make = (g: THREE.BufferGeometry, p: THREE.Vector3) => { const m = new THREE.Mesh(g, material); m.position.copy(p); return m; };
+const paints: Record<Paint, [colour: string, metal: number]> = {
+  alu: ['#c3c8d2', 0.5], steel: ['#878d99', 0.6], dark: ['#454954', 0.2], black: ['#191a1f', 0.1], rubber: ['#24252a', 0], white: ['#e8ebf1', 0],
+  yellow: ['#f2b705', 0.1], orange: ['#e8701a', 0.1], red: ['#c4352b', 0.1], blue: ['#2c58cf', 0.2], pcb: ['#1d7449', 0.1], gold: ['#d6a53b', 0.6], glass: ['#2e5f9e', 0.7],
+};
+
+/** The meshes of one shape. Each remembers its own paint, if it has one. */
+function meshes(shape: Shape): THREE.Mesh[] {
+  const at = new THREE.Vector3(...('at' in shape && shape.at ? shape.at : [0, 0, 0]));
+  const make = (g: THREE.BufferGeometry, p: THREE.Vector3, paint = shape.paint) => {
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.5 }));
+    m.position.copy(p);
+    m.userData.paint = paint;
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  };
   const turned = (m: THREE.Mesh) => { const [x, y, z] = shape.turn ?? [0, 0, 0]; m.rotation.x += x; m.rotation.y += y; m.rotation.z += z; return m; };
+  // Painted boxes get softened edges; the simple models keep sharp ones.
+  const box = (size: [number, number, number]) => (shape.paint ? new RoundedBoxGeometry(...size, 2, Math.min(0.07, Math.min(...size) * 0.3)) : new THREE.BoxGeometry(...size));
+  const plus = (x: number, y: number, z: number) => at.clone().add(new THREE.Vector3(x, y, z));
+  if ('wheel' in shape) {
+    const [r, width] = shape.wheel;
+    const flat = (g: THREE.BufferGeometry, p: THREE.Vector3, paint: Paint) => { const m = make(g, p, paint); m.rotation.x = Math.PI / 2; return m; };
+    return [
+      flat(new THREE.CylinderGeometry(r * 0.92, r * 0.92, width, 36), at, 'rubber'),
+      ...Array.from({ length: 18 }, (_, i) => {
+        const a = (i / 18) * Math.PI * 2;
+        const m = make(new THREE.BoxGeometry(r * 0.2, r * 0.12, width * 1.04), plus(Math.cos(a) * r * 0.93, Math.sin(a) * r * 0.93, 0), 'rubber');
+        m.rotation.z = a + Math.PI / 2;
+        return m;
+      }),
+      flat(new THREE.CylinderGeometry(r * 0.56, r * 0.56, width * 1.08, 28), at, 'yellow'),
+      flat(new THREE.CylinderGeometry(r * 0.16, r * 0.16, width * 1.3, 12), at, 'steel'),
+      ...[0, 1, 2, 3, 4].flatMap((i) => [-1, 1].map((side) => {
+        const a = (i / 5) * Math.PI * 2;
+        const m = make(new THREE.BoxGeometry(r * 0.34, r * 0.1, 0.03), plus(Math.cos(a) * r * 0.34, Math.sin(a) * r * 0.34, side * width * 0.56), 'dark');
+        m.rotation.z = a;
+        return m;
+      })),
+    ];
+  }
+  if ('blades' in shape) {
+    return [make(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 16), at, 'steel'), ...[-1, 1].map((side) => {
+      const m = make(new THREE.SphereGeometry(shape.blades / 4, 16, 8), plus((side * shape.blades) / 4, 0.05, 0), shape.paint);
+      m.scale.set(1, 0.05, 0.24);
+      m.rotation.x = side * 0.18;
+      return m;
+    })];
+  }
+  if ('screws' in shape) return shape.screws.map((p) => make(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 6), new THREE.Vector3(...p), shape.paint ?? 'steel'));
+  if ('cable' in shape) {
+    const curve = new THREE.CatmullRomCurve3(shape.cable.map((p) => new THREE.Vector3(...p)));
+    const m = make(new THREE.TubeGeometry(curve, 32, shape.thick ?? 0.035, 8), new THREE.Vector3(), shape.paint ?? 'black');
+    m.userData.cable = true;
+    return [m];
+  }
   if ('round' in shape) {
     return Array.from({ length: shape.round }, (_, i) => {
       const a = (i / shape.round) * Math.PI * 2;
-      const m = make(new THREE.BoxGeometry(...shape.box), at.clone().add(new THREE.Vector3(0, Math.cos(a) * shape.radius, Math.sin(a) * shape.radius)));
+      const m = make(box(shape.box), plus(0, Math.cos(a) * shape.radius, Math.sin(a) * shape.radius));
       m.rotation.x = a;
       return turned(m);
     });
   }
-  if ('box' in shape) return [turned(make(new THREE.BoxGeometry(...shape.box), at))];
+  if ('box' in shape) return [turned(make(box(shape.box), at))];
   if ('ring' in shape) { const m = make(new THREE.TorusGeometry(...shape.ring, 10, 40), at); m.rotation.y = Math.PI / 2; return [turned(m)]; }
   const [r, length] = shape.rod;
   const m = make(new THREE.CylinderGeometry(r, r, length, 32), at);
@@ -34,16 +87,24 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
   const $ = html(el, `
     ${seg('ex-mode', 'What to do', [['explore', 'Explore'], ...a.challenges.map((c): [string, string] => [c.id, c.button])], 'explore')}
     <p class="ex-task" id="ex-task"></p>
-    <div class="ex-stage">
+    <div class="ex-stage${a.showroom ? ' ex-big' : ''}">
       <canvas aria-hidden="true"></canvas>
       <div class="ex-marks" aria-hidden="true">${a.parts.map((p, i) => `<span data-m="${p.id}" data-role="${p.role}">${i + 1}</span>`).join('')}</div>
     </div>
     <p class="label ex-none" hidden>This browser cannot draw 3D. The parts list below does everything the picture does.</p>
     <div class="ex-view">
       <div class="seg" role="group" aria-label="View">${Object.keys(views).map((v) => `<button type="button" data-view="${v}">${v}</button>`).join('')}</div>
-      ${slider('ex-apart', 'Explode (%)', 0, 100, 5, a.view.apart ?? 60)}
+      ${a.showroom ? `<div class="row">
+        <button type="button" class="btn" id="ex-spin" aria-pressed="false">Auto rotate</button>
+        <button type="button" class="btn" id="ex-open" aria-pressed="false">Exploded view</button>
+        ${a.joints ? '<button type="button" class="btn" id="ex-move" aria-pressed="false">Move by itself</button>' : ''}
+        <button type="button" class="btn" id="ex-reset">Reset</button>
+        <label><input type="checkbox" id="ex-roles"> Colour by role</label>
+      </div>` : ''}
+      ${slider('ex-apart', 'Explode (%)', 0, 100, 5, a.showroom ? 0 : 60)}
       ${slider('ex-turn', 'Turn (°)', -180, 180, 5, Math.round((a.view.turn * 180) / Math.PI))}
       <label><input type="checkbox" id="ex-labels" checked> Numbers on parts</label>
+      ${a.joints ? `<fieldset class="ex-joints"><legend>Joints</legend>${controls(a.joints).map((j) => slider(`ex-j-${controlOf(j)}`, j.label, j.min, j.max, 1, 0)).join('')}</fieldset>` : ''}
     </div>
     <ol class="ex-parts">${a.parts.map((p, i) => `<li><button type="button" data-p="${p.id}" data-role="${p.role}" aria-pressed="false"><b>${i + 1}</b> ${p.name} <small>${roles[p.role]}</small></button></li>`).join('')}</ol>
     <p class="status" role="status">Pick a part, on the picture or in the list, to see what it does.</p>
@@ -64,7 +125,8 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
 
   function paint() {
     el.querySelectorAll<HTMLElement>('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === selected || done.includes(b.dataset.p!))));
-    for (const id of ['ex-apart', 'ex-turn']) $(`#${id}-out`).textContent = $<HTMLInputElement>(`#${id}`).value;
+    for (const input of el.querySelectorAll<HTMLInputElement>('.ex-view input[type="range"]')) $(`#${input.id}-out`).textContent = input.value;
+    el.querySelector('#ex-open')?.setAttribute('aria-pressed', String(Number($<HTMLInputElement>('#ex-apart').value) > 0));
     const c = challenge();
     $('#ex-task').textContent = c ? `${c.task}${c.answer.length > 1 ? ` (${done.length} of ${c.answer.length})` : ''}` : '';
     draw();
@@ -123,13 +185,43 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
   sun.position.set(2, 4, 3);
   scene.add(sun);
   const groups = a.parts.map((p) => {
-    const material = new THREE.MeshStandardMaterial({ roughness: 0.55 });
     const group = new THREE.Group();
-    group.add(...p.shapes.flatMap((s) => meshes(s, material)));
+    const all = p.shapes.flatMap((shape) => meshes(shape).map((m) => {
+      m.updateMatrix();
+      m.matrixAutoUpdate = false;
+      m.userData.rest = m.matrix.clone();
+      m.userData.joint = shape.joint;
+      return m;
+    }));
+    group.add(...all);
     group.userData.id = p.id;
     scene.add(group);
-    return { p, group, material };
+    return { p, group, all };
   });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  if (a.showroom) {
+    renderer.shadowMap.enabled = true;
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 30 });
+    sun.position.set(4, 9, 5);
+    scene.add(floor);
+  }
+
+  /** Put every mesh where the joints say, inside its part's group. */
+  function pose(values: Record<string, number>) {
+    for (const { p, all } of groups) {
+      const home = new THREE.Matrix4().makeTranslation(...p.home), back = home.clone().invert();
+      for (const m of all) {
+        m.matrix.copy(back).multiply(jointMatrix(a.joints ?? [], values, m.userData.joint)).multiply(home).multiply(m.userData.rest);
+        m.matrixWorldNeedsUpdate = true;
+      }
+    }
+  }
+  const values = () => Object.fromEntries(controls(a.joints ?? []).map((j) => [controlOf(j), Number($<HTMLInputElement>(`#ex-j-${controlOf(j)}`).value)]));
+  const roleColours = () => el.querySelector<HTMLInputElement>('#ex-roles')?.checked;
 
   draw = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -138,13 +230,23 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const box = new THREE.Box3();
-    for (const { p, group, material } of groups) {
+    // Frame the robot at rest, so that the camera holds still while the joints move.
+    pose({});
+    for (const { p, group, all } of groups) {
       const k = spread(p);
       group.position.set(p.home[0] + p.away[0] * k, p.home[1] + p.away[1] * k, p.home[2] + p.away[2] * k);
-      material.color.set(css(colour[p.role]));
-      material.emissive.set(p.id === selected || done.includes(p.id) ? 0x555555 : 0);
+      for (const m of all) {
+        const material = m.material as THREE.MeshStandardMaterial;
+        const paint = roleColours() ? undefined : paints[m.userData.paint as Paint];
+        material.color.set(paint ? paint[0] : css(colour[p.role]));
+        material.metalness = paint ? paint[1] : 0;
+        material.emissive.set(p.id === selected || done.includes(p.id) ? (a.showroom ? 0x2233aa : 0x555555) : 0);
+        m.visible = !m.userData.cable || k === 0;
+      }
+      group.updateMatrixWorld(true);
       box.expandByObject(group);
     }
+    floor.position.y = box.min.y - 0.01;
     const centre = box.getCenter(new THREE.Vector3());
     const angle = (Number(turn.value) * Math.PI) / 180;
     // Just far enough back for the spread as seen from this angle.
@@ -153,9 +255,11 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
     const depth = Math.abs(Math.sin(angle)) * size.x + Math.abs(Math.cos(angle)) * size.z;
     const high = Math.cos(tilt) * size.y + Math.abs(Math.sin(tilt)) * depth;
     const half = Math.tan((camera.fov * Math.PI) / 360);
-    const d = (Math.max(wide / camera.aspect, high, a.view.size * 0.3) / (2 * half)) * 1.08 + depth * 0.2;
+    const d = (Math.max(wide / camera.aspect, high, a.view.size * 0.3) / (2 * half)) * (a.joints ? 1.16 : 1.08) + depth * 0.2;
     camera.position.set(centre.x + d * Math.cos(tilt) * Math.sin(angle), centre.y + d * Math.sin(tilt), centre.z + d * Math.cos(tilt) * Math.cos(angle));
     camera.lookAt(centre);
+    pose(values());
+    scene.updateMatrixWorld(true);
     renderer.render(scene, camera);
     for (const { p, group } of groups) {
       const mark = $<HTMLElement>(`[data-m="${p.id}"]`);
@@ -165,6 +269,42 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
       mark.style.top = `${((1 - at.y) / 2) * h}px`;
     }
   };
+
+  if (a.showroom) {
+    let spinning = false, playing = false, last = 0, time = 0, frame = 0;
+    const button = (id: string) => el.querySelector<HTMLButtonElement>(`#${id}`);
+    const press = (id: string, on: boolean) => button(id)?.setAttribute('aria-pressed', String(on));
+    const tick = (now: number) => {
+      frame = 0;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (spinning) turn.value = String((((Number(turn.value) + dt * 25 + 180) % 360) + 360) % 360 - 180);
+      if (playing) {
+        time += dt;
+        for (const j of controls(a.joints!)) $<HTMLInputElement>(`#ex-j-${controlOf(j)}`).value = String(Math.round(moving(j, time)));
+      }
+      paint();
+      // A page that has been left takes its lab with it.
+      if ((spinning || playing) && canvas.isConnected) frame = requestAnimationFrame(tick);
+    };
+    const run = () => { if (!frame && (spinning || playing)) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    button('ex-spin')!.addEventListener('click', () => { spinning = !spinning; press('ex-spin', spinning); run(); });
+    button('ex-move')?.addEventListener('click', () => { playing = !playing; press('ex-move', playing); run(); });
+    button('ex-open')!.addEventListener('click', () => { apart.value = Number(apart.value) ? '0' : '60'; paint(); });
+    button('ex-reset')!.addEventListener('click', () => {
+      spinning = playing = false;
+      time = 0;
+      press('ex-spin', false);
+      press('ex-move', false);
+      apart.value = '0';
+      turn.value = String(Math.round((a.view.turn * 180) / Math.PI));
+      tilt = a.view.tilt;
+      for (const j of controls(a.joints ?? [])) $<HTMLInputElement>(`#ex-j-${controlOf(j)}`).value = '0';
+      paint();
+    });
+    el.querySelector('#ex-roles')!.addEventListener('change', paint);
+  }
+  for (const j of controls(a.joints ?? [])) $<HTMLInputElement>(`#ex-j-${controlOf(j)}`).addEventListener('input', paint);
 
   let drag: { x: number; y: number; moved: number } | null = null;
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
@@ -184,7 +324,7 @@ export function exploded(el: HTMLElement, a: Assembly, solve: (task: string, pic
     const r = canvas.getBoundingClientRect();
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
-    const hit = ray.intersectObjects(groups.map((g) => g.group), true)[0];
+    const hit = ray.intersectObjects(groups.map((g) => g.group), true).find((h) => h.object.visible);
     if (hit) choose(hit.object.parent!.userData.id);
   });
   new ResizeObserver(() => draw()).observe(canvas);

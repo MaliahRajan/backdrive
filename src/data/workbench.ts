@@ -1,7 +1,7 @@
 /** The pages under /workbench. `lab` names a file in src/labs/ui. */
 export interface Item { id: string; lab: string; kind: 'Robot' | 'Bench'; title: string; summary: string; note: string; lessons: string[] }
 
-const MODEL = 'Simplified shapes, not a product, and the joints do not move. Names, timings and connections are examples, and no robotics engineer has reviewed them.';
+const MODEL = 'Simplified shapes, not a product. Joint ranges, names, timings and connections are examples, and no robotics engineer has reviewed them.';
 const SUMS = 'A simple model in your browser. The numbers are examples, not measurements, and no robotics engineer has reviewed it.';
 const robot = (id: string, lab: string, title: string, summary: string, lessons: string[] = []): Item => ({ id, lab, kind: 'Robot', title, summary, note: MODEL, lessons });
 const bench = (id: string, lab: string, title: string, summary: string, lessons: string[]): Item => ({ id, lab, kind: 'Bench', title, summary, note: SUMS, lessons });

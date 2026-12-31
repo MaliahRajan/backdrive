@@ -1,0 +1,28 @@
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="20.0" y1="170.0" x2="620.0" y2="170.0"/>
+<rect class="soft" x="80" y="132" width="80" height="38" rx="6"/>
+<path class="accent" d="M120.0 132.0 L175.0 70.0 L260.0 96.0"/>
+<circle class="fill-accent" cx="260.0" cy="96.0" r="9"/>
+<text x="175.0" y="54.0" text-anchor="middle">arm</text>
+<rect class="box" x="202.0" y="140" width="36" height="30" rx="4"/>
+<circle class="fill-ink" cx="228.0" cy="155.0" r="6"/>
+<text x="220.0" y="128.0" text-anchor="middle">camera</text>
+<rect class="box" x="400.0" y="122" width="40" height="48" rx="4"/>
+<path class="line" d="M440.0 134.0 L454.0 146.0 L440.0 158.0"/>
+<text x="420.0" y="110.0" text-anchor="middle">cup</text>
+<line class="line" x1="122.0" y1="198.0" x2="218.0" y2="198.0"/>
+<path class="line" d="M211.0 201.8 L218.0 198.0 L211.0 194.2"/>
+<line class="line" x1="218.0" y1="198.0" x2="122.0" y2="198.0"/>
+<path class="line" d="M129.0 194.2 L122.0 198.0 L129.0 201.8"/>
+<text class="dim" x="170.0" y="218.0" text-anchor="middle">0.10 m</text>
+<line class="second" x1="222.0" y1="198.0" x2="418.0" y2="198.0"/>
+<path class="second" d="M411.0 201.8 L418.0 198.0 L411.0 194.2"/>
+<line class="second" x1="418.0" y1="198.0" x2="222.0" y2="198.0"/>
+<path class="second" d="M229.0 194.2 L222.0 198.0 L229.0 201.8"/>
+<text class="dim" x="320.0" y="218.0" text-anchor="middle">camera says 200 (mm)</text>
+<line class="accent" x1="122.0" y1="244.0" x2="418.0" y2="244.0"/>
+<path class="accent" d="M411.0 247.8 L418.0 244.0 L411.0 240.2"/>
+<line class="accent" x1="418.0" y1="244.0" x2="122.0" y2="244.0"/>
+<path class="accent" d="M129.0 240.2 L122.0 244.0 L129.0 247.8"/>
+<text class="dim" x="270.0" y="264.0" text-anchor="middle">the arm needs 0.30 m</text>
+</svg>

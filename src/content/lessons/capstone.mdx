@@ -2,8 +2,8 @@
 full: true
 title: "Capstone: a robot"
 em: "that does a job"
-summary: "Drive to an object, pick it up and bring it back, in a toy simulation. Then find out why it says it succeeded when it did not."
-minutes: 45
+summary: "Ask a robot to fetch a block. In a toy simulation, watch it bring a mug and say 'done', then teach it to check, retry and admit failure."
+minutes: 11
 parts:
   - { title: "The job as steps", goal: "Write a fetching job as states, each with a way to fail." }
   - { title: "Seeing and grasping", goal: "Choose a detector threshold, check the grasp and retry without lying." }
@@ -17,7 +17,7 @@ remember:
 recap:
   - { head: "Steps", points: ["Drive out", "Look", "Grasp and check", "Drive home"] }
   - { head: "Failures", points: ["Not seen", "Wrong object", "Missed grasp", "Lost on the way home"] }
-  - { head: "Judging", points: ["Done", "Gave up honestly", "Wrong and reported done"] }
+  - { head: "Judging", points: ["Done", "Gave up honestly", "Wrong but reported done"] }
 glossary:
   - { term: "False success", def: "A run that is reported as done although the job was not done." }
   - { term: "Trial", def: "One run of the whole job, from start to finish." }
@@ -31,60 +31,44 @@ links:
   - { title: "MuJoCo: computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "What a physics simulator models, including soft contacts, and why the timestep matters." }
   - { title: "ros2_control: getting started", url: "https://control.ros.org/master/doc/getting_started/getting_started.html", note: "How controllers and hardware are joined in ROS 2." }
   - { title: "ros2_control: controller manager", url: "https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html", note: "What happens to controllers when hardware reports an error." }
+style: 2
 ---
 
-The whole course has been building towards one sentence: *go and fetch the block.* A person says it in a second. A robot must drive to where the block should be, find it among other things, close its gripper on it, make sure it has it, drive back and say what happened. Each step is something you have met. Joining them is the capstone.
+"Could you fetch my glasses from the kitchen?" You walk there, spot them, pick them up, check they are yours and bring them back. If you cannot find them, you come back and say so.
 
-We do it in a toy simulation written in plain Python: no physics, no ROS, just the steps, their chances of failing and what to do then. The numbers are invented. That makes it small enough to read in full, and it is where the logic of a job is best worked out.
+A robot needs every one of those steps written down, including the last. Here it fetches a block from beside a mug. This puts the course together.
 
-<Lab id="who-mission" title="Try it first: run the job 20 times" note="The same toy as the Python below, with the same random numbers, so your counts match. Every probability and time is made up." />
+<Lab id="who-mission" title="Try it first: run the job 20 times" note="A toy: no physics and no ROS, only steps and chances. Every chance and time is made up. It matches the Python program below and uses the same random numbers." />
 
-Press the button with the starting settings. Then look at the third number: runs where the robot reported success and was wrong. That number is the one to fear.
+Press the button with the starting settings. The dots show how each run ended. Look at the dark ones: the robot said it succeeded, and it was wrong.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-<Figure n={1} src="capstone/job" alt="A robot goes from home to a block next to a mug, and back." caption="The mug is there to be picked up by mistake." />
-
-A job made of steps is naturally a state machine, as in [state machines](/lessons/state-machines): one state at a time, and rules for moving to the next. A [behaviour tree](/lessons/behaviour-trees) would do too.
-
-<Walk n={2} src="capstone/states" caption="The path when all goes well." steps={[
-  { say: 'Drive out. In a full robot this is a navigation goal, as with Nav2.', alt: 'The drive out box is lit.' },
-  { say: 'Look. The detector returns boxes with a confidence for each.', alt: 'The look box is lit.' },
-  { say: 'Grasp. The arm moves above the object, straight down, and closes.', alt: 'The grasp box is lit.' },
-  { say: 'Drive home.', alt: 'The drive home box is lit.' },
+<Walk n={1} src="capstone/trip" caption="The job when everything goes well." steps={[
+  { say: 'Drive out to where the block should be.', alt: 'A robot with its arm tucked in, driving from home towards a block and a mug.' },
+  { say: 'Stop and look. A camera program marks each thing it thinks it sees.', alt: 'The robot stands still a short way from the block and mug.' },
+  { say: 'Reach down and close the gripper.', alt: 'The arm reaches down and its jaws are around the block.' },
+  { say: 'Drive home with it.', alt: 'The robot is back near home, holding the block up.' },
 ]} />
 
-Writing the states down first pays off when something goes wrong. You can ask which state the robot was in, what it believed there and which rule took it onwards. A single long script with waits in it can do the same job on a good day, and tells you nothing on a bad one.
+A job made of steps fits a **state machine**: the robot is in one state at a time, with rules for moving to the next. See [state machines](/lessons/state-machines).
 
-Choose the order of building as well. Get the states running with every action faked, so that the flow itself can be tested. Then make one action real at a time. That is the stub idea from system integration, and it means a problem in navigation does not stop you working on the grasp.
+For each state, ask how it can fail.
 
-The good path is the short part of the work. For each state ask what it needs, what it hands on and how it fails.
+| State | Can fail by |
+| --- | --- |
+| Drive out | A blocked path, or losing its position |
+| Look | Seeing nothing, or the wrong thing |
+| Grasp | Missing, or the object slipping |
+| Drive home | Stopping in the wrong place, or dropping it |
 
-| State | Needs | Hands on | Can fail by |
-| --- | --- | --- | --- |
-| Drive out | A goal in the map | Robot near the block | Blocked path, lost position |
-| Look | A still camera | Object and position | Nothing seen, wrong object |
-| Grasp | Position in the arm's frame | Object held | Miss, slip |
-| Check | Jaw reading | Yes or no | A check that is too weak |
-| Drive home | Home position | Delivery | Drift, dropped object |
+Build it with every action faked first, so you can test the flow. Then make one action real at a time.
 
-The joins between rows are those of [system integration](/lessons/system-integration): units, frames and time. Our toy skips them by handing Python values around, which is one reason it is easier than a real robot.
-
-Here is the whole program. Save it as `01_mission.py` and run it with `python3 01_mission.py`.
-
-<Run file="capstone/01_mission.py" title="The fetching job" />
-
-`rng` makes random-looking numbers from a **seed**, a starting number. The same seed gives the same run, so a failure can be repeated. `trial` runs one job and `run` repeats it. The inner function keeps its own `state` with the keyword `nonlocal`, which lets it change a variable of the function around it.
-
-<Predict q="The first run line has a grasp check, no retries and no home marker. Of 20 runs, do you expect about 15, about 8 or about 1 to succeed?">
-
-**About 1.** Several steps must all work: see the block and not the mug, grasp it, and end near home. Chances multiply, so a job made of fairly good steps can be a poor job.
-
-</Predict>
-
-<Example k="1.1" title="Why chains are weak" problem="Suppose four steps each work 90 times in 100, independently. How often does the whole job work?" steps={[{ do: 'Multiply the chances', math: '0.9 × 0.9 × 0.9 × 0.9' }, { do: 'Work it out', math: '= 0.656' }, { do: 'Compare', why: 'Each step looks good. One job in three still fails.' }]} answer="About 66 in 100." />
+Long chains are weak. One run of the whole job is called a **trial**.
 
 <Term name="Trial">One run of the whole job, from start to finish.</Term>
+
+<Example k="1.1" title="Four good steps" problem="Four steps each work 90 times in 100, and one failing tells nothing about the others. How often does the whole job work?" steps={[{ do: 'Multiply the chances', math: '0.9 × 0.9 × 0.9 × 0.9 = 0.656' }]} answer="About 66 in 100. One job in three fails." />
 
 <Turn id="capstone:t1" />
 
@@ -92,32 +76,30 @@ Here is the whole program. Save it as `01_mission.py` and run it with `python3 0
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-In the toy, each look produces a confidence for the block, between 0.5 and 1.0, and one for the mug, between 0.2 and 0.8. The robot takes the first box it sees that reaches the **threshold**. A confidence is a number from 0 to 1 for how sure the detector is, and the threshold is the lowest value you will accept. The ranges overlap, as real detectors' confidences can, so no threshold separates them perfectly. Raise it to 0.8 and the mug never passes, but the block often fails too, and the robot gives up.
+The detector gives each thing a **confidence**, a number from 0 to 1 for how sure it is. The **threshold** is the lowest number you accept. In the toy the block scores 0.5 to 1.0 and the mug 0.2 to 0.8. These overlap, so no threshold separates them perfectly. Set it at 0.8 and the mug never passes, but the block often fails too.
 
-The grasp has its own uncertainty. The position from the camera has some error, and the gripper only forgives so much. In the toy the error is up to 3.5 cm and the margin is 2 cm, so a little over half of single attempts succeed. That is poor, and it is deliberately poor, so that you can see the repairs.
+The grasp can also miss. The aim is off by up to 3.5 cm and the gripper forgives only 2 cm.
 
-<Walk n={3} src="capstone/check" caption="Close, check, and only then believe it." steps={[
+<Walk n={2} src="capstone/check" caption="Close, check, and only then believe it." steps={[
   { say: 'Close the jaws.', alt: 'The grasp box is lit.' },
-  { say: 'Check the jaw width. An empty grasp closes fully, and the mug leaves a wider gap than the block.', alt: 'The check box is lit.' },
-  { say: 'If it is wrong or empty, open and look again.', alt: 'The retry box is lit.' },
-  { say: 'After the last retry, stop and say that you failed.', alt: 'The give up box is lit.' },
+  { say: 'Check the gap. Empty jaws close fully, and a mug leaves a wider gap than a block.', alt: 'The check box is lit.' },
+  { say: 'Wrong or empty: open and look again.', alt: 'The retry box is lit.' },
+  { say: 'No tries left: stop and say that you failed.', alt: 'The give up box is lit.' },
 ]} />
 
-Which failures can be retried matters too. Looking again is cheap and harmless. Grasping again is fairly cheap but may push the block, so look again first and do not reuse an old position. Driving again after being lost may make things worse, and a robot on a desk has an edge to fall from. When in doubt, stop and ask a person. Note also that a fault such as a motor that does not respond is not something to retry blindly.
+<Predict q="Which is worse: a robot that returns and says it could not get the block, or one that returns empty and says done?">
 
-<Predict q="Which is worse for the person waiting: a robot that returns and says it could not get the block, or one that returns empty and says done?">
-
-**The second.** After an honest failure the person can act. After a **false success** they carry on as if they had the block, and the error turns up later, far from its cause.
+**The second.** After an honest failure you can act. After a false one you carry on as if you had the block.
 
 </Predict>
 
 <Term name="False success">A run that is reported as done although the job was not done.</Term>
 
-The second run line in the output turns the check off. It never gives up, and it is wrong 19 times in 20. It takes the camera's word and the gripper's silence for success. With a check, many of those become retries or honest failures. A check of "anything between the jaws" catches empty grasps but not the mug. A width check catches both, as long as the two widths differ by more than the sensor's error.
+Set **No check** in the lab and count the dark dots. A check of "anything in the jaws" catches an empty grasp but not the mug. A width check catches both, if the widths differ by more than the sensor's error.
 
-Retries need a limit, as in [failure and recovery](/lessons/failure-recovery). Without one, a robot faced with an object it cannot grasp tries all day. Each retry also costs time and another chance to knock the block away, which the toy does not model.
+Give retries a limit, as in [failure and recovery](/lessons/failure-recovery). Look again before grasping again, because the block may have moved. Some faults, such as a motor that does not answer, should not be retried blindly. When in doubt, stop and ask a person.
 
-<Example k="2.1" title="What retries buy" problem="One attempt succeeds 57 times in 100 and attempts are independent. With up to 3 retries, how often does at least one succeed?" steps={[{ do: 'Count attempts', math: '1 + 3 = 4' }, { do: 'Chance that all fail', math: '0.43⁴ = 0.034' }, { do: 'Subtract from 1', math: '1 - 0.034 = 0.966', why: 'Real attempts are not independent: a camera that is wrong tends to stay wrong.' }]} answer="About 97 in 100 in the ideal case, and fewer on a real robot." />
+<Example k="2.1" title="What retries buy" problem="One grasp works 57 times in 100. With up to 3 retries, how often does at least one work, if each try is unrelated to the others?" steps={[{ do: 'Count the tries', math: '1 + 3 = 4' }, { do: 'Chance that all miss', math: '0.43 × 0.43 × 0.43 × 0.43 = 0.034' }, { do: 'Take it from 1', math: '1 − 0.034 = 0.966' }]} answer="About 97 in 100. Real tries are related, so a real robot does worse." />
 
 <Turn id="capstone:t2" />
 
@@ -125,49 +107,44 @@ Retries need a limit, as in [failure and recovery](/lessons/failure-recovery). W
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-<Figure n={4} src="capstone/results" alt="Bars of done and wrong runs for five settings. Only the last has no wrong runs, with 13 done." caption="Each repair moves the counts. The last row has no wrong runs only because of what the toy assumes." />
+The last big fault is the drive home. Counting wheel turns lets small errors add up: the toy can stop 25 cm from home while believing it arrived. Looking for a [printed marker](/lessons/fiducial-markers) there reduces that, for a few more seconds.
 
-The last big fault is the drive home. Counting wheel turns, as in [odometry](/lessons/odometry), drifts, and the toy robot can finish up to 25 cm from home while believing it arrived. Looking for a fiducial marker, a printed pattern of known size as in [fiducial markers](/lessons/fiducial-markers), reduces that, at the cost of a few seconds. Drift means that small errors in counting add up, so the longer the drive, the further out the estimate can be.
+<Figure n={3} src="capstone/results" alt="Bars of done and wrong runs for five settings. Only the last has no wrong runs, with 13 done." caption="Twenty runs of each. Each repair changes the counts." />
 
-Read the last row of the chart with care. In the toy the marker is assumed to be accurate to 4 cm and the jaw check never makes a mistake, so there are no wrong runs by construction. The toy also never checks the block again on arrival, so it cannot show a block dropped on the way. A real robot would need to check the jaws again at home before reporting success.
+The last row has no wrong runs **because of what the toy assumes**: the marker is good to 4 cm and the jaw check never errs. The toy does not look at the block again at home, so it cannot show a drop. A real robot should check its jaws again before reporting success.
 
-<Predict q="You tried your settings on 5 runs and 4 succeeded. A friend tried them on 1000 runs and got 65 in 100. Who is closer to the truth?">
-
-**The friend.** Five runs are too few to tell 65 from 80 in 100: a couple of lucky draws moves the answer a long way.
-
-</Predict>
-
-<Run file="capstone/02_trials.py" title="The same settings, more trials" />
-
-Report the number of trials with the **success rate**, always. "80 per cent" from 5 runs and from 500 are different claims. Report the three outcomes separately as well, because giving up and being wrong are not the same failure.
+The **success rate** is the share of trials that did the job. Always give the number of trials with it. The same settings gave 80 per cent over 5 runs and 65.3 per cent over 1000.
 
 <Term name="Success rate">The share of trials in which the task was completed.</Term>
 
-<Example k="3.1" title="Read a result honestly" problem="A team says their robot fetched the block in 18 of 20 runs. What else should you ask?" steps={[{ do: 'What happened in the other two', why: 'Gave up, or reported done?' }, { do: 'Were the settings chosen on these same runs', why: 'Tuning on the test runs flatters the result. Use new ones to judge.' }, { do: 'What was varied', why: 'One lamp, one block position and one person say little about others.' }]} answer="The result is a start. It needs the failure types, fresh trials and the conditions." />
+Report gave up and wrong separately. And if you chose your settings on 20 runs, judge them on **new** runs, or the score flatters you.
 
-Change one setting at a time while you explore, and keep the seeds fixed, so that a different count comes from the setting and not from fresh luck. Then judge the chosen setting on seeds you did not use for choosing. The toy makes this easy: change `START` to another number. A result that collapses with new seeds was tuned to the old ones, not to the job.
+The toy tests the order of steps and what happens on failure. It cannot test contact, weight, camera noise or a slipping wheel. Move up in stages.
 
-Also look at single runs, not only totals. When a run is wrong, print the state it was in at each step. In the toy the two sources of wrong results are a mug carried home and a robot that stopped far from home, and they need different cures. A total hides that.
-
-The toy tests the order of steps and the response to failure. It cannot test contact, weight, sensor noise in an image, or a wheel that slips on a particular desk. Move up in stages.
-
-<Walk n={5} src="capstone/sim" caption="From this page towards a real robot." steps={[
-  { say: 'The toy. Fast, readable, and wrong about physics.', alt: 'The toy box is lit.' },
-  { say: 'A physics simulator such as MuJoCo or Gazebo, running your real nodes. Still an approximation.', alt: 'The physics box is lit.' },
-  { say: 'The robot on a stand with its wheels off the desk. The arm can still move, so keep clear of it.', alt: 'The stand box is lit.' },
-  { say: 'On the floor or a fenced desk, slowly, with a stop within reach and nobody near the arm.', alt: 'The floor box is lit.' },
+<Walk n={4} src="capstone/sim" caption="From this page towards a real robot." steps={[
+  { say: 'The toy: quick to read, and wrong about physics.', alt: 'The toy box is lit.' },
+  { say: 'A physics simulator such as MuJoCo or Gazebo. Still an approximation.', alt: 'The physics box is lit.' },
+  { say: 'The robot on a stand, wheels off the desk. The arm can still move, so keep clear.', alt: 'The stand box is lit.' },
+  { say: 'On the floor or a fenced desk, slowly, with a stop in reach and nobody near the arm.', alt: 'The floor box is lit.' },
 ]} />
 
-In a ROS 2 version, the states map onto tools you know: a navigation action for each drive, your detector as a node, a motion plan and gripper command for the grasp. We have not built or run that version here. Before any of it moves near a person, return to your risk register from [risk assessment](/lessons/risk-standards), and have someone qualified look at a real machine.
+A desk has an edge to fall from. We have not built or run a ROS 2 version of this job. Before one moves near a person, go back to your [risk list](/lessons/risk-standards) and have someone qualified look at the machine.
+
+<Run file="capstone/01_mission.py" title="The fetching job" folded />
+
+<Run file="capstone/02_trials.py" title="The same settings, more trials" folded />
 
 <Turn id="capstone:t3" />
 
 </Part>
 
-<Meet interview="“Design a robot that fetches an object.” Give the states, the failure of each, how you verify the grasp and the arrival, a retry limit with an honest way to give up, and how you would measure success over repeated trials, with false success counted separately." job="Log one line for every state change with the time and the reason. When a run fails at 2 in the morning, that line is all you will have.">
+<TryIt online={[
+  { href: '#lab-who-mission', label: 'The lab above', what: 'finish at least 17 of the 20 runs.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/capstone', label: 'The Python programs', what: 'change START in 01_mission.py and see whether your best settings still work on new runs.' },
+]}>
 
-Keep the toy after you move to a simulator or a real robot. When a run fails there, try to reproduce the failure in the toy: force the camera to choose the mug, or the grasp to miss at that step. If the states respond badly in a few lines of Python, you have found a logic fault without touching hardware. If they respond well, look at the physics, the sensors and the joins. Either way you have halved the problem.
+In `01_mission.py`, the number 2.0 in the `missed` line is the gripper's margin in centimetres. Lower it, predict the counts, then run it with Python alone.
 
-This is a fair project to show someone: a job that works, a table of what goes wrong and numbers to back it. Say plainly which parts are simulated.
+</TryIt>
 
-</Meet>
+<Meet interview="“Design a robot that fetches an object.” Give the states, how each fails, how you check the grasp and arrival, a retry limit with an honest way to give up, and how you count false successes." job="Write one line to a log at every change of state, with the time and the reason." />

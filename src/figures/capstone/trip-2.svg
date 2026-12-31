@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="20.0" y1="166.0" x2="620.0" y2="166.0"/>
+<line class="line dash" x1="90.0" y1="166.0" x2="90.0" y2="60.0"/>
+<text class="dim" x="90.0" y="50.0" text-anchor="middle">home</text>
+<rect class="soft" x="489" y="144" width="22" height="22" rx="3"/>
+<text class="dim" x="500.0" y="184.0" text-anchor="middle">block</text>
+<rect class="box" x="561" y="130" width="28" height="36" rx="4"/>
+<path class="line" d="M589.0 138.0 L599.0 146.0 L589.0 156.0"/>
+<text class="dim" x="575.0" y="184.0" text-anchor="middle">mug</text>
+<rect class="soft" x="315" y="112" width="90" height="34" rx="6"/>
+<circle class="box" cx="335.0" cy="154.0" r="12"/>
+<circle class="box" cx="385.0" cy="154.0" r="12"/>
+<path class="accent" d="M360.0 112.0 L360.0 66.0 L385.0 54.0"/>
+<line class="line" x1="371.0" y1="54.0" x2="399.0" y2="54.0"/>
+<line class="line" x1="371.0" y1="54.0" x2="371.0" y2="70.0"/>
+<line class="line" x1="399.0" y1="54.0" x2="399.0" y2="70.0"/>
+<text class="dim" x="320.0" y="202.0" text-anchor="middle">stop and look: which box is the block?</text>
+</svg>

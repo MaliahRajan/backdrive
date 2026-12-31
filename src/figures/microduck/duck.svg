@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="140.0" y1="290.0" x2="500.0" y2="290.0"/>
+<path class="line" d="M280.0 196.0 L285.0 240.0 L262.0 288.0 L288.0 288.0"/>
+<circle class="soft" cx="280.0" cy="196.0" r="8"/>
+<circle class="soft" cx="285.0" cy="240.0" r="8"/>
+<path class="line" d="M340.0 196.0 L365.0 240.0 L362.0 288.0 L388.0 288.0"/>
+<circle class="soft" cx="340.0" cy="196.0" r="8"/>
+<circle class="soft" cx="365.0" cy="240.0" r="8"/>
+<rect class="box" x="240" y="110" width="150" height="86" rx="32"/>
+<rect class="soft" x="262" y="132" width="54" height="34" rx="4"/>
+<rect class="box" x="330" y="136" width="30" height="26" rx="4"/>
+<path class="line" d="M372.0 122.0 L410.0 74.0"/>
+<circle class="box" cx="428.0" cy="60.0" r="32"/>
+<circle class="fill-ink" cx="438.0" cy="50.0" r="6"/>
+<path class="accent" d="M458.0 58.0 L508.0 70.0 L456.0 80.0"/>
+<line class="line dash" x1="262.0" y1="149.0" x2="180.0" y2="130.0"/>
+<text x="174.0" y="134.0" text-anchor="end">computer</text>
+<line class="line dash" x1="345.0" y1="162.0" x2="190.0" y2="200.0"/>
+<text x="184.0" y="204.0" text-anchor="end">IMU: feels the tilt</text>
+<line class="line dash" x1="280.0" y1="196.0" x2="190.0" y2="252.0"/>
+<text x="184.0" y="256.0" text-anchor="end">servos at the joints</text>
+<line class="line dash" x1="444.0" y1="46.0" x2="500.0" y2="24.0"/>
+<text x="520.0" y="16.0" text-anchor="middle">camera and depth sensor</text>
+<line class="line dash" x1="500.0" y1="72.0" x2="520.0" y2="110.0"/>
+<text x="520.0" y="128.0" text-anchor="middle">beak that can grip</text>
+<text class="dim" x="320.0" y="312.0" text-anchor="middle">about 25 cm tall, about 800 g. A sketch, not the real design.</text>
+</svg>

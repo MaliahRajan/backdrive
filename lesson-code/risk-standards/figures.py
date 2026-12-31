@@ -21,20 +21,11 @@ def walk(name, items, words, y=40):
 
 
 rank = load("01_rank.py")
-walk("risk-standards/when", [("normal work", "doing the job"), ("set up", "teaching it"), ("fault", "gone wrong"), ("repair", "hands inside")],
-     ["Normal work: what can reach a person while it does its job?",
-      "Setting up: someone stands close and moves it on purpose.",
-      "A fault: a sensor lies, a cable drops, the program stops.",
-      "Repair and cleaning: hands are inside, so power must be off and stay off."])
-
 walk("risk-standards/fix", [("remove", "no hazard"), ("replace", "smaller one"), ("engineer", "keep apart"), ("rules", "how to work")],
      ["Remove the hazard. Nothing left to go wrong.",
       "Replace it with something less harmful.",
       "Build a barrier, a limit or an interlock that works by itself.",
       "Rules, warnings and training come after, because people forget."])
-
-walk("risk-standards/loop", [("list", "hazards"), ("score", "rank"), ("reduce", "worst first"), ("check", "again")],
-     ["List what can hurt.", "Score each one and sort.", "Change the design, starting at the top.", "Score again, and test that the measure works."])
 
 f = Fig(640, 300)
 for s in range(1, 5):
@@ -58,5 +49,26 @@ for i, (name, v) in enumerate(names):
     f.text(264 + v * 26 + 20, y + 20, v, "dim")
 f.save("risk-standards/register")
 
-walk("risk-standards/sort", [("wire", "4 x 3 = 12"), ("terminals", "4 x 3 = 12"), ("face", "3 x 3 = 9"), ("desk edge", "3 x 3 = 9"), ("restart", "3 x 3 = 9"), ("finger", "2 x 4 = 8")],
-     ["Start at the top: the highest score, and severity 4 as well.", "Also 12. A fuse does not help here.", "A tie of three at 9 starts. Use judgement on the order.", "The second 9.", "The third 9. Do all three before moving down.", "Still above the limit of 4, so it is not finished either."])
+# The desk robot, seen from the side, with each hazard of the register marked.
+f = Fig(640, 320)
+f.line(20, 250, 470, 250, "line").line(470, 250, 470, 305, "line")
+f.rect(190, 196, 150, 34, "soft", 6)
+for x in (215, 315):
+    f.circle(x, 240, 10)
+f.rect(202, 204, 52, 18, "box", 3).text(228, 217, "battery", "dim")
+f.path([(254, 213), (286, 213), (300, 222)], "line")
+f.path([(290, 196), (290, 140), (390, 112)], "accent")
+f.line(390, 112, 414, 102, "line").line(390, 112, 414, 126, "line")
+f.circle(530, 108, 30).circle(521, 102, 3, "fill-ink").line(530, 138, 530, 196, "line").line(530, 156, 486, 170, "line")
+f.text(530, 66, "a person", "dim")
+for x1, y1, x2, y2, tx, ty, words, anchor in [
+    (340, 130, 320, 60, 320, 50, "arm swings into a face", "middle"),
+    (410, 108, 430, 30, 430, 22, "gripper traps a finger", "middle"),
+    (290, 160, 160, 110, 160, 100, "arm restarts by surprise", "middle"),
+    (226, 204, 110, 160, 110, 150, "tool bridges the terminals", "middle"),
+    (272, 213, 180, 282, 180, 298, "damaged wire after the fuse", "middle"),
+    (330, 240, 410, 282, 410, 298, "base drives off the desk", "middle"),
+]:
+    f.line(x1, y1, x2, y2, "line dash")
+    f.text(tx, ty, words)
+f.save("risk-standards/robot")

@@ -21,12 +21,6 @@ def walk(name, items, words, y=40):
 
 
 joins = load("01_joins.py")
-walk("system-integration/message", [("camera", "sees cup"), ("message", "200"), ("arm code", "reads it"), ("arm", "moves")],
-     ["The camera finds the cup, 200 mm ahead of itself.",
-      "The message carries a bare number. No unit, no frame, no time.",
-      "The arm code reads it as metres from its own base.",
-      "The arm is asked to reach 200 metres. It cannot."])
-
 walk("system-integration/order", [("camera", "real"), ("check", "add 1st"), ("arm", "stand-in"), ("base", "stopped")],
      ["Start with one real part and check what it sends.",
       "Add the checks at the boundary before trusting anything.",
@@ -39,12 +33,6 @@ walk("system-integration/start", [("power", "motors off"), ("programs", "started
       "Wait until each one reports that it is ready.",
       "Only then does a person allow motion."])
 
-f = Fig(640, 190)
-chain(f, 20, [("camera", "mm, camera frame"), ("planner", "m, arm frame"), ("arm", "radians")])
-f.text(320, 112, "each arrow is a join: units, frame, time and meaning must agree", "dim")
-chain(f, 126, [("test camera", "passes"), ("test planner", "passes"), ("test arm", "passes")], h=50)
-f.save("system-integration/joins")
-
 p = Plot((0, 1.0), (0, 0.5), "age of the reading (s)", "arm target (m), units fixed", xticks=5, yticks=5)
 for frame, cls, name, at in [(False, "accent", "no frame offset", (0.98, 0.25)), (True, "second", "with offset", (0.6, 0.39))]:
     p.series([(a / 20, joins.camera(a / 20, 0.1) / 1000 + (0.1 if frame else 0)) for a in range(21)], cls)
@@ -53,5 +41,20 @@ p.hline(joins.TRUE)
 p.label(0.06, joins.TRUE - 0.025, "true distance 0.30 m", "dim")
 p.save("system-integration/stale")
 
-walk("system-integration/age", [("image taken", "0.0 s"), ("processed", "0.6 s"), ("sent", "0.7 s"), ("used", "1.0 s")],
-     ["The camera takes the picture. This is the moment the reading is about.", "The detector finishes. The robot has moved since the picture.", "The message leaves. Stamping it now would hide the 0.7 s.", "The arm code uses it. The world is one second newer than the number."])
+# The arm, the camera and the cup from the side, to scale: 1000 px to the metre.
+f = Fig(640, 280)
+X = lambda m: 120 + m * 1000
+cam, cup = joins.CAMERA_AHEAD, joins.TRUE
+f.line(20, 170, 620, 170, "line")
+f.rect(80, 132, 80, 38, "soft", 6)
+f.path([(120, 132), (175, 70), (260, 96)], "accent").circle(260, 96, 9, "fill-accent")
+f.text(175, 54, "arm", "")
+f.rect(X(cam) - 18, 140, 36, 30, "box", 4).circle(X(cam) + 8, 155, 6, "fill-ink")
+f.text(X(cam), 128, "camera", "")
+f.rect(X(cup) - 20, 122, 40, 48, "box", 4).path([(X(cup) + 20, 134), (X(cup) + 34, 146), (X(cup) + 20, 158)], "line")
+f.text(X(cup), 110, "cup", "")
+for a, b, y, words, cls in [(0, cam, 198, f"{cam:.2f} m", "line"), (cam, cup, 198, f"camera says {round((cup - cam) * 1000)} (mm)", "second"),
+                            (0, cup, 244, f"the arm needs {cup:.2f} m", "accent")]:
+    f.arrow(X(a) + 2, y, X(b) - 2, y, cls).arrow(X(b) - 2, y, X(a) + 2, y, cls)
+    f.text((X(a) + X(b)) / 2, y + 20, words, "dim")
+f.save("system-integration/bench")

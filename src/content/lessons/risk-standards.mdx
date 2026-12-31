@@ -2,22 +2,22 @@
 full: true
 title: "Risk assessment"
 em: "and standards"
-summary: "List what can hurt, how badly and how likely, then fix the worst first. Then learn what a standard is and which ones exist, without pretending to have applied them."
-minutes: 35
+summary: "Your robot can hurt in several ways and you have one evening. Write the dangers down, score them, fix the worst first, and be honest about what that proves."
+minutes: 10
 parts:
-  - { title: "Find the hazards", goal: "List what can hurt, including when the robot is being set up, broken or repaired." }
-  - { title: "Score and rank", goal: "Judge severity and likelihood, sort the list, and see where the scoring misleads." }
+  - { title: "Find the hazards", goal: "List what can hurt, including during setup, faults and repair." }
+  - { title: "Score and rank", goal: "Score severity and likelihood, sort the list, and see where scoring misleads." }
   - { title: "Fix and check", goal: "Choose measures in a sensible order and know where standards come in." }
 remember:
-  - "A hazard is something that can harm. A risk adds how bad and how likely."
+  - "A hazard can cause harm. A risk adds how bad and how likely."
   - "Look at setting up, faults and repair as well as normal work."
   - "Fix the worst first, by changing the design before adding signs."
-  - "A score is an opinion written down. Two people can disagree."
+  - "A score is an opinion written down."
   - "A list you made yourself is not proof that a robot meets any standard."
 recap:
-  - { head: "Find", points: ["Normal work", "Set up and faults", "Repair"] }
-  - { head: "Rank", points: ["Severity", "Likelihood", "Look at severe ones anyway"] }
-  - { head: "Reduce", points: ["Remove, replace", "Engineering", "Rules and protective equipment last"] }
+  - { head: "Find", points: ["Normal work", "Setup and faults", "Repair"] }
+  - { head: "Rank", points: ["Severity", "Likelihood", "Look hard at severe ones"] }
+  - { head: "Reduce", points: ["Remove or replace", "Guards and fuses", "Signs and rules last"] }
 glossary:
   - { term: "Hazard", def: "Something that can cause harm, such as a moving arm or a battery that can short." }
   - { term: "Risk", def: "How bad the harm from a hazard could be, taken together with how likely it is." }
@@ -33,54 +33,38 @@ links:
   - { title: "OSHA: hazard prevention and control", url: "https://www.osha.gov/safety-management/hazard-prevention", note: "The hierarchy of controls, and following up to see that they work." }
   - { title: "OSHA: robotics standards", url: "https://www.osha.gov/robotics/standards", note: "Consensus standards listed by title, and the statement that OSHA has no robotics-specific standard." }
   - { title: "OSHA Technical Manual: industrial robot systems", url: "https://www.osha.gov/otm/section-4-safety-hazards/chapter-4", note: "Says each robot application should have a documented risk assessment before commissioning." }
+style: 2
 ---
 
-Your desk robot can pinch a finger, swing into a face, drive off the edge, short its battery and start again when nobody expects it. You have one free evening. Which do you fix first?
+Before a long car trip you might check the tyres, the fuel and the spare wheel. You do not check whatever you happen to notice first. You go through a list, and the things that matter most come first.
 
-Fixing whatever you noticed last is how most people choose. A better way is to write everything down, judge each item and sort. That written judgement is a **risk assessment**, and this lesson builds a small one for the robot from [working next to people](/lessons/working-with-people).
+A desk robot deserves the same. Writing down what could hurt, judging each item and recording what you did is called a **risk assessment**.
+
+<Term name="Risk assessment">A written list of hazards, a judgement of each risk and a record of what was done about it.</Term>
 
 <Note label="How far to trust this lesson:">
-This is a learning exercise. The scales, scores and measures are ours, not taken from any standard. Doing it does not make a robot compliant or safe. For anything used at work, sold, or able to seriously hurt someone, a qualified engineer must carry out the assessment under the rules and standards that apply. The statements on this page that are credited to OSHA were not checked against the full text of the OSHA pages, so read the linked pages yourself and have an engineer check them before relying on them.
+This is a learning exercise. The scales, scores and measures are ours, not from any standard. Doing it does not make a robot compliant or safe. For anything used at work, sold, or able to seriously hurt someone, a qualified engineer must do the assessment under the rules that apply. Statements credited to OSHA (a United States workplace safety agency) were not checked against the full text of its pages, so read the links yourself.
 </Note>
 
-<Lab id="who-risk" title="Try it first: choose the measures" note="Invented scores from 1 to 4 for severity and likelihood, multiplied together. The limit of 4 is our choice for the exercise and has no authority." />
+<Lab id="who-risk" title="Try it first: choose the measures" note="Invented scores from 1 to 4 for how bad and how likely, multiplied together. The limit of 4 is our choice and has no authority. The picture is a sketch, not a simulation." />
 
-Try putting a warning sign on everything. It feels like action. Then look at how many scores are still above the limit. Try removing parts, and ask whether the robot can still do its job.
+Pick a measure for each danger and press **Assess**. Try a warning sign on everything and count how many scores are still too high.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **hazard** is anything that can cause harm. The arm is a hazard when it moves. The battery is a hazard even when the robot is switched off.
+A **hazard** is anything that can cause harm. A moving arm is one. A battery is one even when the robot is off.
 
 <Term name="Hazard">Something that can cause harm, such as a moving arm or a battery that can short.</Term>
 
-The easy mistake is to think only about normal work. OSHA's guidance on finding workplace hazards asks employers to include non-routine tasks, such as maintenance, startup and shutdown. Those are when covers are off and hands are inside.
+<Figure n={1} src="risk-standards/robot" alt="A small robot with an arm on a desk near a person, with six labelled dangers: face, finger, surprise restart, battery terminals, damaged wire and the desk edge." caption="The six hazards in this lesson." />
 
-<Walk n={1} src="risk-standards/when" caption="Four times to ask what can hurt." steps={[
-  { say: 'Normal work. The arm moves the block while a person sits nearby.', alt: 'The normal work box is lit.' },
-  { say: 'Setting up. You hold the arm, adjust the camera and run one step at a time, very close.', alt: 'The set up box is lit.' },
-  { say: 'A fault. A sensor reads wrongly or a message stops arriving.', alt: 'The fault box is lit.' },
-  { say: 'Repair. A screwdriver is near the battery and nobody else knows the power is on.', alt: 'The repair box is lit.' },
-]} />
+It is easy to think only about normal work. OSHA asks employers to include unusual tasks too, such as maintenance, start-up and shut-down. Think of setting up, when you hold the arm; a fault, when a sensor reads wrongly; and repair, when a screwdriver is near the battery.
 
-A second mistake is to think only about movement. Walk through each kind of harm and ask where it could come from.
+Write each item as an **event**. "Battery" is only a thing. "A tool touches both battery terminals during repair and causes a burn" is something you can judge and prevent.
 
-| Kind | On the desk robot |
-| --- | --- |
-| Hit | Arm swinging, base driving into a hand |
-| Crush or trap | Elbow closing, gripper jaws, arm against the desk |
-| Fall | Base leaving the desk, a lifted object dropping |
-| Electrical and heat | Shorted battery, hot motor or driver |
-| Trip | A cable across the floor |
+The exact wording matters. A **fuse** is a small part that breaks the circuit when too much current flows through it. If a damaged wire **after the fuse** touches metal, the fuse can blow. If a tool touches **both battery terminals**, the current never passes through the fuse, so the fuse does nothing. These are two lines, not one.
 
-<Predict q="You list: arm hits person, gripper pinches finger. You have run the robot a hundred times without trouble. What have you probably left out?">
-
-**What happens when things are not normal**: charging the battery, carrying the robot, restarting after a crash, a stuck sensor, someone else using it. A hundred good runs say little about situations that never occurred in them.
-
-</Predict>
-
-Write each item as an event, not as a part. "Battery" is a thing. "A tool bridges the battery terminals during repair and causes a burn" is something you can judge and prevent.
-
-The battery shows why the exact wording matters. It can short in two places, and they need different measures. If a damaged wire **after the fuse** touches metal, the current passes through the fuse, which can blow. If a tool touches **both battery terminals**, or the short piece of lead before the fuse, the current never passes through the fuse, so the fuse does nothing. These are two lines in the register, not one. Ask who is there, what they are doing and what goes wrong. [Saturation and safety](/lessons/saturation-safety) and [fuses and emergency stops](/lessons/power-safety) give you many causes to add: a lost cable, a bad number, a wrong fuse.
+A **risk** is a hazard judged: how bad, and how likely.
 
 <Term name="Risk">How bad the harm from a hazard could be, taken together with how likely it is.</Term>
 
@@ -90,49 +74,28 @@ The battery shows why the exact wording matters. It can short in two places, and
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-OSHA's guidance says to weigh the severity of the possible outcomes and the likelihood of an event or exposure, then deal with the greatest risk first. It does not require the particular numbers used here. We pick a scale from 1 to 4 for each.
+Give each event two scores from 1 to 4, then multiply.
 
-| Score | Severity | Likelihood |
+| Score | How bad (severity) | How likely |
 | --- | --- | --- |
 | 1 | A bump, no mark | Hard to imagine |
 | 2 | A bruise or small cut | Could happen some time |
 | 3 | Needs medical care | Likely over months |
 | 4 | Lasting injury or fire | Expect it soon |
 
-<Figure n={2} src="risk-standards/matrix" alt="A four by four grid of scores from 1 to 16, with cells above 4 shaded." caption="Severity up the side and likelihood along the bottom. Shaded cells are above our limit." />
+<Figure n={2} src="risk-standards/matrix" alt="A four by four grid of products from 1 to 16, with the cells above 4 shaded." caption="Shaded cells are above our limit of 4." />
 
-<Example k="2.1" title="Score the pinch" problem="The gripper can close on a finger. You judge it could bruise, and that people will poke at it often." steps={[{ do: 'Severity', math: '2, a bruise' }, { do: 'Likelihood', math: '4, expect it soon' }, { do: 'Multiply', math: '2 × 4 = 8' }, { do: 'Write why', why: 'The reasons let someone else disagree with a number rather than with you.' }]} answer="A score of 8, above our limit of 4, so something must change." />
+<Example k="2.1" title="Score the pinch" problem="The gripper can close on a finger. It could bruise, and people will poke at it often." steps={[{ do: 'Severity', math: '2' }, { do: 'Likelihood', math: '4' }, { do: 'Multiply', math: '2 × 4 = 8' }, { do: 'Write down why', why: 'Then someone can disagree with your reason, not only your number.' }]} answer="8, above the limit, so something must change." />
 
-<Run file="risk-standards/01_rank.py" title="Sort the register" />
+<Figure n={3} src="risk-standards/register" alt="Six sorted bars: two battery hazards at 12, three hazards at 9 and the gripper at 8." caption="The list sorted by score. Work from the top." />
 
-<Figure n={3} src="risk-standards/register" alt="Six bars, sorted: two battery hazards at 12, then three hazards at 9, then the gripper at 8." caption="The register sorted by score. Work from the top." />
+The scores look exact. They are not. With severity 3, one person who picks likelihood 2 gets 6, and another who picks 4 gets 12. Talk about what each of you imagines, and take the more careful view.
 
-Run it as `python3 01_rank.py`. The second program, later, is run the same way.
+Multiplying also hides things. A rare fire scored 4 × 1 and a common bump scored 1 × 4 both give 4. So look at every severity 4 item on its own, whatever its product.
 
-Look at the last two lines of output. A rare event that could cause a fire and a common event that only bumps both score 4. Multiplying throws information away. Many people therefore look at every severity 4 item separately, whatever its product, and so should you in this exercise.
+Record who is exposed. A visitor or a child does not know your robot as you do. And never lower a score because the fix is a nuisance: change the design instead.
 
-<Walk n={4} src="risk-standards/sort" caption="Working down the register from the top." steps={[
-  { say: 'Damaged wire after the fuse, 12. Both the highest product and the worst severity.', alt: 'The wire box is lit.' },
-  { say: 'Tool across the terminals, also 12. A fuse cannot help, so this needs its own measure.', alt: 'The terminals box is lit.' },
-  { say: 'Arm towards a face, 9. One of three hazards that score 9.', alt: 'The face box is lit.' },
-  { say: 'Base off the desk, 9. The score cannot say which goes first, so think about who is near.', alt: 'The desk edge box is lit.' },
-  { say: 'Arm restarting unexpectedly, 9. The third of the tie, and not to be skipped.', alt: 'The restart box is lit.' },
-  { say: 'Finger in the gripper, 8. Lowest here and still above the limit.', alt: 'The finger box is lit.' },
-]} />
-
-<Predict q="Two people score the same hazard. One gives likelihood 2 and the other likelihood 4, with severity 3. Are their scores close?">
-
-**No: 6 and 12.** One small step of judgement moves a product a lot. A score looks exact and is not. When two people disagree, talk about what each imagines happening, and take the more cautious view until you have evidence.
-
-</Predict>
-
-Likelihood is the harder guess. You do not have years of records for a robot you built last week. Use what you know: how often a person is near, how many things must go wrong together, whether anything has nearly happened. Keep a note of near misses.
-
-Alongside each score, record who is exposed. A risk to you, who built the robot and knows it, differs from a risk to a visitor, and a child changes it again. Also record how often the person is there. These notes are what let someone else check your judgement, and let you revisit it when the desk moves from your bedroom to a school club.
-
-A register is also not a place to argue a number down. If a score feels too high, change the design or find evidence. Lowering the likelihood because the fix is inconvenient leaves the robot exactly as dangerous as before, with a tidier page.
-
-<Term name="Risk assessment">A written list of hazards, a judgement of each risk and a record of what was done about it.</Term>
+<Run file="risk-standards/01_rank.py" title="Sort the list" folded />
 
 <Turn id="risk-standards:t2" />
 
@@ -140,43 +103,26 @@ A register is also not a place to argue a number down. If a score feels too high
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Which measure should you choose? OSHA describes a **hierarchy of controls**, from most to least effective: elimination, substitution, engineering controls, administrative controls and personal protective equipment.
+OSHA describes a **hierarchy of controls**: kinds of measure, listed from most to least effective.
 
-<Walk n={5} src="risk-standards/fix" caption="The order in which to try measures." steps={[
-  { say: 'Eliminate. If the job does not need the arm to reach head height, make it unable to.', alt: 'The remove box is lit.' },
-  { say: 'Substitute. A smaller, slower motor cannot hit as hard as a large one.', alt: 'The replace box is lit.' },
-  { say: 'Engineer. A guard, a fuse, a raised edge or a stop that needs no one to remember anything.', alt: 'The engineer box is lit.' },
-  { say: 'Then rules, signs, training and protective equipment. These depend on people doing the right thing every time.', alt: 'The rules box is lit.' },
+<Walk n={4} src="risk-standards/fix" caption="The order in which to try measures." steps={[
+  { say: 'Remove the hazard. If the arm never needs to reach head height, make it unable to.', alt: 'The remove box is lit.' },
+  { say: 'Replace it. A small slow motor cannot hit as hard as a large one.', alt: 'The replace box is lit.' },
+  { say: 'Engineer it out: a guard (a cover or barrier), a fuse or a raised edge, which works without anyone remembering.', alt: 'The engineer box is lit.' },
+  { say: 'Last come rules, signs, training and protective gear. They depend on people doing right every time.', alt: 'The rules box is lit.' },
 ]} />
 
-A sign costs little and changes little. In our made-up scoring it lowers likelihood by one step and severity not at all. A fuse near the battery works on a damaged wire without anyone reading anything, but it does nothing for a tool across the terminals. A **guard** is a physical cover or barrier, and an **interlock** is a switch that stops the machine when a guard is opened.
-
-<Run file="risk-standards/02_controls.py" title="Measures for the two battery hazards" />
-
-The risk left afterwards is the **residual risk**. In our scoring the damaged wire goes from 12 to 4 with a fuse and a protective sleeve over the wire. The fuse alone leaves 6. The terminals are a separate line: the fuse leaves it at 12. Taking the battery out before repairs, and capping its terminals, lowers it to 4. Insulated tools help too, but a cover that has to come off for the repair protects nobody while it is off. A score of 4 is not zero. Write it down, so that the person using the robot knows what remains.
+The risk that stays after your measures is the **residual risk**. In our scoring a damaged wire goes from 12 to 6 with a fuse, and to 4 with a fuse and a protective sleeve. The terminals stay at 12 with a fuse. Taking the battery out and capping its terminals before repairs brings them to 4. Insulated tools help, but a cover that must come off for the repair protects nobody meanwhile. Four is not zero, so tell the user what remains.
 
 <Term name="Residual risk">The risk that is left after the measures have been taken.</Term>
 
-<Example k="3.1" title="A measure that makes a new hazard" problem="To stop the arm hitting anyone, you decide to cut motor power whenever a hand is seen. Is the job finished?" steps={[{ do: 'Ask what the arm does without power', why: 'A raised arm falls, as the saturation lesson showed.' }, { do: 'List the new event', math: 'held block drops on the hand that was seen' }, { do: 'Score it', math: 'severity 2, likelihood 3, score 6' }, { do: 'Change the design', why: 'Stop and hold, keep the arm low over the desk, or use a brake.' }]} answer="No. Every measure goes back through the list, because it can add hazards of its own." />
+A measure can add a new hazard. Cutting motor power when a hand appears lets a raised arm fall. So every measure goes back through the list. Check it is really there, too: a guard left off, or a fuse swapped for a bigger one, is no longer what you scored.
 
-That is why the work is a loop. It also means checking that each measure is really there. A guard that was removed to reach a screw and not refitted protects nobody. A fuse swapped for a larger one is no longer the measure you scored. OSHA's action items on controls end with following up to confirm that they are effective, and for your robot that means a short test: push the stop button, look at the fuse rating, try the guard.
+**Before hands go inside:** remove the battery or unplug the supply, since "paused" is not the same as off. Make sure nothing raised can fall, and keep the plug or battery where nobody else can reconnect it. In workplaces OSHA has rules for this, called lockout and tagout. This is general advice, not verified for your robot.
 
-Repair needs its own measure. A stop button or a program that says "paused" is not the same as the power being off. Before hands go inside, remove the battery or unplug the supply, make sure nothing held up can fall, and keep the plug or battery where nobody else can reconnect it. In workplaces, OSHA's general rules on lockout and tagout cover this for servicing machines, and the robotics page lists them among the rules that apply to robots. A desk robot is not a workplace machine, but the reason is the same. This is general advice that we have not verified for your robot.
+Assess again when the robot, its job or its place changes. A heavier gripper hits harder.
 
-<Walk n={6} src="risk-standards/loop" caption="Assessment repeats whenever the robot, its job or its surroundings change." steps={[
-  { say: 'List the hazards.', alt: 'The list box is lit.' },
-  { say: 'Score and sort them.', alt: 'The score box is lit.' },
-  { say: 'Reduce the worst first.', alt: 'The reduce box is lit.' },
-  { say: 'Check that each measure is fitted and works, then look again for what changed.', alt: 'The check box is lit.' },
-]} />
-
-<Predict q="Your register is finished and every score is 4 or less. Then you give the robot a heavier gripper. Is the register still valid?">
-
-**Not until you look again.** The arm now has more mass, so it hits harder and may sag or brake differently. A change to the design, the program or the place of work can change the risks.
-
-</Predict>
-
-Where do standards come in? A **standard** is a document in which a recognised body sets out agreed requirements or methods. OSHA says it currently has no specific standard for the robotics industry, points to its general rules, and lists consensus standards that offer guidance. Some of the titles on that page are these.
+A **standard** is a document in which a recognised body sets out agreed requirements or methods. OSHA says it has no standard just for robotics, and lists others by title, including these.
 
 | Name | Title as OSHA lists it |
 | --- | --- |
@@ -184,18 +130,20 @@ Where do standards come in? A **standard** is a document in which a recognised b
 | R15.06 | Industrial robots and robot systems: safety requirements |
 | ISO 10218-1 and -2 | Robots for industrial environments: safety requirements |
 | ISO/TS 15066 | Collaborative robot safety |
-| RIA TR R15.306 | Task-based risk assessment methodology |
 
-We give titles only. We could not read these documents, so we say nothing about what they require, and editions change, so newer editions than the ones listed may exist. A title tells you where to look, not that a method such as ours follows it. Standards for other machines, such as personal care or mobile robots, may apply instead. Finding out which apply is itself part of the qualified person's job.
-
-<Term name="Standard">A document in which a recognised body sets out agreed requirements or methods.</Term>
+We could not read these, so we say nothing about what they require. Newer editions may exist. Finding which apply is part of the qualified person's job.
 
 <Turn id="risk-standards:t3" />
 
 </Part>
 
-<Meet interview="“How would you make a robot safe for people nearby?” Describe a risk assessment: list hazards across normal work, setup, faults and repair, rank them, reduce them from the design down, check, and repeat after changes. Say which standards you would look up, and that you would not claim compliance without reading them." job="Keep the register in the project next to the code. Change it in the same commit as the change that affects it, so it cannot quietly go out of date.">
+<TryIt online={[
+  { href: '#lab-who-risk', label: 'The lab above', what: 'get every score to 4 or less without taking away a job the robot needs.' },
+  { href: '/lessons/power-safety', label: 'Fuses and emergency stops', what: 'find more causes of harm to add to your list.' },
+]}>
 
-A register is short to start: a table with columns for the event, who is exposed, severity, likelihood, measure, residual score, and how you checked. OSHA's manual says that each industrial robot application should have a risk assessment performed and documented before commissioning. For your desk robot the same habit, at a small scale, costs an hour.
+Then write a list for something you own, such as a fan or a robot kit: event, who is exposed, severity, likelihood, measure, score afterwards and how you checked. Do not open or power anything to do it.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How would you make a robot safe for people nearby?” List hazards in normal work, setup, faults and repair, rank them, reduce them from the design down, check, and repeat after changes. Do not claim to meet a standard you have not read." job="Keep the list next to the code, and change both together." />

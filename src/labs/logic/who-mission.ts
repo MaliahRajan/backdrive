@@ -12,23 +12,25 @@ function look(draw: () => number, threshold: number) {
   if (draw() < 0.5) boxes.reverse();
   return boxes.find(([, sure]) => sure >= threshold)?.[0] ?? null;
 }
-export function trial(seed: number, { threshold, retries, check, marker }: Mission): [Outcome, number] {
+/** What happened in one run, for the picture: what was in the jaws and how far from home it stopped (cm). */
+export interface Ending { holding: string | null; off: number | null }
+export function trial(seed: number, { threshold, retries, check, marker }: Mission): [Outcome, number, Ending] {
   const draw = rng(seed);
   let seconds = 10, holding: string | null = null, tries = 0;
   while (tries <= retries) {
     let seen: string | null = null;
     for (let i = 0; i < 3 && !seen; i++) { seconds += 2; seen = look(draw, threshold); }
-    if (!seen) return ['gave up', seconds];
+    if (!seen) return ['gave up', seconds, { holding: null, off: null }];
     seconds += 5;
     tries++;
     holding = 3.5 * draw() > 2.0 ? null : seen;
     if (check === 'none' || (check === 'any' && holding) || (check === 'width' && holding === 'block')) break;
     holding = null;
   }
-  if (check !== 'none' && holding === null) return ['gave up', seconds];
+  if (check !== 'none' && holding === null) return ['gave up', seconds, { holding: null, off: null }];
   seconds += marker ? 13 : 10;
   const off = (marker ? 4 : 25) * draw();
-  return [holding === 'block' && off <= 10 ? 'done' : 'wrong', seconds];
+  return [holding === 'block' && off <= 10 ? 'done' : 'wrong', seconds, { holding, off }];
 }
 export function run(settings: Mission, trials = 20) {
   const results = Array.from({ length: trials }, (_, i) => trial(1000 + i, settings));

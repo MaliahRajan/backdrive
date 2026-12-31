@@ -21,7 +21,6 @@ def walk(name, items, words, y=40):
 
 
 gap = load("01_gap.py")
-touch = load("02_contact.py")
 
 
 def scene(f, hand_x, arm_x, words, cls="box"):
@@ -46,12 +45,6 @@ for i, (hand, arm, words) in enumerate([
     scene(f, hand, arm, words)
     f.save(f"working-with-people/unplanned-{i}")
 
-walk("working-with-people/stop", [("notice", "0 ms"), ("decide", "reaction"), ("brake", "0.3 s"), ("still", "stopped")],
-     ["The sensor sees the hand. Nothing has changed yet.",
-      "The program decides to stop. The hand and the robot keep moving.",
-      "The motors brake. The robot still covers some distance.",
-      "The robot is still. Only now is the hand's travel over, as far as we count it."])
-
 walk("working-with-people/signal", [("stopped", "no motion"), ("ready", "reset"), ("moving", "light on"), ("yield", "slow down")],
      ["Stopped. The person may reach in.",
       "Ready. Someone has deliberately reset it.",
@@ -64,9 +57,3 @@ for hand, cls, y in [(0.5, "line", 0), (1.0, "accent", 0), (1.6, "second", 0)]:
     p.series(pts, cls)
     p.label(0.62, gap.needed(0.62, hand, 0.1) + 0.09, f"hand {hand} m/s", anchor="end")
 p.save("working-with-people/distance")
-
-p = Plot((0, 0.6), (0, 400), "speed (m/s)", "average force (N), 2 kg", xticks=6)
-for give, cls, name, at in [(0.010, "accent", "stops within 10 mm", (0.58, 55)), (0.001, "second", "stops within 1 mm", (0.42, 260))]:
-    p.series([(v / 100, touch.average_force(2.0, v / 100, give)) for v in range(0, 61)], cls)
-    p.label(*at, name, anchor="end")
-p.save("working-with-people/force")

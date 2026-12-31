@@ -3,15 +3,17 @@ import Base from './Base.astro';
 import Mark from '../components/Mark.astro';
 import '../styles/home.css';
 import { site } from '../config';
+// The top menu stays short; everything else is in the footer.
 const links = [
-  { label: 'Lab', href: '/lab' },
-  { label: 'Workbench', href: '/workbench' },
   { label: 'Learn', href: '/learn' },
-  { label: 'Ladder', href: '/path' },
+  { label: 'Lab', href: '/lab' },
   { label: 'Practice', href: '/practice' },
   { label: 'Projects', href: '/projects' },
+];
+const more = [
+  { label: 'Ladder', href: '/path' },
+  { label: 'Workbench', href: '/workbench' },
   { label: 'Progress', href: '/progress' },
-  { label: 'FAQ', href: '#faq' },
 ];
 ---
 <Base htmlClass="home-html" bodyClass="home" themed={false}>
@@ -44,7 +46,7 @@ const links = [
   </div>
   <footer class="foot">
     <div class="foot-mark" aria-hidden="true">{site.wordmark[0]}<i>{site.wordmark[1]}</i></div>
-    <nav aria-label="Footer">{links.slice(0, -1).map((l) => <a href={l.href}>{l.label}</a>)}<a href="/settings">Settings</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href={site.repo} rel="noopener">GitHub</a></nav>
+    <nav aria-label="Footer">{[...links, ...more].map((l) => <a href={l.href}>{l.label}</a>)}<a href="/settings">Settings</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href={site.repo} rel="noopener">GitHub</a></nav>
     <p>Independent. Tool names belong to their projects.</p>
   </footer>
   <script>

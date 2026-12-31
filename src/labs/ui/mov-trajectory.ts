@@ -17,7 +17,7 @@ export default function mount(el: HTMLElement) {
   const play = scene(el, $('#mt-go').nextElementSibling!);
   const show = (s: State) => {
     const moves = s.ran && at(s, 0) !== null;
-    play(moves ? s.time : 1, (t) => {
+    play(moves ? s.time : 0.001, (t) => {
       const [angle, speed] = moves ? at(s, t)! : [0, 0];
       return arm((angle * Math.PI) / 180, Math.PI / 2, moves ? `${angle.toFixed(0)}°, ${speed.toFixed(0)} °/s` : s.ran ? 'no such move' : 'not run yet');
     });

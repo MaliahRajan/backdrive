@@ -9,7 +9,8 @@ export function scene(el: HTMLElement, before: Element) {
     <div class="row scene-bar"><button type="button" class="btn small">Play</button><input type="range" min="0" max="1000" value="0" aria-label="Time in the picture"><output></output></div>`;
   before.before(box);
   const view = box.querySelector<HTMLElement>('.scene-view')!, button = box.querySelector('button')!,
-    time = box.querySelector('input')!, out = box.querySelector('output')!;
+    time = box.querySelector('input')!, out = box.querySelector('output')!,
+    bar = box.querySelector<HTMLElement>('.scene-bar')!;
   // Watching is not an answer: these controls must not count towards the lab's missions.
   for (const type of ['input', 'click', 'keyup', 'pointerup']) box.addEventListener(type, (e) => e.stopPropagation());
 
@@ -43,6 +44,8 @@ export function scene(el: HTMLElement, before: Element) {
     seconds = length;
     draw = next;
     stop();
+    // A picture with nothing to play yet (before the learner runs the lab) has no Play bar.
+    bar.hidden = length < 0.01;
     // The page opens still; it moves once the learner changes something.
     if (reducedMotion()) t = seconds; else t = 0;
     if (!first && !reducedMotion()) play(); else paint();

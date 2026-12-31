@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 // Every lab that draws a moving picture, found from the lessons that use it.
-const moving = new Set(readdirSync('src/labs/ui').filter((f) => readFileSync(`src/labs/ui/${f}`, 'utf8').includes("from '../scene'")).map((f) => f.replace('.ts', '')));
+const moving = new Set(readdirSync('src/labs/ui').filter((f) => /import \{[^}]*\bscene\b[^}]*\} from '\.\.\/scene'/.test(readFileSync(`src/labs/ui/${f}`, 'utf8'))).map((f) => f.replace('.ts', '')));
 const labs = new Map<string, string>();
 for (const f of readdirSync('src/content/lessons')) {
   for (const [, id] of readFileSync(`src/content/lessons/${f}`, 'utf8').matchAll(/<Lab\s+id="([^"]+)"/g)) {
@@ -16,6 +16,8 @@ for (const [id, slug] of labs) {
     const lab = page.locator(`[data-lab="${id}"][data-ready]`);
     const view = lab.locator('.scene-view').first(), time = lab.locator('.scene-bar input').first();
     await expect(view.locator('svg')).toBeVisible();
+    // Some labs have nothing to play until they are run.
+    if (!(await time.isVisible())) await lab.locator('button[id$="-go"]').click();
     // Reduced motion is set for all tests: nothing moves by itself.
     const still = await view.innerHTML();
     await page.waitForTimeout(400);

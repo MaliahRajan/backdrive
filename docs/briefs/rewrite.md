@@ -47,6 +47,10 @@ part at all, do the same and say so in your report. Do not edit `scene.ts`, `dom
 - Every table heading cell needs words (an empty corner cell fails the accessibility test).
 - A worked example must not break the rule it teaches; do not mention a lab result the reader has not produced yet.
 
+- For an arm that hangs or turns full circle, use `src/labs/control-arm.ts` rather than `joint()`, which clips.
+- Other helpers share the scratchpad. Keep your scripts in a subfolder named after your module.
+- A control used by the drawing (the time slider) also fires `change` events. Missions that listen for `change` must ignore them.
+
 ## Colours
 Despite its name, the CSS variable `--orange` is blue: `.accent`, `.fill-accent` and `.soft` draw in blue. Only `.second` is orange.
 

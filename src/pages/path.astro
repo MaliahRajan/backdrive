@@ -1,0 +1,42 @@
+---
+import StudyLayout from '../layouts/StudyLayout.astro';
+import { allLessons, fullTitle } from '../lib/lessons';
+import { ladder } from '../data/ladder';
+
+const titles = new Map((await allLessons()).map((l) => [l.id, fullTitle(l.data)]));
+const description = 'Twenty steps from a blinking LED to a whole robot, with one free repository for each.';
+---
+<StudyLayout title="The ladder" description={description} page="learn" crumbs={[{ label: 'Learn', href: '/learn' }, { label: 'The ladder' }]}>
+  <header class="card pad">
+    <h1 class="h1">From one LED <i>to a robot</i></h1>
+    <p class="lede">{description}</p>
+    <p>Finishing it will not make you a robotics engineer. It will show you each tool once, in an order that builds. Nothing on this page was tried on real hardware for this course.</p>
+    <p class="label" id="ladder-total">20 steps</p>
+  </header>
+  {ladder.map((r, i) => (
+    <section class="card pad" data-rung={r.lessons.join(' ')}>
+      <div class="prose" style="margin-inline:0">
+      <p class="label">Step {i + 1} <span data-done></span></p>
+      <h2>{r.title}</h2>
+      <p>{r.can}</p>
+      <ul>
+        <li>Learn: {r.lessons.map((s, k) => <Fragment>{k > 0 && ', then '}<a href={`/lessons/${s}`}>{titles.get(s)}</a></Fragment>)}</li>
+        <li>Try now: <a href={r.tryIt.href}>{r.tryIt.label}</a></li>
+        <li>Free code: <a href={r.repo.url} target="_blank" rel="noopener">{r.repo.name}</a> ({r.repo.licence})</li>
+        <li>For real: {r.need}</li>
+      </ul>
+      </div>
+    </section>
+  ))}
+  <script>
+    import { load } from '../lib/progress';
+    const p = load();
+    let steps = 0;
+    for (const card of document.querySelectorAll<HTMLElement>('[data-rung]')) {
+      if (!card.dataset.rung!.split(' ').every((s) => s in p.done)) continue;
+      card.querySelector('[data-done]')!.textContent = '· ✓ done';
+      steps++;
+    }
+    if (steps) document.querySelector('#ladder-total')!.textContent = `${steps} of 20 steps done`;
+  </script>
+</StudyLayout>

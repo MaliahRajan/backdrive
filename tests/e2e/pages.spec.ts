@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const lessons = readdirSync('src/content/lessons').map((f) => f.replace('.mdx', ''));
 const bench = ['/workbench', ...['rover', 'arm', 'dog', 'drone', 'board', 'reach', 'paths', 'mapping', 'gripping'].map((id) => `/workbench/${id}`)];
-const routes = [...bench, '/', '/learn', '/modules/control', '/modules/toolkit', '/modules/basics', '/practice', '/projects', '/progress', '/lab', '/lab/duck', '/lab/rover', '/lab/arm', '/lab/balance', '/lab/drone', '/glossary', '/terms', '/privacy', '/settings', ...lessons.map((l) => `/lessons/${l}`), ...lessons.filter((l) => existsSync(`src/content/projects/${l}.mdx`)).map((l) => `/projects/${l}`)];
+const routes = [...bench, '/', '/learn', '/path', '/modules/control', '/modules/toolkit', '/modules/basics', '/practice', '/projects', '/progress', '/lab', '/lab/duck', '/lab/rover', '/lab/arm', '/lab/balance', '/lab/drone', '/glossary', '/terms', '/privacy', '/settings', ...lessons.map((l) => `/lessons/${l}`), ...lessons.filter((l) => existsSync(`src/content/projects/${l}.mdx`)).map((l) => `/projects/${l}`)];
 
 function watch(page: Page) {
   const errors: string[] = [];
@@ -27,7 +27,7 @@ for (const route of routes) {
   });
 }
 
-for (const route of [...bench, '/', '/learn', '/modules/control', '/practice', '/projects/mujoco', '/progress', '/lab', '/lab/duck', '/lab/rover', '/lab/arm', '/lab/balance', '/lab/drone', '/glossary', '/terms', '/privacy', '/settings', ...lessons.map((l) => `/lessons/${l}`)]) {
+for (const route of [...bench, '/', '/learn', '/path', '/modules/control', '/practice', '/projects/mujoco', '/progress', '/lab', '/lab/duck', '/lab/rover', '/lab/arm', '/lab/balance', '/lab/drone', '/glossary', '/terms', '/privacy', '/settings', ...lessons.map((l) => `/lessons/${l}`)]) {
   for (const theme of route === '/' ? ['light'] : ['light', 'dark']) {
     test(`axe: ${route} (${theme})`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem('backdrive.theme', t), theme);

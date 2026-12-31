@@ -34,7 +34,7 @@ export default function mount(el: HTMLElement) {
     const last = best.path.length - 1;
     picture(STEPS * DT, (t) => {
       const s = Math.min(last, t / DT), i = Math.floor(s), j = Math.min(last, i + 1);
-      return robot(best.path[i]! + (best.path[j]! - best.path[i]!) * (s - i), best.fell && s >= last, `${found.winners.length > 1 ? 'one of a tie: ' : ''}${best.name}`);
+      return robot(best.path[i]! + (best.path[j]! - best.path[i]!) * (s - i), best.fell && s >= last, `${found.winners.length > 1 ? 'one of a tie: ' : ''}${best.name}, ${t.toFixed(1)} s`);
     });
   };
   const paint = () => {

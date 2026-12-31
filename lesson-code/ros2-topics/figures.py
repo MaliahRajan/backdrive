@@ -97,3 +97,26 @@ for row, depth in enumerate((1, 3, 10)):
         f.text(x + 11, y + 22, n if n in got else "–", "" if n in got else "dim")
 f.text(360, 192, "20 messages, 100 ms apart; the callback takes 250 ms", "dim")
 f.save("ros2-topics/handled")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# Messages on their way from the sensor to the wheels.
+f = Fig(640, 230)
+f.line(30, 180, 610, 180, "axis")
+robot(f, 60, 180)
+f.line(560, 70, 560, 180, "line"); f.text(590, 130, "wall", "dim")
+f.line(187, 128, 556, 128, "line dash"); f.text(370, 150, "0.50 m", "t-accent")
+f.box(150, 20, 130, 44, "sensor node", "", "box")
+f.box(420, 20, 130, 44, "driver node", "", "box")
+f.arrow(282, 42, 416, 42, "accent")
+for x in (306, 338, 370):
+    f.rect(x, 34, 20, 15, "soft", 2); f.path([(x, 34), (x + 10, 43), (x + 20, 34)], "line")
+f.text(350, 82, "topic: distance", "dim")
+f.text(320, 215, "a new reading ten times a second", "dim")
+f.save("ros2-topics/robot")

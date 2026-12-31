@@ -57,3 +57,22 @@ f.box(120, 20, 400, 56, "overlay: ~/ros2_ws/install", "your packages, searched f
 f.box(120, 100, 400, 56, "underlay: /opt/ros/lyrical", "the ROS 2 installation")
 f.arrow(70, 40, 70, 140, "accent"); f.text(70, 178, "search order", "dim")
 f.save("ros2-nodes/layers")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# Which node looks after which part of the robot.
+f = Fig(640, 240)
+f.line(30, 190, 610, 190, "axis")
+robot(f, 240, 190)
+f.box(264, 130, 72, 34, "computer")
+for x, y, tx, ty, label, job in [(360, 138, 505, 60, "node: distance", "reads this sensor"), (300, 130, 300, 56, "node: driver", "decides the speed"), (266, 174, 110, 120, "node: motors", "turns these wheels")]:
+    f.line(x, y, tx, ty + 24, "line dash")
+    f.box(tx - 80, ty - 28, 160, 50, label, job, "soft")
+f.text(320, 225, "one robot, three jobs, three small programs", "dim")
+f.save("ros2-nodes/robot")

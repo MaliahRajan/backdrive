@@ -88,3 +88,22 @@ for i, (clock, age, note) in enumerate([
     f.text(320, 138, f"apparent age: {age}", "t-accent")
     f.text(320, 172, note, "dim")
     f.save(f"{L}/clock-{i}")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# The fault worth keeping: a chair leg.
+f = Fig(640, 220)
+f.line(30, 170, 610, 170, "axis")
+robot(f, 270)
+f.rect(398, 90, 14, 80, "box", 2); f.rect(380, 78, 110, 14, "box", 2); f.rect(466, 92, 14, 78, "box", 2); f.rect(476, 30, 12, 50, "box", 2)
+f.text(436, 188, "chair", "dim")
+f.box(50, 60, 150, 56, "recording", "what it sensed", "soft")
+f.arrow(268, 104, 204, 92, "accent")
+f.text(320, 210, "keep what the robot sensed, and the accident can be played again", "dim")
+f.save("ros2-bags/chair")

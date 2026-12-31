@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="30.0" y1="190.0" x2="610.0" y2="190.0"/>
+<rect class="soft" x="250" y="124" width="120" height="46" rx="8"/>
+<circle class="box" cx="276.0" cy="174.0" r="16"/>
+<circle class="box" cx="344.0" cy="174.0" r="16"/>
+<circle class="fill-ink" cx="276.0" cy="174.0" r="3"/>
+<circle class="fill-ink" cx="344.0" cy="174.0" r="3"/>
+<circle class="fill-accent" cx="370.0" cy="138.0" r="7"/>
+<rect class="box" x="268" y="130" width="84" height="34" rx="8"/>
+<text x="310.0" y="151.0" text-anchor="middle">chip</text>
+<line class="line dash" x1="300.0" y1="130.0" x2="170.0" y2="60.0"/>
+<text class="dim" x="170.0" y="54.0" text-anchor="middle">microcontroller: runs your firmware</text>
+<line class="line dash" x1="370.0" y1="138.0" x2="520.0" y2="100.0"/>
+<text class="dim" x="520.0" y="94.0" text-anchor="middle">sensor on an input pin</text>
+<line class="line dash" x1="344.0" y1="174.0" x2="500.0" y2="215.0"/>
+<text class="dim" x="500.0" y="223.0" text-anchor="middle">motor, told by an output pin</text>
+<circle class="fill-accent" cx="262.0" cy="118.0" r="6"/>
+<line class="line dash" x1="262.0" y1="118.0" x2="150.0" y2="150.0"/>
+<text class="dim" x="130.0" y="168.0" text-anchor="middle">light on pin 13</text>
+</svg>

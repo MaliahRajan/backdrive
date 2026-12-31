@@ -3,20 +3,20 @@ full: true
 title: "Services and"
 em: "actions"
 summary: "Ask a node a question and get one answer, or give it a long job that reports progress and can be told to stop."
-minutes: 45
+minutes: 11
 parts:
-  - { title: "Services: one request, one response", goal: "Write a service that switches driving on and off, and call it." }
-  - { title: "Actions: long jobs", goal: "Send a goal, read its feedback and understand how it can end." }
-  - { title: "Stopping a job that is running", goal: "Find why a cancel request is ignored, and write a server that hears it." }
+  - { title: "One question, one answer", goal: "Say what a service is and call one." }
+  - { title: "Long jobs", goal: "Send a goal, read its progress and know how it can end." }
+  - { title: "Making stop work", goal: "Find why a cancel request is ignored." }
 remember:
   - "A topic streams, a service answers once, an action runs a long job with feedback and can be cancelled."
   - "Call services with call_async. A blocking call inside a callback can wait for ever."
   - "An rclpy action server refuses cancel requests unless you write a cancel callback that accepts them."
   - "A server with one busy thread cannot hear a cancel request until it has finished."
 recap:
-  - { head: "Service", points: ["Request and response", "One server, any number of clients", "Meant to return quickly"] }
-  - { head: "Action", points: ["Goal, feedback, result", "Ends succeeded, aborted or canceled", "Built from services and topics"] }
-  - { head: "Stopping", points: ["Accept the cancel request", "Check for it inside the loop", "Run callbacks on several threads"] }
+  - { head: "Service", points: ["Request and response", "One server per name", "Should be quick"] }
+  - { head: "Action", points: ["Goal, feedback, result", "Succeeded, aborted or canceled", "Can be asked to stop"] }
+  - { head: "Stopping", points: ["Accept the request", "Check for it in the loop", "Use several threads"] }
 glossary:
   - { term: "Service", def: "A named operation that a client node asks a server node to carry out, with one request and one response." }
   - { term: "Action", def: "A named long-running job: a client sends a goal and receives feedback and then a result, and may ask to cancel." }
@@ -33,29 +33,28 @@ links:
   - { title: "ROS 2 documentation source: creating an action", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/ROS-Framework/interfaces/actions/Working-with-actions/Creating-an-Action.rst", note: "The interface package, CMakeLists.txt and package.xml lines." }
   - { title: "rclpy source: the action server (Lyrical)", url: "https://raw.githubusercontent.com/ros2/rclpy/lyrical/rclpy/rclpy/action/server.py", note: "The default callbacks: every goal is accepted and every cancel request refused." }
   - { title: "ROS 2 examples: a cancellable action server (Lyrical)", url: "https://raw.githubusercontent.com/ros2/examples/lyrical/rclpy/actions/minimal_action_server/examples_rclpy_minimal_action_server/server.py", note: "A cancel callback, a reentrant callback group and a multi-threaded executor." }
+style: 2
 ---
 
-You tell your wall robot to drive two metres. Halfway there a cat walks in front of it. You shout stop, or rather your program does, and the robot carries on to the end. Nothing crashed and no error appeared. The message that said stop was waiting politely in a queue.
+Asking a shop assistant "do you have milk?" gets one quick answer. Ordering a wardrobe is different: you place the order, get messages that it is on its way, and may ring to call it off. Whether the van turns back depends on somebody answering the phone.
 
-A topic is the wrong tool for that conversation. A topic is a stream that nobody answers, so the sender never learns whether anything happened. ROS 2 has two other tools for nodes to talk: one for quick questions and one for long jobs. The lab below is a model of the long job, asked for in two different ways. Send the robot off and try to stop it.
+Robot programs need both kinds of conversation. A topic is neither, because nobody replies to a topic. Send this robot 2 m and try to stop it on the way.
 
 <Lab id="ros-s-action" title="Try it first: stop the robot" note="A simplified model in your browser, not ROS. The robot drives 0.25 m each second. Changing a setting starts again." />
 
-If it sometimes ignored you, that is the subject of this lesson. There is more than one reason, and each has its own cure.
-
 <Part n={1} {...frontmatter.parts[0]}>
-
-A **service** is a question with one answer. One node, the **server**, offers a named operation. Another node, the **client**, sends it a **request** and receives a **response**. Turning the driving on or off is a good example: you want to know that it happened.
 
 <Term name="Service">A named operation that a client node asks a server node to carry out, with one request and one response.</Term>
 
+The one that answers is the **server**, the one that asks is the **client**, and the two messages are the **request** and the **response**. Switching the driving on or off suits a service, because you want to know it happened.
+
 <Walk n={1} src="ros2-services-actions/call" caption="One call to a service that switches driving on." steps={[
-  { say: 'The client fills in the request and sends it to the server by the name of the service.', alt: 'A client box sends a request arrow, data equals true, to a server box.' },
-  { say: 'The server runs a callback, which does the work and fills in the response.', alt: 'The server box is highlighted.' },
-  { say: 'The response travels back to the client that asked, and nothing more follows.', alt: 'A response arrow, success and message, runs back to the client.' },
+  { say: 'The client sends a request to the server by the name of the service.', alt: 'A client box sends a request arrow, data equals true, to a server box.' },
+  { say: 'The server runs a callback, a function kept ready to be called.', alt: 'The server box is highlighted.' },
+  { say: 'The response goes back to the client that asked, and that is the end.', alt: 'A response arrow, success and message, runs back to the client.' },
 ]} />
 
-A service has a name, which looks like a topic name, and a type. The type lists the fields of the request, then three dashes, then the fields of the response. The ready-made type `std_srvs/srv/SetBool` is this:
+A service has a name and a type. The type lists the request fields, three dashes, then the response fields. Here is the ready-made `std_srvs/srv/SetBool`.
 
 ```text
 bool data       # request: on or off
@@ -64,19 +63,22 @@ bool success    # response: did it work?
 string message
 ```
 
-There should be exactly one server for each service name. With two, which one answers is not defined. Any number of clients may call it.
+<Run file="ros2-services-actions/01_service.py" title="A model of one service, not ROS" folded />
 
-<Predict q="You call a service whose server is not running. What happens to the client?">
+You can call a running service from a terminal (not run here). Sending `true` lets the robot drive, so **put it on a stand, wheels off the ground, with a way to cut motor power**.
 
-**It waits.** There is nobody to answer and, unlike a topic with no subscriber, the client is expecting something back. A client program should wait for the server with a time limit and say so in its log, rather than wait in silence.
+```bash
+ros2 service list -t
+ros2 service call /enable std_srvs/srv/SetBool "{data: true}"
+ros2 service call /enable std_srvs/srv/SetBool "{data: false}"
+```
 
-</Predict>
+In code, a client uses `call_async`. It returns at once with a **future**, a placeholder for an answer that has not arrived. Avoid the plain `call`, which waits. Inside a callback it can wait for an answer that only the waiting code could receive. That is a **deadlock**, and you get no error.
 
-The model program below treats a service as a function looked up by name. That is close to how it behaves from the caller's side. What it leaves out is the network in between.
+<details>
+<summary>The driver with an on and off switch, and a client (not run here)</summary>
 
-<Run file="ros2-services-actions/01_service.py" title="A model of one service, not ROS" />
-
-Now the real thing. This driver is the one from [ROS 2 topics](/lessons/ros2-topics) with a switch added: it starts switched off, and drives only after a client has asked. Save it over `driver.py` in your package. It was **not run here**.
+Save the first over `driver.py`, add `<exec_depend>std_srvs</exec_depend>` to `package.xml`, and build. With the earlier `distance.py`, which always reports 0.50 m, an enabled driver keeps asking for speed until you switch it off.
 
 ```python
 # driver.py
@@ -119,20 +121,7 @@ def main(args=None):
         pass
 ```
 
-The server callback receives the request and an empty response, fills in the response and returns it. Add `<exec_depend>std_srvs</exec_depend>` to `package.xml`, build again, and source the workspace in each terminal. Switching off also publishes a stop at once, because the next reading might never come.
-
-**Before you switch driving on: if a motors node is running, put the robot on a stand with its wheels off the ground, and have a way to cut motor power.** With the `distance.py` of the earlier lesson, which always reports 0.50 m, an enabled driver keeps asking for 0.20 m/s until you switch it off.
-
-Start `distance` and `driver` in two sourced terminals, because `/enable` exists only while the driver runs. Then, in a third, you can call it without writing any client:
-
-```bash
-ros2 service list -t
-ros2 interface show std_srvs/srv/SetBool
-ros2 service call /enable std_srvs/srv/SetBool "{data: true}"
-ros2 service call /enable std_srvs/srv/SetBool "{data: false}"
-```
-
-When another node needs to call it, create a client with `create_client` and use `call_async`. It returns at once with a **future**: an object that stands for an answer that has not arrived yet. A short client, not run here. It switches driving **on**, so the same warning applies: wheels off the ground, or no motors node running.
+The client switches driving **on**, so the same warning applies. Add `'enable_client = wall_bot.enable_client:main',` to `console_scripts` in `setup.py`.
 
 ```python
 # enable_client.py
@@ -157,11 +146,7 @@ def main(args=None):
             node.get_logger().warning('no answer within 5 s')
 ```
 
-To run it with `ros2 run`, add the line `'enable_client = wall_bot.enable_client:main',` to `console_scripts` in `setup.py` and build again.
-
-The last step **spins** the node, which means it processes incoming messages, until the future is complete or five seconds pass. There is also a `call` method that simply blocks until the answer comes. Avoid it. Used inside a callback of a node run in the ordinary way, it waits for a response that can only be handled by the very code that is waiting. That is called a **deadlock**, and the documentation warns that you get no error and no warning.
-
-<Example k="1.1" title="Topic or service?" problem="Sort these three jobs: sending the distance reading, resetting the trip counter to zero, sending wheel speeds." steps={[{ do: 'Ask whether it flows all the time', math: 'distance and speeds: yes' }, { do: 'Ask whether the sender needs to know it happened', math: 'reset: yes' }, { do: 'Choose', why: 'A stream can lose a value, because another follows. A reset is sent once.' }]} answer="Distance and wheel speeds are topics. Resetting the counter is a service." />
+</details>
 
 <Turn id="ros2-services-actions:t1" />
 
@@ -169,36 +154,26 @@ The last step **spins** the node, which means it processes incoming messages, un
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A service is meant to be quick. Driving two metres at 0.25 m/s takes eight seconds, and during them you would like to know how far it has got, and to be able to change your mind. ROS 2 calls the tool for this an **action**.
+Driving 2 m at 0.25 m/s takes eight seconds. You want to hear how far it has got, and to be able to change your mind.
 
 <Term name="Action">A named long-running job: a client sends a goal and receives feedback and then a result, and may ask to cancel.</Term>
-
-The request is now called a **goal**. The server decides whether to accept it. While it works, it can send **feedback**, messages about progress. At the end it sends a **result**. (In [feedback control](/lessons/feedback) the same word meant measuring in order to correct; here it just means a progress report.)
 
 <Term name="Goal">One request sent to an action server, with its own identifier, which the server accepts or rejects.</Term>
 
 <Walk n={2} src="ros2-services-actions/goal" caption="The life of one goal." steps={[
   { say: 'The client sends a goal. The server accepts or rejects it.', alt: 'An arrow labelled goal from the action client to the action server.' },
-  { say: 'While driving, the server reports how much is left.', alt: 'A feedback arrow runs from server to client.' },
-  { say: 'The client may ask for the goal to be cancelled. The server decides.', alt: 'A third arrow, labelled cancel, runs from client to server.' },
-  { say: 'The goal finishes with a status and a result.', alt: 'A result arrow runs from server to client.' },
+  { say: 'While driving, the server sends feedback: how much is left.', alt: 'A feedback arrow runs from server to client.' },
+  { say: 'The client may ask to cancel. The server decides.', alt: 'A third arrow, labelled cancel, runs from client to server.' },
+  { say: 'The goal ends with a status and a result.', alt: 'A result arrow runs from server to client.' },
 ]} />
 
-An accepted goal ends in one of three ways. **Succeeded**: the server did what was asked. **Aborted**: the server gave up without being asked, perhaps because something is in the way. **Canceled**: the client asked it to stop and it did. ROS spells the status `CANCELED`, with one l, and so do the names in the code.
+An accepted goal ends **succeeded** (done), **aborted** (the server gave up, perhaps at an obstacle) or **canceled** (the client asked and it stopped). ROS spells it with one l.
 
-<Figure n={3} src="ros2-services-actions/states" alt="A goal is sent, accepted and executing, then ends as succeeded, aborted or canceled. A goal may instead be rejected at the start." caption="How a goal can end. The client should handle all of these, not only success." />
+<Figure n={3} src="ros2-services-actions/states" alt="A goal is sent, accepted and executing, then ends as succeeded, aborted or canceled. A goal may instead be rejected at the start." caption="A client should handle all the endings, not only success." />
 
-Under the surface an action is not a new kind of connection. It is made of three services, for sending the goal, cancelling and fetching the result, and two topics, for feedback and status. `ros2 action info /drive -t` lists the action's clients and servers. The parts underneath are hidden by default; `ros2 topic list --include-hidden-topics` and `ros2 service list --include-hidden-services` show them.
+A second goal can arrive while one is running. ROS sets no rule, so your server must. With one set of wheels, running both is nonsense.
 
-An action type has three sections: goal, result and feedback. ROS has no ready-made type for driving a distance, so you write one. Interface types go in their own package, which must be a CMake package even when your code is Python. These steps follow the official tutorial and were **not run here**.
-
-```bash
-cd ~/ros2_ws/src
-ros2 pkg create --build-type ament_cmake --license Apache-2.0 wall_bot_interfaces
-mkdir wall_bot_interfaces/action
-```
-
-Create `wall_bot_interfaces/action/Drive.action` in a text editor:
+ROS has no ready-made action for driving a distance, so you write a small one with three sections: goal, result and feedback.
 
 ```text
 float32 distance     # goal, in metres
@@ -208,7 +183,18 @@ float32 travelled    # result
 float32 remaining    # feedback
 ```
 
-In that package's `CMakeLists.txt`, add these lines before `ament_package()`:
+<details>
+<summary>Setting up the action type (not run here)</summary>
+
+It goes in its own package, which must be a CMake (C++ style) package even if your code is Python.
+
+```bash
+cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_cmake --license Apache-2.0 wall_bot_interfaces
+mkdir wall_bot_interfaces/action
+```
+
+Save the text above as `wall_bot_interfaces/action/Drive.action`. In that package's `CMakeLists.txt`, before `ament_package()`:
 
 ```cmake
 find_package(rosidl_default_generators REQUIRED)
@@ -217,24 +203,16 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 )
 ```
 
-In its `package.xml` add:
+In its `package.xml`:
 
 ```xml
 <buildtool_depend>rosidl_default_generators</buildtool_depend>
 <member_of_group>rosidl_interface_packages</member_of_group>
 ```
 
-Run `colcon build` from `~/ros2_ws`, source the workspace again, and check the result with `ros2 interface show wall_bot_interfaces/action/Drive`.
+Run `colcon build`, source the workspace, and check with `ros2 interface show wall_bot_interfaces/action/Drive`.
 
-<Predict q="Your server's work function runs to its end and returns a result, but never says whether it succeeded. What status does the client see?">
-
-**Aborted.** In `rclpy`, if the function returns without setting the goal's state, the server assumes it failed and logs that the goal state was not set. You must call `succeed()`, `abort()` or `canceled()` on the goal yourself.
-
-</Predict>
-
-A second goal can arrive while the first is running. ROS sets no rule for this. The practice simulator that comes with ROS, turtlesim, drops the old goal and takes the new one; another server may refuse the new one, or run both. For a robot with one set of wheels, running both is nonsense, so decide what yours does.
-
-<Example k="2.1" title="Read the feedback" problem="A goal asks for 2.0 m at 0.25 m/s. Feedback says 0.75 m remaining. How long has the robot been driving, and how long is left?" steps={[{ do: 'Distance covered', math: '2.0 − 0.75 = 1.25 m' }, { do: 'Time so far', math: '1.25 / 0.25 = 5 s' }, { do: 'Time left', math: '0.75 / 0.25 = 3 s', why: 'This assumes the speed stays the same and ignores starting and stopping.' }]} answer="About 5 s so far and 3 s to go." />
+</details>
 
 <Turn id="ros2-services-actions:t2" />
 
@@ -242,28 +220,31 @@ A second goal can arrive while the first is running. ROS sets no rule for this. 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-To cancel is only to ask. Three things must all be true before a running job stops.
+<Figure n={4} src="ros2-services-actions/cat" alt="A robot driving towards a goal 2 metres away, with a cat in its path and the question stop?" caption="Asking is only the first step." />
 
-First, the server must **accept** the request. In `rclpy` the default is to refuse every cancel request. If you write a server from the simplest tutorial and add no cancel callback, your robot cannot be cancelled.
+To cancel is only to ask. Three things must all be true.
 
-Second, the work itself must **look** for it. Accepting a cancel request changes the goal's status; it does not reach into your loop and stop it. The loop has to check `is_cancel_requested`, stop the wheels, mark the goal `canceled()` and return.
+1. The server **accepts** the request. In `rclpy`, the Python library of ROS 2, the default is to refuse.
+2. The driving loop **checks** `is_cancel_requested`, stops the wheels and marks the goal `canceled()`.
+3. The server can **hear** it. A **thread** is one sequence of instructions, and a node run in the ordinary way has one. While it loops for eight seconds, your request sits unread.
 
-Third, the server must be able to **hear** it. A **thread** is one sequence of instructions that the computer works through, and a node run with `rclpy.spin` as before runs its callbacks one after another on a single thread. The function that does the driving is a callback too. While it loops for eight seconds, the cancel request sits unread.
-
-<Walk n={4} src="ros2-services-actions/threads" caption="The same cancel request, with one thread and with several." steps={[
-  { say: 'One thread. The request arrives in the middle of the drive and is read only afterwards, too late.', alt: 'One row: a long driving block, then a block reading the cancel request after it. A line marks when the request arrived.' },
-  { say: 'Several threads. Another one reads the request at once, and the driving loop sees it on its next pass.', alt: 'Two rows: driving stops soon after a second thread reads the request.' },
+<Walk n={5} src="ros2-services-actions/threads" caption="The same request, with one thread and with several." steps={[
+  { say: 'One thread: the request is read only after the drive is over.', alt: 'One row: a long driving block, then a block reading the cancel request after it. A line marks when the request arrived.' },
+  { say: 'Several threads: another one reads it at once, and the loop sees it on its next pass.', alt: 'Two rows: driving stops soon after a second thread reads the request.' },
 ]} />
 
-<Run file="ros2-services-actions/02_action.py" title="Three servers, one request to stop" />
+<Run file="ros2-services-actions/02_action.py" title="Three servers, one request to stop" folded />
 
-<Predict q="The server accepts cancel requests and runs several threads, but the loop never checks is_cancel_requested. You cancel at 0.75 m. Where does the robot stop?">
+The cure for the third is a **multi-threaded executor**, the part of ROS that hands work to several threads.
 
-**At 2 m, where it would have stopped anyway.** The request was accepted and the status says the goal is being cancelled, but the loop goes on publishing speeds until it finishes. All three conditions are needed.
+<Predict q="The server accepts cancel and has several threads, but the loop never checks is_cancel_requested. Where does the robot stop?">
+
+**At 2 m, as if you had said nothing.** The status says it is being cancelled, but the loop carries on publishing speeds.
 
 </Predict>
 
-The cure for the third condition is a **multi-threaded executor**, the part of ROS that hands callbacks to several threads. The official example also gives the server a **reentrant callback group**, which lets callbacks of the same group run at the same time as each other. Keep it: it matters if you add more callbacks that must run during a drive. Here is a whole server, built on the pattern of the official example. It was **not run here**.
+<details>
+<summary>A whole action server, drive.py, and how to try it (not run here)</summary>
 
 ```python
 # drive.py
@@ -334,11 +315,7 @@ def main(args=None):
         pass
 ```
 
-A second goal sent while one is running is rejected, so two loops never send speeds at once. `try ... finally` marks the server free again however the drive ends.
-
-`Twist()` is all zeros, so publishing it means stop. `Drive.Result(travelled=travelled)` makes a result message with that field filled in. A real robot would take `travelled` from its wheel encoders rather than from the clock.
-
-To use it, add `<exec_depend>wall_bot_interfaces</exec_depend>` to the `package.xml` of `wall_bot`, add `'drive = wall_bot.drive:main',` to `setup.py`, and build. Stop the old driver node first, or two nodes will send speeds at once. **Put the robot on a stand with its wheels off the ground**, and have a way to cut motor power. Then, each in a sourced terminal:
+Add `<exec_depend>wall_bot_interfaces</exec_depend>` to the `package.xml` of `wall_bot`, add `'drive = wall_bot.drive:main',` to `setup.py`, and build. Stop the old driver node first. The distance travelled here is guessed from time, not measured. **Put the robot on a stand with its wheels off the ground** and have a way to cut motor power. Then, in separate sourced terminals:
 
 ```bash
 ros2 run wall_bot drive
@@ -346,20 +323,23 @@ ros2 action list -t
 ros2 action send_goal /drive wall_bot_interfaces/action/Drive "{distance: 1.0}" --feedback
 ```
 
-Pressing Ctrl+C in the `send_goal` terminal while the goal runs asks the server to cancel it. Try it, then delete the `cancel_callback` line, build, and try again: the command reports that it failed to cancel, and the server drives on.
+Ctrl+C in the `send_goal` terminal asks the server to cancel.
 
-<Example k="3.1" title="Diagnose: cancel does nothing" problem="A server has a cancel callback that returns ACCEPT and a loop that checks is_cancel_requested. Cancelling still has no effect until the goal is over. What is missing?" steps={[{ do: 'Check the three conditions in turn', math: 'accept: yes, look: yes' }, { do: 'Ask whether the request can be heard', why: 'A log line in the cancel callback appears only after the drive ends.' }, { do: 'Give the node more threads', math: 'MultiThreadedExecutor' }]} answer="The node runs on one thread. Spin it with a multi-threaded executor." />
+</details>
 
-A cancel request is a polite message carried by software, over a network, to a program that may be stuck. It is not an emergency stop. Keep a physical way to cut power to the motors, and make the motor board stop on its own when commands stop arriving.
-
-<Figure n={5} src="ros2-services-actions/choose" alt="A chart: for a stream with no replies use a topic, for one quick answer a service, for a long job with progress and stopping an action." caption="Which of the three to use." />
+A cancel request is a message, carried by software to a program that may be stuck. It is **not an emergency stop**. Keep a physical way to cut motor power, and make the motor board stop when commands stop arriving.
 
 <Turn id="ros2-services-actions:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between a service and an action?” A service is one request and one response, meant to be quick. An action is for long jobs: it gives feedback while it runs, can be cancelled, and ends with a result and a status. It is built from services and topics." job="When you write or borrow an action server, test cancel on the bench before anything else. Send a goal, cancel it halfway and check that the wheels really stop. The ROS code on this page was not run on a robot.">
+<TryIt online={[
+  { href: '#lab-ros-s-action', label: 'The lab above', what: 'find all the settings where the cancel is ignored, and say why for each.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/ros2-services-actions', label: 'The two model programs', what: 'in 02_action.py move STOP_AT to 7 and see which cases still stop short.' },
+]}>
 
-Navigation software on larger robots exposes "go to this place" as an action, for the reasons you have just met: it takes a while, you want to watch it, and you must be able to call it off.
+With ROS 2 installed and no motors connected, run the switchable driver and call `/enable` with `true` and then `false`, watching `ros2 topic echo /cmd_vel`.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What is the difference between a service and an action?” A service is one request and one response, meant to be quick. An action is for long jobs: it gives feedback, can be asked to cancel, and ends with a result and a status." job="Test cancel on the bench before anything else: send a goal, cancel it halfway and check that the wheels really stop. The ROS code on this page was not run on a robot." />

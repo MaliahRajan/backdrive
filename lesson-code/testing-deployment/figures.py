@@ -43,3 +43,23 @@ for x, title, lines, cls in [(20, "laptop", ["program", "settings file", "librar
     for k, name in enumerate(lines):
         f.box(x + 40, 52 + k * 32, 200, 26, name)
 f.save("testing-deployment/gap")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# The robot on a stand, wheels off the ground.
+f = Fig(640, 230)
+f.line(120, 196, 520, 196, "line")
+robot(f, 260, 154)
+f.rect(296, 134, 48, 62, "box", 3); f.text(320, 214, "block under the body", "dim")
+for x in (286, 354):
+    f.path([(x - 24, 126), (x - 28, 140), (x - 22, 154)], "accent")
+f.text(160, 140, "wheels can spin,"); f.text(160, 160, "robot cannot leave")
+f.box(470, 120, 130, 44, "power switch", "", "soft"); f.line(382, 110, 470, 134, "line dash")
+f.text(535, 184, "within reach", "dim")
+f.save("testing-deployment/stand")

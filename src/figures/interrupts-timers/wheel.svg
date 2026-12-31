@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<circle class="box" cx="150.0" cy="120.0" r="90"/>
+<circle class="soft" cx="150.0" cy="120.0" r="56"/>
+<circle class="fill-ink" cx="150.0" cy="120.0" r="8"/>
+<line class="accent" x1="212.0" y1="120.0" x2="234.0" y2="120.0"/>
+<line class="accent" x1="203.7" y1="151.0" x2="222.7" y2="162.0"/>
+<line class="accent" x1="181.0" y1="173.7" x2="192.0" y2="192.7"/>
+<line class="accent" x1="150.0" y1="182.0" x2="150.0" y2="204.0"/>
+<line class="accent" x1="119.0" y1="173.7" x2="108.0" y2="192.7"/>
+<line class="accent" x1="96.3" y1="151.0" x2="77.3" y2="162.0"/>
+<line class="accent" x1="88.0" y1="120.0" x2="66.0" y2="120.0"/>
+<line class="accent" x1="96.3" y1="89.0" x2="77.3" y2="78.0"/>
+<line class="accent" x1="119.0" y1="66.3" x2="108.0" y2="47.3"/>
+<line class="accent" x1="150.0" y1="58.0" x2="150.0" y2="36.0"/>
+<line class="accent" x1="181.0" y1="66.3" x2="192.0" y2="47.3"/>
+<line class="accent" x1="203.7" y1="89.0" x2="222.7" y2="78.0"/>
+<rect class="soft" x="250" y="94" width="90" height="52" rx="8"/>
+<text x="295.0" y="124.0" text-anchor="middle">sensor</text>
+<line class="line" x1="344.0" y1="120.0" x2="386.0" y2="120.0"/>
+<path class="line" d="M379.0 123.8 L386.0 120.0 L379.0 116.2"/>
+<path class="line" d="M394.0 140.0 L420.0 140.0 L420.0 100.0 L446.0 100.0 L446.0 140.0 L472.0 140.0 L472.0 100.0 L498.0 100.0 L498.0 140.0 L524.0 140.0 L524.0 100.0 L550.0 100.0 L550.0 140.0 L576.0 140.0 L576.0 100.0 L602.0 100.0 L602.0 140.0"/>
+<text class="dim" x="150.0" y="232.0" text-anchor="middle">wheel with marks</text>
+<text class="dim" x="498.0" y="176.0" text-anchor="middle">one pulse for each mark that passes</text>
+</svg>

@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { HORIZON, load, NAMES, schedule } from '../logic/realtime';
 import { met, tasks, type State } from '../goals/fw-schedule';
 import { missions } from '../missions';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const state: State = { mode: 'finish', motor: 2, sensor: 3, log: 5, guess: 'none', ran: false };
@@ -12,12 +13,31 @@ export default function mount(el: HTMLElement) {
     <div class="seg"><button type="button" id="fws-run">Run 200 ms</button></div>
     <div class="draw" id="fws-view"></div><p class="status" role="status" id="fws-status"></p>`);
   const pass = missions(el, 'fw-schedule', tasks);
+  const show = scene(el, $('#fws-view'));
+  // 200 ms of the model played over 4 s. The wheel steps each time a motor job is finished.
+  // Before Run it shows only the jobs falling due, so it gives no answer away.
+  const drawing = (turns: number, note: string, late = false) => {
+    const a = turns * Math.PI * 2;
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="The motor's wheel. ${note}">
+      <circle class="box" cx="160" cy="80" r="62"/><line class="accent" x1="160" y1="80" x2="${(160 + 56 * Math.cos(a)).toFixed(1)}" y2="${(80 + 56 * Math.sin(a)).toFixed(1)}"/><circle class="soft" cx="160" cy="80" r="10"/>
+      <text x="160" y="170" text-anchor="middle">${note}</text>${late ? '<text class="t-accent" x="232" y="24">LATE</text>' : ''}</svg>`;
+  };
+  const picture = () => {
+    const line = state.ran ? schedule(state).line : null;
+    show(4, (t) => {
+      const ms = Math.min(HORIZON, Math.round(t * 50)), due = Math.floor(ms / 10);
+      if (!line) return drawing(due / 24, `${ms} ms: ${due} motor jobs due`);
+      const done = Math.floor(line.slice(0, ms).filter((task) => task === 0).length / state.motor);
+      return drawing(done / 24, `${ms} ms: ${done} of ${due} motor jobs done`, done < due);
+    });
+  };
   const reset = () => {
     state.ran = false;
     $('#fws-view').innerHTML = '';
     const out = $('#fws-status');
     out.textContent = `The jobs ask for ${load(state)}% of the processor. Press Run.`;
     out.className = 'status';
+    picture();
   };
   for (const key of ['motor', 'sensor', 'log'] as const) $<HTMLInputElement>(`#fws-${key}`).addEventListener('input', (e) => {
     state[key] = Number((e.target as HTMLInputElement).value);
@@ -39,6 +59,7 @@ export default function mount(el: HTMLElement) {
     const out = $('#fws-status');
     out.textContent = `Asked for ${load(state)}% of the processor. Missed deadlines: ${late}.`;
     out.className = `status ${bad ? 'bad' : 'good'}`;
+    picture();
     met(state).forEach(pass);
   });
   reset();

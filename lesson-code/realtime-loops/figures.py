@@ -89,3 +89,24 @@ for i, (upto, words) in enumerate([(5, "Motor, then sensor, then the log job sta
 for i, (upto, words) in enumerate([(5, "The same start: motor, then sensor, then log."), (12, "At 10 ms the motor job interrupts the log job."),
                                    (40, "The log job fills the gaps and ends at 34 ms, well inside its 100 ms.")], 1):
     chart(f"realtime-loops/preempt-{i}", [2, 3, 20], True, upto, words)
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# A robot near a table edge: the deadline is a distance.
+f = Fig(640, 230)
+f.line(30, 170, 430, 170, "line"); f.line(430, 170, 430, 205, "line")
+robot(f, 270)
+f.line(392, 118, 412, 166, "line dash")
+f.line(395, 176, 430, 176, "accent"); f.text(412, 196, "2 cm", "t-accent")
+f.text(330, 82, "40 cm per second")
+f.arrow(290, 92, 370, 92, "accent")
+f.text(470, 120, "edge sensor", "dim", "start"); f.line(464, 116, 398, 120, "line dash")
+f.text(320, 222, "2 cm at 40 cm/s: 0.05 s to see the edge and tell the motors", "dim", "middle")
+f.text(150, 140, "table", "dim")
+f.save("realtime-loops/edge")

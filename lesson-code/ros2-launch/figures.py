@@ -67,3 +67,21 @@ f.box(450, 40, 160, 60, "motors", "running", "soft")
 f.line(240, 112, 400, 112, "second")
 f.text(320, 140, "launch reports the death; the others carry on unless you say otherwise", "dim")
 f.save(f"{L}/died")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# The setting that changed with the floor.
+f = Fig(640, 210)
+f.line(30, 160, 610, 160, "axis")
+robot(f, 60, 160)
+f.line(560, 50, 560, 160, "line"); f.text(590, 110, "wall", "dim")
+for x, y, label, cls in [(440, 60, "stop at 30 cm", "line dash"), (360, 32, "stop at 50 cm", "second")]:
+    f.line(x, y + 10, x, 160, cls); f.text(x, y, label, "" if x == 440 else "t-second")
+f.text(320, 195, "a slippery floor needs more room, and the number should not live in the code", "dim")
+f.save("ros2-launch/floor")

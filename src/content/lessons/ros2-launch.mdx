@@ -3,20 +3,20 @@ full: true
 title: "Launch and"
 em: "parameters"
 summary: "Start every node with one command, and change how they behave from a file instead of from the code."
-minutes: 45
+minutes: 11
 parts:
-  - { title: "Parameters: settings outside the code", goal: "Declare a parameter and set it from the command line or a file." }
-  - { title: "One command to start them all", goal: "Write a launch file, install it and run it." }
-  - { title: "Two of everything, and failures", goal: "Keep two copies apart with namespaces, and see what happens when a node dies." }
+  - { title: "Settings outside the code", goal: "Declare a parameter and set it from the command line or a file." }
+  - { title: "One command for everything", goal: "Read a launch file and run it." }
+  - { title: "Two robots, and failures", goal: "Keep two copies apart, and see what happens when a node dies." }
 remember:
   - "A parameter is a named setting that belongs to one node, with a default written in the code."
   - "A misspelt parameter name is ignored without an error; a value of the wrong type stops the node."
   - "A launch file starts several nodes with their settings, and Ctrl+C stops them together."
   - "A namespace puts a prefix on node and topic names, so two copies do not mix."
 recap:
-  - { head: "Parameters", points: ["declare_parameter in code", "--ros-args -p or a YAML file", "ros2 param list, get, set"] }
+  - { head: "Parameters", points: ["Declare in code", "--ros-args -p or a file", "ros2 param get"] }
   - { head: "Launch", points: ["A file that lists nodes", "Installed by setup.py", "ros2 launch package file"] }
-  - { head: "Check", points: ["Ask the node for its value", "Watch for process has died", "Look at names with ros2 node list"] }
+  - { head: "Check", points: ["Ask the node for its value", "Watch for process has died", "List the node names"] }
 glossary:
   - { term: "Parameter", def: "A named setting held by a node, which can be given a value from outside its code." }
   - { term: "Launch file", def: "A file that describes which programs to start, with what names and settings." }
@@ -33,21 +33,33 @@ links:
   - { title: "ROS 2 documentation source: creating a launch file", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Developer-Tools/Launch/Creating-Launch-Files.rst", note: "Namespaces and remappings in a launch file." }
   - { title: "rclpy source: the node class (Lyrical)", url: "https://raw.githubusercontent.com/ros2/rclpy/lyrical/rclpy/rclpy/node.py", note: "How declare_parameter takes a value given from outside, and checks its type." }
   - { title: "launch_ros source: evaluating parameters (Lyrical)", url: "https://raw.githubusercontent.com/ros2/launch_ros/lyrical/launch_ros/launch_ros/utilities/evaluate_parameters.py", note: "A launch argument's text is read as YAML, which decides its type." }
+style: 2
 ---
 
-Your robot now needs a distance node, a driver node and a motors node, so three terminals, each sourced, each with a command to type. The driver should stop at 30 cm from a wall, but today's floor is slippery and you want 50 cm. You open the code, change a number, build, restart. Tomorrow you change it back. Somewhere in the week you start the robot without the change you thought you had made, and it meets the wall.
+A washing machine has a dial. You do not rewire it to wash wool; you turn the dial. And one "start" button sets the water, the heat and the drum going together.
 
-Two tools cure this. **Parameters** move settings out of the code. A **launch file** starts everything, settings included, with one command. The lab is a model of a launch. Edit the settings and press the button, and notice that the most dangerous mistake is the one that looks fine.
+Your robot needs both. Its driver stops 30 cm from a wall, today's floor is slippery and you want 50 cm, and there are three programs to start. Launch this one and watch where it stops. Then misspell something.
 
 <Lab id="ros-s-launch" title="Try it first: launch the robot" note="A simplified model in your browser, not ROS. The code's default stop distance is 0.3 m and the file asks for 0.5 m." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **parameter** is a named setting that belongs to one node. The node **declares** it, giving a name and a default value. Anybody starting the node may give a different value.
-
 <Term name="Parameter">A named setting held by a node, which can be given a value from outside its code.</Term>
 
-This is the driver from [ROS 2 topics](/lessons/ros2-topics) with two parameters. It was **not run here**.
+A **node** is one small program in ROS. It **declares** each parameter: a name and a default value. Whoever starts it may give another value.
+
+<Figure n={1} src="ros2-launch/floor" alt="A robot facing a wall, with one stopping line at 30 centimetres from it and another at 50." caption="The same code, two settings." />
+
+In the driver, the change is small.
+
+```python
+self.declare_parameter('stop_distance', 0.30)   # metres
+...
+if msg.data > self.get_parameter('stop_distance').value:
+```
+
+<details>
+<summary>The whole driver with parameters, and how to install it (not run here)</summary>
 
 ```python
 # driver.py
@@ -81,48 +93,41 @@ def main(args=None):
         pass
 ```
 
-The values are read inside the callback, each time they are used. If you read them once in `__init__` and kept them, a later change would be accepted and have no effect.
+Save it over `driver.py`, run `colcon build --packages-select wall_bot` from `~/ros2_ws` and source the workspace again. It drives as soon as it hears a clear distance, so **with a motors node running, put the robot on a stand, wheels off the ground**.
 
-Which numbers deserve to be parameters? Those you would change without changing what the program does: a stop distance, a speed limit, the port a sensor is plugged into, the name of a frame. A number that belongs to the method itself, such as the 1000 that turns millimetres into metres, stays in the code. When in doubt, ask whether two robots running the same code would ever want different values. Give each parameter its unit in a comment, because the person editing the file later sees only the name and the number.
+</details>
 
-Save this over `driver.py`, then run `colcon build --packages-select wall_bot` from `~/ros2_ws` and source the workspace again. Without the build, the old driver runs and ignores your setting without a word. This version has no `enable` switch: it drives as soon as it hears a clear distance, so **if a motors node is running, put the robot on a stand with its wheels off the ground first**.
-
-Give a value at start with `-p` after `--ros-args`, then look at it and change it while the node runs:
+Set it at start, ask what is in use, or change it while running (not run here).
 
 ```bash
 ros2 run wall_bot driver --ros-args -p stop_distance:=0.5
-ros2 param list
 ros2 param get /driver stop_distance
-ros2 param set /driver stop_distance 0.6
+ros2 param set /driver stop_distance 0.6    # lasts until the node stops
 ```
 
-A change made with `ros2 param set` lasts only until the node stops.
-
-<Walk n={1} src="ros2-launch/value" caption="Where the value in use comes from." steps={[
-  { say: 'With nothing given, the default written in the code is used.', alt: 'One box, default in code, 0.30.' },
+<Walk n={2} src="ros2-launch/value" caption="Where the value in use comes from." steps={[
+  { say: 'With nothing given, the default in the code is used.', alt: 'One box, default in code, 0.30.' },
   { say: 'A parameter file replaces it.', alt: 'A second box, parameter file, 0.50, is highlighted.' },
   { say: 'A setting given after the file replaces the file.', alt: 'A third box, command line, 0.40, is highlighted.' },
 ]} />
 
-A parameter has a type, taken from its default. `0.30` is a decimal number, so the node expects a decimal number for ever. A whole number such as `1`, or text such as `"0.5"`, is refused. Write `1.0`.
+The **type** comes from the default. `0.30` is a decimal number, so `1` (a whole number) or `"0.5"` (text) is refused. Write `1.0`.
 
 <Predict q="You start the node with -p stop_distence:=0.5, one letter wrong. What happens?">
 
-**It starts normally and uses 0.30 m.** The extra value is for a name the node never declares, so nothing reads it. There is no error. Only asking the node, with `ros2 param get /driver stop_distance`, shows the truth.
+**It starts normally and uses 0.30 m.** Nothing declares that name, so nothing reads it. Only asking with `ros2 param get` shows the truth.
 
 </Predict>
 
-The model below follows the same rules in a few lines of plain Python.
+<Run file="ros2-launch/01_parameters.py" title="Defaults, overrides and types, in a model" folded />
 
-<Run file="ros2-launch/01_parameters.py" title="Defaults, overrides and types, in a model" />
+<Turn id="ros2-launch:t1" />
 
-For more than one or two settings, use a file. ROS reads parameter files written in **YAML**, a text format that uses indentation to show what belongs to what. There are two folders called `wall_bot`: the package, and the Python folder inside it. The new folders go in the outer one, beside `setup.py`. Make them both now:
+</Part>
 
-```bash
-mkdir -p ~/ros2_ws/src/wall_bot/config ~/ros2_ws/src/wall_bot/launch
-```
+<Part n={2} {...frontmatter.parts[1]}>
 
-Save this as `config/wall.yaml`:
+Several settings belong in a file, written in **YAML**, a text format that uses indentation to show what belongs to what. This is `config/wall.yaml`, in your package folder.
 
 ```yaml
 /**:
@@ -131,40 +136,29 @@ Save this as `config/wall.yaml`:
     speed: 0.20
 ```
 
-The first line says which nodes the settings are for. `/**` means all of them; a node takes only the names it has declared. `ros__parameters` has two underscores. Indent with spaces, not tabs. To use the file without a launch file, name it after `--params-file`:
-
-```bash
-ros2 run wall_bot driver --ros-args --params-file ~/ros2_ws/src/wall_bot/config/wall.yaml
-```
-
-Once a node is behaving, you can save what it is really using. `ros2 param dump /driver` prints every parameter of the running node in the same YAML shape, so it can go into a file:
-
-```bash
-ros2 param dump /driver > driver_now.yaml
-```
-
-The `>` sends the output into a file, replacing any file of that name, as in [Shell and Linux](/lessons/shell-linux). The dump includes a few settings that ROS adds to every node, which you can delete.
-
-<Example k="1.1" title="Which value wins?" problem="The code's default is 0.30, the file says 0.50, and you add -p stop_distance:=0.4 after the file on the command line. What does the driver use?" steps={[{ do: 'Start from the default', math: '0.30' }, { do: 'Apply the file', math: '0.50' }, { do: 'Apply the later setting', math: '0.40' }]} answer="0.40 m. Later settings replace earlier ones." />
-
-<Turn id="ros2-launch:t1" />
-
-</Part>
-
-<Part n={2} {...frontmatter.parts[1]}>
-
-A **launch file** lists what to start. It can be written in XML, YAML or Python; this one is Python, because you can already read it.
+`/**` means all nodes. `ros__parameters` has two underscores. Indent with spaces, not tabs.
 
 <Term name="Launch file">A file that describes which programs to start, with what names and settings.</Term>
 
-<Walk n={2} src="ros2-launch/start" caption="What one launch command does." steps={[
+<Walk n={3} src="ros2-launch/start" caption="What one launch command does." steps={[
   { say: 'You type one command in one sourced terminal.', alt: 'A box labelled ros2 launch.' },
   { say: 'The launch system reads your file.', alt: 'An arrow to wall_launch.py.' },
-  { say: 'It starts each node listed, and prints their messages in this terminal.', alt: 'Two running nodes, distance and driver.' },
+  { say: 'It starts each node listed, and prints their messages here.', alt: 'Two running nodes, distance and driver.' },
   { say: 'Ctrl+C here asks all of them to stop.', alt: 'Both node boxes read stopped.' },
 ]} />
 
-Save this as `launch/wall_launch.py`, in the same outer `wall_bot` folder. It was not run here.
+The heart of the file is a list of nodes. `package` and `executable` (the program's name) are the words you give `ros2 run`.
+
+```python
+Node(package='wall_bot', executable='distance', output='screen'),
+Node(package='wall_bot', executable='driver', output='screen',
+     parameters=[settings]),
+```
+
+<details>
+<summary>The whole launch file, and installing it (not run here)</summary>
+
+Save as `launch/wall_launch.py`, beside `setup.py`. It also adds a **launch argument**, `speed`, a value you can give on the command line.
 
 ```python
 from launch import LaunchDescription
@@ -185,13 +179,7 @@ def generate_launch_description():
     ])
 ```
 
-The launch system calls `generate_launch_description` and does what the returned list says. `FindPackageShare` finds where the package was installed, so the file works on any computer. A **launch argument**, declared here as `speed`, is a value you can give on the launch command line. It comes after the YAML file in the `parameters` list, so it wins over the file.
-
-Its text is read as YAML to decide its type: `speed:=0.1` gives a decimal number, but `speed:=1` gives a whole number, and the driver then fails to start.
-
-`Node` here is the launch system's description of a program to start, not the `Node` class your own code builds on, though they share a name. `package` and `executable` are the same two words you give `ros2 run`. `output='screen'` asks for the program's messages to appear in your terminal.
-
-Files are only installed if `setup.py` says so. Add two imports at the top, and two lines inside the `data_files` list:
+In `setup.py`, add two imports at the top and two lines inside `data_files`:
 
 ```python
 import os
@@ -203,34 +191,19 @@ from glob import glob
 (os.path.join('share', package_name, 'config'), glob('config/*')),
 ```
 
-`glob` returns the names of files matching a pattern. Add `<exec_depend>ros2launch</exec_depend>` and `<exec_depend>launch_ros</exec_depend>` to `package.xml`.
+Add `<exec_depend>ros2launch</exec_depend>` and `<exec_depend>launch_ros</exec_depend>` to `package.xml`.
 
-<Figure n={3} src="ros2-launch/files" alt="The wall_bot package with a launch file, a YAML settings file and setup.py, which installs both folders." caption="Three files take part. Forgetting the lines in setup.py is the usual reason a launch file cannot be found." />
+</details>
 
-Then build and launch. The driver publishes speeds, so if a motors node is running, **put the robot on a stand with its wheels off the ground** first.
+A launch file is only found if `setup.py` installs it. With a motors node running, keep the wheels off the ground.
 
 ```bash
-cd ~/ros2_ws
 colcon build --packages-select wall_bot
 source install/setup.bash
 ros2 launch wall_bot wall_launch.py
-ros2 launch wall_bot wall_launch.py --show-args
-ros2 launch wall_bot wall_launch.py speed:=0.1
 ```
 
-The first launch runs until you press Ctrl+C. `--show-args` only lists the arguments.
-
-In the launch terminal, each line a node prints is marked with the program it came from, so you can tell the two apart. Read the first few lines after every launch: they say which processes started and where their process numbers are, and an early error scrolls away quickly once the robot starts printing.
-
-Do not rely on the order of the list. The launch system starts the programs one after another without waiting for each to be ready, so the driver may be running before the sensor node, or after it. Write every node so that it copes with the others not being there yet: a driver that has received no distance should command no motion, and a client should wait for its server, as in [services and actions](/lessons/ros2-services-actions).
-
-<Predict q="You edit wall.yaml to say 0.60, and launch again without building. Which distance is used?">
-
-**0.50**, the old one, if you built with a plain `colcon build`. The launch file reads the installed copy. Build again after every edit to the file.
-
-</Predict>
-
-<Example k="2.1" title="Count the typing" problem="Three nodes, each started by hand in its own terminal, need one sourcing command for ROS, one for the workspace and one run command. How many commands is that, against a launch?" steps={[{ do: 'By hand', math: '3 × 3 = 9' }, { do: 'With a launch file, in one terminal', math: '2 to source + 1 to launch = 3', why: 'The launch also carries the settings, which by hand you would type each time.' }]} answer="9 commands against 3, and the settings cannot be forgotten." />
+Launch uses the **installed** copy, so build again after editing the file. Nodes start in no promised order, so each must cope with the others not being there yet.
 
 <Turn id="ros2-launch:t2" />
 
@@ -238,53 +211,39 @@ Do not rely on the order of the list. The launch system starts the programs one 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Start the launch file twice and you get two `/distance` nodes and two `/driver` nodes, all talking on the same `/distance` topic. Each driver hears both sensors. For two robots, or two sensors, you need them kept apart. A **namespace** is a prefix on names, much as a folder is a prefix on a file name.
+Launch the file twice and you get two `/distance` and two `/driver` nodes sharing one **topic**, the named channel messages travel on. Each driver hears both sensors.
 
 <Term name="Namespace">A prefix on names, like a folder, that keeps one group of nodes and topics apart from another.</Term>
 
-In a launch file, add one argument to each `Node`:
+Add `namespace='robot2'` to each `Node` and you get `/robot2/driver` listening on `/robot2/distance`. That works because the code wrote `'distance'` with no leading slash.
 
-```python
-Node(package='wall_bot', executable='driver', namespace='robot2', output='screen',
-     parameters=[settings, {'speed': LaunchConfiguration('speed')}])
-```
-
-The node is now `/robot2/driver`. Because the code used the name `'distance'`, with no slash in front, its topic becomes `/robot2/distance`. A name written with a leading slash, `'/distance'`, is taken as complete and is not prefixed. Leave the slash off in your own nodes.
-
-<Walk n={4} src="ros2-launch/names" caption="The same two programs, started once and twice." steps={[
+<Walk n={4} src="ros2-launch/names" caption="The same programs, once and twice." steps={[
   { say: 'One robot: names start at the top.', alt: 'A distance node joined to a driver node on the topic distance.' },
   { say: 'A second copy with the same names. Both pairs use one topic.', alt: 'Two identical pairs, highlighted as a clash.' },
-  { say: 'With a namespace, the second pair has its own names and its own topic.', alt: 'The second pair is named under robot2.' },
+  { say: 'With a namespace, the second pair has its own names and topic.', alt: 'The second pair is named under robot2.' },
 ]} />
 
-To give each robot its own settings, give each `Node` its own `parameters` entry, for example `parameters=[settings, {'stop_distance': 0.8}]` for the second.
+<Predict q="The driver dies at start with a parameter type error. What do the other nodes do?">
 
-<Predict q="Launched together, the driver dies at start with a parameter type error. What do the other nodes do?">
-
-**They carry on.** By default the launch system reports that the process has died and leaves the rest running. A robot whose driver is dead but whose motors are alive is in whatever state the motors node chooses, which is why it should stop when commands stop.
+**They carry on.** The launch terminal reports the death, and the rest keep running. So a motors node must stop when commands stop.
 
 </Predict>
 
 <Figure n={5} src="ros2-launch/died" alt="Three nodes; the middle one has died and the other two keep running." caption="One dead node does not end the launch." />
 
-A node can be restarted automatically by adding `respawn=True` to it. That suits a sensor reader that sometimes loses its device. It is a poor cure for anything that moves the robot: a node that crashes and comes back may resume driving with nobody expecting it.
-
-Restarting also hides faults. A node that dies every minute and returns looks almost healthy, and the only trace is in the launch terminal. If you add `respawn=True`, read that terminal now and then, or find another way to count the restarts.
-
-A launch can also **remap**, giving a name the code uses a different one, with `remappings=[('distance', 'front_distance')]`. It lets you connect nodes written by people who chose different words.
-
-Remapping suits a case the wall robot will meet: a sensor driver written by somebody else publishes on `scan_range`, while your driver listens on `distance`. You change neither program. One line in the launch file joins them, provided the message types already match. If the types differ, a remap cannot help, and you need a small node that converts one message into the other.
-
-After any change to names, check the result rather than trusting the file. `ros2 node list` shows the full node names, and `ros2 topic list` shows the topics that exist. Two topics that differ by a prefix, where you expected one, are the usual sign that one node was put in a namespace and its partner was not.
-
-<Example k="3.1" title="Diagnose: the setting is ignored" problem="The file is loaded, the node starts, but the robot still stops at 0.30 m. What do you check?" steps={[{ do: 'Ask the node', math: 'ros2 param get /driver stop_distance' }, { do: 'If it says 0.30, compare the names', why: 'The name in the file must match the declared name exactly, and the node section at the top must match this node.' }, { do: 'Check the installed file is the new one', math: 'build again' }]} answer="A misspelt name, a section for a different node, or an old installed copy. None of them raises an error." />
+`respawn=True` restarts a node that dies. That suits a sensor reader, not anything that moves the robot. After a launch, read the terminal from the top, then check names with `ros2 node list` and values with `ros2 param get`.
 
 <Turn id="ros2-launch:t3" />
 
 </Part>
 
-<Meet interview="“How do you change a node's behaviour without rebuilding it?” Declare the setting as a parameter; give it with --ros-args -p, a YAML file or a launch file, or change it live with ros2 param set if the node reads it each time it is used." job="After a launch, make it a habit to read the terminal from the top for died processes and warnings, then ask one or two nodes for their most safety-related parameter. Test a new launch with the wheels off the ground. The ROS files on this page were not run on a robot.">
+<TryIt online={[
+  { href: '#lab-ros-s-launch', label: 'The lab above', what: 'get two robots running with different stop distances and no name clash.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/ros2-launch', label: 'The model program', what: 'in 01_parameters.py add a third parameter and override only that one.' },
+]}>
 
-Larger robots are started by launch files that include other launch files, one for each part, such as sensors, driving and navigation. The idea is the one you used here, repeated.
+With ROS 2 and the `wall_bot` package, give the driver a misspelt parameter on purpose, then catch it with `ros2 param get`. No motors are needed.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How do you change a node's behaviour without rebuilding it?” Declare the setting as a parameter and give it with --ros-args -p, a YAML file or a launch file, or change it live if the node reads it each time." job="After a launch, look for died processes, then ask the nodes for their most safety-related settings. Test a new launch with the wheels off the ground. The ROS files on this page were not run on a robot." />

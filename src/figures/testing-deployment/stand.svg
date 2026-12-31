@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="120.0" y1="196.0" x2="520.0" y2="196.0"/>
+<rect class="soft" x="260" y="88" width="120" height="46" rx="8"/>
+<circle class="box" cx="286.0" cy="138.0" r="16"/>
+<circle class="box" cx="354.0" cy="138.0" r="16"/>
+<circle class="fill-ink" cx="286.0" cy="138.0" r="3"/>
+<circle class="fill-ink" cx="354.0" cy="138.0" r="3"/>
+<circle class="fill-accent" cx="380.0" cy="102.0" r="7"/>
+<rect class="box" x="296" y="134" width="48" height="62" rx="3"/>
+<text class="dim" x="320.0" y="214.0" text-anchor="middle">block under the body</text>
+<path class="accent" d="M262.0 126.0 L258.0 140.0 L264.0 154.0"/>
+<path class="accent" d="M330.0 126.0 L326.0 140.0 L332.0 154.0"/>
+<text x="160.0" y="140.0" text-anchor="middle">wheels can spin,</text>
+<text x="160.0" y="160.0" text-anchor="middle">robot cannot leave</text>
+<rect class="soft" x="470" y="120" width="130" height="44" rx="8"/>
+<text x="535.0" y="146.0" text-anchor="middle">power switch</text>
+<line class="line dash" x1="382.0" y1="110.0" x2="470.0" y2="134.0"/>
+<text class="dim" x="535.0" y="184.0" text-anchor="middle">within reach</text>
+</svg>

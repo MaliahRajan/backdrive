@@ -63,3 +63,22 @@ f.line(X(2000), 40, X(2000), 130, "line dash"); f.text(X(2000), 30, "program han
 f.line(X(2500), 60, X(2500), 130, "second"); f.text(X(2500), 50, "reset", "t-second")
 f.text(320, 174, "with a 500 ms timeout, as in the program", "dim")
 f.save("firmware/watchdog")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# The parts a microcontroller is wired to on a small robot.
+f = Fig(640, 230)
+f.line(30, 190, 610, 190, "axis")
+robot(f, 250, 190)
+f.box(268, 130, 84, 34, "chip")
+for x, y, tx, ty, label in [(300, 130, 170, 60, "microcontroller: runs your firmware"), (370, 138, 520, 100, "sensor on an input pin"), (344, 174, 500, 215, "motor, told by an output pin")]:
+    f.line(x, y, tx, ty, "line dash"); f.text(tx, ty - 6 if ty < y else ty + 8, label, "dim")
+f.circle(262, 118, 6, "fill-accent")
+f.line(262, 118, 150, 150, "line dash"); f.text(130, 168, "light on pin 13", "dim")
+f.save("firmware/board")

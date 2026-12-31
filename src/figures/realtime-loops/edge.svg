@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="30.0" y1="170.0" x2="430.0" y2="170.0"/>
+<line class="line" x1="430.0" y1="170.0" x2="430.0" y2="205.0"/>
+<rect class="soft" x="270" y="104" width="120" height="46" rx="8"/>
+<circle class="box" cx="296.0" cy="154.0" r="16"/>
+<circle class="box" cx="364.0" cy="154.0" r="16"/>
+<circle class="fill-ink" cx="296.0" cy="154.0" r="3"/>
+<circle class="fill-ink" cx="364.0" cy="154.0" r="3"/>
+<circle class="fill-accent" cx="390.0" cy="118.0" r="7"/>
+<line class="line dash" x1="392.0" y1="118.0" x2="412.0" y2="166.0"/>
+<line class="accent" x1="395.0" y1="176.0" x2="430.0" y2="176.0"/>
+<text class="t-accent" x="412.0" y="196.0" text-anchor="middle">2 cm</text>
+<text x="330.0" y="82.0" text-anchor="middle">40 cm per second</text>
+<line class="accent" x1="290.0" y1="92.0" x2="370.0" y2="92.0"/>
+<path class="accent" d="M363.0 95.8 L370.0 92.0 L363.0 88.2"/>
+<text class="dim" x="470.0" y="120.0" text-anchor="start">edge sensor</text>
+<line class="line dash" x1="464.0" y1="116.0" x2="398.0" y2="120.0"/>
+<text class="dim" x="320.0" y="222.0" text-anchor="middle">2 cm at 40 cm/s: 0.05 s to see the edge and tell the motors</text>
+<text class="dim" x="150.0" y="140.0" text-anchor="middle">table</text>
+</svg>

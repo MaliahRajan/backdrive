@@ -87,3 +87,28 @@ for y, title, starts in [(50, "delay from end to next start", [0, 130, 260, 390]
         f.line(40 + s, y + 14, 40 + s, y + 22)
 f.text(320, 192, "each block is one callback taking 3 ms, with a setting of 10 ms", "dim")
 f.save("interrupts-timers/repeat")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# A slotted disc on the wheel makes the pulses.
+import math
+f = Fig(640, 240)
+f.circle(150, 120, 90); f.circle(150, 120, 56, "soft"); f.circle(150, 120, 8, "fill-ink")
+for k in range(12):
+    a = k * math.pi / 6
+    f.line(150 + 62 * math.cos(a), 120 + 62 * math.sin(a), 150 + 84 * math.cos(a), 120 + 84 * math.sin(a), "accent")
+f.box(250, 94, 90, 52, "sensor", "", "soft")
+f.arrow(344, 120, 386, 120)
+pts = [(394, 140)]
+for k in range(4):
+    x = 394 + k * 52
+    pts += [(x + 26, 140), (x + 26, 100), (x + 52, 100), (x + 52, 140)]
+f.path(pts, "line")
+f.text(150, 232, "wheel with marks", "dim"); f.text(498, 176, "one pulse for each mark that passes", "dim")
+f.save("interrupts-timers/wheel")

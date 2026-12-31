@@ -87,3 +87,24 @@ f.text(396, 102, "server gives up", "dim")
 f.text(364, 180, "client asked", "dim")
 f.text(80, 160, "or: rejected", "dim")
 f.save(f"{L}/states")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# The robot is told to drive 2 m, and something steps out half way.
+f = Fig(640, 210)
+f.line(30, 160, 610, 160, "axis")
+robot(f, 40, 160)
+f.circle(350, 138, 18, "soft"); f.path([(336, 127), (338, 108), (348, 121)], "line"); f.path([(353, 121), (362, 108), (364, 127)], "line")
+f.circle(344, 136, 2.5, "fill-ink"); f.circle(357, 136, 2.5, "fill-ink")
+f.path([(368, 150), (392, 146), (398, 124)], "line")
+f.text(350, 90, "a cat", "dim")
+f.line(560, 120, 560, 160, "line dash"); f.text(560, 110, "goal: 2 m", "t-accent")
+f.arrow(170, 120, 300, 120, "accent"); f.text(232, 106, "stop?")
+f.text(320, 195, "a long job must be able to hear that it should stop", "dim")
+f.save("ros2-services-actions/cat")

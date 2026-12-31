@@ -3,20 +3,20 @@ full: true
 title: "Testing and"
 em: "deployment"
 summary: "Test off the robot first, and have a way back before you update. Ship a change that passes every test and still stops the robot from starting."
-minutes: 40
+minutes: 11
 parts:
-  - { title: "Test off the robot", goal: "Write a unit test for the part of a program that makes decisions." }
-  - { title: "Climb towards the robot", goal: "Order tests from cheapest to riskiest, and say what each one cannot see." }
-  - { title: "Ship it, and get back", goal: "Release a named version, check it on the robot and roll back." }
+  - { title: "Test off the robot", goal: "Write a small test for the part of a program that makes decisions." }
+  - { title: "Climb towards the robot", goal: "Order tests from safest to riskiest, and say what each cannot see." }
+  - { title: "Ship it, and get back", goal: "Release a named version, check it and roll back." }
 remember:
   - "Keep decisions in plain functions, so they can be tested without a robot."
   - "Passing tests show only that the things you tested work."
   - "Never overwrite the only working copy."
   - "Decide how you will know it failed, and how you will go back, before you deploy."
 recap:
-  - { head: "Test", points: ["Unit: one function", "Integration: parts together", "Stand, then floor"] }
-  - { head: "Release", points: ["Commit, then tag", "Build one image per version", "Same build on test and robot"] }
-  - { head: "Recover", points: ["Keep the old release", "Switch a pointer", "Check, then roll back"] }
+  - { head: "Test", points: ["One function", "Parts together", "Stand, then floor"] }
+  - { head: "Release", points: ["Commit, then tag", "Note what changed", "Check on the robot"] }
+  - { head: "Recover", points: ["Keep the old release", "Switch a pointer", "Roll back"] }
 glossary:
   - { term: "Unit test", def: "A small automatic check that one piece of code gives the expected result for a chosen input." }
   - { term: "Integration test", def: "An automatic check that several parts of a system work correctly together." }
@@ -34,19 +34,20 @@ links:
   - { title: "ROS 2 documentation source: integration tests with launch_testing", url: "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Developer-Tools/Debugging/Testing/Integration.rst", note: "Starting nodes inside a test and checking what they do." }
   - { title: "Git: git-tag", url: "https://git-scm.com/docs/git-tag", note: "Giving a commit a lasting name." }
   - { title: "Python: os.replace", url: "https://docs.python.org/3/library/os.html#os.replace", note: "Replacing a file in one step, used by the second program." }
+style: 2
 ---
 
-It is ten minutes before you show your robot to someone. You change one small thing, copy the program across and press start. It does not start. You change it back from memory. Now it starts, and drives into the table leg.
+Ten minutes before showing your robot to someone, you change one small thing, copy it across and press start. Nothing. You change it back from memory. Now it starts, and drives into the table leg.
 
-Two habits would have saved you: trying the change somewhere it cannot hurt, and keeping the last version that worked. Play with both before reading about them.
+A cook tastes the sauce before it goes to the table, and does not throw away yesterday's recipe while trying a new one. Play with both habits here.
 
 <Lab id="fw-deploy" title="Try it first: ship an update" note="A pretend robot and three prepared changes. Nothing here runs on real hardware." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A test on the robot is slow. You need a charged battery, clear floor and your full attention, and a mistake can break something. A test on your computer takes a second and breaks nothing. So the aim is to find as many mistakes as possible before the robot moves.
+A test on the robot needs a charged battery, clear floor and your full attention, and a mistake can break something. A test on your computer takes a second and breaks nothing.
 
-That is hard if the deciding is tangled up with the sensors and motors. The wall robot's rule, "stop at 30 cm or less", does not need a sensor. It needs a number. Put it in a function that takes a distance and returns a speed, and you can give it any number you like.
+To make that possible, keep the deciding apart from the hardware. "Stop at 30 cm or less" does not need a sensor. It needs a number.
 
 <Walk n={1} src="testing-deployment/core" caption="Separate the deciding from the hardware." steps={[
   { say: 'Readings arrive from outside.', alt: 'Three boxes with the readings box lit.' },
@@ -56,19 +57,7 @@ That is hard if the deciding is tangled up with the sensors and motors. The wall
 
 <Term name="Unit test">A small automatic check that one piece of code gives the expected result for a chosen input.</Term>
 
-"Automatic" matters. A check you do by looking at printed numbers gets skipped on a busy day. A test says pass or fail by itself. Python's standard library includes `unittest` for this.
-
-<Run file="testing-deployment/01_test.py" title="Three tests, then a mistake" />
-
-The program first uses the correct function. In the `class` block, each function whose name starts with `test_` is one test, and `self.assertEqual(a, b)` fails that test if the two values differ. A class is a way of grouping functions; here you only need to copy the shape. The lines in `run` collect the tests, run them quietly and print the count.
-
-The mistake, `<` for `<=`, changes nothing at 80 cm or 10 cm. Only the test at exactly 30 sees it. Mistakes gather at edges, so test **on** the limit, and also try the inputs that should never happen: a negative distance, or no reading at all.
-
-Tests stay useful after the day you write them. Run them all after every change, and they tell you when new work has broken old behaviour. When you find a fault on the robot, first write a test that fails because of it, then fix it.
-
-What should a good test look like? It checks one thing, so that its name tells you what broke. It chooses its own inputs, so that it gives the same answer every time: no real clock, no network and no random numbers unless you fix them. It runs fast, or people stop running it. Where the decision depends on time, pass the time in as a number, just as you pass the distance. Then a test can pretend that three seconds have passed without waiting for them.
-
-In a ROS 2 Python package, the documentation puts test files in the package's test folder (`ros2 pkg create` makes one called `test`, while the documentation's example calls it `tests`), names them `test_something.py` and runs them with a tool called `pytest`, where a plain function is enough. This was not run here:
+A test says pass or fail by itself. In Python, `assert` fails a test if what follows is not true. This was not run here:
 
 ```python
 from wall_bot.rule import choose_speed    # your package and file
@@ -77,15 +66,17 @@ def test_stops_exactly_at_the_mark():
     assert choose_speed(30) == 0
 ```
 
-`assert` fails the test if what follows is not true. From the root of the workspace, `colcon test` runs the tests and `colcon test-result --all` shows the results.
+<Run file="testing-deployment/01_test.py" title="Three tests, then a mistake" folded />
 
-<Predict q="Your three tests pass. The sensor on the real robot reports metres, not centimetres. Do the tests find that?">
+The mistake in that program, `<` in place of `<=`, changes nothing at 80 cm or 10 cm. Only the test at exactly 30 sees it. Mistakes gather at edges, so test **on** the limit, and try the impossible too: a negative distance, or no reading.
 
-**No.** They feed the function numbers you chose, in the units you assumed. A robot 2 m from the wall reports 2, the function reads 2 cm and the robot never moves. Only a test that includes the sensor's side can see it.
+Run your tests after every change. When you find a fault on the robot, first write a test that fails because of it, then fix it. In a ROS 2 Python package, `colcon test` runs the tests and `colcon test-result --all` shows the results.
+
+<Predict q="Your tests pass. The sensor on the real robot reports metres, not centimetres. Do the tests find that?">
+
+**No.** They feed in numbers you chose, in units you assumed. Only a test that includes the sensor's side can see it.
 
 </Predict>
-
-<Example k="1.1" title="Choosing test inputs" problem="A function limits a motor command to the range -100 to 100. Which inputs would you test?" steps={[{ do: 'An ordinary value', math: '40 gives 40' }, { do: 'Each limit exactly', math: '100 gives 100, -100 gives -100' }, { do: 'Just beyond each limit', math: '101 gives 100, -101 gives -100' }, { do: 'Something silly', why: 'Decide what a missing value or "not a number" should give, then test that.' }]} answer="An ordinary value, both edges, just past both edges and the impossible input: at least six." />
 
 <Turn id="testing-deployment:t1" />
 
@@ -93,40 +84,28 @@ def test_stops_exactly_at_the_mark():
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A unit test cannot tell you that two parts agree. One node may publish on a topic called `distance` while another listens to `range`. Each passes its own tests and together they do nothing.
+One program may send on a channel called `distance` while another listens to `range`. Each passes its own tests, and together they do nothing.
 
 <Term name="Integration test">An automatic check that several parts of a system work correctly together.</Term>
 
-ROS 2 has a tool named `launch_testing` for this. The test starts real nodes, much as a launch file starts several together, then checks what they do. Nodes in tests that run at the same time can hear each other, which makes results come and go at random, so the documentation shows how to give each test its own separate **domain**, a numbered group inside which nodes find one another.
-
-<Walk n={2} src="testing-deployment/ladder" caption="Climb from the bottom. Each step costs more and finds a different kind of fault. A simulator can sit beside the integration step." steps={[
+<Walk n={2} src="testing-deployment/ladder" caption="Climb from the bottom. Each step costs more and finds a different kind of fault." steps={[
   { say: 'Many quick unit tests form the base.', alt: 'A pyramid of four bars with the widest, unit tests, lit.' },
   { say: 'Fewer integration tests join parts together.', alt: 'The integration bar is lit.' },
-  { say: 'With the wheels off the ground, real motors turn but the robot cannot go anywhere.', alt: 'The stand bar is lit.' },
+  { say: 'On a stand, real motors turn but the robot cannot go anywhere.', alt: 'The stand bar is lit.' },
   { say: 'Last, the floor, at low speed.', alt: 'The top bar, on the floor, is lit.' },
 ]} />
 
-Real robots also give you a cheap source of test inputs. Record what the sensors reported during a run, including the run that went wrong, and feed those numbers to your decision function on the laptop. The fault then happens again on demand. A recording only replays what the robot saw, though: it cannot show what the robot would have seen if it had moved differently. A simulator can, but it is only as good as its model of the sensors, floor and motors.
+<Figure n={3} src="testing-deployment/stand" alt="A robot resting on a block so that its wheels hang clear of the table, with a power switch within reach." caption="On a stand: real hardware, going nowhere." />
 
-Some tests you can run automatically whenever anyone shares a commit, on a server that builds the software and runs the tests. This is often called **continuous integration**. It stops the sentence "it worked on my computer" from being the last word.
+On the **stand**, look for what no computer test knows: a motor wired backwards, a sensor in other units. Keep hands, hair and cables clear of the wheels, and keep a way to cut motor power within reach. On the **floor**, start slowly in an open space.
 
-On the **stand**, look for what no computer test knows: a motor wired backwards, a sensor that reads in other units, a device with a different name. Keep hands, hair and cables clear of the wheels, and keep a way to cut motor power within reach. On the **floor**, start slowly in an open space. This bench advice has not been checked against a written standard.
+A second trap is the gap between your laptop and the robot. A program can work on the laptop only because a settings file happens to be there.
 
-The gap between your laptop and the robot catches many people. The program works on the laptop because a settings file, a library or an environment variable happens to be there.
+<Figure n={4} src="testing-deployment/gap" alt="The laptop holds the program, a settings file and a library. The robot holds the program and the library but no settings file." caption="What you forgot to send is not missed on the computer that has it." />
 
-<Figure n={3} src="testing-deployment/gap" alt="The laptop holds the program, a settings file and a library. The robot holds the program and the library but no settings file." caption="What you forgot to send does not show up on the computer that already has it." />
+<Run file="testing-deployment/03_ship.py" title="The lab's three changes" folded />
 
-A container image, from the Containers lesson, narrows the gap: build one image, test that image and send the same image to the robot. Settings and devices that live outside the image can still differ.
-
-<Run file="testing-deployment/03_ship.py" title="The lab's three changes" />
-
-<Predict q="All your tests pass on the laptop and on the stand. You change one number in a settings file on the robot itself. Has this version been tested?">
-
-**No.** What runs is the program together with its settings. Changing a setting makes a new combination that no test has seen. Keep settings files under Git with the code, and treat a change to them like a change to the code.
-
-</Predict>
-
-<Example k="2.1" title="Where would it be caught?" problem="Name the lowest step likely to catch each fault: a wrong sign in the steering sum; two nodes using different topic names; a motor plugged in reversed." steps={[{ do: 'Wrong sign in a sum', math: 'unit test', why: 'It is inside one function.' }, { do: 'Topic names', math: 'integration test', why: 'It only shows when the parts meet.' }, { do: 'Reversed plug', math: 'on the stand', why: 'No software on your laptop can see a plug.' }]} answer="Unit test, integration test, stand." />
+A **container image**, a sealed package of a program and what it needs, narrows the gap: test one image and send that same image to the robot. Settings and devices outside it can still differ.
 
 <Turn id="testing-deployment:t2" />
 
@@ -136,54 +115,43 @@ A container image, from the Containers lesson, narrows the gap: build one image,
 
 <Term name="Deployment">Putting a version of the software onto the machine where it will be used, and starting it.</Term>
 
-Before you deploy, you need to know exactly what you are sending. Commit your work with Git, then give that commit a name that will not move, called a **tag**. These commands were not run here:
+Know exactly what you are sending. Commit your work with Git, the tool that keeps your code's history, and give that commit a fixed name, called a **tag** (not run here).
 
 ```bash
 git tag -a v1.1.0 -m "stop rule reads the settings file"
 docker build -t wall:1.1.0 .
 ```
 
-The first command writes the tag. The second names the container image with the same number, so that you can say which code is inside. A robot that can report its version saves a great deal of guessing.
-
-A version number is only useful if it is true. Build from a commit with nothing uncommitted, so that the tag really describes the files in the image. Write a short note with each release saying what changed and what you checked. When something odd happens next week, that note is where the search begins.
-
-Now the habit from the opening story: **do not overwrite the working version**. Put the new one beside it and change only which one is started.
+The second command builds a container image with the same number. Now **do not overwrite the working version**. Put the new one beside it.
 
 <Term name="Rollback">Returning to the previous software version.</Term>
 
-<Walk n={4} src="testing-deployment/switch" caption="Two releases side by side and a pointer that says which is current." steps={[
+<Walk n={5} src="testing-deployment/switch" caption="Two releases, and a pointer saying which is current." steps={[
   { say: 'One release, and a pointer to it.', alt: 'The pointer leads to release 1.0.0.' },
   { say: 'The new release arrives beside the old one.', alt: 'Two releases, the pointer still on 1.0.0.' },
   { say: 'The pointer moves.', alt: 'The pointer leads to 1.1.0.' },
   { say: 'Rolling back moves only the pointer.', alt: 'The pointer leads to 1.0.0 again.' },
 ]} />
 
-<Run file="testing-deployment/02_switch.py" title="Deploy and roll back with a pointer" />
+<Run file="testing-deployment/02_switch.py" title="Deploy and roll back with a pointer" folded />
 
-The program works in a temporary folder that is deleted at the end. It writes the new pointer to a second file and then uses `os.replace`. Python's documentation says that on success the renaming is atomic on systems that follow the POSIX standard, such as Linux: the file is the old one or the new one, never half of each. The running program still needs restarting to pick up the change.
+The running program still needs restarting. And a rollback restores only what you kept: if the new version rewrote a saved map, keep a copy of the old one too.
 
-With containers, the images are the releases, and rolling back means starting the image with the earlier version number. A rollback restores only what was kept. If the new version rewrote a saved map or a settings file in a new format, the old program may not be able to read it, so keep a copy of the data too.
+<Figure n={6} src="testing-deployment/pipeline" alt="Commit, tag, build, deploy and check in a row, with an arrow from check back for going to an earlier release." caption="Every release ends with a check on the robot." />
 
-<Figure n={5} src="testing-deployment/pipeline" alt="Commit, tag, build, deploy and check in a row, with an arrow from check back towards deploy for going back." caption="Every release ends with a check on the robot." />
-
-With more than one robot, update one first and watch it before touching the rest. If it goes wrong you have one robot to repair, and the others still show how the old version behaves.
-
-Decide the check before you deploy. Does the program start and stay running? Is the distance reading arriving? Does it report the version you sent? On the stand, do the wheels stop when you hold a board 30 cm in front of the sensor, with your hands clear of the wheels? Deploy when you have time to watch and to go back, not ten minutes before a demonstration. And be ready to lose the connection: if the only way to repair a robot is over the network that your new version configures, a mistake there can lock you out.
-
-<Predict q="The new version starts, then crashes after an hour. Your check after deployment passed. What would have helped?">
-
-A check that goes on running, and a kept old release. A short check finds only faults that show quickly. Logs, a much longer run on the stand and an easy rollback cover the rest.
-
-</Predict>
-
-<Example k="3.1" title="Planning an update" problem="Robot software 2.3.0 works. You are about to send 2.4.0, which changes how the speed is chosen. List the plan." steps={[{ do: 'Prepare', math: 'tests pass, commit, tag v2.4.0' }, { do: 'Keep the way back', math: '2.3.0 stays on the robot' }, { do: 'Say what success means', why: 'It starts, reports 2.4.0 and, on the stand, its wheels stop when a board is 30 cm from the sensor.' }, { do: 'Say what you do if not', math: 'switch back to 2.3.0 and restart' }]} answer="A tagged release, the old one kept, a written check and a written way back." />
+Decide the check before you deploy. Does it start and stay running? Does it report the new version? On the stand, do the wheels stop when you hold a board 30 cm from the sensor, with your hands clear? Deploy when you have time to watch and go back, not before a demonstration. If your only way in is over the network that the new version sets up, a mistake can lock you out.
 
 <Turn id="testing-deployment:t3" />
 
 </Part>
 
-<Meet interview="“How would you roll out new software to a robot safely?” Say: tests on a computer, then on a stand; a tagged build; install beside the old version; check on the robot; roll back if the check fails." job="Before updating a robot, write down which version is on it now and confirm you can still start that version. Put it on a stand for the first run of anything new. These habits have not been checked against a written standard.">
+<TryIt online={[
+  { href: '#lab-fw-deploy', label: 'The lab above', what: 'break the robot on purpose, then rescue it with a rollback.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/testing-deployment', label: 'The three Python programs', what: 'in 01_test.py add a test for a distance of 31 and predict whether it catches the mistake.' },
+]}>
 
-Testing and going back are what let you change a robot often without fear of it. Start small: one function, one test, one tag.
+On your computer, move one decision from a program of yours into a function and give it three tests, one exactly on the limit. Then change `<=` to `<` and see that a test fails.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How would you roll out new software to a robot safely?” Tests on a computer, then on a stand; a tagged build; install beside the old version; check on the robot; roll back if the check fails." job="Before updating a robot, write down which version is on it and confirm you can still start that version. Put it on a stand for the first run of anything new." />

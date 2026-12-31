@@ -111,3 +111,29 @@ for i, (stored, answer, note) in enumerate([
     f.text(490, 148, answer)
     f.text(320, 188, note, "dim")
     f.save(f"{L}/listen-{i}")
+
+
+def robot(f, x, floor=170):
+    """The course's two-wheeled robot seen from the side, facing right. x is its left edge."""
+    f.rect(x, floor - 66, 120, 46, "soft")
+    f.circle(x + 26, floor - 16, 16); f.circle(x + 94, floor - 16, 16)
+    f.circle(x + 26, floor - 16, 3, "fill-ink"); f.circle(x + 94, floor - 16, 3, "fill-ink")
+    f.circle(x + 120, floor - 52, 7, "fill-accent")
+
+# Three frames on a real robot, and the cup it sees.
+def axes(f, x, y, name, dy=24):
+    f.arrow(x, y, x + 34, y, "accent", 6); f.arrow(x, y, x, y - 34, "second", 6)
+    f.text(x, y + dy, name)
+
+f = Fig(640, 240)
+f.line(30, 190, 610, 190, "axis")
+robot(f, 220, 190)
+f.rect(300, 96, 30, 28, "box", 4); f.line(315, 124, 315, 130, "line")
+axes(f, 80, 186, "odom", 30)
+axes(f, 270, 150, "base_link", 62)
+axes(f, 315, 94, "camera", -44)
+f.path([(520, 100), (524, 130), (548, 130), (552, 100), (520, 100)], "line"); f.circle(558, 112, 8, "line")
+f.text(536, 154, "cup", "dim")
+f.line(332, 108, 516, 114, "line dash")
+f.text(80, 232, "where it started", "dim")
+f.save("ros2-transforms/robot")

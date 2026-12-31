@@ -1,0 +1,24 @@
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="30.0" y1="190.0" x2="610.0" y2="190.0"/>
+<rect class="soft" x="240" y="124" width="120" height="46" rx="8"/>
+<circle class="box" cx="266.0" cy="174.0" r="16"/>
+<circle class="box" cx="334.0" cy="174.0" r="16"/>
+<circle class="fill-ink" cx="266.0" cy="174.0" r="3"/>
+<circle class="fill-ink" cx="334.0" cy="174.0" r="3"/>
+<circle class="fill-accent" cx="360.0" cy="138.0" r="7"/>
+<rect class="box" x="264" y="130" width="72" height="34" rx="8"/>
+<text x="300.0" y="151.0" text-anchor="middle">computer</text>
+<line class="line dash" x1="360.0" y1="138.0" x2="505.0" y2="84.0"/>
+<rect class="soft" x="425" y="32" width="160" height="50" rx="8"/>
+<text x="505.0" y="57.0" text-anchor="middle">node: distance</text>
+<text class="dim" x="505.0" y="74.0" text-anchor="middle">reads this sensor</text>
+<line class="line dash" x1="300.0" y1="130.0" x2="300.0" y2="80.0"/>
+<rect class="soft" x="220" y="28" width="160" height="50" rx="8"/>
+<text x="300.0" y="53.0" text-anchor="middle">node: driver</text>
+<text class="dim" x="300.0" y="70.0" text-anchor="middle">decides the speed</text>
+<line class="line dash" x1="266.0" y1="174.0" x2="110.0" y2="144.0"/>
+<rect class="soft" x="30" y="92" width="160" height="50" rx="8"/>
+<text x="110.0" y="117.0" text-anchor="middle">node: motors</text>
+<text class="dim" x="110.0" y="134.0" text-anchor="middle">turns these wheels</text>
+<text class="dim" x="320.0" y="225.0" text-anchor="middle">one robot, three jobs, three small programs</text>
+</svg>

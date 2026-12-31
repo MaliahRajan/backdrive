@@ -2,11 +2,11 @@
 full: true
 title: "Real-time"
 em: "loops"
-summary: "Late is as bad as wrong. Make one job miss its deadline although the processor is half idle, then fix it."
-minutes: 35
+summary: "An answer that comes too late is wrong. Make one job miss its deadline while the processor is half idle, then fix it."
+minutes: 11
 parts:
-  - { title: "When late means wrong", goal: "Give a job a deadline and say how serious a miss is." }
-  - { title: "Measure the worst case", goal: "Judge a loop by its longest trip, and name what makes a trip long." }
+  - { title: "When late is wrong", goal: "Give a job a deadline and say what a miss costs." }
+  - { title: "Time the worst trip", goal: "Judge a loop by its longest trip, not its average." }
   - { title: "Several jobs, one processor", goal: "Work out how busy a processor is, and say why an urgent job may need to interrupt." }
 remember:
   - "A real-time job is only right if it is also on time."
@@ -14,9 +14,9 @@ remember:
   - "A processor with spare time can still miss deadlines if a long job cannot be interrupted."
   - "Asking for more than 100% of a processor means something will be late."
 recap:
-  - { head: "Deadlines", points: ["Hard: a miss is a failure", "Soft: a late result is worth less", "Decide which before you build"] }
+  - { head: "Deadlines", points: ["Hard: a miss is a failure", "Soft: a late result is worth less", "Ask what happens if it is late"] }
   - { head: "Measuring", points: ["Time every trip", "Keep the longest and count the misses", "Jitter is the variation"] }
-  - { head: "Sharing", points: ["Load = sum of work ÷ period", "Run to the end: long jobs block", "Pre-emption lets urgent jobs cut in"] }
+  - { head: "Sharing", points: ["Load = work ÷ period, added up", "Run to the end: long jobs block", "Pre-emption lets urgent jobs cut in"] }
 glossary:
   - { term: "Real-time system", def: "A system whose result is only correct if it also arrives in time." }
   - { term: "Deadline", def: "The time by which something must have happened." }
@@ -32,29 +32,26 @@ links:
   - { title: "Linux kernel documentation: real-time theory of operation", url: "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/core-api/real-time/theory.rst", note: "How real-time priorities let an urgent task take the processor at once, in the file's own words." }
   - { title: "Python: the time module", url: "https://docs.python.org/3/library/time.html", note: "See sleep, which may last longer than asked, and monotonic, a clock that cannot go backwards." }
   - { title: "Python: the garbage collector", url: "https://docs.python.org/3/library/gc.html", note: "A background job inside Python that you can tune or switch off." }
+style: 2
 ---
 
-A robot's motor job has to run every 10 milliseconds (ms, thousandths of a second). It needs only 2 ms. Two other jobs share the same processor: reading a sensor and writing a log. Added together they use little more than half of the processor's time. And still, now and then, the motor job runs late and the wheel twitches.
+A bus that leaves at 8:00 is no use to someone who arrives at 8:01. Nothing is wrong with the bus.
 
-How can a processor that is often idle be too slow? Find out before reading on.
+Robots are full of buses like that. A motor job falls due every 10 milliseconds (ms, thousandths of a second) and needs only 2 ms. It shares one **processor**, the part of a computer that carries out instructions, with a sensor job and a log job. Together they use little more than half of its time. Yet now and then the motor job runs late and the wheel twitches. Can you make it happen?
 
 <Lab id="fw-schedule" title="Try it first: share one processor" note="A model in whole milliseconds, calculated in your browser. A real processor also spends a little time switching between jobs." />
 
-If you made a job miss, you have already met the subject of this lesson. A **processor** is the part of a computer that carries out instructions, and here it can do one thing at a time. What matters is not only how much work there is, but **when** each piece of it gets done.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-Most programs you have written are judged by their answer. A program that adds up a list is right if the total is right, whether it takes a second or a minute. A robot's balancing job is different. A correct motor command that arrives after the robot has started to fall is useless.
+For a balancing robot, a perfect motor command that arrives after it has started to fall is useless.
 
 <Term name="Real-time system">A system whose result is only correct if it also arrives in time.</Term>
 
-"Real-time" does not mean fast. A system that must water a plant within an hour of the soil drying is real-time, with a very relaxed limit. A fast computer that usually answers in a microsecond but sometimes pauses for half a second is a poor one.
-
-The limit has a name.
+"Real-time" does not mean fast. Watering a plant within an hour of the soil drying is real-time, with a very relaxed limit. A fast computer that sometimes freezes for half a second is a poor real-time system.
 
 <Term name="Deadline">The time by which something must have happened.</Term>
 
-In a repeating loop, the usual deadline for one trip is the moment the next trip falls due. The time between two of those moments is the **period**. Step through one period with work of different lengths.
+In a repeating loop, the time from one trip falling due to the next is the **period**, and the usual deadline is the moment the next trip is due.
 
 <Walk n={1} src="realtime-loops/tick" caption="One trip of a loop with a 10 ms period. The dashed line is its deadline." steps={[
   { say: 'The trip falls due. The clock starts.', alt: 'A time line from 0 to 15 milliseconds with a dashed deadline at 10.' },
@@ -63,23 +60,9 @@ In a repeating loop, the usual deadline for one trip is the moment the next trip
   { say: '13 ms does not fit. The motors are still obeying the old command.', alt: 'A bar 13 milliseconds long that crosses the deadline line.' },
 ]} />
 
-Not every miss is equally bad, and engineers sort deadlines by what a miss costs.
+Some misses cost more than others. With a **soft** deadline a late result still has some use: a battery display that updates half a second late annoys nobody. With a **hard** deadline a late result is a failure: if the job that cuts power at a joint's end stop runs late, the joint hits the stop. For each job ask, **what happens if this is late?**
 
-A **soft** deadline is one where a late result still has some use. A screen that updates the robot's battery level half a second late annoys nobody. A camera that drops an occasional picture gives slightly worse tracking.
-
-A **hard** deadline is one where a late result is a failure. If the job that cuts power when a joint reaches its end stop runs late, the joint hits the stop. No later, better answer undoes that.
-
-<Figure n={2} src="realtime-loops/value" alt="Two graphs of the value of a result against time. For a soft deadline the value slopes down after the deadline; for a hard one it drops at once to nothing." caption="What a late answer is worth. The shapes are sketches, not measurements." />
-
-The same job can be hard on one robot and soft on another. A wheel speed correction that is late on a slow indoor robot gives a slightly uneven motion. On a balancing robot it may mean a fall. So the question to ask of each job is: **what happens if this is late?** Ask it before choosing a computer or writing code.
-
-<Predict q="A robot plays a beep when a person presses its button. The beep sometimes comes 50 ms late. Another job stops the motors when a bumper is hit, and it is also sometimes 50 ms late. Which deadline is hard?">
-
-**The bumper.** A late beep is barely noticed. In 50 ms a robot moving at 1 metre per second covers 5 cm, pushing on into whatever it hit. The delay is the same; the cost is not.
-
-</Predict>
-
-<Example k="1.1" title="A deadline from a distance" problem="A robot moves at 40 cm per second. After its sensor sees an edge, it must not travel more than 2 cm before the motors are told to stop. What is the deadline for reading and deciding together?" steps={[{ do: 'Time is distance over speed', math: '2 ÷ 40 = 0.05 s' }, { do: 'Change to milliseconds', math: '50 ms' }, { do: 'Leave room for the rest', why: 'The motors and the wheels need time to stop as well, and they are not part of this sum.' }]} answer="At most 50 ms, and less once stopping itself is counted." />
+<Figure n={2} src="realtime-loops/edge" alt="A robot on a table drives towards the edge at 40 centimetres per second. Its edge sensor must give warning within the last 2 centimetres." caption="A deadline can come straight from a distance." />
 
 <Turn id="realtime-loops:t1" />
 
@@ -87,65 +70,34 @@ The same job can be hard on one robot and soft on another. A wheel speed correct
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-To know whether a loop keeps its deadlines, you time it. Read a clock at the start of each trip and at the end, and keep the difference. In Python, `time.monotonic()` is a clock that cannot go backwards, which makes it safe for measuring intervals. A time-of-day clock can be corrected while you are measuring.
+To know whether a loop keeps its deadlines, time every trip. Read a clock at the start and at the end and keep the difference. Here are 200 trips from a made-up log, shaped like a real one.
 
-```python
-import time
-
-longest = 0.0
-for trip in range(1000):
-    start = time.monotonic()
-    time.sleep(0.01)                 # stands for the real work
-    longest = max(longest, time.monotonic() - start)
-print(f"longest trip: {longest * 1000:.1f} ms")
-```
-
-Save it as a `.py` file and run it with Python. It takes about ten seconds. Your number will differ from run to run and from computer to computer, so no output is printed here. `time.sleep(0.01)` asks to pause for 10 ms, and Python's documentation warns that the pause may be longer than requested by an arbitrary amount, because of other activity in the system.
-
-That is why one average is not enough. Here are 200 trips from a made-up log, shaped like a real one.
-
-<Run file="realtime-loops/01_jitter.py" title="The average hides the late trips" />
-
-The average, 4.7 ms, looks comfortable beside a deadline of 10 ms. Yet four trips were late. Now look at them in order.
-
-<Walk n={3} src="realtime-loops/trace" caption="The same numbers as the program, drawn trip by trip." steps={[
+<Walk n={3} src="realtime-loops/trace" caption="Work time, trip by trip." steps={[
   { say: 'Forty ordinary trips. Everything fits.', alt: 'Work time for 40 trips, all between 4 and 5 milliseconds.' },
   { say: 'One trip writes a log file and takes far longer.', alt: 'A sharp spike past the dashed line at 10 milliseconds.' },
   { say: 'It happens again every fifty trips.', alt: 'Four spikes across 200 trips.' },
   { say: 'The average is well below the deadline and hides all four.', alt: 'A second line marks the average at about 5 milliseconds.' },
 ]} />
 
-A robot feels each trip, not the average of them. For a deadline, the number that matters is the **longest** time, called the **worst case**, together with how often the limit is passed.
+The average is 4.7 ms, which looks comfortable beside 10 ms. The longest is 13.9 ms, and four trips were late. The number that matters is the longest one, called the **worst case**.
+
+<Run file="realtime-loops/01_jitter.py" title="The average hides the late trips" folded />
 
 The variation itself also has a name.
 
 <Term name="Jitter">The variation in when something that should happen at regular times really happens.</Term>
 
-A loop that is always 8 ms late to start is easier to live with than one that is sometimes on time and sometimes 8 ms late, because a steady delay can be allowed for. A controller that works out speed as distance moved divided by "10 ms" gets it wrong on every trip that was not really 10 ms long.
+A steady delay can be allowed for. A delay that comes and goes is harder. Printing, writing a log and waiting for a device are common causes. Keep them out of the urgent loop.
 
-What makes a trip long? Usually something that does not happen every time.
-
-| Cause | Why it is uneven | What helps |
-| --- | --- | --- |
-| Writing a log or printing | The text goes out in bursts | Keep it out of the urgent loop |
-| Other programs | The operating system gives them a turn | Give the urgent job priority |
-| Python's garbage collector | It now and then searches for unused objects | Measure; it can be tuned |
-| Asking for new memory | Some requests take much longer | Make storage before the loop |
-| Waiting for a device or network | The other end answers when it likes | Set a time limit, or read in another job |
-
-An **operating system** is the program, such as Linux, that shares the computer between all the other programs. The C++ for robot code lesson showed the memory habit, and how to start each trip on a fixed beat with deadlines, so that small delays do not add up.
-
-Measuring cannot prove that a deadline will always be met. It shows the worst trip **so far**. Run the test for longer, with every other job switched on, and a worse one may appear. For a hard deadline, engineers therefore also reason about what could possibly happen, and add a separate protection that does not depend on the loop being on time.
+Measuring shows only the worst trip **so far**. For a hard deadline, add a protection that does not depend on the loop.
 
 <Predict q="You time 100 trips and the longest is 6 ms. The loop writes its log once every 500 trips. Is 6 ms the worst case?">
 
-**You do not know.** Your test never included the log write. A test must last long enough to meet every occasional job several times, and even then it only reports what happened.
+**You do not know.** Your test never included the log write. A test must be long enough to meet every occasional job several times.
 
 </Predict>
 
-<Example k="2.1" title="Reading a timing report" problem="A loop must run every 20 ms. Over an hour the average trip took 9 ms, the longest 31 ms, and 12 trips of 180 000 were late. What do you conclude?" steps={[{ do: 'Average', why: 'Fine, but it says nothing about deadlines.' }, { do: 'Longest', math: '31 ms > 20 ms', why: 'At least one trip overran the period.' }, { do: 'Share late', math: '12 ÷ 180 000 = 0.0067%' }, { do: 'Judge', why: 'For a soft deadline this may be acceptable. For a hard one it is a fault to find.' }]} answer="The loop usually keeps up but not always. Whether that passes depends on what a miss costs." />
-
-This loop should flip pin 8 every 10 ms. Add printing and watch what happens to the timing.
+This loop should flip a pin every 10 ms. Add printing.
 
 <Lab id="uno-loop" title="Virtual Uno: make a loop late" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
 
@@ -155,63 +107,48 @@ This loop should flip pin 8 every 10 ms. Add printing and watch what happens to 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Back to the three jobs in the lab. Each falls due again and again, at its own period, and needs some milliseconds of work each time.
+How busy is a processor? In words: for each job, divide the work by the period, then add up. For 2 ms every 10, 3 ms every 20 and 20 ms every 100:
 
-How busy is the processor? For each job, divide the work by the period, then add. With 2 ms every 10 ms, 3 ms every 20 ms and 20 ms every 100 ms:
-
-2 ÷ 10 + 3 ÷ 20 + 20 ÷ 100 = 0.20 + 0.15 + 0.20 = 0.55
+2 ÷ 10 + 3 ÷ 20 + 20 ÷ 100 = 0.55
 
 <Term name="Utilisation">The share of a processor's time that its jobs ask for.</Term>
 
-This set asks for 55%. Above 100% there is simply not enough time, and something must be late. Below 100% there is enough time in total, which is not the same as enough time at the right moment.
+Above 100% there is not enough time, so something must be late. Below 100% there is enough time in total, which is not the same as enough time at the right moment. Suppose each job, once started, runs to the end.
 
-Suppose each job, once started, runs to the end, and when the processor is free it picks the most urgent job that is waiting. Step through what happens.
-
-<Walk n={4} src="realtime-loops/block" caption="Each job runs to the end. The log job is long, and the motor job falls due in the middle of it." steps={[
+<Walk n={4} src="realtime-loops/block" caption="The long log job is running when the motor job falls due again." steps={[
   { say: 'All three fall due at 0 ms. Motor goes first, then sensor, then log starts.', alt: 'A chart with motor, sensor and log rows up to 5 milliseconds.' },
-  { say: 'At 10 ms the motor job falls due again. The processor is busy with the log, so it waits.', alt: 'The log row is filled up to 10 milliseconds.' },
-  { say: 'The log job ends at 25 ms. The motor job that fell due at 10 ms has missed its 20 ms deadline; it will finish 7 ms late.', alt: 'The log row is filled up to 25 milliseconds and the motor row is empty since 2 milliseconds.' },
-  { say: 'It runs late, followed by the motor job that fell due at 20 ms.', alt: 'Motor blocks appear after 25 milliseconds.' },
+  { say: 'At 10 ms the motor job is due again. The processor is busy with the log, so it waits.', alt: 'The log row is filled up to 10 milliseconds.' },
+  { say: 'The log ends at 25 ms. The motor job from 10 ms has missed its 20 ms deadline.', alt: 'The log row is filled up to 25 milliseconds and the motor row is empty since 2 milliseconds.' },
+  { say: 'It runs late, followed by the one that fell due at 20 ms.', alt: 'Motor blocks appear after 25 milliseconds.' },
 ]} />
 
-The processor was never overloaded. A long, unimportant job simply sat in front of a short, urgent one. This is **blocking**, which you met in Sense, think, act.
-
-One cure is to chop the log job into small pieces and do one piece per trip. It works, and it is common on small computers, but you must do the chopping by hand and keep it small as the program grows.
-
-The other cure is to let an urgent job interrupt.
+A long, unimportant job sat in front of a short, urgent one. This is called **blocking**. One cure is to chop the long job into small pieces and do one piece per trip. The other is to let the urgent job cut in.
 
 <Term name="Pre-emption">Pausing one job part of the way through so that a more urgent one can run.</Term>
 
-<Walk n={5} src="realtime-loops/preempt" caption="The same three jobs when urgent ones can interrupt." steps={[
+<Walk n={5} src="realtime-loops/preempt" caption="The same jobs when urgent ones can interrupt." steps={[
   { say: 'The start is the same.', alt: 'Motor, then sensor, then log, up to 5 milliseconds.' },
-  { say: 'At 10 ms the log job is paused, the motor job runs, and the log carries on.', alt: 'A motor block at 10 milliseconds splits the log bar.' },
-  { say: 'Every motor job starts on time. The log still finishes long before its own deadline.', alt: 'Regular motor blocks every 10 milliseconds with the log in the gaps.' },
+  { say: 'At 10 ms the log is paused, the motor job runs, and the log carries on.', alt: 'A motor block at 10 milliseconds splits the log bar.' },
+  { say: 'Every motor job starts on time, and the log still finishes early.', alt: 'Regular motor blocks every 10 milliseconds with the log in the gaps.' },
 ]} />
 
-<Run file="realtime-loops/02_schedule.py" title="Both rules, three sets of work" />
+Each job needs a **priority**, a rank saying which goes first. A simple, common choice is that the shortest period ranks highest. Priorities do not create time.
 
-Each job has been given a **priority**, a rank that says which goes first. A simple and widely used choice is the one here: the shorter a job's period, the higher its priority.
+<Run file="realtime-loops/02_schedule.py" title="Both rules, three sets of work" folded />
 
-Look at the last row of the output. It asks for 110%. With interrupting, the motor and sensor jobs never miss and the log job pays. Without it, the two urgent jobs miss too. Priorities do not create time. They choose who goes short.
-
-On a desktop or robot computer, the operating system does the pausing. Ordinary Linux shares time fairly between programs and does not promise that a newly woken one runs at once. It also offers real-time policies, under which a task that becomes ready takes the processor immediately from anything of lower priority, and such tasks cannot take it back until it gives the processor up. A task like that which never pauses can starve everything else, including the terminal you would use to stop it, so do not try these settings without reading about them first. A small chip with no operating system uses a different tool, **interrupts**, which the course comes to in two lessons.
-
-Interrupting has a price. If the log job is half way through changing a value that the motor job reads, the motor job may see half old and half new data. The interrupts lesson shows exactly how that happens and how to prevent it.
-
-<Predict q="Two jobs: 6 ms every 10 ms, and 10 ms every 20 ms. Can any rule meet all deadlines?">
-
-**No.** 6 ÷ 10 + 10 ÷ 20 = 0.6 + 0.5 = 1.1. They ask for 110% of the processor. Make the work shorter, the periods longer or use a second processor.
-
-</Predict>
-
-<Example k="3.1" title="Room for one more?" problem="A processor runs 1 ms every 5 ms and 4 ms every 40 ms. You want to add a job of 10 ms every 50 ms that runs to the end once started. Check the load and the blocking." steps={[{ do: 'Add the shares', math: '1/5 + 4/40 + 10/50 = 0.2 + 0.1 + 0.2 = 0.5' }, { do: 'Find the longest job that can be in the way', math: '10 ms' }, { do: 'Compare with the tightest deadline', math: '10 ms > 5 ms', why: 'The 1 ms job can be kept waiting past its next due time.' }]} answer="Half the processor is free, but the 1 ms job will sometimes be late. Split the new job or allow pre-emption." />
+On a robot computer, the **operating system**, such as Linux, does the pausing. Ordinary Linux does not promise to be quick. Its real-time settings can, but misused they freeze the computer.
 
 <Turn id="realtime-loops:t3" />
 
 </Part>
 
-<Meet interview="“Is a real-time system a fast one?” Say no: it is one that meets its deadlines, so you care about the worst case. Give a hard and a soft example, and name blocking as a way to miss with a half-idle processor." job="Before trusting a loop that drives motors, record every trip time over a long run with all the other jobs on, and read the longest, not the average. Do first runs with the wheels off the table and with a way to cut motor power that does not depend on the program. This bench advice has not been checked against a written standard.">
+<TryIt online={[
+  { href: '#lab-fw-schedule', label: 'The first lab', what: 'give the log job 30 ms and find a way to meet every deadline.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/realtime-loops', label: 'The two Python programs', what: 'in 01_jitter.py make the slow trip happen every 10th time, and watch the average and the longest.' },
+]} need={['uno']}>
 
-Deadlines are easiest to keep on a computer that does nothing else. The next lesson puts your program on a microcontroller, where it is the only one running.
+On an Arduino, time your own loop: note `micros()`, the board's microsecond clock, at the start and end of `loop()`, keep the longest difference and print it once a second. This has not been tried on hardware. With motors attached, lift the wheels off the table and have a way to cut their power.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Is a real-time system a fast one?” Say no: it is one that meets its deadlines, so you care about the worst case. Give a hard and a soft example, and name blocking as a way to miss with a half-idle processor." job="Before trusting a loop that drives motors, record every trip time over a long run with all other jobs on, and read the longest. Do first runs with the wheels off the table and a way to cut motor power that does not depend on the program." />

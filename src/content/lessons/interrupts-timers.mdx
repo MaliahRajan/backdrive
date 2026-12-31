@@ -3,10 +3,10 @@ full: true
 title: "Interrupts"
 em: "and timers"
 summary: "Let hardware call your code the moment something happens. Count pulses that a busy loop loses, then break a number by reading it at the wrong moment."
-minutes: 45
+minutes: 11
 parts:
   - { title: "Looking, or being told", goal: "Choose between polling and an interrupt for an input." }
-  - { title: "Sharing data with a handler", goal: "Read a value that a handler changes, without getting half of it." }
+  - { title: "Sharing with a handler", goal: "Read a value that a handler changes, without getting half of it." }
   - { title: "Timers", goal: "Make something happen at a steady rate using timer hardware." }
 remember:
   - "Polling sees only what is there at the moment it looks."
@@ -16,7 +16,7 @@ remember:
 recap:
   - { head: "Interrupts", points: ["An edge pauses the program", "The handler runs, then the program carries on", "No delay() inside"] }
   - { head: "Sharing", points: ["volatile: read it afresh", "Copy with interrupts off", "Keep that section tiny"] }
-  - { head: "Timers", points: ["Tick = prescaler ÷ clock", "Period = (top + 1) × tick", "Set a flag, work in the loop"] }
+  - { head: "Timers", points: ["Prescaler slows the count", "Period = (top + 1) ticks", "Set a flag, work in the loop"] }
 glossary:
   - { term: "Interrupt", def: "A hardware signal that pauses the running program to run a short piece of code, after which the program carries on." }
   - { term: "Interrupt service routine", def: "The function that runs when an interrupt happens. Often shortened to ISR, or called a handler." }
@@ -34,38 +34,37 @@ links:
   - { title: "AVR-LibC source: util/atomic.h", url: "https://raw.githubusercontent.com/avrdudes/avr-libc/main/include/util/atomic.h", note: "The comments work through a two-byte value being read in halves." }
   - { title: "Raspberry Pi Pico SDK: time.h", url: "https://raw.githubusercontent.com/raspberrypi/pico-sdk/master/src/common/pico_time/include/pico/time.h", note: "Search for add_repeating_timer_ms to see what a negative delay means." }
   - { title: "Arduino AVR core: wiring.c", url: "https://raw.githubusercontent.com/arduino/ArduinoCore-avr/master/cores/arduino/wiring.c", note: "How millis is built from a timer, and how it reads its count safely." }
+style: 2
 ---
 
-A sensor on your robot's wheel switches from low to high many times each turn. Count the pulses and you know how far the wheel has gone. Your loop looks at the pin every 10 milliseconds (ms) and adds one when it sees a change from low to high. At walking pace the count is right. At full speed the program reports that the robot has stopped.
+You are waiting for a parcel. You could open the front door every ten minutes to look, or you could fit a doorbell. The courier who rings and leaves at once is only caught by the second plan.
 
-Make it happen before reading why.
+A robot's wheel sensor is that courier. It sends a **pulse**, a short switch from low to high and back, many times each turn. Count the pulses and you know how far the wheel has gone. Try counting them.
 
 <Lab id="fw-count" title="Try it first: count the pulses" note="An ideal signal and a simplified chip, calculated in your browser. A microsecond (µs) is a millionth of a second." />
 
-The wheel did not stop. The program looked at the wrong moments. This lesson gives the hardware the job of noticing.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-Looking at an input again and again from your own loop is called **polling**. It is simple, and for slow things such as a button held by a finger it is often enough. Its weakness is that the program sees only the moments at which it looks. A change that comes and goes between two looks leaves no trace.
+<Figure n={1} src="interrupts-timers/wheel" alt="A wheel with marks around it passes a sensor, which puts out a square wave with one pulse for each mark." caption="Marks on a turning wheel become pulses on a wire." />
 
-<Walk n={1} src="interrupts-timers/poll" caption="The same sampling, one look every 10 ms, against signals of different speeds. Dots are the looks." steps={[
-  { say: 'A square wave from the sensor, 20 pulses a second.', alt: 'A square wave with one pulse in 50 milliseconds.' },
+Looking at an input again and again from your own loop is called **polling**. It is simple, and fine for a button held by a finger. But a change that comes and goes between two looks leaves no trace.
+
+<Walk n={2} src="interrupts-timers/poll" caption="One look every 10 ms (thousandths of a second), against faster and faster signals. Dots are the looks." steps={[
+  { say: 'A wave from the sensor, 20 pulses a second.', alt: 'A square wave with one pulse in 50 milliseconds.' },
   { say: 'Five looks in 50 ms follow it well.', alt: 'Dots on both the low and high parts of the slow wave.' },
-  { say: 'With 90 pulses a second, several looks in a row find the pin high. The lows in between are never seen.', alt: 'A fast wave with one dot on a low part and then four in a row on high parts.' },
-  { say: 'With 100 a second, every look lands on a low part.', alt: 'A fast wave with all five dots at the low level.' },
+  { say: 'At 90 pulses a second, the looks mostly find it high and miss the lows in between.', alt: 'A fast wave with one dot on a low part and then four in a row on high parts.' },
+  { say: 'At 100 a second, every look lands on a low part. The wheel seems to have stopped.', alt: 'A fast wave with all five dots at the low level.' },
 ]} />
 
 The other way is to let the hardware watch the pin.
 
 <Term name="Interrupt">A hardware signal that pauses the running program to run a short piece of code, after which the program carries on.</Term>
 
-The short piece of code has its own name.
-
 <Term name="Interrupt service routine">The function that runs when an interrupt happens. Often shortened to ISR, or called a handler.</Term>
 
-A change from low to high is a **rising edge**, and from high to low a **falling edge**. On Arduino you ask for a handler to run on either, or on both. Only certain pins on some boards can do it, so check your board's reference.
+A change from low to high is a **rising edge**. You can ask for a handler to run on each one. Only certain pins on some boards can do this, so check your board's reference.
 
-<Figure n={2} src="interrupts-timers/pause" alt="The main loop runs in stretches. At each edge it pauses, a short handler runs, and the main loop resumes where it stopped." caption="The main loop is paused, not restarted." />
+<Figure n={3} src="interrupts-timers/pause" alt="The main loop runs in stretches. At each edge it pauses, a short handler runs, and the main loop resumes where it stopped." caption="The main loop is paused, not restarted." />
 
 ```cpp
 volatile unsigned int pulses = 0;
@@ -78,31 +77,16 @@ void setup() {
   pinMode(2, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(2), count_pulse, RISING);
 }
-
 void loop() { }
 ```
 
-This has not been run on a board for this lesson. A handler takes no values and returns none, and you never call it yourself. `INPUT_PULLUP` is the built-in pull-up from the GPIO lesson. `volatile` is explained in Part 2.
+Not run on a board. You never call the handler yourself. While it runs, other work waits, so keep it very short. Inside it `delay()` does not work and `millis()`, the millisecond clock, does not move.
 
-Arduino's reference asks for handlers that are as short and fast as possible. While one runs, others wait. Inside a handler `delay()` does not work and `millis()` does not advance, because both depend on interrupts themselves.
+A handler is not free. If edges arrive faster than it can finish, pulses are lost anyway. A button that bounces can fire it several times.
 
-<Run file="interrupts-timers/01_count.py" title="Polling against an interrupt" />
+<Run file="interrupts-timers/01_count.py" title="Polling against an interrupt" folded />
 
-In the last column each handler takes 1500 µs, but at 2000 pulses a second an edge arrives every 500 µs. In this model one edge can wait while the handler runs, and any more are lost. Real chips differ in the details, but no chip can keep up for long if edges arrive faster than the handler can finish.
-
-So which should you use? Ask how short the shortest event is, and how long your loop can take at its worst. If every change lasts much longer than the longest trip, polling is enough and is easier to follow, because everything happens in one place in a known order. If an event can begin and end within one trip, or if you need to know closely **when** it happened, use an interrupt. An emergency input is a case for care in both directions: react quickly in software, but let a hardware switch cut the power as well.
-
-A handler also has an awkward side. It can run between any two instructions of your program, so you cannot find its effect by reading `loop()` from top to bottom. Use few handlers, and give each one a single small job: add to a counter, store a time or set a flag.
-
-<Predict q="A handler runs for 20 µs and pulses arrive 5000 times a second. What share of the processor's time goes on the handler?">
-
-**A tenth.** 5000 × 20 µs = 100 000 µs, which is 0.1 s of every second. The rest of the program gets the other 90%, less a little for entering and leaving the handler.
-
-</Predict>
-
-Interrupts are not free, and not always right. A button's contacts bounce, so one press can fire several interrupts. A very fast sensor may need special counting hardware, as the Encoders lesson mentioned.
-
-<Example k="1.1" title="Edges from a wheel" problem="A wheel sensor gives 360 pulses per turn and the wheel turns 3 times a second. How long is there between pulses, and can a loop that looks every 2 ms count them?" steps={[{ do: 'Pulses per second', math: '360 × 3 = 1080' }, { do: 'Time between them', math: '1 ÷ 1080 = 0.93 ms' }, { do: 'Compare with the looks', math: '2 ms > 0.93 ms', why: 'More than one whole pulse fits between two looks.' }]} answer="0.93 ms apart. Polling every 2 ms must lose pulses, so use an interrupt or counting hardware." />
+Which should you use? If every change lasts longer than your loop's slowest trip, polling is enough. If an event can start and end within one trip, use an interrupt. For an emergency stop, react in software and also let a hardware switch cut the power.
 
 <Turn id="interrupts-timers:t1" />
 
@@ -110,63 +94,38 @@ Interrupts are not free, and not always right. A button's contacts bounce, so on
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The handler changes `pulses`, and `loop()` reads it. That sharing causes two surprises.
+The handler changes `pulses` and the loop reads it. That sharing brings two surprises.
 
-The first is about the compiler. It can see that nothing inside `loop()` changes the variable, so it may keep a copy in the processor and read that again and again. The word `volatile` in the declaration says that the value can change from outside this code, so it must be fetched from memory every time.
+First, the compiler, the program that turns your code into instructions, may keep a copy of the variable and reread the stale copy. The word `volatile` says the value can change from outside, so fetch it every time.
 
-The second is nastier, and `volatile` does not fix it. The classic Arduino Uno has an **8-bit** processor: it moves one byte, a group of 8 bits, at a time. A larger number takes several steps to read, and an interrupt can arrive between them.
+Second, and nastier: an Arduino Uno moves one **byte** at a time. A byte is a small store holding 0 to 255. A bigger number needs two bytes and two reads, and an interrupt can arrive between them. The number is 256 × high byte + low byte.
 
-<Walk n={3} src="interrupts-timers/torn" caption="A two-byte count read while it changes from 255 to 256. A byte holds 0 to 255, so the number is 256 × high byte + low byte." steps={[
+<Walk n={4} src="interrupts-timers/torn" caption="A two-byte count read while it changes from 255 to 256." steps={[
   { say: 'The count stands at 255.', alt: 'Memory holds high byte 0 and low byte 255.' },
   { say: 'The main loop reads one byte.', alt: 'The low byte 255 has been read.' },
   { say: 'An edge arrives and the handler adds one.', alt: 'Memory now holds high byte 1 and low byte 0.' },
-  { say: 'The main loop reads the other byte and gets a number that never existed.', alt: 'The bytes read are 1 and 255, making 511.' },
+  { say: 'The loop reads the other byte and gets 511, a number that never existed.', alt: 'The bytes read are 1 and 255, making 511.' },
 ]} />
+
+`volatile` does not fix this.
 
 <Term name="Race condition">A fault in which the result depends on the exact moment at which two pieces of code touch the same data.</Term>
 
-<Run file="interrupts-timers/02_torn.cpp" title="The torn reading, forced to happen" />
+It happens only when an edge falls in a tiny gap, so the program passes every short test.
 
-The program calls the handler by hand at the worst moment, so you see it every time. On a real chip it happens only when an edge falls in a tiny gap, perhaps once in thousands of reads. That is what makes races so hard to find: the program passes every short test.
+<Run file="interrupts-timers/02_torn.cpp" title="The torn reading, forced to happen" folded />
 
-The cure is to stop the handler from running while you copy the value. A stretch of code protected like this is a **critical section**.
+The cure is to hold interrupts back while you copy the value, then use the copy.
 
 ```cpp
-volatile unsigned int pulses = 0;
-
-void count_pulse() {
-  pulses = pulses + 1;
-}
-
-void setup() {
-  pinMode(13, OUTPUT);
-  pinMode(2, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(2), count_pulse, RISING);
-}
-
-void loop() {
-  noInterrupts();                 // hold interrupts back
-  unsigned int copy = pulses;     // copy, and nothing else
-  interrupts();                   // let them through again
-  digitalWrite(13, copy > 100);   // light on after 100 pulses
-}
+noInterrupts();                 // hold interrupts back
+unsigned int copy = pulses;     // copy, and nothing else
+interrupts();                   // let them through again
 ```
 
-This too has not been run on a board. Do the slow work with `copy`. Keep the protected part as short as this, because pulses must wait while interrupts are off. On AVR boards the header `util/atomic.h` offers `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)`, which also puts things back as they were if interrupts were already off. "Atomic" means done in one piece that nothing can split.
+Not run on a board. Keep this part tiny, because pulses must wait. The same applies to two values that belong together, such as a count and the time of the last pulse: copy both inside one protected stretch.
 
-The same problem appears with several values that belong together. A handler that stores both a count and the time of the last pulse updates them one after the other. A loop that reads the count, is interrupted, and then reads the time has a count from before the pulse and a time from after it. Copy both inside the same critical section, then calculate speed from the copies.
-
-Which values need this? On a 32-bit chip such as the one on the Pico, a single 32-bit value is normally read in one step, but a pair of values, or a change such as `x = x + 1`, still takes several. When in doubt, protect it: a few instructions with interrupts off cost almost nothing.
-
-<Predict q="The shared value is a single byte, and the handler only sets it to 1. The loop reads it, and if it is 1, sets it to 0 and does the job. Can a reading be torn?">
-
-**No, not torn**, because one byte is read in one step. But there is still a gap between reading and clearing: two events close together can end up as one job. A flag says that something happened, not how many times. To count, use a counter.
-
-</Predict>
-
-<Example k="2.1" title="Is this safe?" problem="On an 8-bit processor a handler updates a 4-byte time stamp. The loop reads it with one C++ line. Is that line safe?" steps={[{ do: 'One line of C++ is not one step', why: 'Four bytes take at least four reads.' }, { do: 'Ask what can happen between them', why: 'The handler can run and change the other bytes.' }, { do: 'Protect the copy', math: 'interrupts off, copy, restore' }]} answer="No. Copy it inside a critical section and use the copy." />
-
-Here the torn reading is not forced. The pulses arrive by themselves, and now and then one lands between the two byte reads.
+In the next lab nothing is forced. Pulses arrive by themselves, and now and then one lands between the two reads.
 
 <Lab id="uno-torn" title="Virtual Uno: catch a torn reading" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
 
@@ -176,79 +135,50 @@ Here the torn reading is not forced. The pulses arrive by themselves, and now an
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Interrupts need not come from outside. A chip also has counters that run by themselves.
+A chip also has counters that run by themselves.
 
 <Term name="Timer">Hardware that counts ticks of a clock and can signal when the count reaches a chosen value.</Term>
 
-A 16 MHz clock ticks 16 million times a second, too fast to be handy. So the clock is divided first.
+Its clock is very fast. At 16 MHz it ticks 16 million times a second. So it is slowed first.
 
 <Term name="Prescaler">A divider that makes a timer count once for every so many ticks of the clock.</Term>
 
-<Walk n={4} src="interrupts-timers/count" caption="A tiny timer with a top value of 7. Real ones count to 255 or 65 535 or further." steps={[
+With a prescaler of 64, one count takes 64 ÷ 16 000 000 seconds, which is 4 µs.
+
+<Walk n={5} src="interrupts-timers/count" caption="A tiny timer with a top value of 7. Real ones count much higher." steps={[
   { say: 'The count is 0.', alt: 'Eight boxes numbered 0 to 7 with 0 lit.' },
   { say: 'It goes up by one on each tick, with no help from the program.', alt: 'Box 3 is lit.' },
   { say: 'It arrives at the top.', alt: 'Box 7 is lit.' },
   { say: 'It starts again and signals. From 0 round to 0 is eight ticks.', alt: 'An arrow leads from box 7 back to box 0.' },
 ]} />
 
-With a prescaler of 64, one count takes 64 ÷ 16 000 000 s, which is 4 µs. Counting from 0 to a top value takes **top + 1** ticks. An 8-bit timer has 256 steps, so it comes round every 1024 µs. Arduino's `millis()` is built this way on the classic Uno, which is why it advances every 1.024 ms and now and then jumps by 2 to stay right.
+In words: the time between signals is the top value plus one, times the time of one count. The plus one is there because 0 counts too.
 
-<Run file="interrupts-timers/03_timer.py" title="Prescaler and period" />
+<Example k="3.1" title="How often does it signal?" problem="A timer counts once every 4 µs and has a top value of 2499." steps={[{ do: 'Count the ticks', math: '2499 + 1 = 2500' }, { do: 'Multiply', math: '2500 × 4 µs = 10 000 µs' }]} answer="Every 10 ms, which is 100 times a second." />
 
-Setting a timer's registers by hand differs from chip to chip, so libraries usually do it. A **register** is a small store inside the chip that controls the hardware. On the Raspberry Pi Pico, `add_repeating_timer_ms` calls your function at a fixed spacing, and the sign of the delay matters. A positive number is the gap from the **end** of one call to the start of the next. A negative number gives the time between **starts**.
+<Run file="interrupts-timers/03_timer.py" title="Prescaler and period" folded />
 
-<Figure n={5} src="interrupts-timers/repeat" alt="Two time lines. With the delay measured from the end, calls 3 milliseconds long start every 13 milliseconds. Measured between starts, they begin every 10." caption="The same 10 ms setting. Only the second keeps a steady 100 calls a second." />
-
-A timer handler is still a handler, so the usual pattern is for it to set a flag and for the loop to do the work.
-
-```cpp
-#include "pico/stdlib.h"
-
-volatile bool tick = false;
-
-bool on_timer(repeating_timer_t *timer) {   // the handler
-  tick = true;
-  return true;                              // keep repeating
-}
-
-void control_step() {
-  // your own code goes here
-}
-
-int main() {
-  repeating_timer_t timer;
-  add_repeating_timer_ms(-10, on_timer, nullptr, &timer);   // every 10 ms
-  while (true) {
-    if (tick) {
-      tick = false;
-      control_step();                       // run in the loop, not the handler
-    }
-  }
-}
-```
-
-This is a whole program for the Pico's own development kit, not an Arduino sketch, so it has a `main`. Building it needs a project set up with that kit, which is not covered here, and it has not been built or run.
-
-The timer keeps the beat exact, but the work starts only when the loop comes round. If another part of the loop is slow, the flag waits, and two ticks can merge into one. Count ticks when you need to know that you missed some.
-
-Timers also make pulses with no handler at all. Connected to a pin, a timer switches it high and low by itself, which is how the PWM of the GPIO lesson stays steady while your program is busy. One timer often serves several of these jobs at once, so changing its prescaler to get a different PWM frequency can upset whatever else depends on it, including the clock behind `millis()` on an Arduino.
-
-To measure how long something took, read `micros()`, which counts microseconds, at both ends and subtract. To act at a time, compare and act as in the firmware lesson. Reach for your own timer interrupt only when the loop cannot be trusted to come round in time.
+Libraries usually set timers up for you. A timer's handler should follow the same rule as any other: set a **flag**, a variable that just says "it happened", and let the loop do the work.
 
 <Predict q="A timer flag is set every 10 ms. The loop sometimes takes 25 ms for one trip. What happens to the control steps?">
 
-**Some are lost.** While the loop is away, the flag is set twice or three times, but it can only say yes. One control step runs when the loop returns. The lesson on real-time loops would call these missed deadlines.
+**Some are lost.** The flag is set two or three times while the loop is away, but it can only say yes. Count the ticks if you need to know what you missed.
 
 </Predict>
 
-<Example k="3.1" title="Choose the top value" problem="A 16-bit timer runs from a 16 MHz clock with a prescaler of 256. What top value gives one interrupt each second?" steps={[{ do: 'Ticks per second', math: '16 000 000 ÷ 256 = 62 500' }, { do: 'Subtract one, because 0 counts', math: '62 500 − 1 = 62 499' }, { do: 'Check the size', math: '62 499 < 65 536', why: 'It fits in 16 bits.' }]} answer="62 499." />
+Timers can also switch a pin high and low with no handler at all. That keeps PWM, the rapid on and off used to set motor power, steady while your program is busy.
 
 <Turn id="interrupts-timers:t3" />
 
 </Part>
 
-<Meet interview="“A variable is shared between an interrupt handler and the main loop. What can go wrong?” Say that without volatile the loop may use a stale copy, and that a value wider than the processor can be read half old and half new, so copy it with interrupts off." job="When a count is wrong only at high speed, suspect missed pulses before suspecting the wheel. Turn the wheels by hand first, with motor power off. Then test with power, with the wheels off the table and hands clear. This advice has not been checked against a written standard.">
+<TryIt online={[
+  { href: '#lab-uno-torn', label: 'The virtual Uno', what: 'catch a torn reading, then stop it with the protected program.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/interrupts-timers', label: 'The three programs', what: 'in 01_count.py poll every 1 ms and find the first rate that still goes wrong.' },
+]} need={['uno', 'jumpers']}>
 
-Your firmware can now react at once. The next lessons move up to the larger computer, where ROS 2 joins many programs together.
+With no motors connected, take the handler sketch from Part 1. Add `Serial.begin(9600);` to `setup()`, and in `loop()` print a protected copy of `pulses`. Upload it and open the serial monitor. Touch a wire from pin 2 to GND and lift it: the count should rise, often by more than one, because a bare wire bounces. This has not been tried on hardware.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“A variable is shared between an interrupt handler and the main loop. What can go wrong?” Say that without volatile the loop may use a stale copy, and that a value wider than the processor can be read half old and half new, so copy it with interrupts off." job="When a count is wrong only at high speed, suspect missed pulses before the wheel. Turn the wheels by hand first, with motor power off. Then test with power, wheels off the table and hands clear." />

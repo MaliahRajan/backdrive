@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { motorAfterHang, resetsHealthy, RUN, TIMEOUT, watch } from '../logic/firmware';
 import { met, tasks, type State } from '../goals/fw-blink';
 import { missions } from '../missions';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const state: State = { method: 'delay', half: 500, press: 400, length: 300, stuck: false, watchdog: false, ran: false };
@@ -12,12 +13,36 @@ export default function mount(el: HTMLElement) {
     <div class="seg"><button type="button" id="fwb-run">Run 3 seconds</button></div>
     <div class="draw" id="fwb-view"></div><p class="status" role="status" id="fwb-status"></p>`);
   const pass = missions(el, 'fw-blink', tasks);
+  const show = scene(el, $('#fwb-view'));
+  // The same three seconds as the chart. What the program saw is shown only after Run.
+  const picture = () => {
+    const s = { ...state }, { seen } = watch(s), resets = s.ran && resetsHealthy(s);
+    const stuckAt = s.ran && s.stuck && !resets ? 2000 : null;
+    const motorEnd = stuckAt === null ? RUN : stuckAt + motorAfterHang({ watchdog: s.watchdog, stuckAt });
+    show(RUN / 1000, (t) => {
+      const ms = Math.round(t * 1000), now = stuckAt === null ? ms : Math.min(ms, stuckAt);
+      const lit = resets || Math.floor(now / s.half) % 2 === 0;
+      const down = ms >= s.press && ms < s.press + s.length;
+      const running = ms < motorEnd, a = (Math.min(ms, motorEnd) / 1000) * Math.PI * 2;
+      const note = resets ? 'the watchdog keeps resetting the board'
+        : stuckAt !== null && ms >= stuckAt ? (running ? 'hung: motor still on' : 'reset: motor off')
+          : s.ran && s.press < (stuckAt ?? RUN) && seen !== null && ms >= seen ? 'press seen'
+            : down ? 'button is down' : '';
+      return `<svg viewBox="0 0 320 180" role="img" aria-label="A board with its light ${lit ? 'on' : 'off'}, its button ${down ? 'pressed' : 'up'} and its motor ${running ? 'running' : 'stopped'}">
+        <rect class="box" x="20" y="34" width="190" height="112" rx="8"/><text class="dim" x="115" y="136" text-anchor="middle">board</text>
+        <circle class="${lit ? 'fill-accent' : 'box'}" cx="58" cy="72" r="14"/><text class="dim" x="58" y="106" text-anchor="middle">light</text>
+        <rect class="soft" x="${128}" y="72" width="54" height="24" rx="4"/><rect class="${down ? 'fill-accent' : 'box'}" x="141" y="${down ? 66 : 56}" width="28" height="${down ? 8 : 16}" rx="3"/><text class="dim" x="155" y="112" text-anchor="middle">button</text>
+        <circle class="box" cx="262" cy="90" r="30"/><line class="accent" x1="262" y1="90" x2="${(262 + 26 * Math.cos(a)).toFixed(1)}" y2="${(90 + 26 * Math.sin(a)).toFixed(1)}"/><text class="dim" x="262" y="136" text-anchor="middle">motor</text>
+        <text x="160" y="22" text-anchor="middle">${note}</text><text class="dim" x="310" y="172" text-anchor="end">${ms} ms</text></svg>`;
+    });
+  };
   const reset = () => {
     state.ran = false;
     $('#fwb-view').innerHTML = '';
     const out = $('#fwb-status');
     out.textContent = 'Set up the board, then press Run.';
     out.className = 'status';
+    picture();
   };
   for (const key of ['half', 'press', 'length'] as const) $<HTMLInputElement>(`#fwb-${key}`).addEventListener('input', (e) => {
     state[key] = Number((e.target as HTMLInputElement).value);
@@ -29,6 +54,7 @@ export default function mount(el: HTMLElement) {
   onSeg($('#fwb-dog'), (v) => { state.watchdog = v === 'on'; reset(); });
   $('#fwb-run').addEventListener('click', () => {
     state.ran = true;
+    picture();
     if (resetsHealthy(state)) {
       $('#fwb-view').innerHTML = '';
       const out = $('#fwb-status');

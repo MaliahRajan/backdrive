@@ -2,6 +2,7 @@ import { html, onSeg, seg } from '../dom';
 import { CHANGES, deploy, rollback, start, works, type Change } from '../logic/deploy';
 import { met, tasks, type State } from '../goals/fw-deploy';
 import { missions } from '../missions';
+import { cart, scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   let state: State = { ...start, change: 'message', keep: false, last: '', rescued: false };
@@ -11,7 +12,18 @@ export default function mount(el: HTMLElement) {
     <div class="seg"><button type="button" id="fwd-test">Run tests on the laptop</button><button type="button" id="fwd-ship">Deploy to the robot</button><button type="button" id="fwd-back">Roll back</button><button type="button" id="fwd-reset">Start again</button></div>
     <div class="draw" id="fwd-view"></div><p class="status" role="status" id="fwd-status"></p>`);
   const pass = missions(el, 'fw-deploy', tasks);
+  const show = scene(el, $('#fwd-view'));
+  const picture = () => {
+    const c = state.running === 'old' ? { tests: true, starts: true } : CHANGES[state.running];
+    // The flag is the mark to stop at. A robot whose program will not start only blinks.
+    show(3, (t) => {
+      const x = !c.starts ? 0 : Math.min(c.tests ? 2 : 2.8, t);
+      const note = !c.starts ? `program will not start ${Math.floor(t * 3) % 2 ? '(!)' : ''}` : c.tests ? 'drives to the mark and stops' : 'drives past the mark';
+      return cart(x, 0, 3, 2, note);
+    });
+  };
   const paint = (message: string, failed = false) => {
+    picture();
     const good = works(state);
     const box = (x: number, title: string, sub: string, lit: boolean) => `<rect class="${lit ? 'soft' : 'box'}" x="${x}" y="10" width="240" height="56" rx="8"/><text x="${x + 120}" y="34" text-anchor="middle">${title}</text><text class="dim" x="${x + 120}" y="54" text-anchor="middle">${sub}</text>`;
     $('#fwd-view').innerHTML = `<svg viewBox="0 0 540 80" role="img" aria-label="The robot runs the ${state.running === 'old' ? 'old' : 'new'} program">

@@ -430,5 +430,7 @@
 <circle class="fill-ink" cx="523.8" cy="132.4" r="3"/>
 <circle class="fill-ink" cx="503.5" cy="116.0" r="3"/>
 <circle class="fill-ink" cx="465.0" cy="112.4" r="3"/>
+<circle class="soft" cx="465.0" cy="112.4" r="15"/>
+<circle class="fill-accent" cx="471.8" cy="112.4" r="4.2"/>
 <text class="dim" x="320.0" y="398.0" text-anchor="middle">poses driven: 17; wall points drawn from odometry</text>
 </svg>

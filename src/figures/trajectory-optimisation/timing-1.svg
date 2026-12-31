@@ -4,6 +4,8 @@
 <text class="dim" x="296.0" y="180.0" text-anchor="middle">table</text>
 <text class="dim" x="320.0" y="322.0" text-anchor="middle">the finished path: where to go, but not when</text>
 <path class="accent" d="M128.0 150.0 L146.2 125.6 L164.6 101.4 L183.5 77.9 L204.2 56.2 L227.8 38.4 L254.2 26.0 L282.6 19.8 L311.7 20.1 L340.2 26.9 L367.0 39.4 L392.0 56.0 L416.3 74.1 L440.3 92.9 L464.3 111.9 L488.1 130.9 L512.0 150.0"/>
-<text x="116.0" y="154.0" text-anchor="end">S</text>
+<circle class="soft" cx="128.0" cy="150.0" r="36.0"/>
+<circle class="fill-accent" cx="144.2" cy="150.0" r="10.1"/>
+<text x="86.0" y="154.0" text-anchor="end">S</text>
 <text x="524.0" y="154.0" text-anchor="start">G</text>
 </svg>

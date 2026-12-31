@@ -1,6 +1,6 @@
-import { html, slider } from '../dom';
+import { html, reducedMotion, slider } from '../dom';
 import { MAP } from '../logic/flat';
-import { drawGrid } from '../logic/flat-draw';
+import { drawGrid, drawRobot } from '../logic/flat-draw';
 import { GOAL, reallyClear, routeLength, rrt, START, type Point } from '../logic/nav-rrt';
 import { met, tasks } from '../goals/nav-p-rrt';
 import { missions, onAct } from '../missions';
@@ -22,7 +22,8 @@ export default function mount(el: HTMLElement) {
     const links = tree ? tree.nodes.map((p, i) => (tree.parent[i] === null ? '' : `M${at(tree.nodes[tree.parent[i]!]!)}L${at(p)}`)).join('') : '';
     $('#npr-view').innerHTML = `<svg viewBox="0 0 528 352" role="img" aria-label="The flat from above with the start S, the goal G and the tree">
       ${drawGrid(MAP, k)}${links ? `<path class="line" d="${links}" fill="none"/>` : ''}
-      ${tree?.route ? `<path class="accent" d="M${tree.route.map(at).join('L')}" fill="none"/>` : ''}${mark(START, 'S')}${mark(GOAL, 'G')}</svg>`;
+      ${tree?.route ? `<path class="accent" d="M${tree.route.map(at).join('L')}" fill="none"/>` : ''}${mark(START, 'S')}${mark(GOAL, 'G')}
+      ${drawRobot((tree?.route ?? [START]).map(([x, y]) => [x * s, y * s]), 15 * s, reducedMotion())}</svg>`;
     const out = $('#npr-status');
     if (!tree) { out.textContent = 'Choose the settings, then press the button. The robot is 30 cm across and this tests its centre.'; out.className = 'status'; return; }
     const honest = tree.route && reallyClear(tree.route);

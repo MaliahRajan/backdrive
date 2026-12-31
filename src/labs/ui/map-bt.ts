@@ -1,5 +1,6 @@
 import { html, onSeg, seg } from '../dom';
 import { run, type Node } from '../logic/behaviour-tree';
+import { cart } from '../scene';
 import { met, tasks } from '../goals/map-bt';
 import { missions, onAct } from '../missions';
 
@@ -23,8 +24,11 @@ export default function mount(el: HTMLElement) {
     };
     const tree = draw(r.tree, 0).svg;
     const height = row * 30 + 12;
-    $('#bt-view').innerHTML = `<svg viewBox="0 0 560 ${height}" role="img" aria-label="The behaviour tree with the result of each node on the last tick">${tree}</svg>`;
-    const w = r.world, out = $('#bt-status');
+    const w = r.world;
+    const chair = w.blocked ? `<rect class="second" x="${30 + ((w.distance + 0.7) / 5) * 260}" y="100" width="18" height="40"/>` : '';
+    const robot = cart(w.distance, 0, 5, 5, `${w.distance} of 5 m, battery ${w.flat ? 'FLAT' : w.low ? 'low' : 'fine'}`).replace('</svg>', `${chair}</svg>`);
+    $('#bt-view').innerHTML = `${robot}<svg viewBox="0 0 560 ${height}" role="img" aria-label="The behaviour tree with the result of each node on the last tick">${tree}</svg>`;
+    const out = $('#bt-status');
     out.textContent = `Ticks: ${r.lines.length}. Driven ${w.distance} of 5 m. Battery ${w.flat ? 'FLAT' : w.low ? 'low' : 'fine'}. Way ${w.blocked ? 'blocked' : 'clear'}. ${last ? `Last tick: ${last.log.map(([n, st]) => `${n} ${st}`).join(', ')}. The tree returned ${last.status}.` : 'Press Tick.'}`;
     out.className = `status ${w.flat || last?.status === 'FAILURE' ? 'bad' : last?.status === 'SUCCESS' ? 'good' : ''}`;
   };

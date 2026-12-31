@@ -1,4 +1,5 @@
-import { html, onSeg, seg, slider } from '../dom';
+import { html, onSeg, reducedMotion, seg, slider } from '../dom';
+import { drawRobot } from '../logic/flat-draw';
 import { gapAlongLine, gapAtPoints, guess, GOAL, length, REACH, START, TABLE, type Guess, type Point } from '../logic/nav-optimise';
 import { met, outcome, ROUNDS, tasks } from '../goals/nav-p-optimise';
 import { missions, onAct } from '../missions';
@@ -21,6 +22,7 @@ export default function mount(el: HTMLElement) {
     $('#npo-view').innerHTML = `<svg viewBox="0 0 520 330" role="img" aria-label="A round obstacle with the path from S to G">
       <circle class="soft" cx="${X(TABLE[0])}" cy="${Y(TABLE[1])}" r="${REACH * k}"/><text class="dim" x="${X(TABLE[0])}" y="${Y(TABLE[1] + 25)}" text-anchor="middle">table, grown</text>
       ${show ? `<path class="accent" d="${line(path)}" fill="none"/>${path.map(([x, y]) => `<circle class="fill-ink" cx="${X(x)}" cy="${Y(y)}" r="3"/>`).join('')}` : ''}
+      ${show ? drawRobot((result ? path : [START]).map(([x, y]) => [Number(X(x)), Number(Y(y))]), 9, reducedMotion()) : ''}
       <text x="${X(START[0] - 9)}" y="${Y(START[1] + 2)}" text-anchor="middle">S</text><text x="${X(GOAL[0] + 9)}" y="${Y(GOAL[1] + 2)}" text-anchor="middle">G</text></svg>`;
     const out = $('#npo-status');
     if (!result) { out.textContent = 'This is the first guess. Press Optimise.'; out.className = 'status'; return; }

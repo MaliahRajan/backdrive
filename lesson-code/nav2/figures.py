@@ -14,6 +14,12 @@ def mid(cell):
     return OX + cell[0] * S + S / 2, OY + cell[1] * S + S / 2
 
 
+def robot(f, x, y, r):
+    """The robot from above: a disc with a nose, facing right."""
+    f.circle(x, y, r, "soft")
+    f.circle(x + 0.45 * r, y, round(0.28 * r, 1), "fill-accent")
+
+
 def flat(seen=(), radius=15, inflate=True, shade=True, boxes=(), path=(), words="", name=""):
     f = Fig(640, 16 * S + 44)
     costs = _nav.costmap(set(seen), radius, inflate)
@@ -34,8 +40,11 @@ def flat(seen=(), radius=15, inflate=True, shade=True, boxes=(), path=(), words=
         f.path([mid(c) for c in path], "accent")
     for cell, label in ((_nav.START, "S"), (_nav.GOAL, "G")):
         x, y = mid(cell)
-        f.circle(x, y, 10, "box")
-        f.text(x, y + 4, label)
+        if label == "S":
+            robot(f, x, y, 0.75 * S)
+        else:
+            f.circle(x, y, 10, "box")
+            f.text(x, y + 4, label)
     f.text(320, 16 * S + 32, words, "dim")
     f.save(f"nav2/{name}")
 

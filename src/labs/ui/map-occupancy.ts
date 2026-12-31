@@ -1,5 +1,6 @@
 import { html, onSeg, seg } from '../dom';
 import { MAP } from '../logic/flat';
+import { drawRobot } from '../logic/flat-draw';
 import { BOX, SPOTS, mark, replay, withBox } from '../logic/occupancy';
 import { met, tasks } from '../goals/map-occupancy';
 import { missions, onAct } from '../missions';
@@ -18,9 +19,12 @@ export default function mount(el: HTMLElement) {
       return `<rect class="${m === '.' ? 'box' : 'fill-ink'}" x="${ox + c * s}" y="${18 + row * s}" width="${s}" height="${s}" opacity="${m === '?' ? 0.2 : 1}"/>`;
     }).join('')).join('');
     const world = withBox(r.box);
+    const last = [...history].reverse().find((h) => h !== 'box')?.[0] ?? 'A';
+    const [col, at] = SPOTS[last as keyof typeof SPOTS];
+    const robot = drawRobot([[(col + 0.5) * s, 18 + (at + 0.5) * s]], 8);
     const spots = Object.entries(SPOTS).map(([k, [c, row]]) => `<circle class="fill-accent" cx="${(c + 0.5) * s}" cy="${18 + (row + 0.5) * s}" r="7"/><text x="${(c + 0.5) * s}" y="${18 + (row + 0.5) * s - 10}" text-anchor="middle">${k}</text>`).join('');
     $('#occ-view').innerHTML = `<svg viewBox="0 0 560 200" role="img" aria-label="The real flat on the left and the robot's map on the right, where ${r.right} squares are known and right and ${r.wrong} are wrong">
-      <text class="dim" x="132" y="12" text-anchor="middle">the real flat</text>${draw(0, (c, row) => world[row]![c]!)}${spots}
+      <text class="dim" x="132" y="12" text-anchor="middle">the real flat</text>${draw(0, (c, row) => world[row]![c]!)}${spots}${robot}
       <text class="dim" x="428" y="12" text-anchor="middle">the robot's map</text>${draw(296, (c, row) => mark(r.grid, c, row))}
       <rect class="line" x="${296 + BOX[0] * s}" y="${18 + BOX[1] * s}" width="${s}" height="${s}" fill="none"/></svg>`;
     $('#occ-box').textContent = r.box ? 'Take the box out' : 'Put the box in';

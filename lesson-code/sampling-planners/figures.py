@@ -25,10 +25,19 @@ def flat(f):
                 f.rect(OX + c * 20, OY + r * 20, 20, 20, "fill-ink", 0)
 
 
+def robot(f, x, y, r):
+    """The robot from above: a disc with a nose, facing right."""
+    f.circle(x, y, r, "soft")
+    f.circle(x + 0.45 * r, y, round(0.28 * r, 1), "fill-accent")
+
+
 def ends(f):
     for p, t in ((tree.START, "S"), (tree.GOAL, "G")):
-        f.circle(*P(p), 10)
-        f.text(P(p)[0], P(p)[1] + 4, t)
+        if t == "S":
+            robot(f, *P(p), 15 * K)
+        else:
+            f.circle(*P(p), 10)
+            f.text(P(p)[0], P(p)[1] + 4, t)
 
 
 def scene(words):

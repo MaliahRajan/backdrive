@@ -2,21 +2,21 @@
 full: true
 title: "Collision"
 em: "checking"
-summary: "A planner asks thousands of times whether the robot would touch something. Answer with simple shapes, cheap tests first, and no gaps between the poses."
-minutes: 35
+summary: "Would the robot touch something? Answer with simple shapes, cheap tests first, and no gaps between the places you test."
+minutes: 9
 parts:
-  - { title: "Circles that wrap shapes", goal: "Test two circles for contact and wrap an awkward shape so that no contact is missed." }
-  - { title: "Boxes and cheap tests first", goal: "Test boxes and a circle against a box, and order tests to save work." }
-  - { title: "Checking a whole movement", goal: "Check every point of a drive, not only the poses you happened to sample." }
+  - { title: "Wrap it in a circle", goal: "Test two circles for contact and wrap an awkward shape so that nothing is missed." }
+  - { title: "Boxes, and cheap tests first", goal: "Test two boxes, and order tests to save work." }
+  - { title: "Checking a whole movement", goal: "Check all of a drive, not only the places you happened to look." }
 remember:
   - "Two circles touch when the distance between centres is no more than the sum of the radii."
   - "A wrapping shape must cover the whole object. It may raise a false alarm, never miss."
   - "Run a cheap test first and the exact one only on what survives."
-  - "Poses sampled along a move can step over a thin obstacle. Pad by half the step."
+  - "Poses tested along a move can step over a thin obstacle. Pad by half the step."
 recap:
-  - { head: "Tests", points: ["Circle and circle: centre distance", "Box and box: overlap on both axes", "Circle and box: nearest point"] }
-  - { head: "Speed", points: ["Wrap shapes simply", "Broad phase, then exact", "Compare squared distances"] }
-  - { head: "Motion", points: ["Sample poses along the way", "Pad by half the step", "Padding trades misses for false alarms"] }
+  - { head: "Tests", points: ["Circles: compare centre distance", "Boxes: overlap across and up"] }
+  - { head: "Speed", points: ["Wrap shapes simply", "Quick pass, then exact"] }
+  - { head: "Motion", points: ["Test poses along the way", "Pad by half the step"] }
 glossary:
   - { term: "Bounding shape", def: "A simple shape, such as a circle or box, that completely covers a more complicated one." }
   - { term: "Axis-aligned bounding box", def: "The smallest rectangle with sides along the x and y axes that covers a shape, often written AABB." }
@@ -31,47 +31,38 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 10.2.2 covers distance to obstacles, sphere approximations and checking a motion." }
   - { title: "MuJoCo: computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "How a physics simulator filters pairs in stages before the detailed test." }
   - { title: "Python math module", url: "https://docs.python.org/3/library/math.html", note: "hypot, the distance function used in the programs." }
+style: 2
 ---
 
-The last lesson turned a round robot into a point by growing the obstacles. That still leaves a question underneath: is *this* pose touching something or not? A planner asks it thousands of times, and one wrong "no" is a crash.
+Pushing a full shopping trolley down a narrow aisle, you do not study the exact outline of every tin. You keep a rough idea of how wide the trolley is, and look closely only when something gets near.
 
-Here is one way to get a wrong "no". A robot drives in a straight line past a chair leg. The program does not look at every instant. It looks at poses some distance apart. Try to catch it out.
+A **collision check** asks one question of a robot's pose: is it touching anything? A planner asks it thousands of times, and one wrong "no" is a crash. Here is a way to get a wrong "no". Try to catch the checker out.
 
-<Lab id="pln-collide" title="Try it first: drive past the chair leg" note="A robot 30 cm across and a leg 6 cm across, seen from above. The leg is at y = 60 cm. Calculated in your browser." />
+<Lab id="pln-collide" title="Can you fool the checker?" note="A robot 30 cm across and a leg 6 cm across, seen from above. The leg is at y = 60 cm. Calculated in your browser." />
 
-With widely spaced poses, the checker can pass a drive that really clips the leg. This lesson builds the tests from the bottom and then closes that hole.
+With poses spaced widely, the checker can pass a drive that really clips the chair leg.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-The easiest shape to test is a circle, because it looks the same from every side. Two circles touch or overlap when the distance between their centres is no more than the two radii added together. Step through three cases.
+The easiest shape to test is a circle, because it looks the same from every side. Two circles touch when the distance between their centres is no more than the two radii added together. (A **radius** is the distance from the centre to the edge.)
 
-<Walk n={1} src="collision-checking/discs" caption="Contact between two circles depends only on the distance between centres." steps={[
+<Walk n={1} src="collision-checking/discs" caption="Contact between circles depends only on the distance between centres." steps={[
   { say: 'The centres are further apart than the radii added together. There is a gap.', alt: 'Two separate circles with a line between their centres.' },
-  { say: 'The distance equals the sum of the radii. The circles just touch.', alt: 'The two circles meet at one point.' },
-  { say: 'The distance is less than the sum. The circles overlap.', alt: 'The smaller circle cuts into the larger one.' },
+  { say: 'The distance equals the sum of the radii. They just touch.', alt: 'The two circles meet at one point.' },
+  { say: 'The distance is less than the sum. They overlap.', alt: 'The smaller circle cuts into the larger one.' },
 ]} />
 
-The distance comes from Pythagoras, as in the lesson on vectors: take the difference of the two centres, `dx` and `dy`, and the distance is the square root of `dx * dx + dy * dy`. A square root is not needed here. Both sides of "distance is at most reach" are positive, so you may compare their squares, which is a little quicker and, with whole numbers, exact.
-
-Real objects are not circles. So you wrap them in one.
+Real things are not circles. So you wrap them in one.
 
 <Term name="Bounding shape">A simple shape, such as a circle or box, that completely covers a more complicated one.</Term>
 
-If the wrapping circle does not touch, the object inside certainly does not. If it does touch, the object *may* or may not. That lopsidedness is deliberate. A wrapping shape is allowed to raise a false alarm and is never allowed to miss, so it must cover **every** part of the object. Forget the cable that sticks out of the back and the guarantee is gone.
+If the wrapping circle is clear, the object inside certainly is. If the circle touches, the object may or may not. That lopsidedness is on purpose: a false alarm is allowed, a miss is not. So the wrapper must cover **every** part, including a cable sticking out of the back.
 
-A single circle fits a long robot badly. Several smaller circles fit better, at the price of more tests. In three dimensions the same idea uses spheres, and it is common for robot arms: each link becomes a short string of spheres.
+One circle fits a long robot badly. Several small ones fit better, and cost more tests.
 
 <Figure n={2} src="collision-checking/wrap" alt="A long rectangle covered by one large circle, and the same rectangle covered by three small circles that waste much less space." caption="More circles fit more closely and cost more tests." />
 
-An arm needs one more kind of test. Its links can hit **each other** or the base as well as the room, so circles on different links are tested against one another too. Neighbouring links are left out of that list, because they meet at their shared joint in every pose and would always report contact.
-
-<Predict q="A robot is wrapped in 4 circles and the room in 30 circles. How many circle tests does one pose need, at most?">
-
-**120**, every robot circle against every room circle. A route of 500 poses would need 60,000. The number grows with the two counts multiplied, which is why the next part looks for tests that can be skipped.
-
-</Predict>
-
-<Example k="1.1" title="Robot and post" problem="A robot's wrapping circle has centre (100, 60) and radius 25. A round post has centre (130, 100) and radius 20, all in cm. Do they touch?" steps={[{ do: 'Differences of the centres', math: 'dx = 30, dy = 40' }, { do: 'Squared distance', math: '900 + 1600 = 2500' }, { do: 'Squared reach', math: '(25 + 20)² = 2025' }]} answer="2500 is more than 2025, so no contact: the centres are 50 cm apart and the radii add to 45." />
+An arm is often wrapped this way, link by link. Its links can also hit each other, so circles on different links are tested too. Neighbouring links are skipped, since they always meet at their joint.
 
 <Turn id="collision-checking:t1" />
 
@@ -79,51 +70,36 @@ An arm needs one more kind of test. Its links can hit **each other** or the base
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Much of a room is rectangles: walls, tables, cupboards. When the sides of a rectangle run along the x and y axes, testing it is very cheap.
+Much of a room is rectangles: walls, tables, cupboards. When a rectangle's sides line up with the two directions of the map, called x (across) and y (up and down), testing it is very cheap.
 
 <Term name="Axis-aligned bounding box">The smallest rectangle with sides along the x and y axes that covers a shape, often written AABB.</Term>
 
-Two such boxes overlap only if they overlap across **and** up and down. Picture each box casting a shadow onto the two axes.
+Two such boxes overlap only if they overlap across **and** up and down. Picture each box casting a shadow onto the bottom and the side of the page.
 
-<Walk n={3} src="collision-checking/boxes" caption="The shadows of two boxes on the axes. Contact needs both pairs to overlap." steps={[
-  { say: 'Neither the shadows along the bottom nor those at the side overlap. The boxes are apart.', alt: 'Two boxes apart, with separate blue and orange shadows on both axes.' },
-  { say: 'The shadows along the bottom now overlap, but those at the side do not. Still apart.', alt: 'One box below the other with a gap between them.' },
-  { say: 'Both pairs of shadows overlap. The boxes are in contact.', alt: 'The two boxes overlap.' },
+<Walk n={3} src="collision-checking/boxes" caption="The shadows of two boxes. Contact needs both pairs to overlap." steps={[
+  { say: 'Neither pair of shadows overlaps. The boxes are apart.', alt: 'Two boxes apart, with separate blue and orange shadows on both axes.' },
+  { say: 'The bottom shadows overlap, but the side ones do not. Still apart.', alt: 'One box below the other with a gap between them.' },
+  { say: 'Both pairs overlap. The boxes are in contact.', alt: 'The two boxes overlap.' },
 ]} />
 
-For a circle and a box, find the point of the box **nearest** to the circle's centre, then ask whether it is within one radius. The nearest point is easy: take the centre's x and squeeze it into the range of the box's x values, and do the same for y. In code that is `min(max(x, left), right)`.
-
-<Figure n={4} src="collision-checking/nearest" alt="Three circles round a rectangle. A line from each centre ends on a corner, the top edge and the right edge." caption="Squeezing the centre's x and y into the box gives the nearest point." />
-
-The program holds a box as a tuple of four numbers: left, top, right and bottom, with y counted downwards as on the flat's map. A file whose name begins with a digit cannot be loaded with a plain `import`, so the second program loads this one with `importlib`. Keep the file names as shown.
-
-Make a folder, save this program and the two after it there, and run each with `python3 01_shapes.py` and so on (on Windows, `py` or `python` in place of `python3`). The distances in them are centimetres.
-
-<Run file="collision-checking/01_shapes.py" title="Three contact tests" />
-
-In the first case the box round the robot overlaps the table while the robot's circle does not. The corner of the square box pokes into a place the round robot never occupies. That is the false alarm a wrapping shape is allowed to raise.
-
-Now use the cheap test as a filter. Boxes need four comparisons and no multiplying. If two boxes do not overlap, nothing inside them can touch.
+This needs only four comparisons, so use it as a filter. If two boxes do not overlap, nothing inside them can touch.
 
 <Term name="Broad phase">A quick first pass that throws out pairs of shapes that cannot possibly touch.</Term>
 
-The exact test that follows is often called the **narrow phase**. The program below places the robot every 5 cm over the flat and checks it against nine pieces of furniture and wall.
+The careful test then runs only on the pairs left over. A program for this lesson put the robot at many places in a small flat: the broad phase threw out more than nine pairs in every ten.
 
-<Run file="collision-checking/02_phases.py" title="Cheap test first" />
+<Figure n={4} src="collision-checking/phases" alt="Three boxes in a row: 37485 pairs, then 2148 whose boxes overlap, then 2023 real touches." caption="Counts from the second program below." />
 
-The broad phase discarded more than nine pairs in every ten. It never discards a real touch, because a box that covers the robot overlaps whatever the robot overlaps.
+<details>
+<summary>Show the program: Three contact tests</summary>
 
-<Figure n={5} src="collision-checking/phases" alt="Three boxes in a row: 37485 pairs, then 2148 whose boxes overlap, then 2023 real touches." caption="Counts from the program above." />
+Make a folder, save this program and the two after it there, and run each with `python3 01_shapes.py` and so on (on Windows, `py` or `python` in place of `python3`).
 
-Physics simulators work this way. MuJoCo, for example, first picks candidate pairs of bodies with a broad-phase method, narrows them with trees of axis-aligned boxes and a bounding-sphere test, and only then runs the detailed geometry. Nine things need nothing so clever. With thousands of shapes, sorting them by position so that far-apart pairs are never even looked at matters far more.
+<Run file="collision-checking/01_shapes.py" title="Three contact tests" />
 
-<Predict q="The robot's box is turned 45 degrees to the axes. You want its axis-aligned bounding box. Is it bigger, smaller or the same as when the robot was square-on?">
+</details>
 
-**Bigger.** A turned square reaches further along each axis: a square of side 30 cm turned 45 degrees needs a box about 42 cm wide, its diagonal. The box must be recalculated, or chosen large enough for every heading, or the broad phase will miss contacts.
-
-</Predict>
-
-<Example k="2.1" title="Circle against a box" problem="A table covers x from 80 to 140 and y from 80 to 120. A robot of radius 15 is centred at (150, 130). Does it touch?" steps={[{ do: 'Squeeze x into 80 to 140', math: 'min(max(150, 80), 140) = 140' }, { do: 'Squeeze y into 80 to 120', math: 'min(max(130, 80), 120) = 120' }, { do: 'Distance to (140, 120)', math: '10² + 10² = 200, and 15² = 225' }]} answer="200 is not more than 225, so they touch: the corner is 14.1 cm from the centre." />
+<Run file="collision-checking/02_phases.py" title="Cheap test first" folded />
 
 <Turn id="collision-checking:t2" />
 
@@ -131,44 +107,43 @@ Physics simulators work this way. MuJoCo, for example, first picks candidate pai
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A robot does not jump from pose to pose. It sweeps through everything between them. The usual way to check a move is to test poses at small spacings along it. The trouble you met in the lab is that an obstacle can sit between two tested poses.
+A robot does not jump from pose to pose (a **pose** is its position and the way it faces). It sweeps through everything between. The usual check tests poses spaced along the way, and a thin obstacle can hide between two of them.
 
-<Walk n={6} src="collision-checking/motion" caption="The same drive, clipping the leg by 3 cm, checked three ways. The black dot is the leg." steps={[
-  { say: 'Poses 80 cm apart. Every tested circle misses the leg, if only by a hair, and the drive is passed.', alt: 'Widely spaced circles along a line, with the leg just below one of them.' },
+<Walk n={5} src="collision-checking/motion" caption="The same drive, clipping the leg by 3 cm, checked three ways. The black dot is the leg." steps={[
+  { say: 'Poses 80 cm apart. Every tested circle misses the leg, so the drive is passed. Wrong.', alt: 'Widely spaced circles along a line, with the leg just below one of them.' },
   { say: 'Poses 10 cm apart. A tested circle now overlaps the leg.', alt: 'Closely packed overlapping circles along the line.' },
-  { say: 'Poses 80 cm apart again, but each circle padded by 40 cm. The leg is inside a padded circle.', alt: 'Widely spaced circles with large dashed circles round them that cover the leg.' },
+  { say: 'Poses 80 cm apart again, but each circle fattened by 40 cm. The leg is caught.', alt: 'Widely spaced circles with large dashed circles round them that cover the leg.' },
 ]} />
 
-Smaller steps help, but a thinner obstacle or a corner clipped by less will still slip through some spacing. There is a better fix, and it comes with a proof. It uses a slightly fatter robot for the tests.
+Smaller steps help, but something thinner can still slip through. There is a surer fix: test a slightly fatter robot.
 
 <Term name="Padding">Extra size added to a shape before testing it, to cover what the test could otherwise miss.</Term>
 
-Let the poses be a distance s apart along a straight drive, with no turning. Any point of the drive is within s/2 of a tested pose. Move a circle of radius R by at most s/2 and it stays inside a circle of radius R + s/2 round where it was. So if every tested pose is clear for a robot **padded by half the step**, the real robot is clear everywhere in between.
+On a straight drive with no turning, any point of the path is within half a step of a tested pose. So add half the step to the robot's radius. If every padded pose is clear, the real robot is clear everywhere between.
 
-<Figure n={7} src="collision-checking/pad" alt="Two tested circles with dashed padded circles that together contain the circle halfway between them." caption="The robot halfway between two tests lies inside a padded circle." />
+<Figure n={6} src="collision-checking/pad" alt="Two tested circles with dashed padded circles that together contain the circle halfway between them." caption="The robot halfway between two tests lies inside a padded circle." />
 
-<Run file="collision-checking/03_motion.py" title="The same drives, with and without padding" />
+The guarantee runs one way. "Clear" can be trusted. "Hit" means "look closer", because padding with long steps can report hits that are not there. So use short steps.
 
-Read the two halves. On the drive that really clips the leg, padding turns every wrong "clear" into "HIT". On the drive that really misses, padding with long steps reports a hit that is not there. The guarantee runs one way only: *clear* can be trusted, *HIT* means "look closer". A sensible checker uses short enough steps that false alarms are rare.
+<Predict q="Poses are tested 4 cm apart on a straight drive. How much padding is needed?">
 
-The half-step rule, as stated, covers a robot sliding without turning. For a turning robot or a swinging arm, different points move different distances. The padding must then be at least half of the furthest that **any** point of the robot moves between two tests. The far end of a long arm moves much further than its shoulder for the same change of angle.
-
-<Predict q="An arm link reaches 50 cm from its joint. Poses are 4 degrees apart. Roughly how far does the tip move between two of them, and how much padding does the rule ask for?">
-
-**About 3.5 cm, so 1.75 cm of padding.** An arc is radius times angle in radians: 50 × 4 × π / 180 = 3.49 cm. Near the joint the same step moves a point only millimetres.
+**2 cm**, half the step.
 
 </Predict>
 
-None of this helps with what is not in the model. The checker knows only the shapes it was given. A person who has walked in since the map was made, a table moved by a few centimetres or a robot whose position is estimated wrongly are all outside it. That is why a moving robot also watches its sensors and keeps some margin.
+A turning robot or a swinging arm needs more care: pad by half the furthest that **any** point of it moves between tests. The tip of an arm moves much further than its shoulder.
 
-<Example k="3.1" title="Choosing a step" problem="A robot of radius 15 cm may be padded by at most 2 cm before it stops fitting through its doorway. How far apart may the tested poses be on a straight drive?" steps={[{ do: 'Write the rule', math: 'padding = step ÷ 2' }, { do: 'Solve for the step', math: 'step = 2 × 2 = 4 cm' }, { do: 'Count tests for a 3 m drive', math: '300 ÷ 4 = 75 steps, so 76 poses' }]} answer="4 cm or less, which costs 76 pose checks for 3 m." />
+No checker sees what is not in its model, such as a person who has just walked in. That is why a moving robot also watches its sensors and keeps a margin.
+
+<Run file="collision-checking/03_motion.py" title="The same drives, with and without padding" folded />
 
 <Turn id="collision-checking:t3" />
 
 </Part>
 
-<Meet interview="“How do you check a path for collisions?” Name the shapes you wrap things in, say you filter with a cheap test first, and explain how you avoid stepping over thin obstacles." job="When you make a wrapping shape for a real robot, include the parts that move or stick out: a gripper with its jaws open, cables, a carried load. Then try the checker on a case you know should collide, before trusting it on cases you hope are clear.">
+<TryIt online={[
+  { href: '#lab-pln-collide', label: 'The lab above', what: 'find a line and step where the checker says clear but the robot hits.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/collision-checking', label: 'The Python programs', what: 'make the leg in 03_motion.py thinner and find a step that misses it.' },
+]} />
 
-The two tools you now have, a map in configuration space and a contact test, are what every planner rests on. The next lesson starts searching.
-
-</Meet>
+<Meet interview="“How do you check a path for collisions?” Name the shapes you wrap things in, say you filter with a cheap test first, and explain how you avoid stepping over thin obstacles." job="When wrapping a real robot, include the parts that move or stick out: an open gripper, cables, a carried load. Try the checker on a case you know should collide before trusting it on cases you hope are clear." />

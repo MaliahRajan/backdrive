@@ -1,6 +1,6 @@
-import { html, slider } from '../dom';
+import { html, reducedMotion, slider } from '../dom';
 import { free, grow, type Square } from '../logic/flat';
-import { drawGrid } from '../logic/flat-draw';
+import { drawGrid, drawRobot } from '../logic/flat-draw';
 import { bestFirst } from '../logic/grid-search';
 import { met, START, tasks } from '../goals/pln-astar';
 import { missions, onAct } from '../missions';
@@ -21,7 +21,8 @@ export default function mount(el: HTMLElement) {
     const show = searched && open;
     $('#pla-view').innerHTML = `<svg viewBox="0 0 528 352" role="img" aria-label="The flat from above with the start S and the goal G at column ${g[0]} row ${g[1]}">
       ${drawGrid(grid, k, 0, 0, show ? explored : [])}
-      ${show && route ? `<path class="accent" d="M${route.map(mid).join('L')}"/>` : ''}${label(START, 'S')}${label(g, 'G')}</svg>`;
+      ${show && route ? `<path class="accent" d="M${route.map(mid).join('L')}"/>` : ''}${label(START, 'S')}${label(g, 'G')}
+      ${drawRobot((show && route ? route : [START]).map(([c, r]) => [(c + 0.5) * k, (r + 0.5) * k]), 9, reducedMotion())}</svg>`;
     const out = $('#pla-status');
     out.textContent = !open ? 'The goal is on a blocked square. Move it.' : !searched ? 'Choose a goal and a weight, then press Search.'
       : route ? `Weight ${w}: route of ${route.length - 1} steps, ${explored.length} squares explored.` : `Weight ${w}: no route, after ${explored.length} squares.`;

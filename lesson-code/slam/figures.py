@@ -8,6 +8,12 @@ from _flat import CELL, MAP
 import _slam as s
 
 
+def robot(f, x, y, r):
+    """The robot from above: a disc with a nose, facing right."""
+    f.circle(x, y, r, "soft")
+    f.circle(x + 0.45 * r, y, round(0.28 * r, 1), "fill-accent")
+
+
 def scene(poses, words, upto=26, links=()):
     f = Fig(640, 404)
     ox, oy = 80, 20
@@ -23,6 +29,7 @@ def scene(poses, words, upto=26, links=()):
             f.circle(x + dx, y + dy, 2.2, "fill-accent")
     for x, y in at:
         f.circle(x, y, 3, "fill-ink")
+    robot(f, *at[-1], 15)
     for i, j in links:
         f.line(at[i][0], at[i][1], at[j][0], at[j][1], "second")
     f.text(320, 398, words, "dim")

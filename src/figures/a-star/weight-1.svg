@@ -230,8 +230,8 @@
 <rect class="fill-ink" x="520" y="308" width="20" height="20" rx="0"/>
 <rect class="fill-ink" x="540" y="308" width="20" height="20" rx="0"/>
 <path class="accent" d="M150.0 198.0 L150.0 178.0 L170.0 178.0 L190.0 178.0 L210.0 178.0 L230.0 178.0 L250.0 178.0 L270.0 178.0 L290.0 178.0 L310.0 178.0 L330.0 178.0 L350.0 178.0 L370.0 178.0 L370.0 158.0 L370.0 138.0 L370.0 118.0 L390.0 118.0 L410.0 118.0 L430.0 118.0 L450.0 118.0 L470.0 118.0 L490.0 118.0 L510.0 118.0"/>
-<circle class="box" cx="150.0" cy="198.0" r="9"/>
-<text x="150.0" y="202.0" text-anchor="middle">S</text>
+<circle class="soft" cx="150.0" cy="198.0" r="15"/>
+<circle class="fill-accent" cx="156.8" cy="198.0" r="4.2"/>
 <circle class="box" cx="510.0" cy="118.0" r="9"/>
 <text x="510.0" y="122.0" text-anchor="middle">G</text>
 <text class="dim" x="320.0" y="350.0" text-anchor="middle">weight 0: 22 steps, 98 squares explored</text>

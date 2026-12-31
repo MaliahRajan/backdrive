@@ -157,8 +157,8 @@
 <rect class="fill-ink" x="520" y="308" width="20" height="20" rx="0"/>
 <rect class="fill-ink" x="540" y="308" width="20" height="20" rx="0"/>
 <path class="accent" d="M250.0 198.0 L230.0 198.0 L210.0 198.0 L190.0 198.0 L170.0 198.0 L150.0 198.0"/>
-<circle class="box" cx="150.0" cy="198.0" r="9"/>
-<text x="150.0" y="202.0" text-anchor="middle">S</text>
+<circle class="soft" cx="150.0" cy="198.0" r="15"/>
+<circle class="fill-accent" cx="156.8" cy="198.0" r="4.2"/>
 <circle class="box" cx="250.0" cy="198.0" r="9"/>
 <text x="250.0" y="202.0" text-anchor="middle">G</text>
 <text class="dim" x="320.0" y="350.0" text-anchor="middle">oldest first: 5 steps, 25 squares explored</text>

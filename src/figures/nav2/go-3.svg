@@ -516,8 +516,8 @@
 <rect class="box" x="584" y="368" width="24" height="24" rx="0"/>
 <line class="line" x1="588.0" y1="388.0" x2="604.0" y2="372.0"/>
 <path class="accent" d="M116.0 236.0 L116.0 212.0 L140.0 212.0 L164.0 212.0 L188.0 212.0 L212.0 212.0 L236.0 212.0 L260.0 212.0 L284.0 212.0 L308.0 212.0 L332.0 212.0 L356.0 212.0 L380.0 212.0 L380.0 188.0 L380.0 164.0 L380.0 140.0 L404.0 140.0 L428.0 140.0 L452.0 140.0 L476.0 140.0 L500.0 140.0 L524.0 140.0 L548.0 140.0"/>
-<circle class="box" cx="116.0" cy="236.0" r="10"/>
-<text x="116.0" y="240.0" text-anchor="middle">S</text>
+<circle class="soft" cx="116.0" cy="236.0" r="18.0"/>
+<circle class="fill-accent" cx="124.1" cy="236.0" r="5.0"/>
 <circle class="box" cx="548.0" cy="140.0" r="10"/>
 <text x="548.0" y="144.0" text-anchor="middle">G</text>
 <text class="dim" x="320.0" y="416.0" text-anchor="middle">3. the planner finds a path through it</text>

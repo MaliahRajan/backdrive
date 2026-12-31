@@ -22,6 +22,8 @@
 <circle class="fill-ink" cx="464.3" cy="111.9" r="3.5"/>
 <circle class="fill-ink" cx="488.1" cy="130.9" r="3.5"/>
 <circle class="fill-ink" cx="512.0" cy="150.0" r="3.5"/>
-<text x="116.0" y="154.0" text-anchor="end">S</text>
+<circle class="soft" cx="128.0" cy="150.0" r="36.0"/>
+<circle class="fill-accent" cx="144.2" cy="150.0" r="10.1"/>
+<text x="86.0" y="154.0" text-anchor="end">S</text>
 <text x="524.0" y="154.0" text-anchor="start">G</text>
 </svg>

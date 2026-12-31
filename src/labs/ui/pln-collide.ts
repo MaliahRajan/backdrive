@@ -1,4 +1,5 @@
-import { html, onSeg, seg, slider } from '../dom';
+import { html, onSeg, reducedMotion, seg, slider } from '../dom';
+import { drawRobot } from '../logic/flat-draw';
 import { END, LEG, LEG_X, LEG_Y, ROBOT, reallyHits, reportsHit, samples, type Motion } from '../logic/collide';
 import { met, tasks } from '../goals/pln-collide';
 import { missions, onAct } from '../missions';
@@ -16,7 +17,8 @@ export default function mount(el: HTMLElement) {
     const poses = checked ? samples(s.step).map((x) => `<circle class="line" cx="${X(x)}" cy="${Y(s.y)}" r="${ROBOT * k}" fill="none"/>${pad ? `<circle class="line dash" cx="${X(x)}" cy="${Y(s.y)}" r="${(ROBOT + s.step / 2) * k}" fill="none"/>` : ''}`).join('') : '';
     $('#plc-view').innerHTML = `<svg viewBox="0 0 540 310" role="img" aria-label="Seen from above: a chair leg and a straight drive at y ${s.y} cm">
       <line class="accent" x1="${X(0)}" x2="${X(END)}" y1="${Y(s.y)}" y2="${Y(s.y)}"/>${poses}
-      <circle class="fill-ink" cx="${X(LEG_X)}" cy="${Y(LEG_Y)}" r="${LEG * k}"/><text class="dim" x="${X(LEG_X) + 8}" y="${Y(LEG_Y) + 4}">leg</text></svg>`;
+      <circle class="fill-ink" cx="${X(LEG_X)}" cy="${Y(LEG_Y)}" r="${LEG * k}"/><text class="dim" x="${X(LEG_X) + 8}" y="${Y(LEG_Y) + 4}">leg</text>
+      ${drawRobot(checked ? [[X(0), Y(s.y)], [X(END), Y(s.y)]] : [[X(0), Y(s.y)]], ROBOT * k, checked && reducedMotion())}</svg>`;
     const out = $('#plc-status');
     if (!checked) {
       out.textContent = 'Set up a drive, then press the button.';

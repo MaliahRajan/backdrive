@@ -1,6 +1,6 @@
-import { html, onSeg, seg, slider } from '../dom';
+import { html, onSeg, reducedMotion, seg, slider } from '../dom';
 import { free, type Square } from '../logic/flat';
-import { drawGrid } from '../logic/flat-draw';
+import { drawGrid, drawRobot } from '../logic/flat-draw';
 import { waitingSearch } from '../logic/grid-search';
 import { met, START, tasks, world } from '../goals/pln-bfs';
 import { missions, onAct } from '../missions';
@@ -23,7 +23,8 @@ export default function mount(el: HTMLElement) {
     const label = (s: Square, t: string) => `<circle class="box" cx="${(s[0] + 0.5) * k}" cy="${(s[1] + 0.5) * k}" r="10"/><text x="${(s[0] + 0.5) * k}" y="${(s[1] + 0.5) * k + 4}" text-anchor="middle">${t}</text>`;
     $('#plb-view').innerHTML = `<svg viewBox="0 0 528 352" role="img" aria-label="The flat from above with the start S, the goal G at column ${g[0]} row ${g[1]}, and ${Math.min(shown, explored.length)} explored squares">
       ${drawGrid(grid, k, 0, 0, open ? explored.slice(0, shown) : [])}
-      ${done && open && route ? `<path class="accent" d="M${route.map(mid).join('L')}"/>` : ''}${label(START, 'S')}${label(g, 'G')}</svg>`;
+      ${done && open && route ? `<path class="accent" d="M${route.map(mid).join('L')}"/>` : ''}${label(START, 'S')}${label(g, 'G')}
+      ${drawRobot((done && open && route ? route : [START]).map(([c, r]) => [(c + 0.5) * k, (r + 0.5) * k]), 9, reducedMotion())}</svg>`;
     const out = $('#plb-status');
     out.textContent = !open ? 'The goal is on a blocked square. Move it.' : shown === 0 ? 'Press a button to start searching.'
       : !done ? `${shown} squares explored. The goal has not come out yet.`

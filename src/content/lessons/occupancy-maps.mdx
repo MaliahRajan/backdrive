@@ -3,11 +3,11 @@ full: true
 title: "Occupancy"
 em: "maps"
 summary: "Cut the floor into squares and let each one hold the chance that something is there, updated by every reading."
-minutes: 45
+minutes: 10
 parts:
-  - { title: "A chance in every square", goal: "Store a belief for each square and update it with log odds." }
-  - { title: "What one beam says", goal: "Turn a distance reading into evidence for the squares it crossed and the square it ended in." }
-  - { title: "When the map goes wrong", goal: "Explain how position errors and moving things damage a map, and what a limit on certainty does." }
+  - { title: "A chance in every square", goal: "Keep a belief for each square and add evidence to it." }
+  - { title: "What one beam says", goal: "Turn a distance reading into evidence about several squares." }
+  - { title: "When the map goes wrong", goal: "Say how position errors, moving things and glass damage a map." }
 remember:
   - "Each square holds a probability, and 0.5 means the robot does not know."
   - "A beam is evidence that the squares it crossed are free and the square where it ended is occupied."
@@ -15,7 +15,7 @@ remember:
   - "Mapping assumes you know where the robot is. A wrong position writes walls in wrong places."
 recap:
   - { head: "Cells", points: ["0.5 unknown", "Occupied from 0.65", "Free up to 0.25 here"] }
-  - { head: "Update", points: ["l = ln(p / (1 − p))", "Add for each reading", "Clamp the total"] }
+  - { head: "Update", points: ["Add for each reading", "Limit the total"] }
   - { head: "Trouble", points: ["Position error", "Moving things", "Glass and low objects"] }
 glossary:
   - { term: "Occupancy grid", def: "A map cut into squares, each holding the chance that something solid is there." }
@@ -30,67 +30,46 @@ links:
   - { title: "ROS 2 message source: nav_msgs/OccupancyGrid", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/nav_msgs/msg/OccupancyGrid.msg", note: "How ROS 2 stores a grid map, including -1 for unknown." }
   - { title: "Nav2: map saver", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/map_server/configuring_map_saver/", note: "The default thresholds for calling a square free or occupied." }
   - { title: "Nav2 map server README", url: "https://raw.githubusercontent.com/ros-navigation/navigation2/main/nav2_map_server/README.md", note: "The image and YAML files in which a saved map is kept." }
+style: 2
 ---
 
-Your robot has a distance sensor, and you know from [distance sensors](/lessons/range-sensors) that each reading says how far away something is in one direction. It does not say what the room looks like. After a thousand readings you have a thousand numbers and no room. And some of them are wrong, because sensors are.
+You come into a dark bedroom and feel for the furniture. One bump does not convince you the chair is there. Three bumps in the same place do. A clear sweep of your arm tells you a spot is empty.
 
-What you want is a picture of the floor that fills in as the robot looks around, and that says how sure it is about each part. Try building one. The robot in this lab stands at one of four spots in the small flat used in [configuration space](/lessons/configuration-space), and sends beams all round.
+A robot builds its picture of a room in the same way, from many [distance readings](/lessons/range-sensors), some of them wrong. Try building one.
 
-<Lab id="map-occupancy" title="Try it first: map the flat" note="A model in your browser. Each scan is three sweeps of 90 perfect beams; the errors are only the ones you choose. Not run on a robot." />
+<Lab id="map-occupancy" title="Map the flat yourself" note="A model in your browser. Each scan is three sweeps of 90 perfect beams; the errors are only the ones you choose. Not run on a robot." />
 
-Empty squares on the robot's map are believed free, solid ones occupied, and faint ones are not known. Some squares stay faint however often you scan from one spot: nothing ever looked at them.
+On the robot's map, empty squares are believed free, solid ones occupied, and faint ones are unknown.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-The floor is cut into equal squares, here 20 cm on a side. Each square holds one number: the probability that something solid is in it. A map of this kind is an **occupancy grid**.
+The floor is cut into squares, here 20 cm on a side. Each holds one number: the chance that something solid is in it.
 
 <Term name="Occupancy grid">A map cut into squares, each holding the chance that something solid is there.</Term>
 
-<Figure n={1} src="occupancy-maps/flat" alt="The flat as a grid of 24 by 16 squares with two rooms, a doorway and some furniture drawn as solid squares." caption="The truth, which the robot does not know. There are 24 × 16 = 384 squares." />
+Before any reading, every square has 0.5: as likely full as empty. Each reading pushes it up or down.
 
-Before the first reading, each square gets 0.5: as likely occupied as free. That is the **prior** from [probability and Bayes](/lessons/bayes), the belief before any evidence. Each reading then pushes the squares it tells you about up or down.
-
-How does a number move? Bayes' rule multiplies the old belief by the likelihood and rescales. For one yes-or-no question there is a neater way to write it. The **odds** of something are the probability that it is true divided by the probability that it is not. A probability of 0.8 is odds of 0.8 / 0.2 = 4, "four to one". A **logarithm** answers the question "to what power must a fixed number be raised to give this one?". For the natural logarithm, written ln, the fixed number is e, about 2.718. Because e^a × e^b = e^(a+b), multiplying two numbers adds their logarithms. Take the natural logarithm of the odds and you have the **log odds**. In Python it is `math.log`.
+There is a neat way to do the sum. The **odds** of something are the chance that it is true divided by the chance that it is not: 0.8 gives 0.8 / 0.2 = 4. A **logarithm** is a function that turns multiplying into adding.
 
 <Term name="Log odds">The logarithm of the probability that something is true divided by the probability that it is not.</Term>
 
-The logarithm turns multiplying into adding. Evidence in log odds is added to what you had:
+In words: new log odds = old log odds + evidence from the reading. Zero means 0.5, positive means probably occupied, negative probably free.
 
-new log odds = old log odds + evidence from the reading
-
-A log odds of 0 is a probability of 0.5. Positive means more likely occupied, negative more likely free. To go back:
-
-p = 1 − 1 / (1 + e<sup>l</sup>)
-
-where l is the log odds and e is the number about 2.718 that `math.exp` raises to a power.
-
-How big is the evidence? That comes from the **sensor model**: a statement of how much to believe the sensor. Ours says that a square in which a beam ends should be taken as occupied with probability 0.7 on the strength of that reading alone, and a square a beam crossed as occupied with probability 0.4. These two numbers are choices made for this lesson, not measurements of a sensor.
+How much should one reading count? That is a choice, written down in advance.
 
 <Term name="Sensor model">A rule saying how likely each reading is, or how much it should change a belief, given what is really there.</Term>
 
-<Walk n={2} src="occupancy-maps/add" caption="Three looks that all say occupied, shown on the curve." steps={[
-  { say: 'No evidence yet: log odds 0, probability 0.5.', alt: 'One dot in the middle of the S curve.' },
-  { say: 'One hit moves the dot 0.847 to the right, to 0.70.', alt: 'A second dot higher up the curve.' },
-  { say: 'A second hit moves it the same distance again, to 0.84. The height gained is smaller.', alt: 'A third dot near the top of the curve.' },
+Ours says a beam ending in a square adds 0.847 (that alone would mean 0.7). A beam crossing it adds −0.405 (alone, 0.4). These are choices for this lesson, not measurements.
+
+<Walk n={1} src="occupancy-maps/add" caption="Three looks that all say occupied." steps={[
+  { say: 'No evidence yet: log odds 0, probability 0.5.', alt: 'One dot in the middle of an S shaped curve.' },
+  { say: 'One hit moves the dot to 0.70.', alt: 'A second dot higher up the curve.' },
+  { say: 'A second hit adds the same again, reaching 0.84. The climb is smaller.', alt: 'A third dot near the top of the curve.' },
 ]} />
 
-<Predict q="A square starts at 0.5. Two beams end in it, each saying 0.7. Is it now at 0.7, at about 0.84, or at 1.4?">
+To act, a planner needs yes or no. Here 0.65 and above counts as occupied and 0.25 and below as free, the defaults of Nav2's map saver. So one hit marks a square occupied, but it takes three passes to mark it free. A robot should be slower to believe it may drive somewhere.
 
-**About 0.84.** Each adds ln(0.7 / 0.3) = 0.847, so the total is 1.695, which is a probability of 0.84. Two agreeing readings are stronger than one, and a probability can never pass 1.
-
-</Predict>
-
-Save this as `01_odds.py` and run it with `python3 01_odds.py` (on Windows, `py 01_odds.py`). You need only Python. The other programs on this page go in the same folder.
-
-<Run file="occupancy-maps/01_odds.py" title="Evidence adds up" />
-
-`for name, step in (...)` walks two pairs, and `end=""` keeps the printing on one line.
-
-<Figure n={3} src="occupancy-maps/logodds" alt="An S shaped curve of probability against log odds, passing 0.5 at zero, with dashed lines at 0.65 and 0.25." caption="Equal steps along the bottom move the probability less and less near 0 and 1." />
-
-A planner needs a yes or no, so the number is cut at two thresholds. Nav2's map saver uses 0.65 and above for occupied and 0.25 and below for free by default. Anything between is unknown. We use the same two here. So one hit, 0.70, is already enough to call a square occupied, while it takes three passes, 0.23, to call one free. A robot should be slower to believe it may drive somewhere than to believe it may not.
-
-<Example k="1.1" title="Two passes and a hit" problem="A square has been crossed by two beams and then a third beam ends in it. What is its probability?" steps={[{ do: 'Two passes', math: '2 × (−0.405) = −0.811' }, { do: 'One hit', math: '−0.811 + 0.847 = 0.036' }, { do: 'Back to a probability', math: '1 − 1 / (1 + e^0.036) = 0.51' }]} answer="About 0.51: the evidence nearly cancels, and the square is unknown." />
+<Run file="occupancy-maps/01_odds.py" title="Evidence adds up" folded />
 
 <Turn id="occupancy-maps:t1" />
 
@@ -98,17 +77,29 @@ A planner needs a yes or no, so the number is cut at two thresholds. Nav2's map 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A distance reading looks like one fact, "a thing 52 cm that way", but it holds two. Something is at the end. And nothing is in between, or the beam would have stopped there.
+A reading such as "something 52 cm that way" holds two facts. Something is at the end. And nothing is in between, or the beam would have stopped there.
 
-<Walk n={4} src="occupancy-maps/beam" caption="One beam, updating a row of squares." steps={[
+<Walk n={2} src="occupancy-maps/beam" caption="One beam updating a row of squares." steps={[
   { say: 'Before the scan every square is at 0.5.', alt: 'A row of squares with a solid wall square on the left and the robot on the right, all marked 0.5.' },
   { say: 'The squares the beam crosses become a little more likely free.', alt: 'A beam crosses three squares, now marked 0.4.' },
   { say: 'The square where it ends becomes more likely occupied.', alt: 'The wall square is now marked 0.7.' },
 ]} />
 
-To use this, the program needs to know which squares a beam crossed. It walks along the beam in steps of 2 cm and notes the square under each step. The trigonometry is that of the lidar: x grows by d × cos of the angle and y by d × sin. In these pictures y grows downwards, as rows do, so a positive angle turns clockwise on the screen.
+A beam that finds nothing within reach is useful too: every square it crossed gets evidence of being free.
 
-Save the following as `_flat.py`. It holds the map and the model of a beam.
+<Walk n={3} src="occupancy-maps/grow" caption="The map after scanning from four spots. Shaded squares are unknown; the dot is the robot." steps={[
+  { say: 'From A the left room fills in, apart from shadows behind furniture.', alt: 'Most of the left room is known; much of the right room is unknown.' },
+  { say: 'B sees behind the upper furniture.', alt: 'More of the left room is known.' },
+  { say: 'C, in the right room, finds its walls.', alt: 'The top of the right room is now drawn.' },
+  { say: 'D looks into the last corners.', alt: 'Almost all reachable squares are known; the insides of solid blocks remain unknown.' },
+]} />
+
+The inside of a solid block stays unknown for ever. No beam can reach it, and the map is right to say so.
+
+<details>
+<summary>The file _flat.py, which holds the map and a beam</summary>
+
+Save this as `_flat.py`, put the four programs on this page in the same folder, and run them with `python3 01_odds.py` and so on (on Windows, `py` or `python` in place of `python3`).
 
 ```python
 """The flat from the planning lessons, and a model of one laser-like beam."""
@@ -152,37 +143,11 @@ def beam(world, x, y, angle, reach=250):
             return d, True
     return reach, False
 ```
+</details>
 
-`x // CELL` divides and rounds down, which gives the column. `world[row][col]` picks one character from one line of the map.
+<Run file="occupancy-maps/02_beam.py" title="The squares one beam crosses" folded />
 
-<Predict q="A beam finds nothing within its 250 cm reach. Does that tell the map anything?">
-
-**Yes.** Every square along those 250 cm was crossed, so each gets evidence that it is free. No square gets a hit. A program that threw such beams away would leave the middle of a large room unknown.
-
-</Predict>
-
-<Run file="occupancy-maps/02_beam.py" title="The squares one beam crosses" />
-
-The beam starts in column 3, crosses columns 3, 2 and 1, and ends in column 0, the outside wall.
-
-The mapping program does this for 90 beams, one every 4 degrees. It collects the squares in two **sets**, lists that hold each item once, written `set()`. So a square crossed by several beams of one sweep counts once, and a square where any beam ended counts as a hit. `passed | ends` is both sets together. The map itself is a dictionary from a square to its log odds, and `grid.get(cell, 0.0)` gives 0 for a square never seen.
-
-<Run file="occupancy-maps/03_map.py" title="Mapping the flat from four spots" />
-
-The three lines at the top compare three runs with the truth, which a real robot cannot do. After them comes the finished map, with `?` for unknown.
-
-<Walk n={5} src="occupancy-maps/grow" caption="The map after each of four spots. Shaded squares are still unknown; the dot is where the robot stood." steps={[
-  { say: 'From A the left room fills in, apart from the shadows behind furniture.', alt: 'Most of the left room is known; much of the right room is unknown.' },
-  { say: 'B sees behind the upper furniture.', alt: 'More of the left room is known.' },
-  { say: 'C, in the right room, finds its walls.', alt: 'The top of the right room is now drawn.' },
-  { say: 'D looks into the last corners.', alt: 'Almost all reachable squares are known; the insides of solid blocks remain unknown.' },
-]} />
-
-Some squares stay unknown for ever: the middle of a solid block, or the space outside the walls. No beam can reach them, and the map is right to say it does not know.
-
-In ROS 2, a grid map travels as a message of type `nav_msgs/OccupancyGrid`. Its cells are whole numbers, row by row, with -1 for unknown; the message source says that 0 is frequently used for free and 1 for occupied, and that the meaning of the values depends on the application. Nav2's map server uses 0 to 100, with 100 for occupied. A saved map is usually a grey picture plus a small YAML file giving the size of a pixel in metres and the thresholds.
-
-<Example k="2.1" title="How big is the map of a house?" problem="A floor of 10 m by 8 m is mapped with 5 cm squares. How many squares, and how much more than with 20 cm squares?" steps={[{ do: 'Columns and rows', math: '10 / 0.05 = 200 and 8 / 0.05 = 160' }, { do: 'Squares', math: '200 × 160 = 32,000' }, { do: 'At 20 cm', math: '50 × 40 = 2,000' }]} answer="32,000 squares, 16 times as many. Finer squares show more detail and cost more memory and time." />
+<Run file="occupancy-maps/03_map.py" title="Mapping the flat from four spots" folded />
 
 <Turn id="occupancy-maps:t2" />
 
@@ -190,45 +155,37 @@ In ROS 2, a grid map travels as a message of type `nav_msgs/OccupancyGrid`. Its 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Every update so far assumed one thing without saying it: that the program knows where the robot is. The beam gives a distance from the robot. To put its end on the map you add the robot's position. Get that wrong and you write the wall in the wrong place.
+All of this assumed the program knows where the robot is. A beam gives a distance **from the robot**. Believe the wrong position and you write the wall in the wrong place.
 
-<Predict q="The robot believes it is 40 cm to the right of where it really is, while scanning from two of the four spots. Will the map merely be shifted?">
+<Figure n={4} src="occupancy-maps/smear" alt="The same map built with a wrong position for two spots: several walls appear doubled and others broken." caption="The same scans, with a position error at two of the spots." />
 
-**No, it is damaged.** The scans taken with the right position and the ones with the wrong position are mixed in the same squares. Walls appear twice, and the wrong beams pass straight through real walls and argue that they are free.
+Robot position estimates drift, so [localisation](/lessons/localisation) and [SLAM](/lessons/slam) matter.
 
-</Predict>
+Things that move are the next trouble. Take a box away and later beams argue that its square is free. If the total has grown huge, the argument takes a very long time. So programs usually **clamp** it: never let it pass a limit, here 3.5. A square already at the limit stays there however many more hits it gets.
 
-<Figure n={6} src="occupancy-maps/smear" alt="The same map built with a wrong position for two spots: several walls appear doubled and others broken." caption="The same scans, with a position error at B and D. The program's count: 32 known squares are now wrong." />
-
-This matters because a robot's idea of its position, built by [odometry](/lessons/odometry), drifts. Mapping with drifting odometry alone gives a smeared map. The two lessons after this deal with that: [localisation](/lessons/localisation) finds the robot in a finished map, and [SLAM](/lessons/slam) finds it while the map is being built.
-
-The second enemy is things that move. A box stands in the room while the robot maps, then someone takes it away. The beams now pass through its square, and each pass argues that it is free. How long the argument takes depends on how sure the map had become.
-
-Nothing in the addition stops the total from growing. After hundreds of looks at a wall it would be so large that hundreds of passes would be needed to undo it. So mapping programs commonly **clamp** the log odds: never let it pass a limit in either direction. Ours uses 3.5, about 0.97.
-
-<Walk n={7} src="occupancy-maps/forget" caption="One square against the number of sweeps: a box stands there for 20, then is taken away." steps={[
-  { say: 'While the box is there the probability climbs. With the limit it stops at 0.97.', alt: 'Two curves rising steeply over 20 sweeps.' },
-  { say: 'With the limit, it falls below 0.25 about a dozen sweeps after the box has gone.', alt: 'The blue curve falling after the dashed line.' },
-  { say: 'Without the limit the total is far higher, and the square stays occupied long after.', alt: 'The orange curve staying near 1 for much longer before falling.' },
+<Walk n={5} src="occupancy-maps/forget" caption="One square: a box stands there for 20 sweeps, then is taken away." steps={[
+  { say: 'While the box is there the chance climbs. With the limit it stops at 0.97.', alt: 'Two curves rising steeply over 20 sweeps.' },
+  { say: 'With the limit, it reads free about a dozen sweeps after the box goes.', alt: 'The blue curve falling after the dashed line.' },
+  { say: 'Without the limit, it stays occupied long after.', alt: 'The orange curve staying near 1 for much longer before falling.' },
 ]} />
 
-<Run file="occupancy-maps/04_box.py" title="How long a removed box lingers" />
+Last, what the sensor cannot see. A laser may pass through glass, and a flat scan misses a table top or a step down. The map says "free" with full confidence.
 
-`import_module("03_map")` loads the earlier program as a module; an ordinary `import` cannot take a name that starts with a digit. The loop keeps scanning until the square reads free. With the limit, 12 sweeps; without it, 45, after only 20 sweeps of looking at the box.
-
-A clamp is a trade. A low limit forgets quickly, so it follows a changing room, and a few bad readings can flip a square. A high limit holds its ground. There is no right value for every room.
-
-The third enemy is what the sensor cannot see. Glass may let a laser pass, and a flat scan misses anything above or below its slice, so a table top or a step down leaves no mark. The map says "free" with full confidence. A map is a record of what the sensor saw, not of what is there.
-
-<Example k="3.1" title="Undoing a long look" problem="A square was hit 100 times with no clamp. How many passing sweeps before it reads free, at −1.099 or below?" steps={[{ do: 'Total after the hits', math: '100 × 0.847 = 84.7' }, { do: 'Distance to the free threshold', math: '84.7 + 1.099 = 85.8' }, { do: 'Passes needed', math: '85.8 / 0.405 = 212 after rounding up' }]} answer="212 sweeps. With the limit of 3.5 it would be 12." />
+<Run file="occupancy-maps/04_box.py" title="How long a removed box lingers" folded />
 
 <Turn id="occupancy-maps:t3" />
 
 </Part>
 
-<Meet interview="“How does a robot represent what it knows about free space?” Describe a grid of occupancy probabilities, updated in log odds from a sensor model, with unknown kept apart from free. Then say what it assumes: a known pose and a world that holds still." job="Before a robot plans on a map, walk the room with the map on screen and look for glass, mirrors, table tops and stairs that the scan missed, and mark them as keep-out areas. A square marked free is not a promise that driving there is safe, so keep separate protection against collisions and falls.">
+<TryIt online={[
+  { href: '#lab-map-occupancy', label: 'The lab above', what: 'put in the box, scan, take it out and see how long it lingers.' },
+  { href: '/workbench/mapping', label: 'The mapping bench', what: 'build a map while you drive.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/occupancy-maps', label: 'The Python programs', what: 'try a limit of 1.5 and then 10 in 04_box.py.' },
+]} />
 
-Mapping tools on real robots use the same ideas with far finer squares. The programs and lab here are models with perfect beams and have not been run on a robot.
+<Meet interview="“How does a robot represent free space?” A grid of occupancy chances, updated in log odds from a sensor model, with unknown kept apart from free. It assumes a known position and a world that holds still." job="Before a robot plans on a map, walk the room with the map on screen and look for glass, mirrors, table tops and stairs that the scan missed, and mark them as keep-out areas. A square marked free is not a promise that driving there is safe, so keep separate protection against collisions and falls.">
+
+The programs and lab are models with perfect beams and have not been run on a robot.
 
 The safety advice on this page has not been checked against a source, so treat it as unverified and follow your robot maker's instructions first.
 

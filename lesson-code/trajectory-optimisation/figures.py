@@ -23,12 +23,19 @@ def scene(words, h=330):
     return f
 
 
+def robot(f, x, y, r):
+    """The robot from above: a disc with a nose, facing right."""
+    f.circle(x, y, r, "soft")
+    f.circle(x + 0.45 * r, y, round(0.28 * r, 1), "fill-accent")
+
+
 def draw(f, path, cls="accent", dots=True):
     f.path([P(p) for p in path], cls)
     if dots:
         for p in path:
             f.circle(*P(p), 3.5, "fill-ink")
-    f.text(P(START)[0] - 12, P(START)[1] + 4, "S", "", "end")
+    robot(f, *P(START), 15 * K)
+    f.text(P(START)[0] - 15 * K - 6, P(START)[1] + 4, "S", "", "end")
     f.text(P(GOAL)[0] + 12, P(GOAL)[1] + 4, "G", "", "start")
 
 

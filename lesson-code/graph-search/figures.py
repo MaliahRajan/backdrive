@@ -11,6 +11,12 @@ SMALL = [".....", ".##..", "...#.", ".#..."]
 S, OX, OY = 56, 180, 16
 
 
+def robot(f, x, y, r):
+    """The robot from above: a disc with a nose, facing right."""
+    f.circle(x, y, r, "soft")
+    f.circle(x + 0.45 * r, y, round(0.28 * r, 1), "fill-accent")
+
+
 def centre(c, r):
     return OX + c * S + S / 2, OY + r * S + S / 2
 
@@ -104,8 +110,11 @@ for i, newest in enumerate((False, True), 1):
                 f.rect(80 + c * 20 + 1, 8 + r * 20 + 1, 18, 18, "soft", 0)
     f.path([(90 + c * 20, 18 + r * 20) for c, r in path], "accent")
     for (c, r), t in (((3, 9), "S"), ((8, 9), "G")):
-        f.circle(90 + c * 20, 18 + r * 20, 9)
-        f.text(90 + c * 20, 22 + r * 20, t)
+        if t == "S":
+            robot(f, 90 + c * 20, 18 + r * 20, 15)
+        else:
+            f.circle(90 + c * 20, 18 + r * 20, 9)
+            f.text(90 + c * 20, 22 + r * 20, t)
     f.text(320, 350, f"{'newest' if newest else 'oldest'} first: {len(path) - 1} steps, {len(seen)} squares explored", "dim")
     f.save(f"graph-search/order-{i}")
 

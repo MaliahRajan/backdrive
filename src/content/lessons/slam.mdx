@@ -3,20 +3,20 @@ full: true
 title: "Mapping as you go:"
 em: "SLAM"
 summary: "Make the map and find yourself in it at once, by remembering where you have been and noticing when you are back."
-minutes: 50
+minutes: 9
 parts:
-  - { title: "Drift bends the map", goal: "Explain why mapping and localising depend on each other." }
-  - { title: "A graph of poses", goal: "Write odometry and place matches as equations and solve them by least squares." }
-  - { title: "Knowing you have been here", goal: "Match two scans, and say what a false match does." }
+  - { title: "Drift bends the map", goal: "Say why mapping and finding yourself depend on each other." }
+  - { title: "A web of positions", goal: "Write movements and recognised places as claims, and share out the disagreement." }
+  - { title: "Have I been here?", goal: "Match two scans, and say what a false match does." }
 remember:
   - "A map needs the poses and the poses need a map, so SLAM estimates both."
   - "Each movement and each recognised place is a claim about two poses."
   - "Optimising spreads the disagreement over all the claims."
   - "One false match can do more harm than no match at all."
 recap:
-  - { head: "Graph", points: ["Nodes are poses", "Edges are measurements", "The first pose is fixed"] }
-  - { head: "Solve", points: ["Least squares", "Weights say how much to trust", "Redraw the map"] }
-  - { head: "Loops", points: ["Scan matching", "Check before accepting", "slam_toolbox in ROS 2"] }
+  - { head: "Graph", points: ["Dots are poses", "Lines are measurements", "The first pose is fixed"] }
+  - { head: "Solve", points: ["Smallest total miss", "Redraw the map"] }
+  - { head: "Loops", points: ["Match scans", "Check before accepting"] }
 glossary:
   - { term: "SLAM", def: "Simultaneous localisation and mapping: estimating a map and the robot's poses in it at the same time." }
   - { term: "Pose graph", def: "A set of robot poses joined by measurements of how one lies relative to another." }
@@ -32,43 +32,39 @@ links:
   - { title: "slam_toolbox: the launch file", url: "https://raw.githubusercontent.com/SteveMacenski/slam_toolbox/jazzy/launch/online_async_launch.py", note: "Shows that use_sim_time defaults to true." }
   - { title: "Nav2: navigating while mapping", url: "https://docs.nav2.org/rolling/tutorials/general_tutorials/navigation2_with_slam/navigation2_with_slam/", note: "The commands that run slam_toolbox with Nav2 and save the map." }
   - { title: "Nav2: map saver", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/map_server/configuring_map_saver/", note: "Settings used when the finished map is written to a file." }
+style: 2
 ---
 
-[Occupancy maps](/lessons/occupancy-maps) needed the robot's position to write each reading in the right square. [Localisation](/lessons/localisation) needed a map to find the position. A robot in a new building has neither.
+You explore a new town on foot and sketch a map as you walk. Your sense of distance is a bit off, so the sketch slowly goes crooked. Then you come round a corner and see the fountain you started from. Now you know how wrong you were, and you can straighten the whole sketch.
 
-Odometry is all it has at first, and odometry drifts. Drive round a flat drawing walls as you go, and by the time you are back where you started the walls of the start are drawn twice, in two places. Then the robot notices: I have seen this before. What it does next is the subject of this lesson. Try it.
+A robot in a new building has the same job. [Mapping](/lessons/occupancy-maps) needs to know where the robot is. [Finding where it is](/lessons/localisation) needs a map. It has neither. Try it.
 
-<Lab id="map-slam" title="Try it first: close the loop" note="A simulation in your browser with a fixed seed. Headings are taken as known, so only positions drift. Place matches are offered by the buttons. Not run on a robot." />
+<Lab id="map-slam" title="Drive a loop and close it" note="A simulation in your browser with a fixed seed. Headings are taken as known, so only positions drift. Place matches are offered by the buttons. Not run on a robot." />
 
-The blue dots are wall points drawn from where the program thinks the robot was. The black line is that path.
+The blue dots are wall points drawn from where the program thinks the robot was.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-**SLAM** stands for simultaneous localisation and mapping: working out the map and the robot's place in it together.
-
 <Term name="SLAM">Simultaneous localisation and mapping: estimating a map and the robot's poses in it at the same time.</Term>
 
-The trick is to stop treating the map as the thing to remember. Remember the **poses** the robot passed through, and what it saw from each. The map can be drawn again from those whenever the poses improve. Move a pose, and all the wall points seen from it move with it.
+A **pose** is the robot's position and the way it faces. **Odometry** is its estimate of movement from counting wheel turns, and small errors in it add up.
 
-<Predict q="Odometry reads each 40 cm move about 1.4 cm wrong, mostly in the same direction. After 26 moves, is the pose about 1 cm off, about 7 cm, or about 40 cm?">
-
-**About 40 cm.** A steady error adds up: 26 × 1.4 cm is about 37 cm, and the random part adds a little. It would be far smaller if the errors pointed every which way and partly cancelled.
-
-</Predict>
-
-Our robot drives a loop through the flat, with a pose every 40 cm and 16 beams from each. To keep the sums short we suppose it knows its heading exactly, from a perfect compass, so only its position is in doubt. A real robot's heading drifts too, and heading errors are usually the worse ones.
-
-<Walk n={1} src="slam/drift" caption="The wall points, drawn from odometry's poses, as the robot drives." steps={[
-  { say: 'Early on the points lie close to the walls.', alt: 'A short path in the left room with dots on the walls.' },
-  { say: 'In the right room the drift shows: points stand off the walls.', alt: 'A longer path, dots beside the walls.' },
-  { say: 'Back at the start, the old walls are drawn a second time, shifted.', alt: 'The full loop, with the path ending above where it began.' },
+<Walk n={1} src="slam/drift" caption="Wall points drawn from the poses that odometry reports." steps={[
+  { say: 'Early on the points lie close to the walls.', alt: 'The robot after a short path in the left room, with dots on the walls.' },
+  { say: 'In the right room the drift shows: points stand off the walls.', alt: 'A longer path ending at the robot, dots beside the walls.' },
+  { say: 'Back at the start, the old walls are drawn a second time, shifted.', alt: 'The full loop, with the robot ending above where it began.' },
 ]} />
 
-<Figure n={2} src="slam/truth" alt="The same wall points drawn from the true poses, all lying on the walls." caption="What the same scans look like when every pose is right. The sensor was never the problem." />
+The trick is to remember the **poses**, and what the robot saw from each, not only the finished drawing. Correct a pose and every wall point seen from it moves with it.
 
-Notice the chain of dependence. A wrong pose draws walls in the wrong place. A later scan compared with those walls then gives a wrong pose, which draws more wrong walls. Keeping the poses and their measurements, instead of only the drawing, is what lets the program go back and undo this.
+<Figure n={2} src="slam/truth" alt="The same wall points drawn from the true poses, with the robot at the end of the loop; the points all lie on the walls." caption="The same scans with every pose right. The sensor was never the problem." />
 
-The programs need `_flat.py` from [occupancy maps](/lessons/occupancy-maps) in the same folder, and NumPy, as in [least squares](/lessons/least-squares). Save this as `_slam.py`.
+To keep things simple, our robot knows its heading exactly. A real one does not.
+
+<details>
+<summary>The file _slam.py (needs NumPy, and _flat.py from the occupancy maps lesson)</summary>
+
+Save this as `_slam.py` in one folder with `_flat.py` from the occupancy maps lesson and the four programs, and run them with `python3 01_drift.py` and so on (on Windows, `py` or `python` in place of `python3`).
 
 ```python
 """A position-only pose graph for a loop through the flat. Lengths in cm."""
@@ -159,14 +155,9 @@ def plausible(closure, gate=80.0):
     poses = dead_reckon()
     return math.dist(poses[closure[0]], poses[closure[1]]) <= gate
 ```
+</details>
 
-`squares[::2]` takes every second item. `zip` pairs each point with the next one.
-
-<Run file="slam/01_drift.py" title="How far odometry wanders" />
-
-Here "map error" means the average distance from a drawn point to the nearest real wall. Only a simulation can compute it.
-
-<Example k="1.1" title="Drift that cancels, drift that adds" problem="Each of 25 moves is wrong by 2 cm. Compare a purely random error, which grows with the square root of the count, with a steady one." steps={[{ do: 'Random', math: '2 × √25 = 10 cm, typically' }, { do: 'Steady', math: '2 × 25 = 50 cm' }]} answer="10 cm against 50 cm. A steady error, such as a wheel slightly too big, matters most." />
+<Run file="slam/01_drift.py" title="How far odometry wanders" folded />
 
 <Turn id="slam:t1" />
 
@@ -174,46 +165,30 @@ Here "map error" means the average distance from a drawn point to the nearest re
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Now write down what is known. Call the poses p0, p1, p2 and so on. Odometry says "from p0 to p1 I moved this much". That is a claim: p1 − p0 = the measured move. When the robot recognises a place, that is another claim: p23 − p3 = 0.
-
-Draw each pose as a node and each claim as an edge and you have a **pose graph**, a graph in the sense of [graph search](/lessons/graph-search). Recognising an old place is a **loop closure**, because it joins the end of a loop to its beginning.
+Odometry says "from pose 0 to pose 1 I moved this much". That is a claim. Recognising a place makes another: "pose 23 is the same spot as pose 3".
 
 <Term name="Pose graph">A set of robot poses joined by measurements of how one lies relative to another.</Term>
 
 <Term name="Loop closure">Recognising that the robot is back at a place it has been, and adding that to the estimate.</Term>
 
 <Walk n={3} src="slam/graph" caption="A pose graph with four poses." steps={[
-  { say: 'Odometry joins each pose to the next. These claims cannot disagree: there is one way to satisfy them.', alt: 'Four circles in a chain.' },
-  { say: 'A loop closure joins the last to the first. Now the claims conflict.', alt: 'An extra line from the last circle to the first.' },
-  { say: 'The solver shares the disagreement among all the edges, holding the first pose where it is.', alt: 'The other circles shaded.' },
+  { say: 'Odometry joins each pose to the next. These claims can all be met exactly, so there is nothing to correct.', alt: 'Four circles in a chain.' },
+  { say: 'A loop closure joins the last to the first. Now the claims disagree.', alt: 'An extra line from the last circle to the first.' },
+  { say: 'The disagreement is shared among all the lines, holding the first pose still.', alt: 'The other circles shaded.' },
 ]} />
 
-With only odometry there is exactly one answer, the drifting one. A closure makes too many claims to satisfy at once, and that is what carries information. You know what to do with claims that disagree from [least squares](/lessons/least-squares): choose the poses that make the sum of squared misses smallest. Each edge gets a weight saying how much to trust it, and one pose must be fixed, or the whole picture could slide anywhere.
+"Shared" means: choose the poses that make the total of the squared misses smallest, a method called [least squares](/lessons/least-squares). The first pose is held fixed, or the whole picture could slide anywhere.
 
-<Predict q="A robot drives out, measuring 105 cm, and back, measuring 95 cm. It then recognises that it is where it started. Where should the far point be?">
-
-**At 100 cm.** To end at zero, the out and back moves must be equal. Least squares with equal weights misses each measurement by 5 cm, the smallest total possible.
-
-</Predict>
+For example, a robot measures 105 cm going out and 95 cm coming back, then sees that it is where it started. Out and back must be equal, so the far point goes at 100 cm, and each measurement is missed by 5.
 
 <Figure n={4} src="slam/line" alt="Two number lines: with odometry only the robot ends 10 centimetres from the start; with the match it goes out 100 and back to zero." caption="The smallest possible pose graph, on a line." />
 
-<Example k="2.1" title="Why 100" problem="Let the far point be at d and the return point at 0, as the match says. The misses are d − 105 and (0 − d) − (−95). Find d." steps={[{ do: 'The second miss', math: '95 − d' }, { do: 'Sum of squares', math: '(d − 105)² + (95 − d)²' }, { do: 'It is smallest halfway between 95 and 105', math: 'd = 100' }, { do: 'The sum there', math: '25 + 25 = 50' }]} answer="d = 100 cm." />
-
-The program builds one row of a matrix for each edge, with −1 under the pose it starts from and +1 under the pose it ends at, and asks NumPy's `lstsq` for the best fit, separately for x and y.
-
-<Run file="slam/03_close.py" title="Before and after closing the loop" />
-
 <Walk n={5} src="slam/close" caption="The flat's map before and after." steps={[
-  { say: 'Two loop closures, drawn in orange, between poses that odometry places apart.', alt: 'The drifted path with two short orange lines joining poses.' },
+  { say: 'Two loop closures, in orange, between poses that odometry places apart.', alt: 'The drifted path with two short orange lines joining poses, and the robot at its end.' },
   { say: 'After optimising, the path closes and the wall points return to the walls.', alt: 'The path meeting itself, the dots on the walls.' },
 ]} />
 
-Even the single closure between the two ends takes the end error from 40 cm to under 1 cm. The second closure changes little. Notice what happens to the poses in the right room, which no closure touches: they improve too, because the correction is spread back along every odometry edge. This works well here partly because the drift was steady, so sharing it out evenly is nearly the right answer. Had all the error happened in one sudden slip, spreading it evenly would have mended the ends and left the poses near the slip still somewhat wrong, unless that edge had been given a lower weight.
-
-The weights are the place to put what you know. A move measured while the wheels were spinning deserves a small weight, and a sharp scan match deserves a large one. Real systems derive them from the estimated noise of each measurement, in the same spirit as the variances of the [Kalman filter](/lessons/kalman-1d).
-
-With headings unknown, the claims involve turning, the equations are no longer straight-line ones, and the solver improves a guess over several rounds, as in the [extended Kalman filter](/lessons/extended-kalman) and least-squares lessons.
+<Run file="slam/03_close.py" title="Before and after closing the loop" folded />
 
 <Turn id="slam:t2" />
 
@@ -221,41 +196,40 @@ With headings unknown, the claims involve turning, the equations are no longer s
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-How does the robot know it has been somewhere? It compares scans. **Scan matching** finds the shift, and in general the turn, that lays one scan on top of another. The simplest way is to try many and keep the best.
+How does the robot know it has been somewhere? It compares **scans**, the sets of distances measured all round.
 
 <Term name="Scan matching">Finding the shift and turn that lays one scan best on top of another.</Term>
 
-<Walk n={6} src="slam/match" caption="The scan from pose 23 (dots) slid over the scan from pose 3 (rings)." steps={[
+<Walk n={6} src="slam/match" caption="One scan (dots) slid over an earlier one (rings)." steps={[
   { say: 'At a wrong shift the dots fall between the rings.', alt: 'Dots and rings far apart.' },
-  { say: 'Closer: the pattern is beginning to agree.', alt: 'Each dot a short way from a ring.' },
-  { say: 'At the best shift they coincide, so these two poses are the same place.', alt: 'Dots inside the rings.' },
+  { say: 'Closer: the pattern begins to agree.', alt: 'Each dot a short way from a ring.' },
+  { say: 'At the best shift they coincide: the same place.', alt: 'Dots inside the rings.' },
 ]} />
 
-<Predict q="Two different corners of a building have similar shapes. What can scan matching report?">
+It compares shapes, not places. Two corners that look alike can match well. A believed **false match** pulls two different places together.
 
-**A good match between places that are not the same.** It compares shapes, not places. Long corridors and repeated rooms are the usual traps.
+<Figure n={7} src="slam/false" alt="The map after accepting a false match: the path is folded over and wall points are scattered across the rooms." caption="One false match ruins the map." />
 
-</Predict>
+A check helps: reject a match if odometry puts the two poses very far apart. But if the drift grows larger than that limit, the check throws away the true match that would have cured it.
 
-<Run file="slam/02_match.py" title="A true match and a doubtful one" />
+In ROS 2, the package **slam_toolbox** does this job. It was not run for this lesson. On a real robot, try a new setup with the wheels off the ground, then in a clear space with people, pets and drops kept out, a low speed limit and the stop switch in reach.
 
-The true pair fits to about 2 cm, the noise of the sensor. The other pair's best fit is about ten times worse, which a program can notice. In a building with really identical rooms it could not.
+<Run file="slam/02_match.py" title="A true match and a doubtful one" folded />
 
-A second check is to ask whether the match is believable: does odometry already put the two poses near each other? The program below throws out a match where they are more than 80 cm apart.
+<Run file="slam/04_false.py" title="What one false match does" folded />
 
-<Run file="slam/04_false.py" title="What one false match does" />
+<Turn id="slam:t3" />
 
-<Figure n={7} src="slam/false" alt="The map after accepting a false match: the path is folded over and wall points are scattered across the rooms." caption="Accepted with two good matches, one false one still ruins the map." />
+</Part>
 
-Look at the weights. Changing the weight of the closures from 1 to 100 made no visible difference here: the weight is applied to true and false matches alike. The gate helped, and it has its own danger: if the drift ever exceeds the gate, it throws away the true closure that would have cured it.
+<details>
+<summary>Commands to map with slam_toolbox on a ROS 2 robot</summary>
 
-It helps to think of SLAM as two jobs. One part looks at sensor data and proposes claims: this movement, that match. The other takes the claims and solves for the poses. The first is where most of the difficulty lies, because it must decide what it has seen. The second is the least squares you ran above, made faster for thousands of poses.
+These commands, based on the Nav2 tutorial, were **not run here**.
 
-<Figure n={8} src="slam/pipeline" alt="Five boxes in a row: odometry, scan match, pose graph, optimise, map." caption="The whole loop, repeated as the robot drives." />
+On Ubuntu with ROS 2 sourced (on Windows, WSL), install the package, start mapping with your robot's scan and odometry already running, drive the robot, then save the map (this replaces any files named `map`).
 
-When the mapping is finished you have two choices. Save the grid map and use it with [localisation](/lessons/localisation), where the map is never changed. Or keep the pose graph: slam_toolbox can save it, load it later to carry on mapping, or localise against it. A saved grid is a picture; a saved graph still holds the claims, so it can be optimised again.
-
-In ROS 2, the package **slam_toolbox** does this work. Its README describes a pose graph refined by scan matching, optimised when a loop closure is found, with the `map` to `odom` link published and a map built from the scans. These commands, based on the Nav2 tutorial, were **not run here**. Neither of them moves the robot. It moves when you drive it, by teleoperation (steering it yourself from a keyboard or gamepad) or by sending Nav2 goals. **Before you do that with a real robot: try a new setup with the wheels off the ground, then in a clear space with people, pets and drops kept out, a low speed limit and the stop switch in reach.**
+**Before you drive a real robot: try a new setup with the wheels off the ground, then in a clear space with people, pets and drops kept out, a low speed limit and the stop switch in reach.**
 
 ```bash
 sudo apt install ros-$ROS_DISTRO-slam-toolbox
@@ -263,17 +237,17 @@ ros2 launch slam_toolbox online_async_launch.py use_sim_time:=False
 ros2 run nav2_map_server map_saver_cli -f ~/map
 ```
 
-The first installs the package on your machine. The second starts mapping and needs your robot's scan and odometry already running. `use_sim_time:=False` tells it to use the computer's clock; the launch file otherwise expects a simulator's clock, so leave it out only in simulation. The third writes the map to files starting `map`, replacing files of those names. It saves a grid picture only. To be able to carry on mapping later, save the pose graph too, with slam_toolbox's `serialize_map` service or its RViz panel. Type these on Ubuntu with ROS 2 sourced (`source /opt/ros/jazzy/setup.bash`, with your version's name in place of `jazzy`); on Windows use WSL, as [shell and Linux](/lessons/shell-linux) explains.
+</details>
 
-<Example k="3.1" title="Choosing a gate" problem="Drift grows by about 1.5 cm per 40 cm pose. A loop is 100 poses long. Is a gate of 80 cm enough for the closure at its end?" steps={[{ do: 'Expected drift at the end', math: '100 × 1.5 = 150 cm' }, { do: 'Compare with the gate', math: '150 > 80' }]} answer="No. The true closure would be rejected. A gate has to grow with the distance driven since the place was last seen." />
+<TryIt online={[
+  { href: '#lab-map-slam', label: 'The lab above', what: 'accept the false match with no checking, optimise and see the damage.' },
+  { href: '/workbench/mapping', label: 'The mapping bench', what: 'build a map while you drive.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/slam', label: 'The Python programs', what: 'set the gate to 200 in 04_false.py and see what gets through.' },
+]} />
 
-<Turn id="slam:t3" />
+<Meet interview="“Your SLAM map has a corridor drawn twice. Why?” Odometry drifted and no loop closure was found, or a false one was accepted. Check the odometry, drive slower, revisit places and inspect the closures." job="When mapping a building, drive slowly, make small loops early and return to the start, and watch the map as you go. If it folds or doubles, stop and start again from the last good saved map. Keep people and pets clear while the robot is moving, and never rely on an unfinished map to keep it away from stairs.">
 
-</Part>
-
-<Meet interview="“Your SLAM map has a corridor drawn twice. Why, and what would you try?” Odometry drifted and no loop closure was found, or a false one was. Check the odometry and the scan's frame, drive slower, revisit places so closures can be made, and inspect the closures." job="When mapping a building, drive slowly, make small loops early and return to the start, and watch the map as you go. If it folds or doubles, stop and start again from the last good saved pose graph. Keep people and pets clear while the robot is moving, and never rely on an unfinished map to keep it away from stairs.">
-
-The programs and lab here are a cut-down model: known headings, perfect knowledge of which poses to compare, and invented noise. Nothing on this page was run on a robot.
+The programs and lab are a cut-down model with invented noise. Nothing on this page was run on a robot.
 
 The safety advice on this page has not been checked against a source, so treat it as unverified and follow your robot maker's instructions first.
 

@@ -1,5 +1,5 @@
-import { html, onSeg, seg } from '../dom';
-import { drawGrid } from '../logic/flat-draw';
+import { html, onSeg, reducedMotion, seg } from '../dom';
+import { drawGrid, drawRobot } from '../logic/flat-draw';
 import { MAP } from '../logic/flat';
 import { BOXES, GOAL, START, costmap, navigate, type Box } from '../logic/nav';
 import { met, tasks } from '../goals/map-nav';
@@ -22,7 +22,7 @@ export default function mount(el: HTMLElement) {
     const mid = (v: number) => (v + 0.5) * size;
     const path = t && t.path.length > 1 ? `<path class="line" d="${t.path.map(([c, r], i) => `${i ? 'L' : 'M'}${mid(c)} ${mid(r)}`).join('')}"/>` : '';
     const dot = (p: number[], label: string) => `<circle class="box" cx="${mid(p[0]!)}" cy="${mid(p[1]!)}" r="9"/><text x="${mid(p[0]!)}" y="${mid(p[1]!) + 4}" text-anchor="middle">${label}</text>`;
-    $('#nav-view').innerHTML = `<svg viewBox="0 0 ${24 * size} ${16 * size}" role="img" aria-label="The costmap of the flat, shaded where driving is forbidden or dear, with the driven path">${drawGrid(MAP, size)}${shade}${boxes}${path}${dot(START, 'S')}${dot(GOAL, 'G')}</svg>`;
+    $('#nav-view').innerHTML = `<svg viewBox="0 0 ${24 * size} ${16 * size}" role="img" aria-label="The costmap of the flat, shaded where driving is forbidden or dear, with the driven path">${drawGrid(MAP, size)}${shade}${boxes}${path}${drawRobot((t ? t.path : [START]).map(([c, r]) => [mid(c), mid(r)]), 0.75 * size, reducedMotion())}${dot(START, 'S')}${dot(GOAL, 'G')}</svg>`;
     const out = $('#nav-status');
     out.textContent = note || (t ? `${t.log.join('; ')}. Squares driven: ${t.path.length - 1}. ${t.scraped ? 'The robot SCRAPED something.' : 'Nothing was touched.'}` : s.active ? 'Servers active. Send the goal.' : 'Servers not active yet.');
     out.className = `status ${t ? (t.arrived && !t.scraped ? 'good' : 'bad') : ''}`;

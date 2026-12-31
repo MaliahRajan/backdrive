@@ -579,6 +579,8 @@
 <circle class="fill-ink" cx="231.9" cy="188.4" r="3"/>
 <circle class="fill-ink" cx="191.9" cy="188.5" r="3"/>
 <circle class="fill-ink" cx="150.0" cy="190.0" r="3"/>
+<circle class="soft" cx="150.0" cy="190.0" r="15"/>
+<circle class="fill-accent" cx="156.8" cy="190.0" r="4.2"/>
 <line class="second" x1="380.6" y1="177.5" x2="383.2" y2="176.3"/>
 <text class="dim" x="320.0" y="398.0" text-anchor="middle">one false match bends the whole map</text>
 </svg>

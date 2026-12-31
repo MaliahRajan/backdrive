@@ -141,8 +141,8 @@
 <circle class="fill-ink" cx="482.9" cy="118.3" r="3"/>
 <circle class="fill-ink" cx="523.6" cy="185.5" r="3"/>
 <circle class="fill-ink" cx="510.0" cy="196.0" r="3"/>
-<circle class="box" cx="150.0" cy="196.0" r="10"/>
-<text x="150.0" y="200.0" text-anchor="middle">S</text>
+<circle class="soft" cx="150.0" cy="196.0" r="15.0"/>
+<circle class="fill-accent" cx="156.8" cy="196.0" r="4.2"/>
 <circle class="box" cx="510.0" cy="196.0" r="10"/>
 <text x="510.0" y="200.0" text-anchor="middle">G</text>
 </svg>

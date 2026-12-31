@@ -50,6 +50,9 @@ part at all, do the same and say so in your report. Do not edit `scene.ts`, `dom
 - For an arm that hangs or turns full circle, use `src/labs/control-arm.ts` rather than `joint()`, which clips.
 - Other helpers share the scratchpad. Keep your scripts in a subfolder named after your module.
 - A control used by the drawing (the time slider) also fires `change` events. Missions that listen for `change` must ignore them.
+- Keep every set-up file and command of the old lesson (launch files, YAML, XML, shell blocks) word for word, inside
+  `<details>` with its safety and "not run here" notes. Cutting them was the commonest fault in batch 3.
+- A lab picture with nothing to play yet calls `show(0.001, ...)`, and the lab's run button needs an id ending in `-go`.
 
 ## Colours
 Despite its name, the CSS variable `--orange` is blue: `.accent`, `.fill-accent` and `.soft` draw in blue. Only `.second` is orange.

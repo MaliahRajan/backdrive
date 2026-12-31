@@ -6,6 +6,8 @@ import StudyLayout from '../layouts/StudyLayout.astro';
   <section class="card pad">
     <div class="setrow"><div><b>Appearance</b><p>Light, dark, or follow your system.</p></div>
       <div class="row">{['light', 'dark', 'system'].map((t) => <button class="btn small" type="button" data-set-theme={t} aria-pressed="false">{t[0]!.toUpperCase() + t.slice(1)}</button>)}</div></div>
+    <div class="setrow"><div><b>Account</b><p id="who">Checking sign-in…</p></div>
+      <div class="row"><button class="btn" type="button" id="account" disabled>Sign in with Google</button><button class="btn" type="button" id="delete-account" hidden>Delete account</button></div></div>
     <div class="setrow"><div><b>Export progress</b><p>Download your progress as a file.</p></div><button class="btn" type="button" id="export">Download</button></div>
     <div class="setrow"><div><b>Import progress</b><p>Replace what is here with a file you exported.</p></div><label class="btn">Choose file<input class="sr" type="file" id="import" accept="application/json,.json" /></label></div>
     <div class="setrow"><div><b>Reset progress</b><p>Delete lessons done, streak and reviews from this browser.</p></div><button class="btn" type="button" id="reset">Reset</button></div>
@@ -41,6 +43,26 @@ import StudyLayout from '../layouts/StudyLayout.astro';
     document.querySelector('#reset')!.addEventListener('click', () => {
       if (confirm('Delete all progress in this browser?')) { reset(); msg.textContent = 'Progress deleted.'; }
     });
+  </script>
+  <script>
+    const who = document.querySelector('#who')!;
+    const msg = document.querySelector('#msg')!;
+    const account = document.querySelector<HTMLButtonElement>('#account')!;
+    const remove = document.querySelector<HTMLButtonElement>('#delete-account')!;
+    import('../lib/auth').then(({ deleteAccount, signIn, signOut, watchUser }) => {
+      let signedIn = false;
+      watchUser((user) => {
+        signedIn = !!user;
+        who.textContent = user ? `Signed in as ${user.name}.` : 'Not signed in. Some lessons ask you to sign in.';
+        account.textContent = user ? 'Sign out' : 'Sign in with Google';
+        account.disabled = false;
+        remove.hidden = !user;
+      });
+      account.addEventListener('click', async () => { msg.textContent = await (signedIn ? signOut() : signIn()); });
+      remove.addEventListener('click', async () => {
+        if (confirm('Delete your sign-in account? Progress in this browser stays.')) msg.textContent = await deleteAccount();
+      });
+    }).catch(() => { who.textContent = 'Sign-in could not load. Reload the page to try again.'; });
   </script>
   <p class="label">See the <a href="/glossary">glossary</a>.</p>
 </StudyLayout>

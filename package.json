@@ -26,6 +26,7 @@
     "@mujoco/mujoco": "^4.2.0",
     "astro": "^7.5.3",
     "avr8js": "0.21.2",
+    "firebase": "^13.5.1",
     "onnxruntime-web": "^1.31.1",
     "three": "^0.188.0"
   },

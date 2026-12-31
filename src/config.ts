@@ -1,3 +1,20 @@
+import type { Level } from './data/curriculum';
+
+/** Lessons of these levels ask the reader to sign in. An empty list opens everything. */
+export const signInLevels: readonly Level[] = ['Pro'];
+
+/** The web app's settings from the Firebase console (project bare-bots). They identify the project and are
+ *  sent to every visitor, so they are not secrets. Never put a service account key in this repository. */
+export const firebaseConfig = {
+  apiKey: 'AIzaSyCcSgJ07WsGmgZNNZJWQF14LGtEw4UoAqY',
+  authDomain: 'bare-bots.firebaseapp.com',
+  projectId: 'bare-bots',
+  storageBucket: 'bare-bots.firebasestorage.app',
+  messagingSenderId: '998782163869',
+  appId: '1:998782163869:web:df377e3eeb289f1a566d74',
+  measurementId: 'G-MVZJT4J8BD',
+};
+
 export const site = {
   name: 'Barebots',
   /** Second half is set in the accent colour. */

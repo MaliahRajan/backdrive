@@ -39,5 +39,8 @@ const full = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`
   <body class={bodyClass}>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
+    <script>
+      import '../scripts/analytics';
+    </script>
   </body>
 </html>

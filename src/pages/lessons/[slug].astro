@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import '../../styles/sheets.css';
 import StudyLayout from '../../layouts/StudyLayout.astro';
+import { signInLevels } from '../../config';
 import Folder from '../../components/art/Folder.astro';
 import LevelTag from '../../components/LevelTag.astro';
 import { coverFor } from '../../components/art/skills';
@@ -36,6 +37,8 @@ const before = place.get(lesson.id)!.needs.map((slug) => ({ ...place.get(slug)!,
 const ahead = next && place.get(next.id)!;
 const hasProject = (await getCollection('projects')).some((p) => p.id === lesson.id);
 const check = quizzes[lesson.id]!.check;
+const level = levelOf(lesson.id);
+const locked = signInLevels.includes(level);
 const toc = [
   ...d.parts.map((p, i) => ({ id: `part-${i + 1}`, n: String(i + 1), title: p.title })),
   ...(d.style === 2 ? [{ id: 'try', n: '', title: 'Try it' }] : []),
@@ -54,11 +57,11 @@ const toc = [
     </nav>
     <span class="progressline" aria-hidden="true"><i id="readbar"></i></span>
   </div>
-  <article class="card body sheets" data-lesson={lesson.id} style={`--tint:${coverFor(lesson.id).tint}`}>
+  <article class="card body sheets" data-lesson={lesson.id} data-locked={locked ? '' : undefined} style={`--tint:${coverFor(lesson.id).tint}`}>
     <div class="prose">
       <header class="open">
         <div>
-          <p class="label">{mod.name} · lesson {d.n} of {mod.lessons.length} · <LevelTag level={levelOf(lesson.id)} /> · about {d.minutes} min{d.repo && <Fragment> · <a href={d.repo.url} rel="noopener" target="_blank">{d.repo.name}</a></Fragment>}</p>
+          <p class="label">{mod.name} · lesson {d.n} of {mod.lessons.length} · <LevelTag level={level} /> · about {d.minutes} min{d.repo && <Fragment> · <a href={d.repo.url} rel="noopener" target="_blank">{d.repo.name}</a></Fragment>}</p>
           <h1 class="h1">{d.title} <i>{d.em}</i></h1>
           <p class="sub">{d.summary}</p>
         </div>
@@ -66,6 +69,15 @@ const toc = [
       </header>
       {before.length > 0 && (
         <p class="needs"><b>Learn first:</b> {before.map((b, i) => <Fragment>{i > 0 && ', '}{b.out ? <a href={`/lessons/${b.slug}`}>{b.title}</a> : <span>{b.title} (coming)</span>}</Fragment>)}</p>
+      )}
+      {locked && (
+        <div class="signin box" id="signin">
+          <h2>Sign in to read this <i>lesson</i></h2>
+          <p>{level} lessons ask you to sign in with Google. It is free, and Barebots receives your name and email address. <a href="/privacy">Privacy</a></p>
+          <button class="btn dark" type="button" data-sign-in>Sign in with Google</button>
+          <p role="status" data-sign-msg></p>
+          <noscript><p>Signing in needs JavaScript.</p></noscript>
+        </div>
       )}
       <div class="lead">
         <Content components={{ Part, Example, Term, Note, Flow, Lab, Meet, Turn: Quiz, Figure, Predict, Run, Walk, TryIt }} />

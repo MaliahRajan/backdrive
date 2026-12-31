@@ -69,6 +69,19 @@ in `src/labs/logic/workbench-robots.ts` and the bench sums in `src/labs/logic/wo
 
 Progress is stored in the browser only, through `src/lib/progress.ts`.
 
+## Sign-in and visit counts (Firebase)
+
+Lessons of the levels in `signInLevels` (`src/config.ts`) ask for a Google sign-in; an empty list opens them all.
+The site is static files and its source is public, so this asks readers to sign in but cannot keep the text from them.
+Google Analytics runs on the published address only. In the Firebase console of your project:
+
+1. Authentication, Sign-in method: turn on Google.
+2. Authentication, Settings, Authorised domains: add the site's host name.
+3. Project settings, Integrations: turn on Google Analytics.
+
+In your own copy, replace `firebaseConfig` in `src/config.ts`. Browser tests stand in for a signed-in reader with the
+localStorage key `barebots.test-user`, which is read on localhost only.
+
 ## Contribute
 
 Corrections are welcome, above all to anything about safety or hardware. Run the checks above, and

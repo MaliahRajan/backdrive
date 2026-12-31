@@ -4,14 +4,14 @@ import Folder from '../components/art/Folder.astro';
 import { coverFor } from '../components/art/skills';
 import { curriculum, place, placed } from '../data/curriculum';
 import { allLessons } from '../lib/lessons';
-import { site } from '../config';
+import { signInLevels, site } from '../config';
 const lessons = await allLessons();
 const faqs = [
   ['What is this?', `A robotics course in ${curriculum.length} modules and ${placed.length} lessons: robot basics, programming, maths, electronics, motors, building, software, control, sensing, vision, planning, simulation and robot learning. ${lessons.length} lessons are published so far.`],
   ['Where does the material come from?', 'The lessons are written for this site. Claims are checked against official documentation and textbooks, and each lesson lists its sources.'],
   ['What do I need to know first?', 'School algebra. The early lessons teach the Python, and each idea starts in plain words with small numbers.'],
   ['Do I need to buy a robot?', 'No. Every lab runs in your browser. Projects say clearly when hardware is needed, and several run entirely in simulation.'],
-  ['What does it cost?', 'Nothing. Every lesson and lab is free, there is no account, and your progress stays in your browser.'],
+  ['What does it cost?', `Nothing. Every lesson and lab is free. ${signInLevels.length ? `${signInLevels.join(' and ')} lessons ask you to sign in with Google, and ` : ''}your progress stays in your browser.`],
   ['Is it open source?', 'Yes. The code is under the MIT licence, and the lessons, figures and quizzes are under CC BY 4.0. You can read, change and reuse them on GitHub.'],
   ['Does it work on a phone?', 'Lessons, labs and practice work on a phone. Projects need a computer.'],
 ];

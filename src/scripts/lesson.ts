@@ -1,4 +1,6 @@
 import { load, today, touchDay, update } from '../lib/progress';
+import { track } from './analytics';
+import { gate } from './gate';
 import { wireQuiz } from './quiz';
 import { wireWalk } from './walk';
 import { wideDrawings } from './wide';
@@ -19,7 +21,7 @@ function paintDone() {
 doneBtn.addEventListener('click', () => {
   update((p) => {
     if (lesson in p.done) delete p.done[lesson];
-    else { p.done[lesson] = today(); touchDay(p); }
+    else { p.done[lesson] = today(); touchDay(p); track('lesson_done', { lesson }); }
   });
   paintDone();
 });
@@ -79,4 +81,6 @@ article.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
 
 paintDone();
 paintSeen();
-void mountLabs();
+// Labs measure themselves, so in a lesson that asks for sign-in they wait until it is open.
+if (article.hasAttribute('data-locked')) void gate(article, () => void mountLabs());
+else void mountLabs();

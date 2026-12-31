@@ -3,9 +3,8 @@ from importlib import import_module
 from pathlib import Path
 here = Path(__file__).parent
 sys.path[:0] = [str(here), str(here.parents[0] / "_lib")]
-from svg import Fig, Plot
+from svg import Fig
 
-sim = import_module("02_speed_up")
 drive = import_module("03_turn").drive
 
 for i in range(1, 6):
@@ -17,32 +16,13 @@ for i in range(1, 6):
     for k in range(i):
         x = 40 + k * 0.25 * 560
         f.circle(x, 110, 6, "fill-accent" if k == i - 1 else "fill-ink")
+        if k == i - 1:  # the robot itself, over its newest dot
+            f.rect(x - 22, 76, 44, 20, "soft", 5); f.circle(x - 12, 100, 8); f.circle(x + 12, 100, 8)
         if k:
-            f.path([(x - 140, 100), (x - 70, 66), (x, 100)], "accent" if k == i - 1 else "line dash")
+            f.path([(x - 140, 100), (x - 70, 56), (x, 100)], "accent" if k == i - 1 else "line dash")
     f.text(320, 30, f"time {(i - 1) * 0.5:g} s, position {(i - 1) * 0.25:.2f} m", "")
     f.text(320, 160, "each step adds 0.5 m/s × 0.5 s = 0.25 m", "dim")
     f.save(f"first-simulation/steps-{i}")
-
-f = Fig(640, 200)
-for x, title, note, hot in [(16, "speed", "old speed + acceleration × dt", True), (336, "position", "old position + speed × dt", False)]:
-    f.box(x, 40, 288, 70, title, note, "soft" if hot else "box")
-f.box(176, 140, 288, 40, "next time step", "")
-f.arrow(306, 75, 334, 75); f.path([(480, 112), (480, 160), (466, 160)], "line"); f.path([(174, 160), (160, 160), (160, 114)], "line"); f.arrow(160, 130, 160, 112)
-f.save("first-simulation/update")
-
-p = Plot((0, 2), (0, 1.4), "time (s)", "distance (m)", xticks=4, yticks=7)
-p.series([(t / 50, 0.25 * (t / 50) ** 2) for t in range(101)], "line")
-for steps, cls in [(4, "second"), (20, "accent")]:
-    dt, v, x, pts = 2 / steps, 0.0, 0.0, [(0, 0)]
-    for k in range(steps):
-        v += 0.5 * dt; x += v * dt; pts.append(((k + 1) * dt, x))
-    p.series(pts, cls)
-p.label(1.4, 1.2, "4 steps", "t-second"); p.label(1.6, 0.5, "exact", "dim"); p.label(1.0, 0.55, "20 steps")
-p.save("first-simulation/compare")
-
-p = Plot((0, 0.5), (0, 30), "time step (s)", "error (cm)", xticks=5, yticks=3)
-p.series([(2 / n, (sim.simulate(n) - sim.TRUTH) * 100) for n in range(4, 401)])
-p.save("first-simulation/error")
 
 f = Fig(640, 220)
 f.rect(250, 60, 140, 100, "soft")
@@ -60,9 +40,11 @@ for i, (l, r) in enumerate(cases, 1):
     x, y, heading, path = drive(l, r)
     f.line(40, Y(0), 620, Y(0), "axis"); f.line(X(0), 20, X(0), 260, "axis")
     f.path([(X(a), Y(b)) for a, b in path], "accent")
-    f.circle(X(0), Y(0), 6, "fill-ink"); f.circle(X(x), Y(y), 10, "soft")
+    # The robot seen from above, where it ends up, turned to its final heading.
+    f.raw(f'<g transform="translate({X(x):.1f} {Y(y):.1f}) rotate({-heading:.1f})"><rect class="soft" x="-18" y="-16" width="36" height="32" rx="6"/><rect class="box" x="-11" y="-24" width="22" height="8" rx="2"/><rect class="box" x="-11" y="16" width="22" height="8" rx="2"/></g>')
+    f.circle(X(0), Y(0), 6, "fill-ink")
     import math
-    f.arrow(X(x), Y(y), X(x) + 30 * math.cos(math.radians(heading)), Y(y) - 30 * math.sin(math.radians(heading)), "line")
+    f.arrow(X(x), Y(y), X(x) + 38 * math.cos(math.radians(heading)), Y(y) - 38 * math.sin(math.radians(heading)), "line")
     f.text(620, 40, f"left {l:g} m/s, right {r:g} m/s", "", "end")
     f.save(f"first-simulation/turn-{i}")
 

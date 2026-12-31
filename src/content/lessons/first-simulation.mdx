@@ -2,8 +2,8 @@
 full: true
 title: "Make a simulated"
 em: "robot move"
-summary: "A simulator is a loop that adds up small steps. Build one in a few lines and find out where it is wrong."
-minutes: 40
+summary: "A simulator moves a robot by adding up small steps. See how that works, and where it goes wrong."
+minutes: 11
 parts:
   - { title: "Position from speed", goal: "Move a robot along a line by adding up time steps." }
   - { title: "Speed from force", goal: "Let the robot speed up, and see how the step size changes the answer." }
@@ -14,9 +14,9 @@ remember:
   - "Smaller steps are closer to the truth and cost more computing."
   - "Equal wheel speeds drive straight; unequal speeds turn."
 recap:
-  - { head: "The update", points: ["speed += acceleration × dt", "position += speed × dt", "repeat"] }
-  - { head: "Step size", points: ["dt is the length of one step", "Error here shrinks with dt", "Check by halving dt"] }
-  - { head: "Two wheels", points: ["forward = (left + right) / 2", "turn = (right − left) / width"] }
+  - { head: "The update", points: ["speed, then position", "repeat"] }
+  - { head: "Step size", points: ["dt is the length of one step", "Halve dt and compare"] }
+  - { head: "Two wheels", points: ["forward = average", "turn = difference ÷ width"] }
 glossary:
   - { term: "Simulation", def: "A program that predicts what a system will do by calculating its motion step by step." }
   - { term: "Timestep", def: "How much simulated time one step covers." }
@@ -33,15 +33,16 @@ links:
   - { title: "MuJoCo: computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "How a real robot simulator steps forward in time. See its section on numerical integration." }
   - { title: "University Physics: speed", url: "https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed", note: "Why speed over a very short step is the speed at that instant." }
   - { title: "Modern Robotics, by Lynch and Park", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "Its chapter on wheeled mobile robots treats two-wheel steering properly." }
+style: 2
 ---
 
-A real robot takes money to build and breaks when your program is wrong. A simulated one costs almost nothing to break, never hurts anyone and can be reset in an instant. Most robot software meets a simulator long before it meets a motor.
+A flip book is a stack of still drawings. In each one the figure has moved a tiny bit, and when you flick through them it walks. A simulator makes a robot move the same way: one small change, then the next.
 
-A simulator sounds like something large and clever. Its heart is a loop you can write in six lines. Try one first.
+It is a safe place to be wrong. A simulated robot cannot break or hurt anyone.
 
-<Lab id="rb-sim" title="Try it first: fewer steps, more steps" note="A robot starts at rest and speeds up for 2 seconds. The dashed curve is the exact answer." />
+<Lab id="rb-sim" title="Try it first: few steps or many" note="A robot starts at rest and speeds up for 2 seconds. The flag and the dashed curve are the exact answer." />
 
-With few steps the simulated robot ends up somewhere it could never really be. With many, the two curves lie on top of each other. The rest of the lesson explains why.
+With very few steps the robot drives well past the flag. With many, it lands almost on it.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
@@ -49,39 +50,27 @@ A **simulation** is a program that predicts what something will do by working it
 
 <Term name="Simulation">A program that predicts what a system will do by calculating its motion step by step.</Term>
 
-Start with a robot on a straight line, moving at a steady 0.5 m/s. You know from the torque lesson that speed is distance divided by time. Turned round: distance = speed × time. So in a short slice of time, say half a second, the robot moves 0.5 × 0.5 = 0.25 m.
-
-That slice is the **timestep**, usually written dt, where the d stands for "a small difference in" and t for time.
+Take a robot moving at a steady 0.5 m/s. Distance is speed times time, so in half a second it moves 0.25 m. That slice of time is the **timestep**, written **dt**.
 
 <Term name="Timestep">How much simulated time one step covers.</Term>
 
-To follow the robot, keep one number, its position, and add to it once per step.
+The program keeps one number, the position, and adds to it once per step. In words: the new position is the old one plus speed times dt.
 
 new position = old position + speed × dt
 
-<Predict q="The robot starts at 0, moves at 0.5 m/s, and dt is 0.5 s. Where is it after four steps?">
-
-At **1.00 m**. Each step adds 0.25 m, and four steps cover 2 seconds. Nothing clever has happened: you have multiplied 0.5 m/s by 2 s the long way round.
-
-</Predict>
-
 <Walk n={1} src="first-simulation/steps" caption="Four steps of half a second each. The simulator only knows about the dots." steps={[
-  { say: 'Time zero. The position is 0.', alt: 'A number line with one dot at zero.' },
-  { say: 'One step: add 0.25 m.', alt: 'A second dot at 0.25 m.' },
-  { say: 'Another: 0.50 m.', alt: 'A third dot at 0.50 m.' },
-  { say: 'And another: 0.75 m.', alt: 'A fourth dot at 0.75 m.' },
-  { say: 'After 2 seconds the robot is at 1 m.', alt: 'A fifth dot at 1 m.' },
+  { say: 'Time zero. The position is 0.', alt: 'A small robot on a number line, at zero.' },
+  { say: 'One step: add 0.25 m.', alt: 'The robot at 0.25 m, with a dot left at zero.' },
+  { say: 'Another: 0.50 m.', alt: 'The robot at 0.50 m.' },
+  { say: 'And another: 0.75 m.', alt: 'The robot at 0.75 m.' },
+  { say: 'After 2 seconds it is at 1 m.', alt: 'The robot at 1 m, with dots at every step behind it.' },
 ]} />
 
-<Run file="first-simulation/01_steady.py" title="Adding up steps" />
+This looks like a long way round. It pays off when things change. If the speed changes, the next step simply uses the new one.
 
-Why do it the long way? Because the long way keeps working when nothing is steady. If the speed changes, you use the new speed in the next step. If the robot hits a wall halfway, you can notice at that step. Algebra gives a neat formula only for neat situations, and robots are rarely in one.
+<Run file="first-simulation/01_steady.py" title="Adding up steps" folded />
 
-<Example k="1.1" title="Speed that changes" problem="A robot drives at 0.2 m/s for two steps and then at 0.6 m/s for two steps, with dt = 0.5 s. Where does it end?" steps={[{ do: 'First two steps', math: '0.2 × 0.5 = 0.1 m each, so 0.2 m' }, { do: 'Next two steps', math: '0.6 × 0.5 = 0.3 m each, so 0.6 m' }, { do: 'Add them', math: '0.2 + 0.6 = 0.8 m', why: 'The loop does not care that the speed changed. It uses whatever the speed is at each step.' }]} answer="0.8 m from the start." />
-
-A simulator remembers very little between steps: only the few numbers it needs to carry on, here the position. That collection is called the **state**. Everything else is recalculated each time. If you save the state, you can stop the simulation and carry on later from exactly the same place. If you save it at every step, you can replay the whole run.
-
-Notice too that the simulated clock has nothing to do with the clock on your wall. Four steps of half a second describe 2 seconds of the robot's life, and your computer works them out in far less than a millisecond. That is why a simulator can rehearse hours of robot practice while you make a cup of tea, and why a very detailed one can run slower than real life instead.
+The numbers a simulator carries from one step to the next are its **state**. Here that is just the position. Save it, and you can carry on later from the same place.
 
 <Turn id="first-simulation:t1" />
 
@@ -89,50 +78,37 @@ Notice too that the simulated clock has nothing to do with the clock on your wal
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A real robot cannot jump from standing still to 0.5 m/s. Its motors push, and by force = mass × acceleration the speed builds up over time. **Acceleration** is how much the velocity changes each second.
+A real robot cannot jump from rest to full speed. Its motors push, and the speed builds up. **Velocity** means speed in a given direction. **Acceleration** is how much the velocity changes each second.
 
 <Term name="Acceleration">How quickly velocity changes, in metres per second each second.</Term>
 
-The same trick handles it. Speed is now a number you keep and add to, exactly as position is.
+So keep two numbers. Each step, first add to the speed, then use that speed to add to the position.
 
 new speed = old speed + acceleration × dt
+
 new position = old position + speed × dt
 
-<Figure n={2} src="first-simulation/update" alt="A diagram of one time step: the speed is updated from the acceleration, then the position from the speed, then the next step begins." caption="One step of the simulator. The order matters: speed first, then position." />
+This order, speed first, is called **semi-implicit Euler**, after the mathematician Leonhard Euler.
 
-So a force changes the speed, and the speed changes the position. Chain these two lines and you can simulate a falling ball, a cart or one joint of an arm. Full robot simulators do the same for many parts at once, and spend most of their effort on working out the forces, particularly where things touch.
+<Predict q="The robot speeds up at 0.5 m/s each second for 2 seconds. Algebra says it travels 1 m. With only four steps, will the simulator say less, exactly 1 m, or more?">
 
-<Predict q="The robot speeds up at 0.5 m/s each second for 2 seconds. Algebra says it travels exactly 1 m. With only four steps, will the simulator say less, exactly 1 m, or more?">
-
-**More: 1.25 m.** In each step the speed is raised first and then used for the whole step, as if the robot had been going that fast from the step's start. Every step is a little generous, and the little extras add up.
+**More: 1.25 m.** Each step raises the speed first and then uses it for the whole step, as if the robot had been going that fast all along.
 
 </Predict>
 
-<Run file="first-simulation/02_speed_up.py" title="Four step sizes against the exact answer" />
-
-Step through the same run with four steps, watching both numbers grow.
-
-<Walk n={3} src="first-simulation/accel" caption="Four steps of 0.5 s with an acceleration of 0.5 m/s². The exact distance after 2 s is 1 m." steps={[
-  { say: 'At rest: speed 0 and position 0.', alt: 'A table with one row of zeros.' },
-  { say: 'Speed rises to 0.25 first, then the position moves by 0.25 × 0.5.', alt: 'A second row: 0.25 m/s and 0.125 m.' },
-  { say: 'Speed 0.50. The position grows by a bigger amount than last time.', alt: 'A third row: 0.50 m/s and 0.375 m.' },
+<Walk n={2} src="first-simulation/accel" caption="Four steps of 0.5 s. The exact distance after 2 s is 1 m." steps={[
+  { say: 'At rest: speed 0, position 0.', alt: 'A table with one row of zeros.' },
+  { say: 'Speed rises to 0.25, then the position moves by 0.25 × 0.5.', alt: 'A second row: 0.25 m/s and 0.125 m.' },
+  { say: 'Speed 0.50. The position grows by more than last time.', alt: 'A third row: 0.50 m/s and 0.375 m.' },
   { say: 'Speed 0.75. Each step covers more ground than the one before.', alt: 'A fourth row: 0.75 m/s and 0.750 m.' },
-  { say: 'Speed 1.00 and position 1.250 m, a quarter of a metre further than the truth.', alt: 'A fifth row: 1.00 m/s and 1.250 m.' },
+  { say: 'Position 1.250 m, a quarter of a metre past the truth.', alt: 'A fifth row: 1.00 m/s and 1.250 m.' },
 ]} />
 
-<Figure n={4} src="first-simulation/compare" alt="Distance against time. The curve from four steps lies well above the exact curve; twenty steps lies only slightly above it." caption="Same robot, same push, different step size." />
+<Run file="first-simulation/02_speed_up.py" title="Four step sizes against the exact answer" folded />
 
-<Example k="2.1" title="The first two steps by hand" problem="Acceleration 0.5 m/s², dt = 0.5 s, starting at rest. Find speed and position after two steps." steps={[{ do: 'Step 1: speed', math: '0 + 0.5 × 0.5 = 0.25 m/s' }, { do: 'Step 1: position', math: '0 + 0.25 × 0.5 = 0.125 m' }, { do: 'Step 2: speed', math: '0.25 + 0.5 × 0.5 = 0.50 m/s' }, { do: 'Step 2: position', math: '0.125 + 0.50 × 0.5 = 0.375 m', why: 'Algebra gives 0.25 m at this time, so the steps are already ahead.' }]} answer="0.50 m/s and 0.375 m." />
+In this example, halving the step halves the error. Usually you have no exact answer to compare with. So run it, halve dt and run it again. If the result barely moves, the step is small enough.
 
-<Figure n={5} src="first-simulation/error" alt="Error in centimetres against time step. The error falls in a straight line towards zero as the step gets shorter." caption="Halve the step and you halve the error. It never quite reaches zero." />
-
-This gives a habit worth keeping. When you do not know the exact answer, which is the usual case, run the simulation, halve dt and run it again. If the answer barely moves, the step is small enough. If it changes a lot, neither run can be trusted yet.
-
-Why not always use a tiny step? Each step costs time. A robot with many joints, simulated for hours to learn to walk, needs millions of steps. The art is to take the longest step that still gives an answer you believe.
-
-A too-long step can do worse than give a slightly wrong number. With springs or hard contacts, the error in one step can feed the next until the simulated robot shakes itself apart or flies off the screen. When that happens, the first thing to try is a shorter step.
-
-The rule used here, speed first and then position, is called **semi-implicit Euler**, after the mathematician Leonhard Euler. Swapping the two lines gives a different rule that lands short of the truth and, in systems that swing, tends to gain energy from nowhere. MuJoCo, a widely used robot simulator, uses the speed-first form as its basic method, and offers more elaborate ones for when accuracy matters more.
+Why not always use a tiny step? Every step takes computing time, and a long training run needs millions of them. And a step that is too long can do worse than be slightly wrong: with springs or hard contacts, the errors can feed each other until the robot flies off the screen.
 
 <Turn id="first-simulation:t2" />
 
@@ -140,52 +116,49 @@ The rule used here, speed first and then position, is called **semi-implicit Eul
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-So far the robot lives on a line. Ours has two wheels side by side, each with its own motor. There is no steering wheel. It turns by running the wheels at different speeds, which is called **differential drive**.
+Now give the robot two wheels, side by side, each with its own motor. There is no steering wheel. It turns by running them at different speeds. This is **differential drive**.
 
 <Term name="Differential drive">Steering by turning two wheels on either side at different speeds.</Term>
 
-<Figure n={6} src="first-simulation/wheels" alt="A robot seen from above with a wheel on each side, an arrow pointing forwards and the width between the wheels marked." caption="Seen from above. Only two numbers go in: the speed of each wheel." />
+<Figure n={3} src="first-simulation/wheels" alt="A robot seen from above with a wheel on each side, an arrow pointing forward and the width between the wheels marked." caption="Only two numbers go in: the speed of each wheel." />
 
-Now the state has three numbers: how far across, x; how far up the page, y; and which way the robot faces, its **heading**.
+The state now has three numbers: how far across, how far up, and which way the robot faces. That direction is its **heading**.
 
 <Term name="Heading">The direction a robot is facing, as an angle.</Term>
 
-Two rules turn wheel speeds into motion. The robot moves forwards at the average of the two, and it turns at the difference divided by the distance between the wheels.
+It moves forward at the average of the two wheel speeds. It turns at their difference divided by the width between the wheels.
 
 forward = (left + right) / 2
+
 turn = (right − left) / width
 
-The turn rate comes out in radians each second. A **radian** is another unit for angle: a full circle is 2π of them, about 6.28, so one radian is about 57 degrees.
+The turn comes out in **radians** each second, another unit for angle: one radian is about 57 degrees.
 
-<Predict q="The left wheel runs backwards at 0.1 m/s and the right wheel forwards at 0.1 m/s. What does the robot do?">
+<Predict q="The left wheel runs backwards at 0.1 m/s and the right wheel forward at 0.1 m/s. What happens?">
 
-It **spins on the spot**. The average of the two is zero, so it goes nowhere, and the difference turns it.
+It **spins on the spot**. The average is zero, so it goes nowhere, and the difference turns it.
 
 </Predict>
 
-<Walk n={7} src="first-simulation/turn" caption="Two seconds of driving with four pairs of wheel speeds. The robot starts at the black dot, facing right." steps={[
-  { say: 'Equal speeds: a straight line.', alt: 'A straight path to the right.' },
-  { say: 'Right wheel a little faster: a gentle curve to the left.', alt: 'A path curving gently upwards.' },
-  { say: 'Left wheel stopped: a tight curve about that wheel.', alt: 'A tightly curving path.' },
-  { say: 'Equal and opposite: it spins on the spot.', alt: 'The robot stays at the start facing a new direction.' },
+<Walk n={4} src="first-simulation/turn" caption="Two seconds of driving with four pairs of wheel speeds. The black dot is the start, where the robot faced right." steps={[
+  { say: 'Equal speeds: a straight line.', alt: 'The robot at the end of a straight path to the right.' },
+  { say: 'Right wheel a little faster: a gentle curve to the left.', alt: 'The robot at the end of a path curving upwards.' },
+  { say: 'Left wheel stopped: a tight curve about that wheel.', alt: 'The robot at the end of a tight half circle, facing nearly backwards.' },
+  { say: 'Equal and opposite: it spins where it stands.', alt: 'The robot still at the start, facing a new direction.' },
 ]} />
 
-<Run file="first-simulation/03_turn.py" title="Where does it end up?" />
+<Run file="first-simulation/03_turn.py" title="Where does it end up?" folded />
 
-Each step, the program first turns the heading a little, then moves a little way along it. The cosine and sine split the forward distance into its x and y shares. You will meet them properly in the trigonometry lesson.
-
-<Example k="3.1" title="Predicting a turn" problem="The wheels are 0.2 m apart. Left runs at 0.2 m/s and right at 0.3 m/s. How fast does the robot go forwards, and how fast does it turn?" steps={[{ do: 'Forward speed is the average', math: '(0.2 + 0.3) / 2 = 0.25 m/s' }, { do: 'Turn rate is the difference over the width', math: '(0.3 − 0.2) / 0.2 = 0.5 radians per second' }, { do: 'In degrees', math: '0.5 × 57.3 = 29 degrees per second' }]} answer="0.25 m/s forwards, turning left at about 29 degrees a second." />
-
-Be clear about what this simulator leaves out. Its wheels never slip, its motors reach any speed instantly and its floor is perfectly flat. A real robot sent the same commands drifts away from the simulated path, more the further it goes. A simulator is a tool for finding mistakes in your reasoning, not proof that the real thing will work.
-
-Those gaps between the neat model and the floor have a name you will meet often: the **sim-to-real gap**. Some of it you can shrink by measuring the real robot, such as the true wheel radius and the true width, and putting those numbers in. Some of it you cannot, because a floor is never the same twice. A robot that must end up in an exact place therefore looks at the world and corrects itself, which is the sense, think, act loop again, with the simulator only used to check that the reasoning is sound.
+Know what is missing. These wheels never slip, the motors reach any speed at once and the floor is perfect. A real robot drifts away from the simulated path. This is called the **sim-to-real gap**. A simulator finds mistakes in your reasoning. It does not prove the real robot will work.
 
 <Turn id="first-simulation:t3" />
 
 </Part>
 
-<Meet interview="“How would you know whether your simulation’s time step is small enough?” Say you would halve it and compare: if the result barely changes it is adequate, and you would still check against the real system." job="Before running on a real robot a program that worked in simulation, lift the wheels clear of the table or give it a wide clear space, and be ready to cut the power. The simulator left out things that the floor will not.">
+<TryIt online={[
+  { href: '#lab-rb-sim', label: 'The lab above', what: 'find the fewest steps that keep the error under 3 cm at 0.5 m/s².' },
+  { href: '/lab/rover', label: 'Drive the rover', what: 'a two-wheeled robot in a simulated room: drive it with the arrow keys and watch how it turns.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/first-simulation', label: 'The three Python programs', what: 'run 02_speed_up.py with 1000 steps, then find wheel speeds that drive a full circle in 2 seconds.' },
+]} />
 
-The loop you built here is what MuJoCo, Gazebo and the other simulators in this course do, with far more care over forces and contact.
-
-</Meet>
+<Meet interview="“How would you know whether your simulation's time step is small enough?” Halve it and compare. If the result barely changes it is adequate, and you would still check against the real system." job="Before running on a real robot a program that worked in simulation, lift the wheels clear of the table or give it a wide clear space, and be ready to cut the power." />

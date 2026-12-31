@@ -3,7 +3,7 @@ from importlib import import_module
 from pathlib import Path
 here = Path(__file__).parent
 sys.path[:0] = [str(here), str(here.parents[0] / "_lib")]
-from svg import Fig, Plot
+from svg import Fig
 
 arm = import_module("03_torque").arm_torque
 AROUND = 2 * math.pi * 3  # cm
@@ -55,10 +55,3 @@ for i, deg in enumerate([0, 30, 60, 90], 1):
     f.text(420, 146, f"sideways: {0.2 * math.cos(a):.2f} m", "dim", "start")
     f.text(420, 172, f"torque: {arm(0.5, 0.2, deg):.2f} N·m", "t-accent", "start")
     f.save(f"force-speed-torque/raise-{i}")
-
-p = Plot((0, 0.4), (0, 4), "arm length (m)", "torque needed (N·m)", xticks=4, yticks=4)
-p.hline(1.0)
-for mass, cls in [(0.5, "accent"), (1.0, "second")]:
-    p.series([(L / 100, arm(mass, L / 100)) for L in range(0, 41, 2)], cls)
-p.label(0.3, 1.8, "0.5 kg"); p.label(0.24, 2.8, "1 kg", "t-second"); p.label(0.01, 1.15, "motor limit 1 N·m", "dim")
-p.save("force-speed-torque/limit")

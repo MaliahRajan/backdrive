@@ -21,6 +21,7 @@ const pictures = [
   ['brand/logo.png', 1600, 480, `<body style="--s:280px">${word(mark)}`],
   ['brand/logo-on-dark.png', 1600, 480, `<body style="--s:280px;color:#FCFBF8"><style>i{color:#A9A8FF}</style>${word(markDark)}`],
   ['brand/youtube-picture.png', 800, 800, tile],
+  ['brand/youtube-watermark.png', 150, 150, tile],
   // Phones show only the middle 1546 x 423 of the banner, so all the words stay inside it.
   ['brand/youtube-banner.png', 2560, 1440, `<body class="dark" style="--s:210px">${word(markDark)}<p style="font-size:60px">Robotics with nothing hidden.</p>`],
 ];

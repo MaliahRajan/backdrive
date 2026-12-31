@@ -2,21 +2,21 @@
 full: true
 title: "Gaits"
 em: ""
-summary: "Walking is a timed pattern of which feet are down. The timing decides whether the robot can stop at any moment or has to keep going to stay up."
-minutes: 45
+summary: "Walking is a timed pattern of which feet are down. The timing decides whether a robot can stop at any moment or must keep going."
+minutes: 11
 parts:
-  - { title: "Stance and swing", goal: "Describe any gait with a duty factor and one offset for each leg." }
-  - { title: "Standing while walking", goal: "Test whether a four-legged gait is statically stable." }
-  - { title: "Walking as controlled falling", goal: "Place each footstep using the capture point." }
+  - { title: "Stance and swing", goal: "Describe a gait by how long each foot is down and when it lands." }
+  - { title: "Standing while walking", goal: "Test whether a four-legged gait could freeze and stay up." }
+  - { title: "Walking as controlled falling", goal: "Choose where the next foot should land." }
 remember:
   - "Each leg alternates between stance, on the floor, and swing, in the air."
-  - "The duty factor is the share of the cycle that a foot is down; the offsets say when each foot lands."
+  - "The duty factor is the share of the cycle a foot is down; the offsets say when each foot lands."
   - "Three feet down is not enough: the centre of mass must be inside their triangle."
   - "A two-legged walker stays up by choosing where each foot lands."
 recap:
-  - { head: "Timing", points: ["Duty factor β", "Phase offset per leg", "Speed = stance sweep / (β × T)"] }
-  - { head: "Static gaits", points: ["At most one of four legs swinging", "Order of the legs matters", "Slow, with small margins"] }
-  - { head: "Dynamic gaits", points: ["Trot and run need balance in motion", "Land each foot near the capture point", "Short of it to keep going"] }
+  - { head: "Timing", points: ["Duty factor", "Phase offset per leg", "Speed = sweep ÷ stance time"] }
+  - { head: "Static", points: ["Three feet down", "Centre inside the triangle", "Slow"] }
+  - { head: "Dynamic", points: ["Balance comes from motion", "Land near the capture point"] }
 glossary:
   - { term: "Gait", def: "A repeating pattern of when each foot is on the floor and when it is in the air." }
   - { term: "Stance phase", def: "The part of a leg's cycle in which its foot is on the floor." }
@@ -33,54 +33,110 @@ links:
   - { title: "A Novel Multi-Gait Strategy for Stable and Efficient Quadruped Robot Locomotion", url: "https://arxiv.org/abs/2410.09336", note: "Duty factor and phase offsets as the numbers that describe walk, trot, bound and running gaits." }
   - { title: "Underactuated Robotics: simple models of walking and running", url: "https://underactuated.csail.mit.edu/simple_legs.html", note: "Pendulum and spring models of walking and running, taken much further than here." }
   - { title: "University Physics: centripetal force", url: "https://openstax.org/books/university-physics-volume-1/pages/6-3-centripetal-force", note: "The acceleration needed to move along a curve, used here to limit walking speed." }
+style: 2
 ---
 
-A four-legged robot stands with each foot on the floor. You tell its controller to swing all four legs forwards at once, and nothing good happens: the feet leave the floor together and there is nothing left to stand on or push against. You try one diagonal pair, then the other, and the robot lurches. The legs work perfectly. What is missing is a timetable: which foot leaves the floor when, and for how long.
+A dog strolling to its bowl puts its feet down one after another. When it hurries, they move in pairs. Flat out, there are moments when no paw touches the ground. It is the same four legs each time. Only the timing changes.
 
-Write the timetable yourself before reading about it.
+A four-legged robot has to be given that timing. Write it yourself first.
 
-<Lab id="bal-gait" title="Try it first: time four legs" note="A four-legged robot seen from above, with its centre of mass held in the middle of the body and each foot sweeping 8 cm while down. It is geometry and timing only: no forces and no real robot." />
+<Lab id="bal-gait" title="Try it first: time four legs" note="A four-legged robot seen from above, with its centre of mass in the middle of the body. It is geometry and timing only: no forces and no real robot." />
 
-Some settings creep along steadily. Some put all four feet in the air at once. Some keep three feet down and would still tip. The rest of the lesson sorts them out.
+Move the sliders and press **Walk one cycle**. Some timings keep three feet down. Some leave the robot with nothing on the floor at all.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Watch one leg of a walking animal or robot. For a while its foot stays on the floor while the body travels over it. Then the foot lifts, swings forwards and lands again. The first is the **stance phase**, the second the **swing phase**.
+Watch one leg. For a while its foot stays on the floor and the body travels over it: the **stance phase**. Then the foot lifts and swings forward: the **swing phase**.
 
 <Term name="Stance phase">The part of a leg's cycle in which its foot is on the floor.</Term>
 
 <Term name="Swing phase">The part of a leg's cycle in which its foot is in the air, moving to its next place.</Term>
 
-Seen from the body, the floor moves backwards, so a foot in stance slides back under the robot. Nothing actually slips: the foot stays put on the ground and the body moves past it. In swing the foot travels forwards to make up the distance.
-
-<Walk n={1} src="gaits/leg" caption="One leg through one cycle, seen from the side, with forwards to the right. The phase runs from 0 to 1." steps={[
-  { say: 'Phase 0: the foot lands ahead of the hip.', alt: 'A bent leg with its foot ahead of the body.' },
-  { say: 'In stance the body passes over the foot.', alt: 'The foot is under the hip.' },
-  { say: 'At the end of stance the foot is behind, and lifts.', alt: 'The foot is behind the body.' },
-  { say: 'In swing it returns to the front, above the floor.', alt: 'The foot is raised off the floor.' },
+<Walk n={1} src="gaits/leg" caption="One leg through one cycle, forwards to the right." steps={[
+  { say: 'The foot lands ahead.', alt: 'A bent leg with its foot ahead of the body.' },
+  { say: 'The body passes over it.', alt: 'The foot is under the hip.' },
+  { say: 'The foot is now behind, and lifts.', alt: 'The foot is behind the body.' },
+  { say: 'It swings back to the front, in the air.', alt: 'The foot is raised off the floor.' },
 ]} />
 
-One trip round, from touchdown to the next touchdown, is a cycle, and it lasts a time T. A **gait** is the pattern that all the legs repeat.
+A pattern that all the legs repeat is a **gait**. Two sorts of number describe it: how long each foot stays down, and when each one lands.
 
 <Term name="Gait">A repeating pattern of when each foot is on the floor and when it is in the air.</Term>
 
-Two kinds of number describe it. The first is the share of the cycle that each foot is down, called the **duty factor** and written β, the Greek letter beta.
+The share of a cycle that a foot spends down is the **duty factor**.
 
 <Term name="Duty factor">The fraction of one full cycle that a foot spends on the floor.</Term>
 
-The second says when each leg starts its cycle. Take the left front leg, LF, as the reference. The **phase offset** of another leg is how far into LF's cycle it touches down.
+How late a leg lands, counted from the left front leg, is its **phase offset**.
 
 <Term name="Phase offset">When a leg's cycle begins, as a fraction of a cycle after a reference leg's.</Term>
 
-With the legs LF, RF (right front), LH (left hind) and RH (right hind), a **trot** moves diagonal pairs together: LF and RH at 0, RF and LH at 0.5. A **walk** puts the four landings a quarter of a cycle apart, in the order left hind, left front, right hind, right front. Counted from LF that is RH at 0.25, RF at 0.5 and LH at 0.75.
+In a **trot**, diagonal legs move together. In a **walk**, the four landings are a quarter of a cycle apart.
 
-<Predict q="In a trot with a duty factor of 0.35, how many feet are on the floor at the fewest?">
+<Figure n={2} src="gaits/diagram" alt="Three gait diagrams with four rows each. In the walk the gaps come one after another. In the trot two diagonal pairs alternate. In the flying trot there are moments with every row empty." caption="A blue bar means that foot is down." />
 
-**None.** Each diagonal pair is down for 0.35 of the cycle, and the two pairs start half a cycle apart, so between them are two gaps of 0.15 with every foot in the air. A gait with such a gap has a flight phase: that is running.
+In words: **speed = how far a foot sweeps back under the body ÷ the time it is down**. A sweep of 8 cm in 0.8 s gives 10 cm each second.
 
-</Predict>
+<Run file="gaits/01_gait.py" title="Three gaits as patterns of marks" folded />
 
-The programs on this page share a file. Save it as `_gait.py`, save the programs beside it and run them with `python3 01_gait.py` (`python` on Windows), with NumPy installed as in Python with NumPy. The last program uses only the standard library. In the file, `%` gives the remainder after division, which wraps the phase back into the range 0 to 1. The function `hull` finds the corners of the support polygon: it sorts the points and walks along them, dropping any point that would make the outline bend inwards.
+<Turn id="gaits:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The safest walk never needs balance. Keep the **centre of mass** (the robot’s balance point) over the **support polygon**, the outline round the feet that are down. The robot could freeze at any instant and stay up. That is a **statically stable gait**.
+
+<Term name="Statically stable gait">A gait in which the centre of mass stays over the support polygon at every moment, so the robot could freeze anywhere in it.</Term>
+
+With small feet, two give only a line. So keep three down and lift one at a time, which needs a duty factor of at least 0.75. Even then the order matters.
+
+<Walk n={3} src="gaits/support" caption="The walk, seen from above, at four moments. The margin is the distance from the centre of mass to the nearest edge." steps={[
+  { say: 'Left front in the air. The other three still surround the centre.', alt: 'A triangle from the left hind, right hind and right front feet, with the centre dot inside.' },
+  { say: 'Right hind in the air. Still inside.', alt: 'A triangle from the left hind, left front and right front feet.' },
+  { say: 'Right front in the air.', alt: 'A triangle from the left hind, left front and right hind feet.' },
+  { say: 'Left hind in the air.', alt: 'A triangle from the left front, right hind and right front feet.' },
+]} />
+
+<Figure n={4} src="gaits/margin" alt="Margin through one cycle. The walk order stays just above zero. The order round the body dips below zero in several places." caption="Three feet down is not enough. Going round the body in order puts the centre outside for a while." />
+
+At their worst moment the margins are tiny, a few millimetres at most. So slow walkers **sway the body** away from the leg they are about to lift, before lifting it.
+
+<Run file="gaits/02_margin.py" title="Margins, then speeds" folded />
+
+The trot’s margin is below zero, yet it is not broken. It is **dynamic**: the body starts to fall, and the next pair of feet lands in time.
+
+<Turn id="gaits:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+People do not creep. We fall forwards on purpose and catch ourselves. So the question is where to put the next foot.
+
+The **capture point** is the spot where a foot would bring the moving body to rest. From it, three choices:
+
+- land **on** it, and the walk stops
+- land **short** of it, and the body carries on over the foot
+- land **beyond** it, and the body is slowed and turned back
+
+A steady walker lands each foot a fixed little way short.
+
+<Walk n={5} src="gaits/place" caption="Footsteps placed by the rule. A push arrives during the third step." steps={[
+  { say: 'The new foot lands 1.4 cm short of the capture point.', alt: 'A stick leaning from one foot to a new foot, with a dot just past the new foot.' },
+  { say: 'The next step is the same.', alt: 'The pattern repeats one step farther on.' },
+  { say: 'The push moves the dot out, so this step is longer: 16.7 cm.', alt: 'A longer gap to the new foot.' },
+  { say: 'Then the steps return to 10 cm.', alt: 'A step of the usual length again.' },
+]} />
+
+<Figure n={6} src="gaits/steps" alt="Distance from new foot to capture point against footfall number. Placed by the rule it is a flat line. With fixed steps it shoots up after the push." caption="Fixed steps cannot absorb even one small push." />
+
+<Run file="gaits/03_steps.py" title="Fixed footsteps against placed footsteps" folded />
+
+Walking also has a top speed. On a stiff leg the body moves in an arc, and only gravity can pull it down round that arc, because a foot cannot pull. For 0.30 m legs the limit is about 1.7 m/s. Faster than that, the robot is running, and real motors usually give out well before.
+
+<details>
+<summary>The shared file _gait.py, which the first two programs need in the same folder (NumPy required)</summary>
 
 ```python
 """Gait timing for a four-legged robot seen from above. Lengths in cm, x forwards, y to the left.
@@ -154,110 +210,19 @@ def survey(offsets, duty, n=400):
     return fewest, worst
 ```
 
-Its `WALK` table lists the same walk counted from the left hind leg, which changes only where the cycle starts.
-
-<Run file="gaits/01_gait.py" title="Three gaits as patterns of marks" />
-
-<Figure n={2} src="gaits/diagram" alt="Three gait diagrams with four rows each. In the walk the gaps in the four rows come one after another. In the trot two diagonal pairs alternate. In the flying trot there are moments with every row empty." caption="A gait diagram: one row for each leg, with a bar while its foot is down." />
-
-Timing sets the speed. During stance the body moves forwards by exactly the distance the foot sweeps back under it. If that sweep is s and it takes β × T, then
-
-speed = s / (β × T)
-
-A leg can only sweep so far, so to go faster a robot shortens the cycle or lowers the duty factor. A shorter cycle leaves less time for the swing, so the leg must move faster. A lower duty factor gives the swing a bigger share of the cycle, but leaves fewer feet on the floor.
-
-<Example k="1.1" title="How fast, and how hard do the legs work?" problem="Feet sweep 8 cm, the cycle is 1 s and the duty factor is 0.8. Find the speed, and how fast a swinging foot moves relative to the body." steps={[{ do: 'Stance time', math: '0.8 × 1 = 0.8 s' }, { do: 'Speed', math: '8 / 0.8 = 10 cm/s' }, { do: 'Swing time', math: '(1 − 0.8) × 1 = 0.2 s' }, { do: 'Swing speed under the body', math: '8 / 0.2 = 40 cm/s' }]} answer="The robot creeps at 10 cm/s while each foot, in its turn, has to move four times as fast." />
-
-<Turn id="gaits:t1" />
-
-</Part>
-
-<Part n={2} {...frontmatter.parts[1]}>
-
-The easiest way to walk without falling is never to need balance at all: keep the centre of mass over the support polygon at every instant. Then the robot could freeze at any moment and stay up. This is a **statically stable gait**.
-
-<Term name="Statically stable gait">A gait in which the centre of mass stays over the support polygon at every moment, so the robot could freeze anywhere in it.</Term>
-
-Two feet touching at points give a support that is only a line, with no width. So a four-legged robot with small feet must keep three down, lifting one at a time. Four legs each in the air for a share 1 − β, taking turns, need 4 × (1 − β) to be no more than 1, which means β of at least 0.75.
-
-<Predict q="The walk lands its feet in the order LH, LF, RH, RF. Another gait uses the same four times but goes round the body: LF, RF, RH, LH. Both have β = 0.8, so both always have at least three feet down. Are both statically stable?">
-
-**No.** In the walk the centre of mass is always just inside the triangle. Going round the body it is outside for part of the cycle, by up to 0.6 cm. Three feet make a triangle; they do not promise that you are in it.
-
-</Predict>
-
-<Run file="gaits/02_margin.py" title="Margins, then speeds" />
-
-<Walk n={3} src="gaits/support" caption="The walk with a duty factor of 0.8, seen from above, at four moments with one foot in the air. The margin is the distance from the centre of mass to the nearest edge." steps={[
-  { say: 'The left front foot is in the air. The triangle of the other three holds the centre.', alt: 'A triangle from the left hind, right hind and right front feet, with the centre dot inside.' },
-  { say: 'The right hind foot is in the air. The centre is inside the new triangle.', alt: 'A triangle from the left hind, left front and right front feet.' },
-  { say: 'The right front foot is in the air.', alt: 'A triangle from the left hind, left front and right hind feet.' },
-  { say: 'The left hind foot is in the air.', alt: 'A triangle from the left front, right hind and right front feet.' },
-]} />
-
-<Figure n={4} src="gaits/margin" alt="Margin against the fraction of the cycle. The walk order stays just above zero all the way. The order round the body dips below zero in several places. Both are drawn flat at 2 centimetres when all four feet are down." caption="The margin through one cycle. It is drawn cut off at 2 cm; with all four feet down it is much larger." />
-
-Look how small the numbers are. With β = 0.75 the walk has a margin of practically nothing at the moments when one foot takes over from another. At 0.8 it is 1.5 mm, and at 0.9 it is 4 mm, on a robot 30 cm between front and hind feet. A real robot with a swinging leg of real mass, or a slightly uneven floor, would use that up. Builders of slow walkers therefore **sway the body**, moving the centre of mass away from the leg about to lift before lifting it, just as the two-legged robot of the centre of mass lesson shifted its torso over one foot.
-
-Static stability has a price. Only one of the four feet may swing at a time, so the others must be down for most of the cycle, and the speed is low. In the second table, the two gaits that could be static give 5 and 10 cm/s. The fast ones have two feet down or none.
-
-The trot, with a margin below zero, is not broken. For much of the cycle only two feet are down. They form a diagonal line, and the body is often a little to one side of it, falling. Before it falls far, the other pair lands. Such a gait is **dynamic**: it stays up only because it keeps moving, and because something chooses where the feet land.
-
-<Example k="2.1" title="Three legs, but which triangle?" problem="Feet at (15, 10), (−15, 10) and (−15, −10) cm are down, and the centre of mass is at (0, 0). Is the robot statically stable?" steps={[{ do: 'Name the edge to check', why: 'The missing foot is right front, so the risky edge is the diagonal from (−15, −10) to (15, 10).' }, { do: 'Where does that diagonal pass?', math: 'at x = 0 it is at y = 0' }, { do: 'Distance from the centre of mass', math: '0 cm' }]} answer="It is balanced exactly on the edge: margin zero. The smallest nudge towards the lifted foot tips it. Shifting the body back and to the left by a centimetre or two gives it a margin." />
-
-<Turn id="gaits:t2" />
-
-</Part>
-
-<Part n={3} {...frontmatter.parts[2]}>
-
-Two legs with small feet cannot walk statically without swaying far from side to side. People do not do that. They fall forwards on purpose and catch themselves, over and over.
-
-Use the model from the last lesson. The body is a point at height h on a stick, and for simplicity the stance foot is a point too, so the centre of pressure is at the foot and cannot be adjusted. All the control is in **where the next foot lands**.
-
-Call ξ the capture point as the new foot comes down. Three cases follow from the pendulum:
-
-1. Land **on** ξ: the body comes to rest over the foot. The walk stops.
-2. Land **short** of ξ: the body passes over the foot and carries on. The walk continues.
-3. Land **beyond** ξ: the body is turned back. The robot slows, then goes backwards.
-
-So a steady walker keeps each foot a fixed distance short of the capture point. For steps of length L taking a time T each, that distance is
-
-offset = L / (e^(ω T) − 1)
-
-which follows from asking the capture point to be the same distance ahead of the foot at every landing. Starting at ξ − foot = offset, it grows during the step to offset × e^(ω T). The next foot lands L farther on, so the new distance is offset × e^(ω T) − L, and setting that equal to the offset gives the formula.
-
-<Predict q="A walker takes fixed steps of exactly 10 cm, on time, ignoring the capture point. A single small push adds 0.05 m/s. What happens over the next few steps?">
-
-**It falls.** The error in the capture point is multiplied by e^(ω T), here about 8, on every step, and nothing takes it away. Within two or three steps the point is beyond the leg's reach.
-
-</Predict>
-
-<Run file="gaits/03_steps.py" title="Fixed footsteps against placed footsteps" />
-
-The printed numbers are the distance from each new foot to the capture point, in centimetres. With the rule it stays at 1.43. With fixed steps the same push turns it into 8, then 55.
-
-<Walk n={5} src="gaits/place" caption="Footsteps placed by the rule. The push arrives during the third step." steps={[
-  { say: 'Steady walking: the new foot lands 1.4 cm short of the capture point.', alt: 'A stick leaning from one foot to a new foot, with a dot just past the new foot.' },
-  { say: 'The next step is the same.', alt: 'The pattern repeats one step farther on.' },
-  { say: 'The push moves the capture point out, so this foot lands farther, a 16.7 cm step.', alt: 'A longer gap to the new foot.' },
-  { say: 'With the error gone, the steps return to 10 cm.', alt: 'A step of the usual length again.' },
-]} />
-
-<Figure n={6} src="gaits/steps" alt="Distance from new foot to capture point against footfall number. Placed by the rule it is a flat line. With fixed steps it shoots up after the push." caption="One disturbance, two ways of choosing footsteps." />
-
-This rule is the idealised core of how many walking controllers think. It leaves a lot out: the body moves sideways as well, the ankles help, the leg takes time to get there, the landing loses some energy. Some walkers are planned with model predictive control, which chooses several footsteps ahead; others are trained by reinforcement learning, which the module on simulation and reinforcement learning covers.
-
-Walking also has a speed limit that no timing can remove. Over a stiff stance leg of length l, the body moves on an arc. To stay on the arc it needs a downward acceleration v² / l, and the only thing that pulls it down is gravity. A foot cannot pull. So walking with a stiff leg needs v² / l to be at most g, or v at most √(g × l). Faster than that the foot leaves the ground, and the robot is running whether it meant to or not.
-
-<Example k="3.1" title="The top walking speed of a small biped" problem="The legs are 0.30 m long. About how fast can it walk before the foot would have to pull on the floor?" steps={[{ do: 'Set the needed acceleration equal to gravity', math: 'v² / 0.30 = 9.81' }, { do: 'Solve', math: 'v = √(9.81 × 0.30) = 1.72 m/s' }]} answer="About 1.7 m/s, for an ideal stiff leg. It is an upper bound, not a speed to expect: a real robot's motors usually give out well before it." />
+</details>
 
 <Turn id="gaits:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between a static and a dynamic gait?” In a static gait the centre of mass stays over the support polygon the whole time, so the robot can stop at any instant; in a dynamic gait it does not, and balance depends on motion and foot placement. Add the duty factor, and that three feet down is necessary for a small-footed quadruped to be static but not sufficient." job="Try a new gait first with the robot hanging from a stand so the feet do not touch, and check the order of the legs there. Then lower it with a tether, at low speed. A wrong offset in a dynamic gait is a fall. Keep fingers clear of the joints, and a power switch or emergency stop within reach. These are sensible habits, not rules from a safety standard, and no gait here was run on a robot.">
+<TryIt online={[
+  { href: '#lab-bal-gait', label: 'The four-legged timing lab', what: 'find a gait with three feet down that still has a margin below zero.' },
+  { href: '/lab/duck', label: 'The walking duck', what: 'drive a two-legged robot and watch where its feet go when you shove it.' },
+]}>
 
-A gait generator in software is often just this: a clock, a duty factor, a table of offsets and a target position for each foot.
+Tap the walk order on a table with four fingers, then the trot, and feel which leaves your hand steadier.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What is the difference between a static and a dynamic gait?” In a static gait the centre of mass stays over the support polygon all the time, so the robot can stop at any instant. In a dynamic gait it does not, and balance depends on motion and foot placing." job="Try a new gait with the robot hanging from a stand, feet off the floor, and check the order of the legs. Then lower it on a tether, at low speed. Keep fingers clear of the joints and an emergency stop within reach. No gait here was run on a robot." />

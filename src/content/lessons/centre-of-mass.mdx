@@ -3,20 +3,20 @@ full: true
 title: "Centre of"
 em: "mass"
 summary: "One point stands in for all of a robot's weight. Keep it over the feet and a still robot stays up."
-minutes: 40
+minutes: 11
 parts:
-  - { title: "One point for all the weight", goal: "Find the centre of mass of a set of parts." }
-  - { title: "The support polygon", goal: "Draw the region under a robot and test whether it can stand still." }
-  - { title: "Shifting the weight", goal: "Move the centre of mass to lift a foot or carry a load, and judge how close to tipping you are." }
+  - { title: "One point for all the weight", goal: "Find the centre of mass of a few parts." }
+  - { title: "The patch under the robot", goal: "Test whether a robot can stand still." }
+  - { title: "Shift, then lift", goal: "Move the weight before lifting a foot, and see when things topple." }
 remember:
   - "The centre of mass is the average position of the parts, weighted by their masses."
-  - "A robot can stand still only if the point under its centre of mass lies inside the support polygon."
+  - "A still robot stays up only if the point under its centre of mass is inside the support polygon."
   - "Before lifting a foot, move the centre of mass over the other one."
-  - "This test is for standing still. A moving robot also has to account for its acceleration."
+  - "This test is for standing still. A moving robot has more to worry about."
 recap:
-  - { head: "Centre of mass", points: ["x = Σ(m x) / Σm, and the same for y and z", "It moves when the pose or the load changes", "It can lie outside the material"] }
-  - { head: "Support", points: ["Convex outline of everything touching the floor", "Inside: can stand. Outside: tips", "Margin: distance to the nearest edge"] }
-  - { head: "Using it", points: ["Shift, then lift", "A held load counts too", "A low centre and a wide base resist tilting"] }
+  - { head: "Centre of mass", points: ["Mass times position, added, ÷ total", "It moves with pose and load"] }
+  - { head: "Support", points: ["The outline round what touches the floor", "Margin: distance to the nearest edge"] }
+  - { head: "Using it", points: ["Shift, then lift", "Low and wide resists toppling"] }
 glossary:
   - { term: "Centre of mass", def: "The average position of a body's mass, each bit counted in proportion to its mass. A body's weight acts as if it were all there." }
   - { term: "Support polygon", def: "The smallest convex outline, on flat ground, around every point where the robot touches the floor." }
@@ -30,54 +30,35 @@ links:
   - { title: "University Physics: centre of mass", url: "https://openstax.org/books/university-physics-volume-1/pages/9-6-center-of-mass", note: "The weighted average, for separate parts and for solid bodies." }
   - { title: "University Physics: conditions for static equilibrium", url: "https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium", note: "The base of support, and when a tilted box rolls over." }
   - { title: "Underactuated Robotics: humanoids", url: "https://underactuated.csail.mit.edu/humanoids.html", note: "What the floor can and cannot do for a walking robot, and why movement changes the rule." }
+style: 2
 ---
 
-A small two-legged robot stands happily on its own. You tell it to lift its left foot, the first move of a step, and it topples at once. Nothing pushed it. The foot it lifted was half of what held it up, and its weight was never over the other half.
+Stand with your left shoulder and left foot touching a wall. Now try to lift your right foot. You cannot, and you are not weak. To stand on one foot you must first lean your body over it, and the wall is in the way.
 
-Before any theory, make a robot stand, on two feet and on one.
+A two-legged robot has the same problem at the first step it takes. Make this one stand, on two feet and then on one.
 
-<Lab id="dyn-com" title="Try it first: stand on one foot" note="An ideal robot made of point masses, seen from the front, perfectly stiff and standing still. It is calculated, not measured." />
-
-The robot tips whenever one particular point leaves the patch of floor that its feet enclose. This lesson says what that point is, how to compute it, and which part of the floor it has to stay over.
+<Lab id="dyn-com" title="Try it first: stand on one foot" note="An ideal robot made of point masses, seen from the front, stiff and standing still. It is calculated, not measured." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A robot is made of many parts, and gravity pulls on each. For questions of balance you can replace all those small pulls with one pull, the total weight, acting at one point: the **centre of mass**.
+Gravity pulls on every part of a robot. For balance, you can swap all those little pulls for one pull, the whole weight, at one point: the **centre of mass**.
 
 <Term name="Centre of mass">The average position of a body's mass, each bit counted in proportion to its mass. A body's weight acts as if it were all there.</Term>
 
-To find it, take each part's position, multiply it by that part's mass, add the results, and divide by the total mass:
+In words: multiply each part's mass by its position, add these up, and divide by the total mass. Heavy parts get more say. Do it once for height and once for sideways.
 
-x = (m<sub>1</sub> x<sub>1</sub> + m<sub>2</sub> x<sub>2</sub> + …) / (m<sub>1</sub> + m<sub>2</sub> + …)
+Our robot is five lumps: a 3 kg torso at 40 cm high, two 1 kg legs at 16 cm and two 0.25 kg feet at 2 cm.
 
-Do the same for the other directions. It is an average in which heavy parts get more say. It is exact for gravity near the ground, which pulls equally on every kilogram.
-
-Our robot is five point masses: a 3 kg torso at height 40 cm, two 1 kg legs at 16 cm and two 0.25 kg feet at 2 cm. Real parts are spread out, so each point stands at the centre of mass of one part.
-
-<Walk n={1} src="centre-of-mass/sum" caption="Finding the height of the robot's centre of mass, one step at a time." steps={[
-  { say: 'Five masses with known positions.', alt: 'A stick robot with circles for the masses.' },
+<Walk n={1} src="centre-of-mass/sum" caption="Finding the robot’s centre of mass." steps={[
+  { say: 'Five masses with known places.', alt: 'A stick robot with circles for the masses.' },
   { say: 'Multiply each mass by its height and add them: 153.', alt: 'The sum of mass times height is written beside the robot.' },
-  { say: 'Divide by the total mass of 5.5 kg: 27.8 cm up.', alt: 'The result 27.8 centimetres is added.' },
-  { say: 'Sideways, the left and right parts cancel, so the point is in the middle.', alt: 'A blue dot marks the centre of mass in the torso area.' },
+  { say: 'Divide by the 5.5 kg total: 27.8 cm up.', alt: 'The result 27.8 centimetres is added.' },
+  { say: 'Sideways, left and right cancel, so the point is in the middle.', alt: 'A blue dot marks the centre of mass in the torso.' },
 ]} />
 
-<Predict q="The torso is 3 kg of the 5.5 kg. If the torso alone moves 11 cm to the right, does the whole robot's centre of mass move 11 cm?">
+The point is not fixed inside the robot. Move a limb or pick something up and it moves. It need not even be inside any part: the centre of an L-shaped bracket lies in empty space.
 
-**No.** The average moves by the torso's share of the mass, about 3/5.5, or 6 cm, if nothing else moves. In the lab the legs lean with the torso, carrying part of their mass along, so there it moves 8 cm.
-
-</Predict>
-
-In NumPy, each mass is one row of positions, and the average takes one line. Save a program to a file and type `python` followed by the file name, with NumPy installed as in Python with NumPy.
-
-<Run file="centre-of-mass/01_com.py" title="The robot, then the robot holding a box" />
-
-The box in the last lines shows that the centre of mass is not a fixed spot inside the robot. It belongs to the robot **in this pose with this load**. Move a limb or pick something up and it moves. It need not even be inside any part.
-
-<Figure n={2} src="centre-of-mass/bracket" alt="An L-shaped bracket with a dot at the centre of each bar and a third dot, the centre of the whole, in the empty space between the bars." caption="The centre of mass of an L-shaped part lies where there is no material." />
-
-<Example k="1.1" title="A battery moves the balance point" problem="A 2 kg robot body has its centre of mass at x = 0. A 0.5 kg battery is fixed 10 cm behind it. Where is the centre of mass of the two?" steps={[{ do: 'Choose a sign', why: 'Forwards is positive, so the battery is at −10 cm.' }, { do: 'Mass times position, added', math: '2 × 0 + 0.5 × (−10) = −5' }, { do: 'Divide by total mass', math: '−5 ÷ 2.5 = −2 cm' }]} answer="2 cm behind the body's own centre. Moving a heavy battery is an easy way to trim a robot's balance." />
-
-For a real robot the masses and positions come from a design model or from weighing the parts. The answer is only as good as those numbers, and cables and screws add up.
+<Run file="centre-of-mass/01_com.py" title="The robot, then the robot holding a box" folded />
 
 <Turn id="centre-of-mass:t1" />
 
@@ -85,42 +66,30 @@ For a real robot the masses and positions come from a design model or from weigh
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Now the other half of the question: what part of the floor matters?
-
-Look down on the robot's feet. Stretch an imaginary rubber band around every point that touches the floor. The region inside the band is the **support polygon**. It is **convex**: it has no dents, so the straight line between any two of its points stays inside. With two feet down it includes the floor **between** them.
+Now look down at the feet. Stretch an imaginary rubber band round every point touching the floor. The area inside the band is the **support polygon**. With both feet down, it includes the bare floor **between** them.
 
 <Term name="Support polygon">The smallest convex outline, on flat ground, around every point where the robot touches the floor.</Term>
 
-The rule for a robot that is standing still on flat ground, with feet that are not stuck down, is short. Drop a line straight down from the centre of mass. If it lands inside the support polygon, the robot can stay. This treats the robot as stiff: its motors must be able to hold every joint still. If it lands outside, the robot tips.
+("Convex" means the outline has no dents.)
 
-Here is why, using the last lessons. The floor can only push, so wherever its pushes act, their combined effect acts at some point inside the support polygon. To be in equilibrium, that upward push must be directly below the weight, or the two form a couple that turns the robot. If the weight is outside the polygon, no arrangement of pushes can get under it, and the robot rotates about the nearest edge.
+The rule for a stiff robot standing still on flat ground is short. Drop a line straight down from the centre of mass. If it lands inside the polygon, the robot stays up. If it lands outside, the robot tips over the nearest edge. The floor can only push upwards from where it is touched, so it cannot get under a weight that hangs beyond it.
 
-<Figure n={3} src="centre-of-mass/polygon" alt="Top views of two feet. With both down, the shaded polygon covers both feet and the gap, and the dot under the centre of mass is inside. With only the left foot down, the same dot is outside the shaded area." caption="The same point, inside the support with two feet and outside it with one." />
+<Figure n={2} src="centre-of-mass/polygon" alt="Top views of two feet. With both down, the shaded area covers both feet and the gap, and the dot under the centre of mass is inside. With only the left foot down, the same dot is outside." caption="The same point is inside the support with two feet, and outside it with one." />
 
-<Walk n={6} src="centre-of-mass/margin" caption="One point moved across the feet, seen from above, with both feet down." steps={[
-  { say: 'In the middle, the nearest edges are the front and back, 7 cm away.', alt: 'Two feet in a shaded rectangle with a dot in the middle.' },
-  { say: 'Nine centimetres to the left, the left edge is nearest, 5 cm away.', alt: 'The dot is over the left foot.' },
-  { say: 'Move it 6 cm forwards as well and the front edge is only 1 cm away.', alt: 'The dot is near the front of the left foot.' },
-  { say: 'At 16 cm to the left it is 2 cm outside. The margin is negative and the robot tips.', alt: 'The dot is just outside the left edge of the shaded area.' },
-]} />
-
-<Predict q="A robot stands with its feet 20 cm apart. The point under its centre of mass is exactly between them, on bare floor where no part of the robot touches. Is it stable?">
-
-**Yes.** The support polygon covers the gap. Two feet sharing the load can put their combined push anywhere between them. Lift one foot and that bare floor is no longer part of the polygon.
-
-</Predict>
-
-Inside or outside is not the whole story. A point only just inside is one small bump away from tipping. The distance to the nearest edge is the **stability margin**.
+Only just inside is not safe: a small bump will do. The distance from the point to the nearest edge is the **stability margin**.
 
 <Term name="Stability margin">The distance from the point under the centre of mass to the nearest edge of the support polygon.</Term>
 
-A program can test this with the cross product from the maths module. Walk round the polygon anticlockwise. For each edge, take the z part of edge × (point − start of edge). It is positive when the point is to the left of the edge, which is the inside. Divide by the edge's length and you have the distance from that edge's line. For a convex polygon, a point inside has all of them positive, and the smallest is the margin. A negative smallest value means outside; it then shows how far the point is beyond one edge line.
+<Walk n={3} src="centre-of-mass/margin" caption="The point moved across the feet, seen from above, both feet down." steps={[
+  { say: 'In the middle, the front and back edges are nearest, 7 cm away.', alt: 'Two feet in a shaded rectangle with a dot in the middle.' },
+  { say: '9 cm to the left, the margin is 5 cm.', alt: 'The dot is over the left foot.' },
+  { say: 'Move it 6 cm forwards as well and only 1 cm is left.', alt: 'The dot is near the front of the left foot.' },
+  { say: 'At 16 cm left it is 2 cm outside. The margin is negative and the robot tips.', alt: 'The dot is just outside the left edge of the shaded area.' },
+]} />
 
-<Run file="centre-of-mass/02_polygon.py" title="Two feet, then one" />
+Robots tip forwards and backwards as easily as sideways, and most feet are short.
 
-In the output, the point (−9, 6) is inside both polygons with only 1 cm to spare. It is near the front of the feet. A robot tips forwards and backwards as readily as sideways, and most feet are short.
-
-<Example k="2.1" title="How far may it lean forwards?" problem="The feet reach 7 cm ahead of the ankles, and the centre of mass is 28 cm above the ankle joints, directly over them. About how far can the whole body tilt forwards at the ankles before it tips?" steps={[{ do: 'Picture the line to the centre of mass', why: 'Tilting by θ moves the centre forwards by about 28 × sin θ.' }, { do: 'Set that equal to the foot length', math: '28 × sin θ = 7, so sin θ = 0.25' }, { do: 'Solve', math: 'θ = 14.5°' }]} answer="About 14 degrees, ignoring the small height of the ankle. A taller robot with the same feet tips at a smaller angle." />
+<Run file="centre-of-mass/02_polygon.py" title="Two feet, then one" folded />
 
 <Turn id="centre-of-mass:t2" />
 
@@ -128,48 +97,49 @@ In the output, the point (−9, 6) is inside both polygons with only 1 cm to spa
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-To lift the left foot, the robot must first arrange to be stable on the right foot alone. So the order is: **shift, then lift**.
+To lift the left foot, the robot must first be stable on the right foot alone. So the order is **shift, then lift**.
 
-<Walk n={4} src="centre-of-mass/shift" caption="Shifting the torso until the centre of mass is over the right foot, and only then lifting the left." steps={[
-  { say: 'Upright on both feet. The point under the centre of mass is midway, on bare floor.', alt: 'A symmetric robot; the dashed line lands between the feet.' },
-  { say: 'The torso moves 5 cm right. The centre of mass moves 3.6 cm, still short of the right foot.', alt: 'The torso leans right; the line is still left of the right foot.' },
-  { say: 'At 10 cm the centre of mass is at 7.3 cm, inside the right foot, which starts at 6 cm.', alt: 'The dashed line lands on the right foot.' },
-  { say: 'Now the left foot can rise. The robot stands on one foot.', alt: 'The left foot is off the floor.' },
+<Walk n={4} src="centre-of-mass/shift" caption="Shift the torso until the centre of mass is over the right foot, and only then lift the left." steps={[
+  { say: 'Upright on both feet. The centre of mass is midway.', alt: 'A symmetric robot; the dashed line lands between the feet.' },
+  { say: 'The torso moves 5 cm right. The centre of mass moves only 3.6 cm: not far enough.', alt: 'The torso leans right; the line is still left of the right foot.' },
+  { say: 'At 10 cm the centre of mass is at 7.3 cm. The right foot starts at 6 cm, so it is over it.', alt: 'The dashed line lands on the right foot.' },
+  { say: 'Now the left foot can rise.', alt: 'The left foot is off the floor.' },
 ]} />
 
-For this robot the centre of mass moves 4 cm for every 5.5 cm of torso move: the torso's 3 kg moves the whole way and the two 1 kg legs move, on average, half way. So it reaches the foot's inner edge at 6 cm when the torso has moved 8.25 cm. The program checks some values, then adds a load.
+<Predict q="The torso moves 10 cm. Why does the whole robot’s centre of mass move less than 10 cm?">
 
-<Run file="centre-of-mass/03_shift.py" title="How far to shift" />
-
-A 1 kg box held to the left drags the centre of mass back, and a shift that was enough becomes not enough. Holding the box close, or on the side of the standing foot, costs less.
-
-<Predict q="Lifting a foot also moves that foot's mass, straight up. Does lifting it change the answer to the standing test?">
-
-**Hardly, here.** Only the sideways position of the centre of mass decides the test, and a foot lifted straight up does not move sideways. A foot swung out or forwards would shift the balance point, and a heavy swinging leg shifts it a lot.
+The torso is only part of the mass. The legs move about half as far, and the feet do not move at all, so the average moves less than the torso does.
 
 </Predict>
 
-Standing is one thing; being disturbed is another. Tilt a box about one bottom edge. It falls back as long as its centre of mass is on the base side of that edge, and topples once it passes over.
+A box held out to one side drags the centre of mass with it, and a shift that was enough stops being enough.
+
+<Run file="centre-of-mass/03_shift.py" title="How far to shift" folded />
+
+Now tilt something. A box rocks back as long as its centre of mass is still on the base side of the edge it rests on. Past that, it topples.
 
 <Walk n={5} src="centre-of-mass/tilt" caption="A box 10 cm wide with its centre of mass 10 cm up, tilted about its right edge." steps={[
   { say: 'Upright, the centre is 5 cm inside the edge.', alt: 'A tall box standing on a floor.' },
-  { say: 'At 15 degrees the line from the centre still lands on the base side. Let go and it rocks back.', alt: 'The box tilted a little on its edge.' },
+  { say: 'At 15 degrees the line still lands on the base side. Let go and it rocks back.', alt: 'The box tilted a little on its edge.' },
   { say: 'At 26.6 degrees the centre is straight above the edge.', alt: 'The centre of mass directly above the edge.' },
-  { say: 'Beyond that, gravity turns the box further over.', alt: 'The box tilted well past the balance point.' },
+  { say: 'Beyond that, gravity turns it further over.', alt: 'The box tilted well past the balance point.' },
 ]} />
 
-The tipping angle is arctan(w / h), where w is the distance from the centre to the edge, seen from above, and h is the height of the centre of mass. In Example 2.1 only the body turned, at the ankle, while the foot stayed flat, so it used sin. Here the whole object turns about its edge. A wide base and a low centre give a large angle. That is why builders put batteries low, and why a robot holding a load high and far out is at its most fragile.
+A wide base and a low centre of mass let a thing tilt further before it goes. That is why builders put batteries low, and why a load held high and far out is risky.
 
-<Example k="3.1" title="Carrying a load on a wheeled base" problem="A 6 kg mobile robot has its centre of mass over the middle of a base that reaches 12 cm forward. An arm holds 1 kg out 40 cm in front of that middle. Does it stand, and with what margin?" steps={[{ do: 'Centre of mass of robot and load', math: '(6 × 0 + 1 × 40) ÷ 7 = 5.7 cm forwards' }, { do: 'Compare with the edge', math: '12 − 5.7 = 6.3 cm' }, { do: 'Find the heaviest load at this reach', why: 'Tipping begins when 40 m ÷ (6 + m) = 12, that is, m = 72 ÷ 28 = 2.6 kg.' }]} answer="It stands with 6.3 cm to spare. At 40 cm reach it would tip with more than about 2.6 kg." />
-
-Everything so far assumes a robot that is still, or moving so slowly that it hardly matters. When the body accelerates, the floor's push no longer has to lie straight below the centre of mass, and a robot can be in trouble with the dashed line inside its feet, or safely mid-stride with the line outside. Walking and running live there. A firm stop on a wheeled robot can tip it even though the standing test passed.
+All of this is for standing still. Once a body speeds up or slows down, the rule changes: a hard stop can tip a wheeled robot that passed the standing test.
 
 <Turn id="centre-of-mass:t3" />
 
 </Part>
 
-<Meet interview="“How do you decide whether a legged robot will fall over?” For a robot standing still, project the centre of mass onto the ground and check that it is inside the support polygon, with a margin. Then say that this is a static test: once it moves, you have to include accelerations." job="Try a new pose with the robot held by a tether or your hand, with the power easy to cut, and on the floor, not on a bench. Cutting the power can make the robot go limp and fall, so keep hold of it or the tether when you do. Fingers can be trapped as a robot folds while falling. These are sensible habits, not rules taken from a safety standard, and none of the poses here was tried on hardware.">
+<TryIt online={[
+  { href: '#lab-dyn-com', label: 'The robot above', what: 'stand on one foot while holding the 1 kg box, and find how little the torso needs to move.' },
+  { href: '/lab/duck', label: 'The walking duck', what: 'shove a simulated walking robot and watch how it keeps its feet under itself.' },
+]}>
 
-Balance is the first thing a legged robot must get right. The rest of walking is moving this point, and the feet under it, at the right times.
+With your own body: stand up from a chair without leaning forward, and feel why you cannot. Hold on to something steady as you try.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How do you decide whether a legged robot will fall over?” For a robot standing still, drop its centre of mass to the ground and check that the point is inside the support polygon, with a margin. Then say that once it moves, you must include accelerations." job="Try a new pose with the robot held by a tether or your hand, on the floor, not on a bench, with the power easy to cut. Cutting the power can make the robot go limp and fall, so keep hold of it or the tether. Keep fingers out of joints that can trap them as it folds. None of the poses here was tried on hardware." />

@@ -1,7 +1,9 @@
+import { arm } from '../control-arm';
 import { html, onSeg, seg } from '../dom';
 import { fit, miss, motion, TRUE, type Motion } from '../logic/eom-sysid';
 import { met, tasks, type Study } from '../goals/eom-sysid';
 import { missions } from '../missions';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('eos-motion', 'Motion to record', [['turn', 'Steady turning'], ['slow', 'One slow swing'], ['rich', 'Lively: two swings at once']], 'slow')}
@@ -21,11 +23,15 @@ export default function mount(el: HTMLElement) {
       <text class="dim" x="40" y="170">number</text><text class="dim" x="240" y="170">true</text><text class="dim" x="340" y="170">fitted</text><text class="dim" x="450" y="170">error</text>
       ${labels.map((l, i) => `<text x="40" y="${196 + i * 24}">${l}</text><text x="240" y="${196 + i * 24}">${TRUE[i]!.toFixed(3)}</text><text x="340" y="${196 + i * 24}">${found ? (Math.abs(found[i]!) < 0.0005 ? 0 : found[i]!).toFixed(3) : '?'}</text><text x="450" y="${196 + i * 24}">${found ? `${Math.round(100 * (found[i]! / TRUE[i]! - 1)) || 0}%` : ''}</text>`).join('')}</svg>`;
   };
+  // The joint making the chosen motion, over the same eight seconds as the chart.
+  const picture = scene(el, $('#eos-view'));
+  const move = () => picture(8, (t) => arm(motion(name, t)[0], undefined, 'the joint being recorded'));
   const status = $('#eos-status');
   const stale = () => { fitted = false; paint(); status.textContent = 'Press Record and fit.'; };
-  onSeg($('#eos-motion'), (v) => { name = v as Motion; stale(); });
+  onSeg($('#eos-motion'), (v) => { name = v as Motion; stale(); move(); });
   onSeg($('#eos-w'), (v) => { w = Number(v); stale(); });
   stale();
+  move();
   const pass = missions(el, 'eom-sysid', tasks);
   const state = (tested: boolean): Study => ({ motion: name, w, fitted, tested, richSeen });
   $('#eos-fit').addEventListener('click', () => {

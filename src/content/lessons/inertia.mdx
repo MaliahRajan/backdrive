@@ -2,25 +2,24 @@
 full: true
 title: "Spinning things up:"
 em: "inertia"
-summary: "Two arms of the same weight can be very different to swing. What matters is how far the mass sits from the axis."
-minutes: 40
+summary: "Two arms of the same weight can be very different to swing. What matters is how far the mass is from the axis."
+minutes: 11
 parts:
-  - { title: "Distance counts twice", goal: "Calculate the moment of inertia of a point mass and use it to find an angular acceleration." }
-  - { title: "Spread-out mass", goal: "Add up the inertia of rods, discs and rings." }
-  - { title: "Moving the axis", goal: "Use the parallel axis theorem, and see why an arm's inertia changes with its pose." }
+  - { title: "Distance counts twice", goal: "Work out the inertia of one mass and how fast it speeds up." }
+  - { title: "Spread-out mass", goal: "Find the inertia of a rod, a disc and a ring." }
+  - { title: "Moving the axis", goal: "Use the parallel axis theorem and see why bending an arm matters." }
 remember:
-  - "Net torque equals moment of inertia times angular acceleration."
-  - "A small mass m at distance r from the axis has inertia m r², so doubling r gives four times as much."
+  - "Torque equals moment of inertia times angular acceleration."
+  - "A small mass m at distance r has inertia m r², so twice the distance gives four times as much."
   - "For a body made of pieces, add the inertias of the pieces about the same axis."
   - "Moving the axis a distance d from the centre of mass adds m d²."
 recap:
-  - { head: "The law", points: ["α in rad/s²", "torque = J α", "From rest: angle = α t² / 2"] }
-  - { head: "Shapes", points: ["Point: m r²", "Rod: m L²/12 about the middle, m L²/3 about an end", "Disc: m R²/2. Thin ring: m R²"] }
-  - { head: "Moving the axis", points: ["J = J about the centre of mass + m d²", "Smallest through the centre of mass", "A folded arm has less inertia at the shoulder"] }
+  - { head: "The rule", points: ["Torque = J × α", "J counts distance twice"] }
+  - { head: "Shapes", points: ["Rod: m L²/12 middle, m L²/3 end", "Disc: m R²/2. Ring: m R²"] }
+  - { head: "Axis", points: ["Add m d² from the centre of mass", "A folded arm is easier to swing"] }
 glossary:
   - { term: "Angular acceleration", def: "How quickly the turning speed changes, in radians per second each second (rad/s²)." }
   - { term: "Moment of inertia", def: "How strongly a body resists being spun up about a chosen axis: the sum of each bit of mass times its distance from the axis squared. Unit: kg·m²." }
-  - { term: "Radius of gyration", def: "The distance from the axis at which all the mass, gathered into one point, would have the same moment of inertia." }
   - { term: "Parallel axis theorem", def: "The moment of inertia about an axis equals that about the parallel axis through the centre of mass, plus the mass times the square of the distance between the two." }
 tryIt:
   need: ["Python 3, no extra packages", "A broom or a long ruler"]
@@ -31,60 +30,45 @@ links:
   - { title: "University Physics: moment of inertia", url: "https://openstax.org/books/university-physics-volume-1/pages/10-4-moment-of-inertia-and-rotational-kinetic-energy", note: "Where the sum of m r² comes from." }
   - { title: "University Physics: calculating moments of inertia", url: "https://openstax.org/books/university-physics-volume-1/pages/10-5-calculating-moments-of-inertia", note: "Rods, discs, compound bodies and the parallel axis theorem." }
   - { title: "University Physics: Newton's second law for rotation", url: "https://openstax.org/books/university-physics-volume-1/pages/10-7-newtons-second-law-for-rotation", note: "Torque equals inertia times angular acceleration." }
+style: 2
 ---
 
-You have a program that swings a robot arm a quarter turn and stops it neatly. Then you move the gripper further out along the arm, by a few centimetres. The weight is the same, the motor is the same, the program is the same. The arm now stops short.
+Pick up a broom in the middle and twist it quickly back and forth. Easy. Now hold it near the end of the handle and try again. It is the same broom with the same weight, and it fights you.
 
-What changed is the arm's resistance to being spun up. Try it with one block on a light arm, turning flat on a table, so that gravity neither helps nor hinders.
+A robot arm does this too. Move the gripper a few centimetres further out and a motion that used to work falls short. Try it with a block on a light arm, turning flat on a table so that gravity neither helps nor hinders.
 
-<Lab id="dyn-inertia" title="Try it first: swing a block" note="An ideal joint on a flat table: a light rod, no friction, and a motor giving 0.2 N·m. The timed program pushes for a fixed time and then brakes for the same time." />
+<Lab id="dyn-inertia" title="Try it first: swing a block" note="An ideal joint on a flat table: a light rod, no friction, a motor giving 0.2 N·m. The timed program pushes for a fixed time and then brakes for the same time." />
 
-Heavier is slower, as you would expect. But the distance slider seems to matter far more than the mass slider. This lesson says exactly how much more, and why.
+Change the mass, then change the distance. One of them matters far more.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-To speed something up in a straight line you need force: force = mass × acceleration. Turning has the same kind of law, in turning quantities.
-
-Angles here are in **radians**, where a full turn is 2π, about 6.28, and a quarter turn is π/2, about 1.57. The turning speed is in radians per second. How fast that speed changes is the **angular acceleration**, written with the Greek letter α (alpha).
+To speed something up in a straight line you push it: force = mass × acceleration. Turning has the same kind of rule. **Torque** is a turning push. The turning speed here is in radians per second, where a full turn is about 6.28 radians. How fast that speed changes is the **angular acceleration**, written α (alpha).
 
 <Term name="Angular acceleration">How quickly the turning speed changes, in radians per second each second (rad/s²).</Term>
 
-Now take a single small mass m on a light rod, a distance r from the axis. Step through the argument.
+Now take one small mass m on a light rod, a distance r from the axis (the line it turns about).
 
-<Walk n={1} src="inertia/derive" caption="From the law for straight lines to the law for turning, for one small mass." steps={[
+<Walk n={1} src="inertia/derive" caption="From pushing in a line to turning." steps={[
   { say: 'A small mass on a light rod, a distance r from the axis.', alt: 'A rod from a pivot to a round mass, labelled r and m.' },
-  { say: 'To speed it up, push it along its circle. For the push itself, F = m a.', alt: 'An orange arrow at the mass points at right angles to the rod.' },
-  { say: 'A point further out covers more distance for the same turn, so its acceleration along the circle is a = r α.', alt: 'The relation a equals r alpha is added.' },
-  { say: 'The torque is r × F = r × m × r α. The distance appears twice.', alt: 'The result torque equals m r squared alpha is written.' },
+  { say: 'To speed it up, push it along its circle: force = mass × acceleration.', alt: 'An orange arrow at the mass points at right angles to the rod.' },
+  { say: 'Further out, the same turn covers more ground, so the mass must speed up by r × α.', alt: 'The relation a equals r alpha is added.' },
+  { say: 'Torque is the force times r. So r appears twice.', alt: 'The result torque equals m r squared alpha is written.' },
 ]} />
 
-So for this one mass, torque = (m r²) α. The quantity in brackets plays the part that mass plays in a straight line. It is the **moment of inertia**, written J, in kg·m². You met it briefly in Proportional control; some books call it I.
+So torque = (m × r²) × α. The part in brackets does the job that mass does in a straight line. It is called the **moment of inertia**, written J, in kg·m². In words: **torque = inertia × angular acceleration**.
 
 <Term name="Moment of inertia">How strongly a body resists being spun up about a chosen axis: the sum of each bit of mass times its distance from the axis squared. Unit: kg·m².</Term>
 
-The law for turning about a fixed axis is then
+The distance counts **twice**: once because a force further out needs more torque, and once because the mass has further to travel.
 
-net torque = J × α
+<Figure n={2} src="inertia/distance" alt="A curve of moment of inertia against distance for a 0.5 kilogram mass, rising ever more steeply, with points marked at 0.1, 0.2 and 0.4 metres." caption="A 0.5 kg mass. Twice the distance gives four times the inertia." />
 
-The distance counts **twice**. Once because a force further out needs more torque, and once because the mass further out has to move faster for the same turn.
+<Example k="1.1" title="Starting the course joint" problem="The joint used in this course has 0.5 kg at 0.2 m, so J = 0.02 kg·m². It lies flat. A torque of 0.2 N·m acts for 0.3 s from rest. How fast is it then turning?" steps={[{ do: 'Angular acceleration = torque ÷ J', math: '0.2 ÷ 0.02 = 10 rad/s²' }, { do: 'Speed = acceleration × time', math: '10 × 0.3 = 3 rad/s' }]} answer="3 rad/s." />
 
-<Predict q="The same mass is moved from 10 cm to 40 cm from the axis, with the same motor torque. How much smaller is its angular acceleration?">
+The lab's timed program pushes and brakes for fixed times that turn this 0.02 load a quarter turn. It never looks at the arm. Give it twice the inertia and it turns only half as far.
 
-**Sixteen times smaller.** The distance is four times as big, and it is squared. From rest, the time to turn a given angle grows four times, the square root of sixteen.
-
-</Predict>
-
-The program tries four distances. It uses a fact about steady acceleration from rest: the angle turned is α t² / 2, so the time is √(2 × angle / α). Save it to a file and type `python` followed by the file name; the programs here need only Python 3.
-
-<Run file="inertia/01_point.py" title="The same mass and torque at four distances" />
-
-<Figure n={2} src="inertia/distance" alt="A curve of moment of inertia against distance for a 0.5 kilogram mass, rising ever more steeply, with points marked at 0.1, 0.2 and 0.4 metres." caption="Inertia of a 0.5 kg mass against its distance from the axis. Each doubling of distance multiplies it by four." />
-
-The point at 0.2 m is the course joint: 0.5 × 0.2² = 0.02 kg·m².
-
-<Example k="1.1" title="Starting the course joint" problem="The course joint lies flat on a table, so gravity does not matter. A torque of 0.2 N·m acts on it, J = 0.02 kg·m². How fast is it turning after 0.3 s from rest, and how far has it gone?" steps={[{ do: 'Angular acceleration', math: 'α = 0.2 ÷ 0.02 = 10 rad/s²' }, { do: 'Speed after 0.3 s', math: '10 × 0.3 = 3 rad/s' }, { do: 'Angle', math: '10 × 0.3² ÷ 2 = 0.45 rad', why: '0.45 rad is about 26 degrees.' }]} answer="3 rad/s, having turned 0.45 rad." />
-
-Stopping obeys the same law: taking speed away needs torque in the other direction. The lab's timed program pushes for 0.396 s and then brakes for 0.396 s. Those times turn the 0.02 load exactly a quarter turn. Nothing in the program looks at the arm, so with another J it turns another angle: angle = (torque / J) × 0.396². Twice the inertia gives half the angle. A program that moves by timing alone is only as good as its idea of J, which is one reason robots measure their joints and correct.
+<Run file="inertia/01_point.py" title="One mass at four distances" folded />
 
 <Turn id="inertia:t1" />
 
@@ -92,44 +76,26 @@ Stopping obeys the same law: taking speed away needs torque in the other directi
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Real parts are not points. A link is a bar, a wheel is a disc. But any body can be imagined cut into small pieces, each close to a point. The pieces all turn together, so they share one α, and the torques they need add up. Therefore
+Real parts are not single points. But you can imagine cutting any body into small pieces, working out m × r² for each one, and adding them all up.
 
-J = sum over all pieces of m r²
+Try it on a rod of 0.3 kg, 0.2 m long, turning about one end.
 
-where r is each piece's distance from the **same** axis.
-
-Try it on a uniform rod, which means one with its mass spread evenly: 0.3 kg, 0.2 m long, turning about one end.
-
-<Walk n={3} src="inertia/pieces" caption="A rod cut into more and more pieces, each treated as a point mass at its middle." steps={[
-  { say: 'One piece: all the mass at the middle, 0.1 m out. This gives 0.003 kg·m², which is too small.', alt: 'A bar with one large dot at its middle.' },
+<Walk n={3} src="inertia/pieces" caption="A rod cut into more and more pieces." steps={[
+  { say: 'One piece, all its mass in the middle: 0.003 kg·m². Too small.', alt: 'A bar with one large dot at its middle.' },
   { say: 'Two pieces. The outer one now counts for much more: 0.00375.', alt: 'The bar cut in two, each half with a dot.' },
   { say: 'Four pieces: 0.003938.', alt: 'The bar cut in four.' },
   { say: 'Ten pieces: 0.00399. The sum is closing in on 0.004.', alt: 'The bar cut in ten, with ten small dots.' },
 ]} />
 
-<Predict q="A rod's mass is on average half a length from its end. Is its moment of inertia about the end the same as a point of the same mass at half the length?">
+The far pieces count most. That is why the answer is a third bigger than you get by putting all the mass in the middle.
 
-**No, it is a third bigger.** The point gives m (L/2)² = m L²/4, but the true value is m L²/3. Squaring favours the far pieces: the outer half of the rod contributes seven times as much as the inner half.
+<Run file="inertia/02_rod.py" title="Adding up the pieces" folded />
 
-</Predict>
+Simple shapes have ready-made formulas.
 
-<Run file="inertia/02_rod.py" title="Adding up the pieces" />
+<Figure n={4} src="inertia/shapes" alt="Four shapes with their formulas: a rod about its middle, a rod about its end, a solid disc about its centre and a thin ring about its centre." caption="Four even shapes. m is the mass, L the length and R the radius." />
 
-With more pieces the sums settle on m L²/3 about the end and m L²/12 about the middle. The same method, done exactly with calculus, gives formulas for other simple shapes.
-
-<Figure n={4} src="inertia/shapes" alt="Four shapes with their formulas: a rod about its middle, a rod about its end, a solid disc about its centre and a thin ring about its centre." caption="Moments of inertia of four uniform shapes. The disc and ring turn about the axis through the centre, pointing out of the page." />
-
-Compare the last two. A thin ring has all its mass at the radius R, so J = m R². A solid disc of the same mass and size has much of its mass near the middle, and has half as much. This is why builders who want a wheel that starts and stops quickly take mass away from the rim, not the hub.
-
-A useful single number is the distance at which all the mass could be gathered without changing J. It is the **radius of gyration**, k = √(J / m). For the rod about its end, k = √(0.004 / 0.3) = 0.115 m, a little past the middle.
-
-<Term name="Radius of gyration">The distance from the axis at which all the mass, gathered into one point, would have the same moment of inertia.</Term>
-
-<Example k="2.1" title="The course joint with a real rod" problem="The course joint treats its rod as weightless. Suppose the 0.2 m rod in fact weighs 0.1 kg. What is J now, and how much was left out?" steps={[{ do: 'The weight at the tip', math: '0.5 × 0.2² = 0.02' }, { do: 'The rod about its end', math: '0.1 × 0.2² ÷ 3 = 0.00133' }, { do: 'Add, because both turn about the same axis', math: '0.02 + 0.00133 = 0.02133 kg·m²' }]} answer="0.0213 kg·m². Ignoring the rod understates J by about 6 per cent." />
-
-Whether 6 per cent matters depends on the job. It is the kind of approximation to write down, so that someone can find it later.
-
-The motor adds inertia too. As you saw in Gearing and torque, a rotor behind a gear ratio N is felt at the joint as N² times its own J. On a highly geared joint that hidden term can rival the whole arm.
+A thin ring has all its mass at the rim. A solid disc of the same mass and size has much of its mass near the middle, and only half the inertia. For a wheel that starts and stops quickly, take mass from the rim.
 
 <Turn id="inertia:t2" />
 
@@ -137,52 +103,43 @@ The motor adds inertia too. As you saw in Gearing and torque, a rotor behind a g
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Moment of inertia always belongs to an axis. The same rod has 0.001 kg·m² about its middle and 0.004 about its end. You do not need a new sum for every axis. There is a short cut based on the **centre of mass**, the balance point of the body: for a uniform rod, its middle. A later lesson treats it fully.
+Inertia always belongs to an axis. The same rod has 0.001 kg·m² about its middle and 0.004 about its end. There is a short cut between them. It starts from the **centre of mass**, the balance point of the body.
 
-<Figure n={5} src="inertia/parallel" alt="A rod with two dashed axes, one through its centre of mass and one at its end, a distance d equals L over 2 apart." caption="Two parallel axes, a distance d apart. The one through the centre of mass gives the smaller inertia." />
+<Figure n={5} src="inertia/parallel" alt="A rod with two dashed axes, one through its centre of mass and one at its end, a distance d apart." caption="Two axes side by side, a distance d apart." />
 
-If an axis lies a distance d from the axis through the centre of mass, and parallel to it, then
-
-J = J<sub>centre</sub> + m d²
-
-This is the **parallel axis theorem**.
+In words: take the inertia about the centre of mass, then add the mass times d squared, where d is how far you moved the axis. This is the **parallel axis theorem**.
 
 <Term name="Parallel axis theorem">The moment of inertia about an axis equals that about the parallel axis through the centre of mass, plus the mass times the square of the distance between the two.</Term>
 
-Check it on the rod: 0.001 + 0.3 × 0.1² = 0.001 + 0.003 = 0.004. It agrees. Read the two terms as "spinning about its own centre" plus "carrying the whole mass round at distance d". Since m d² is never negative, the axis through the centre of mass always gives the least inertia among parallel axes.
+For the rod: 0.001 + 0.3 × 0.1² = 0.004. Always start from the centre of mass. Because the added part is never negative, that axis gives the least inertia.
 
-One warning. The theorem starts **from the centre of mass**. You cannot go from one end of a rod to the other end by adding m L². Go back to the centre first, then out again.
+An arm changes its own inertia by bending. Take a two-link arm with links of 0.20 m and 0.15 m, weighing 0.3 kg and 0.2 kg, and lock the elbow.
 
-<Predict q="A two-link arm folds its forearm back against its upper arm. Its mass is unchanged. What happens to the inertia felt at the shoulder?">
-
-**It falls, a lot.** The forearm's mass is now much closer to the shoulder. In the example below it drops to less than two fifths of the straight-arm value.
-
-</Predict>
-
-Take the two-link arm from the kinematics lessons, with links of 0.20 m and 0.15 m, and give them invented masses of 0.3 kg and 0.2 kg. Hold the elbow locked, so that the arm turns at the shoulder as one stiff body.
-
-<Walk n={6} src="inertia/fold" caption="The same arm with its elbow locked at three angles. Zero degrees is straight." steps={[
-  { say: 'Straight: the middle of the lower link is 0.275 m from the shoulder.', alt: 'Both links in one straight line.' },
-  { say: 'Bent at 90 degrees: the distance is 0.214 m and J has fallen to 0.0135.', alt: 'The lower link points up from the elbow.' },
-  { say: 'Folded back: 0.125 m, and J is 0.0075.', alt: 'The lower link lies back along the upper link.' },
+<Walk n={6} src="inertia/fold" caption="The same arm with its elbow locked at three angles. J is about the shoulder." steps={[
+  { say: 'Straight: J is 0.0195 kg·m².', alt: 'Both links in one straight line.' },
+  { say: 'Bent at 90 degrees: the forearm is closer in, and J is 0.0135.', alt: 'The second link points up from the elbow.' },
+  { say: 'Folded back: J is 0.0075.', alt: 'The second link lies back along the first.' },
 ]} />
 
-The upper link is a rod about its end. The lower link does not touch the shoulder, so it needs the theorem: its own m L²/12, plus its mass times the squared distance d from the shoulder to its middle. The program finds d with the law of cosines and adds everything.
+That is a factor of 2.6. A command that moves the folded arm nicely is sluggish with it stretched out.
 
-<Run file="inertia/03_arm.py" title="One arm, five inertias" />
+<Run file="inertia/03_arm.py" title="One arm, five inertias" folded />
 
-From straight to folded, J changes by a factor of 2.6. A motor command that gives a gentle move with the arm tucked in gives a sluggish one with it stretched out, and a controller tuned at one pose can behave badly at another. This calculation locks the elbow. When both joints move at once they push on each other as well, and one number is no longer enough.
+<Example k="3.1" title="A gripper on the end" problem="A small 0.1 kg gripper is fixed at the hand of the straight arm, 0.35 m from the shoulder. What is J now?" steps={[{ do: 'The gripper: mass × distance squared', math: '0.1 × 0.35² = 0.01225' }, { do: 'Add it to the arm', math: '0.0195 + 0.01225 = 0.03175 kg·m²' }]} answer="About 0.032 kg·m². A tenth of a kilogram at the far end raised the inertia by more than 60 per cent." />
 
-<Example k="3.1" title="A gripper on the end" problem="A 0.1 kg gripper, small enough to treat as a point, is fixed at the hand of the straight arm, 0.35 m from the shoulder. What is J now?" steps={[{ do: 'Inertia of the gripper about the shoulder', math: '0.1 × 0.35² = 0.01225' }, { do: 'Add it to the straight arm', math: '0.01950 + 0.01225 = 0.03175 kg·m²' }]} answer="0.032 kg·m². One tenth of a kilogram, at the far end, raised the inertia by more than 60 per cent." />
-
-That is the lesson's opening puzzle. Mass at the far end is the expensive kind, and builders move motors towards the base for this reason. All of these figures are calculations for ideal shapes. None has been checked on a physical arm, and a real link with holes, screws and cables will differ.
+So builders keep motors near the body. These numbers are for ideal shapes and were not checked on a real arm.
 
 <Turn id="inertia:t3" />
 
 </Part>
 
-<Meet interview="“Why do robot designers put motors near the body and drive the far joints with belts or links?” Say that moment of inertia grows with the square of the distance from the axis, so mass at the far end costs much more torque to speed up and slow down, and mention that the gear ratio also multiplies rotor inertia by its square." job="Before you command a fast move, work out J for the pose with the arm stretched out, which is usually the worst. Try the first move slowly and keep out of the arm's sweep, since a heavier load than you planned takes longer to stop. This is general caution and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-dyn-inertia', label: 'The swinging block', what: 'find two different blocks that the timed program turns through the same angle.' },
+  { href: '/lab/arm', label: 'The simulated arm', what: 'watch how far the hand gets from the shoulder, and think which poses would be hardest to swing.' },
+]}>
 
-With torques from the last lesson and inertia from this one, you can predict how one stiff part will respond to a push. A foot on a floor also needs friction, which comes later in this module.
+With a broom or long ruler: hold it in the middle and twist it, then hold it near one end and twist again. Keep clear of people.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Why do robot designers put motors near the body?” Moment of inertia grows with the square of the distance from the axis, so mass at the far end costs much more torque to speed up and slow down." job="Before a fast move, work out J with the arm stretched out, which is usually the worst. Try the first move slowly and keep out of the arm’s sweep, since a heavier load than you planned takes longer to stop." />

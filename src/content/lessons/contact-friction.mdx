@@ -3,20 +3,20 @@ full: true
 title: "Contact and"
 em: "friction"
 summary: "A foot or a wheel grips only while the sideways push stays inside a limit set by how hard it is pressed down."
-minutes: 40
+minutes: 11
 parts:
-  - { title: "Pressing and gripping", goal: "Split a contact force into its two parts, and tell static friction from sliding friction." }
-  - { title: "The friction cone", goal: "Test any contact force against the friction limit with an angle or one inequality." }
-  - { title: "What the floor allows", goal: "Work out slopes, braking and acceleration from the coefficient of friction." }
+  - { title: "Pressing and gripping", goal: "Split a contact force into two parts and find the friction limit." }
+  - { title: "The friction cone", goal: "Test a slanting force by its angle." }
+  - { title: "What the floor allows", goal: "Work out slopes and braking from the friction number." }
 remember:
   - "A contact force has a normal part, out of the surface, and a friction part, along it."
-  - "Static friction is only as big as it needs to be, up to μ times the normal force."
-  - "A foot holds while the contact force stays within the cone of half angle arctan μ."
+  - "Friction is only as big as it needs to be, up to μ times the normal force."
+  - "A foot holds while the force stays inside the friction cone."
   - "Pushing harder along the same line does not stop a slip."
 recap:
-  - { head: "Two parts", points: ["Normal N: out of the surface", "Friction f: along it", "At rest f ≤ μ N, sliding f = μk N"] }
-  - { head: "Cone", points: ["√(Fx² + Fy²) ≤ μ Fz", "Half angle arctan μ", "A floor pushes but cannot pull"] }
-  - { head: "Limits", points: ["Feet or locked wheels on a slope: no slide while tan of the angle is up to μ", "Level braking up to μ g", "Stopping distance v² / (2 μ g)"] }
+  - { head: "Two parts", points: ["Normal: out of the surface", "Friction: along it, up to μ × normal"] }
+  - { head: "Cone", points: ["Only the angle and μ decide", "Test the total sideways force"] }
+  - { head: "Limits", points: ["Ramp: tan of slope up to μ", "Braking up to μ × 9.81"] }
 glossary:
   - { term: "Normal force", def: "The part of a contact force at right angles to the surface, which stops the two bodies passing into each other." }
   - { term: "Coefficient of friction", def: "A number without units that sets how much friction two surfaces can give for each newton pressing them together." }
@@ -30,60 +30,39 @@ links:
   - { title: "University Physics: friction", url: "https://openstax.org/books/university-physics-volume-1/pages/6-2-friction", note: "Static and sliding friction, a table of approximate coefficients and objects on slopes." }
   - { title: "Underactuated Robotics: humanoids", url: "https://underactuated.csail.mit.edu/humanoids.html", note: "Feet as pushers limited by friction cones, and what that means for a walking robot." }
   - { title: "University Physics: drawing free-body diagrams", url: "https://openstax.org/books/university-physics-volume-1/pages/5-7-drawing-free-body-diagrams", note: "Where the normal and friction arrows go on the drawing." }
+style: 2
 ---
 
-A small legged robot walks well on a wooden bench. On a polished floor its feet shoot out sideways on the first step. The program did not change and neither did the motors. The floor could no longer give the sideways force that the step asked for.
+You walk from a carpet onto a wet tiled floor, take your normal stride, and your foot shoots away. Your legs did nothing different. The floor just could not push back sideways as hard as your step asked.
 
-A robot that touches the world can only do what the contact allows. Push on a floor with a leg and find that limit.
+A legged robot has the same trouble, and it cannot grab a rail. Push on a floor with a leg and find the limit.
 
-<Lab id="dyn-friction" title="Try it first: push until it slips" note="An ideal foot with no weight of its own, pushed along the leg. The floor values are approximate textbook figures, and the unknown floor is invented." />
+<Lab id="dyn-friction" title="Try it first: push until it slips" note="An ideal foot with no weight of its own, pushed along the leg. The floor values are rough textbook figures, and the unknown floor is invented." />
 
-Now set one angle and press Push, then change only the force and press again. For any force above zero, grip or slip stays the same. It is the angle that decides, and by the end of Part 2 you will see why.
+Pick an angle and press **Push**. Then change only the force, and press again. Watch what decides whether it slips.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-When two bodies touch, each pushes on the other. It helps to split that one force into two parts.
-
-The part at right angles to the surface is the **normal force**. ("Normal" means at right angles, as in Dot and cross products.) It is what stops your foot going through the floor. It can push but never pull, unless something is glued, clipped or magnetic.
+When two things touch, each pushes on the other. Split that push into two parts. The part straight out of the surface is the **normal force**. ("Normal" means at right angles.) It stops your foot going through the floor. It can push, but never pull.
 
 <Term name="Normal force">The part of a contact force at right angles to the surface, which stops the two bodies passing into each other.</Term>
 
-The part along the surface is **friction**. It acts against sliding. You do not choose its size: while nothing slides, friction is exactly as large as it has to be to hold things still. This is **static friction**.
-
-But it has a ceiling. The ceiling is proportional to the normal force:
-
-f ≤ μ N
-
-where μ, the Greek letter mu, is the **coefficient of friction**.
+The part along the surface is **friction**, which fights sliding. While nothing slides, friction is exactly as big as it needs to be. But it has a ceiling. In words: **the most friction you can get is a number times the normal force**. That number is the **coefficient of friction**, written μ (mu).
 
 <Term name="Coefficient of friction">A number without units that sets how much friction two surfaces can give for each newton pressing them together.</Term>
 
-Push a 2 kg box along a level table. Its weight is 19.62 N, so the table's normal force is 19.62 N too. Say μ is 0.5. Step through a harder and harder push.
+Push a 2 kg box along a table with μ of 0.5. The table holds it up with 19.62 N, so the ceiling is 9.81 N. (N is the newton, the unit of force.)
 
-<Walk n={1} src="contact-friction/push" caption="The same box and table with four pushes. Friction copies the push until it reaches its ceiling of 9.81 N." steps={[
-  { say: 'No push, no friction. Nothing is trying to slide.', alt: 'A box on a table with no arrows.' },
-  { say: 'Push with 5 N and friction answers with 5 N. The box stays put.', alt: 'Equal arrows in opposite directions.' },
-  { say: 'At 9.8 N it is just inside the ceiling of 0.5 × 19.62 = 9.81 N.', alt: 'Longer equal arrows.' },
-  { say: 'At 12 N the box breaks away. Once it slides, friction drops to a smaller fixed value, and the leftover force speeds the box up.', alt: 'The box has moved; the friction arrow is shorter than the push.' },
+<Walk n={1} src="contact-friction/push" caption="The same box with four pushes." steps={[
+  { say: 'No push, no friction.', alt: 'A box on a table with no arrows.' },
+  { say: 'Push with 5 N and friction answers with 5 N.', alt: 'Equal arrows in opposite directions.' },
+  { say: 'At 9.8 N it is only just holding.', alt: 'Longer equal arrows.' },
+  { say: 'At 12 N it breaks away. Sliding friction is smaller, here 5.89 N, and the box speeds up.', alt: 'The box has moved; the friction arrow is shorter than the push.' },
 ]} />
 
-<Predict q="You push that box with 3 N. The most friction it could give is 9.81 N. How much friction acts?">
+<Figure n={2} src="contact-friction/curve" alt="Friction plotted against push: it rises equal to the push up to 9.81 newtons, then drops to a level line at 5.89 newtons." caption="The drop at break-away is why stuck things move with a jerk." />
 
-**3 N**, not 9.81. If friction were 9.81 N against a push of 3 N, the box would fly backwards on its own. The formula with μ gives the most that is available, not what is present.
-
-</Predict>
-
-Sliding friction, also called kinetic friction, has its own coefficient, usually a bit smaller than the static one: f = μ<sub>k</sub> N. In the walk and the program μ<sub>k</sub> is 0.3. So the force needed to **start** something moving is more than the force needed to **keep** it moving.
-
-<Figure n={2} src="contact-friction/curve" alt="Friction plotted against push: it rises in a straight line equal to the push up to 9.81 newtons, then drops to a level line at 5.89 newtons." caption="Friction against push for the 2 kg box. The drop at break-away is why stuck things move with a jerk." />
-
-To run a program in this lesson, save it to a file and type `python` followed by the file name. They need only Python 3.
-
-<Run file="contact-friction/01_box.py" title="Pushing a box harder" />
-
-<Example k="1.1" title="After the break-away" problem="The 2 kg box is now sliding, with a 12 N push and μk = 0.3. What is its acceleration?" steps={[{ do: 'Normal force on level ground', math: '2 × 9.81 = 19.62 N' }, { do: 'Sliding friction', math: '0.3 × 19.62 = 5.886 N' }, { do: 'Net force along the table', math: '12 − 5.886 = 6.114 N' }, { do: 'Divide by the mass', math: '6.114 ÷ 2 = 3.06 m/s²' }]} answer="About 3.1 m/s²." />
-
-These rules are a simple model, found by experiment, and real surfaces only roughly follow it. In the model the size of the contact patch makes no difference. Soft rubber, dust, oil and wet floors can all behave differently, so measure when it matters.
+<Run file="contact-friction/01_box.py" title="Pushing a box harder" folded />
 
 <Turn id="contact-friction:t1" />
 
@@ -91,58 +70,40 @@ These rules are a simple model, found by experiment, and real surfaces only roug
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A robot's leg does not push sideways and downwards as two separate jobs. It pushes along one line, and the floor pushes back. Take a very light leg with no motor torque at the hip. Then the force runs along the line from the hip to the foot, so where you put the foot sets its angle. A torque at the hip can tip the force away from that line. Call the normal part of the floor's force F<sub>z</sub> and the friction part F<sub>x</sub>. The foot holds if
+A leg pushes along one line, slanting into the floor. The more it slants, the bigger the sideways part compared with the straight-down part. So the rule becomes a rule about **angle**: the foot holds while the slant from upright is no more than the angle whose tangent is μ. For μ of 0.5 that is 26.6 degrees.
 
-|F<sub>x</sub>| ≤ μ F<sub>z</sub>
-
-Divide both sides by F<sub>z</sub>. The left side, sideways over upright, is the tangent of the angle between the force and the normal. So the rule becomes: the foot holds while
-
-angle from the normal ≤ arctan μ
-
-where arctan μ means the angle whose tangent is μ.
-
-The size of the force has dropped out. Draw all the directions that pass the test and, in the flat picture, you get a wedge around the normal. In three dimensions the wedge spins into a cone, the **friction cone**.
+All the directions that pass form a cone standing on the floor, the **friction cone**.
 
 <Term name="Friction cone">The set of all contact forces that a surface can give without slipping: a cone about the normal with half angle arctan of the coefficient of friction.</Term>
 
-<Walk n={3} src="contact-friction/cone" caption="The floor's force on a foot, tipped further and further from the normal. Here μ is 0.5." steps={[
-  { say: 'Straight up. No friction is needed at all.', alt: 'An arrow straight up between two dashed lines.' },
-  { say: '15 degrees from the normal: inside the cone, so the foot holds.', alt: 'The arrow leans a little and is still between the dashed lines.' },
-  { say: '26.6 degrees is arctan 0.5: on the edge, with every bit of friction in use.', alt: 'The arrow lies along the right dashed line.' },
-  { say: '40 degrees: the floor cannot supply this force. The foot slips.', alt: 'The arrow is outside the dashed lines.' },
+("About the normal" means centred on the upright line. "Arctan μ" is the angle whose tangent is μ.)
+
+<Walk n={3} src="contact-friction/cone" caption="The floor’s force on a foot, tipped further and further. μ is 0.5." steps={[
+  { say: 'Straight up: no friction needed.', alt: 'An arrow straight up between two dashed lines.' },
+  { say: '15 degrees: inside the cone. It holds.', alt: 'The arrow leans a little, still between the dashed lines.' },
+  { say: '26.6 degrees: on the edge.', alt: 'The arrow lies along the right dashed line.' },
+  { say: '40 degrees: the floor cannot supply this. The foot slips.', alt: 'The arrow is outside the dashed lines.' },
 ]} />
 
-<Predict q="A foot on that floor is pushed at 40 degrees and slips. Will pushing twice as hard make it grip?">
+<Predict q="A foot pushed at 40 degrees slips. Will pushing twice as hard make it grip?">
 
-**No.** Doubling the force doubles the sideways part, and also doubles the normal part and so the ceiling. The angle is unchanged and still outside the cone. You must change the angle: put the foot more nearly under the hip.
+**No.** Both parts double, so the angle is the same, still outside the cone. Put the foot more nearly under the hip.
 
 </Predict>
 
-The coefficient sets how wide the cone is.
-
-| Surfaces (approximate, static) | μ | Half angle |
+| Surfaces (rough, not yet moving) | μ | Widest slant |
 | --- | --- | --- |
 | Shoes on ice | 0.1 | 5.7° |
 | Wood on wood | 0.5 | 26.6° |
 | Shoes on wood | 0.9 | 42.0° |
 
-The μ values are from the table in the friction chapter linked below. A robot's own foot and floor will differ.
+These come from the friction chapter linked below. Your foot and floor will differ.
 
-In three dimensions friction can point any way along the floor, and what counts is its total size. With z out of the floor, the test is
+Sideways can point any way along the floor, so what counts is the **total** sideways force. Testing forwards and left separately lets through forces that really slip.
 
-√(F<sub>x</sub>² + F<sub>y</sub>²) ≤ μ F<sub>z</sub>, with F<sub>z</sub> not negative
+<Figure n={4} src="contact-friction/cone3d" alt="Left: a cone opening upwards from a point on the floor with a force arrow inside it. Right: seen from above, a circle inside a dashed square, with a dot in the corner of the square but outside the circle." caption="Seen from above the cone is a circle. A square test wrongly accepts its corners." />
 
-<Figure n={4} src="contact-friction/cone3d" alt="Left: a cone opening upwards from a point on the floor with a force arrow inside it. Right: seen from above, a circle inside a dashed square, with a dot in the corner of the square but outside the circle." caption="A slice through the cone is a circle. Testing x and y one at a time accepts the whole square, corners included." />
-
-A tempting shortcut is to test x and y separately. The program shows a force that passes the shortcut and would really slip.
-
-<Run file="contact-friction/02_cone.py" title="The cone against a shortcut" />
-
-At the corners the square allows about 1.41 times the real limit. Planning programs often do replace the cone with a flat-sided pyramid, because straight edges are easier to compute with. A safe one fits **inside** the circle.
-
-<Example k="2.1" title="Will this step hold?" problem="A foot gets 20 N from the floor along the normal, 6 N forwards and 8 N to the side. The coefficient is 0.6." steps={[{ do: 'Total sideways force', math: '√(6² + 8²) = 10 N' }, { do: 'Ceiling', math: '0.6 × 20 = 12 N' }, { do: 'Compare', math: '10 ≤ 12' }]} answer="It holds, with 2 N to spare. On a floor with μ below 0.5 it would slip." />
-
-Each foot or wheel has its own cone and its own normal force, so check them one by one. A foot that carries little weight has little friction to offer, whatever the floor.
+<Run file="contact-friction/02_cone.py" title="The cone against a shortcut" folded />
 
 <Turn id="contact-friction:t2" />
 
@@ -150,47 +111,37 @@ Each foot or wheel has its own cone and its own normal force, so check them one 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The same one number answers several practical questions. Start with a robot on a ramp of angle θ, standing on feet or on wheels that are locked. Gravity pulls straight down, so the force holding the robot up must point straight up. The normal of the ramp is tilted by θ from upright. So the contact force is at angle θ from the normal, and the robot does not slide while tan θ ≤ μ. Free wheels roll down any slope, and switching the power off may free them, so block or hold a wheeled robot on a ramp. A tall robot can also tip before it slides.
+The same number answers practical questions. On a ramp, a robot on feet or locked wheels does not slide while the tangent of the slope is no more than μ.
 
 <Walk n={5} src="contact-friction/slope" caption="A block on a floor tilted further and further, with μ = 0.5. The arrow is its weight." steps={[
-  { say: 'At 10 degrees, tan is 0.18, well below 0.5. It holds.', alt: 'A block on a gentle slope.' },
-  { say: 'At 20 degrees, tan is 0.36. Still holding.', alt: 'A block on a steeper slope.' },
-  { say: 'At 26.6 degrees, tan is 0.50. It is on the point of sliding.', alt: 'A block on a slope of about 27 degrees.' },
-  { say: 'At 35 degrees, tan is 0.70, more than friction can match. It slides.', alt: 'A block on a steep slope.' },
+  { say: '10 degrees: the tangent is 0.18. It holds.', alt: 'A block on a gentle slope.' },
+  { say: '20 degrees: 0.36. Still holding.', alt: 'A block on a steeper slope.' },
+  { say: '26.6 degrees: 0.50. About to slide.', alt: 'A block on a slope of about 27 degrees.' },
+  { say: '35 degrees: 0.70. It slides.', alt: 'A block on a steep slope.' },
 ]} />
 
-The mass has cancelled: a heavy block and a light one of the same surfaces start sliding at the same tilt. It also gives a cheap way to measure μ. Tilt the floor sample until the foot starts to slide, and take the tangent of the angle.
+So tilting a sample of floor until the foot slides is a cheap way to measure μ.
 
-On level ground, the only thing that can speed a robot up or slow it down is friction under its wheels or feet. If all of its weight rests on parts that are braking, the largest friction is μ m g, and by F = m a the largest deceleration is
+Free wheels roll down any slope, and switching the power off may free them, so block or hold a wheeled robot on a ramp. A tall robot can also tip before it slides.
 
-a = μ g
+On level ground, only friction can stop a robot. With all its weight on braking parts, the hardest it can slow down is μ × 9.81 metres per second, each second. Mass cancels out: a heavier robot needs more force and gets more friction.
 
-where g is 9.81 m/s². From speed v, the shortest stopping distance is then v² / (2 a). Stopping takes v / a seconds at an average speed of v / 2, which multiply to give that distance.
+<Figure n={6} src="contact-friction/stop" alt="Three bars showing the shortest stopping distance from 0.5 metres each second: 12.7 centimetres for shoes on ice, 2.5 for wood on wood and 1.4 for shoes on wood." caption="Best-case stopping distances. Reaction time and skidding make real ones longer." />
 
-<Predict q="A robot is rebuilt twice as heavy, with the same wheels and floor. Under this model, how does its shortest stopping distance change?">
+<Run file="contact-friction/03_limits.py" title="Slopes and stopping on three floors" folded />
 
-**It does not.** It needs twice the force to stop, and its twice larger normal force provides twice the friction. In practice a heavier robot may stop longer, for instance if its motors or brakes cannot supply the force.
-
-</Predict>
-
-<Run file="contact-friction/03_limits.py" title="Slopes and stopping on three floors" />
-
-<Figure n={6} src="contact-friction/stop" alt="Three bars showing the shortest stopping distance from 0.5 metres each second: 12.7 centimetres on ice, 2.5 for wood on wood and 1.4 for shoes on wood." caption="The same speed on three floors. These are best cases, with every part gripping all the way." />
-
-The table also shows how to read a floor before you trust it. Suppose a robot must climb a ramp of 15 degrees. The tangent of 15° is 0.27, so wood on wood has friction to spare, while a surface like shoes on ice has less than half of what is needed just to stay there on feet or locked wheels. Climbing with any acceleration needs more still, because friction must then both hold against the slope and speed the body up. Leave a generous gap between the coefficient you need and the one you think you have, since you rarely know the second one well.
-
-These are floors at their best. The controller takes time to notice and react, and the robot travels during that time too. Once a wheel skids it is in sliding friction, with its smaller coefficient, and the distance grows.
-
-<Example k="3.1" title="Only some wheels drive" problem="A robot's driven wheels carry 60% of its weight and an unpowered roller carries the rest. With μ = 0.5 on a level floor, how fast can it speed up without the wheels spinning?" steps={[{ do: 'Normal force on the driven wheels', math: '0.6 × m × 9.81' }, { do: 'Largest friction', math: '0.5 × 0.6 × m × 9.81' }, { do: 'Divide by the whole mass', math: '0.5 × 0.6 × 9.81 = 2.94 m/s²' }]} answer="About 2.9 m/s², not 4.9. This leaves out the shift of weight between front and back while accelerating." />
-
-The same limit holds for walking. If the body's height stays steady, its sideways acceleration cannot exceed μ g, however clever its walking pattern. A robot that must move on a slick floor has to take gentler steps, with its feet closer under its body. A grippier sole raises μ and widens every cone.
+The same limit holds for walking. On a slick floor a robot must take gentler steps, with its feet closer under its body.
 
 <Turn id="contact-friction:t3" />
 
 </Part>
 
-<Meet interview="“Your legged robot slips on a smooth floor. What would you change?” Say that the contact force has left the friction cone. You can reduce its sideways part with shorter steps and gentler acceleration, keep feet nearer under the hips, or raise the coefficient with a different sole. Pushing down harder along the same line does not help." job="Test grip with the robot held or tethered so that a slip cannot throw it off a bench, and measure your own foot on your own floor rather than trusting a table. None of the numbers here was measured on a robot, and this advice has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-dyn-friction', label: 'The slipping foot', what: 'work out the friction of the unknown floor from where it starts to slip.' },
+]}>
 
-Grasping uses the same cone: fingers hold an object only if each contact force stays inside its cone. A simulator also has to model all of this, which is a large part of why simulated feet sometimes behave unlike real ones.
+At your desk, tilt a hard-backed book with a coin on it, then a rubber. Note the angle at which each starts to slide. Its tangent is the coefficient of friction.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Your legged robot slips on a smooth floor. What would you change?” The contact force has left the friction cone. Take shorter steps and speed up more gently, keep the feet nearer under the hips, or fit a grippier sole. Pushing harder along the same line does not help." job="Test grip with the robot held or tethered so that a slip cannot throw it off a bench, and measure your own foot on your own floor. None of the numbers here was measured on a robot." />

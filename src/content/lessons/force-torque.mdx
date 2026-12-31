@@ -2,24 +2,23 @@
 full: true
 title: "Force and"
 em: "torque"
-summary: "Add up every push and every twist on one part, and you know whether it stays put. Start by loading a shelf."
-minutes: 40
+summary: "Two supports hold a shelf. Add up the pushes and the twists to find what each must do, and when the shelf will tip."
+minutes: 11
 parts:
-  - { title: "Draw every push", goal: "Draw a free body diagram and add its forces." }
-  - { title: "Add every twist", goal: "Add torques about a pivot, and see why forces that cancel can still turn." }
-  - { title: "Solve for what you do not know", goal: "Use the balance conditions to find support, cable and joint forces." }
+  - { title: "Draw every push", goal: "Draw one body on its own with all the forces on it." }
+  - { title: "Add every twist", goal: "Work out a torque, and see why forces that cancel can still turn." }
+  - { title: "Find what you do not know", goal: "Use balance to find support and cable forces." }
 remember:
   - "Draw one body on its own, with every force that acts on it from outside."
-  - "Forces add as vectors. Torques about one chosen pivot add as signed numbers."
+  - "Torque is force times its sideways distance from a chosen pivot."
   - "A body at rest has a total force of zero and a total torque of zero."
-  - "A support that would need to pull, and cannot, means the body tips or lifts."
+  - "A support that would need to pull, and cannot, lets go."
 recap:
-  - { head: "Free body diagram", points: ["One body, cut free", "Weight, contacts, joints, motors", "Forces it exerts on others stay off"] }
-  - { head: "Totals", points: ["Total force: add x parts, add y parts", "Torque: rx Fy − ry Fx, anticlockwise positive", "A couple has the same torque about every pivot"] }
-  - { head: "Balance", points: ["ΣFx = 0, ΣFy = 0, Σtorque = 0", "Put the pivot on an unknown to remove it", "Three equations: at most three unknowns"] }
+  - { head: "Draw", points: ["One body, cut free", "Name who applies each arrow"] }
+  - { head: "Turn", points: ["Torque = force × lever arm", "A couple turns without shifting"] }
+  - { head: "Balance", points: ["Forces add to zero", "Torques add to zero", "Put the pivot on an unknown"] }
 glossary:
   - { term: "Free body diagram", def: "A drawing of one body on its own, with an arrow for every force and torque that other things apply to it." }
-  - { term: "Reaction force", def: "The equal and opposite force that the second body applies back when one body pushes on another." }
   - { term: "Static equilibrium", def: "The state of a body that stays at rest because the total force and the total torque on it are both zero." }
 tryIt:
   need: ["Python 3, no extra packages", "A ruler, two books and a small weight"]
@@ -30,58 +29,41 @@ links:
   - { title: "University Physics: drawing free-body diagrams", url: "https://openstax.org/books/university-physics-volume-1/pages/5-7-drawing-free-body-diagrams", note: "The rules for what goes on the drawing and what stays off." }
   - { title: "University Physics: conditions for static equilibrium", url: "https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium", note: "The two conditions, and why any pivot may be used." }
   - { title: "University Physics: examples of static equilibrium", url: "https://openstax.org/books/university-physics-volume-1/pages/12-2-examples-of-static-equilibrium", note: "Beams, supports and arms solved step by step." }
+style: 2
 ---
 
-A shelf inside a robot rests on two small posts. You are about to clip a battery to it. Which post takes more of the load? Could the shelf lift off one post and drop the battery onto the wires below? You can answer both before building anything, with a pencil and two rules.
+You hang a heavy coat on one end of a rail held by two hooks. One hook takes almost all the strain. The other may even lift off its screw. Robots are full of shelves, brackets and arms that behave the same way, and you can work out what each support must do before you build anything.
 
-Try the shelf first. It weighs 2 kg of its own, and you choose the battery's mass and place.
+Here is a shelf from inside a robot. It weighs 2 kg and rests on two small posts that can push up but cannot pull. Clip a battery on and find out what the posts do.
 
-<Lab id="dyn-beam" title="Try it first: load the shelf" note="An ideal stiff shelf, 1 m long, resting loose on two supports that can push up but cannot pull. Calculated in your browser." />
+<Lab id="dyn-beam" title="Try it first: load the shelf" note="An ideal stiff shelf, 1 m long, resting loose on two supports. Calculated in your browser." />
 
-The lab shows the two forces only when your guess is within 0.5 N, so at first you may only manage to tip the shelf or leave the guess wrong. That is normal. Part 3 shows how to work the forces out, and then it is worth coming back. Force and torque are easy to talk about and easy to lose track of. This lesson gives you a routine that does not lose track.
+The forces appear only once your guess for the right support is within 0.5 N. Part 3 gives you the method.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-You already know that a force is a push or a pull measured in newtons, that weight is mass × 9.81 N for each kilogram, and that forces are vectors, so they add component by component. The new skill is deciding **which** forces to add.
+A **force** is a push or a pull, measured in newtons (N). The **weight** of something is the pull of the Earth on it: each kilogram weighs 9.81 N.
 
-A robot is many parts, all pushing on each other. Add up all of those pushes at once and you learn nothing about any one joint. So you pick **one body**, imagine cutting it free of everything it touches, and draw an arrow for each thing that the rest of the world does to it. The result is a **free body diagram**.
+A robot is many parts, all pushing on each other. So pick **one body**, imagine cutting it free, and draw an arrow for each thing the rest of the world does to it. That drawing is a **free body diagram**.
 
 <Term name="Free body diagram">A drawing of one body on its own, with an arrow for every force and torque that other things apply to it.</Term>
 
-Take the course joint: a light rod with a 0.5 kg weight 0.2 m from the motor's shaft, held level and still. "Light" means that we treat the rod's own weight as zero. Watch the diagram being built.
+Take the joint used all through this course: a motor holding a very light rod level, with a 0.5 kg weight 0.2 m from its shaft. The arm is the body we cut free.
 
-<Walk n={1} src="force-torque/fbd" caption="Building the free body diagram of the course joint's arm, one arrow at a time." steps={[
-  { say: 'Here is the arm on its motor. The rod and the weight are the body we care about.', alt: 'A motor box with a level rod and a small weight at its far end.' },
-  { say: 'Cut the arm free. The motor is now outside, shown dashed. Everything it did to the arm must reappear as arrows.', alt: 'The motor outline is dashed and the rod remains.' },
-  { say: 'Gravity pulls the weight down with 0.5 × 9.81 = 4.905 N.', alt: 'A downward orange arrow is added at the weight.' },
-  { say: 'The shaft holds the rod up with 4.905 N, and the motor twists it anticlockwise with 0.981 N·m.', alt: 'A blue upward arrow at the joint and a curved blue arrow around it.' },
+<Walk n={1} src="force-torque/fbd" caption="The free body diagram of the arm, one arrow at a time." steps={[
+  { say: 'The arm on its motor.', alt: 'A motor box with a level rod and a small weight at its far end.' },
+  { say: 'Cut the arm free. The motor is now outside, so everything it did must come back as arrows.', alt: 'The motor outline is dashed and the rod remains.' },
+  { say: 'The Earth pulls the weight down with 0.5 × 9.81 = 4.905 N.', alt: 'A downward orange arrow is added at the weight.' },
+  { say: 'The shaft holds the rod up with 4.905 N, and the motor twists it with 0.981 N·m.', alt: 'A blue upward arrow at the joint and a curved blue arrow around it.' },
 ]} />
 
-Two arrows come from the motor, not one. The shaft **pushes** on the rod, which stops the arm falling straight down. The motor also **twists** the rod, which stops it swinging down about the shaft. A bare shaft in a free bearing would give the push and no twist, and the arm would swing like a pendulum.
+For every arrow, say who applies it. If you cannot, it does not belong.
 
-A body to be cut free can be anything you choose: the rod alone, the rod with its weight, the whole robot. A good test for each arrow is to name who applies it. "The floor, on the foot." "The Earth, on the battery." If you cannot name the other party, the arrow does not belong.
+To find the total force, add the sideways parts together, then the up-and-down parts.
 
-What about the force the arm applies to the motor? Forces come in pairs: when one body pushes a second, the second pushes back equally hard the opposite way. This is Newton's third law, and the partner is called the **reaction force**.
+<Figure n={2} src="force-torque/camera" alt="Left: a camera held by two sloping cords, with its weight pointing down. Right: the three force arrows placed head to tail form a closed triangle." caption="A camera at rest. Its three forces add to nothing, so placed head to tail they lead back to the start." />
 
-<Term name="Reaction force">The equal and opposite force that the second body applies back when one body pushes on another.</Term>
-
-The two forces of a pair act on **different** bodies. The arm presses down on the shaft; the shaft presses up on the arm. Only the second one goes on the arm's diagram. So the pair never cancels inside one drawing, which is the commonest mistake with this law.
-
-<Predict q="A camera of 1.5 kg hangs from two cords, each at 30 degrees above level. How hard does each cord pull: about half the weight, about all of it, or more?">
-
-**All of it: 14.7 N in each, which equals the camera's weight.** Only the upward part of each pull holds the camera up, and at 30 degrees that is half of the pull, because sin 30° is 0.5. The sideways parts cancel each other. Flatter cords would pull harder still.
-
-</Predict>
-
-<Figure n={2} src="force-torque/camera" alt="Left: a camera held by two sloping cords, with its weight pointing down. Right: the three force arrows placed head to tail form a closed triangle." caption="When the forces on a body add to zero, placing the arrows head to tail brings you back to the start." />
-
-The total of all the forces is called the **net force** or resultant. You find it by adding the x parts and the y parts separately. The program tries three cord pulls. To run any program in this lesson yourself, save it to a file and type `python` followed by the file name. They need Python 3 and nothing else.
-
-<Run file="force-torque/01_sum.py" title="Adding the forces on the camera" />
-
-With 8 N in each cord the total points down and the camera starts to fall. With 20 N it points up. Only one value leaves nothing over.
-
-<Example k="1.1" title="Two forces at right angles" problem="A wheel on the floor gets 12 N straight up from the floor and 5 N forwards from friction. Its weight, plus the share of the robot it carries, is 12 N down. What is the net force?" steps={[{ do: 'Write each force as (x, y)', math: '(0, 12), (5, 0), (0, −12)' }, { do: 'Add the x parts', math: '0 + 5 + 0 = 5' }, { do: 'Add the y parts', math: '12 + 0 − 12 = 0' }]} answer="5 N forwards. The wheel and its share of the robot will speed up." />
+<Run file="force-torque/01_sum.py" title="Adding the forces on the camera" folded />
 
 <Turn id="force-torque:t1" />
 
@@ -89,42 +71,22 @@ With 8 N in each cord the total points down and the camera starts to fall. With 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A net force of zero is not enough. Hold a steering wheel at both sides, push up with your right hand and down with your left just as hard. The forces cancel, and the wheel spins.
+Now hold a steering wheel at both sides. Push up with your right hand and down with your left, equally hard. The forces cancel, yet the wheel spins. So adding forces is not enough.
 
-Two equal forces in opposite directions, along different lines, are called a **couple**. A couple does not try to shift a body. It only tries to turn it.
+A turning push is called **torque**. For a force straight up or down it is easy, in words: torque is the force times its sideways distance from the point it turns about. That point is the **pivot**, and the distance is the **lever arm**. Count anticlockwise turns as plus and clockwise as minus. The unit is the newton metre, N·m.
 
-To measure the turning, use torque. From Dot and cross products: with r running from the pivot to where the force acts, the torque in a flat picture is
+Two equal, opposite forces along different lines are called a **couple**. A couple does not try to move a body anywhere. It only tries to turn it.
 
-torque = r<sub>x</sub> F<sub>y</sub> − r<sub>y</sub> F<sub>x</sub>
-
-with anticlockwise positive. When several forces act, their torques **about the same pivot** add as signed numbers. The total is the **net torque**. For a force straight up or down the sum is simple: force times sideways distance from the pivot, with a plus sign if it turns anticlockwise and a minus sign if clockwise.
-
-<Predict q="Two 5 N forces, one up and one down, act 0.2 m apart. You work out the net torque about the middle, then again about a point far off to one side. Do you get the same answer?">
-
-**Yes, 1 N·m both times.** When the forces add to zero, moving the pivot changes each torque but not their sum. Step through it below.
-
-</Predict>
-
-<Walk n={3} src="force-torque/couple" caption="A couple, with its torque taken about three different pivots." steps={[
+<Walk n={3} src="force-torque/couple" caption="A couple, with its torque taken about three pivots." steps={[
   { say: 'Two 5 N forces, opposite ways, 0.2 m apart. They add to no force at all.', alt: 'A level bar with an upward arrow near the right end and a downward arrow near the left.' },
-  { say: 'About the middle, each force has a 0.1 m lever arm and both turn anticlockwise: 0.5 + 0.5 = 1 N·m.', alt: 'A pivot mark in the middle of the bar.' },
-  { say: 'About the point where the right force acts, that force has no lever arm. The left one has 0.2 m: again 1 N·m.', alt: 'The pivot mark is moved to the right force.' },
-  { say: 'About a point off to the left, the up force turns anticlockwise with 2 N·m and the down force clockwise with 1 N·m. The sum is still 1 N·m.', alt: 'The pivot mark is far to the left of the bar.' },
+  { say: 'About the middle, each has a 0.1 m lever arm and both turn anticlockwise: 0.5 + 0.5 = 1 N·m.', alt: 'A pivot mark in the middle of the bar.' },
+  { say: 'About the right force, only the left one has a lever arm, 0.2 m. Again 1 N·m.', alt: 'The pivot mark is moved to the right force.' },
+  { say: 'About a point far to the left, one gives 2 N·m and the other takes away 1. Still 1 N·m.', alt: 'The pivot mark is far to the left of the bar.' },
 ]} />
 
-The program does the same sum about four pivots, including one nowhere near the bar.
+For a couple the pivot makes no difference. Otherwise it does, so say which pivot you mean. A force whose line runs through the pivot gives no torque about it.
 
-<Run file="force-torque/02_couple.py" title="One couple, four pivots" />
-
-This is why a motor's output can be drawn as a single curved arrow with no position: a pure twist is the same wherever you measure it from.
-
-When the net force is **not** zero, the net torque does depend on the pivot. A single 5 N force has a large torque about a far pivot and none about a point on its own line. So always say which pivot a torque is about.
-
-<Example k="2.1" title="A seesaw of two boxes" problem="On a level bar pivoted at its middle, a 0.4 kg box sits 0.3 m to the left and a 0.6 kg box sits 0.25 m to the right. What is the net torque of their weights about the pivot?" steps={[{ do: 'Weights', math: '0.4 × 9.81 = 3.924 N, and 0.6 × 9.81 = 5.886 N' }, { do: 'Left box turns anticlockwise', math: '+3.924 × 0.3 = +1.177 N·m' }, { do: 'Right box turns clockwise', math: '−5.886 × 0.25 = −1.472 N·m' }, { do: 'Add', math: '1.177 − 1.472 = −0.294 N·m' }]} answer="0.29 N·m clockwise: the right side goes down, although its box is nearer the pivot." />
-
-In a balanced seesaw with a light bar, the pivot also pushes up with the weight of both boxes. Balanced or not, its force does not appear in the sum of torques, because its line goes through the pivot and so its lever arm is zero. Remember that trick. It is about to save you a lot of algebra.
-
-<Term name="Static equilibrium">The state of a body that stays at rest because the total force and the total torque on it are both zero.</Term>
+<Run file="force-torque/02_couple.py" title="One couple, four pivots" folded />
 
 <Turn id="force-torque:t2" />
 
@@ -132,53 +94,49 @@ In a balanced seesaw with a light bar, the pivot also pushes up with the weight 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A body that is at rest and stays at rest is in static equilibrium. In a flat picture that gives you three equations:
+Something that is at rest and stays at rest is in **static equilibrium**. It needs two things at once: the forces add to zero, **and** the torques about any pivot add to zero.
 
-- the x parts of all the forces add to zero
-- the y parts of all the forces add to zero
-- the torques about any one pivot add to zero
+<Term name="Static equilibrium">The state of a body that stays at rest because the total force and the total torque on it are both zero.</Term>
 
-Each equation can pin down one unknown, so a flat problem with up to three unknown numbers can usually be solved from these alone. With more, such as a table on four legs, balance does not settle how the load is shared; it depends on how much each part gives under load.
+The trick is to put the pivot **on top of a force you do not know**. It then drops out of the torque sum, leaving one unknown to solve for.
 
-Here is the routine. First draw the free body diagram. Then choose the pivot **on top of an unknown force**, so that it drops out of the torque sum. Solve the torque equation, then use the two force equations for the rest.
+In the lab the posts are 10 cm and 70 cm from the left end. Call them A and B. The shelf's own weight acts at its middle.
 
-Start with the shelf from the lab. Support A is 10 cm from the left end, support B 70 cm, and the shelf's own weight acts at its middle, 50 cm.
+<Figure n={4} src="force-torque/shelf" alt="A shelf drawn as a bar with two blue upward arrows at the supports A and B and two orange downward arrows for the load at 30 cm and the shelf weight at 50 cm." caption="The shelf with a 2 kg battery at 30 cm." />
 
-<Figure n={4} src="force-torque/shelf" alt="A shelf drawn as a bar with two blue upward arrows at the supports A and B and two orange downward arrows for the load at 30 cm and the shelf weight at 50 cm." caption="The shelf's free body diagram with a 2 kg load at 30 cm." />
+<Example k="3.1" title="How the shelf shares its load" problem="A 2 kg battery sits at 0.30 m on the 2 kg shelf. Find the force from each post." steps={[{ do: 'Take torques about B, so B drops out', why: 'A is 0.60 m from B, the battery 0.40 m and the shelf weight 0.20 m. Each weight is 19.62 N.' }, { do: 'Balance them', math: 'A × 0.60 = 19.62 × 0.40 + 19.62 × 0.20 = 11.772' }, { do: 'Solve', math: 'A = 11.772 ÷ 0.60 = 19.62 N' }, { do: 'Up forces equal down forces', math: 'B = 19.62 + 19.62 − 19.62 = 19.62 N' }]} answer="19.62 N each. Here the two posts share equally." />
 
-<Example k="3.1" title="How the shelf shares its load" problem="A 2 kg battery sits at 0.30 m. The shelf weighs 2 kg. Find the force from each support." steps={[{ do: 'Take torques about B, so B drops out', why: 'A is 0.60 m from B. The load is 0.40 m from B and the shelf weight 0.20 m.' }, { do: 'Balance them', math: 'A × 0.60 = 19.62 × 0.40 + 19.62 × 0.20 = 11.772' }, { do: 'Solve', math: 'A = 11.772 ÷ 0.60 = 19.62 N' }, { do: 'Up forces equal down forces', math: 'B = 19.62 + 19.62 − 19.62 = 19.62 N' }]} answer="19.62 N each. The load at 30 cm is a place where the two supports share equally." />
+<Predict q="Slide the battery to 1.00 m, past post B. What do the sums say post A does?">
 
-<Predict q="Now slide the battery to 1.00 m, the far end, well past support B. What do the equations say support A does?">
-
-They give a **negative** number, −3.27 N. That means A would have to pull the shelf down to hold it level. A loose post cannot pull, so the shelf tips about B. The sums did not fail; they told you that the assumption "it stays still" is wrong.
+They give **−3.27 N**: A would have to pull the shelf down. A loose post cannot pull, so the shelf tips about B. A negative answer means it lets go.
 
 </Predict>
 
-<Run file="force-torque/03_beam.py" title="The shelf, worked out for five loads" />
+<Run file="force-torque/03_beam.py" title="The shelf under five loads" folded />
 
-A negative answer is always worth a second look. For a glued or screwed joint it simply means that the force points the other way from the arrow you drew. For a part that can only push, such as a floor, a loose post or a slack cable that can only pull, it means the part lets go.
+Supports can carry far more than you expect. Hang the same 0.5 kg arm from a wall hinge with no motor, held level by a cable.
 
-Now a case where the joint has to resist more than you might expect. Hang the course joint's 0.5 kg weight on its 0.2 m rod from a wall, but with no motor: a free hinge at the wall end and a cable holding the rod level. The cable joins the middle of the rod, 0.1 m out, and runs up to the wall at 30 degrees.
-
-<Walk n={5} src="force-torque/cable" caption="One equation at a time: first the cable, then the two parts of the hinge force." steps={[
-  { say: 'The unknowns are the cable pull T and the two parts of the force from the hinge.', alt: 'A rod on a wall hinge with a sloping cable at its middle and a weight at its end.' },
-  { say: 'Torques about the hinge remove the hinge force. Only the upward part of T, half of it, turns against the weight.', alt: 'The torque equation is written beside the drawing: T is 19.62 newtons.' },
-  { say: 'The cable also drags the rod towards the wall with 16.99 N, so the hinge must push outwards with the same.', alt: 'A blue arrow at the hinge points away from the wall.' },
-  { say: 'The cable lifts with 9.81 N but the weight is only 4.905 N, so the hinge pulls down with the difference.', alt: 'A second blue arrow at the hinge points downwards.' },
+<Walk n={5} src="force-torque/cable" caption="The cable pull first, then the two parts of the force from the hinge." steps={[
+  { say: 'Unknown: the cable pull T and the force from the hinge. The cable joins halfway, at 30 degrees.', alt: 'A rod on a wall hinge with a sloping cable at its middle and a weight at its end.' },
+  { say: 'Torques about the hinge. Only the upward half of T turns against the weight, so T = 19.62 N.', alt: 'The torque sum is written beside the drawing.' },
+  { say: 'The cable drags the rod towards the wall, so the hinge pushes outwards with 16.99 N.', alt: 'A blue arrow at the hinge points away from the wall.' },
+  { say: 'The cable lifts more than the weight needs, so the hinge pulls down with 4.905 N.', alt: 'A second blue arrow at the hinge points downwards.' },
 ]} />
 
-The cable pulls with 19.62 N, four times the weight it supports, because it is close to the hinge and at a shallow angle. The hinge carries about 17.7 N. A screw chosen "for a half-kilogram load" would be far too weak a guess. A motor avoids the cable but not the arithmetic: its bearing and mounting screws still carry whatever the diagram says.
+The cable pulls with four times the weight it holds. A screw chosen "for half a kilogram" could be far too weak.
 
-<Example k="3.2" title="A raised cable angle" problem="The same rod, weight and attachment point, but the cable now runs at 60 degrees. What is the pull T?" steps={[{ do: 'Upward part of T', math: 'T × sin 60° = 0.866 T' }, { do: 'Torques about the hinge', math: '0.866 T × 0.1 = 4.905 × 0.2' }, { do: 'Solve', math: 'T = 0.981 ÷ 0.0866 = 11.33 N' }]} answer="11.33 N instead of 19.62 N. A steeper cable does the same job with less pull." />
-
-Everything here assumes the parts are perfectly stiff and nothing is moving. Real shelves sag a little, and a moving arm needs extra torque to speed up and slow down, which the lesson on inertia starts on. The numbers in this lesson are calculated; none was measured on a physical rig.
+None of these numbers was measured on a real rig.
 
 <Turn id="force-torque:t3" />
 
 </Part>
 
-<Meet interview="“A robot arm is holding still. How would you find the load on its shoulder bearing?” Say that you draw a free body diagram of the arm, set the total force and total torque to zero, and take torques about the shoulder so that the unknown bearing force drops out of that equation." job="Before loading a bracket or a shelf on a real robot, sketch the diagram and check for a support that goes negative. Do the first load test with the power off and your hands and the electronics clear of where the part would fall. This is ordinary workshop caution, not a rule checked against a standard.">
+<TryIt online={[
+  { href: '#lab-dyn-beam', label: 'The shelf above', what: 'find a place for a 2 kg battery where the two posts push equally, then one where the shelf tips.' },
+]}>
 
-The same three equations will come back whenever a robot stands on something: the floor pushes on the feet, gravity pulls on the body, and the totals say whether it stays there.
+At your desk, rest a ruler on two books and slide a small weight along it. Predict with torques where the ruler will tip, then try it.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“A robot arm is holding still. How would you find the load on its shoulder bearing?” Draw a free body diagram of the arm, set the total force and total torque to zero, and take torques about the shoulder so the unknown bearing force drops out." job="Before loading a bracket or shelf on a real robot, sketch the diagram and look for a support that goes negative. Do the first load test with the power off and your hands and the electronics clear of where the part would fall." />

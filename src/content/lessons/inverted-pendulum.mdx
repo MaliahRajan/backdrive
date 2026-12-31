@@ -2,21 +2,21 @@
 full: true
 title: "The inverted"
 em: "pendulum"
-summary: "A standing robot is a weight on a stick. It stays up by moving the point where the floor pushes, and steps when the foot is too short."
-minutes: 45
+summary: "A standing robot is a weight on a stick. It stays up by moving where the floor pushes, and steps when the foot is too short."
+minutes: 11
 parts:
-  - { title: "A weight on a stick", goal: "Write the simplest model of a standing robot and say what drives its fall." }
-  - { title: "The capture point", goal: "Find the point where the floor must push to bring a moving robot to rest." }
-  - { title: "Ankles first, then a step", goal: "Reuse LQR on the model, then decide when a robot has to step." }
+  - { title: "A weight on a stick", goal: "Say what makes a standing robot fall." }
+  - { title: "The capture point", goal: "Find where the floor must push to stop a moving robot." }
+  - { title: "Ankles first, then a step", goal: "Decide when a robot has to step." }
 remember:
-  - "A standing robot can be modelled as a point mass that falls away from the point where the floor pushes."
+  - "A standing robot can be modelled as a point mass that falls away from where the floor pushes."
   - "The floor can only push from inside the foot."
   - "The capture point is x + v / ω. Push there and the robot comes to rest."
-  - "If the capture point has left the foot, the ankles cannot save it: the robot must step."
+  - "If the capture point has left the foot, the robot must step."
 recap:
-  - { head: "Model", points: ["a = (g / h) × (x − p)", "ω = √(g / h)", "A small error grows ever faster"] }
-  - { head: "Capture point", points: ["ξ = x + v / ω", "p beyond ξ drives it back", "p short of ξ lets it run away"] }
-  - { head: "Control", points: ["LQR on x and v", "Clip p to the foot", "Step when clipping is not enough"] }
+  - { head: "Model", points: ["Mass speeds away from p", "p stays inside the foot"] }
+  - { head: "Capture point", points: ["Position plus speed ÷ ω", "Push past it to drive back"] }
+  - { head: "Staying up", points: ["Ankles for small pushes", "A quick step for big ones"] }
 glossary:
   - { term: "Inverted pendulum", def: "A weight held above its pivot, which falls away from upright unless something moves to correct it." }
   - { term: "Centre of pressure", def: "The single point on the floor at which the floor's upward pushes, added together, can be taken to act." }
@@ -31,51 +31,104 @@ links:
   - { title: "Push Recovery of a Position-Controlled Humanoid Robot Based on Capture Point Feedback Control", url: "https://arxiv.org/abs/1710.10598", note: "The linear inverted pendulum model, the capture point and the ankle, hip and stepping strategies." }
   - { title: "Underactuated Robotics: humanoids", url: "https://underactuated.csail.mit.edu/humanoids.html", note: "The centre of pressure, and why it cannot leave the area that the feet enclose." }
   - { title: "Underactuated Robotics: simple models of walking and running", url: "https://underactuated.csail.mit.edu/simple_legs.html", note: "Where pendulum-like models lead once the legs start to move." }
+style: 2
 ---
 
-The two-legged robot from the last lesson stands with its weight over its ankles. The test from that lesson says it is safe. Then somebody bumps it in the back. For a moment its centre of mass is still over its feet, so the test still says it is safe. It is not: the mass is moving, and nothing in a test for standing still knows about that. A fraction of a second later the robot is on its face.
+Balance a broom upright on your open hand. You cannot take hold of the head. All you can do is move your hand, quickly, to get under it again as it tips.
 
-To survive, the robot has to do something while there is still time. Find out how hard a push it can survive, and how.
+A standing robot is that broom. When someone bumps it, it has to do something with what is underneath. Give this one a push.
 
-<Lab id="bal-pendulum" title="Try it first: push the robot" note="The biped seen from the side as one point mass on a weightless leg, with feet reaching 7 cm each way. It is a calculation, not a measurement, and the new foot takes all the weight the instant it lands." />
+<Lab id="bal-pendulum" title="Try it first: push the robot" note="The robot seen from the side as one point of mass on a weightless leg, with feet reaching 7 cm each way. It is a calculation, not a measurement." />
 
-With the ankles limp, so that the floor's push stays under the ankle, any push at all brings it down in the end. With the ankles working, small pushes are absorbed. Larger ones need the foot to go somewhere else. This lesson explains where.
+Try all three answers: **Ankles limp**, **Ankle controller** and **Ankles and one step**.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Try balancing a broom upright on your hand. When the head tips to the left, you move your hand to the left, to get under it again. You cannot pull on the head; you can only move what is underneath. A broom on a hand is an **inverted pendulum**: a pendulum with its weight above its pivot instead of below.
+A pendulum normally hangs below its pivot, the point it swings about. Put the weight **above** and it wants to fall. That is an **inverted pendulum**.
 
 <Term name="Inverted pendulum">A weight held above its pivot, which falls away from upright unless something moves to correct it.</Term>
 
-A standing robot is much the same. Lump all of it into one point of mass at its centre of mass, and replace the legs by a stick of no weight. Our biped has a mass of 5.5 kg at a height h of 0.278 m. Call x the distance the mass is in front of the ankle, measured along the floor, and v its speed in that direction.
-
-What pushes it? Only gravity and the floor. The floor presses on the whole sole, but for the sum of its pushes there is one point on the floor where they can be taken to act. That is the **centre of pressure**, written p here.
+Treat the robot as one lump of mass at its balance point, the **centre of mass**, on a stick. The floor pushes all over the sole, but all those pushes add up to one push at one spot: the **centre of pressure**, p.
 
 <Term name="Centre of pressure">The single point on the floor at which the floor's upward pushes, added together, can be taken to act.</Term>
 
-A robot can move p by changing its ankle torque. Press the toes down and p moves forwards; press the heels and it moves back. But p can never leave the foot, because there is no floor contact outside it to do the pushing. For our robot p lies between 7 cm behind and 7 cm ahead of the ankle.
+The robot moves p with its ankles. Press the toes and p goes forwards. But p can never leave the foot, because nothing outside the foot touches the floor.
 
-<Figure n={1} src="inverted-pendulum/forces" alt="A stick with a mass on top, leaning forwards from a short foot. An arrow points down from the mass for its weight, and a second arrow runs from a point p in the foot up towards the mass for the push of the floor." caption="The floor pushes from p towards the mass. The part of that push which runs along the floor is what speeds the mass up." />
+<Figure n={1} src="inverted-pendulum/forces" alt="A stick with a mass on top, leaning forwards from a short foot, with an arrow down for the weight and an arrow from a point p in the foot towards the mass." caption="The floor pushes from p towards the mass." />
 
-Now the equation. Suppose the mass stays at the same height, which bending the knees a little can arrange, and suppose nothing twists the body about its own centre. Then the floor's push points from p straight at the mass. Its upward part must equal the weight m g, or the height would change. It leans forwards by (x − p) along for every h up, so its forward part is m g (x − p) / h. Divide by the mass, as in F = m a:
+If the mass stays at one height, the rule is: **the mass speeds away from p, faster the further it already is**.
 
-a = (g / h) × (x − p)
+acceleration = (9.81 / h) × (x − p)
 
-That is the whole model. The mass accelerates **away** from the centre of pressure, and the farther away it already is, the harder. It is linear: no sines. The price is the two suppositions, which a real robot keeps only roughly. It is often called the linear inverted pendulum.
+x is how far the mass is ahead of the ankle, and h is its height, here 0.278 m.
 
-The number ω = √(g / h), the Greek letter omega, sets the pace. Here ω is 5.94 per second. A tall pendulum has a small ω and falls slowly; that is why a broom is easier to balance than a pencil.
+<Walk n={2} src="inverted-pendulum/fall" caption="A 1 cm lean with the floor pushing at the ankle." steps={[
+  { say: 'The mass is 1 cm ahead and still.', alt: 'An almost upright stick on a foot.' },
+  { say: 'After 0.2 s it has reached only 1.8 cm.', alt: 'The stick leans very slightly.' },
+  { say: 'At 0.4 s it is at 5.4 cm and moving fast.', alt: 'The stick leans clearly.' },
+  { say: 'At 0.5 s it is at 9.8 cm, past the toes.', alt: 'The mass is ahead of the whole foot.' },
+]} />
 
-<Predict q="The robot is at rest with its mass just 1 cm ahead of the ankle, and p stays at the ankle. How far ahead is it half a second later: about 2 cm, about 10 cm, or about 1 m?">
+To drive the mass back, p must be **beyond** it. With p exactly under the mass, nothing moves.
 
-About **10 cm**, past the toes. It takes 0.2 s to get from 1 cm to 1.8 cm, and only 0.3 s more to reach 9.8 cm. Speed and distance feed each other.
+<Run file="inverted-pendulum/01_fall.py" title="A fall, and what the foot can do about it" folded />
 
-</Predict>
+<Turn id="inverted-pendulum:t1" />
 
-With p held still, the equation has an exact solution. It uses two functions you may not have met, cosh and sinh. They are built from exponential growth: cosh(z) = (eᶻ + e⁻ᶻ) / 2 and sinh(z) = (eᶻ − e⁻ᶻ) / 2. Python has both in its `math` module. After a time t:
+</Part>
 
-x(t) = p + (x − p) × cosh(ω t) + (v / ω) × sinh(ω t)
+<Part n={2} {...frontmatter.parts[1]}>
 
-The programs on this page share one small file. Save it as `_lip.py`, and save each program beside it. Run them with `python3 01_fall.py` (`python` on Windows), in an environment with NumPy and SciPy installed, made as in Python with NumPy (`pip install numpy scipy`).
+A bumped robot is moving. Now p must go ahead of the mass to brake it. There is one spot where pushing brings the mass to rest right above it: the **capture point**.
+
+<Term name="Capture point">The point on the floor where the centre of pressure must be held for a moving pendulum to come to rest above it.</Term>
+
+In words: start where the mass is, and add its speed divided by a number called ω (omega).
+
+capture point = x + v / ω
+
+ω is the square root of 9.81 / h, here 5.94 per second. It says how quickly this pendulum falls. A taller robot has a smaller ω: it falls more slowly, but the same bump puts its capture point further out.
+
+<Walk n={3} src="inverted-pendulum/capture" caption="A 0.3 m/s push. The capture point is 5.05 cm ahead. Each curve is where the mass goes." steps={[
+  { say: 'Push short of it, at 3 cm: the mass runs away.', alt: 'One curve climbing steeply.' },
+  { say: 'Push on it: the mass glides to rest there.', alt: 'A second curve levels off at 5 cm.' },
+  { say: 'Push past it, at 7 cm: the mass turns round and goes backwards.', alt: 'A third curve rises a little, then dives below zero.' },
+]} />
+
+So here is a test for a **moving** robot: is the capture point inside the feet? If yes, the ankles can still stop it. If no, in this model, nothing the ankles do will.
+
+<Example k="2.1" title="The biggest bump the ankles can take" problem="The robot stands still with its mass over the ankle. The toes are 7 cm ahead. How much speed can a bump give it?" steps={[{ do: 'The capture point may reach the toes', math: 'v / 5.94 = 0.07' }, { do: 'Solve', math: 'v = 0.07 × 5.94 = 0.416 m/s' }]} answer="About 0.42 m/s." />
+
+<Run file="inverted-pendulum/02_capture.py" title="Three places to push from" folded />
+
+<Turn id="inverted-pendulum:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Keeping balance by moving p inside the feet is the **ankle strategy**.
+
+<Term name="Ankle strategy">Keeping balance by moving the centre of pressure within the feet, mostly by changing ankle torque.</Term>
+
+A controller does it many times a second. The LQR method, from its own lesson, chooses how hard to react to position and speed. Here it arrives, very nearly, at "push at 3.3 times the capture point". But it assumes p can go anywhere. A real floor cannot: at 0.5 m/s the robot falls.
+
+<Run file="inverted-pendulum/03_lqr.py" title="A controller, with and without a real foot" folded />
+
+The big remedy is to **move the foot**. A step takes time, and the capture point keeps running away while the foot is in the air.
+
+<Walk n={4} src="inverted-pendulum/step" caption="One step saves a 0.6 m/s bump. The filled dot is the capture point." steps={[
+  { say: 'The capture point is beyond the toes. The ankles cannot do it alone.', alt: 'An upright stick on a foot, with a dot ahead of the toe.' },
+  { say: 'While the other foot swings for 0.2 s, the dot moves out to 17 cm.', alt: 'The stick leans forwards and the dot is farther from the foot.' },
+  { say: 'The foot lands round the capture point. The floor can push from the right place.', alt: 'The stick now stands on a foot under the dot.' },
+]} />
+
+A step taking 0.4 s would have to reach 33.4 cm, too far for legs about 30 cm long. Quick legs matter as much as strong ones.
+
+<Run file="inverted-pendulum/04_step.py" title="One step, and what a slow one costs" folded />
+
+<details>
+<summary>The shared file _lip.py, which the programs need in the same folder (NumPy and SciPy required)</summary>
 
 ```python
 """The balancing biped as one point mass on a weightless leg. Lengths in metres, time in seconds.
@@ -108,113 +161,19 @@ def clip(p, centre=0.0):
     return min(max(p, centre - HALF_FOOT), centre + HALF_FOOT)
 ```
 
-<Run file="inverted-pendulum/01_fall.py" title="A fall, and what the foot can do about it" />
-
-<Walk n={2} src="inverted-pendulum/fall" caption="A lean of 1 cm with the floor pushing at the ankle. The times are not evenly spaced." steps={[
-  { say: 'At the start the mass is 1 cm ahead and still.', alt: 'An almost upright stick on a foot.' },
-  { say: 'After 0.2 seconds it has reached only 1.8 cm.', alt: 'The stick leans very slightly.' },
-  { say: 'At 0.4 seconds it is at 5.4 cm and moving fast.', alt: 'The stick leans clearly.' },
-  { say: 'At 0.5 seconds it is at 9.8 cm, past the toes.', alt: 'The mass is ahead of the whole foot.' },
-]} />
-
-The second half of the program shows the cure. Put p exactly under the mass, at 1 cm, and nothing moves. Put p beyond the mass, at 2 cm, and the mass is driven back. **Balancing is moving the support under the falling mass**, and overshooting it on purpose.
-
-<Figure n={3} src="inverted-pendulum/growth" alt="Position against time for four values of p after a 1 cm lean. With p at 0 the mass runs forwards fastest, with 0.5 cm more slowly, with 1 cm it stays put, and with 2 cm it runs backwards." caption="The same lean, four places to push from. Only the distance from p to the mass matters." />
-
-<Example k="1.1" title="Ankle torque and centre of pressure" problem="The floor carries the whole weight of the 5.5 kg robot. What ankle torque, both ankles together, puts the centre of pressure 7 cm ahead, at the toes? The feet themselves are taken to have no weight." steps={[{ do: 'The upward push equals the weight', math: '5.5 × 9.81 = 53.96 N' }, { do: 'It acts 7 cm from the ankle', math: 'torque = 53.96 × 0.07' }, { do: 'Multiply', math: '3.8 N·m' }]} answer="About 3.8 N·m. Asking for more does not push p further: the heel lifts and the foot starts to roll over its toe." />
-
-So a foot gives an ankle motor a hard upper limit that has nothing to do with the motor. A stronger motor does not help. A longer foot does.
-
-<Turn id="inverted-pendulum:t1" />
-
-</Part>
-
-<Part n={2} {...frontmatter.parts[1]}>
-
-The bumped robot has its mass over its ankle and a speed of 0.3 m/s forwards. Where must it push to stop?
-
-Pushing under the mass is no good now: at x = p the acceleration is zero, and the mass just carries on. It must push **ahead** of the mass, to brake it. How far ahead depends on the speed. There is exactly one place that brings the mass to rest right above the point being pushed from. It is called the **capture point**, written ξ (the Greek letter xi, said "ksai" or "ksee"):
-
-ξ = x + v / ω
-
-<Term name="Capture point">The point on the floor where the centre of pressure must be held for a moving pendulum to come to rest above it.</Term>
-
-For the bump, ξ = 0 + 0.3 / 5.94 = 0.0505 m, about 5 cm ahead of the ankle. That is inside the foot, so this push can be saved without moving a foot.
-
-<Predict q="Instead of pushing exactly at 5.05 cm, the robot pushes at the toe, 7 cm: more braking. Does the mass come to rest sooner?">
-
-It stops moving forwards, and then **it does not stop**. Braking too hard sends it backwards, and with p still at the toe it runs away behind. A controller must move p as the capture point moves.
-
-</Predict>
-
-<Run file="inverted-pendulum/02_capture.py" title="Short of the point, on it and past it" />
-
-<Walk n={4} src="inverted-pendulum/capture" caption="The same push of 0.3 m/s with p held in three places. The faint horizontal line marks the capture point." steps={[
-  { say: 'Orange: p at 3 cm, short of the capture point. The mass passes it and runs away forwards.', alt: 'A curve that rises ever more steeply.' },
-  { say: 'Blue: p on the capture point. The mass glides to rest above it.', alt: 'A second curve levels off at about 5 centimetres.' },
-  { say: 'Dashed: p at the toe. The mass turns round and runs away backwards.', alt: 'A third curve rises a little, then dives below zero.' },
-]} />
-
-The reason is worth a line of algebra. The capture point changes at the rate v + a / ω. Put the model in for a, and use g / h = ω². The result is
-
-rate of change of ξ = ω × (ξ − p)
-
-So the capture point itself runs away from p, and nothing else matters to it. Put p on ξ and ξ stands still, while the mass, which obeys v = ω (ξ − x), slides quietly towards it. Put p on the far side of ξ and ξ is driven back. The position and speed of the mass have been boiled down to one number that must be kept on a leash.
-
-This gives a clean test for a robot that is moving, to go with the static test you already have. The static test asks whether the point under the centre of mass is inside the support polygon. The new one asks whether the **capture point** is. If it is, the ankles can still bring the robot to rest. If it is not, then within this model nothing that the ankles do will.
-
-<Example k="2.1" title="How hard a bump can the ankles take?" problem="The robot is standing still with its mass over the ankle. The foot reaches 7 cm ahead. What is the largest speed a bump may give it, and what impulse is that? An impulse is force multiplied by the time it lasts, and it changes the mass times the speed by that amount." steps={[{ do: 'The capture point may reach the toe', math: 'v / ω = 0.07' }, { do: 'Solve for the speed', math: 'v = 0.07 × 5.94 = 0.416 m/s' }, { do: 'Impulse needed', math: '5.5 × 0.416 = 2.29 N·s', why: 'For instance about 23 N lasting a tenth of a second.' }]} answer="About 0.42 m/s, or 2.3 N·s. Because ω is √(g / h), a robot with its mass lower, on the same feet, has a larger ω and can take a faster bump." />
-
-<Turn id="inverted-pendulum:t2" />
-
-</Part>
-
-<Part n={3} {...frontmatter.parts[2]}>
-
-The capture point says where to push for one instant. A controller does it continuously. The model is linear and has two states, x and v, and one input, p. That is exactly what LQR wants.
-
-As in the state-space lesson, write one 10 ms period as x_next = A_d x + B_d u, where the input u is now p. The exact solution above gives both matrices. With c = cosh(ω T) and s = sinh(ω T), the rows of A_d are (c, s / ω) and (ω s, c), and B_d is (1 − c, −ω s). For the weights, use Bryson's rule from the LQR lesson: accept 3 cm of position error, 0.2 m/s of speed and a centre of pressure at the edge of the foot, 7 cm.
-
-<Predict q="The LQR recipe knows nothing about capture points. What would you expect the ratio of its two gains, speed gain over position gain, to be?">
-
-Close to **1 / ω**. The recipe returns p = 3.30 x + 0.53 v, and 0.53 / 3.30 = 0.161 s, against 1 / ω = 0.168 s. So the controller is, very nearly, pushing at 3.3 times the capture point. It found the important combination by itself.
-
-</Predict>
-
-<Run file="inverted-pendulum/03_lqr.py" title="LQR on the pendulum, then the same with a real foot" />
-
-The function `solve_discrete_are` returns the matrix that the Riccati loop of the LQR lesson settles on. Look at the size of the gain on x: more than 1. It has to be. A p that only followed the mass, a gain of 1, would never bring it back.
-
-The last lines matter most. A bump of 0.5 m/s makes the robot fall, although the same controller with no foot limit saves it, by asking for a centre of pressure 26.5 cm from the ankle. LQR designed a controller for a floor that could pull and push anywhere. The program clips p to the foot, which is what the floor does whether you write it or not. Model predictive control could carry the limit inside the plan, but no planning can move p outside the foot.
-
-<Figure n={5} src="inverted-pendulum/lqr" alt="Two bumps under the same controller. After 0.3 metres per second the mass moves about 2 centimetres and returns, while p sits at the toe for a moment and then eases off. After 0.5 metres per second the mass runs away." caption="Within the foot's reach the controller settles the mass. Beyond it, p sits at the toe and the mass still wins." />
-
-Using only the centre of pressure like this is called the **ankle strategy**.
-
-<Term name="Ankle strategy">Keeping balance by moving the centre of pressure within the feet, mostly by changing ankle torque.</Term>
-
-People and humanoid robots also swing the trunk and arms sharply, the hip strategy, which twists the body about its centre of mass and so breaks one of the model's suppositions in a helpful way. It buys only a little. The big remedy is to move the foot.
-
-A step takes time, and the capture point does not wait. While the foot is in the air the ankles of the other leg push at the toe, but ξ is already beyond the toe, so it keeps running: after a time t it is at p + (ξ − p) × e^(ω t).
-
-<Example k="3.1" title="Where to put the foot" problem="A bump gives 0.6 m/s. The step takes 0.2 s, with the push at the toe, 7 cm, meanwhile. Where may the new ankle land?" steps={[{ do: 'Capture point at the bump', math: '0.6 / 5.94 = 0.101 m' }, { do: 'It runs from the toe for 0.2 s', math: '0.07 + (0.101 − 0.07) × e^(5.94 × 0.2) = 0.172 m' }, { do: 'The new foot must contain it', math: 'ankle between 17.2 − 7 and 17.2 + 7 cm' }]} answer="Between 10.2 and 24.2 cm ahead. Too short and the robot still falls forwards. Too long and even the new heel is beyond the capture point, so it falls backwards." />
-
-<Run file="inverted-pendulum/04_step.py" title="One step, and what a slow step costs" />
-
-<Walk n={6} src="inverted-pendulum/step" caption="One step saves a bump of 0.6 m/s. The filled dot is the capture point." steps={[
-  { say: 'The bump puts the capture point beyond the toe. The ankles cannot do it alone.', alt: 'An upright stick on a foot, with a dot ahead of the toe.' },
-  { say: 'While the other foot swings, the mass tips on and the capture point moves out to 17 cm.', alt: 'The stick leans forwards and the dot is farther from the foot.' },
-  { say: 'The foot lands around the capture point. Now the floor can push from the right place.', alt: 'The stick now stands on a foot under the dot, ahead of where it started.' },
-]} />
-
-A slow leg needs a longer step, and soon a step longer than the leg can reach: at 0.4 s the new ankle would have to land at least 33.4 cm ahead, a stride that this small robot, with legs about 30 cm long, could hardly make. So quick legs matter to balance as much as strong ones. If one step is not enough, a robot takes another, and a series of steps placed by the capture point is already most of the way to walking, which is the next lesson.
+</details>
 
 <Turn id="inverted-pendulum:t3" />
 
 </Part>
 
-<Meet interview="“A standing humanoid is pushed. How does it decide whether to step?” Describe the linear inverted pendulum, compute the capture point from position and speed, and compare it with the support polygon. Inside, correct with the ankles; outside, step to where the capture point will be when the foot lands, and name the limits: foot size, swing time and leg reach." job="Test push recovery with a tether that takes the robot's weight before it can hit the floor, soft pushes first, and nobody where it may fall or step. A recovery step is fast. These are sensible habits, not rules from a safety standard, and nothing on this page was tried on a physical robot.">
+<TryIt online={[
+  { href: '#lab-bal-pendulum', label: 'The pushed robot', what: 'find a push the ankles cannot save, then the step length that does.' },
+  { href: '/lab/balance', label: 'The two-wheeled balancer', what: 'the same falling problem, saved by driving the wheels under the weight.' },
+]}>
 
-Real robots must estimate x and v from noisy sensors, and the capture point inherits that noise through v / ω. The filtering lessons exist for this reason.
+Balance a broom or long ruler on your hand, well away from people. Or, on a clear, non-slip floor with room to step, lean slowly forwards from the ankles and notice when you have to step. Skip this if you are unsteady on your feet.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“A standing humanoid is pushed. How does it decide whether to step?” Work out the capture point from position and speed. Inside the feet, correct with the ankles. Outside, step to where the capture point will be when the foot lands, within the reach of the leg." job="Test push recovery with a tether that takes the robot’s weight before it can hit the floor, soft pushes first, and nobody where it may fall or step. A recovery step is fast. Nothing on this page was tried on a physical robot." />

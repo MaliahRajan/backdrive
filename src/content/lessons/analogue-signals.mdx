@@ -3,11 +3,11 @@ full: true
 title: "Analogue signals"
 em: "and sampling"
 summary: "Read a smooth voltage finely enough and often enough, or it will tell you the wrong story."
-minutes: 35
+minutes: 10
 parts:
-  - { title: "From a voltage to a number", goal: "Turn a converter's reading into volts and say how fine it can be." }
-  - { title: "Fitting a larger voltage in", goal: "Design a divider that lets a 3.3 V pin watch a battery safely." }
-  - { title: "How often to read", goal: "Choose a sample rate and recognise a false wave caused by reading too slowly." }
+  - { title: "From a voltage to a number", goal: "Turn a converter's reading into volts." }
+  - { title: "Watching the battery", goal: "Use two resistors so that a 3.3 V pin can safely watch a battery." }
+  - { title: "How often to read", goal: "Spot the false wave caused by reading too slowly." }
 remember:
   - "A converter turns a voltage into a whole number of steps."
   - "More bits give smaller steps, but not a truer reference or less noise."
@@ -34,35 +34,30 @@ links:
   - { title: "Arduino: analogRead reference", url: "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/", note: "A 10-bit converter in practice, turning readings into volts, and the unconnected pin." }
   - { title: "Arduino: analogReference reference", url: "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogReference/", note: "The reference voltage options on different boards." }
   - { title: "University Physics: resistors in series and parallel", url: "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel", note: "The series rules that give the voltage divider." }
+style: 2
 ---
 
-A digital input answers one question: high or low? But much of what a robot needs to know is a matter of degree. How full is the battery? How far has this knob been turned? How bright is the floor? These arrive as voltages that slide smoothly, and a computer deals only in whole numbers, one at a time.
-
-Nothing here was wired or tried by the author; the circuits and signals are calculated examples. Start by recording a smooth wave and seeing whether the record is honest.
+In old films a wagon wheel sometimes seems to turn slowly backwards. The wheel is not doing that. The camera looked too seldom and filled in the gaps wrongly. A robot reading its sensors can be fooled in just the same way.
 
 <Lab id="sig-sample" title="Try it first: record a wave" note="An ideal signal and ideal readings, with no noise. The dashed curve is the truth; the dots and solid line are all the computer has." />
 
-With many readings the line follows the wave. With few, it can draw a wave that was never there. We come to that in part 3, after looking at a single reading.
+With many readings the line follows the wave. With few, it can draw a wave that was never there. Part 3 explains why, after we have looked at a single reading.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A signal that can take any value in a range is **analogue**. One that takes only separate values is **digital**.
+A signal that can take any value in a range is **analogue**. A knob that taps off part of the supply voltage is a simple example: turn it and its output slides from 0 V up to the supply. For a 3.3 V input, supply it from 3.3 V, never 5 V.
 
 <Term name="Analogue signal">A signal that can take any value in a range, such as a smoothly changing voltage.</Term>
 
-A simple analogue sensor is a **potentiometer**, a knob that taps a voltage from somewhere along a resistor. Turn it and its output slides from 0 V to the supply. For a 3.3 V input, supply it from 3.3 V, never 5 V.
-
-Many other sensors end up the same way. A part whose resistance changes with light or temperature, placed in series with a fixed resistor, gives a voltage that follows the light or the temperature. A distance sensor or a current sensor may put out a voltage directly. In every case the sensor's data sheet tells you how to get from volts to the quantity you care about, and that is a second calculation after the one in this lesson.
-
-To read such a voltage, a chip uses an **analogue-to-digital converter**, or ADC. Think of a ruler with marks. The ADC reports which gap between two marks the voltage falls in, as a whole number. Only certain pins are connected to it, usually labelled as analogue inputs.
+A computer handles only whole numbers. An **analogue-to-digital converter**, or ADC, does the translation. It works like a ruler with marks and reports which gap the voltage falls in.
 
 <Term name="ADC">Analogue-to-digital converter: a circuit that turns a voltage into a whole number.</Term>
 
-The top of the ruler is the **reference voltage**. On some boards it is the supply, 5 V or 3.3 V; some offer other choices selected by the program.
+The top of the ruler is the **reference voltage**.
 
 <Term name="Reference voltage">The voltage a converter compares against, which sets the top of its range.</Term>
 
-The number of marks is set by the converter's **bits**. A bit is a single 0 or 1, and n bits can write 2 × 2 × … (n times) different numbers. A 10-bit converter has 1024 steps and reports 0 to 1023. Watch what each added bit does.
+The number of gaps depends on the **bits**. A bit is a single 0 or 1. A 10-bit converter has 1024 steps and reports 0 to 1023.
 
 <Walk n={1} src="analogue-signals/steps" caption="The same 2.0 V read on a 3.3 V range with 1, 2, 3 and 4 bits." steps={[
   { say: 'One bit: the upper or lower half. The answer is 1.', alt: 'A column in two steps with the upper one shaded and a line at 2.0 volts.' },
@@ -71,35 +66,17 @@ The number of marks is set by the converter's **bits**. A bit is a single 0 or 1
   { say: 'Four bits: sixteen steps, and the voltage is pinned down more closely.', alt: 'Sixteen narrow steps with the one at 2.0 volts shaded.' },
 ]} />
 
-Replacing a smooth value by the step it falls in is **quantisation**. You cannot get back what was lost: every voltage within a step gives the same number.
+Every voltage inside one step gives the same number. This rounding is **quantisation**.
 
 <Term name="Quantisation">Replacing fine values with a limited set of steps, as in a sensor’s whole counts or a network’s low-bit numbers.</Term>
 
-<Figure n={2} src="analogue-signals/staircase" alt="A staircase of reading against voltage for a 3 bit converter, rising from 0 to 7 across 0 to 3.3 volts." caption="A 3-bit converter drawn as a staircase. Real converters have many more, much smaller steps." />
-
-To turn a reading back into volts:
-
-volts = reading × reference voltage ÷ number of steps
-
-(Some example programs divide by one less, such as 1023. The difference is about one part in a thousand.)
-
-<Run file="analogue-signals/01_steps.py" title="Step sizes on a 3.3 V range" />
-
-Arduino's reference page says that an UNO has a 10-bit converter over 0 to 5 V, or about 4.9 mV a step. Raspberry Pi's documentation lists 12-bit converters on its Pico microcontroller board. The GPIO inputs on its larger computers are described only as high or low, so to read a voltage with one you would add a separate ADC chip, or let a microcontroller do it.
-
-<Predict q="The reference voltage on your board is really 3.25 V, but your program assumes 3.3 V. Will more bits fix the error in your volts?">
-
-**No.** More bits make the steps finer, but every reading is still multiplied by the wrong reference. The answer is out by about 1.5% at any number of bits. Measure the reference.
-
-</Predict>
-
-One warning from the same Arduino page: if an analogue pin is connected to nothing, its readings wander. It is a floating input, as in the last lesson. A broken sensor wire therefore does not read zero. It can read almost anything, and look plausible.
-
-<Example k="1.1" title="Reading to volts" problem="A 12-bit converter with a 3.3 V reference reports 1900. What is the voltage?" steps={[{ do: 'Count the steps', math: '2 to the power 12 = 4096' }, { do: 'Find the share of the range', math: '1900 ÷ 4096 = 0.464' }, { do: 'Multiply by the reference', math: '0.464 × 3.3 = 1.531 V' }]} answer="About 1.53 V, and no better than one step, 0.0008 V, before any noise or reference error." />
-
-Turn the knob and watch the converter’s number. One of the two programs gets the volts wrong.
+To get volts back, take the reading, multiply by the reference and divide by the number of steps. (Some programs divide by one less; the difference is tiny.) More bits will not fix a wrong reference. And a pin connected to nothing does not read zero: it wanders, and can look believable.
 
 <Lab id="uno-adc" title="Virtual Uno: read a knob" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
+One of its two programs gets the volts wrong.
+
+<Run file="analogue-signals/01_steps.py" title="Step sizes on a 3.3 V range" folded />
 
 <Turn id="analogue-signals:t1" />
 
@@ -107,41 +84,33 @@ Turn the knob and watch the converter’s number. One of the two programs gets t
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The most useful analogue reading on a robot is often its own battery voltage: it lets the program warn you, or stop, before the pack is run too low. But the pack reaches 12.6 V and the pin accepts at most 3.3 V.
+A very useful reading is the robot's own battery voltage. But our example pack reaches 12.6 V and the pin accepts at most 3.3 V.
 
-Put two resistors in series from the battery to ground, and connect the pin to the point between them. The same current flows through both, so each takes a share of the voltage in proportion to its resistance. This is a **voltage divider**.
+Put two resistors in a chain from battery to ground and connect the pin between them. Each takes a share of the voltage in proportion to its resistance. This is a **voltage divider**.
 
 <Term name="Voltage divider">Two resistors in series that give out a fixed fraction of the voltage put across them.</Term>
 
-pin voltage = battery voltage × bottom ÷ (top + bottom)
+In words: the pin gets the battery voltage times the bottom resistor's share of the total.
 
-Here "bottom" is the resistor between the pin and ground.
+pin = battery × bottom ÷ (top + bottom)
 
-<Figure n={3} src="analogue-signals/divider" alt="The battery positive connects through 100 kilohms to the analogue pin, which also connects through 27 kilohms to ground." caption="A divider for a 12.6 V pack. The ADC takes very little current from the middle point." />
+<Figure n={2} src="analogue-signals/divider" alt="The battery positive connects through 100 kilohms to the analogue pin, which also connects through 27 kilohms to ground." caption="A divider for a 12.6 V pack: at most 2.68 V reaches the pin." />
 
-<Figure n={4} src="analogue-signals/share" alt="A bar of 12.6 volts split into 9.92 volts across the 100 kilohm resistor and 2.68 volts across the 27 kilohm one." caption="The voltage is shared in proportion to resistance." />
+<Predict q="You swap the resistors by mistake: 27 kΩ on top, 100 kΩ below. What reaches the pin from a full pack?">
 
-<Predict q="By mistake you swap the two resistors: 27 kΩ on top and 100 kΩ at the bottom. What reaches the pin from a full 12.6 V pack?">
-
-12.6 × 100 ÷ 127 = **9.9 V**, about three times the limit. The pin, and perhaps the whole chip, can be destroyed. So measure the middle point with a meter before the pin is connected to it. Set the meter to DC volts, with the black lead in the socket marked COM and the red lead in the socket marked V. Never use a current setting (A or mA) for this: a meter set for current is nearly a piece of wire and can short what you touch. Put the black probe on ground and the red on the middle point only, touching nothing else. If in doubt, ask someone who has used a meter.
+**9.9 V**, about three times the limit. The pin, perhaps the whole chip, can be destroyed.
 
 </Predict>
 
 <Lab id="sig-adc" title="Watch a battery through two resistors" note="Ideal resistors and converter with a 3.3 V reference. Do not try the fault on real hardware." />
 
-<Run file="analogue-signals/02_divider.py" title="Battery to reading and back" />
+The program multiplies the reading back up by (top + bottom) ÷ bottom. Resistors are not exact, so compare once with a meter. The divider also drains about 0.1 mA all the time, so let the main switch disconnect it. Average readings for a few seconds before acting on a low battery, since the voltage dips when motors start.
 
-The last column is what your program should print: it undoes the divider by multiplying by (top + bottom) ÷ bottom. The small differences from the true voltage are quantisation. The step also gets multiplied: 0.8 mV at the pin is 3.8 mV at the battery.
+<Note label="Before you connect a divider to a battery:">
+This is safety-critical work, and these suggestions are not checked against a source. Join the battery's minus, the divider and the board's ground. Take the sensing wire from after the fuse, and give that thin wire a fuse sized for it. Connect it to the battery only once the bottom resistor and ground are in place, or full battery voltage reaches the pin. First measure the middle point with a meter, before the pin is joined: DC volts, black lead in COM, red in V, black probe on ground, red on the middle point only. Never use a current setting (A or mA): it can short what you touch. Have a qualified person check the circuit.
+</Note>
 
-Why such large resistors? The divider is connected all the time and passes current from the battery all the time. With 127 kΩ in total that is 12.6 ÷ 127000 = 0.1 mA. Small, but not zero: it keeps draining a stored robot, so the main switch should disconnect it. Very large resistors have their own problem: the converter needs a little current to take its reading, and may read wrongly through them. The chip's data sheet says how much resistance it accepts.
-
-Real resistors are not exact. Each is sold with a **tolerance**, such as 1%, saying how far from the marked value it may be. So compare your program's answer with a meter once and correct the multiplier.
-
-What should the program do with the number? Decide on a warning level and a stop level from the pack maker's lowest voltage, with margin. Do not act on a single reading: the voltage dips when motors start, as the regulators lesson showed, and a program that stops at the first low value will stop every time the robot sets off. Act only when the average stays low for a few seconds, and once you have stopped, do not restart just because the voltage recovers after the load is removed. A protection board or a low-voltage alarm is a useful second line, because your program may have crashed.
-
-<Example k="2.1" title="Choosing the bottom resistor" problem="The top resistor is 100 kΩ. The pack reaches 12.6 V and you want no more than about 3 V on the pin. Which bottom resistor, out of 27 kΩ and 33 kΩ?" steps={[{ do: 'Try 33 kΩ', math: '12.6 × 33 ÷ 133 = 3.13 V' }, { do: 'Try 27 kΩ', math: '12.6 × 27 ÷ 127 = 2.68 V' }, { do: 'Think about tolerance and surprises', why: 'The first is under 3.3 V but leaves little margin.' }]} answer="27 kΩ: 2.68 V at full charge leaves room for resistor error and a slightly higher voltage." />
-
-Share the ground: the battery's minus terminal, the divider and the board must be connected, or the pin has nothing to measure against. Connecting to a battery is safety-critical work, and these suggestions are not checked against a source: take the sensing wire from after the fuse, give that thin wire a fuse sized for it, connect it to the battery only once the bottom resistor and the ground are in place (without them, battery voltage reaches the pin through the top resistor), and have a qualified person check the circuit.
+<Run file="analogue-signals/02_divider.py" title="Battery to reading and back" folded />
 
 <Turn id="analogue-signals:t2" />
 
@@ -149,49 +118,42 @@ Share the ground: the battery's minus terminal, the divider and the board must b
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A converter gives one number for one moment. Readings taken at regular times are **samples**, and the number of them each second is the **sample rate**.
+Readings taken at regular times are **samples**. How many are taken each second is the **sample rate**.
 
 <Term name="Sample rate">How many readings are taken each second, measured in hertz (Hz).</Term>
 
-Between samples the computer knows nothing. Suppose something shakes 9 times a second, like a wobbling arm, and your program reads it 10 times a second.
+Suppose an arm wobbles 9 times a second and your program reads it 10 times a second.
 
-<Walk n={5} src="analogue-signals/alias" caption="A 9 Hz wave read at 10 Hz. Dashed: what happens. Orange: what the readings suggest." steps={[
+<Walk n={3} src="analogue-signals/alias" caption="A 9 Hz wave read at 10 Hz. Dashed: what happens. Orange: what the readings suggest." steps={[
   { say: 'The real signal goes up and down nine times in this second.', alt: 'A fast dashed wave.' },
   { say: 'Each reading catches it slightly earlier in its cycle than the one before.', alt: 'Four dots on the fast wave, stepping down.' },
   { say: 'After a second, the dots trace one slow swing.', alt: 'Eleven dots that fall and rise once.' },
   { say: 'A 1 Hz wave passes through every dot. The readings cannot tell the two apart.', alt: 'A slow orange wave through all the dots.' },
 ]} />
 
-<Run file="analogue-signals/03_alias.py" title="Two waves, one set of numbers" />
-
-The two columns are identical. This is **aliasing**: a fast change appearing under a false, slower identity. You have seen it in films, where a spinning wheel seems to turn slowly backwards.
+The false wave swings 10 − 9 = 1 time a second. This is **aliasing**.
 
 <Term name="Aliasing">When readings taken too far apart make a fast change look like a different, slower one.</Term>
 
-<Figure n={6} src="analogue-signals/folding" alt="Frequency seen against true frequency for a sample rate of 10 hertz: it rises to 5, falls to 0 at 10, rises to 5 at 15 and falls to 0 at 20." caption="Read at 10 Hz, nothing ever looks faster than 5 Hz. Faster signals fold back." />
+No sum afterwards can undo it. You must read **more than twice** as often as the fastest wobble, and five to ten times as often is better, so you can see its shape. An 8 Hz shake wants at least 40 readings a second. Or smooth the fast part away before the converter with a **filter**, such as a resistor and capacitor (a tiny store of charge).
 
-The rule, known from signal processing as the sampling theorem, is that the sample rate must be **more than twice** the highest frequency present. Twice is the bare edge. In practice, read five to ten times as often as the fastest thing you care about, so that its shape is visible.
+Readings also jitter from electrical **noise**, especially near motors. Averaging several reduces that, but cannot correct a wrong reference or resistor.
 
-<Predict q="A signal at exactly 10 Hz is read 10 times a second. What do the readings look like?">
-
-A **flat line**. Every reading lands at the same point of the cycle. The value it sits at depends only on when you started.
-
-</Predict>
-
-No calculation afterwards can separate the alias from a real slow wave. Either read faster, or remove the fast part before the converter with a **filter**, such as a resistor and capacitor that smooth quick changes away.
-
-How fast can a chip read? Each conversion takes time, and printing, calculating and waiting take more. Do not assume a loop runs at the rate you meant: note the time of each reading and check the gaps. Samples taken at uneven times make a distorted record even when the average rate is high enough, which is one reason to leave regular sampling to a microcontroller's timer.
-
-Real readings also jitter up and down by a few steps from electrical **noise**, especially near motors. Taking several readings quickly and using their average reduces random noise. It does not correct a wrong reference or a wrong resistor, and averaging over a long stretch makes the robot slow to notice a real change.
-
-<Example k="3.1" title="Picking a rate" problem="An arm shakes at up to 8 Hz and you want to see the shape of the shake. How often should you read?" steps={[{ do: 'The bare minimum', math: 'more than 2 × 8 = 16 Hz' }, { do: 'For a visible shape, at least five readings per cycle', math: '5 × 8 = 40 Hz' }]} answer="At least 40 readings a second, and 80 would be comfortable." />
+<Run file="analogue-signals/03_alias.py" title="Two waves, one set of numbers" folded />
 
 <Turn id="analogue-signals:t3" />
 
 </Part>
 
-<Meet interview="“Your logged vibration shows a slow 1 Hz wobble that you cannot see on the robot. What could cause it?” Say aliasing from a faster vibration, then describe the check: record again at a different sample rate, and see whether the false frequency moves." job="Log the raw readings beside the converted values. When a number looks wrong, the raw count shows whether the converter, the multiplier or the wiring is to blame. A reading stuck at 0 or at the top of the range usually means a wiring fault or an input out of range.">
+<Meet interview="“Your log shows a slow 1 Hz wobble that you cannot see on the robot. Why?” Aliasing from a faster vibration. Record again at a different sample rate and see whether the false frequency moves." job="Log the raw readings beside the converted values. A reading stuck at 0 or at the top usually means a wiring fault or an input out of range." />
 
-Sensors for distance, motion and force later in the course hand you numbers that were sampled. Ask how finely, and how often.
+<TryIt online={[
+  { href: '#lab-uno-adc', label: 'The virtual Arduino above', what: 'turn the knob to read 512, then pull the wire loose and watch the number wander.' },
+  { href: '#lab-sig-sample', label: 'The wave lab', what: 'find a setting where a fast wave looks like a flat line.' },
+]} need={['uno', 'jumpers']}>
 
-</Meet>
+<h3>See a floating pin</h3>
+
+With a program that prints `analogRead(A0)`, leave A0 unconnected and watch the numbers drift. Then join A0 to GND with one jumper and they settle near zero. Power the board by USB only, and change wires with care. This has not been tried on hardware for this course.
+
+</TryIt>

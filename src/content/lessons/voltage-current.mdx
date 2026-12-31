@@ -2,23 +2,22 @@
 full: true
 title: "Voltage"
 em: "and current"
-summary: "Voltage pushes, current flows, and resistance sets how much. Work all three out before you connect anything."
-minutes: 35
+summary: "Voltage pushes, current flows and resistance holds back. One line of arithmetic joins them, and warns you about short circuits."
+minutes: 10
 parts:
-  - { title: "What moves in a wire", goal: "Say what charge, current and voltage are, and follow them round a circuit." }
-  - { title: "Resistance and Ohm's law", goal: "Work out any one of voltage, current and resistance from the other two." }
-  - { title: "Series, parallel and short circuits", goal: "Combine resistances and see why a short circuit is dangerous." }
+  - { title: "Push and flow", goal: "Say what voltage and current are, and why current needs a whole loop." }
+  - { title: "Holding back", goal: "Work out current from voltage and resistance." }
+  - { title: "Joined together", goal: "Say what happens with parts in series, in parallel and in a short circuit." }
 remember:
   - "Current flows only round a complete circuit."
   - "For a resistor, current = voltage ÷ resistance."
-  - "In series every part carries the same current; in parallel every branch has the same voltage."
+  - "Each part added in parallel asks the battery for more current."
   - "A short circuit has almost no resistance, so the current can become very large."
 recap:
   - { head: "Quantities", points: ["Voltage in volts (V)", "Current in amps (A)", "Resistance in ohms (Ω)"] }
   - { head: "Ohm's law", points: ["I = V ÷ R", "V = I × R", "R = V ÷ I"] }
-  - { head: "Combining", points: ["Series: add the resistances", "Parallel: add the branch currents", "A new parallel branch draws more from the source"] }
+  - { head: "Care", points: ["Cover battery terminals", "Connect the battery last", "Keep metal away from bare joints"] }
 glossary:
-  - { term: "Charge", def: "The electrical property that lets particles push and pull on one another, measured in coulombs (C)." }
   - { term: "Circuit", def: "A complete conducting path that leaves a source and returns to it." }
   - { term: "Current", def: "The rate at which electric charge flows past a point, measured in amps (A)." }
   - { term: "Voltage", def: "The electrical push between two points, measured in volts (V)." }
@@ -34,39 +33,30 @@ links:
   - { title: "University Physics: Ohm's law", url: "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law", note: "The law, and parts that do not obey it." }
   - { title: "University Physics: resistors in series and parallel", url: "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel", note: "The rules used in part 3, with their derivations." }
   - { title: "University Physics: household wiring and electrical safety", url: "https://openstax.org/books/university-physics-volume-2/pages/10-6-household-wiring-and-electrical-safety", note: "What a short circuit is and why heat and shock are the two hazards." }
+style: 2
 ---
 
-Your robot has a battery and two motors, and you are about to join them with wires. Join them one way and the wheels turn. Join them another way and a wire glows, its plastic melts and the battery may be ruined. The difference is a few numbers you can work out on paper first.
+You press the switch on a torch and light appears. Slide a coin and a key into the same pocket as a loose battery, though, and they can get hot enough to hurt. The same three quantities explain both, and your robot runs on them.
 
-Nothing in this lesson or the ones that follow it has been built or tried by the author. The circuits are calculated, and the values of the robot's parts are examples. Start with a source of electricity and one thing connected to it, all in your browser, where nothing can burn.
+Here is a battery with one thing connected to it. Nothing in your browser can burn, so push it as far as you like.
 
 <Lab id="el-ohm" title="Try it first: push and hold back" note="An ideal source and one resistor, calculated in your browser. A real source cannot give unlimited current." />
 
-Raise the first slider and more flows. Raise the second and less does. Make the second tiny and the number becomes alarming. This lesson puts names to all three and gives you the one line of arithmetic that joins them.
+The first slider pushes harder, so more flows. The second holds back harder, so less flows. Slide the second right down and the number gets alarming.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Everything is made of particles, and some of them carry **charge**. There are two kinds, called positive and negative. Like kinds push apart and unlike kinds pull together. The unit of charge is the coulomb, written C.
+A metal wire is full of tiny particles called electrons that are free to drift. Each carries a little **charge**, the thing electricity is made of.
 
-<Term name="Charge">The electrical property that lets particles push and pull on one another, measured in coulombs (C).</Term>
-
-A metal wire is full of electrons, small negative charges that are free to drift. A material that lets charge move like this is called a **conductor**. Copper is the usual one. A material that does not, such as the plastic round a wire, is an **insulator**.
-
-**Current** is the rate at which charge flows past a point. Its unit is the amp, written A, and one amp is one coulomb passing each second. Current has the symbol I.
+**Current** is how much charge flows past a point each second. It is measured in amps, written A.
 
 <Term name="Current">The rate at which electric charge flows past a point, measured in amps (A).</Term>
 
-Charge does not flow just because a wire is there. Something must push it, and the push is **voltage**, measured in volts and written V. A battery keeps a voltage between its two ends, called its **terminals**, marked plus and minus.
+Charge does not move on its own. Something must push it. That push is **voltage**, measured in volts, written V. A battery keeps a voltage between its two ends, marked plus and minus and called its **terminals**.
 
 <Term name="Voltage">The electrical push between two points, measured in volts (V).</Term>
 
-A voltage is always between two points. "The wire is at 5 volts" means 5 volts above some agreed reference point, usually the battery's minus terminal, which is called **ground**. A meter, the instrument that measures voltage, needs two wires for this reason.
-
-<Predict q="A battery sits on the desk with nothing connected. Is there a voltage? Is there a current?">
-
-There is a **voltage** between its terminals and **no current**. The push is there, but charge has nowhere to go.
-
-</Predict>
+A voltage is always between two points. "This wire is at 5 volts" means 5 volts above an agreed reference, usually the battery's minus terminal, called **ground**.
 
 For current to flow there must be a whole path, out of one terminal and back into the other. That path is a **circuit**.
 
@@ -76,20 +66,16 @@ For current to flow there must be a whole path, out of one terminal and back int
   { say: 'The switch is open. The path has a gap, so there is no current anywhere.', alt: 'A circuit with a gap at the switch and a dark lamp.' },
   { say: 'The switch closes. The path is complete and the lamp lights.', alt: 'The switch is closed and the lamp is shaded.' },
   { say: 'Charge moves all round the circuit at once, including the part after the lamp.', alt: 'The dots have all moved along the wire.' },
-  { say: 'Nothing is used up. As much charge comes back to the battery as leaves it.', alt: 'The dots have moved further round, the same number as before.' },
+  { say: 'As much charge comes back to the battery as leaves it.', alt: 'The dots have moved further round, the same number as before.' },
 ]} />
 
-The last frame is the one people get wrong. A lamp does not swallow current. The same current goes in and comes out. What the lamp takes from the circuit is energy, which the next lesson measures.
+A lamp does not swallow current. The same current goes in and comes out. What the lamp takes is energy, which the next lesson measures.
 
-The electrons themselves move surprisingly slowly, well under a millimetre each second in an ordinary wire. The lamp still lights at once, because the push travels through the whole wire at close to the speed of light: an electron entering one end nudges another out of the other.
+<Predict q="A battery sits on the desk with nothing connected. Is there a voltage? Is there a current?">
 
-By an old convention, current is drawn flowing from plus to minus, the way a positive charge would go. In a metal the electrons actually drift the opposite way. Every circuit diagram and formula uses the convention, so this course does too.
+There is a **voltage** between its terminals and **no current**. The push is there, but charge has nowhere to go.
 
-<Figure n={2} src="voltage-current/names" alt="A circuit with the battery labelled as the push or voltage, an arrow in the wire labelled current, and the lamp labelled as what holds it back or resistance." caption="The three quantities and where to find them." />
-
-A common picture is water in pipes. The battery is a pump, voltage is the difference in pressure, current is the litres passing each second, and a narrow pipe is what holds the flow back. It helps, and it fails in places. Cut a water pipe and water pours out; cut a wire and the current simply stops. Water can be piled up anywhere, while charge does not collect in a plain wire. And nothing in a pipe behaves like the heating of a wire by a large current. Use the picture to get started, then trust the numbers.
-
-<Example k="1.1" title="How much charge?" problem="A motor draws a steady 1.5 A for 10 seconds. How much charge passes through it?" steps={[{ do: 'Read the current as a rate', math: '1.5 A = 1.5 coulombs each second' }, { do: 'Multiply by the time', math: '1.5 × 10 = 15 C', why: 'Charge = current × time.' }]} answer="15 coulombs, and the same 15 coulombs go back into the battery." />
+</Predict>
 
 <Turn id="voltage-current:t1" />
 
@@ -97,44 +83,34 @@ A common picture is water in pipes. The battery is a pump, voltage is the differ
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Connect two different things to the same battery and they draw different currents. Something in the object decides. **Resistance** is how strongly it opposes current. Its unit is the ohm, written Ω, and its symbol is R.
+Connect two different things to the same battery and they draw different currents. **Resistance** is how strongly a thing opposes current. It is measured in ohms, written Ω. A **resistor** is a small part made to have a stated resistance.
 
 <Term name="Resistance">How strongly something opposes current, measured in ohms (Ω).</Term>
 
-A **resistor** is a small part made to have a stated resistance. A wire has resistance too, only very little: it grows with the wire's length and shrinks as the wire gets thicker.
+For a resistor, the current is the voltage divided by the resistance. This is **Ohm's law**. The letter I stands for current:
 
-For resistors, and for many other materials, the current is proportional to the voltage across them. This is **Ohm's law**:
+I = V ÷ R
 
-current = voltage ÷ resistance, or I = V ÷ R
+Turned round, it reads V = I × R, or R = V ÷ I.
 
-It can be turned round as V = I × R and R = V ÷ I.
-
-<Predict q="A 10 Ω resistor has 10 V across it, so 1 A flows. You double the resistance to 20 Ω and leave the voltage alone. What is the current now?">
-
-**0.5 A.** The push is the same and the opposition has doubled, so half as much flows.
-
-</Predict>
-
-<Walk n={3} src="voltage-current/ohm" caption="Four settings, with each bar drawn to scale against its own full length." steps={[
+<Walk n={2} src="voltage-current/ohm" caption="Four settings, with each bar drawn to scale against its own full length." steps={[
   { say: '5 V across 10 Ω gives 0.5 A.', alt: 'Bars for 5 volts, 10 ohms and a current of 0.5 amps.' },
   { say: 'Double the voltage and the current doubles, to 1 A.', alt: 'The voltage and current bars are twice as long.' },
   { say: 'Now double the resistance. The current halves, back to 0.5 A.', alt: 'The resistance bar has doubled and the current bar halved.' },
   { say: 'A quarter of that resistance, 5 Ω, lets four times as much through: 2 A.', alt: 'A short resistance bar and a long current bar.' },
 ]} />
 
-These are sums, not circuits to build. A real resistor turns the power it takes into heat and can shed only so much, a limit called its power rating. A small resistor with 5 V across 10 Ω can overheat badly and burn you. The next lesson shows how to work out the power.
+<Note label="These are sums, not circuits to build:">
+A real resistor turns the power it takes into heat and can shed only so much. A small resistor with 5 V across 10 Ω can overheat badly and burn you.
+</Note>
 
-<Run file="voltage-current/01_ohm.py" title="Ohm's law in a table" />
+Small currents are often written in milliamps (mA), where 1000 mA make 1 A.
 
-<Figure n={4} src="voltage-current/line" alt="A graph of current against voltage with two straight lines through zero; the 10 ohm line is twice as steep as the 20 ohm line." caption="For a resistor the graph is a straight line through zero. Less resistance makes it steeper." />
+<Example k="2.1" title="Choosing a resistor" problem="A part has 3 V across it and you want 10 mA through it. What resistance do you need?" steps={[{ do: 'Turn mA into amps', math: '10 mA = 0.01 A' }, { do: 'Use R = V ÷ I', math: '3 ÷ 0.01 = 300 Ω' }]} answer="300 Ω." />
 
-Ohm's law is not a law for everything. A **diode**, a part that lets current through one way only, does not give a straight line, and nor does the electronics inside a computer. A motor is not a simple resistor either: once it spins it draws much less than its winding's resistance suggests, for reasons the DC motor lesson explains. Use the law for resistors and wires, and for a motor that is **stalled**, which means powered but unable to turn. Do not hold a powered motor still to try it: it heats quickly.
+A motor is not a simple resistor. Once it spins it draws much less than its wire's resistance suggests. Held still while powered, which is called **stalled**, it draws the most. Do not try this by hand: it heats quickly.
 
-<Example k="2.1" title="A lamp resistor" problem="A resistor has 3 V across it and you want 0.01 A through it. What resistance do you need?" steps={[{ do: 'Choose the form of the law', math: 'R = V ÷ I' }, { do: 'Put in the numbers', math: '3 ÷ 0.01 = 300 Ω', why: 'Keep the units as volts and amps, or the answer is out by a factor of a thousand.' }]} answer="300 Ω." />
-
-Small currents are often written in milliamps, mA, where 1000 mA make 1 A. So 0.01 A is 10 mA. Large resistances are written in kilohms, kΩ, where 1 kΩ is 1000 Ω. Convert to amps, volts and ohms before using the law.
-
-When you meet an unfamiliar problem, write down what you know with its unit, choose the form of the law that leaves the unknown on its own, and then ask whether the size of the answer makes sense. A small sensor that works out at 40 A, or a motor at 40 millionths of an amp, usually means a unit slipped or the wrong numbers were divided. Checking the size takes a few seconds and catches mistakes before they reach a wire.
+<Run file="voltage-current/01_ohm.py" title="Ohm's law in a table" folded />
 
 <Turn id="voltage-current:t2" />
 
@@ -142,55 +118,57 @@ When you meet an unfamiliar problem, write down what you know with its unit, cho
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Real circuits have more than one part. Two resistors can be joined in two basic ways. In **series** they sit one after the other, so there is one path. In **parallel** they sit side by side between the same two points, so the current has a choice.
+In **series**, parts sit one after another, so there is one path. Every part carries the same current and their resistances add.
 
-<Figure n={5} src="voltage-current/series-parallel" alt="Left, a 12 volt source with 20 and 30 ohm resistors in series carrying 0.24 amps. Right, the same resistors in parallel carrying 0.6 and 0.4 amps." caption="The same two resistors on the same source, joined two ways." />
+In **parallel**, parts sit side by side between the same two wires. Each gets the full voltage and draws its own current, and the battery supplies the total.
 
-In **series**, every part carries the same current, the resistances add, and the voltage is shared between the parts, more going to the larger resistance. In **parallel**, every branch has the full voltage across it, each takes its own current by Ohm's law, and the source supplies the sum. The combined resistance is then smaller than the smallest branch. For two resistors it is (R1 × R2) ÷ (R1 + R2).
-
-<Predict q="A source is already feeding one resistor. You add a second resistor in parallel. Does the source now supply more current, less, or the same?">
-
-**More.** The new branch draws its own current and takes nothing from the first. Adding a resistor lowered the total resistance.
-
-</Predict>
-
-<Walk n={6} src="voltage-current/branch" caption="A 12 V source held steady while branches are added in parallel." steps={[
+<Walk n={3} src="voltage-current/branch" caption="A 12 V source held steady while branches are added in parallel." steps={[
   { say: 'No branch joins the two rails, so no current flows.', alt: 'A source with two empty rails.' },
   { say: 'A 20 Ω branch draws 0.6 A.', alt: 'One resistor joins the rails.' },
   { say: 'A 30 Ω branch draws 0.4 A more. The first branch still draws 0.6 A.', alt: 'Two resistors side by side, 1 amp in total.' },
   { say: 'A 12 Ω branch adds 1 A. The source now gives 2 A.', alt: 'Three resistors side by side, 2 amps in total.' },
 ]} />
 
-This is how a robot is wired: the computer, each motor driver and each sensor sit in parallel on the supply. Every one you add asks the battery for more.
-
-<Run file="voltage-current/02_series_parallel.py" title="The same pair, two ways" />
-
-<Example k="3.1" title="Voltage lost in a lead" problem="A motor draws 1.5 A through a lead with 0.2 Ω of resistance in the two wires together. How much voltage is lost in the lead?" steps={[{ do: 'The lead is in series with the motor', why: 'So it carries the motor current.' }, { do: 'Use V = I × R on the lead alone', math: '1.5 × 0.2 = 0.3 V' }]} answer="0.3 V, so an 11.1 V battery leaves 10.8 V at the motor." />
+This is how a robot is wired: computer, motor drivers and sensors all sit in parallel. Each one you add asks the battery for more. Wire has a little resistance too, so some voltage is lost along the way: a lead with 0.2 Ω carrying 1.5 A loses 1.5 × 0.2 = 0.3 V. Short, thick supply wires lose less.
 
 Now the dangerous case. A **short circuit** is a path with almost no resistance between points that should be apart: a spanner across a battery, a stray strand of wire, two bare leads touching.
 
 <Term name="Short circuit">A very low-resistance path between points that should be kept apart, letting a large current flow.</Term>
 
-With R close to zero, V ÷ R becomes huge. A real battery has some resistance inside it, which, with the little resistance of the metal itself, is all that limits the current then.
+Divide a voltage by almost nothing and you get a huge current.
 
-<Run file="voltage-current/03_short.py" title="Three loads on a battery with 0.1 Ω inside" />
+<Figure n={4} src="voltage-current/short" alt="Bar chart to scale: the lamp draws 0.11 amps, the stalled motor 1.48 amps and the dropped spanner 101 amps." caption="Calculated from example values, not measurements of a battery." />
 
-<Figure n={7} src="voltage-current/short" alt="Bar chart to scale: the lamp draws 0.11 amps, the stalled motor 1.48 amps and the dropped spanner 101 amps." caption="The inside resistance and the loads are example values, not measurements of a battery." />
-
-About a hundred amps turns wire and metal into heaters. Insulation melts, things catch fire, skin burns, and a lithium battery can be damaged badly enough to burn. Low battery voltages make an electric shock much less likely than mains does, but they do **not** make a short circuit safe.
+About a hundred amps turns wire and metal into heaters. Insulation melts, things catch fire, skin burns, and a lithium battery can be damaged badly enough to burn. A low battery voltage makes an electric shock much less likely than mains does, but it does **not** make a short circuit safe.
 
 <Note label="Before you ever wire a battery:">
-These are common bench precautions that we have not checked against a source, so have a qualified person check how you plan to wire it. Do not work near its terminals with rings, a metal watch or loose tools. Keep the terminals covered, connect the battery last and disconnect it first. Fuses, which cut a large current automatically, have their own lesson before you build anything. Do not experiment with mains electricity at all.
+These are common bench precautions that we have not checked against a source, so have a qualified person check how you plan to wire it. Do not work near its terminals with rings, a metal watch or loose tools. Keep the terminals covered, connect the battery last and disconnect it first. Cover bare joints. Fuses, which cut a large current automatically, have their own lesson before you build anything. Do not experiment with mains electricity at all. If you give a hungry part its own pair of supply wires, take them from just after the fuse, never straight from the battery's terminals, and give any thinner wire a fuse sized for it.
 </Note>
 
-The same rules explain an ordinary nuisance. Wires that feed several parts in parallel carry the sum of their currents, and each shared length of wire has a little resistance in series with all of them. When the motors draw a large current, more voltage is lost in that shared wire, so less is left for the computer at the same moment. Short, thick supply leads help, and so does a separate pair of wires to the hungry parts. Take that pair from just after the battery's fuse, never straight from the battery's terminals, and give any thinner wire a fuse sized for it. This is design advice that we have not checked against a source; a qualified person should check your wiring.
+<Run file="voltage-current/02_series_parallel.py" title="The same pair, two ways" folded />
+
+<Run file="voltage-current/03_short.py" title="Three loads on a battery with 0.1 Ω inside" folded />
 
 <Turn id="voltage-current:t3" />
 
 </Part>
 
-<Meet interview="“What happens to the current if you put a second identical motor in parallel with the first?” Say each still sees the full voltage and draws its own current, so the supply gives twice as much, provided it can, and add that the voltage lost in any shared wire grows." job="Before connecting power, look for anything metal that could bridge the two terminals or two bare joints: a screwdriver, an off-cut of wire, the robot's own frame. Cover bare joints with insulation first.">
+<Meet interview="“What happens to the current if you put a second identical motor in parallel with the first?” Each still sees the full voltage and draws its own current, so the supply gives twice as much, provided it can." job="Before connecting power, look for anything metal that could bridge the two terminals: a screwdriver, an off-cut of wire, the robot's own frame." />
 
-Every later lesson on motors, sensors and computers uses these three quantities. When something in a robot resets, warms up or does nothing, the first questions are what voltage is there and how much current is flowing.
+<TryIt online={[
+  { href: '#lab-el-ohm', label: 'The lab above', what: 'find two different settings that both give 0.5 A, then use the Work it out box to get two answers right in a row.' },
+  { href: '/lessons/power-batteries', label: 'Power and batteries', what: 'the next step: what these numbers mean for how long a robot runs.' },
+]} need={['battery', 'meter']}>
 
-</Meet>
+<h3>Measure a real voltage</h3>
+
+This has not been tried on hardware for this course.
+
+1. Put four AA cells in the holder and switch it on. Keep the two bare lead ends apart.
+2. Set the meter to DC volts, with the black lead in the socket marked COM and the red lead in the socket marked V.
+3. Touch black to the holder's black lead and red to its red lead. Read the number.
+4. Switch off and tape the bare ends.
+
+Never use a current setting (A or mA) across a battery: the meter is then nearly a piece of wire, which is a short circuit.
+
+</TryIt>

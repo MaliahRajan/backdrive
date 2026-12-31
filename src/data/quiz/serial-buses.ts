@@ -7,7 +7,7 @@ export default {
   ],
   check: [
     { q: "Why must two boards on a UART share a ground?", right: "A voltage is measured between two points, so high and low need a common reference", wrong: ["Ground carries the clock signal", "Without it the baud rate doubles", "Ground is where the data bits are returned to be checked"], why: "The receiver can only judge the data wire against its own ground." },
-    { q: "Who pulls an I²C line high?", right: "A pull-up resistor, when every chip has let go", wrong: ["The controller's output", "The target that is sending", "The acknowledge bit"], why: "I²C outputs are open drain: they pull low or let go." },
+    { q: "Who pulls an I²C line high?", right: "A pull-up resistor, when every chip has let go", wrong: ["The controller's output", "The target that is sending", "The acknowledge bit"], why: "I²C chips only pull a line low or let go of it." },
     { q: "How does an SPI controller choose which chip it is talking to?", right: "By pulling that chip's select wire low", wrong: ["By sending the chip's address first", "By changing the clock speed", "By waiting for the chip to acknowledge"], why: "SPI has no addresses; each chip has its own select line." },
   ],
 } satisfies LessonQuiz;

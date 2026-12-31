@@ -1,3 +1,5 @@
+import { pwmLoad } from '../el-scene';
+import { scene } from '../scene';
 import { html, seg, slider } from '../dom';
 import { pwm, type Pwm } from '../logic/sig';
 import { met, tasks } from '../goals/sig-pwm';
@@ -11,9 +13,11 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="sgw-view"></div><p class="status" role="status" id="sgw-status"></p>`);
   const state = { duty: 50, hz: 100, ran: false, previous: null as Pwm | null };
   let last: Pwm | null = null;
+  const show = scene(el, $('#sgw-view'));
   const paint = () => {
     const out = $('#sgw-status');
     const { period, on, average, blinks } = pwm(state);
+    show(4, (t) => pwmLoad(state.duty, state.hz, blinks, state.ran, t));
     const X = (ms: number) => 40 + ms * 2.4, Y = (v: number) => 90 - v * 20;
     let d = `M40 ${Y(0)}`;
     for (let t = 0; t < 200 - 1e-9; t += period) if (state.duty > 0) d += `L${X(t).toFixed(1)} ${Y(0)}V${Y(3.3)}H${X(Math.min(t + on, 200)).toFixed(1)}V${Y(0)}`;

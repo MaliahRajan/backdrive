@@ -1,3 +1,5 @@
+import { uart } from '../el-scene';
+import { scene } from '../scene';
 import { html, onSeg, seg } from '../dom';
 import { BAUDS, frame, receive } from '../logic/buses';
 import { met, tasks } from '../goals/bus-uart';
@@ -13,8 +15,11 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="bu-view"></div>
     <p class="status" role="status" id="bu-status">Choose the two speeds, then send.</p>`);
   let byte = 65;
+  const show = scene(el, $('#bu-view'));
+  const idle = () => show(1, (t) => uart(null, [], t));
   const val = (id: string) => Number($<HTMLSelectElement>(`#${id}`).value);
   const clear = () => {
+    idle();
     $('#bu-view').innerHTML = '';
     const out = $('#bu-status');
     out.textContent = 'Choose the two speeds, then send.';
@@ -23,6 +28,7 @@ export default function mount(el: HTMLElement) {
   onSeg($('#bu-byte'), (v) => { byte = Number(v); clear(); });
   for (const id of ['bu-tx', 'bu-rx']) $(`#${id}`).addEventListener('change', clear);
   const pass = missions(el, 'bus-uart', tasks);
+  idle();
   $('#bu-send').addEventListener('click', () => {
     const tx = val('bu-tx'), rx = val('bu-rx');
     const got = receive(byte, tx, rx);
@@ -32,6 +38,7 @@ export default function mount(el: HTMLElement) {
     let d = `M10 ${Y(1)} L${X(0)} ${Y(1)}`;
     frame(byte).forEach((bit, i) => { d += ` L${X(i / tx)} ${Y(bit)} L${X((i + 1) / tx)} ${Y(bit)}`; });
     d += ` L${X(10 / tx)} ${Y(1)} L530 ${Y(1)}`;
+    show(10 / 3, (t) => uart(frame(byte), got.samples, t));
     $('#bu-view').innerHTML = `<svg viewBox="0 0 540 140" role="img" aria-label="The sender's wire, with a dot wherever the receiver reads it">
       <path class="accent" d="${d}"/>
       ${got.times.map((t, k) => `<line class="axis dash" x1="${X(t)}" x2="${X(t)}" y1="24" y2="96"/><circle class="fill-ink" cx="${X(t)}" cy="${Y(got.samples[k]!)}" r="4"/>

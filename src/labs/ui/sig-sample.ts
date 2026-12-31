@@ -1,3 +1,5 @@
+import { wobble } from '../el-scene';
+import { scene } from '../scene';
 import { html, slider } from '../dom';
 import { apparent, readings } from '../logic/sig';
 import { met, tasks } from '../goals/sig-sample';
@@ -9,9 +11,11 @@ export default function mount(el: HTMLElement) {
     <div class="row"><button class="btn small" type="button" id="sgs-go">Record one second</button></div>
     <div class="draw" id="sgs-view"></div><p class="status" role="status" id="sgs-status"></p>`);
   const state = { f: 3, rate: 40, ran: false };
+  const show = scene(el, $('#sgs-view'));
   const paint = () => {
     const out = $('#sgs-status');
     const seen = apparent(state.f, state.rate), points = readings(state.f, state.rate);
+    show(8, (t) => wobble(state.f, state.rate, state.ran, t));
     const X = (t: number) => 20 + t * 500, Y = (v: number) => 62 - v * 48;
     const path = (p: [number, number][]) => p.map(([t, v], i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
     const wave = readings(state.f, 600);

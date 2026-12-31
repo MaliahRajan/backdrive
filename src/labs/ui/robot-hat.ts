@@ -1,3 +1,5 @@
+import { hat } from '../el-scene';
+import { scene } from '../scene';
 import { html } from '../dom';
 
 const rows = [
@@ -18,7 +20,15 @@ export default function mount(el: HTMLElement) {
     <ul class="rows" id="hat-log" aria-live="polite"></ul>`);
   const v = (id: string) => $<HTMLSelectElement>(`#hat-${id}`).value;
   const pass = missions(el, 'robot-hat', tasks);
+  const show = scene(el, $('#hat-log'));
+  const picture = (on: boolean) => {
+    const [p, m, s, a] = [v('power'), v('imu'), v('servo'), v('i2s')];
+    show(3, (t) => hat(p, m, s, a, on, t));
+  };
+  for (const r of rows) $(`#hat-${r.id}`).addEventListener('change', () => picture(false));
+  picture(false);
   $('#hat-on').addEventListener('click', () => {
+    picture(true);
     const out: [boolean, string][] = [];
     const volts = v('power');
     met({ power: volts, imu: v('imu'), servo: v('servo'), i2s: v('i2s') }).forEach(pass);

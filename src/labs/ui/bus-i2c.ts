@@ -1,3 +1,5 @@
+import { i2cBus } from '../el-scene';
+import { scene } from '../scene';
 import { html, onSeg, seg, slider } from '../dom';
 import { i2c, RISE_LIMIT, SINK_MA, SUPPLY, type I2cBus } from '../logic/buses';
 import { met, tasks } from '../goals/bus-i2c';
@@ -14,7 +16,10 @@ export default function mount(el: HTMLElement) {
     <p class="status" role="status" id="bi-status">Set up the bus, then test it.</p>`);
   let board = 0, speed = 100000;
   const read = (): I2cBus => ({ board, speed, modules: Number($<HTMLInputElement>('#bi-mod').value), pf: Number($<HTMLInputElement>('#bi-pf').value) });
+  const show = scene(el, $('#bi-view'));
+  const idle = () => { const s = read(); show(1, (t) => i2cBus(s.board, s.modules, 'untested', t)); };
   const clear = () => {
+    idle();
     $('#bi-view').innerHTML = '';
     const out = $('#bi-status');
     out.textContent = 'Set up the bus, then test it.';
@@ -24,8 +29,10 @@ export default function mount(el: HTMLElement) {
   onSeg($('#bi-speed'), (v) => { speed = Number(v); clear(); });
   for (const id of ['bi-mod', 'bi-pf']) $<HTMLInputElement>(`#${id}`).addEventListener('input', (e) => { $(`#${id}-out`).textContent = (e.target as HTMLInputElement).value; clear(); });
   const pass = missions(el, 'bus-i2c', tasks);
+  idle();
   $('#bi-test').addEventListener('click', () => {
     const s = read(), r = i2c(s);
+    show(4, (t) => i2cBus(s.board, s.modules, r.none || r.slow || r.strong ? 'bad' : 'good', t));
     const span = 2000; // nanoseconds across the drawing
     const X = (ns: number) => 40 + (ns / span) * 480;
     const Y = (v: number) => 110 - (v / SUPPLY) * 90;

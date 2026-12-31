@@ -1,3 +1,5 @@
+import { divider } from '../el-scene';
+import { scene } from '../scene';
 import { html, seg, slider } from '../dom';
 import { adc, type Adc } from '../logic/sig';
 import { met, tasks } from '../goals/sig-adc';
@@ -13,10 +15,12 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="sga-view"></div><p class="status" role="status" id="sga-status"></p>`);
   const state = { battery: 11.1, top: 100, bottom: 10, bits: 10, ran: false, previous: null as Adc | null };
   let last: Adc | null = null;
+  const show = scene(el, $('#sga-view'));
   const paint = () => {
     const out = $('#sga-status');
     const { pin, reading, over, shown, step } = adc(state);
     const X = (v: number) => 20 + Math.min(v, 12) * 40;
+    show(3, (t) => divider(state.battery, state.top, state.bottom, pin, state.ran, over, t));
     $('#sga-view').innerHTML = state.ran ? `<svg viewBox="0 0 540 76" role="img" aria-label="${pin.toFixed(2)} volts on the pin, limit 3.3">
       <rect class="fill-accent" x="20" y="14" width="${(X(pin) - 20).toFixed(1)}" height="20"/><line class="axis" x1="20" x2="500" y1="34" y2="34"/>
       <line class="line dash" x1="${X(3.3)}" x2="${X(3.3)}" y1="6" y2="44"/><text class="dim" x="${X(3.3)}" y="60" text-anchor="middle">3.3 V limit</text>

@@ -1,3 +1,5 @@
+import { setOff } from '../el-scene';
+import { scene } from '../scene';
 import { html, seg, slider } from '../dom';
 import { RESET_BELOW, sag, type Sag } from '../logic/sig';
 import { met, tasks } from '../goals/sig-brownout';
@@ -11,10 +13,13 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="sgb-view"></div><p class="status" role="status" id="sgb-status"></p>`);
   const state = { emf: 8.4, ohms: 0.2, start: 1, dropout: 2, ran: false, previous: null as Sag | null };
   let last: Sag | null = null;
+  const show = scene(el, $('#sgb-view'));
   const paint = () => {
     const out = $('#sgb-status');
     const { battery, rail, reset } = sag(state);
     const X = (v: number) => 120 + v * 30;
+    const ran = state.ran;
+    show(2, (t) => setOff(ran && t > 0.5 ? battery : state.emf, reset, ran, t));
     $('#sgb-view').innerHTML = state.ran ? `<svg viewBox="0 0 540 96" role="img" aria-label="Battery ${battery.toFixed(2)} volts, computer supply ${rail.toFixed(2)} volts">
       <text class="dim" x="10" y="26">battery</text><rect class="soft" x="120" y="12" width="${(battery * 30).toFixed(1)}" height="18"/>
       <text class="dim" x="10" y="58">computer</text><rect class="fill-accent" x="120" y="44" width="${(rail * 30).toFixed(1)}" height="18"/>

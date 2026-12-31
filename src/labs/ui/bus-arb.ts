@@ -1,3 +1,5 @@
+import { nodes } from '../el-scene';
+import { scene } from '../scene';
 import { html } from '../dom';
 import { arbitrate, bits11 } from '../logic/canbus';
 import { met, tasks } from '../goals/bus-arb';
@@ -15,7 +17,10 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="ba-view"></div>
     <p class="status" role="status" id="ba-status">Choose identifiers, then start.</p>`);
   const read = () => NODES.map((_, i) => Number($<HTMLSelectElement>(`#ba-${i}`).value));
+  const show = scene(el, $('#ba-view'));
+  const idle = () => show(1, (t) => nodes(null, [], [], t));
   const clear = () => {
+    idle();
     $('#ba-view').innerHTML = '';
     const out = $('#ba-status');
     out.textContent = 'Choose identifiers, then start.';
@@ -23,9 +28,11 @@ export default function mount(el: HTMLElement) {
   };
   NODES.forEach((_, i) => $(`#ba-${i}`).addEventListener('change', clear));
   const pass = missions(el, 'bus-arb', tasks);
+  idle();
   $('#ba-go').addEventListener('click', () => {
     const ids = read();
     const { bus, lostAt } = arbitrate(ids);
+    show(11 / 3, (t) => nodes(ids.map(bits11), lostAt, bus, t));
     const row = (y: number, name: string, cells: string[]) =>
       `<text x="100" y="${y}" text-anchor="end">${name}</text>${cells.map((c, i) => `<text x="${124 + i * 38}" y="${y}" text-anchor="middle">${c}</text>`).join('')}`;
     $('#ba-view').innerHTML = `<svg viewBox="0 0 540 150" role="img" aria-label="The eleven identifier bits each node sends, and the level on the bus">

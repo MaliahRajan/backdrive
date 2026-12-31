@@ -1,3 +1,5 @@
+import { regulator } from '../el-scene';
+import { scene } from '../scene';
 import { html, seg, slider } from '../dom';
 import { regulate, type Kind } from '../logic/sig';
 import { met, tasks } from '../goals/sig-reg';
@@ -10,9 +12,12 @@ export default function mount(el: HTMLElement) {
     <div class="row"><button class="btn small" type="button" id="sgr-go">Power up</button></div>
     <div class="draw" id="sgr-view"></div><p class="status" role="status" id="sgr-status"></p>`);
   const state = { kind: 'linear' as Kind, vin: 11.1, load: 0.2, ran: false };
+  const show = scene(el, $('#sgr-view'));
   const paint = () => {
     const out = $('#sgr-status');
     const { vout, heat, amps, efficiency } = regulate(state);
+    const on = state.ran;
+    show(3, (t) => regulator(heat, vout >= 4.75, on, t));
     const bar = (y: number, label: string, watts: number, cls: string) =>
       `<text class="dim" x="10" y="${y + 14}">${label}</text><rect class="${cls}" x="150" y="${y}" width="${(Math.min(watts, 16) * 20).toFixed(1)}" height="18"/><text x="${(156 + Math.min(watts, 16) * 20).toFixed(1)}" y="${y + 14}">${watts.toFixed(2)} W</text>`;
     $('#sgr-view').innerHTML = state.ran ? `<svg viewBox="0 0 540 70" role="img" aria-label="${(vout * state.load).toFixed(2)} watts delivered and ${heat.toFixed(2)} watts of heat">

@@ -3,11 +3,11 @@ full: true
 title: "GPIO"
 em: "and PWM"
 summary: "A pin is on or off, and switching it fast makes something in between. Use pins without damaging them."
-minutes: 35
+minutes: 10
 parts:
   - { title: "A pin as an output", goal: "Switch something with a pin and keep the current within its limit." }
   - { title: "A pin as an input", goal: "Read a switch reliably, using a pull-up resistor." }
-  - { title: "Switching fast", goal: "Set the average voltage with PWM and drive larger loads safely." }
+  - { title: "Switching fast", goal: "Set the average voltage with PWM and drive a motor safely." }
 remember:
   - "A pin gives or reads only two levels, high and low."
   - "A pin supplies a small current. It signals to motors, it does not power them."
@@ -33,52 +33,43 @@ links:
   - { title: "Arduino: pinMode reference", url: "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/", note: "Setting a pin as input or output, and the built-in pull-up." }
   - { title: "Arduino: digitalRead reference", url: "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/", note: "Reading a button and copying it to an LED." }
   - { title: "University Physics: Ohm's law", url: "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law", note: "The law used to choose a resistor, and why a diode does not follow it." }
+style: 2
 ---
 
-The last lesson chose the computers. Now they need to touch the world: light a lamp, notice a button, tell a motor how hard to work. All of that happens through pins, and a pin knows only two voltages. So how can it make a motor turn at half speed?
+A light switch has two positions. There is no half. Yet flick it on and off quickly enough, if you could, and the room would seem dimly lit. A robot's computer dims lamps and slows motors with exactly that trick.
 
-Nothing here was wired or tried by the author. Voltages and limits quoted for a board come from its maker's documentation; the rest are example values. Start with the trick itself.
+It works through pins, the small metal connections on a computer board.
 
 <Lab id="sig-pwm" title="Try it first: in between on and off" note="An ideal pin switching between 0 and 3.3 V. The blinking threshold of 50 Hz is a rough assumption; eyes differ." />
 
-The pin was never at 1.65 V. It was at 3.3 V half the time and at 0 V the other half. Before explaining why that works, we need to know what a pin can do.
+Half the time on gave an average of 1.65 V, though the pin was never at 1.65 V. First, what can one pin do?
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **GPIO pin**, short for general-purpose input and output, is a connection that your program controls. As an **output** it has two states. **High** means the pin is connected to the supply voltage of the chip, **low** means it is connected to ground.
+A **GPIO pin**, short for general-purpose input and output, is a connection your program controls. As an output it is either **high** (at the chip's supply voltage) or **low** (at ground).
 
 <Term name="GPIO pin">A general-purpose input or output: a pin that a program can set high or low, or read.</Term>
 
-What voltage is "high"? It depends on the board. Raspberry Pi's documentation says its GPIO pins work at 3.3 V and are not tolerant of 5 V: applying 5 V to one can permanently damage the main chip. Some other boards work at 5 V. Check before you connect two boards together.
+On a Raspberry Pi, high is 3.3 V, and putting 5 V on a pin can permanently damage it. Other boards use 5 V. Check before joining two boards.
 
-An **LED**, a light-emitting diode, is the usual first thing to switch. As a diode it lets current through one way only, and it does not obey Ohm's law: once it lights, the voltage across it stays nearly the same while the current can rise steeply. So a resistor goes in series to set the current.
+An **LED** (light-emitting diode) lets current through one way only. Once lit, its current can rise steeply, so a resistor goes in the path to set it.
 
-<Walk n={1} src="gpio-pwm/pin" caption="A pin switching an LED. The 2 V across the lit LED is an example; it depends on the LED." steps={[
-  { say: 'Low. Both ends of the circuit are at 0 V, so no current flows.', alt: 'A pin, resistor, LED and ground in a loop, with the pin low and the LED unlit.' },
+<Walk n={1} src="gpio-pwm/pin" caption="A pin switching an LED. The 2 V across the lit LED is an example." steps={[
+  { say: 'Low. Both ends are at 0 V, so no current flows.', alt: 'A pin, resistor, LED and ground in a loop, with the pin low and the LED unlit.' },
   { say: 'High. The pin pushes current through the resistor and LED.', alt: 'The pin is high and the LED is shaded.' },
-  { say: 'The LED takes about 2 V, leaving 1.3 V for the resistor. Ohm’s law on the resistor gives the current.', alt: 'The same circuit, lit.' },
+  { say: 'The LED takes about 2 V, leaving 1.3 V for the resistor. Ohm’s law on that gives the current.', alt: 'The same circuit, lit.' },
   { say: 'Low again, and it goes out.', alt: 'The LED is unlit.' },
 ]} />
 
-A pin can supply only a little current. Raspberry Pi gives a limit of 16 mA from one pin, and 50 mA from all its pins together. These limits belong to that maker's computers; other chips have their own, so read the data sheet.
+For about 4 mA you need 1.3 ÷ 0.004 = 325 Ω, so buy 330 Ω.
 
-<Predict q="Eight LEDs are each on their own pin, drawing 10 mA each. No single pin is over 16 mA. Is this within a Raspberry Pi's limits?">
-
-**No.** 8 × 10 = 80 mA, which is over the 50 mA total.
-
-</Predict>
+A pin gives only a little current. Raspberry Pi's limits are 16 mA from one pin and 50 mA from all pins together. Eight LEDs at 10 mA each would break the total, though no single pin does.
 
 <Lab id="sig-pin" title="Connect something to a pin" note="A crude model: 3.3 V behind an assumed 25 Ω inside the pin, an LED that drops 2 V, and a motor of 3 Ω that needs 100 mA to turn. Do not try the faults on real hardware, and never connect a motor to a real pin, with or without a resistor." />
 
-<Run file="gpio-pwm/01_led.py" title="Choosing the LED resistor" />
+The 25 Ω inside the pin is a guess. For real parts, leave it out: at least (3.3 − LED voltage) ÷ 0.016 Ω, about 81 Ω here, and in practice several hundred.
 
-<Figure n={2} src="gpio-pwm/led-current" alt="Current against resistance. It falls steeply from about 52 milliamps with no resistor to about 2 at 600 ohms, crossing the 16 milliamp limit near 60 ohms." caption="The lab’s model of the pin, which passes the limit below about 60 Ω. The 25 Ω inside it is a guess. Do not count on it: choose at least (3.3 − LED voltage) ÷ 0.016 Ω, about 81 Ω for this example LED, and in practice several hundred." />
-
-<Example k="1.1" title="A safe resistor" problem="A 3.3 V pin drives an LED that drops 2 V. You want about 4 mA. What resistor?" steps={[{ do: 'Voltage left for the resistor', math: '3.3 − 2 = 1.3 V' }, { do: 'Ohm’s law', math: '1.3 ÷ 0.004 = 325 Ω' }, { do: 'Take a value you can buy, a little higher', math: '330 Ω gives 3.9 mA', why: 'Rounding up gives slightly less current, the safe direction.' }]} answer="330 Ω. Without any resistor the current is limited only by the chip and LED, and can harm both." />
-
-The program leaves out the resistance inside the pin, so its currents are a little higher than a real circuit's would be. For choosing a resistor, leaving it out errs on the safe side. The lab and the graph include a guessed value, so they allow smaller resistors than you should use. The 2 V is only an example too.
-
-When something on an output does not work, check in this order, with the power off where you touch wires. Is the pin you wired the pin your program names? Boards often number the positions on the connector differently from the signals on the chip, so read the maker's diagram. Is the LED the right way round, given that a diode passes current one way only? Does the loop back to ground exist? Then measure with a meter. Set the meter to DC volts, with the black lead in the socket marked COM and the red lead in the socket marked V. Never use a current setting (A or mA) for this: a meter set for current is nearly a piece of wire and can short what you touch. Put the black probe on ground, then touch the red probe to the one pin you mean. Pins sit close together, so do not let a probe touch two at once: it could join a 5 V pin to a GPIO pin. If in doubt, ask someone who has used a meter. With the power on, the meter should show close to the high voltage when the program writes high, and close to zero when it writes low. If it does, the program is fine and the fault is further along the circuit.
+<Run file="gpio-pwm/01_led.py" title="Choosing the LED resistor" folded />
 
 <Turn id="gpio-pwm:t1" />
 
@@ -86,38 +77,32 @@ When something on an output does not work, check in this order, with the power o
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A pin set as an **input** does the opposite job. It drives nothing. The program asks what it sees and gets back high or low. A button, a bumper switch on the front of a robot and the output of many sensors arrive this way.
+As an **input**, a pin drives nothing. The program just asks: high or low?
 
-The obvious wiring is a switch from the pin to ground: press it and the pin reads low. Before wiring any switch, guard against one mistake. If a program sets this pin as an **output** and drives it high, pressing the switch joins the pin straight to ground, with nothing to limit the current. So set the pin as an input before you wire the switch, and put a resistor of about 1 kΩ in the wire between the switch and the pin. It limits the current if a program makes the pin an output by mistake. (This is common practice that we have not checked against a source.) But what does it read when the switch is open? The pin is then connected to nothing at all. It takes almost no current, so the faintest stray charge or a nearby wire can set its voltage. This is a **floating input**, and it may read high, low or flicker.
+Wire a button from the pin to ground. When it is open, the pin is connected to nothing, and stray charge can set it either way. That is a **floating input**.
 
 <Term name="Floating input">An input connected to nothing that sets its voltage, so that it may read high or low by chance.</Term>
 
-The cure is a resistor from the pin to the supply. On a 3.3 V board that means the **3.3 V** pin, never the 5 V pin, which can destroy the input. With the switch open, no current flows through it, so no voltage is dropped across it and the pin sits at the supply voltage: high. With the switch closed, the pin is connected to ground through the 1 kΩ: low. The two resistors then share the 3.3 V, and the pin sits at about 3.3 × 1 ÷ 11 = 0.3 V, which still reads low. The resistor, often around 10 kΩ, lets only a small current through meanwhile.
+The cure is a resistor from the pin to the supply, often about 10 kΩ. On a 3.3 V board use the **3.3 V** pin, never 5 V, which can destroy the input.
 
 <Term name="Pull-up resistor">A resistor from a pin to the positive supply that holds the pin high until something pulls it low.</Term>
 
-<Walk n={3} src="gpio-pwm/pull" caption="A button with a pull-up resistor. The protective 1 kΩ in the wire to the pin is not drawn." steps={[
+<Walk n={2} src="gpio-pwm/pull" caption="A button with a pull-up resistor. The protective 1 kΩ in the wire to the pin is not drawn." steps={[
   { say: 'Without the resistor, an open switch leaves the pin floating.', alt: 'A switch and input pin with nothing connected above; the pin reading is unknown.' },
   { say: 'With the pull-up, the open pin reads high.', alt: 'A resistor to 3.3 volts is added and the pin reads high.' },
   { say: 'Pressed, the pin reads low.', alt: 'The switch is closed and the pin reads low.' },
   { say: 'Released, it returns to high.', alt: 'The switch is open again and the pin reads high.' },
 ]} />
 
-A **pull-down** resistor does the same towards ground. The switch then goes to 3.3 V, never 5 V, and needs the same 1 kΩ and the same care: an output driving low would otherwise be joined straight to 3.3 V. Many chips have these resistors built in, switched on by the program. In Arduino's language that is the `INPUT_PULLUP` mode; Raspberry Pi's documentation says its pull-ups and pull-downs can be set in software for most pins.
+So with a pull-up, **low means pressed**. Many chips have the resistor built in: in Arduino's language it is `INPUT_PULLUP`. A **pull-down** does the same towards ground, with the switch going to 3.3 V.
 
-<Predict q="With a pull-up, the program reads the pin. It gets low. Is the button pressed or released?">
+<Note label="Protect the pin:">
+If a program makes this pin an output by mistake, a press could short it straight to ground or to the supply. Set it as an input before wiring the switch, and put about 1 kΩ in the wire between switch and pin. This is common practice that we have not checked against a source.
+</Note>
 
-**Pressed.** With a pull-up the sense is upside down: low means pressed. Programs often hide this by naming a variable `pressed` and setting it to the opposite of the reading.
+A button's contacts often bounce, so a fast program counts several presses. Accept a change only once the reading has held for about 20 ms. This is **debouncing**.
 
-</Predict>
-
-A switch brings one more surprise. Its metal contacts often bounce as they close, making and breaking several times in a few thousandths of a second. A fast program counts several presses. The usual cure is to accept a change only after the reading has stayed the same for a short time, such as 20 ms. This is called **debouncing**.
-
-<Example k="2.1" title="Current through a pull-up" problem="A 10 kΩ pull-up to 3.3 V, and the button is held down. What current flows, and is it a problem for a battery?" steps={[{ do: 'The resistor now has the whole 3.3 V across it', why: 'The switch holds the pin at 0 V.' }, { do: 'Ohm’s law', math: '3.3 ÷ 10000 = 0.00033 A' }]} answer="0.33 mA, which is small. A 100 Ω pull-up would pass 33 mA, more than a sensible pin circuit should waste." />
-
-Pins are also how sensors report events. A distance sensor may answer with a pulse whose length stands for the distance, and a wheel sensor sends a stream of pulses to count. In each case the program only ever sees high and low, and the information is in **when** the changes happen. A program that looks at the pin now and then can miss a short pulse entirely, so chips offer timer hardware and signals that catch a change the moment it happens.
-
-An input has a voltage limit as well. Feeding the 11.1 V battery, or even a 5 V sensor signal, into a 3.3 V pin can destroy it. A sensor with a 5 V output needs its voltage reduced, or a small level-changing board, before it reaches such a pin. And two boards that exchange signals must share a ground, or "high" on one means nothing to the other.
+An input has a voltage limit too: a battery, or even a 5 V sensor signal, on a 3.3 V pin can destroy it. Reduce it first, and join the two boards' grounds.
 
 <Turn id="gpio-pwm:t2" />
 
@@ -125,61 +110,50 @@ An input has a voltage limit as well. Feeding the 11.1 V battery, or even a 5 V 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Now the trick from the start. Switch an output high and low again and again, at a steady rate. The time for one high and one low is the **period**. The number of periods each second is the **frequency**, in hertz (Hz). The share of each period spent high is the **duty cycle**.
+Switch an output on and off steadily. The number of on-off rounds each second is the **frequency**, in hertz (Hz). The share of each round spent on is the **duty cycle**.
 
 <Term name="Duty cycle">The share of each period during which a switched signal is on.</Term>
 
-Doing this to control how much gets through is **pulse-width modulation**, or PWM, because you change the width of the pulses.
+Controlling things this way is **pulse-width modulation**, or PWM.
 
 <Term name="PWM">Pulse-width modulation: switching fully on and off quickly, and setting the share of time spent on.</Term>
 
-<Walk n={4} src="gpio-pwm/duty" caption="Four duty cycles at one frequency. The dashed line is the average voltage." steps={[
+<Walk n={3} src="gpio-pwm/duty" caption="Four duty cycles at one frequency. The dashed line is the average voltage." steps={[
   { say: '10%: short pulses and a low average.', alt: 'Narrow pulses with a dashed average near zero.' },
   { say: '25%: a quarter of the time high.', alt: 'Wider pulses and a higher average.' },
   { say: '50%: equal time high and low.', alt: 'A square wave with the average half way.' },
   { say: '90%: nearly always high.', alt: 'Long pulses with short gaps.' },
 ]} />
 
-average voltage = duty cycle × high voltage
+The average voltage is the duty cycle times the high voltage: 25% of 3.3 V is 0.825 V. Eyes and motors are too slow to follow fast pulses, so they respond to the average. Switch too slowly and the lamp blinks and the motor judders.
 
-With 3.3 V and a duty of 25%, the average is 0.25 × 3.3 = 0.825 V.
+Each pulse is still the full 3.3 V. PWM does not make a safe low voltage.
 
-<Figure n={5} src="gpio-pwm/average" alt="A straight line of average voltage against duty cycle, from 0 volts at 0 percent to 3.3 volts at 100 percent, with dots at 25, 50 and 75 percent." caption="The average rises in a straight line with the duty cycle." />
+In Arduino's language, `analogWrite(pin, value)` sets the duty with 0 (off) to 255 (always on).
 
-Why should an average matter, when the voltage itself is never in between? Because many things are too slow to follow. An eye blends a lamp that flashes fast enough into a steady, dimmer light. A motor's moving parts and its coil of wire respond too slowly to jump with every pulse, and behave roughly as if given the average. Slow down the switching and the trick fails: the lamp blinks and the motor judders.
+<Figure n={4} src="gpio-pwm/driver" alt="A pin sends a PWM signal to a motor driver, which is fed by the battery and sends large current to the motor." caption="The pin gives the order; the battery supplies the muscle. The shared ground wire is not drawn." />
 
-<Predict q="A dimmed LED is flickering. You double the duty cycle and leave the frequency. Does the flicker go away?">
+To move a motor, the pin only signals a **motor driver**, which switches the battery's current. A motor straight on a pin asks for far too much. A motor can also send voltage spikes back when switched off, which driver boards are designed to handle. Use a driver, and lift the wheels off the table for first tests (advice on spikes and testing not checked against a source).
 
-It gets brighter, but it **blinks just as often**. The frequency decides whether you see separate flashes. Raise the frequency to cure it.
-
-</Predict>
-
-Note that each pulse is still the full 3.3 V. PWM does not make a safe low voltage: a part that 3.3 V would damage is still hit by 3.3 V, and the peak current through an LED is the same as with the pin simply high.
-
-Which frequency should you pick? High enough that nothing flickers, judders or whines in an annoying way, and no higher than the part being switched can follow. Each time a switch changes over it wastes a little energy, so very high frequencies warm the driver. Motor driver data sheets state the range they accept; start inside it.
-
-The chip has timer hardware that makes the pulses without your program's help, which keeps them regular even while it is busy. In Arduino's language `analogWrite(pin, value)` sets the duty with a value from 0, always off, to 255, always on. Despite the name, the pin still only switches.
-
-<Run file="gpio-pwm/02_pwm.py" title="Duty, time and average" />
-
-<Example k="3.1" title="From a wanted voltage to a number" problem="On a 3.3 V board, what value gives analogWrite an average of 1.0 V?" steps={[{ do: 'Find the duty cycle', math: '1.0 ÷ 3.3 = 0.303' }, { do: 'Scale to 0 to 255', math: '0.303 × 255 = 77.3' }, { do: 'Round to a whole number', math: '77', why: 'The pin can only take whole steps.' }]} answer="77, which is an average of about 0.996 V." />
-
-To move a motor, the pin does not power it. It signals to a **motor driver**, which switches the battery's current in step with the pin. A motor connected straight to a pin would ask for far more than the pin can give, and Raspberry Pi's documentation says never to do it.
-
-<Figure n={6} src="gpio-pwm/driver" alt="A pin sends a PWM signal to a motor driver, which is fed by the battery and sends large current to the motor." caption="The pin gives the order; the battery supplies the muscle. The shared ground wire is not drawn." />
-
-A motor can also send voltage spikes back when it is switched off. Motor driver boards are designed to deal with that; a bare switch and a motor on a pin are not. Use a driver, and lift the wheels off the table for first tests. This paragraph's advice on spikes and testing is not checked against a source.
-
-Now try pins from a program. One of the button programs is faulty: find it, then use the knob to set the duty cycle.
+Now try pins from a program. One of the button programs is faulty: find it.
 
 <Lab id="uno-pins" title="Virtual Uno: a button, a knob and two LEDs" note="Real compiled firmware on an imitation of the Uno’s chip, using uno.h, our short stand-in for Arduino’s library. Never tried on a real board. An Uno’s pins work at 5 V, so do not copy its wiring to a 3.3 V board." />
+
+<Run file="gpio-pwm/02_pwm.py" title="Duty, time and average" folded />
 
 <Turn id="gpio-pwm:t3" />
 
 </Part>
 
-<Meet interview="“How do you set a motor to half speed from a microcontroller?” Say that a timer makes a PWM signal with 50% duty, a driver switches the motor supply with it, and that half duty gives roughly half the average voltage but not exactly half the speed, because load matters." job="Before plugging a sensor into a pin, find three numbers in its data sheet and the board's: the sensor's output voltage, the pin's voltage limit and the current involved. Do it with the power off.">
+<Meet interview="“How do you set a motor to half speed from a microcontroller?” A timer makes a PWM signal at 50% duty and a driver switches the motor supply with it. Half duty gives about half the average voltage, but not exactly half the speed, because load matters." job="Before plugging a sensor into a pin, find its output voltage, the pin's voltage limit and the current involved. Do it with the power off." />
 
-Pins are where programs meet electricity. The next lesson reads voltages that are neither high nor low.
+<TryIt online={[
+  { href: '#lab-uno-pins', label: 'The virtual Arduino above', what: 'run the program with no pull-up and watch it flicker, then run the fixed one, and set pin 9 to be on a quarter of the time.' },
+  { href: '#lab-sig-pin', label: 'The pin lab', what: 'find the smallest resistor that keeps an LED within the limit.' },
+]} need={['uno', 'jumpers', 'meter']}>
 
-</Meet>
+<h3>See a pull-up with a meter</h3>
+
+Use a program that sets pin 2 to `INPUT_PULLUP`, power the board by USB and set the meter to DC volts (black lead in COM, red in V). Measure from GND to pin 2: it should be near the high voltage. Then join pin 2 to GND through a resistor of about 1 kΩ (buy one separately) and it reads near zero. Never use a current setting, and never touch two pins with one probe. This has not been tried on hardware for this course.
+
+</TryIt>

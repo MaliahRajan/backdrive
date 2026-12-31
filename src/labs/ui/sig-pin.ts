@@ -1,3 +1,5 @@
+import { pinLoad } from '../el-scene';
+import { scene } from '../scene';
 import { html, seg, slider } from '../dom';
 import { PIN_LIMIT, pinCurrent, type Pin } from '../logic/sig';
 import { met, tasks } from '../goals/sig-pin';
@@ -10,9 +12,11 @@ export default function mount(el: HTMLElement) {
     <div class="row"><button class="btn small" type="button" id="sgp-go">Switch the pin on</button></div>
     <div class="draw" id="sgp-view"></div><p class="status" role="status" id="sgp-status"></p>`);
   const state: Pin & { ran: boolean } = { load: 'led', ohms: 100, ran: false };
+  const show = scene(el, $('#sgp-view'));
   const paint = () => {
     const out = $('#sgp-status');
     const { amps, over, works } = pinCurrent(state);
+    show(3, (t) => pinLoad(state.load, state.ohms, amps, over, works, state.ran, t));
     const X = (a: number) => 20 + Math.min(a, 0.06) * 8000;
     $('#sgp-view').innerHTML = state.ran ? `<svg viewBox="0 0 540 76" role="img" aria-label="The pin gives ${(amps * 1000).toFixed(1)} milliamps against a limit of 16">
       <rect class="fill-accent" x="20" y="14" width="${(X(amps) - 20).toFixed(1)}" height="20"/><line class="axis" x1="20" x2="500" y1="34" y2="34"/>

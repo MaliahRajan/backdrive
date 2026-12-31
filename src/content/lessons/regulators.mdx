@@ -1,18 +1,18 @@
 ---
 full: true
 title: "Steady power from"
-summary: "Turn a battery's changing voltage into the steady one a part expects, and see why a robot resets when its motors start."
-minutes: 35
+summary: "Turn a battery's changing voltage into the steady one a part expects, and see why a robot restarts when its motors start."
+minutes: 10
 em: "regulators"
 parts:
   - { title: "Burning off the difference", goal: "Work out the heat and the efficiency of a linear regulator." }
-  - { title: "Switching instead", goal: "Say how a switching regulator wastes less, and what that does to run time." }
-  - { title: "Dropout and brownout", goal: "Explain why a computer resets when motors start, and reduce the risk." }
+  - { title: "Switching instead", goal: "Say how a switching regulator wastes less." }
+  - { title: "When the supply dips", goal: "Explain why a computer resets when motors start, and reduce the risk." }
 remember:
   - "A regulator turns a changing input voltage into a steady one."
   - "A linear regulator turns the whole voltage difference, times the current, into heat."
   - "A switching regulator wastes much less, at the cost of more parts and some electrical noise."
-  - "A regulator needs spare input voltage. When a battery sags too far, the output falls and computers reset."
+  - "A regulator needs spare input voltage. When a battery sags too far, computers reset."
 recap:
   - { head: "Linear", points: ["Heat = (input - output) × current", "Efficiency = output ÷ input voltage", "Simple and quiet"] }
   - { head: "Switching", points: ["Switches on and off quickly", "A coil and a capacitor smooth the result", "Much less heat"] }
@@ -32,60 +32,45 @@ links:
   - { title: "University Physics: electrical energy and power", url: "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power", note: "Power as voltage times current, which every heat figure here rests on." }
   - { title: "University Physics: electromotive force", url: "https://openstax.org/books/university-physics-volume-2/pages/10-1-electromotive-force", note: "Why a battery's voltage falls as more current is drawn from it." }
   - { title: "University Physics: resistors in series and parallel", url: "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel", note: "Parts in series carry one current and share the voltage, as a linear regulator and its load do." }
+style: 2
 ---
 
-Your robot's battery is labelled 11.1 V. When fully charged it is nearer 12.6 V, and it falls as you use it. The computer wants 5 V, and it wants 5 V all the time: too much can destroy it, and too little makes it restart. Something between the two has to take a moving voltage and give back a steady one. That part is a **regulator**.
+Turn the key in an old car at night and the cabin light dims for a moment. The starter motor is taking so much that everything else goes short. A small robot does the same thing, and when its computer goes short it restarts.
 
-Nothing in this lesson has been built or tried by the author. The battery, the currents and the regulators are examples. Start by powering two kinds of regulator in your browser.
+The part that guards the computer is a **regulator**: it takes a voltage that wanders, such as a battery's, and gives back a steady one. Our example pack is labelled 11.1 V, is nearer 12.6 V when full and falls as you use it. The computer wants 5 V all the time. Too much can destroy it, and too little makes it restart.
 
 <Lab id="sig-reg" title="Try it first: make 5 V" note="Two example parts: a linear regulator that needs 2 V spare, and a switching one that is 85% efficient and needs 0.5 V spare. Real parts differ, so read their data sheets." />
 
-Both kinds gave you 5 V from a healthy battery. One of them also produced a surprising amount of heat. This lesson explains where it comes from.
+Both kinds can make 5 V. One of them makes a lot of heat doing it.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-The simplest way to get 5 V from 11.1 V is to put something in the way that takes up the difference. It sits in series with the computer, and it adjusts itself all the time so that exactly 5 V is left for the output. If the battery falls, it takes up less. If the computer suddenly draws more, it lets more through. A part that does this is a **linear regulator**.
+The simplest way to get 5 V from 11.1 V is to put something in the way that soaks up the difference, adjusting itself all the time. That is a **linear regulator**.
 
 <Term name="Linear regulator">A regulator that holds its output steady by dropping the extra voltage across itself as heat.</Term>
 
-Remember the rule for parts in series: the same current goes through all of them, and their voltages add up. So the current that reaches the computer also passes through the regulator, and also leaves the battery. (The regulator takes a little extra current to run itself, which we leave out.) Step through the sum for 1 A.
+It sits in a chain with the computer, so the same current goes through both.
 
 <Walk n={1} src="regulators/linear" caption="One amp through a linear regulator. The powers are calculated, not measured." steps={[
   { say: 'The battery gives 1 A at 11.1 V, which is 11.10 W.', alt: 'A chain of battery, linear regulator and computer with the battery lit.' },
   { say: 'The regulator holds back 6.1 V, the difference between 11.1 and 5.', alt: 'The regulator box is lit.' },
   { say: 'The computer gets the same 1 A at 5 V, which is 5 W.', alt: 'The computer box is lit.' },
-  { say: 'The 6.10 W in between has nowhere to go except into the regulator as heat.', alt: 'The regulator box is lit again.' },
+  { say: 'The other 6.10 W has nowhere to go except into the regulator, as heat.', alt: 'The regulator box is lit again.' },
 ]} />
 
-The heat follows from power = voltage × current, using only the voltage across the regulator:
+In words: heat is the voltage held back, times the current.
 
 heat = (input voltage − output voltage) × current
 
-and the share of the battery's power that does useful work is
-
-efficiency = output voltage ÷ input voltage
+The share of the battery's power that does useful work is the **efficiency**. Here it is simply output voltage ÷ input voltage, about 45%.
 
 <Term name="Efficiency">Output power divided by input power, a number between 0 and 1, written eta.</Term>
 
-<Predict q="The computer draws 2 A through a linear regulator from 11.1 V. Is the heat in the regulator more or less than the 10 W the computer uses?">
+Small parts cannot shed much heat. With 6.1 W and no metal fins (a **heatsink**) to carry it away, an example small part would be hopelessly over temperature: it would shut itself down, if it has that protection, or be damaged. A hot regulator can burn you, so do not test it with a finger (general bench practice, not checked against a source).
 
-**More.** (11.1 − 5) × 2 = 12.2 W of heat, against 10 W delivered. The regulator wastes more than the computer uses.
+A linear regulator is still handy when the current is tiny. A sensor taking 20 mA at 3.3 V from 5 V wastes only 0.034 W.
 
-</Predict>
-
-<Run file="regulators/01_heat.py" title="Heat from the two kinds" />
-
-Look at the linear efficiency column. It does not change with the current: 45% at 0.1 A and 45% at 2 A, because it depends only on the two voltages. The heat does grow with the current, and that is what decides whether the part survives.
-
-<Figure n={2} src="regulators/heat" alt="Two bars drawn to scale. Linear: 5 watts used and 6.10 watts of heat. Switching: 5 watts used and 0.88 watts of heat." caption="The same 5 W delivered, with 1 A out. The blue blocks are what the computer gets." />
-
-How hot is 6 W? A small part can only pass heat to the air slowly. Data sheets give a figure for this called **thermal resistance**, in degrees Celsius per watt (°C/W): how far above the surrounding air the part settles for each watt of heat. It depends a great deal on the package, the circuit board and any metal **heatsink** bolted on to carry heat away.
-
-<Example k="1.1" title="How hot would it get?" problem="A linear regulator gives off 6.1 W. Take an example thermal resistance of 50 °C/W for a small part with no heatsink, in a room at 25 °C. What temperature does the sum predict?" steps={[{ do: 'Find the rise above the room', math: '6.1 × 50 = 305 °C' }, { do: 'Add the room temperature', math: '25 + 305 = 330 °C' }, { do: 'Read the answer sensibly', why: 'No small electronic part works anywhere near this. A real one would shut itself down, if it has that protection, or be damaged.' }]} answer="About 330 °C on paper, which means this part cannot do this job without a large heatsink, and is the wrong choice." />
-
-A regulator that is too hot to touch can burn you, and so can the metal near it. Do not test with a finger; this caution is general bench practice that we have not checked against a source.
-
-So why does anyone use a linear regulator? It is simple, it needs very few other parts, and its output is smooth. When the current is tiny, or the input is only a little above the output, the wasted power is small. A sensor taking 20 mA from 5 V through a linear regulator to 3.3 V wastes only (5 − 3.3) × 0.02 = 0.034 W.
+<Run file="regulators/01_heat.py" title="Heat from the two kinds" folded />
 
 <Turn id="regulators:t1" />
 
@@ -93,43 +78,28 @@ So why does anyone use a linear regulator? It is simple, it needs very few other
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A linear regulator wastes power because it holds the extra voltage back while current flows through it. There is another way. A switch that is fully **on** has almost no voltage across it, and a switch that is fully **off** has no current through it. Either way, voltage times current in the switch is close to zero.
-
-A **switching regulator** uses this. It connects the battery and disconnects it again, many thousands of times a second. The share of time it spends connected sets the output. That alone would give the computer a supply that jumps between full battery voltage and nothing, so two more parts smooth it:
-
-- A **coil** (also called an inductor) is wire wound round a core. It resists sudden changes of current: while the switch is on, current through it builds up gradually, and when the switch goes off it keeps current flowing for a while.
-- A **capacitor** is a part that stores a little charge and can give it back very quickly. It fills in the small gaps.
+A switch that is fully on has almost no voltage across it. A switch that is fully off has no current through it. Either way it makes hardly any heat. A **switching regulator** uses this: it connects and disconnects the battery many thousands of times a second.
 
 <Term name="Switching regulator">A regulator that switches the input on and off quickly and smooths the result into a steady voltage.</Term>
 
-<Walk n={3} src="regulators/switch" caption="One cycle of a switching regulator that lowers a voltage, often called a buck converter. The diode or second switch that completes the path when the main switch is off is left out." steps={[
+Chopped-up power would be no good to a computer, so two parts smooth it. A **coil**, wire wound round a core, resists sudden changes of current. A **capacitor** stores a little charge and gives it back quickly.
+
+<Walk n={2} src="regulators/switch" caption="One cycle of a switching regulator that lowers a voltage, often called a buck converter. The path that completes the circuit when the switch is off is left out." steps={[
   { say: 'The switch is on. The battery feeds the coil and current rises.', alt: 'A chain of battery, switch, coil, capacitor and computer with the switch lit.' },
   { say: 'The switch is off. The coil keeps the current going.', alt: 'The coil box is lit.' },
   { say: 'The capacitor evens out what is left of the ripple.', alt: 'The capacitor box is lit.' },
   { say: 'A control chip watches the output and adjusts the on time to hold 5 V.', alt: 'The computer box is lit.' },
 ]} />
 
-A switching regulator that lowers the voltage is called a **buck** converter, and one that raises it is a **boost** converter. A linear regulator can only lower it.
+Some power is still lost. We take 85% as a round example; the data sheet has the real figure. The difference in heat is large.
 
-The switching is not free. Some power is lost in the switch, the coil and the control chip, so the efficiency is below 100%. It also depends on the load and the voltages, so use the graph in the data sheet. This course takes 85% as a round example, as the lesson on power and batteries did.
+<Figure n={3} src="regulators/heat" alt="Two bars drawn to scale. Linear: 5 watts used and 6.10 watts of heat. Switching: 5 watts used and 0.88 watts of heat." caption="The same 5 W delivered, with 1 A out." />
 
-<Predict q="The battery falls from 12 V to 9 V while a linear regulator and a switching one each supply 5 V at 1 A. Which of them changes its efficiency more?">
+The price is some electrical noise, a small **ripple** on the output that can disturb sensitive sensors. So people mostly buy a ready-made module. Check its input range, output voltage and the current it can give continuously, with room to spare.
 
-The **linear** one, from 42% to 56%, because it is 5 divided by the input. It happens to improve as the battery empties. The switching one stays near its own figure, which in this simple picture we hold at 85%.
-
-</Predict>
-
-<Figure n={4} src="regulators/efficiency" alt="Efficiency against input voltage from 6 to 12 volts. The linear curve falls from 83% to 42%. The switching example is a flat line at 85%." caption="Blue: a linear regulator that can still make 5 V with 1 V to spare. One needing 2 V, like the lab’s, stops at 7 V. Orange: an example switching part, held flat. A real one varies." />
-
-Notice the left end of the graph. With only 6 V in, a linear regulator that needs less than 1 V of spare input is nearly as efficient as the switcher. The difference between the two kinds matters when the input is well above the output, and when the current is large.
-
-It matters for another reason too. A switching regulator takes **less current** from the battery than it delivers, when it lowers the voltage. Power is what carries over: 10 W out, divided by 0.85, is 11.76 W in, and at 11.1 V that is 1.06 A in for 2 A out.
-
-<Example k="2.1" title="What the choice costs in run time" problem="The computer takes 2 A at 5 V. The pack holds 24.42 Wh and you plan to use 80% of it. Ignore the motors. How long does it run with each regulator?" steps={[{ do: 'Usable energy', math: '24.42 × 0.8 = 19.54 Wh' }, { do: 'Linear: the battery gives 2 A at 11.1 V', math: '11.1 × 2 = 22.2 W, so 19.54 ÷ 22.2 = 0.88 h' }, { do: 'Switching: divide the output by the efficiency', math: '10 ÷ 0.85 = 11.76 W, so 19.54 ÷ 11.76 = 1.66 h' }]} answer="About 53 minutes linear against 100 minutes switching." />
-
-The price is noise. The quick switching leaves a small **ripple** on the output and can disturb sensitive sensors nearby. It needs more parts laid out carefully. For that reason people mostly buy a ready-made regulator module instead of building one, and check three lines of its description: the input range, the output voltage, and the current it can give continuously. Choose one that covers your largest current with room to spare.
-
-Before a module first meets the computer, check which of its terminals are input and which output, and which are plus and minus. Then power it on its own, with nothing on its output, and measure that output with a meter. Set the meter to DC volts, with the black lead in the socket marked COM and the red lead in the socket marked V. Never use a current setting (A or mA) for this: a meter set for current is nearly a piece of wire and can short what you touch. Put the black probe on the output minus and the red on the output plus, and do not let a probe touch two terminals at once. If in doubt, ask someone who has used a meter. Some modules are adjustable and may arrive set to the wrong voltage. This is our advice and is not checked against a source.
+<Note label="Before a new module meets your computer:">
+Find which terminals are input and output, plus and minus. Power it on its own, with nothing on its output, and measure the output with a meter. Set DC volts, black lead in the socket marked COM and red in the socket marked V. Never use a current setting (A or mA): the meter is then nearly a piece of wire and can short what you touch. Black probe on output minus, red on output plus, never one probe on two terminals. Some modules are adjustable and may arrive set to the wrong voltage. If in doubt, ask someone who has used a meter. This is our advice, not checked against a source.
+</Note>
 
 <Turn id="regulators:t2" />
 
@@ -137,62 +107,54 @@ Before a module first meets the computer, check which of its terminals are input
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-No regulator can make its output out of nothing. It needs its input to be higher than its output by some margin. That least margin is the **dropout voltage**.
+A regulator cannot make its output out of nothing. Its input must be higher than its output by some margin. The least margin is the **dropout voltage**.
 
 <Term name="Dropout voltage">The least amount by which a regulator's input must exceed its output for the output to stay steady.</Term>
 
-A 5 V linear regulator with a dropout of 2 V needs at least 7 V in. One sold as **low dropout** might need only a few tenths of a volt. Below the limit, the output simply follows the input down, staying below it. (A boost converter is the exception, since its job is to raise the voltage, but it too has a lowest input.)
+With 2 V of dropout, a 5 V regulator needs at least 7 V in. Below that, the output follows the input down.
 
-<Run file="regulators/02_dropout.py" title="Output as the input falls" />
-
-<Figure n={5} src="regulators/dropout" alt="Output against input voltage. With 2 volts of dropout the output is 5 volts down to 7 volts of input and then falls. With 0.5 volts it holds down to 5.5 volts." caption="Blue needs 2 V spare, orange needs 0.5 V. Both are idealised straight lines." />
-
-Our pack at 11.1 V seems to be far from 7 V. But the voltage that reaches the regulator is not the label voltage. A battery has some resistance inside it, and so do the wires and connectors. Current through resistance drops voltage, V = I × R, so the voltage at the terminals is
-
-voltage under load = voltage with nothing drawn − current × resistance
-
-A motor that is not yet turning draws far more than its running current, so the instant when the motors start is often the worst moment of all. The voltage dips for a fraction of a second. If it dips far enough, the regulator drops out, the computer's supply falls with it, and the computer restarts. This is a **brownout**.
+Our 11.1 V pack seems safe. But batteries and wires have a little resistance, and current through resistance loses voltage. A motor that is just starting draws far more than usual, so the voltage dips for a moment. If it dips too far, the computer restarts. This is a **brownout**.
 
 <Term name="Brownout">A dip in the supply voltage that is big enough to make electronics misbehave or restart.</Term>
 
-Raspberry Pi's documentation says that most models from the B+ onwards, though not the Zero range, detect a supply below 4.63 V (±5%) and write a warning to the system log. It also warns that a poor supply can corrupt storage or cause unpredictable behaviour. We use 4.63 V as the line where our example computer resets; a real board's behaviour differs.
-
-<Predict q="A robot works perfectly on the bench with a fresh pack. An hour later it restarts every time it sets off. The program has not changed. What has?">
-
-The **battery**. Its voltage with nothing drawn is now lower, and its resistance is usually higher, so the same starting current pulls it below what the regulator needs.
-
-</Predict>
+Raspberry Pi says most of its models from the B+ onwards, though not the Zero range, warn in their log below 4.63 V (±5%), and that a poor supply can corrupt storage. We use 4.63 V as the line where our example computer resets; a real board behaves differently.
 
 <Lab id="sig-brownout" title="Start the motors" note="A simplified model: one resistance, both motors starting at the same instant, and a sharp reset line. The values are examples." />
 
-<Run file="regulators/03_brownout.py" title="The same start with four packs" />
+<Predict q="A robot works with a fresh pack. An hour later it restarts every time it sets off. The program has not changed. What has?">
 
-<Example k="3.1" title="Where did the voltage go?" problem="A 7.4 V pack and its wiring have 0.2 Ω of resistance. Two motors each draw 3 A as they start. The regulator needs 2 V spare. Does a computer that resets below 4.63 V survive?" steps={[{ do: 'Add the currents', math: '2 × 3 = 6 A' }, { do: 'Voltage lost', math: '6 × 0.2 = 1.2 V' }, { do: 'Voltage left at the regulator', math: '7.4 − 1.2 = 6.2 V' }, { do: 'Output, with 2 V of dropout', math: '6.2 − 2 = 4.2 V', why: 'The computer’s own current would lower it a little further. The sum leaves that out.' }]} answer="No. 4.2 V is below 4.63 V, so it resets." />
+The **battery**. Its voltage is now lower, and its resistance usually higher, so the same starting current pulls it below what the regulator needs.
 
-Each term in that sum suggests a cure:
+</Predict>
 
-| Change | What it does |
-| --- | --- |
-| Shorter, thicker supply wires | Less resistance, so a smaller dip |
-| A regulator with a lower dropout | Survives a deeper dip |
-| Ramp the motor speed up gently | Smaller starting current |
-| A separate battery for the computer | Motors can no longer pull its supply down |
-| A capacitor near the computer | Rides through a very short dip only. Read the warning below |
+The cures follow from the cause:
 
-Do not add a capacitor casually. Large ones usually have a right way round and a voltage rating, and one fitted backwards or above its rating can burst. They also take a surge of current at switch-on. Have someone experienced choose and fit it. This warning is general practice that we have not checked against a source.
+- Shorter, thicker supply wires, so less is lost in them.
+- A regulator with a lower dropout.
+- Speed the motors up gently.
+- Give the computer its own branch, taken after the fuse, or its own battery.
 
-On a one-battery robot, give the computer its own branch, taken from the battery side of the motors and after the fuse. Then less wire is shared.
+<Figure n={4} src="regulators/branches" alt="One battery feeding two separate branches: a 5 volt regulator and computer, and motor drivers and motors." caption="Two branches from one battery. Keep the shared wires short." />
 
-<Figure n={6} src="regulators/branches" alt="One battery feeding two separate branches: a 5 volt regulator and computer, and motor drivers and motors." caption="Two branches from one battery. The wires that both share are kept as short as possible." />
+A capacitor near the computer can ride through a very short dip, but do not add one casually. Large ones usually have a right way round and a voltage rating, and one fitted backwards or above its rating can burst. They also take a surge of current at switch-on, so have someone experienced choose and fit it. If you use two batteries, their minus terminals are normally joined; never join the positive terminals of different batteries, and have a qualified person check the wiring. These warnings are not checked against a source.
 
-If two batteries are used, their minus terminals are normally joined so that signals between the computer and motor drivers have a common ground. Have a qualified person check any such wiring, and never join the positive terminals of two different batteries.
+<Run file="regulators/02_dropout.py" title="Output as the input falls" folded />
+
+<Run file="regulators/03_brownout.py" title="The same start with four packs" folded />
 
 <Turn id="regulators:t3" />
 
 </Part>
 
-<Meet interview="“Your robot's computer reboots when it starts to drive. Why?” Say that starting motors draw a large current, which drops voltage across the battery and wiring until the regulator can no longer hold its output. Then say you would measure the supply during a start and list two cures." job="Measure the computer's supply while the wheels are lifted off the table and the motors start. A meter may be too slow to show a brief dip, so a reset with no visible dip does not clear the supply. An oscilloscope, which draws voltage against time, will show it.">
+<Meet interview="“Your robot's computer reboots when it starts to drive. Why?” Starting motors draw a large current, which drops voltage in the battery and wiring until the regulator cannot hold its output. Say how you would measure it and name two cures." job="Measure the computer's supply while the motors start, with the wheels off the table. A meter may be too slow to show a brief dip; an oscilloscope, which draws voltage against time, will show it." />
 
-Every robot with one battery and a motor has to solve this. The same two questions, how much heat and how much spare voltage, apply to the regulator already built into most computer boards. That does not mean such a board can take your battery. Feed it only the voltage its maker states, at the input its maker states.
+<TryIt online={[
+  { href: '#lab-sig-brownout', label: 'The motor start lab', what: 'make the computer reset, then fix it by changing one thing only.' },
+  { href: '#lab-sig-reg', label: 'The regulator lab', what: 'feed 1 A from 11.1 V or more with under 2 W of heat.' },
+]} need={['uno', 'meter']}>
 
-</Meet>
+<h3>Check a 5 V supply</h3>
+
+With the board powered by USB and nothing else connected, set the meter to DC volts and measure between a pin marked GND and the pin marked 5V. Touch one pin with each probe, never two. This has not been tried on hardware for this course. A board's built-in regulator does not mean it can take your battery: feed it only the voltage its maker states, at the input its maker states.
+
+</TryIt>

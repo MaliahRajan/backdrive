@@ -1,3 +1,5 @@
+import { blind } from '../el-scene';
+import { scene } from '../scene';
 import { html, seg, slider } from '../dom';
 import { jitter, LOOPS, type Job } from '../logic/sig';
 import { met, tasks } from '../goals/sig-jitter';
@@ -12,9 +14,11 @@ export default function mount(el: HTMLElement) {
     <div class="row"><button class="btn small" type="button" id="sgj-go">Run 1000 loops</button></div>
     <div class="draw" id="sgj-view"></div><p class="status" role="status" id="sgj-status"></p>`);
   const state: Job & { ran: boolean } = { board: 'sbc', job: 'motors', period: 10, busy: false, ran: false };
+  const show = scene(el, $('#sgj-view'));
   const paint = () => {
     const out = $('#sgj-status');
     const { work, missed, worst, lates } = jitter(state);
+    show(3, (t) => blind(worst, state.board, state.ran, t));
     const Y = (ms: number) => 110 - ms * 4.5;
     $('#sgj-view').innerHTML = state.ran ? `<svg viewBox="0 0 540 130" role="img" aria-label="How late each of 1000 loops started; the worst was ${worst.toFixed(2)} milliseconds">
       <text class="dim" x="34" y="14">how late each loop started (ms)</text>

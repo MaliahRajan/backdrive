@@ -21,6 +21,7 @@ import Figure from '../../components/lesson/Figure.astro';
 import Predict from '../../components/lesson/Predict.astro';
 import Run from '../../components/lesson/Run.astro';
 import Walk from '../../components/lesson/Walk.astro';
+import TryIt from '../../components/lesson/TryIt.astro';
 
 export async function getStaticPaths() {
   const lessons = await allLessons();
@@ -37,6 +38,7 @@ const hasProject = (await getCollection('projects')).some((p) => p.id === lesson
 const check = quizzes[lesson.id]!.check;
 const toc = [
   ...d.parts.map((p, i) => ({ id: `part-${i + 1}`, n: String(i + 1), title: p.title })),
+  ...(d.style === 2 ? [{ id: 'try', n: '', title: 'Try it' }] : []),
   { id: 'meet', n: '', title: "Where you'll meet it" },
   { id: 'check', n: '', title: 'Check yourself' },
   { id: 'remember', n: '', title: 'What to remember' },
@@ -66,7 +68,7 @@ const toc = [
         <p class="needs"><b>Learn first:</b> {before.map((b, i) => <Fragment>{i > 0 && ', '}{b.out ? <a href={`/lessons/${b.slug}`}>{b.title}</a> : <span>{b.title} (coming)</span>}</Fragment>)}</p>
       )}
       <div class="lead">
-        <Content components={{ Part, Example, Term, Note, Flow, Lab, Meet, Turn: Quiz, Figure, Predict, Run, Walk }} />
+        <Content components={{ Part, Example, Term, Note, Flow, Lab, Meet, Turn: Quiz, Figure, Predict, Run, Walk, TryIt }} />
       </div>
 
       <section class="section" id="check" data-part>
@@ -83,11 +85,11 @@ const toc = [
         <h2>Recap and <i>going further</i></h2>
         <h3>The lesson on one page</h3>
         <div class="cols">{d.recap.map((r) => <div class="box"><h4>{r.head}</h4><ul>{r.points.map((p) => <li>{p}</li>)}</ul></div>)}</div>
-        <h3>Try this</h3>
+        {d.style !== 2 && <Fragment><h3>Try this</h3>
         <div class="cols">
           <div class="box"><h4>You need</h4><ul>{d.tryIt.need.map((n) => <li>{n}</li>)}</ul></div>
           <div class="box"><h4>Look for</h4><ul>{d.tryIt.look.map((n) => <li>{n}</li>)}</ul></div>
-        </div>
+        </div></Fragment>}
         {hasProject && <p><a class="btn" href={`/projects/${lesson.id}`}>Build the project for this lesson</a></p>}
         <h3>The words, in plain language</h3>
         <dl class="gloss">{d.glossary.map((g) => <Fragment><dt>{g.term}</dt><dd>{g.def}</dd></Fragment>)}</dl>

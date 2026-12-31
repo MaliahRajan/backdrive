@@ -67,3 +67,9 @@
 .run pre, .run .codewrap pre { margin: 0; border-radius: 0; }
 .prose .run .run-label { margin: 0; padding: 8px 16px 0; font: 700 12px var(--sans); color: var(--ink-3); background: var(--card-2); }
 .prose .run .run-out { margin: 0; padding: 8px 16px 14px; border-radius: 0; background: var(--card-2); color: var(--ink); font: 13px/1.6 var(--mono); overflow-x: auto; }
+
+/* The Try it box, and folded programs. */
+.tryreal table { width: 100%; }
+.tryreal td { vertical-align: top; }
+details.fold { margin: 18px 0; }
+details.fold > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }

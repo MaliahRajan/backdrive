@@ -2,16 +2,22 @@
 /** A program from lesson-code/ with the output it really printed (scripts/check-lessons.mjs reruns it). */
 import { Code } from 'astro:components';
 const files = import.meta.glob<string>('../../../lesson-code/**/*.{py,cpp,sh,out}', { query: '?raw', import: 'default', eager: true });
-interface Props { file: string; title?: string }
-const { file, title } = Astro.props;
+interface Props { file: string; title?: string; folded?: boolean }
+const { file, title, folded } = Astro.props;
 const source = files[`../../../lesson-code/${file}`];
 const output = files[`../../../lesson-code/${file}.out`];
 if (source === undefined || output === undefined) throw new Error(`lesson-code/${file} or its .out is missing`);
 const lang = file.endsWith('.cpp') ? 'cpp' : file.endsWith('.sh') ? 'bash' : 'python';
 ---
-<div class="run">
-  <p class="run-head"><b>{title ?? 'Run it'}</b><code>{file.split('/').pop()}</code></p>
-  <Code code={source.trimEnd()} lang={lang} theme="github-dark-high-contrast" />
-  <p class="run-label">Output</p>
-  <pre class="run-out" tabindex="0">{output.trimEnd()}</pre>
-</div>
+{(() => {
+  const body = (
+    <div class="run">
+      <p class="run-head"><b>{title ?? 'Run it'}</b><code>{file.split('/').pop()}</code></p>
+      <Code code={source.trimEnd()} lang={lang} theme="github-dark-high-contrast" />
+      <p class="run-label">Output</p>
+      <pre class="run-out" tabindex="0">{output.trimEnd()}</pre>
+    </div>
+  );
+  // Folded: the program is there for whoever wants it, and out of the way of whoever does not.
+  return folded ? <details class="fold"><summary>Show the program: {title ?? file.split('/').pop()}</summary>{body}</details> : body;
+})()}

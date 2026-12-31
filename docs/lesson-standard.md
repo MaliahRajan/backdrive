@@ -1,5 +1,19 @@
 # Lesson standard
 
+Two standards exist while lessons are being rewritten. New and rewritten lessons use **the short standard**
+(`style: 2` in the frontmatter): `what-is-a-robot`, `dc-motor` and `localisation` are the references.
+
+## The short standard
+- About 10 minutes: 500 to 1,500 words. One idea per screen, with an everyday example first.
+- No word is used before it is explained.
+- At least one lab or picture where the robot itself moves.
+- No program over 15 lines on show. `<Run folded />` for the full ones.
+- No required number of parts, predictions, figures or examples beyond what the idea needs.
+- Ends with `<TryIt>`: something to do in the browser now, and, where it makes sense, parts from
+  `src/data/parts.ts` with safety notes and first steps. A shop link is added only after opening it.
+
+## The long standard (lessons not yet rewritten)
+
 `src/content/lessons/proportional.mdx` is the reference. Match it. `node scripts/check-lessons.mjs --module <id> --links` must pass.
 
 ## Files for one lesson `<slug>` (slugs and titles: src/data/curriculum.ts)

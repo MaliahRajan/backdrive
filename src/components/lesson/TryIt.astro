@@ -1,0 +1,24 @@
+---
+/** The end of a lesson: a way to try it now in the browser, and a way to build it. */
+import { parts, type PartId } from '../../data/parts';
+interface Props { online: { href: string; label: string; what: string }[]; need?: PartId[] }
+const { online, need = [] } = Astro.props;
+---
+<section class="section tryreal" id="try" data-part>
+  <h2>Try <i>it</i></h2>
+  <h3>Now, in your browser</h3>
+  <ul>{online.map((o) => <li><a href={o.href} {...o.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {}}>{o.label}</a>: {o.what}</li>)}</ul>
+  {need.length > 0 && (
+    <Fragment>
+      <h3>On your desk</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Part</th><th>What it is for</th><th>Where to buy</th></tr></thead>
+          <tbody>{need.map((id) => parts[id]).map((p) => <tr><td>{p.name}</td><td>{p.for}</td><td>{p.links.map(([shop, url], i) => <Fragment>{i > 0 && <br />}<a href={url} target="_blank" rel="noopener">{shop}</a></Fragment>)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="label">Shop pages were opened on 31 December 2026. We earn nothing from them. Check the voltage and pins of what you actually receive: nothing here has been tested on hardware.</p>
+    </Fragment>
+  )}
+  <slot />
+</section>

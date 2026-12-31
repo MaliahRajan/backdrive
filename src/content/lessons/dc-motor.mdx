@@ -2,22 +2,21 @@
 full: true
 title: "The DC"
 em: "motor"
-summary: "Current makes torque and speed makes a voltage that fights back. Those two facts give you the whole behaviour of a motor on one straight line."
-minutes: 45
-parts:
-  - { title: "Current makes torque", goal: "Explain how a winding and a magnet turn current into a turning force, and calculate it." }
-  - { title: "Speed pushes back", goal: "Predict the speed and current of a motor for any voltage and steady load." }
-  - { title: "Stall and heat", goal: "Calculate the stall current and decide how much current a motor can carry for long." }
-  - { title: "Switching the power", goal: "Say what an H-bridge and PWM do to the motor in each state." }
-remember:
-  - "Torque is proportional to current: torque = Kt × I."
-  - "A turning motor generates a back-EMF of Ke × ω, and only the voltage left over drives current."
-  - "At stall there is no back-EMF, so current and heat are at their highest."
-  - "Heating goes with current squared, so holding a load can cook a motor that is not moving."
-recap:
-  - { head: "Two constants", points: ["Torque = Kt × I", "Back-EMF = Ke × ω", "Kt and Ke are the same number in SI units"] }
-  - { head: "The line", points: ["ω = (V − I × R) / Ke", "No-load speed V / Ke", "Stall torque Kt × V / R"] }
-  - { head: "In practice", points: ["Heat is I² × R", "An H-bridge sets direction", "PWM sets the average voltage"] }
+summary: "Why a motor that spins nicely in your hand cannot lift your arm, and what to do about it."
+minutes: 12
+parts: 
+  - { title: "Current makes the push", goal: "Work out the torque a motor gives from its current." }
+  - { title: "Speed pushes back", goal: "Predict how fast a motor turns under a load." }
+  - { title: "Stall, heat and switching", goal: "Say why a stuck motor overheats and how a computer controls it." }
+remember: 
+  - "Torque is proportional to current: torque = Kt \u00d7 I."
+  - "A turning motor makes its own voltage, Ke \u00d7 speed, that opposes the battery."
+  - "A stopped motor draws the most current and makes the most heat."
+  - "A computer controls a motor through an H-bridge, by switching it fast."
+recap: 
+  - { head: "The push", points: ["torque = Kt \u00d7 current", "Gears trade speed for torque"] }
+  - { head: "The speed", points: ["current = (V \u2212 Ke \u00d7 speed) / R", "A heavier load means slower and more current"] }
+  - { head: "Care", points: ["Heat = current\u00b2 \u00d7 R", "Do not leave a motor stalled"] }
 glossary:
   - { term: "Winding", def: "A coil of insulated wire inside a motor that carries the current." }
   - { term: "Commutator", def: "A split ring on the shaft that, with sliding brushes, swaps the direction of the current as the motor turns." }
@@ -38,67 +37,42 @@ links:
   - { title: "OpenStax University Physics: force on a current-carrying conductor", url: "https://openstax.org/books/university-physics-volume-2/pages/11-4-magnetic-force-on-a-current-carrying-conductor", note: "The physics behind the force on each side of the coil." }
   - { title: "OpenStax University Physics: generators and back emf", url: "https://openstax.org/books/university-physics-volume-2/pages/13-6-electric-generators-and-back-emf", note: "Why a turning coil generates a voltage." }
   - { title: "TI DRV8871 motor driver datasheet", url: "https://www.ti.com/lit/ds/symlink/drv8871.pdf", note: "A real H-bridge chip: its input table, current paths, dead time and current limit. It needs at least 6.5 V, so it will not run the 6 V example motor." }
+style: 2
 ---
 
-Your arm has to hold a 0.5 kg weight level, 0.2 m from the joint. You pick a small motor, connect 6 volts, and it spins happily in your hand. You bolt it to the arm, switch on, and the arm does not move at all. Within a minute you can smell hot varnish.
+You buy a small motor. You touch it to a battery and it whirs happily. You bolt an arm to it, put a half-kilogram weight on the end, switch on, and nothing moves. Soon you smell hot varnish.
 
-Nothing was faulty. The motor did exactly what its physics says it must. To see it coming you need only two facts: **current makes torque**, and **speed makes a voltage that fights the supply**. This lesson builds both, and then shows the switches that let a computer control the result.
+The motor is not broken. Two facts explain all of it.
 
-All the numbers here belong to an **example motor**, invented for this course: a small brushed DC motor with a winding resistance of 3 Ω, run from 6 V. It is not a product you can buy. DC stands for direct current: the supply pushes one way only, like a battery.
+<Lab id="dc-motor-line" title="Try it first: load the motor" note="Steady state of the ideal example motor: no friction, and the winding stays at one temperature. Not a model of a product." />
+
+Add load. It slows down and takes more current. Add enough and it stops. Now let us see why.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A wire carrying a current, placed across a magnetic field, is pushed sideways. The push is at right angles to both the wire and the field, and for a straight wire it is:
+Inside, there is a coil of wire that can spin, sitting between two magnets. A wire carrying current beside a magnet gets pushed sideways. One side of the coil is pushed up, the other down, so the coil turns.
 
-F = B × I × l
-
-F is the force in newtons, B is the strength of the field in tesla, I is the current in amps and l is the length of wire that sits in the field, in metres.
-
-One wire gives a feeble force. A motor bends the wire into a loop and winds that loop many times. This coil is a **winding**. It sits between magnets, on a part that can spin, called the **rotor**. The fixed part around it is the **stator**.
-
-<Figure n={1} src="dc-motor/coil" alt="A cross-section of a motor: a north magnet on the left, a south magnet on the right, and a round rotor between them. Current comes towards you on the left side of the coil and goes away on the right, so the left side is pushed up and the right side down." caption="One coil seen end on. The two forces are equal and opposite but not in line, so together they turn the rotor." />
-
-The current goes out along one side of the loop and returns along the other, so the two sides are pushed in opposite directions. Because they sit on opposite sides of the shaft, both pushes turn it the same way. A turning force is a **torque**, measured in newton metres (N·m): force times the distance from the shaft.
-
-<Predict q="The coil has turned a quarter turn, so the side that was on the left is now at the top. The current has not changed. What torque is there now?">
-
-**None.** The forces still point up and down, but now they pull along a line through the shaft, one up from the top and one down from the bottom. They stretch the coil without turning it. Worse, if the rotor drifts past this point, the forces push it back.
-
-</Predict>
-
-A motor fixes this with a **commutator**: a ring on the shaft split into segments, touched by two fixed contacts called **brushes**. As the rotor passes the dead point, the next segments of the ring slide under the brushes and the current in the coil reverses, so the push keeps going the same way round. Real motors have several coils at different angles, each switched in turn, so there is always one in a good position and the torque stays fairly even.
-
-Follow one coil round, step by step. The sides are labelled p and q, and the torque shown uses K<sub>t</sub> = 0.01 N·m/A, a value worked out just below.
-
-<Walk n={2} src="dc-motor/turning" caption="One coil turning between the magnet poles. Dot: current towards you; cross: away." steps={[
-  { say: 'At the start the forces act at the greatest distance from the shaft, so the torque is at its largest.', alt: 'Side p on the left pushed up, side q on the right pushed down.' },
-  { say: 'An eighth of a turn later the forces are the same size but closer in line with the shaft, so the torque is smaller.', alt: 'The coil is tilted by 45 degrees; torque 3.5 millinewton metres.' },
-  { say: 'At a quarter turn the forces pull straight through the shaft. There is no torque, and only momentum carries the rotor past.', alt: 'Side p at the top pushed up and q at the bottom pushed down; torque zero.' },
-  { say: 'With the current unchanged, going further gives a torque backwards.', alt: 'Side p is now right of the shaft and still pushed up; the torque is negative.' },
-  { say: 'The commutator reverses the current at the quarter turn. At the same position the forces flip, and the torque is forwards again.', alt: 'The dot and cross have swapped, the force arrows are reversed and the torque is positive.' },
+<Walk n={1} src="dc-motor/turning" caption="One coil between the magnets. Dot: current towards you; cross: away." steps={[
+  { say: 'The two pushes are far from the shaft, so the turning effect is at its largest.', alt: 'Side p on the left pushed up, side q on the right pushed down.' },
+  { say: 'A little later the pushes are closer to the line of the shaft, so they turn it less.', alt: 'The coil is tilted by 45 degrees; torque 3.5 millinewton metres.' },
+  { say: 'At a quarter turn they pull straight through the shaft and turn nothing. Only momentum carries it on.', alt: 'Side p at the top pushed up and q at the bottom pushed down; torque zero.' },
+  { say: 'Go further with the same current and the pushes now turn it backwards.', alt: 'Side p is now right of the shaft and still pushed up; the torque is negative.' },
+  { say: 'So a split ring on the shaft, the commutator, reverses the current just in time. The push is forwards again.', alt: 'The dot and cross have swapped, the force arrows are reversed and the torque is positive.' },
 ]} />
 
-<Term name="Commutator">A split ring on the shaft that works with the brushes to reverse the current in each coil at the right moment.</Term>
+A turning push is called **torque**. It is a force times its distance from the shaft, measured in newton metres. The handy fact: **twice the current gives twice the torque**.
 
-Now add up the torque. The coil has N turns, each side of length l sits at a distance r from the shaft, and there are two sides:
+torque = Kt × current
 
-torque = 2 × N × B × l × r × I
+Kt is one number for one motor, its **torque constant**.
 
-Everything except the current is fixed when the motor is built. Those fixed things are lumped into one number, the **torque constant** K<sub>t</sub>:
+<Term name="Torque constant">Kt: the torque a motor gives for each amp of current.</Term>
 
-τ = K<sub>t</sub> × I
+Our example motor has Kt = 0.01 N·m per amp, and at most 2 A can flow (you will see why). So its best is 0.02 N·m.
 
-Here τ (the Greek letter tau) is torque. This is the first of the two facts. The formula is for the coil in its best position; with several coils and a commutator it is a good approximation at every angle.
+Your weight needs 0.5 kg × 9.81 × 0.2 m = **0.98 N·m**. That is 49 times more. No wonder nothing moved.
 
-<Term name="Torque constant">Kt, the torque produced for each amp, in N·m per amp. It comes from the magnets and the winding, not from the supply voltage.</Term>
-
-<Example k="1.1" title="The torque constant of a coil" problem="A coil has 100 turns, each side 25 mm long and 8 mm from the shaft, in a field of 0.25 T. Find Kt, and the torque at 0.5 A." steps={[{ do: 'Change millimetres to metres', math: 'l = 0.025 m, r = 0.008 m', why: 'The formula only works in metres, amps and tesla.' }, { do: 'Multiply the fixed quantities', math: 'Kt = 2 × 100 × 0.25 × 0.025 × 0.008 = 0.01 N·m/A' }, { do: 'Multiply by the current', math: '0.01 × 0.5 = 0.005 N·m' }]} answer="Kt = 0.01 N·m/A, so 0.5 A gives 5 mN·m (thousandths of a newton metre)." />
-
-<Run file="dc-motor/01_coil.py" title="From a coil to a torque" />
-
-Look at the last line. To hold the weight from the opening level you need 0.5 kg × 9.81 × 0.2 m = 0.981 N·m, ignoring the arm’s own weight, and this motor would need 98 A to make it directly. The winding would melt long before. Small motors make little torque, which is why most robot joints put gears between the motor and the arm.
-
-<Figure n={3} src="dc-motor/kt" alt="Torque against current: two straight lines through the origin, the line for Kt 0.02 twice as steep as the line for Kt 0.01." caption="Torque against current. The slope is Kt. A motor with twice the Kt gives twice the torque from the same current." />
+The cure is **gears**. A 100:1 gearbox turns the output 100 times slower and, ideally, 100 times harder: 2 N·m. Real gearboxes lose some of it, and you never want to work near the maximum.
 
 <Turn id="dc-motor:t1" />
 
@@ -106,63 +80,27 @@ Look at the last line. To hold the weight from the opening level you need 0.5 kg
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-How much current actually flows? You might apply Ohm's law to the winding: I = V / R = 6 / 3 = 2 A. That is right only while the shaft is not moving.
+Spin a motor with your fingers and it *makes* a voltage, like a tiny generator. It does this while being driven too, and that voltage pushes against the battery. It is called **back-EMF**, and it grows with speed.
 
-When the rotor turns, each side of the coil sweeps through the magnetic field, and a wire moving across a field has a voltage generated in it. This is how a generator works, and a motor is one all the time it is turning. The generated voltage opposes the supply, so it is called **back-EMF** (EMF is an old name for a generated voltage, short for electromotive force). It is proportional to the speed:
+<Term name="Back-EMF">The voltage a turning motor generates, which opposes the supply driving it.</Term>
 
-E = K<sub>e</sub> × ω
+So only the leftover voltage pushes current through the wire. The wire's resistance, R, is 3 ohms here:
 
-ω (omega) is the speed in radians per second, where one full turn is 2π, about 6.28 radians. K<sub>e</sub> is the **back-EMF constant**, in volts for each radian per second.
+current = (battery volts − back-EMF) / R
 
-<Term name="Back-EMF">The voltage a turning motor generates against its own supply. It is zero at rest and grows with speed.</Term>
-
-So the motor looks to the supply like a resistor in series with a second, opposing source.
-
-<Figure n={4} src="dc-motor/circuit" alt="A circuit loop containing the supply voltage V, the winding resistance R of 3 ohms, and the back-EMF source E equal to Ke times omega." caption="A motor in a steady state. The supply is shared between the resistance of the winding and the back-EMF." />
-
-The supply voltage is used up by those two:
-
-V = I × R + K<sub>e</sub> × ω
-
-Only the voltage **left over** after the back-EMF drives current: I = (V − K<sub>e</sub> × ω) / R. The winding also has **inductance**, which resists sudden changes of current. It matters in Part 4 and drops out whenever the current is steady.
-
-The two constants are not a coincidence. Each coil side moves at speed ω × r, so it generates B × l × ω × r volts, and the 2N sides in series give 2 × N × B × l × r × ω. That is the same bundle of numbers as K<sub>t</sub>. In SI units, **K<sub>e</sub> = K<sub>t</sub>**. Energy says the same: the electrical power that goes into the back-EMF, E × I, comes out as mechanical power, τ × ω.
-
-<Predict q="The motor is running freely with nothing on the shaft, and you press your finger on it to slow it down. Does the current go up, down, or stay the same?">
-
-It goes **up**. Slowing the shaft lowers the back-EMF, which leaves more voltage across the winding, so more current flows and the motor pushes harder against your finger. No circuit had to notice anything. The motor adjusts itself.
-
-</Predict>
-
-Now let a steady load pull against the motor. The speed settles where the motor's torque equals the load. So the load fixes the current, I = τ / K<sub>t</sub>, and the voltage equation then fixes the speed:
-
-ω = (V − I × R) / K<sub>e</sub>
-
-<Example k="2.1" title="Speed under load" problem="The example motor runs from 6 V against a load of 5 mN·m. Find its current and speed." steps={[{ do: 'Find the current the load demands', math: 'I = 0.005 / 0.01 = 0.5 A' }, { do: 'Find the voltage lost in the winding', math: '0.5 × 3 = 1.5 V' }, { do: 'The rest must be back-EMF', math: '6 − 1.5 = 4.5 V' }, { do: 'Turn back-EMF into speed', math: 'ω = 4.5 / 0.01 = 450 rad/s' }, { do: 'Convert to revolutions per minute', math: '450 × 60 / (2π) = 4297 rpm', why: 'Motor catalogues usually quote speed in rpm.' }]} answer="0.5 A and 450 rad/s, about 4300 rpm." />
-
-How does the motor get to that speed? Step through it starting from rest.
-
-<Walk n={5} src="dc-motor/spinup" caption="The example motor spinning up on 6 V." steps={[
-  { say: 'At rest there is no back-EMF. All 6 V drives current, giving 2 A and far more torque than the load needs.', alt: 'The supply bar is all winding; current 2 amps, torque 20 against a load of 5.' },
-  { say: 'As it speeds up, back-EMF takes part of the supply, so less current flows.', alt: 'A quarter of the bar is back-EMF; current 1.5 amps.' },
-  { say: 'Faster still. The spare torque, which does the accelerating, keeps shrinking.', alt: 'Half the bar is back-EMF; current 1 amp, torque 10.' },
-  { say: 'At 450 rad/s the motor torque equals the load. Nothing is left over, so the speed stops rising.', alt: 'Three quarters of the bar is back-EMF; torque 5 equals load 5.' },
-  { say: 'Double the load and the motor slows until the back-EMF leaves enough current: 300 rad/s at 1 A.', alt: 'Load 10; the bar is half back-EMF and the current is 1 amp.' },
+<Walk n={2} src="dc-motor/spinup" caption="The example motor speeding up on 6 V, with a small load." steps={[
+  { say: 'Switched on, not yet moving. No back-EMF, so all 6 V drive current: 6 / 3 = 2 A.', alt: 'The supply bar is all winding; current 2 amps, torque 20 against a load of 5.' },
+  { say: 'As it speeds up, it makes some voltage of its own, so less current flows.', alt: 'A quarter of the bar is back-EMF; current 1.5 amps.' },
+  { say: 'At half of full speed it makes 3 V. Only 3 V are left, so 1 A.', alt: 'Half the bar is back-EMF; current 1 amp, torque 10.' },
+  { say: 'At 450 rad/s the push equals the load, so it stops speeding up.', alt: 'Three quarters of the bar is back-EMF; torque 5 equals load 5.' },
+  { say: 'Double the load and it slows until enough current flows again: 300 rad/s at 1 A.', alt: 'Load 10; the bar is half back-EMF and the current is 1 amp.' },
 ]} />
 
-<Run file="dc-motor/02_line.py" title="One motor, five loads" />
+This explains everything in the lab. A load needs torque, torque needs current, current needs leftover voltage, and leftover voltage means **slower**.
 
-Plot speed against load and you get a **straight line**. It has two ends. With no load, no current is needed, so ω = V / K<sub>e</sub>: the **no-load speed**, 600 rad/s here. At the other end the motor is held still, which is called **stall**, and gives its **stall torque**, K<sub>t</sub> × V / R = 20 mN·m.
+<Figure n={3} src="dc-motor/line" alt="Speed against load torque. The 6 volt line runs from 600 radians per second at no load down to zero at 0.02 newton metres; a 3 volt line runs parallel, from 300 down to zero at 0.01." caption="The whole motor on one straight line. Lower voltage moves the line down." />
 
-<Figure n={6} src="dc-motor/line" alt="Speed against load torque. The 6 volt line runs from 600 radians per second at no load to stall at 20 millinewton metres. The 3 volt line is parallel, from 300 to stall at 10." caption="Halving the voltage moves the whole line down. The slope stays the same, because it depends only on R, Kt and Ke." />
-
-This line is for the **steady state**: after the speed has settled. It also leaves out friction. A real motor draws a small current even with nothing attached, to overcome its own bearings and brushes, so its no-load speed is a little below V / K<sub>e</sub>.
-
-The useful output, mechanical power, is torque times speed. It is zero at both ends of the line (no torque at one, no speed at the other) and peaks halfway.
-
-<Figure n={7} src="dc-motor/power" alt="Power against load torque: mechanical output rises to 3 watts at 10 millinewton metres and falls back to zero at 20, while heat rises steeply from 0 to 12 watts." caption="At half the stall torque the output peaks, with as much lost as heat as delivered. Beyond that point, heat climbs while output falls." />
-
-At peak output only half the input power becomes motion. Motors meant to run for long are used well towards the no-load end, where efficiency is better and heat is low.
+<Example k="2.1" title="Half the maximum load" problem="The example motor runs on 6 V with a load of 0.01 N·m. How fast does it turn?" steps={[{ do: 'Current the load needs', math: 'I = 0.01 / 0.01 = 1 A' }, { do: 'Voltage used by the wire', math: '1 A × 3 Ω = 3 V' }, { do: 'What is left is back-EMF', math: '6 − 3 = 3 V' }, { do: 'Speed that makes 3 V', math: '3 / 0.01 = 300 rad/s' }]} answer="300 rad/s, half of its no-load speed." />
 
 <Turn id="dc-motor:t2" />
 
@@ -170,119 +108,42 @@ At peak output only half the input power becomes motion. Motors meant to run for
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-At stall the speed is zero, so there is no back-EMF, and the whole supply sits across the winding:
+Hold the shaft still while it is powered. This is called a **stall**.
 
-I<sub>stall</sub> = V / R
+<Term name="Stall">The motor is powered but held still.</Term>
 
-For the example motor that is 2 A, or 12 W, with **none** of it doing work. All of it becomes heat in a few grams of copper. The heat produced in a winding at any moment is:
+No movement means no back-EMF, so the full 2 A flows. The heat in the wire is current × current × resistance: 2 × 2 × 3 = **12 watts** in something the size of your thumb. It does no work at all. All of it is heat.
 
-P = I² × R
+<Predict q="You reduce the stalled current from 2 A to 1 A. What happens to the heat?">
 
-<Term name="Stall current">The current drawn when the motor is powered but not turning. It is the most the supply can push through a winding that is not turning against it.</Term>
-
-Stall is not only an accident. Every time a motor starts, it starts at zero speed, so for a moment it draws close to stall current. Reversing a spinning motor is worse: the back-EMF now **adds** to the supply, and the current can approach twice the stall value. The driver and the power supply must survive that, or limit it.
-
-<Predict q="The example motor holds still at 1 A and is fine. You ask it for twice the torque. How much more heat does the winding make?">
-
-**Four times** as much: 12 W instead of 3 W. Torque follows current, but heat follows current squared. The last part of a motor's torque is by far the most expensive.
+**It drops to a quarter**, from 12 W to 3 W. Heat grows with the current squared.
 
 </Predict>
 
-How hot does it get? Heat flows out of the winding to the case and the air, faster as the temperature difference grows. A simple model uses two numbers: a **thermal resistance**, the temperature rise per watt once things settle, and a **heat capacity**, the energy needed to warm the winding by one degree. Temperature differences are given in kelvin (K); a rise of 1 K is the same size as 1 °C.
+A computer controls a motor with four switches in an H shape, an **H-bridge**. Close one diagonal pair and it runs forwards; the other pair, backwards. Never close both switches on one side: that connects the battery straight to itself, a short circuit called **shoot-through**.
 
-For the example motor, take 20 K per watt, 3 J per K, and a highest allowed rise of 80 K. These are invented but give the right kind of behaviour. One more detail: copper's resistance rises about 0.39% for every kelvin, so a hot motor at the same current makes even more heat.
+<Figure n={4} src="dc-motor/hbridge" alt="Two H-bridge drawings. Forward: switches A and D are closed and current flows from the supply through the motor to ground. Brake: C and D are closed and current circulates round the lower loop." caption="Left: A and D closed, the motor runs forwards. Right: C and D closed, both motor wires joined, so it brakes. Closing B and C would run it backwards." />
 
-<Run file="dc-motor/03_heat.py" title="How fast the winding warms" />
-
-The temperature rises for as long as more heat is made than escapes. Watch the two.
-
-<Walk n={8} src="dc-motor/warming" caption="Heat made in the winding and heat escaping from it." steps={[
-  { say: 'Switch on at 1.4 A. The winding makes 5.88 W, and none can escape until it is warmer than its surroundings.', alt: 'A tall bar of heat made, no heat escaping, thermometer at zero.' },
-  { say: 'After 10 s it is 19 K warmer. A little heat now escapes.', alt: 'Heat escaping has appeared as a small bar; the thermometer has started to fill.' },
-  { say: 'After 30 s more escapes, but hot copper has more resistance, so more is made too.', alt: 'Both bars have grown; rise 52 kelvin.' },
-  { say: 'At 51 s the rise passes the 80 K limit, and it is still climbing.', alt: 'The thermometer reaches the 80 kelvin mark; heat made is still well above heat escaping.' },
-  { say: 'At 1 A the two become equal before the limit. The rise levels off at about 78 K.', alt: 'Two bars of equal height at 3.92 watts; rise 78 kelvin.' },
-]} />
-
-<Figure n={9} src="dc-motor/heat" alt="Temperature rise against time. At 1 amp the curve climbs gently and stays below the 80 kelvin limit; at 1.4 amps it crosses the limit after about 50 seconds; at 2 amps after about 20 seconds." caption="The same motor at three currents. A current that is safe for a few seconds may not be safe for a minute." />
-
-So a motor has two current limits. A **continuous** one that it can carry indefinitely, about 1 A here, and a higher one it can stand only briefly. A good motor datasheet gives the continuous figure as a rated current or torque, though many small motors and servos publish none. Treat the stall torque printed beside it as a moment's effort, not a holding ability.
-
-<Example k="3.1" title="Can it hold the arm?" problem="A gearbox of ratio 100 and efficiency 0.7 sits between the example motor and the joint. Can the motor hold 0.981 N·m indefinitely? What about ratio 150?" steps={[{ do: 'Find the motor torque needed at ratio 100', math: '0.981 / (100 × 0.7) = 0.0140 N·m', why: 'The gears multiply motor torque by the ratio, and some is lost.' }, { do: 'Find the current', math: '0.0140 / 0.01 = 1.40 A' }, { do: 'Compare with the continuous limit of about 1 A', math: '1.40 A passes 80 K after about 51 s' }, { do: 'Repeat for ratio 150', math: '0.981 / (150 × 0.7) = 0.0093 N·m, so 0.93 A' }]} answer="Ratio 100 overheats. Ratio 150 is inside the limit, though with little margin." />
-
-Treating efficiency this way while holding still is a cautious simplification: friction in gears can actually help hold a load. The gearing and backdrivability lessons deal with that properly.
+To go slower, it does not lower the voltage. It switches fully on and off very fast, and the motor feels the average. On for a quarter of the time on 6 V behaves like about 1.5 V (when the driver brakes in the off time, and switches fast). This is **PWM**, pulse-width modulation.
 
 <Turn id="dc-motor:t3" />
 
 </Part>
 
-<Part n={4} {...frontmatter.parts[3]}>
+<TryIt online={[
+  { href: '#lab-dc-motor-line', label: 'The motor lab above', what: 'find the load that stalls it at half power.' },
+  { href: '/lessons/gpio-pwm', label: 'PWM on a virtual Arduino', what: 'the next step: change the switching in a real program, in your browser.' },
+]} need={['ttmotor', 'drv8833', 'battery', 'meter', 'jumpers']}>
 
-A microcontroller pin can supply only a few hundredths of an amp at most, and it cannot reverse its polarity. To drive a motor you put power switches between it and the supply. Four of them, arranged with the motor across the middle, make an **H-bridge**, named after the shape of the drawing. The switches are transistors, and usually all four sit inside one driver chip.
+<h3>Measure your own motor</h3>
 
-<Figure n={10} src="dc-motor/hbridge" alt="Two H-bridge drawings. Forward: switches A and D are closed and current flows from the supply through the motor to ground. Brake: switches C and D are closed and current circulates through the motor and the two lower switches." caption="Forward drive, and braking as used in the off part of PWM, where the current that was already flowing carries on round the lower loop." />
+1. With nothing connected, set the meter to ohms (Ω) and touch the two motor terminals. Turn the shaft a little and read a few times. That is R.
+2. Predict the stall current: battery volts / R.
+3. Move the meter's red lead to its 10 A socket, set it to 10 A, and put it in line between battery and motor. Let the motor spin freely and read the current.
+4. Pinch the output shaft for **no more than a second** and watch the current rise towards your prediction.
 
-| Closed switches | What the motor sees | Name |
-| --- | --- | --- |
-| A and D | Supply, one way round | Forward |
-| B and C | Supply, the other way round | Reverse |
-| C and D | Its two terminals joined | Brake |
-| None | An open circuit | Coast |
+Never set a meter to amps and touch it straight across a battery: that is a short circuit. A motor that smells or feels hot is to be switched off. Your numbers will differ from the ideal ones here, because of friction, the meter, and a tired battery.
 
-Closing A and C together, or B and D, connects the supply straight to ground through the switches. This **shoot-through** can destroy them. Driver chips prevent it by inserting a short **dead time**, when both switches on a side are open, between turning one off and the other on.
+</TryIt>
 
-<Term name="H-bridge">Four switches that connect a motor to the supply in either direction, short its terminals together, or disconnect it.</Term>
-
-<Predict q="The bridge is powered and set to brake, so the motor’s terminals are joined and not connected to the supply. You spin the shaft by hand. Does it feel any different from coast?">
-
-Yes, **brake resists you**. Your spinning makes back-EMF, and the closed switches give it a loop to drive current round. That current makes a torque against the motion. In coast there is no loop, so no current and no torque. Braking cannot hold a load still, though: with zero speed there is no back-EMF and so no braking torque.
-
-</Predict>
-
-To get less than full power, you do not lower the supply voltage. You switch the bridge between drive and brake thousands of times a second. This is **pulse-width modulation**, or **PWM**. The share of each cycle spent driving is the **duty cycle**. The motor responds to the average:
-
-average voltage = duty × supply
-
-So 50% duty from 6 V behaves much like 3 V. The switches are either fully on or fully off, so they waste little as heat.
-
-The "much like" depends on the switching being fast. The winding's inductance keeps current from changing instantly; it takes a time of about L / R to respond. With an inductance of 1 mH, that is 0.33 ms for the example motor. The program holds the motor still and runs 50% PWM at three frequencies.
-
-<Run file="dc-motor/04_pwm.py" title="PWM at three frequencies" />
-
-<Figure n={11} src="dc-motor/pwm" alt="Current against time over ten milliseconds. At 200 hertz it swings between 0 and 2 amps. At 20,000 hertz it stays almost flat at 1 amp." caption="Same duty, same average current. Slow switching lets the current swing all the way; fast switching barely lets it move." />
-
-All three give the same average current, and so the same average torque. The slow one makes much more heat, 5.2 W against 3.0 W, because squaring punishes the peaks. Its torque also pulses, which you hear as a whine or feel as a buzz. A frequency of about 20,000 Hz is above what people hear and keeps the ripple small here. Faster is not free: each switching edge loses a little energy in the driver, and each chip states a highest input frequency.
-
-The average rule assumes drive and brake. A bridge that switches between drive and **coast** behaves differently at light loads, so check which mode your driver code is using.
-
-<Example k="4.1" title="Choosing a duty cycle" problem="From a 6 V supply, you want the example motor to turn at 300 rad/s against a load of 5 mN·m. What duty?" steps={[{ do: 'Find the current from the load', math: '0.005 / 0.01 = 0.5 A' }, { do: 'Add the winding drop and the back-EMF', math: 'V = 0.5 × 3 + 0.01 × 300 = 4.5 V' }, { do: 'Divide by the supply', math: '4.5 / 6 = 0.75' }]} answer="75% duty, in the ideal model. A real motor needs a little more, and a feedback loop finds the exact value." />
-
-That last remark matters. Duty sets a voltage, not a speed or a torque. If the load changes, the speed changes. To hold a speed or an angle you measure it and correct the duty, which is what the control lessons are about. Some drivers also measure the current and cap it, which caps the torque and, if the cap is set low enough, protects the motor.
-
-<Lab id="dc-motor-line" title="Drive the example motor" note="Steady state of the ideal example motor, with no friction and a fast PWM. The load pulls one way all the time, like gravity on an arm." />
-
-<Turn id="dc-motor:t4" />
-
-</Part>
-
-<Meet interview="“A motor is stalled against an end stop with the supply still on. What happens, and why is it worse than running?” Say that back-EMF is zero at rest, so current rises to V / R; torque is at its maximum, none of the power is mechanical, and I² R heating climbs until something limits the current or fails." job="Before a first power-up, set a current limit on the driver if it has one, and on the bench supply (the supply limit alone does not cap the motor current while PWM is running), work out V / R from a measured winding resistance, and keep the joint free to move. Touching the case tells you little, because the winding inside heats well before the outside does.">
-
-A stall guard in software watches for drive with no movement, and then cuts the drive and stays off until a person resets it (speed here is the joint speed in rad/s):
-
-```python
-# before the loop: stalled_for = 0.0 and faulted = False
-if abs(duty) > 0.3 and abs(speed) < 1.0:
-    stalled_for += dt
-else:
-    stalled_for = 0.0
-if stalled_for > 0.5:
-    faulted = True          # stays set until a person resets it
-if faulted:
-    duty = 0.0              # no drive (brake or coast, depending on your driver)
-```
-
-The thresholds are placeholders to be chosen for your motor, and these lines have not been run on a physical robot. Cutting power also means a raised arm will fall, so think about what happens next before you rely on it.
-
-The next lesson removes the brushes and does the commutator's job with electronics.
-
-</Meet>
+<Meet interview="“Why does a motor draw the most current when it starts?” It is not turning yet, so there is no back-EMF, and only the winding resistance limits the current." job="Size the driver and the fuse for stall current, not running current. Add a software stop if the motor is driven and does not move." />

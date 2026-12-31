@@ -2,12 +2,12 @@
 full: true
 title: "What a"
 em: "robot is"
-summary: "A robot senses, decides and moves, and then does it all again. Start by driving one at a wall."
-minutes: 30
-parts:
-  - { title: "Three jobs, over and over", goal: "Say what a robot does, using sense, think and act." }
-  - { title: "The parts that do them", goal: "Name the parts of a robot and follow a signal from sensor to wheel." }
-  - { title: "Robot or just a machine", goal: "Decide whether a machine counts as a robot, and name the common kinds." }
+summary: "A robot looks, decides and moves, then does it all again. Start by driving one at a wall."
+minutes: 10
+parts: 
+  - { title: "Look, decide, move", goal: "Say what a robot does, using sense, think and act." }
+  - { title: "What it is made of", goal: "Name the five parts of a robot and what goes wrong when one fails." }
+  - { title: "Is it a robot?", goal: "Decide whether a machine counts as a robot." }
 remember:
   - "A robot senses the world, decides what to do and acts, again and again."
   - "Its parts are sensors, a computer, actuators, a body and a source of power."
@@ -32,103 +32,73 @@ links:
   - { title: "Modern Robotics, by Lynch and Park", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "A university textbook with a free preprint. It goes far beyond this lesson." }
   - { title: "ros2_control: getting started", url: "https://control.ros.org/master/doc/getting_started/getting_started.html", note: "How a widely used robot framework reads hardware, computes and writes commands." }
   - { title: "MuJoCo: computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "How a physics simulator stands in for the real world." }
+style: 2
 ---
 
-A small robot sits on the floor, one metre from a wall. You want it to drive towards the wall and stop before it touches. It has two wheels, a little computer and a sensor that reports how far away the wall is.
+You walk towards a door in the dark with your hand held out. You feel, you decide whether to take another step, you step. Then you feel again. A robot gets around in exactly this way.
 
-Before reading a word of theory, run it yourself.
+Here is one. It has to drive at a wall and stop before touching it. You choose when it stops.
 
-<Lab id="rb-wall" title="Try it first: stop before the wall" note="A made-up robot, calculated in your browser. It reads its sensor twice a second." />
+<Lab id="rb-wall" title="Try it first: stop before the wall" note="A made-up robot, calculated in your browser. It checks its distance twice a second." />
 
-You have just done what robot builders spend much of their time doing: choosing a rule, watching what the machine really does, and changing the rule. This lesson names the pieces of what you saw.
+You just did a robot builder's main job: choose a rule, watch what the machine really does, change the rule.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Every time it checked its sensor, the robot did three jobs in the same order.
+Every time, the robot did three things in the same order.
 
-1. **Sense.** Ask the distance sensor how far away the wall is.
-2. **Think.** Compare that number with the limit you chose.
-3. **Act.** Keep the motors on, or switch them off.
+1. **Sense.** Ask: how far is the wall?
+2. **Think.** Is that more than my limit?
+3. **Act.** If yes, keep driving. If no, stop.
 
-Then it started again at step 1. Going round like this is called a **loop**. Step through one trip and the start of the next.
+Then back to step 1. Going round like this is called a **loop**.
 
-<Walk n={1} src="what-is-a-robot/loop" caption="The loop on our robot, with the limit set to 30 cm. Each act changes the world, so the next reading is different." steps={[
+<Walk n={1} src="what-is-a-robot/loop" caption="The loop, with the limit set to 30 cm." steps={[
   { say: 'Sense. The sensor reports 40 cm.', alt: 'The sense box is lit. A robot stands 40 cm from a wall.' },
-  { say: 'Think. 40 cm is still more than the 30 cm limit, so the answer is to keep going.', alt: 'The think box is lit. The robot is still 40 cm from the wall.' },
+  { say: 'Think. 40 is more than the 30 cm limit, so keep going.', alt: 'The think box is lit. The robot is still 40 cm from the wall.' },
   { say: 'Act. The motors stay on and the robot moves 10 cm closer.', alt: 'The act box is lit. The robot is now 30 cm from the wall.' },
-  { say: 'Sense again. 30 cm is not more than the limit, so this time the motors go off.', alt: 'The sense box is lit again with the robot 30 cm from the wall.' },
+  { say: 'Sense again. 30 is not more than 30, so the motors go off.', alt: 'The sense box is lit again with the robot 30 cm from the wall.' },
 ]} />
 
 <Term name="Robot">A machine that senses its surroundings, decides what to do and physically acts, in a repeating loop.</Term>
 
-Notice that no step on its own is clever. The useful behaviour, stopping short of a wall it has never seen, comes from doing three simple things over and over.
+No single step is clever. Stopping short of a wall it has never seen comes from doing three simple things over and over.
 
-<Predict q="The limit is 30 cm, the robot moves 10 cm between readings, and it starts 100 cm away. How many times will it read the sensor before it stops?">
-
-**Eight.** The readings are 100, 90, 80, 70, 60, 50, 40 and 30. At 30 the reading is no longer more than the limit, so the motors go off.
-
-</Predict>
-
-Here is the whole robot as a program. You do not need to know Python yet. Read the three lines marked sense, think and act, then look at what it printed.
-
-<Run file="what-is-a-robot/01_loop.py" title="The robot and the wall" />
-
-<Example k="1.1" title="Where will it stop?" problem="The robot starts 100 cm from the wall, moves 10 cm between readings, and stops when the reading is 25 cm or less. Where does it end up?" steps={[{ do: 'List the readings', math: '100, 90, 80, 70, 60, 50, 40, 30, 20' }, { do: 'Find the first reading of 25 or less', math: '20 cm' }, { do: 'Notice what happened', why: 'The limit was 25, but the robot never saw 25. It only looks every 10 cm.' }]} answer="It stops 20 cm from the wall, 5 cm closer than the limit." />
-
-That last step matters more than it looks. A robot does not watch the world continuously. It takes snapshots, and between snapshots it is blind. The next lesson is about how often to take them.
+One catch: the robot only looks now and then. Between two looks it is driving blind. If it moves 10 cm between looks and its limit is 25 cm, it never sees "25". It sees 30, keeps going, then sees 20 and stops there.
 
 <Turn id="what-is-a-robot:t1" />
-
-
-It also explains why robot builders talk so much about testing. A rule that is right at one speed can be wrong at another, as you can find in the lab. Set the limit to 10 cm: at 20 cm each second the robot stops 10 cm short, and at 44 it hits the wall. Only one number changed. So when you change anything, a speed, a weight, a sensor position, try the behaviour again. Do not assume that what worked before still works.
 
 </Part>
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Our robot has five kinds of part, and nearly every robot has the same five.
+Nearly every robot has the same five kinds of part.
 
 <Figure n={2} src="what-is-a-robot/parts" alt="A two-wheeled robot seen from the side, with its distance sensor, computer, battery, body, motor and wheel labelled, facing a wall." caption="The parts of the wall robot." />
 
-| Part | Its job | On our robot |
+| Part | Its job | In your body |
 | --- | --- | --- |
-| Sensor | Measure something | Distance to the wall |
-| Computer | Run the program that decides | A small circuit board |
-| Actuator | Make something move | Two motors |
-| Body | Hold everything in place | Frame and wheels |
-| Power | Feed everything | A battery |
+| **Sensor** | Measures something, here the distance | Eyes, ears, fingertips |
+| **Computer** | Runs your rule | Brain |
+| **Actuator** | Makes something move, here two motors | Muscles |
+| **Body** | Holds everything in place | Skeleton |
+| **Power** | Feeds everything, here a battery | Food |
 
 <Term name="Sensor">The part that measures something about the robot or its surroundings, such as a distance sensor.</Term>
 
-Two of these are easy to overlook. The **body** is more than a box to hide things in: it decides where the sensor looks, how far apart the wheels sit and how heavy the robot is, and all of those change what the program has to do. A sensor mounted loose, tilted towards the floor, will report a "wall" that is really the carpet.
-
-The **power** source feeds two very different customers. The computer wants a small, steady supply. The motors take much more, in sudden gulps, when they start or push against something. If they share one battery carelessly, a motor starting up can starve the computer for a moment and make it restart. That is a fault of the power, not of the program.
-
-A computer cannot drive a motor on its own. Its pins give out a tiny current, good for signals and far too small to turn a wheel. So between the two sits a **motor driver**: an electronic switch that takes the computer's small signal and lets the battery's much larger current into the motor.
-
 <Term name="Actuator">The part that turns a command into physical action, such as a motor with its driver.</Term>
 
-Follow one reading all the way from the sensor to the floor.
+The computer's pins are far too weak to turn a motor. So an electronic switch sits between them, called a **motor driver**. The computer tells the driver; the driver lets the battery's large current into the motor.
 
-<Walk n={3} src="what-is-a-robot/signal" caption="One trip round the robot. Information flows from left to right, and the world closes the circle." steps={[
-  { say: 'The sensor measures. It sends out a pulse of sound, times the echo and reports a distance.', alt: 'The sensor box is lit in a chain of sensor, computer, driver, motor and world.' },
-  { say: 'The computer decides. It runs your rule on that number.', alt: 'The computer box is lit.' },
-  { say: 'A small command signal goes to the motor driver.', alt: 'The driver box is lit.' },
-  { say: 'The driver connects the battery to the motor, which turns.', alt: 'The motor box is lit.' },
-  { say: 'The robot moves. The distance is now different, so the next reading will be too.', alt: 'The world box is lit.' },
-]} />
+Now break something. The sensor gets stuck and reports 100 cm for ever.
 
-<Predict q="Suppose the sensor breaks in a sneaky way: it keeps repeating the first number it ever measured, 100 cm. The program is unchanged. What happens?">
+<Predict q="The program is unchanged and correct. What does the robot do?">
 
-**It drives into the wall.** The program asks "is 100 more than 30?" every time, and the answer is always yes. The rule is right and the robot still fails, because what it believes and what is true have come apart.
+**It drives into the wall.** It asks "is 100 more than 30?" and the answer is always yes. The rule is right and the robot still fails, because what it believes and what is true have come apart.
 
 </Predict>
 
-<Run file="what-is-a-robot/02_stuck.py" title="The same rule with a stuck sensor" />
-
-This is worth remembering early, because it is how many real faults look. The program is doing exactly what it was told, on information that is wrong. When a robot misbehaves, ask what it *thinks* is happening before you ask what it *did*.
-
-<Example k="2.1" title="Which part is at fault?" problem="The robot sits still. The sensor reads 90 cm, the program says 'motors on', and the battery is charged. Where would you look?" steps={[{ do: 'Sensing works', why: 'The reading is sensible.' }, { do: 'Thinking works', why: '90 is more than 30, and the program says go.' }, { do: 'So the fault is after the decision', math: 'driver, motor, wires or wheel' }]} answer="Somewhere between the computer's output and the wheel. The lesson on finding faults builds on this idea." />
+Go back to the lab, press **Sensor stuck** and watch it happen. When a real robot misbehaves, first ask what it *thinks* is happening.
 
 <Turn id="what-is-a-robot:t2" />
 
@@ -136,49 +106,85 @@ This is worth remembering early, because it is how many real faults look. The pr
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A toaster heats bread and pops it up. A toy car zooms across the room. A washing machine fills, spins and drains. Which of these is a robot?
+A toy car zooms across the room. A washing machine fills, spins and drains. A vacuum cleaner finds its own way round the sofa. Which are robots?
 
-There is no official test that everyone agrees on. A useful one for this course is to ask three questions: does it sense, does it decide, and does it move itself or something else?
+Ask three questions: does it **sense**, does it **decide**, does it **move** something?
 
-<Walk n={4} src="what-is-a-robot/test" caption="Four machines against the three questions. A simple toaster moves the bread, but it decides nothing." steps={[
+<Walk n={3} src="what-is-a-robot/test" caption="Four machines against the three questions." steps={[
   { say: 'A toaster may sense time or heat, but it follows one fixed action. Not what we mean by a robot.', alt: 'A table row: the toaster senses, does not decide and does move something.' },
-  { say: 'A radio-control car moves, but you watch it and you decide. Without you it is just a car with motors.', alt: 'A second row: the radio-control car moves but does not sense or decide.' },
-  { say: 'A washing machine senses water level and heat, decides what comes next and moves its drum. It is closer to a robot than most people expect.', alt: 'A third row: the washing machine senses, decides and moves.' },
-  { say: 'A vacuum robot senses walls and drops, chooses where to go and drives itself there. Everyone calls this one a robot.', alt: 'A fourth row: the vacuum robot senses, decides and moves.' },
+  { say: 'A radio-control car moves, but you watch it and you decide. Without you it is a car with motors.', alt: 'A second row: the radio-control car moves but does not sense or decide.' },
+  { say: 'A washing machine senses water and heat, decides what comes next and moves its drum. Closer to a robot than most people expect.', alt: 'A third row: the washing machine senses, decides and moves.' },
+  { say: 'A vacuum robot senses walls, chooses where to go and drives there. Everyone calls this one a robot.', alt: 'A fourth row: the vacuum robot senses, decides and moves.' },
 ]} />
 
-The washing machine shows that the edge is blurry. What separates it from the vacuum robot is mostly **how much it has to cope with**. The washer works inside its own box, where little can surprise it. The vacuum works in your home, where chairs move and socks appear.
-
-<Predict q="A person drives a robot arm with a joystick to defuse something dangerous. The arm has sensors and motors, but every move comes from the person. Is it a robot?">
-
-People do call it one, usually a **teleoperated** robot. The sensing and deciding are shared: the machine may hold each joint steady by itself while the person chooses where to go. So it helps to ask not "is it a robot?" but "which decisions does it make?".
-
-</Predict>
-
-<Figure n={5} src="what-is-a-robot/remote" alt="Two diagrams: with remote control a person presses a button that drives the car's motors; with a robot, a sensor feeds a computer which drives the motors." caption="The difference is where the sensing and deciding happen." />
+The edge is blurry, and that is fine. The useful question is **which decisions does the machine make by itself?** How much it decides is called its **autonomy**.
 
 <Term name="Autonomy">How much a machine decides for itself, without a person steering each move.</Term>
 
-Robots are usually grouped by how they move, because that decides most of what is hard about them.
+Robots are usually grouped by how they move, because that decides what is hard about them.
 
-<Figure n={6} src="what-is-a-robot/kinds" alt="Three kinds of robot side by side: an arm bolted to a table, a mobile robot on two wheels, and a legged robot on two legs." caption="Three common kinds. This course covers all of them." />
+<Figure n={4} src="what-is-a-robot/kinds" alt="Three kinds of robot side by side: an arm bolted to a table, a mobile robot on two wheels, and a legged robot on two legs." caption="Arms, mobile robots and legged robots." />
 
-- **Arms** are bolted down. They always know where their base is, and their problem is putting the hand in the right place.
-- **Mobile robots** drive. Their problem is knowing where they are and getting somewhere else.
-- **Legged robots** walk. Their problem is not falling over while they do either.
-
-<Example k="3.1" title="Sorting a machine" problem="An automatic door opens when someone approaches and closes when they have gone. Apply the three questions." steps={[{ do: 'Does it sense?', why: 'Yes: something detects a person.' }, { do: 'Does it decide?', why: 'Barely: open if someone is there, otherwise close.' }, { do: 'Does it move?', why: 'Yes: a motor slides the door.' }]} answer="It passes all three, just. Most people would call it an automatic machine, which shows that 'robot' is a matter of degree." />
-
-You will also hear words that sound like other kinds of robot but describe something else. A **humanoid** is a legged robot shaped roughly like a person, usually with arms as well, so it has all three problems at once. A **cobot**, short for collaborative robot, is an arm built to work beside people, which is about safety and not about how it moves. A software "bot" that answers messages decides things, but it has no body, so it is not a robot in the sense used here.
-
-Size tells you little either. A robot can be a gripper that fits in your palm or an arm that lifts a car body. The same three jobs run in both, and so do the same questions: what can it measure, how does it choose, and what can it move?
+- An **arm** is bolted down. Its problem is putting its hand in the right place. [Try one](/lab/arm).
+- A **mobile robot** drives. Its problem is knowing where it is. [Try one](/lab/rover).
+- A **legged robot** walks. Its problem is not falling over. [Try one](/lab/duck).
 
 <Turn id="what-is-a-robot:t3" />
 
 </Part>
 
-<Meet interview="“What makes something a robot?” Say that it senses, decides and acts in a loop, then add that the line is blurry and give an example on each side." job="Before powering a robot that drives, lift it so that its wheels are off the table. A program that is wrong then spins wheels in the air instead of launching the robot onto the floor.">
+<TryIt online={[
+  { href: '/lab/rover', label: 'Drive the rover', what: 'write your own stopping rule and let it drive a warehouse.' },
+  { href: 'https://docs.wokwi.com/parts/wokwi-hc-sr04', label: 'The distance sensor in Wokwi', what: 'a free online Arduino simulator that includes the sensor below.' },
+]} need={['uno', 'sonar', 'l298n', 'chassis', 'battery', 'jumpers']}>
 
-The loop you have just met is the frame for the rest of the course. Each later field fills in one box: sensing and estimation for **sense**, control and planning for **think**, motors and electronics for **act**.
+<h3>Build the wall robot</h3>
 
-</Meet>
+Do this with the wheels held off the table until it behaves.
+
+| From | To |
+| --- | --- |
+| Sensor VCC and GND | Board 5V and GND |
+| Sensor TRIG and ECHO | Board pins 9 and 10 |
+| Board pins 5 and 6 | Driver IN1 and IN3 |
+| Driver IN2 and IN4 | GND |
+| Battery + and − | Driver motor supply (often marked 12V) and GND |
+| Board GND | Driver GND, so both share one ground |
+| Board 5V | Driver 5V, **after removing** the driver's 5V regulator jumper |
+| Driver outputs | One motor on each pair |
+
+Never power a motor from the board's own pins. Unplug the battery before moving a wire. If a wheel turns backwards, swap that motor's two wires. Keep the driver's ENA and ENB jumpers on.
+
+<details>
+<summary>The program (Arduino)</summary>
+
+```cpp
+// Drive forward, stop before the wall. For an Arduino Uno, an HC-SR04 and an L298N.
+const int TRIG = 9, ECHO = 10, LEFT = 5, RIGHT = 6;
+const int STOP_AT = 30;  // cm
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long us = pulseIn(ECHO, HIGH, 30000);                   // sense: time the echo
+  int cm = us / 58;
+  int power = (us > 0 && cm > STOP_AT) ? 150 : 0;         // think: no echo means stop
+  analogWrite(LEFT, power);                               // act
+  analogWrite(RIGHT, power);
+  delay(60);
+}
+```
+
+</details>
+
+This program compiles for an Arduino Uno. It has not been run on a robot. It has no way to tell a broken sensor from a clear path other than a missing echo, so stay within reach of the battery switch.
+
+</TryIt>
+
+<Meet interview="“What makes a machine a robot?” Say: it senses, decides and acts in a loop, on its own for at least part of the job. Then give an example at the blurry edge." job="Before you debug a program, check what the sensor is reporting. Print the number and look at it." />

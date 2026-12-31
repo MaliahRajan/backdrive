@@ -2,7 +2,7 @@
 interface Props { id: string; title: string; note: string }
 const { id, title, note } = Astro.props;
 ---
-<div class="lab">
+<div class="lab" id={`lab-${id}`}>
   <div class="lab-head"><strong>{title}</strong><span>Try it</span></div>
   <div class="lab-body" data-lab={id}><noscript>This lab needs JavaScript.</noscript></div>
   <p class="lab-foot">{note}</p>

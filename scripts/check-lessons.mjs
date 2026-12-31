@@ -29,6 +29,35 @@ function runCode(slug, fail) {
   }
 }
 
+/** The shorter standard: little to read, no long programs on show, and a way to try the thing. */
+function short(slug, text, fail) {
+  const body = text.split(/^---\n/m).slice(2).join('---\n');
+  const prose = body.replace(/```[\s\S]*?```|<details>[\s\S]*?<\/details>|<TryIt[\s\S]*?<\/TryIt>|<TryIt[\s\S]*?\/>/g, ' ').replace(/\b(src|file|id|n|k|alt)="[^"]*"/g, ' ').replace(/<\/?[A-Z]\w*|\/?>/g, ' ');
+  const n = words(prose);
+  const open = body.replace(/<details>[\s\S]*?<\/details>/g, '');
+  const need = [
+    [n >= 500 && n <= 1500, `words ${n}, want 500 to 1500`],
+    [[...open.matchAll(/```\w*\n([\s\S]*?)```/g)].every(([, code]) => code.trimEnd().split('\n').length <= 15), 'a program on the page is over 15 lines'],
+    [[...open.matchAll(/<Run\b[^>]*>/g)].every(([run]) => /\bfolded\b/.test(run)), 'programs from lesson-code/ are folded'],
+    [/<Lab\b/.test(body), 'no lab'],
+    [/<TryIt\b/.test(body), 'no "Try it" box'],
+    [existsSync(`src/data/quiz/${slug}.ts`), 'no quiz file'],
+  ];
+  for (const [ok, why] of need) if (!ok) fail(why);
+  files(body, fail);
+}
+
+/** Every lab, figure and walk the page names is there, and each lab sets missions. */
+function files(body, fail) {
+  for (const [, id] of body.matchAll(/<Lab\s+id="([^"]+)"/g)) {
+    const ui = `src/labs/ui/${id}.ts`;
+    if (!existsSync(ui)) fail(`lab ${id} has no code`);
+    else if (!/\b(missions|unoLab(<\w+>)?)\(el,/.test(readFileSync(ui, 'utf8'))) fail(`lab ${id} sets no missions`);
+  }
+  for (const [, f] of body.matchAll(/<Figure[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}.svg`)) fail(`figure ${f} is missing`);
+  for (const [, f] of body.matchAll(/<Walk[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}-1.svg`)) fail(`walk ${f} is missing`);
+}
+
 function standard(slug, text, fail) {
   const [, front, ...rest] = text.split(/^---\n/m);
   const body = rest.join('---\n');
@@ -56,13 +85,7 @@ function standard(slug, text, fail) {
     [existsSync(`src/labs/ui`), 'no labs folder'],
   ];
   for (const [ok, why] of need) if (!ok) fail(why);
-  for (const [, id] of body.matchAll(/<Lab\s+id="([^"]+)"/g)) {
-    const ui = `src/labs/ui/${id}.ts`;
-    if (!existsSync(ui)) fail(`lab ${id} has no code`);
-    else if (!/\b(missions|unoLab(<\w+>)?)\(el,/.test(readFileSync(ui, 'utf8'))) fail(`lab ${id} sets no missions`);
-  }
-  for (const [, f] of body.matchAll(/<Figure[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}.svg`)) fail(`figure ${f} is missing`);
-  for (const [, f] of body.matchAll(/<Walk[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}-1.svg`)) fail(`walk ${f} is missing`);
+  files(body, fail);
 }
 
 async function links(text, fail) {
@@ -92,7 +115,7 @@ for (const m of modules) {
       const full = /^full: true$/m.test(text);
       if ((!only || only === m.id) && (!slug || slug === l.slug)) {
         runCode(l.slug, fail);
-        if (full) standard(l.slug, text, fail);
+        if (full) (/^style: 2$/m.test(text) ? short : standard)(l.slug, text, fail);
         if (args.includes('--links')) await links(text, fail);
       }
       state = slug && slug !== l.slug ? 'not checked' : problems.length ? 'failing' : full ? 'passes' : 'short draft';

@@ -1,5 +1,6 @@
 import { html, onSeg, seg } from '../dom';
-import { optimise, type Design } from '../logic/rl-reward';
+import { DT, GOAL, optimise, STEPS, type Design } from '../logic/rl-reward';
+import { scene } from '../scene';
 import { met, tasks } from '../goals/rl-reward';
 import { missions, onAct } from '../missions';
 
@@ -16,8 +17,29 @@ export default function mount(el: HTMLElement) {
     ${row('fall', 'Penalty for falling', [['0', '0'], ['10', '10']], '0')}
     <p class="row"><button class="btn small dark" type="button" id="rlr-go">Find the best behaviour</button></p>
     <div class="draw" id="rlr-view"></div><p class="status" role="status" id="rlr-status"></p>`);
+  const picture = scene(el, $('#rlr-view'));
+  // The robot on its line from 0 to 3 m, with the goal flag at 2 m. A fallen robot lies on its side.
+  const robot = (x: number, fell: boolean, note: string) => {
+    const X = (m: number) => 40 + m * 80;
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="A robot ${x.toFixed(2)} m from the start${fell ? ', fallen over' : ''}; the goal is at 2 m">
+      <line class="axis" x1="10" x2="310" y1="140" y2="140"/><line class="line" x1="${X(3) + 18}" x2="${X(3) + 18}" y1="70" y2="140"/>
+      <line class="line" x1="${X(GOAL)}" x2="${X(GOAL)}" y1="56" y2="140"/><path class="fill-accent" d="M${X(GOAL)} 56l22 8-22 8z"/>
+      <g transform="rotate(${fell ? 90 : 0} ${X(x).toFixed(1)} 126)"><rect class="soft" x="${(X(x) - 13).toFixed(1)}" y="86" width="26" height="40" rx="6"/><circle class="fill-ink" cx="${X(x).toFixed(1)}" cy="97" r="3"/><circle class="box" cx="${X(x).toFixed(1)}" cy="130" r="10"/></g>
+      <text class="dim" x="${X(0)}" y="160">start</text><text class="dim" x="${X(GOAL)}" y="160">goal 2 m</text><text class="dim" x="${X(3)}" y="160">wall 3 m</text>
+      <text class="dim" x="312" y="16" text-anchor="end">${note}</text></svg>`;
+  };
+  const move = (found: ReturnType<typeof optimise> | null) => {
+    const best = found?.rows.find((r) => r.name === found.winners[0]);
+    if (!found || !best) return picture(0.001, () => robot(0, false, 'not searched yet'));
+    const last = best.path.length - 1;
+    picture(STEPS * DT, (t) => {
+      const s = Math.min(last, t / DT), i = Math.floor(s), j = Math.min(last, i + 1);
+      return robot(best.path[i]! + (best.path[j]! - best.path[i]!) * (s - i), best.fell && s >= last, `${found.winners.length > 1 ? 'one of a tie: ' : ''}${best.name}`);
+    });
+  };
   const paint = () => {
     const found = state.ran ? optimise(state) : null;
+    move(found);
     const rows = found?.rows ?? [];
     const span = Math.max(1, ...rows.map((r) => Math.abs(r.total)));
     $('#rlr-view').innerHTML = found ? `<svg viewBox="0 0 540 230" role="img" aria-label="Returns of eight behaviours. Best: ${found.winners.join(' and ')}">

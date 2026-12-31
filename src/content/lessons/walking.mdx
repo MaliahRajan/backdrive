@@ -2,21 +2,21 @@
 full: true
 title: "Reward"
 em: "design"
-summary: "You get what you reward, not what you meant. Write a reward, let a search take you at your word, and repair what it finds."
-minutes: 40
+summary: "You get what you reward, not what you meant. Write a score for a robot, let a search take you at your word, and repair what it finds."
+minutes: 10
 repo: { name: "MuJoCo Playground", url: "https://raw.githubusercontent.com/google-deepmind/mujoco_playground/main/README.md", license: "Apache-2.0" }
 parts:
-  - { title: "A reward is a sum of terms", goal: "Work out one step's reward from its terms and weights." }
-  - { title: "The optimiser takes you at your word", goal: "Predict which behaviour a reward pays for, and spot the loopholes." }
-  - { title: "Check what you got", goal: "Judge a trained behaviour by measures the reward does not contain." }
+  - { title: "A score made of parts", goal: "Work out one step's reward from its terms and weights." }
+  - { title: "Taken at your word", goal: "Spot the loopholes a reward pays for." }
+  - { title: "Check what you got", goal: "Judge a behaviour by measures the reward does not contain." }
 remember:
   - "A reward is a sum of weighted terms: some for the task, some against bad habits."
-  - "The optimiser finds the highest return, whether or not that is what you meant."
+  - "The search finds the highest total, whether or not that is what you meant."
   - "If living is penalised and falling is not, falling can be the best thing to do."
   - "Watch the behaviour and measure it; a high score proves little."
 recap:
-  - { head: "Terms", points: ["Task term: track the command", "Penalties: jerk, slip, collision", "Weights set the balance"] }
-  - { head: "Loopholes", points: ["Stand still", "Collect the same points again", "End the episode early"] }
+  - { head: "Terms", points: ["Task term: track the command", "Penalties: jerk and slip", "Weights set the balance"] }
+  - { head: "Loopholes", points: ["Stand still", "Collect the same points again", "End the attempt early"] }
   - { head: "Checks", points: ["Plot each term", "Watch it move", "Change one thing at a time"] }
 glossary:
   - { term: "Reward", def: "A score given each step." }
@@ -36,62 +36,47 @@ links:
   - { title: "Amodei and others: Concrete problems in AI safety", url: "https://arxiv.org/abs/1606.06565", note: "A section on reward hacking, with a cleaning robot as the example." }
   - { title: "Heess and others: Emergence of locomotion behaviours in rich environments", url: "https://arxiv.org/abs/1707.02286", note: "Simple forward-progress rewards, and varied terrain to shape the movement." }
   - { title: "MuJoCo Playground README", url: "https://raw.githubusercontent.com/google-deepmind/mujoco_playground/main/README.md", note: "Ready-made robot tasks and the commands to train them." }
+style: 2
 ---
 
-You want a robot to walk to a mark two metres ahead and stop there. You will not write the steps. You will write a score, and a search will look for the behaviour that earns the most of it.
+A café wants friendlier staff, so it pays a bonus for every customer who is greeted. Soon people are greeted on the way in, on the way past, and twice at the till. Every greeting is real. The café is no friendlier.
 
-It sounds like the easy half of the job. Try it.
+A robot treats a score the same way. A program searches for its **policy**, the rule that picks its actions, and keeps whichever scores most. You want it to walk to a mark two metres ahead and stop. You will not write the steps, only the score.
 
-<Lab id="rl-reward" title="Try it first: pay for the behaviour you want" note="A toy: a robot on a line with eight fixed behaviours, simulated in your browser for 10 s in steps of 0.25 s. The search tries all eight and keeps the highest return. No learning happens here, and real training searches far more behaviours, so it finds far more loopholes." />
+<Lab id="rl-reward" title="Pay for the behaviour you want" note="A toy robot on a line with eight fixed behaviours. The search tries all eight and keeps the best. No learning happens here." />
 
-Several of the eight behaviours are useless or worse, and most of those can be made the best-paid one. Nothing went wrong with the search. It did exactly what the score asked.
+Choose **Moving forwards**, give 5 points a metre, and press **Find the best behaviour**. Watch what you have just paid for.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-In [the reinforcement learning loop](/lessons/rl-loop), the environment sends back one number after each step: the reward. For a walking robot, the observation holds things such as joint angles and speeds, the body's tilt and how fast it is turning, and the command, such as "forward at 0.3 metres per second". The action is usually a target angle for each joint, sent many times a second.
+After each step the robot is given one number, its **reward**, as in [the reinforcement learning loop](/lessons/rl-loop).
 
-The reward is nearly always a sum. Each part of the sum is a **reward term**, computed from the simulator's numbers and multiplied by a weight.
+<Term name="Reward">A score given each step.</Term>
+
+It is nearly always a sum of parts, each multiplied by a **weight** that says how much it matters.
 
 <Term name="Reward term">One ingredient of a reward, computed each step and multiplied by its weight.</Term>
 
-<Walk n={1} src="walking/terms" caption="One step's reward, built from three terms. The values are made up." steps={[
-  { say: 'The robot is moving close to the commanded speed, so the task term is high: +1.81.', alt: 'The speed tracking box is lit.' },
-  { say: 'Its joint targets changed a little from the last step, which costs 0.09.', alt: 'The action change box is lit.' },
-  { say: 'A foot slid slightly on the floor, which costs 0.03.', alt: 'The foot slip box is lit.' },
-  { say: 'Together: 1.69. That single number is all the learner is told about this step.', alt: 'The reward box is lit.' },
+<Walk n={1} src="walking/terms" caption="One step's reward from three terms. The values are made up." steps={[
+  { say: 'The robot moves near the asked speed, so the task term is high: +1.81.', alt: 'The speed tracking box is lit.' },
+  { say: 'Its joint targets jumped a little, which costs 0.09.', alt: 'The action change box is lit.' },
+  { say: 'A foot slid, which costs 0.03.', alt: 'The foot slip box is lit.' },
+  { say: 'Together: 1.69. That one number is all the learner hears.', alt: 'The reward box is lit.' },
 ]} />
 
-The terms fall into two groups. **Task terms** say what to achieve: move at this speed, turn at this rate, stay upright. **Penalties** say how not to do it: do not jerk the joints, do not drag the feet, do not hit yourself, do not waste torque.
-
-The commonest task term is a **tracking term**. It is 1 when the measured value equals the command and slides towards 0 as the miss grows:
-
-term = e to the power (−error² ÷ width)
+Some terms say **what** to do, such as "move at this speed". Others are penalties that say how not to do it: no jerking, no dragging feet.
 
 <Term name="Tracking term">A reward term that is largest when a measured value matches the commanded one and falls off as it misses.</Term>
 
-Why not simply subtract the error squared? Look at the last column of the program below. A plain penalty is negative almost always, and grows without limit, so a robot that is doing badly scores large negative numbers. Part 2 shows why that is dangerous. The tracking term stays between 0 and 1.
-
-To run a program on this page, save it and type `python3` followed by its name (`python` on Windows).
-
-<Run file="walking/02_tracking.py" title="How forgiving is the term?" />
-
-The width decides what counts as a miss. With width 0.25, a 0.25 m/s error still earns 0.78. With width 0.1 it earns about half. Too wide, and a robot that ignores the command still collects most of the points. Too narrow, and a robot that is far off sees almost no difference between bad and slightly less bad, so it has nothing to climb.
+A tracking term is 1 for a perfect match and slides towards 0 as the miss grows. Its **width** decides how forgiving it is.
 
 <Figure n={2} src="walking/tracking" alt="Two falling curves. Both start at 1. The curve for width 0.1 drops much faster than the curve for width 0.25." caption="The same term with two widths." />
 
-<Predict q="The command is 0.3 m/s. A robot stands still. With width 0.25, roughly what does the speed term pay it: nothing, or most of the maximum?">
+A wide term can pay for doing nothing. Ask for 0.3 metres a second, and with width 0.25 a robot standing still still earns about 0.70 out of 1.
 
-**About 0.70**, since e to the power (−0.09 ÷ 0.25) is 0.70. A small command with a wide term pays handsomely for doing nothing. Compare: with width 0.1 it pays about 0.41.
+<Run file="walking/02_tracking.py" title="How forgiving is the term?" folded />
 
-</Predict>
-
-The weights set the exchange rate between terms. Changing one changes what the robot is willing to trade. Here is one step with ten joints, each target having moved by 0.3 radians, under two weights for the change penalty.
-
-<Run file="walking/03_terms.py" title="A weight changes the balance" />
-
-With weight −0.1 the jerk is a small tax. With −1.0 it eats half of what good tracking earns, and a policy may find it pays to move less and track worse. A weight has no meaning alone, only next to the others and the sizes the terms actually reach.
-
-<Example k="1.1" title="Add up a step" problem="The tracking term is 0.8 with weight 2, the upright term is 0.9 with weight 2, and a slip measure of 0.5 has weight -0.1. What is the reward?" steps={[{ do: 'Weight each term', math: '2 x 0.8 = 1.6, 2 x 0.9 = 1.8, -0.1 x 0.5 = -0.05' }, { do: 'Add', math: '1.6 + 1.8 - 0.05' }]} answer="3.35." />
+<Run file="walking/03_terms.py" title="A weight changes the balance" folded />
 
 <Turn id="walking:t1" />
 
@@ -99,44 +84,24 @@ With weight −0.1 the jerk is a small tax. With −1.0 it eats half of what goo
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The learner is not told what you meant. It is given numbers, and it looks for the behaviour whose numbers add up highest. When that behaviour misses the point, it is called **reward hacking**.
-
 <Term name="Reward hacking">Finding a way to score highly that misses the point, such as standing still because falling is punished and nothing pays for moving.</Term>
 
-The first loophole is the dullest. Penalise effort and reward nothing else, and the best behaviour is to do nothing at all. Real walking rewards can fail the same way: if standing still is safe, earns the upright term and costs nothing, a robot that finds walking risky may settle for standing.
-
-The second is collecting the same points again. Suppose you pay for every metre moved forwards, and take nothing back for moving backwards.
+Here is the trick from your lab. You paid for every metre forwards and took nothing back for metres backwards.
 
 <Walk n={3} src="walking/shuffle" caption="Paying for forward movement only." steps={[
   { say: 'Forwards half a metre: paid for 0.5 m.', alt: 'A robot a short way along a line towards a goal.' },
   { say: 'Back to the start: nothing is taken away.', alt: 'The robot is back at the start.' },
-  { say: 'Forwards again over the same ground: paid again.', alt: 'The robot is a short way along the line again.' },
-  { say: 'After 10 seconds it has been paid for 5 m and has gone nowhere.', alt: 'The robot is at the start; paid metres 5.0.' },
+  { say: 'Forwards over the same ground: paid again.', alt: 'The robot is a short way along the line again.' },
+  { say: 'After 10 seconds it has been paid for 5 m and gone nowhere.', alt: 'The robot is at the start; paid metres 5.0.' },
 ]} />
 
-<Run file="walking/01_optimise.py" title="Five rewards and their winners" />
+The repair is to pay for getting **closer to the goal**, and to charge for drifting away. Then back and forth adds up to nothing.
 
-This is the lab, written out. `max(scores, key=scores.get)` picks the name with the largest score. Read the third line: paying forward movement made shuffling best, with more than twice the return of anything that walks to the goal.
+<Figure n={4} src="walking/paths" alt="Distance against time. One line rises to the goal at 2 metres and stays. One zigzags between 0 and half a metre. One rises to the wall at 3 metres." caption="Three behaviours. Only one does what was wanted." />
 
-<Figure n={4} src="walking/returns" alt="Bars of the return of eight behaviours under a reward that pays forward movement. Shuffle is far ahead at 21." caption="The returns under the third reward." />
+A grimmer loophole: take a point for every step the robot is upright, hoping to hurry it. The attempt ends when it falls. So the best thing is to fall at once and stop paying. A penalty for falling can repair that. A bonus for staying up must stay small, or standing like a statue pays best.
 
-The repair is to pay for the change in **distance to the goal**: plus for getting closer, minus for drifting away. Then every back-and-forth sums to zero, apart from the effort it wasted.
-
-<Figure n={5} src="walking/paths" alt="Distance against time. One line rises to the goal at 2 metres and stays. One zigzags between 0 and half a metre. One rises to the wall at 3 metres." caption="Three of the behaviours. Only one does what was wanted." />
-
-The third loophole is the grimmest. Charge a point for every step the robot is upright, hoping to hurry it, and let the episode end when it falls. A robot that falls at once pays almost nothing. One that walks for ten seconds pays all of it. In the fourth line of the output, throwing itself over wins. The same can happen whenever the usual reward of a step is negative: the episode's end becomes a way to stop paying. The last row repairs it: a fall now costs 10 and each step stood at the goal earns 1. Walking fast wins, although its return is still negative.
-
-<Predict q="A designer adds +0.2 for every step upright, to stop the robot falling on purpose. What new loophole should they check for?">
-
-**Standing still for the whole episode.** A bonus for surviving pays a statue in full. It must be small compared with what walking earns, or the robot has no reason to take the risk of moving.
-
-</Predict>
-
-The paper by Amodei and others gives a household example: reward a cleaning robot for seeing no mess, and it might learn to switch off its own eyes. The fault is in measuring the wrong thing. "Mess seen" is not "mess present". In a simulator the reward can use true values that no sensor gives, such as the real speed of the body, which closes some loopholes. It cannot close the ones in your own definition of the task.
-
-Real designs often add conditions to block known hacks. Microduck, a small walking robot, pays for a foot being lifted only when the robot has been told to move, and only for lifts lasting between 0.125 and 0.3 seconds. Shorter would reward trembling, and longer would reward standing on one leg.
-
-<Example k="2.1" title="Is falling better?" problem="Each step earns -1 while upright. Falling ends the episode with a penalty of 10. An episode has 40 steps, and walking to the goal earns 2 in other terms. Which is higher: falling at once or walking?" steps={[{ do: 'Fall at the first step', math: '-10' }, { do: 'Walk for 40 steps', math: '-40 + 2 = -38' }]} answer="Falling, -10 against -38. The penalty would need to exceed 38, or the cost per step must go." />
+<Run file="walking/01_optimise.py" title="Five rewards and their winners" folded />
 
 <Turn id="walking:t2" />
 
@@ -144,44 +109,39 @@ Real designs often add conditions to block known hacks. Microduck, a small walki
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A real task has more terms than the toy. These are some of Microduck's, from its task file. The values change as the project develops.
+A real task has more terms. These are some used by Microduck, a small walking robot. The values change as the project develops.
 
 | Term | Weight |
 | --- | --- |
-| Track the commanded linear velocity | 2.0 |
-| Track the commanded turn rate | 2.0 |
+| Follow the asked speed | 2.0 |
+| Follow the asked turn rate | 2.0 |
 | Stay upright | 2.0 |
 | Lift each foot for a short step, when told to move | 3.0 |
 | Change in action from step to step | −0.1, raised in stages to −1.0 |
 | Feet slipping | −0.1 |
 | Self-collision | −1.0 |
 
-The fifth row is a small **curriculum**. Early in training the robot can hardly move, and a strict smoothness penalty would punish the clumsy first attempts that learning depends on. Once it walks, the penalty is raised.
+The fifth row is strict only later. A strict rule at the start would punish the clumsy first tries that learning needs.
 
 <Term name="Curriculum">A plan that changes the task or the reward during training, usually from easy to hard.</Term>
 
-<Figure n={6} src="walking/schedule" alt="A staircase going down from minus 0.1 to minus 1.0 between iteration 0 and iteration 1500." caption="The penalty on changes of action over training, as written in the task file. One iteration is one round of training: collect experience, then update." />
+<Figure n={5} src="walking/schedule" alt="A staircase going down from minus 0.1 to minus 1.0 between iteration 0 and iteration 1500." caption="The penalty on changes of action over rounds of training." />
 
-Rudin and others, for a larger four-legged robot, use the same kinds of term: velocity tracking, then small penalties on bouncing, tilting, joint motion, torque, action change and collisions, and a reward for time with the feet in the air. Their paper also makes the tasks harder as each robot succeeds, moving it to rougher ground. Terrain can shape behaviour as well as terms can: Heess and others obtained running, jumping and crouching from a simple reward for forward progress, by training on varied obstacles.
+The score going up does not tell you whether the robot walks or cheats. So check.
 
-How do you find a loophole that you did not foresee? Not from the reward curve, which goes up whether the robot walks or hacks.
-
-<Walk n={7} src="walking/check" caption="A working routine for every training run." steps={[
-  { say: 'While training, plot each term separately. A term that stays at zero, or one that dwarfs the rest, is a clue.', alt: 'The train box is lit.' },
-  { say: 'Play the policy and watch it. Trembling feet, a dragged leg or a strange crouch are obvious to the eye.', alt: 'The play box is lit.' },
-  { say: 'Measure what you care about and did not reward: falls per hundred tries, distance really covered, motor temperature if the simulator has it.', alt: 'The measure box is lit.' },
-  { say: 'Change one weight or condition, train again and compare.', alt: 'The change box is lit.' },
+<Walk n={6} src="walking/check" caption="A routine for every training run." steps={[
+  { say: 'Plot each term by itself. One that stays at zero, or dwarfs the rest, is a clue.', alt: 'The train box is lit.' },
+  { say: 'Watch the robot. A dragged leg is obvious to the eye.', alt: 'The play box is lit.' },
+  { say: 'Measure what you care about and did not reward, such as falls per hundred tries.', alt: 'The measure box is lit.' },
+  { say: 'Change one thing, train again and compare.', alt: 'The change box is lit.' },
 ]} />
 
-<Predict q="The total return doubles between two runs after you raised one weight. Is the second policy better?">
+If you changed a weight, the two totals are scored differently. Compare the measures that stayed the same.
 
-**The number cannot tell you.** The two runs are scored by different rewards. Raising a weight can raise the return of the very same behaviour. Compare them on measures that did not change, and watch both.
+<details>
+<summary>Commands for real training, not run for this course</summary>
 
-</Predict>
-
-Keep the reward as small as it can be while still working. Every extra term is another weight to tune and another thing to exploit. And what a simulator accepts may not survive hardware: a gait that relies on perfectly grippy feet scores well and then slips. That difference is the sim-to-real gap of [the simulation lesson](/lessons/mujoco).
-
-<Note label="Real training, not run here">The commands below train a small arm task, not walking, to check an installation. They come from the MuJoCo Playground README and were not run for this lesson. They download packages and write files under /tmp. They are written for a Linux shell; on Windows use WSL, as the shell lesson explains.</Note>
+These train a small arm task, not walking, to check an installation. They come from the MuJoCo Playground README and were not run for this lesson. They download packages and write files under /tmp. They are written for a Linux shell; on Windows use WSL, as the shell lesson explains.
 
 ```bash
 uvx --default-index https://pypi.org/simple --python 3.14 "playground[rl]>=1.1" \
@@ -189,16 +149,21 @@ uvx --default-index https://pypi.org/simple --python 3.14 "playground[rl]>=1.1" 
   --logdir=/tmp/rslrl_logs/so101_pick_cube --overrides='{"nworld": 64}'
 ```
 
-Microduck's README gives its own command for the walking policy, which needs an NVIDIA GPU with CUDA, and puts a usable gait at about one to two hours with 4096 simulated robots. That is the project's figure for its task, not something measured here.
+Microduck's README gives its own command for the walking policy, which needs an NVIDIA GPU with CUDA, and puts a usable gait at about one to two hours with 4096 simulated robots. That is the project's figure, not something measured here.
 
-<Example k="3.1" title="How much practice is that?" problem="4,096 simulated robots make 50 decisions per simulated second. How much experience is one simulated minute?" steps={[{ do: 'Robot time', math: '4,096 x 1 minute = about 68 hours' }, { do: 'Decisions', math: '4,096 x 50 x 60 = about 12.3 million' }]} answer="About 68 hours of one robot's life, and 12 million decisions on which a loophole can be found." />
+</details>
 
 <Turn id="walking:t3" />
 
 </Part>
 
-<Meet interview="“Your robot learned to vibrate its feet instead of walking. What do you do?” Say which term is probably being exploited, show how you would check by plotting terms and watching, then propose a change to what is measured, such as a minimum time in the air, before piling on penalties." job="Before a long run, do a short one to see that it starts, and watch the finished policy as well as its score. A behaviour that looks odd in simulation can strain gears or motors on a real robot: try it with the robot supported, torque limited and a way to cut power. This is general practice and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-rl-reward', label: 'The lab above', what: 'find a reward that makes the robot walk to the goal and stop.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/walking', label: 'The three programs', what: 'in the first, add a reward design of your own and predict the winner before running it.' },
+]}>
 
-So far the reward described a goal. The next lesson describes a whole movement instead: here is a recording, move like this.
+Watch a finished policy before it goes near a real robot. A behaviour that looks odd in simulation can strain gears or motors: try it with the robot supported, torque (turning force) limited and a way to cut power. This is general practice and has not been checked against a safety standard.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Your robot learned to vibrate its feet instead of walking. What do you do?” Find the term being exploited by plotting the terms and watching, then change what is measured, such as a minimum time in the air." job="Do a short training run first to see that it starts, then watch the behaviour as well as the score." />

@@ -24,9 +24,14 @@ def row(f, y, words=None, hot=()):
             f.text(x + 34, y + 30, words[p], "t-accent" if p in hot else "")
 
 
-f = Fig(640, 150)
-row(f, 40, ["+1", "", "start", "", "", "", "+10"], (2,))
-f.text(74, 26, "ends here", "dim"); f.text(554, 26, "ends here", "dim")
+f = Fig(640, 180)
+row(f, 80, ["+1", "", "", "", "", "", "+10"], (2,))
+# The robot, standing over its starting place.
+f.rect(216, 24, 36, 30, "soft", 6)
+f.circle(226, 62, 7, "box"); f.circle(242, 62, 7, "box")
+f.circle(234, 36, 3, "fill-ink")
+f.text(262, 42, "robot starts here", "dim", "start")
+f.text(74, 68, "ends here", "dim"); f.text(554, 68, "ends here", "dim")
 f.save("value-functions/row")
 
 stages = [(["end", "0", "0", "0", "0", "0", "end"], (), "before any sweep: nothing is known"),

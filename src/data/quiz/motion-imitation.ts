@@ -1,7 +1,7 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "A joint-angle term is e to the power (−k × error²). What does a larger k do?", right: "Makes the same error cost more of the term", wrong: ["Makes the term larger for the same error", "Changes the joint angles the reference asks for", "Lets the term rise above 1 when the error is small"], why: "A larger k makes the term fall faster as the error grows." },
+    { q: "An imitation score has a sharpness number. What does a larger sharpness do?", right: "Makes the same error cost more of the term", wrong: ["Makes the term larger for the same error", "Changes the joint angles the reference asks for", "Lets the term rise above 1 when the error is small"], why: "A sharper score falls faster as the error grows." },
     { q: "Your robot's legs are longer than the performer's. What should be done first?", right: "Retarget the motion so the robot can reach it", wrong: ["Copy the joint angles unchanged", "Make the foot term less sharp until it passes", "Play the recording at half the speed"], why: "A reachable reference stops the reward asking for the impossible." },
     { q: "Why does the policy need the phase variable?", right: "So it knows which moment of the motion it should be matching", wrong: ["So the servos know their gain", "So the simulator knows the robot's mass", "So the reward can never become zero"], why: "The same sensor readings can call for different moves at different moments." },
   ],

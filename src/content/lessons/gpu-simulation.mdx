@@ -2,21 +2,21 @@
 full: true
 title: "GPU"
 em: "simulation"
-summary: "Run thousands of copies of the world side by side. Find out when that is faster, what it costs and what you must write differently."
-minutes: 40
+summary: "Thousands of copies of a robot can practise at once. Find out when that is faster, and what it costs."
+minutes: 10
 parts:
-  - { title: "Many worlds in one array", goal: "Step many separate worlds with one line of array code." }
-  - { title: "What a GPU is good at", goal: "Tell throughput from latency, and find where copying and memory spoil the gain." }
-  - { title: "Feeding a learner", goal: "Reset worlds one at a time, vary them, and count the samples collected." }
+  - { title: "Many worlds at once", goal: "Step many separate worlds with one line of array code." }
+  - { title: "What a graphics card is good at", goal: "Say why it does more each second but no single job sooner." }
+  - { title: "Feeding a learner", goal: "Reset worlds one at a time and count the samples collected." }
 remember:
   - "A batched simulator keeps each quantity of all worlds in one array."
   - "A GPU does more work each second, not one job sooner."
-  - "Copying results off the GPU at every step can eat most of the gain."
+  - "Copying results off the GPU at every step can eat much of the gain."
   - "Worlds that finish are reset on their own while the others carry on."
 recap:
-  - { head: "Batch", points: ["One row per world", "Masks instead of if", "Same program in every world"] }
-  - { head: "Trade", points: ["Throughput up, latency not", "Fixed memory for contacts", "Keep data on the GPU"] }
-  - { head: "Learning", points: ["Samples = worlds × steps", "Reset by mask", "Give each world different numbers"] }
+  - { head: "Batch", points: ["One row per world", "Masks instead of if"] }
+  - { head: "Trade", points: ["Throughput up, latency not", "Memory is set aside in advance", "Keep data on the GPU"] }
+  - { head: "Learning", points: ["Samples = worlds × steps", "Reset by mask", "Vary the worlds"] }
 glossary:
   - { term: "GPU", def: "A graphics processing unit: a chip that runs very many simple calculations at the same time." }
   - { term: "Batched simulation", def: "Stepping many separate copies of a simulated world at once, with each quantity stored as one array." }
@@ -33,61 +33,42 @@ links:
   - { title: "MuJoCo documentation: MJX", url: "https://mujoco.readthedocs.io/en/stable/mjx.html", note: "Using MuJoCo through JAX on accelerators, with a short example." }
   - { title: "Rudin and others: Learning to Walk in Minutes", url: "https://arxiv.org/abs/2109.11978", note: "A research paper on training a walking robot with thousands of simulated copies." }
   - { title: "Makoviychuk and others: Isaac Gym", url: "https://arxiv.org/abs/2108.10470", note: "A research paper on keeping both physics and learning on one GPU." }
+style: 2
 ---
 
-A program that learns by trial and error may need more than a hundred million steps of simulation; one published walking robot used about 147 million. A single pendulum is cheap to step. A walking robot with many joints and contacts costs far more for each step, and at that count the wait matters.
+A baker with one small oven bakes one loaf at a time. A bakery's big oven takes much longer to heat, but then bakes hundreds together. For one slice of toast you would not light it. For a whole town you would.
 
-One way out is to run thousands of copies of the world at the same time. Is that always faster? Try a pretend computer, where the times are invented but the shape of the answer is the real one.
+Robot learning is a town-sized order. One published walking robot practised for about 147 million simulated steps. So people run thousands of copies of the simulation at once. Here is a pretend computer. Its times are invented, but the shape of the answer is real.
 
-<Lab id="sim-batch" title="Try it first: how many worlds?" note="Every time in this lab is invented for teaching. It is not a measurement of any CPU or GPU." />
+<Lab id="sim-batch" title="How many worlds?" note="Every time in this lab is invented for teaching. It is not a measurement of any real chip." />
 
-With one world the graphics card loses badly. With thousands it wins by a wide margin, until something else stops you. This lesson explains both.
+Press **Measure** with 1 world on each device, then with 4096. With one world the graphics card loses badly. With thousands it wins.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **world** here is one complete copy of the simulation: its own angles, speeds and contacts. The copies never touch each other. They share the model, the fixed description of the robot, and differ in their state.
+A **world** is one complete copy of the simulation, with its own angles and speeds. The copies never touch. They share one **model** (the fixed description of the robot) and differ only in their state.
 
 <Term name="Batched simulation">Stepping many separate copies of a simulated world at once, with each quantity stored as one array.</Term>
-
-[Python with NumPy](/lessons/python-numpy) showed that one line can act on a whole array. So keep the angle of every world's pendulum in one array, and the speeds in another.
 
 <Walk n={1} src="gpu-simulation/batch" caption="From one pendulum to a batch." steps={[
   { say: 'One world: one angle and one speed.', alt: 'A single pendulum.' },
   { say: 'Four worlds, started differently. Each moves on its own.', alt: 'Four pendulums at different angles.' },
-  { say: 'The four angles are stored together. One line of code updates all of them.', alt: 'Four pendulums with their angles written in a row of boxes.' },
+  { say: 'The four angles are stored side by side in one array.', alt: 'Four pendulums with their angles written in a row of boxes.' },
 ]} />
 
-Think of the arrays as a table with one row for each world. A hinge angle is one column, a speed another. A robot with twelve joints has twelve angles per world, so 4096 worlds give an array of shape (4096, 12). Summing along the second axis gives one number per world, such as the total effort of each robot, and summing along the first compares joints across all of them. The habit to build is asking, for every array, what each axis stands for.
+An **array** is a list of numbers handled as one thing, as in [Python with NumPy](/lessons/python-numpy). A line such as `speeds += -9.81 / 0.2 * np.sin(angles) * 0.002` changes the speed in every world at once.
 
-The program below does the pendulum from [Simulation and timesteps](/lessons/mujoco), hanging downwards this time, for 1000 starting angles.
+<Run file="gpu-simulation/01_batch.py" title="One at a time, then all together" folded />
 
-<Run file="gpu-simulation/01_batch.py" title="One at a time, then all together" />
-
-To run a program here, save it to a file and type `python` followed by the file name. You need NumPy, installed as in the NumPy lesson.
-
-The two methods give the same angles. The batched one is faster on an ordinary computer too, because NumPy does the loop in compiled code. The program prints only whether it was faster, since the times differ between computers. `time.perf_counter` reads a precise clock, so the difference of two readings is the time that passed.
-
-There is one catch. In a single world you can write "if the ball has hit the floor, reverse its speed". In a batch, some balls have hit and others have not. The answer is a mask: work out where the condition is true, then let `np.where` choose between two results for each world.
-
-<Predict q="In a batch of 1000 worlds, one ball hits the floor. How many worlds does the line with np.where touch?">
-
-**All 1000.** It computes a value for every world and keeps the old one where the mask is False. Batched code does the work of both branches and then chooses. This is wasteful for rare events and still far cheaper than a Python loop.
-
-</Predict>
-
-The same rule applies to anything that would have been a branch: a foot that is or is not touching, a command that must be limited, a robot that has or has not reached its goal. `np.clip` limits a whole array at once, and a comparison such as `height < 0` gives the mask. A contact solver is harder, because different worlds have different numbers of contacts. GPU simulators handle that by setting aside a fixed amount of room for contacts before the run, used or empty.
+One thing changes. "If this ball hit the floor, bounce it" no longer works, because some balls have hit and others have not. Instead you make a **mask**: a list of True and False, one per world. `np.where` then picks the result for each world.
 
 <Walk n={2} src="gpu-simulation/mask" caption="Four falling balls and the mask that says which have just hit." steps={[
   { say: 'All four are falling. The mask is False everywhere.', alt: 'Four balls above floors, four False boxes.' },
-  { say: 'The lowest ball arrives. Only its entry is True, and only its speed is reversed.', alt: 'The first ball touches the floor and its box says True.' },
+  { say: 'The first ball arrives. Only its entry is True, and only its speed is reversed.', alt: 'The first ball touches the floor and its box says True.' },
   { say: 'Later another lands while the first is on its way up.', alt: 'The second ball touches the floor and its box says True.' },
 ]} />
 
-<Run file="gpu-simulation/02_masks.py" title="Bounces without a single if" />
-
-World 0 counts 13 bounces by 0.6 s while the others count one or two. Its ball started lowest, and each bounce is smaller than the last, so near rest it taps the floor again and again. The same code runs in every world; only the numbers differ.
-
-<Example k="1.1" title="Choose by mask" problem="Speeds are [-2, 1, -3] and the mask of hits is [True, False, False]. What does np.where(hit, -0.8 * speed, speed) give?" steps={[{ do: 'World 0 hit, so take -0.8 times its speed', math: '1.6' }, { do: 'Worlds 1 and 2 did not, so keep them', math: '1 and -3' }]} answer="[1.6, 1, -3]." />
+<Run file="gpu-simulation/02_masks.py" title="Bounces without a single if" folded />
 
 <Turn id="gpu-simulation:t1" />
 
@@ -95,49 +76,33 @@ World 0 counts 13 bounces by 0.6 s while the others count one or two. Its ball s
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Your computer's main processor, the CPU, has a few cores, each very quick at whatever you give it. A **GPU** has a great many simpler units that are good at doing the same sum on different numbers.
+Your computer's main chip, the CPU, has a few very quick workers called cores. A **GPU**, the chip on a graphics card, has a great many simpler ones.
 
 <Term name="GPU">A graphics processing unit: a chip that runs very many simple calculations at the same time.</Term>
 
-A batch of worlds is exactly that kind of job.
+<Figure n={3} src="gpu-simulation/lanes" alt="Left, eight large squares for CPU cores. Right, many small squares for GPU units." caption="A sketch, not a count of any real chip." />
 
-The units work in groups that do the same instruction together, each on its own data. That suits "add gravity to every speed" well. It suits long chains of different decisions badly, because units with nothing to do in a branch simply wait. A program has to be written, or compiled, specially to run there: ordinary NumPy runs on the CPU only. JAX and NVIDIA Warp are two tools that compile Python-like code for the GPU.
-
-<Figure n={3} src="gpu-simulation/lanes" alt="Left, eight large squares for CPU cores. Right, many small squares for GPU units." caption="A schematic, not a count of any real chip." />
-
-Two measures of speed now part company. **Latency** is how long one job takes, from start to finish. **Throughput** is how much gets finished each second.
+Now there are two kinds of speed.
 
 <Term name="Latency">Time from input to output.</Term>
 
 <Term name="Throughput">The total amount of work finished each second.</Term>
 
-The documentation of MuJoCo Warp, a version of MuJoCo that runs on NVIDIA GPUs, puts it plainly: it is built for throughput, MuJoCo for latency, and one step is expected to be slower on it than on ordinary MuJoCo. So use the GPU for collecting experience in bulk. For controlling one real robot, where the answer must arrive now, the CPU is usually the better choice.
+A GPU gives high throughput, not low latency. It is the big oven: good for collecting practice in bulk, poor for controlling one real robot that needs an answer now.
 
-<Predict q="A GPU step of 4096 worlds takes longer than a CPU step of 1 world. Which gives more world-steps each second?">
+<Figure n={4} src="gpu-simulation/rate" alt="World-steps per second against the number of worlds. The CPU line rises and then flattens at eight worlds. The GPU line keeps rising. The GPU line with copying rises less steeply at large numbers." caption="Invented times. Each step up the side is ten times more." />
 
-**The GPU, easily, if the step is not thousands of times longer.** In the pretend computer, one CPU world takes 20 microseconds, 50,000 steps a second. 4096 GPU worlds take 704.8 microseconds, about 5.8 million world-steps a second.
-
-</Predict>
-
-<Run file="gpu-simulation/04_pretend.py" title="The pretend computer behind the lab" />
-
-<Figure n={4} src="gpu-simulation/rate" alt="World-steps per second against the number of worlds. The CPU line rises and then flattens at eight worlds. The GPU line keeps rising. The GPU line with copying rises less steeply at large numbers." caption="Invented times, on a logarithmic scale: each step up is ten times more." />
-
-Why does the GPU line start so low? Every batch step carries a fixed cost, such as handing the work to the card, however small the batch. Spread over one world, that cost is the whole story. Spread over 4096, it hardly shows. The CPU line flattens for the opposite reason: once all eight cores are busy, more worlds only queue.
-
-The third line in the lab is the trap. A GPU has its own memory, and moving data between it and the CPU takes time. If the physics runs on the GPU but the reward, the score for each step, is worked out on the CPU, everything crosses over and back at every step. The Isaac Gym paper's central idea is to keep physics and learning on the GPU so that nothing crosses.
+The lower GPU line is a trap. A GPU has its own memory. If the physics runs there but the score for each step is worked out on the CPU, everything is copied across and back, every step.
 
 <Walk n={5} src="gpu-simulation/pipeline" caption="Two ways of arranging the same work." steps={[
-  { say: 'Physics runs on the GPU. After the step, the results are copied to the CPU, which works out rewards and chooses commands.', alt: 'A GPU box and a CPU box with one arrow from GPU to CPU.' },
-  { say: 'The commands are copied back to the GPU for the next step. Two crossings for every step.', alt: 'A second arrow returns from the CPU to the GPU.' },
-  { say: 'With the reward and the policy (the rule that picks each command, explained in the next lesson) on the GPU as well, nothing needs to cross while samples are collected.', alt: 'One wide GPU box holding physics, reward and policy.' },
+  { say: 'Physics runs on the GPU. The results are copied to the CPU to be scored.', alt: 'A GPU box and a CPU box with one arrow from GPU to CPU.' },
+  { say: 'The new commands are copied back. Two crossings for every step.', alt: 'A second arrow returns from the CPU to the GPU.' },
+  { say: 'Keep the scoring and the policy (the rule that picks each command) on the GPU too, and nothing crosses.', alt: 'One wide GPU box holding physics, reward and policy.' },
 ]} />
 
-Memory is the other limit. All the worlds' data must fit on the card together, so the space for contacts is set aside before the run. MuJoCo Warp asks you for the expected contacts per world and the maximum constraints per world, and warns that large numbers of worlds are often limited by memory.
+Memory is limited too. Room for the contacts (places where shapes touch) is set aside before the run. If there are more than expected, some are lost, and the run can still look believable. So check for warnings.
 
-A fixed space has a second consequence. Robots that fall flat touch the floor with many parts at once. If the batch produces more contacts than the room set aside, or one world needs more constraints (rules the simulator must enforce, such as each contact) than its limit, the extra ones cannot be stored. The documentation calls this an overflow and provides ways to check for it. Check, because a run with missing contacts can look plausible. It also notes that, unlike ordinary MuJoCo, MuJoCo Warp does not reset an unstable world for you: a world whose numbers have blown up stays broken until your program resets it. One bad world can then poison the averages that the learner computes.
-
-<Example k="2.1" title="Does it fit?" problem="Suppose each world needs 1 MB and the card holds 8000 MB free for worlds. Do 16384 worlds fit?" steps={[{ do: 'Multiply', math: '16384 × 1 MB = 16384 MB' }, { do: 'Compare', math: '16384 > 8000' }]} answer="No. 8192 would still be too many; 4096 fit with room to spare." />
+<Run file="gpu-simulation/04_pretend.py" title="The pretend computer behind the lab" folded />
 
 <Turn id="gpu-simulation:t2" />
 
@@ -145,36 +110,33 @@ A fixed space has a second consequence. Robots that fall flat touch the floor wi
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The point of all this is to feed a learning program. Each step of each world gives one **sample**: what the world showed, what was done and what score came back.
+Each step of each world gives one **sample**, which is food for the learner.
 
 <Term name="Sample">One record of what a world saw, did and received in one step.</Term>
 
-Worlds finish at different moments: one robot falls while its neighbour walks on. So a batched run resets the fallen ones by mask, exactly as the balls bounced by mask.
+Samples are worlds times steps. 4096 robots taking 24 steps each give 98,304 samples.
+
+One robot falls while its neighbour walks on. So the fallen ones are reset by mask, and the rest are left alone.
 
 <Walk n={6} src="gpu-simulation/cycle" caption="One round of collecting and learning." steps={[
   { say: 'Every world takes a step, each with its own command.', alt: 'The step box is lit in a chain of four.' },
   { say: 'A score and a new reading come back for each world.', alt: 'The score box is lit.' },
-  { say: 'Worlds that ended are put back to a start; the rest are left as they are.', alt: 'The reset box is lit.' },
-  { say: 'After some steps, the samples from all worlds together are used to improve the robot’s behaviour.', alt: 'The learn box is lit.' },
+  { say: 'Worlds that ended are put back to a start.', alt: 'The reset box is lit.' },
+  { say: 'After some steps, all the samples together improve the robot’s behaviour.', alt: 'The learn box is lit.' },
 ]} />
 
-<Predict q="4096 robots each take 24 steps before the learner updates. How many samples is that?">
+Each world can also get its own mass or rod length, so the learner cannot lean on one exact number.
 
-**98,304.** 4096 × 24. That is the batch size Rudin and others report for their walking robot. One robot would have to run for over half an hour of simulated time to collect it, at 50 steps a second.
+<Run file="gpu-simulation/03_reset.py" title="Eight worlds, reset one by one" folded />
 
-</Predict>
+More is not always better. One research team found 2048 to 4096 robots best for their task and hardware.
 
-<Run file="gpu-simulation/03_reset.py" title="Eight worlds, reset one by one" />
+For a real GPU run, MuJoCo offers two routes, MJX and MuJoCo Warp.
 
-In this program every world also gets its own rod length, drawn with a random number generator. `np.random.default_rng(1)` makes one that gives the same numbers on every run, and `uniform(a, b, N)` draws N numbers between a and b. Giving worlds different masses, lengths or friction means the learner cannot rely on one exact value.
+<details>
+<summary>An MJX sketch, not run for this course</summary>
 
-More worlds is not always better. With the total batch held fixed, more robots means fewer steps in a row from each, and the learner needs some stretch of time to see what an action led to. Rudin and others report that performance dropped when their number of robots grew too high, and found 2048 to 4096 best for their task and hardware. Their policy trained on flat and rough ground in under 20 minutes on one workstation GPU; that is their result on their equipment, and nothing in this lesson reproduces it.
-
-Settings that were cheap in one world matter here. A time step half as long doubles the work for the same simulated time, in every world. A detailed mesh where a box would do multiplies the contacts, and with them the memory. So people who train at scale often simplify collision shapes and choose the longest step that still passes the tests from the last two lessons. Every such shortcut is one more difference from the real robot.
-
-Randomness needs care too. Store the seed with your results. Even so, a GPU run may not repeat exactly, because the order in which parallel sums are done can change the last digits, and contact problems amplify small differences. The MuJoCo Warp documentation describes a setting that makes runs repeat exactly, at some cost in speed.
-
-For a real GPU run, MuJoCo offers two routes: MJX, used through the JAX library, and MuJoCo Warp. The sketch below shows the MJX style. It was **not run**: it needs `pip install mujoco-mjx` and, for speed, an accelerator, which were not available for this lesson.
+It was **not run**: it needs `pip install mujoco-mjx` and, for speed, an accelerator, which were not available. You write the step for one world, and `vmap` turns it into a batch.
 
 ```python
 import jax
@@ -193,18 +155,19 @@ many = jax.jit(jax.vmap(fall))          # turned into a batch and compiled
 print(many(jax.numpy.linspace(0.5, 2.0, 1024)))
 ```
 
-Here `put_model` and `make_data` give the MJX versions of the model and the data. `qpos[2]` is the height of the floating body. JAX arrays cannot be changed in place, so `.at[2].set(height)` makes a copy with entry 2 replaced.
-
-The idea to notice is `vmap`: you write the step for one world, and JAX turns it into a version that takes an array of them. `jit` compiles it, which takes time once and saves it on every later call.
-
-<Example k="3.1" title="Samples each second" problem="Suppose a run collects 98,304 samples every 2 seconds, counting the learning. How long for 147 million samples?" steps={[{ do: 'Rounds needed', math: '147,000,000 ÷ 98,304 = about 1495' }, { do: 'Time', math: '1495 × 2 s = 2990 s' }]} answer="About 50 minutes. The 2 seconds is a made-up figure for the sum, not a measurement." />
+</details>
 
 <Turn id="gpu-simulation:t3" />
 
 </Part>
 
-<Meet interview="“Why use a GPU simulator, and when would you not?” Say that it raises throughput by stepping many worlds at once, which suits collecting training data, and that for one world or for real-time control its latency is worse. Mention copying and memory." job="A behaviour learnt in thousands of worlds has still only been tried in a simulator. Check it in a second simulator or with other settings, then run it on the robot with reduced force, the robot supported and a way to cut the power. This is general practice and has not been checked against a safety standard. Nothing on this page was run on a GPU or a robot.">
+<TryIt online={[
+  { href: '#lab-sim-batch', label: 'The lab above', what: 'find a number of worlds where the CPU still beats the GPU.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/gpu-simulation', label: 'The four programs', what: 'they need Python 3 and NumPy, and no GPU. In the first, try 1 world and see which way wins.' },
+]}>
 
-The next lessons build the learner that eats these samples, starting with the loop for a single world.
+A behaviour learnt in thousands of worlds has still only been tried in a simulator. Check it with other settings, then run it on a robot with reduced force, the robot supported and a way to cut the power. This is general practice and has not been checked against a safety standard. Nothing on this page was run on a GPU or a robot.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Why use a GPU simulator, and when would you not?” It raises throughput by stepping many worlds at once. For one world or real-time control its latency is worse. Mention copying and memory." job="Store the random seed (the number that fixes the random draws) with every result. A GPU run may still not repeat exactly." />

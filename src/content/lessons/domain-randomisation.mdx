@@ -2,20 +2,20 @@
 full: true
 title: "Domain"
 em: "randomisation"
-summary: "Train on many slightly wrong worlds so that the real one looks familiar. Find out what that buys, what it costs and what it cannot do."
-minutes: 45
+summary: "Practise in many slightly wrong worlds, so that the real one looks familiar. See what that buys, what it costs and what it cannot do."
+minutes: 11
 parts:
   - { title: "One world is not enough", goal: "Show how a policy that is excellent in one simulator fails in a slightly different one." }
-  - { title: "Many wrong worlds", goal: "Choose what to randomise and train one policy across all of it." }
-  - { title: "How wide is wide enough", goal: "Weigh robustness against performance, and test on worlds the policy never saw." }
+  - { title: "Many wrong worlds", goal: "Choose what to vary, and train one policy across all of it." }
+  - { title: "How wide is wide enough", goal: "Weigh safety against speed, and test on worlds the policy never saw." }
 remember:
   - "A policy is only asked to work in the worlds it was trained in."
-  - "Randomise the things you cannot measure well, over the values they could really take."
+  - "Randomise what you cannot measure well, over values it could really take."
   - "Leaving out the one thing that differs can undo all the rest."
   - "Wider ranges give a more cautious policy, so test what that caution costs."
 recap:
-  - { head: "The problem", points: ["Training finds whatever works in the simulator", "Small differences can matter a lot", "Delay is easy to forget"] }
-  - { head: "The method", points: ["New world each episode", "One policy for all of them", "Change masses, friction, delays, noise, pushes"] }
+  - { head: "The problem", points: ["Training uses whatever works in the simulator", "Delay is easy to forget"] }
+  - { head: "The method", points: ["New world each attempt", "One policy for all of them"] }
   - { head: "The judgement", points: ["Ranges from measurement", "Test on unseen worlds", "Simulation is not the robot"] }
 glossary:
   - { term: "Domain randomisation", def: "Changing the simulator's settings at random from one training attempt to the next, so that the policy cannot depend on any one value." }
@@ -34,48 +34,44 @@ links:
   - { title: "Sim-to-Real: Learning Agile Locomotion For Quadruped Robots (Tan and others, 2018)", url: "https://arxiv.org/abs/1804.10332", note: "Combines a better simulator, a motor model and delay with randomisation and pushes." }
   - { title: "Solving Rubik's Cube with a Robot Hand (OpenAI, 2019)", url: "https://arxiv.org/abs/1910.07113", note: "Widens the ranges automatically as the policy improves." }
   - { title: "MuJoCo documentation: simulation", url: "https://mujoco.readthedocs.io/en/stable/programming/simulation.html", note: "Which model values are safe to change while a program runs, and when to call mj_setConst." }
+style: 2
 ---
 
-Your policy moves a joint to its target in a fifth of a second and holds it there without a tremble. You copy it to the robot, and the joint swings back and forth like a clock. Nothing in the code is broken. The robot's commands simply arrive a few hundredths of a second later than the simulator's did, and the policy had never met a world in which that happens.
+A learner who has only ever driven one car on one dry, empty road has a shock on a wet night in a heavier one. A driver who has practised in many cars and weathers just drives.
 
-You can watch this and then fix it, on a model small enough to run in your browser. The joint is a 0.5 kg mass 0.2 m from a pivot. It hangs straight down at angle 0 and must reach 1 radian. The policy is just two numbers. **kp** says how hard to push for each radian still to go, and **kd** how hard to brake for each radian per second of speed, as in the lessons on [proportional](/lessons/proportional) and [derivative](/lessons/derivative) control. It also adds the torque that would hold up the weight if the mass were exactly 0.5 kg.
+A robot's **policy**, its rule for choosing actions, can be that sheltered learner. This joint is a 0.5 kg mass on a short arm. It hangs at angle 0 and must swing to 1 radian and stay.
 
-The lab chooses kp and kd by trying 80 pairs in a simulator and keeping the best. You choose which simulated worlds it tries them in. Then you try the result on a **stand-in robot**: another simulation, with a mass of 0.62 kg and commands that arrive 35 ms late.
+<Figure n={1} src="domain-randomisation/joint" alt="A motor with an arm hanging straight down, a 0.5 kilogram mass 0.2 metres below the pivot, and a dashed line showing the target at 1 radian." caption="The joint in this lesson." />
 
-<Lab id="s2r-randomise" title="Try it first: choose the training worlds" note="A toy joint computed in your browser. The stand-in robot is also a simulation, so no real hardware is involved." />
+The policy is two numbers. **kp** says how hard to push for the distance still to go, and **kd** how hard to brake for speed, as in [derivative control](/lessons/derivative). A computer finds them by trying 80 pairs in the worlds you choose.
 
-If your first search worked beautifully and then failed, you have met the problem of this lesson.
+<Lab id="s2r-randomise" title="Choose the training worlds" note="A toy joint computed in your browser. The stand-in robot is also a simulation, with a 0.62 kg mass and commands 35 ms late." />
+
+Press **Search on these worlds**, then **Try on the stand-in robot**.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-The simulator you would build first has your single best estimate of every number. The arm was weighed at 0.5 kg, so it has 0.5 kg. Nobody measured a delay, so it has none. Call this the **nominal model**.
+The first simulator you would build has your best guess of every number: 0.5 kg, no delay.
 
 <Term name="Nominal model">The simulator set to your single best estimate of every number.</Term>
 
-Training does one thing: it finds behaviour that scores well **in that model**. Whether the policy is two gains searched by trial, as in [the reinforcement learning loop](/lessons/rl-loop), or a neural network trained with PPO, it has no way of knowing that the numbers might be wrong. The best behaviour for an exact world often depends on it being exact. In our joint the search picks the largest gains we offer it, kp 12 and kd 0.6, which push hard and brake hard.
+The search knows only that world. There it picks a hard push and a hard brake: kp 12, kd 0.6. Now let the command reach the motor late.
 
-Here is what those gains do when only the delay changes. A **delay** here is the time between the policy choosing a torque and the joint feeling it.
-
-<Walk n={1} src="domain-randomisation/worlds" caption="The gains found with no delay, replayed with four delays. The dashed line is the target." steps={[
-  { say: 'No delay, the world it was trained in: a quick rise and then still.', alt: 'The angle rises to 1 radian in about 0.2 seconds and stays.' },
+<Walk n={2} src="domain-randomisation/worlds" caption="The same two numbers with four delays. The dashed line is the target." steps={[
+  { say: 'No delay, as trained: a quick rise, then still.', alt: 'The angle rises to 1 radian in about 0.2 seconds and stays.' },
   { say: '20 ms late: it overshoots and rings, then settles.', alt: 'The angle overshoots and wobbles with a shrinking size.' },
-  { say: '30 ms late: the wobble dies away very slowly.', alt: 'The angle keeps swinging about the target for the whole run.' },
-  { say: '40 ms late: the swings are large and do not die away.', alt: 'The angle swings widely between about 0.3 and 1.4 radians.' },
+  { say: '30 ms late: the wobble dies very slowly.', alt: 'The angle keeps swinging about the target for the whole run.' },
+  { say: '40 ms late: large swings that do not die.', alt: 'The angle swings widely between about 0.3 and 1.4 radians.' },
 ]} />
 
-The reason is the one you saw with a slow loop in the proportional control lesson. A braking torque chosen from where the joint **was** arrives when the joint has moved on. If it arrives late enough, it pushes the swing instead of stopping it. The harder the policy pushes, the less delay it can stand.
+A brake that arrives late pushes the swing instead of stopping it. The harder the policy pushes, the less delay it can stand. A wrong mass does far less harm.
 
-<Predict q="The same gains are tried with no delay but a mass of 0.7 kg instead of 0.5 kg. Do they fail as badly?">
+<Run file="domain-randomisation/01_one_world.py" title="One world, then a table of twenty" folded />
 
-**No.** A heavier arm mostly makes the policy settle a little short, because the weight torque it adds is now too small and the large kp can only partly make up for it. The motion stays calm. Different errors in the model do different amounts of damage, and you cannot tell which is which by guessing.
+The four programs share one file. To run them, save it as `_joint.py` in the same folder. The fourth also needs `pip install numpy mujoco`.
 
-</Predict>
-
-<Run file="domain-randomisation/01_one_world.py" title="One world, then a table of twenty" />
-
-Read the table across and then down. Changing the mass moves the error by a degree or two. Changing the delay from 0 to 40 ms multiplies it several times. The **error** in this program is the average distance from the target over 1.5 seconds, so it includes the journey there and can never be zero.
-
-The program needs `_joint.py`, the shared file below. Save it beside the four programs in one folder, and run each with `python 01_one_world.py` and so on. The fourth also needs NumPy and MuJoCo, installed with `pip install numpy mujoco` in a virtual environment, as in [Python with NumPy](/lessons/python-numpy).
+<details>
+<summary>The shared file _joint.py</summary>
 
 ```python
 """One joint moving from hanging to a target, with a mass and a delay you can change."""
@@ -118,11 +114,7 @@ def train(worlds):
     return best[1], best[2]
 ```
 
-The `math.tanh` term is a smooth stand-in for dry friction: it is close to −1 or +1 when the joint moves, and passes gently through 0. The `%` sign gives the remainder, so `i % 4 == 0` is true on every fourth physics step.
-
-<Example k="1.1" title="How far does the arm go in one delay?" problem="The joint turns at 6 rad/s and the torque arrives 30 ms late. How far has it moved since the angle was read?" steps={[{ do: 'Change milliseconds to seconds', math: '30 ms = 0.030 s' }, { do: 'Distance is speed times time', math: '6 × 0.030 = 0.18 rad' }, { do: 'Change to degrees', math: '0.18 × 57.3 ≈ 10°' }]} answer="About 10 degrees. The policy is steering by a picture that is that far out of date, and still ignores any time the sensor itself takes." />
-
-The difference between what happens in the simulator and what happens on the machine is the **sim-to-real gap**, which [Simulation and timesteps](/lessons/mujoco) introduced. A policy trained on the nominal model can fall straight into it.
+</details>
 
 <Turn id="domain-randomisation:t1" />
 
@@ -130,16 +122,14 @@ The difference between what happens in the simulator and what happens on the mac
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-You will never know every number exactly. The mass changes with whatever the robot carries. Friction changes with temperature and wear. The delay depends on what else the computer is doing. So do not train on one guess. Train on many.
+You will never know every number exactly. So do not train on one guess.
 
 <Term name="Domain randomisation">Changing the simulator's settings at random from one training attempt to the next, so that the policy cannot depend on any one value.</Term>
 
-**Domain** is the word for the whole setting that data comes from: here, one version of the simulated world. Each attempt, or episode, begins by drawing new values. The policy is the same throughout. It is judged by its performance over all the worlds, so behaviour that works only in one of them scores poorly.
-
-<Walk n={2} src="domain-randomisation/loop" caption="Training with randomisation. Only the first box is new." steps={[
-  { say: 'Draw a world: pick a mass, a delay and so on from their ranges.', alt: 'The draw box is lit.' },
-  { say: 'Run the policy in that world for one episode.', alt: 'The run box is lit.' },
-  { say: 'Score the run with the same reward as before.', alt: 'The score box is lit.' },
+<Walk n={3} src="domain-randomisation/loop" caption="Training with randomisation. Only the first box is new." steps={[
+  { say: 'Draw a world: pick a mass, a delay and so on.', alt: 'The draw box is lit.' },
+  { say: 'Run the policy in that world.', alt: 'The run box is lit.' },
+  { say: 'Score the run as before.', alt: 'The score box is lit.' },
   { say: 'Adjust the policy, then draw again.', alt: 'The adjust box is lit.' },
 ]} />
 
@@ -147,39 +137,15 @@ For each setting you give a lowest and a highest value.
 
 <Term name="Randomisation range">The lowest and highest values that a randomised setting is allowed to take.</Term>
 
-What belongs on the list? Anything that may differ on the real machine and changes what the right action is.
+<Figure n={4} src="domain-randomisation/what" alt="A list in four rows: the body has mass, inertia and friction; the motor has strength and delay; the senses have noise, offset and delay; the world has ground and pushes." caption="Things commonly varied." />
 
-<Figure n={3} src="domain-randomisation/what" alt="A list in four rows: the body has mass, inertia and friction; the motor has strength and delay; the senses have noise, offset and delay; the world has ground and pushes." caption="Things commonly randomised. Which ones matter depends on the robot and the task." />
+Varying the mass alone (0.4 to 0.7 kg) covers the robot's 0.62 kg, yet the search picks the same two numbers and the robot does no better. The delay was left out. Vary mass **and** delay (0 to 40 ms) and it picks gentler ones, kp 5 and kd 0.4. The robot's average error falls from 17.9 to 7.9 degrees, for only 0.4 degrees lost in the nominal world.
 
-The idea appears in the research literature in several forms. Tobin and others drew random colours and textures in rendered pictures, so that a network that finds objects would treat a real photograph as one more variation. Peng and others randomised the physics while training a robot arm to push an object. Tan and others, training a four-legged robot to trot and gallop, randomised body values, added pushes and simulated latency, and also made the simulator itself more accurate. That last point matters: randomisation is used **with** a good model, not instead of one.
+<Figure n={5} src="domain-randomisation/compare" alt="Error against delay. The one-world line starts slightly lower but climbs steeply after 20 milliseconds; the randomised line stays low until about 35 milliseconds and climbs more gently." caption="Both policies at delays from 0 to 50 ms. Past the trained 40 ms, both get worse." />
 
-Now choose between four recipes for our joint.
+<Run file="domain-randomisation/02_randomise.py" title="Four recipes, judged alike" folded />
 
-<Predict q="One recipe randomises the mass from 0.4 to 0.7 kg but leaves the delay at zero. The stand-in robot has 0.62 kg and 35 ms of delay. Will it do better than training in one world?">
-
-**Not at all here.** The search chooses the very same gains, kp 12 and kd 0.6, because a different mass gives no reason to push less hard. The robot's error is the same 17.9°. The setting that was left out is the one that hurts.
-
-</Predict>
-
-<Run file="domain-randomisation/02_randomise.py" title="Four recipes, judged alike" />
-
-The columns are the gains chosen, the error in the nominal world (**own**), the error on the stand-in robot, and the **worst** error over 12 test worlds with masses of 0.45, 0.55 and 0.65 kg and delays of 5, 15, 25 and 35 ms. Those values fall between the ones in the training lists, so no test world, and not the stand-in robot either, was used in training.
-
-Randomising mass and delay together chose much gentler gains, kp 5 and kd 0.4. The robot error fell from 17.9° to 7.9°, and the worst case from 18.6° to 8.4°. In the nominal world the price was 0.4°. That is a good trade.
-
-<Figure n={4} src="domain-randomisation/compare" alt="Error against delay. The one-world line starts slightly lower but climbs steeply after 20 milliseconds; the randomised line stays low until about 35 milliseconds and climbs more gently." caption="The two policies at every delay from 0 to 50 ms, mass 0.5 kg. Beyond the trained range both get worse." />
-
-Look at the right-hand side of that figure. Past 40 ms, the edge of its training range, the randomised policy also degrades. Randomisation buys tolerance inside the ranges you chose and promises nothing outside them.
-
-In a real training run the program does not try every combination. It draws a new world for each episode, or each of thousands of robots running side by side, as in [simulation on the graphics card](/lessons/gpu-simulation). In code, a draw is a few lines, such as `mass = draw.uniform(0.4, 0.7)` for any value between two numbers, or `draw.choice(...)` for one item from a list.
-
-With MuJoCo you change the model itself. Some values can simply be written. A mass needs one extra call, `mj_setConst`, which refreshes quantities that MuJoCo worked out from the masses when the model was built. The documentation lists which fields are safe to change.
-
-<Run file="domain-randomisation/04_mujoco.py" title="Four episodes, four worlds" />
-
-The controller is the same in all four episodes and the final angle differs, because the mass does. In training, the learner would see that spread and adjust.
-
-<Example k="2.1" title="Counting the worlds in a grid" problem="You want every combination of 4 masses, 5 delays, 3 friction values and 3 motor strengths. How many worlds is that?" steps={[{ do: 'Multiply the number of choices', math: '4 × 5 × 3 × 3 = 180' }, { do: 'Add one more setting with 5 values', math: '180 × 5 = 900' }]} answer="180, and then 900. Grids grow too fast to be practical, which is why training draws worlds at random." />
+<Run file="domain-randomisation/04_mujoco.py" title="Four attempts, four worlds in MuJoCo" folded />
 
 <Turn id="domain-randomisation:t2" />
 
@@ -187,42 +153,35 @@ The controller is the same in all four episodes and the final angle differs, bec
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-If a little randomisation helps, why not randomise everything enormously? Because one policy has to serve every world it is given. It cannot push hard in the light, prompt worlds and gently in the heavy, late ones unless it can tell them apart. So it settles for behaviour that is safe in the worst of them, and that is timid everywhere else.
+Why not vary everything enormously? One policy must serve every world it is given. So it settles for what is safe in the worst one, and is timid everywhere else.
 
-<Walk n={3} src="domain-randomisation/width" caption="Three policies, each run in the nominal world (blue) and on the stand-in robot (orange)." steps={[
-  { say: 'Trained in one world: perfect at home, ringing on the robot.', alt: 'The blue line settles fast; the orange line keeps oscillating.' },
-  { say: 'Mass and delay randomised: nearly as quick at home, and calm on the robot.', alt: 'Both lines settle, the orange one with one small overshoot.' },
-  { say: 'Far too wide: calm everywhere, but slow to arrive even at home.', alt: 'Both lines creep up to the target and the orange one stops a little short.' },
+<Walk n={6} src="domain-randomisation/width" caption="Three policies, each in the perfect (nominal) world (blue) and on the stand-in robot (orange)." steps={[
+  { say: 'One world: perfect at home, ringing on the robot.', alt: 'The blue line settles fast; the orange line keeps oscillating.' },
+  { say: 'Mass and delay varied: nearly as quick at home, calm on the robot.', alt: 'Both lines settle, the orange one with one small overshoot.' },
+  { say: 'Far too wide: calm everywhere, but slow even at home.', alt: 'Both lines creep up to the target and the orange one stops a little short.' },
 ]} />
 
-The last row of the program's output shows the same: with masses from 0.2 to 1 kg and delays up to 80 ms, the nominal error rose to 5.9° and the robot error to 9.6°, both worse than the sensible ranges. Made wide enough, a training task can also become so hard that learning never gets started.
+So take ranges from measurement. Weigh things, time the delay, and ask of each range: could the real machine truly be at its edge?
 
-So where do ranges come from? Measure what you can, as in [system identification](/lessons/system-identification), and set the range to cover your uncertainty and the changes you expect in use. For what you cannot measure, start from a physically sensible guess and record that it is a guess. Ask of each range: could the real machine truly be at its edge?
+Test on worlds that played no part in training. With only one random world, the result is luck.
 
-Some methods adjust the ranges by themselves. OpenAI's work on turning a Rubik's cube with a robot hand used **automatic domain randomisation**: the ranges began narrow and were widened as the policy coped. Another route gives the policy a way to tell worlds apart, for example by showing it a short history of its observations and actions. Kumar and others' rapid motor adaptation trains a second network to estimate from that history what kind of world the robot is in.
+<Figure n={7} src="domain-randomisation/spread" alt="Worst test error over five draws. With one world the results range widely from about 8 to 19 degrees; with more worlds they bunch together; with 30 all five agree at about 8 degrees." caption="Each dot is one whole training run." />
 
-<Predict q="You draw only one random world, train in it, and call that randomisation. What happens?">
+<Run file="domain-randomisation/03_how_many.py" title="How many worlds are enough" folded />
 
-You get **luck**. The policy suits whichever world came out. The next program repeats the whole experiment five times for each number of worlds, with different draws.
-
-</Predict>
-
-<Run file="domain-randomisation/03_how_many.py" title="How many worlds are enough" />
-
-<Figure n={5} src="domain-randomisation/spread" alt="Worst test error over five draws. With one world the results range widely from about 8 to 19 degrees; with more worlds they bunch together; with 30 all five agree at about 8 degrees." caption="Each dot is one complete training run. With few worlds the outcome depends on the draw." />
-
-With one world the worst-case error ran anywhere from 8.3° to 18.6°. With 30 all five runs agreed. A training run that gives a very different policy each time you change the random seed is telling you that it sees too little variety, or that the task is on a knife edge.
-
-Always test on worlds that played no part in training, as the programs here do by using values between the training ones, and report the worst of them as well as the average. Then remember what the test is: more simulation. It can show that a policy is fragile. It cannot show that it will work on the machine, because the machine may differ in a way your simulator has no setting for, such as a loose screw that lets the joint rattle. The next lesson, on closing the sim-to-real gap, looks for exactly those.
-
-<Example k="3.1" title="Choosing a mass range" problem="A gripper assembly weighs 0.30 kg on a scale that reads to the nearest 0.01 kg. In use it may carry nothing or an object of up to 0.20 kg. Choose a range for the mass at the end of the arm." steps={[{ do: 'Smallest real value', math: '0.30 − 0.01 = 0.29 kg', why: 'Empty, allowing for the scale.' }, { do: 'Largest real value', math: '0.30 + 0.20 + 0.01 = 0.51 kg' }, { do: 'Do not stretch to be safe', why: 'A range of 0 to 5 kg would ask one policy to serve arms that will never exist.' }]} answer="About 0.29 to 0.51 kg." />
+All of this is still simulation. It can show that a policy is fragile, not that it will work on the machine.
 
 <Turn id="domain-randomisation:t3" />
 
 </Part>
 
-<Meet interview="“Your policy works in simulation and oscillates on the robot. What do you try?” Say: measure the delay and the motor first and put them in the simulator, then randomise what remains uncertain, including delay, and check on unseen worlds. Mention that very wide ranges make policies cautious." job="Before a randomised policy drives a real joint, run it with a low torque limit, the limb free of anything it could hit, and a way to cut motor power in your hand. Good results over thousands of simulated worlds are not a safety check. This is general caution that has not been checked against a safety standard or tried on hardware for this course.">
+<TryIt online={[
+  { href: '#lab-s2r-randomise', label: 'The lab above', what: 'find the training worlds that bring the stand-in robot to 8.5 degrees or less.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/domain-randomisation', label: 'The four programs', what: 'in the second, change the stand-in robot to (0.5, 50) and see which recipe copes.' },
+]}>
 
-Randomisation is cheap when simulation is cheap, which is why it turns up in so much of the work on walking and grasping. It is not a substitute for looking at the real machine.
+Before a randomised policy drives a real joint, run it with a low torque (turning force) limit, the limb free of anything it could hit, and a way to cut motor power in your hand. Good results over thousands of simulated worlds are not a safety check. This has not been checked against a safety standard or tried on hardware.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Your policy works in simulation and shakes on the robot. What do you try?” Measure the delay and motor and put them in the simulator, then randomise what is still unsure, including delay, and test on unseen worlds." job="Record which ranges were measured and which were guesses." />

@@ -2,12 +2,12 @@
 full: true
 title: "Contacts in"
 em: "simulation"
-summary: "A simulator cannot make two solid things simply stop at each other. See what it does instead, and which settings decide how wrong it is."
-minutes: 40
+summary: "A simulator cannot make two solid things simply stop at each other. It lets them overlap and pushes back, and a few numbers decide how wrong that goes."
+minutes: 11
 parts:
-  - { title: "A floor made of springs", goal: "Explain how overlap turns into a force, and why stiffness and time step must match." }
-  - { title: "MuJoCo's soft contacts", goal: "Use the two numbers in solref to change how deep and how bouncy a contact is." }
-  - { title: "Friction that creeps", goal: "Recognise slow sliding that the real world would not show, and reduce it." }
+  - { title: "A floor made of springs", goal: "Explain how overlap turns into a force." }
+  - { title: "Soft contacts in MuJoCo", goal: "Choose the two numbers that set how deep and how bouncy a contact is." }
+  - { title: "Friction that creeps", goal: "Recognise sliding that the real world would not show, and reduce it." }
 remember:
   - "A simulated contact lets shapes overlap a little and pushes them apart."
   - "A stiffer contact sinks less but needs a shorter time step."
@@ -15,8 +15,8 @@ remember:
   - "A simulated box on a slope can creep even when friction should hold it."
 recap:
   - { head: "Spring floor", points: ["Force grows with depth", "Damping removes bounce", "The floor never pulls"] }
-  - { head: "solref", points: ["Time constant: softness", "Damping ratio: bounce", "Keep it at least twice the time step"] }
-  - { head: "Friction", points: ["Pyramidal cone by default", "Elliptic cone and impratio cut creep", "Check with a slope test"] }
+  - { head: "solref", points: ["Time constant: softness", "Damping ratio: bounce", "At least twice the time step"] }
+  - { head: "Friction", points: ["Elliptic cone and impratio cut creep", "Check with a slope test"] }
 glossary:
   - { term: "Penetration", def: "How far two shapes in a simulation have sunk into each other." }
   - { term: "Penalty contact", def: "A contact model that pushes overlapping shapes apart with a force that grows with how deeply they overlap." }
@@ -31,54 +31,43 @@ links:
   - { title: "MuJoCo documentation: computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "Why the contact model is soft, what the friction cones are and how the solver treats them." }
   - { title: "MuJoCo documentation: modelling", url: "https://mujoco.readthedocs.io/en/stable/modeling.html", note: "solref and solimp, how two shapes' settings are combined, and the time step advice." }
   - { title: "MuJoCo documentation: XML reference", url: "https://mujoco.readthedocs.io/en/stable/XMLreference.html", note: "The options cone, impratio and noslip_iterations, with their defaults." }
+style: 2
 ---
 
-You drop a box on a floor in a simulator. In the real world it lands and stops. In the simulator it might sink in, hover, bounce for ever or shoot into the sky, and you have changed nothing but a number you did not know was there.
+Press your thumb into a sofa cushion. It gives, and the deeper you press, the harder it pushes back. A table seems not to give at all.
 
-Solid things do not pass through each other, but a program that moves in steps only looks at the world now and then. By the time it looks, the box may already be inside the floor. What should it do then? Try a floor of your own.
+A simulator has trouble with tables. It only looks at the world once every step, and by the time it looks, a falling box may already be inside the floor. So it treats every floor a bit like the cushion. Build one yourself.
 
-<Lab id="sim-bounce" title="Try it first: build a floor out of a spring" note="A made-up 0.2 kg box dropped from 100 mm, calculated in your browser with a simple spring floor. It is not MuJoCo's contact model." />
+<Lab id="sim-bounce" title="Build a floor out of a spring" note="A made-up 0.2 kg box dropped from 100 mm, with a simple spring floor. It is not MuJoCo's contact model." />
 
-Some floors swallow the box. Some return it higher than it started, which no real floor can do. Every one of those is a choice of three numbers. This lesson is about those choices.
+Change the three sliders and press **Drop the box**. Some floors swallow it. Some throw it higher than it started, which no real floor can do.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A rigid floor would have to stop the box in no time at all. That needs a force of unlimited size for an instant, which a stepping program cannot represent well. A common answer is to let the shapes overlap, and then push them apart. How far they overlap is the **penetration**.
+How far two shapes have sunk into each other is called the **penetration**.
 
 <Term name="Penetration">How far two shapes in a simulation have sunk into each other.</Term>
 
-The simplest rule for the push comes from a spring: the deeper the box, the harder the floor pushes back. A number k, the stiffness, says how many newtons for each metre of depth. This approach is called a **penalty contact**, because overlap is penalised with force.
+The simplest push comes from a spring. Its **stiffness**, k, says how many newtons it gives for each metre of depth. Because overlap is punished with force, this is called a **penalty contact**.
 
 <Term name="Penalty contact">A contact model that pushes overlapping shapes apart with a force that grows with how deeply they overlap.</Term>
 
-Step through one landing.
-
-<Walk n={1} src="sim-contacts/spring" caption="A box meeting a spring floor. The floor is drawn as a line that the box is allowed to cross." steps={[
-  { say: 'Above the floor there is no contact, so only gravity acts and the box speeds up.', alt: 'A box above a floor line with a downward weight arrow.' },
-  { say: 'At the moment of touching, the depth is zero, so the spring gives no force yet. The box keeps moving down.', alt: 'The box resting on the line with only the weight arrow.' },
-  { say: 'The box sinks in. The deeper it goes, the larger the upward force, until it stops and starts back.', alt: 'The box overlapping the floor, with a long upward arrow and the depth marked.' },
-  { say: 'At rest the box stays a little inside the floor, where the spring force equals its weight.', alt: 'The box slightly inside the floor with equal arrows.' },
+<Walk n={1} src="sim-contacts/spring" caption="A box meeting a spring floor. It is allowed to cross the line." steps={[
+  { say: 'Above the floor only gravity acts, so the box speeds up.', alt: 'A box above a floor line with a downward weight arrow.' },
+  { say: 'Just touching, the depth is zero, so there is no push yet.', alt: 'The box resting on the line with only the weight arrow.' },
+  { say: 'It sinks in. The deeper it goes, the larger the push, until it stops and starts back.', alt: 'The box overlapping the floor, with a long upward arrow and the depth marked.' },
+  { say: 'At rest it stays a little inside, where the push equals its weight.', alt: 'The box slightly inside the floor with equal arrows.' },
 ]} />
 
-The resting depth is easy to work out. The spring force k × depth must equal the weight m × g, so depth = m g / k. For our 0.2 kg box and k = 5000 N/m that is 1.962 ÷ 5000 m, about 0.39 mm.
+That gives a handy rule: resting depth = weight ÷ stiffness. Our box weighs 1.962 N, so with k = 5000 N/m it rests 0.39 mm deep.
 
-A spring alone gives back all the energy it took, so the box would bounce for ever. A **damper** adds a force that resists motion, in proportion to speed, and takes energy away. Its strength is usually given as a **damping ratio**: 0 means none, and 1 is just enough that the box settles without bouncing. A floor also never pulls, so if the sum of spring and damper comes out negative, the simulator uses zero.
+A spring alone gives back all the energy, so the box would bounce for ever. A **damper** resists motion and takes energy away. Its strength is given as a **damping ratio**: 0 is none, and 1 is just enough to settle without bouncing.
 
-<Predict q="You make the floor ten times stiffer. What happens to the resting depth, and to the longest time step you can safely use?">
+<Figure n={2} src="sim-contacts/damping" alt="Height against time for three damping ratios. With no damping the box returns to 100 millimetres again and again. With ratio 0.5 it makes one small bounce. With ratio 1 it does not bounce." caption="One floor with damping ratios 0, 0.5 and 1." />
 
-The depth becomes a tenth. The safe step also shrinks, though by less: a stiffer spring swings the box faster, and the time a landing takes falls with the square root of k. Ten times stiffer means about three times shorter.
+A stiffer floor sinks less, but it acts faster, so it needs a shorter time step. With steps that are too long the floor pushes hard for too long and fires the box into the sky.
 
-</Predict>
-
-To run the programs here, save each to a file and type `python` followed by the file name. The first needs only Python 3. The other two need MuJoCo, installed with `pip install mujoco` in a virtual environment, as shown in [Python with NumPy](/lessons/python-numpy).
-
-<Run file="sim-contacts/01_spring.py" title="Six floors, one box" />
-
-Read the last row. The floor is the same stiffness as the row above, with a time step of 10 ms where that had 1 ms, and the box leaves at more than 50 times the height it was dropped from. In the steps where the box was deepest, the program applied a huge force for a whole 10 ms. The real spring would have eased off long before. You met this blow-up with a pendulum in [Simulation and timesteps](/lessons/mujoco); contacts are where robots usually meet it.
-
-<Figure n={2} src="sim-contacts/damping" alt="Height against time for three damping ratios. With no damping the box returns to 100 millimetres again and again. With ratio 0.5 it makes one small bounce. With ratio 1 it does not bounce." caption="The same 5000 N/m floor with damping ratios 0, 0.5 and 1, and a 1 ms step." />
-
-<Example k="1.1" title="How deep will it rest?" problem="A robot foot presses down with 30 N on a simulated floor of stiffness 20000 N/m. How far does it sink?" steps={[{ do: 'Set the spring force equal to the load', math: '20000 × depth = 30' }, { do: 'Divide', math: '30 ÷ 20000 = 0.0015 m' }]} answer="1.5 mm. If your task cares about heights of a millimetre, this floor is too soft." />
+<Run file="sim-contacts/01_spring.py" title="Six floors, one box" folded />
 
 <Turn id="sim-contacts:t1" />
 
@@ -86,35 +75,23 @@ Read the last row. The floor is the same stiffness as the row above, with a time
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-MuJoCo also lets shapes overlap, but it is not a plain spring. At each step it solves for the contact forces all together, so that one contact takes account of the others and of the joints. Its documentation argues that real materials deform too, so some softness is deliberate.
-
-You do not set a stiffness in newtons per metre. By default you set `solref`, a pair of numbers. The first is a time constant in seconds, which says how quickly an overlap is corrected. The second is a damping ratio, with the same meaning as above. The default pair is 0.02 and 1.
+MuJoCo, the simulator from [the last lesson](/lessons/mujoco), also lets shapes overlap. You do not give it a stiffness. You set `solref`, a pair of numbers: a time in seconds, and a damping ratio. The defaults are 0.02 and 1.
 
 <Term name="Contact time constant">A setting in seconds that says how quickly a simulated contact corrects an overlap; larger is softer.</Term>
 
-Writing the setting this way has a practical effect: heavy and light bodies respond on a similar time scale without you working out a stiffness for each.
-
-<Walk n={3} src="sim-contacts/timeconst" caption="A 100 mm box dropped in MuJoCo with three time constants and damping ratio 1. Height 0 means just touching; below 0 is penetration." steps={[
+<Walk n={3} src="sim-contacts/timeconst" caption="A 100 mm box dropped in MuJoCo with three time constants. Height 0 is just touching; below 0 is penetration." steps={[
   { say: '0.005 s: the box stops almost at the surface.', alt: 'One line that falls to zero and stays there.' },
-  { say: '0.02 s, the default: it dips visibly below the surface and eases back.', alt: 'A second line dips below zero and returns.' },
+  { say: '0.02 s, the default: it dips below the surface and eases back.', alt: 'A second line dips below zero and returns.' },
   { say: '0.08 s: it sinks deep and takes far longer to come out.', alt: 'A third dashed line dips much further below zero.' },
 ]} />
 
-<Predict q="The time step is 0.002 s. You ask for a time constant of 0.001 s to make the floor very hard. What does MuJoCo use?">
+There is one rule. The time constant should be **at least twice the time step**, or the contact can become unstable. With a 0.002 s step, ask for 0.001 and MuJoCo uses 0.004. For a harder floor you must shorten the step too.
 
-**At least 0.004 s.** The documentation says the time constant should be at least twice the time step, or the contact can become unstable, and MuJoCo enforces this unless you switch the check off. To get a harder floor you must shorten the step as well.
+<Figure n={4} src="sim-contacts/dampratio" alt="Height against time for damping ratios 1 and 0.1. The ratio 1 line settles at once; the ratio 0.1 line bounces several times with falling height." caption="The default time constant. A small damping ratio gives a bouncy contact." />
 
-</Predict>
+When two shapes touch, MuJoCo by default averages their two `solref` pairs. Changing only the floor changes only half the contact.
 
-<Run file="sim-contacts/02_solref.py" title="Time constant and damping ratio in MuJoCo" />
-
-The third column is the worst moment and the last column is where the box ends up after 3 seconds. With the default 0.02 s the box dips more than 8 mm on impact from this height, and rests about 0.1 mm down. Only the last row, with damping ratio 0.1, bounces.
-
-<Figure n={4} src="sim-contacts/dampratio" alt="Height against time for damping ratios 1 and 0.1. The ratio 1 line settles at once; the ratio 0.1 line bounces several times with falling height." caption="The default time constant with two damping ratios. A small ratio gives a bouncy contact." />
-
-When two shapes touch, their settings are combined. With equal priority, MuJoCo by default averages the two `solref` pairs, and takes the larger friction, as you saw in the MuJoCo lesson. So changing only the floor changes only half of the contact. A second setting, `solimp`, shapes how strongly the correction is applied as depth grows. Leave it alone until you have a reason.
-
-<Example k="2.1" title="Choosing a time constant" problem="Your time step is 0.001 s and you want the hardest contact MuJoCo will allow without switching the safety check off. What do you set?" steps={[{ do: 'Apply the rule', math: 'time constant at least 2 × 0.001 s' }, { do: 'So set', math: '0.002 s' }, { do: 'Note the price', why: 'The run now takes twice as many steps as with a 0.002 s step.' }]} answer="solref with a time constant of 0.002 s and damping ratio 1. Test it by halving the step again." />
+<Run file="sim-contacts/02_solref.py" title="Time constant and damping ratio" folded />
 
 <Turn id="sim-contacts:t2" />
 
@@ -122,46 +99,39 @@ When two shapes touch, their settings are combined. With equal priority, MuJoCo 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Friction is harder still. [Contact and friction](/lessons/contact-friction) gave the rule: a contact holds while the sideways force stays within μ times the normal force. So a box on a 20 degree slope with μ = 0.5 must not move, because the tangent of 20 degrees is 0.36.
-
-In MuJoCo it does move, very slowly. MuJoCo treats each rule it must enforce, such as "do not sink" or "do not slide", as a **constraint**, and the part that works out the forces is the **solver**. Every constraint is soft, so the one against sliding gives way a little too, and the box slides at a tiny steady rate that no real box would show. This is **creep**.
+A box sits on a 20 degree slope with friction 0.5. By the rule in [Contact and friction](/lessons/contact-friction), it must stay. In MuJoCo it slides, very slowly: 18 mm in ten seconds. The rule against sliding is soft as well, so it gives a little. This is **creep**.
 
 <Term name="Creep">Slow sliding in a simulator of a contact that should stick.</Term>
 
-The program tilts gravity, which is the same to the box as tilting the floor, waits a second for it to settle and then watches for ten.
+Raising the friction is not the cure. In the same program, friction 2 crept further, and it would let the box stand on slopes your real surface cannot. Keep the friction you measured and change how MuJoCo works it out.
 
-<Run file="sim-contacts/03_slope.py" title="A box that should stay put" />
+First, the shape of the friction limit. The round **elliptic** cone is the better picture of real friction. The default is the **pyramidal** one, with flat sides.
 
-18 mm in ten seconds sounds small. For a gripper holding a part for a minute, or a legged robot learning to stand on a ramp, it is not. A program that learns by trial and error may even learn to rely on it.
+<Figure n={5} src="sim-contacts/cones" alt="Looking down on a contact: a circle for the elliptic cone and a diamond inside it for the pyramidal cone." caption="Looking down on one contact: the two shapes of the friction limit." />
 
-<Predict q="The box creeps with friction 0.5. A friend proposes raising friction to 2 to stop it. Is that a good fix?">
+Second, `impratio` makes the friction side of the contact stiffer without adding grip.
 
-**No.** In this program friction 2 creeps further, 28 mm instead of 18, and it would also let the box stand on slopes steeper than 60 degrees, which your real surface cannot. Change how the solver treats friction, and keep the coefficient you measured.
-
-</Predict>
-
-The first thing to change is the shape of the friction limit. MuJoCo offers two. The **elliptic** cone is the round friction cone you know (round when friction is the same in both directions). The **pyramidal** cone replaces it with flat faces. The default is pyramidal: the documentation says it can make the solver faster and more robust, while elliptic is the better model of reality.
-
-<Figure n={5} src="sim-contacts/cones" alt="Looking down on a contact: a circle for the elliptic cone and a diamond inside it for the pyramidal cone." caption="The pyramidal limit lies inside the round one and touches it only on the axes." />
-
-The second is `impratio`, which makes the friction constraint harder than the normal one, without raising the coefficient. The documentation advises it with elliptic cones, not pyramidal ones. There is also a separate clean-up pass, switched on by `noslip_iterations`, for cases where those two are not enough; it costs extra computing. Use it together with the elliptic cone. On its own, with the default cone, it changed nothing in the slope program, while with the elliptic cone the creep all but vanished.
-
-<Walk n={6} src="sim-contacts/creep" caption="Creep in ten seconds, from the program above." steps={[
+<Walk n={6} src="sim-contacts/creep" caption="Creep in ten seconds." steps={[
   { say: 'The default settings: 18 mm.', alt: 'One long bar.' },
   { say: 'The elliptic cone alone roughly halves it.', alt: 'A second bar about half as long.' },
-  { say: 'Elliptic with impratio 10 brings it to about 1 mm. It is smaller, not zero.', alt: 'A third very short bar.' },
+  { say: 'Elliptic with impratio 10 brings it to about 1 mm. Smaller, not zero.', alt: 'A third very short bar.' },
 ]} />
 
-<Example k="3.1" title="Is it creep or sliding?" problem="A box on a slope of angle 25 degrees with μ = 0.4 moves 2 m in ten seconds in your simulator. Is this a solver fault?" steps={[{ do: 'Find the tangent of the slope', math: 'tan 25° = 0.47' }, { do: 'Compare with μ', math: '0.47 > 0.4, so friction cannot hold it' }]} answer="No. It should slide. Creep is only the movement of a box that the rule says must stay put." />
+<Run file="sim-contacts/03_slope.py" title="A box that should stay put" folded />
 
-These settings do not tell you what your floor is like. They decide how faithfully the simulator follows the numbers you give it. So test them: drop a part and compare the depth, tilt a plane and watch for movement, halve the time step and compare. All the results here come from a simulator. None has been compared with a real box.
+Test your own floor the same way: tilt it and watch, halve the time step and compare. These results come from a simulator and none has been compared with a real box.
 
 <Turn id="sim-contacts:t3" />
 
 </Part>
 
-<Meet interview="“Your simulated robot slowly slides while standing still. Why?” Say that soft contact models allow creep, then name what you would try: an elliptic cone with a higher impratio, then a noslip pass, checked with a slope test, rather than raising friction." job="Before trusting a behaviour that involves touching, repeat it with a softer and a harder contact and with other friction values. If it only works for one setting, do not expect it to work on the robot, and make the first hardware run at reduced force with a way to cut power. This is general practice and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-sim-bounce', label: 'The floor lab above', what: 'find a floor that neither bounces nor lets the box sink more than 5 mm.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/sim-contacts', label: 'The three programs', what: 'the first needs only Python 3; the other two need MuJoCo (pip install mujoco).' },
+]}>
 
-The next lesson runs thousands of these contacts at once, where the same choices also decide how much memory and time you need.
+Before trusting any behaviour that involves touching, repeat it with a softer and a harder contact and with other friction values. If it works for only one setting, do not expect it to work on a robot. Make the first hardware run at reduced force, with a way to cut power. This is general practice and has not been checked against a safety standard.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Your simulated robot slowly slides while standing still. Why?” Soft contacts allow creep. Try an elliptic cone with a higher impratio and check with a slope test, instead of raising friction." job="Write down the contact settings with every simulated result." />

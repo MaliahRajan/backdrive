@@ -1,5 +1,7 @@
 import { html, onSeg, seg } from '../dom';
 import { deploy, lateMs, traces } from '../logic/s2r';
+import { arm } from '../control-arm';
+import { scene } from '../scene';
 import { met, tasks, type State } from '../goals/s2r-deploy';
 import { missions } from '../missions';
 
@@ -13,7 +15,13 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="s2rd-view"></div><p class="status" role="status" id="s2rd-status">The model was trained with inputs in the order: error, speed, sine.</p>`);
   const state: State = { swapped: true, scaled: false, bits: 32, network: 18, ran: false };
   const pass = missions(el, 's2r-deploy', tasks);
+  const picture = scene(el, $('#s2rd-view'));
+  // The joint hangs at angle 0; the dashed arm is the target, 1 radian.
+  const hang = (angle: number) => arm(angle - Math.PI / 2, 1 - Math.PI / 2, 'target 1 rad');
+  const rest = () => picture(0.001, () => hang(0));
+  rest();
   const change = (part: Partial<State>) => {
+    rest();
     Object.assign(state, part, { ran: false });
     $('#s2rd-view').innerHTML = '';
     $('#s2rd-status').textContent = 'Changed. Run it again.';
@@ -26,6 +34,7 @@ export default function mount(el: HTMLElement) {
   $('#s2rd-go').addEventListener('click', () => {
     state.ran = true;
     const { error, angles } = deploy(state);
+    picture(1.5, (t) => hang(angles[Math.min(angles.length - 1, Math.round(t / 0.005))]!));
     $('#s2rd-view').innerHTML = traces(angles, null, ['joint angle (rad), target 1', ''], [-1, 3], 1.5, 'Joint angle against time; the target is 1 radian');
     const status = $('#s2rd-status');
     const late = `Tick ${5.5 + state.network} ms; one action every ${20 + lateMs(state.network)} ms, ${lateMs(state.network)} ms late.`;

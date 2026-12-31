@@ -11,11 +11,24 @@ export default function mount(el: HTMLElement) {
     <p class="row"><span>Extra points on every try</span>${seg('rlg-extra', 'Extra points on every try', [['-1', '−1'], ['0', '0'], ['4', '4']], '0')}</p>
     <p class="row"><span>Tries for each learner</span>${seg('rlg-tries', 'Tries for each learner', [['100', '100'], ['500', '500']], '100')}</p>
     <p class="row"><button class="btn small dark" type="button" id="rlg-go">Train ten learners</button></p>
-    <div class="draw" id="rlg-view"></div><p class="status" role="status" id="rlg-status"></p>`);
+    <div class="draw" id="rlg-arm"></div><div class="draw" id="rlg-view"></div><p class="status" role="status" id="rlg-status"></p>`);
+  // A cup and three ways for a two-finger gripper to reach it, with how many learners now favour each.
+  const grasps = (ends: number[][] | null) => {
+    const votes = [0, 1, 2].map((k) => ends?.filter((p) => p[k] === Math.max(...p)).length ?? 0);
+    const one = (k: number, name: string, turn: number) => {
+      const x = 55 + k * 105;
+      return `<path class="box" d="M${x - 16} 100h32l-4 38h-24z"/>
+        <g transform="rotate(${turn} ${x} 112)"><path class="accent" d="M${x} 46v22M${x - 22} 96v-28h44v28"/></g>
+        <text x="${x}" y="156">${name}</text><text class="dim" x="${x}" y="172">${ends ? `${votes[k]} of 10` : 'untrained'}</text>`;
+    };
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="${ends ? `Learners favouring each grasp: above ${votes[0]}, side ${votes[1]}, tilted ${votes[2]}` : 'A gripper reaching a cup from above, from the side and tilted'}">
+      ${one(0, 'above', 0)}${one(1, 'side', -90)}${one(2, 'tilted', -45)}</svg>`;
+  };
   const paint = () => {
     const run = state.ran ? ten(state) : null;
     const ends = run?.ends ?? Array.from({ length: 10 }, () => [1 / 3, 1 / 3, 1 / 3]);
     const fills = ['soft', 'box', 'fill-accent'];
+    $('#rlg-arm').innerHTML = grasps(run?.ends ?? null);
     $('#rlg-view').innerHTML = `<svg viewBox="0 0 540 262" role="img" aria-label="${run ? `${run.good} of ten learners are sure of the best grasp, ${run.bad} of a worse one` : 'Ten untrained learners, each giving every grasp one chance in three'}">
       ${ends.map((p, i) => {
         let x = 70;

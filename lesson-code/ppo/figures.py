@@ -117,3 +117,18 @@ for row, (line, label) in enumerate(zip(lines, labels)):
         f.text(x + 68, y + 34, str(v), "dim")
 f.text(320, 232, "steps up of 600, five seeds in each row", "dim")
 f.save("ppo/results")
+
+# The robot of the program: a stick on a motor, to be kept upright.
+import math
+f = Fig(640, 240)
+f.line(170, 200, 470, 200, "axis")
+f.line(320, 190, 320, 40, "line dash")
+x, y = 320 + 130 * math.sin(0.3), 190 - 130 * math.cos(0.3)
+f.line(320, 190, x, y, "accent")
+f.circle(320, 190, 14, "box")
+f.circle(x, y, 16, "soft")
+f.text(x + 26, y + 4, "mass", "", "start")
+f.text(344, 186, "motor", "", "start")
+f.text(308, 52, "upright", "dim", "end")
+f.text(320, 226, "the policy chooses how hard the motor turns", "dim")
+f.save("ppo/stick")

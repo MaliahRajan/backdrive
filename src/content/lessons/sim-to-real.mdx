@@ -2,21 +2,21 @@
 full: true
 title: "Sim to"
 em: "real"
-summary: "Send the same commands to the robot and the simulator, find where the two part company, close that gap and prove that it is closed."
-minutes: 45
+summary: "Send the same commands to the robot and the simulator, find where they part, close the gap and prove that it is closed."
+minutes: 11
 parts:
-  - { title: "Replay and compare", goal: "Measure the gap between a simulator and a machine with the same commands." }
+  - { title: "Play it back", goal: "Measure the gap between a simulator and a machine with the same commands." }
   - { title: "Name the fault", goal: "Put delay, motor strength and friction into the simulator and fit them." }
-  - { title: "Prove it, then go carefully", goal: "Test on motions you did not fit, and move to hardware in stages." }
+  - { title: "Prove it, then go carefully", goal: "Test on new motion, and move to hardware in stages." }
 remember:
-  - "You cannot fix a gap you have not measured: send both the same commands and compare."
+  - "Send both the same commands and compare; measure the gap before fixing it."
   - "Feedback hides model errors, so compare without it as well."
   - "A fit is proved only on motion it has not seen."
   - "What the simulator has no setting for stays in the miss."
 recap:
-  - { head: "Measure", points: ["Log commands and angles with times", "Replay in the simulator", "Root mean square miss"] }
-  - { head: "Repair", points: ["Delay and motor first", "Fit several numbers together", "Leftover miss is information"] }
-  - { head: "Deploy", points: ["Test on new motion", "Supported, limited, then free", "Randomise what stays unsure"] }
+  - { head: "Measure", points: ["Log commands and angles with times", "Replay in the simulator"] }
+  - { head: "Repair", points: ["Fit several numbers together", "A leftover miss is a clue"] }
+  - { head: "Deploy", points: ["Test on new motion", "Supported, limited, then free"] }
 glossary:
   - { term: "Open-loop replay", def: "Feeding a recorded list of commands to a simulator or machine with no feedback to correct the result." }
   - { term: "Actuator model", def: "The part of a simulator that turns a command into the torque that really reaches the joint." }
@@ -32,41 +32,41 @@ links:
   - { title: "Learning agile and dynamic motor skills for legged robots (Hwangbo and others, 2019)", url: "https://arxiv.org/abs/1901.08652", note: "A policy trained in simulation and run on the ANYmal four-legged robot." }
   - { title: "RMA: Rapid Motor Adaptation for Legged Robots (Kumar and others, 2021)", url: "https://arxiv.org/abs/2107.04034", note: "A second network adapts the policy to conditions while the robot runs." }
   - { title: "MuJoCo computation", url: "https://mujoco.readthedocs.io/en/stable/computation/index.html", note: "What the simulator does model, including actuators and friction." }
+style: 2
 ---
 
-The joint in your simulator follows the plan. The joint on the bench lags, stops short and wobbles. Somewhere the simulator is telling you something untrue. You could change numbers at random until the pictures look alike. There is a better way: make both do exactly the same thing and look at where they part.
+Two clocks hang in a kitchen and disagree. You could nudge the hands now and then. A better way is to set them together, wait a day and see how far apart they drift. Then you know what needs repair.
 
-In the lab below the **"robot"** is a stand-in. It is a second simulation with faults that are hidden from you: nothing here has been run on hardware. Your simulator has three settings. Press **Replay and compare** to send one motion to both.
+A simulator and a robot disagree too. This is the **sim-to-real gap**. Set them going with exactly the same commands and watch where they part. Here the **"robot"** is a stand-in: a second simulation with hidden faults. Nothing here ran on hardware.
 
-<Lab id="s2r-replay" title="Try it first: make the two agree" note="Both traces are computed in your browser. The robot trace is a stand-in with hidden faults." />
+<Figure n={1} src="sim-to-real/joint" alt="A motor with an arm hanging straight down, a 0.5 kilogram mass 0.2 metres below the pivot, and a dashed line showing 1 radian." caption="The one joint that both of them model." />
+
+<Lab id="s2r-replay" title="Make the two agree" note="Both traces are computed in your browser. The robot trace is a stand-in with hidden faults." />
+
+Press **Replay and compare**. Then move the three sliders until the two arms swing together.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-To compare two things fairly, give them the same input. Record what was sent to the machine and when, and what the machine's sensors reported. Then send the recorded commands to the simulator, starting from the same state.
+Record what was sent to the machine and what its sensors reported. Feed the same commands to the simulator.
 
 <Term name="Open-loop replay">Feeding a recorded list of commands to a simulator or machine with no feedback to correct the result.</Term>
 
-This is different from watching the robot and the simulator each run its own policy. Then the two receive different commands after the first instant, because each reacts to what it sees, and you cannot say whether a difference came from the model or from the choices made.
+**Feedback** means looking at where the joint is and correcting. It is good for running a robot and bad for testing a model, because it covers up the model's mistakes.
 
-**Open loop** means that the commands do not depend on where the joint has got to. That sounds like a poor way to run a robot, and it is. It is a good way to test a model, because every error in the model is left to show.
-
-<Walk n={1} src="sim-to-real/replay" caption="One motion, a mix of two swinging torques, sent to both." steps={[
+<Walk n={2} src="sim-to-real/replay" caption="One motion sent to both." steps={[
   { say: 'The stand-in robot: the angle it reported.', alt: 'One blue wavy line of angle against time.' },
-  { say: 'The same torques in the untouched simulator. It swings further and turns earlier.', alt: 'An orange line swings more widely and ahead of the blue one.' },
-  { say: 'Now command angles instead, with feedback on both. The lines nearly agree.', alt: 'Two lines that stay close together.' },
+  { say: 'The same torques (turning pushes) in the simulator. It swings further and earlier.', alt: 'An orange line swings more widely and ahead of the blue one.' },
+  { say: 'Command angles instead, with feedback on both. The lines nearly agree.', alt: 'Two lines that stay close together.' },
 ]} />
 
-<Predict q="With feedback, the two traces nearly agree. Is the simulator therefore good?">
+The size of the gap is the **miss**: square each difference in angle, average them and take the square root. It is 9.3 degrees without feedback and 2.7 with it, although the model is equally wrong.
 
-**No.** It is the same wrong simulator. Feedback measures the error and pushes against it, in both, so the angles agree while the torques needed to get there differ. A policy that relies on a particular torque giving a particular result will find out on the robot.
+<Run file="sim-to-real/01_replay.py" title="The gap, with and without feedback" folded />
 
-</Predict>
+To run the three programs, save the shared file below as `_rig.py` in the same folder.
 
-<Run file="sim-to-real/01_replay.py" title="The gap, with and without feedback" />
-
-The **miss** is the root mean square difference of the angles, as in [system identification](/lessons/system-identification): square each difference, average them and take the square root. Without feedback it is 9.3°. With feedback it is 2.7°, although nothing about the model changed.
-
-The programs import `_rig.py`, shown here. Save it in a folder with the three programs, and run each with `python 01_replay.py` and so on. It holds both the simulator and the stand-in, so you can see the secret. On a real project the robot's half is a log file.
+<details>
+<summary>The shared file _rig.py, and what a log looks like</summary>
 
 ```python
 """The simulator we have, and a stand-in for the real joint with faults the simulator lacks."""
@@ -116,9 +116,7 @@ def miss(a, b):
     return math.degrees(math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)) / len(a)))
 ```
 
-Read `run` from the top. It takes a `world`, a dictionary of settings, and walks through time in steps of 5 ms. A **dictionary** holds values under names, so `world["delay"]` is the delay setting. Every fourth step it makes a new command: either the torque from `motion`, or, with `closed=True`, a target angle that is turned into a torque by feedback, using the two gains 4.0 and 0.3 and the weight torque. Each command is appended to the list `sent`, and `sent[i - late]` reads the one from `late` steps ago, which is the delay. The line with `share` is the motor lag: at each step the torque actually felt moves only part of the way towards the torque that arrived, one fifth of the way for a 20 ms lag. Friction and the cable's pull are added, gravity is subtracted, and dividing by the inertia, 0.02 kg·m², gives the acceleration. Speed and then angle advance. Last, the angle is rounded to the nearest encoder count, because that is all a real sensor would report. `miss` compares two such lists. Its `zip` pairs up the entries of the two lists one by one.
-
-A real log is usually a text file with one line per tick, for example in the CSV form you met in [plotting logs](/lessons/plotting-logs). The numbers below are made up to show the shape:
+A real log is usually a text file with one line per tick. These numbers are made up to show the shape:
 
 ```
 time_s, torque_cmd_Nm, angle_rad, speed_rad_s
@@ -127,13 +125,9 @@ time_s, torque_cmd_Nm, angle_rad, speed_rad_s
 0.040, 0.138, 0.0015, 0.11
 ```
 
-The units are part of the column names, so nobody has to guess later. To replay such a file you would read the torque column and give it to the simulator at the same times, then compare the angle columns. If the robot's ticks were uneven, use the recorded times and do not assume exactly 20 ms.
+Every sample needs a time from the same clock. Record what was actually sent, after any limit. When recording, use small torques and a free range of movement, set current and angle limits that act whatever the script says, and keep a stop button in reach. This has not been tried on hardware.
 
-Real logs need care that this example skips. Every sample needs a time from the same clock. The recording should say what was actually sent, after any limit was applied, and not what the program asked for. And the two must start alike: an arm that was already moving cannot be compared with a simulation that starts from rest.
-
-Record with safety in mind too. An open-loop torque can drive a joint into its end stop, because nothing is watching. Use small torques and a free range of movement, set current and angle limits that act whatever the script says, and keep a stop button in reach. This advice has not been tried on hardware for this course.
-
-<Example k="1.1" title="A miss by hand" problem="At three instants the robot is at 0.30, 0.50 and 0.10 rad, and the simulator at 0.34, 0.47 and 0.10 rad. Find the root mean square miss." steps={[{ do: 'Differences', math: '0.04, −0.03, 0.00' }, { do: 'Square and average', math: '(0.0016 + 0.0009 + 0) ÷ 3 = 0.000833' }, { do: 'Square root', math: '0.0289 rad' }, { do: 'Degrees', math: '0.0289 × 57.3 ≈ 1.7°' }]} answer="About 1.7 degrees." />
+</details>
 
 <Turn id="sim-to-real:t1" />
 
@@ -141,56 +135,34 @@ Record with safety in mind too. An open-loop torque can drive a joint into its e
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-You have a number for the gap. A number alone does not say what to repair, so look at the two curves.
-
-The difference between the traces is a clue. Each kind of fault leaves its own mark.
+The shape of the difference is a clue.
 
 | What you see | A likely cause |
 | --- | --- |
 | Same shape, shifted later | Delay |
-| Too large or too small everywhere | Motor strength, inertia or a unit mistake |
+| Too large or too small everywhere | Motor strength, weight or a unit mistake |
 | Flat spots when the joint reverses | Dry friction or slack in the gears |
-| A steady offset to one side | Gravity term, sensor zero or a cable pulling |
+| A steady offset to one side | Gravity, sensor zero or a cable pulling |
 
-These are hints, not proofs: several causes can look alike.
+Simulators often assume that a command acts at once and in full. Real drives do not.
 
-A simulator often assumes that a commanded torque appears at once and exactly. Real drives do not behave so. The command travels through a chain before anything moves.
-
-<Figure n={2} src="sim-to-real/chain" alt="A chain of four boxes: the sensor reads, the computer decides, the link carries and the motor builds torque, with a note that the delays add up." caption="Where the time goes between measuring and acting." />
-
-The motor at the end of that chain also has a limit on how fast its torque can change, and it may deliver less than asked because of losses in the gears or a low battery. The part of a simulator that deals with all this has a name.
+<Figure n={3} src="sim-to-real/chain" alt="A chain of four boxes: the sensor reads, the computer decides, the link carries and the motor builds torque, with a note that the delays add up." caption="Where the time goes." />
 
 <Term name="Actuator model">The part of a simulator that turns a command into the torque that really reaches the joint.</Term>
 
-Before fitting anything, measure what can be measured on its own. Hold the joint still at several angles and read the torque needed to hold it: that gives the gravity term, with friction blurring each reading by up to its own size. Weigh the parts you can take off. Time a step command to see the delay. A number measured directly is one the search cannot bend to cover some other fault. In MuJoCo the same numbers have places of their own in the model, such as joint damping, joint friction and the strength of each actuator, so a fitted value goes where it belongs and is not hidden inside the policy code.
+Ours has three settings: delay, **torque scale** (the share of the command that arrives) and friction. **Fitting** means trying values and keeping those with the smallest miss.
 
-For our joint the simulator starts out believing three convenient things: no delay, all of the commanded torque arrives, and no dry friction. Each is a setting we can change. Fitting means choosing the values of such settings from data.
-
-Ours has a delay and a **torque scale**, the share of the commanded torque that arrives. To those add dry friction, and fit all three by trying values and keeping the set with the smallest miss. It is the same search as in the last lesson, pointed at the simulator instead of the policy.
-
-<Predict q="The robot's true delay is 20 ms. If the simulator has a delay, a scale and friction, will the best fit find 20 ms?">
-
-**Not necessarily.** Here it finds 40 ms. The stand-in also has a motor that takes time to build torque, and the simulator has no setting for that. The fit uses the delay to imitate it. A fitted number is the value that makes your model behave best, not always a measurement of one physical thing.
-
-</Predict>
-
-<Walk n={3} src="sim-to-real/fit" caption="The simulator (orange) against the robot (blue) as settings are fitted." steps={[
-  { say: 'Delay alone, 65 ms: the timing moves but the swings are still too big.', alt: 'The orange line is shifted and too large.' },
-  { say: 'Torque scale alone, 0.70: the size is better but the timing is early.', alt: 'The orange line is a similar size but leads the blue line.' },
-  { say: 'All three together: 40 ms, 0.80 and 0.06 N·m. The lines almost coincide.', alt: 'The two lines nearly overlap.' },
+<Walk n={4} src="sim-to-real/fit" caption="Simulator (orange) against robot (blue) as settings are fitted." steps={[
+  { say: 'Delay alone, 65 ms: the swings are still too big.', alt: 'The orange line is shifted and too large.' },
+  { say: 'Torque scale alone, 0.70: better size, but early.', alt: 'The orange line is a similar size but leads the blue line.' },
+  { say: 'All three: 40 ms, 0.80 and 0.06 N·m. The lines almost coincide.', alt: 'The two lines nearly overlap.' },
 ]} />
 
-The program tries every combination from three lists: delays from 0 to 100 ms in steps of 5, torque scales from 0.60 to 1.20, and seven friction values. That is 21 × 13 × 7 = 1911 replays, a few seconds of computing at most. For each it keeps the miss, and `min` picks the smallest. A search over a grid can only answer with values on the grid, so if the best value sits at the end of a list, widen the list and search again: the true best may lie beyond it.
+The stand-in's real delay is 20 ms, yet the fit says 40. Its motor is also slow to build force, and the simulator has no setting for that, so the delay stands in. A fitted number is not always a measurement of one real thing.
 
-<Run file="sim-to-real/02_fit.py" title="One fault at a time, then together" />
+<Run file="sim-to-real/02_fit.py" title="One fault at a time, then together" folded />
 
-Fitting one number at a time is misleading. With delay alone the best value is 65 ms, more than three times the true one, because delay is being made to stand in for the missing loss of torque. Together, the three bring the miss from 9.3° to 1.2°.
-
-The last 1.2° is not noise to be ignored. It is mostly the steady pull from a cable, which we have not given the fit. The motor's lag is there too, but a longer delay copies it closely, leaving only about 0.2°. When a miss will not fall however you fit, look for a missing term, not for a better search.
-
-With real motors the actuator can be the hardest part to describe by formula. Then you can record commands and measured torques or motions, and train a small network to be the actuator model, much as in [training networks](/lessons/training-networks). The Hwangbo and Tan papers linked below both give the actuator special attention.
-
-<Example k="2.1" title="A delay from two traces" problem="The command steps up at 1.000 s. The simulated joint starts to move at 1.005 s and the real one at 1.045 s. How much extra delay should the simulator have?" steps={[{ do: 'Subtract the two starts', math: '1.045 − 1.005 = 0.040 s' }, { do: 'Change to milliseconds', math: '40 ms' }, { do: 'Check the sampling', why: 'With readings 5 ms apart, the answer is only good to about 5 ms.' }]} answer="About 40 ms." />
+About 1.2 degrees of miss remain, mostly from a cable's steady pull that the fit was never given. When the miss will not fall, look for a missing cause.
 
 <Turn id="sim-to-real:t2" />
 
@@ -198,57 +170,34 @@ With real motors the actuator can be the hardest part to describe by formula. Th
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A fit with enough numbers can copy one recording and still be wrong. The test is a motion that had no part in the fitting. Here it is a torque that jumps from side to side twice a second.
+A fit can copy one recording and still be wrong. Test it on a motion it has not seen, here a push that jumps from side to side.
 
-<Predict q="One friend fits on a slow, gentle swing and gets a smaller miss on it than you get on your quick motion. Whose simulator is better?">
+<Figure n={5} src="sim-to-real/prove" alt="Angle against time on the jumping motion. The fit made on the quick motion follows the robot closely; the fit made on the slow motion runs ahead of it." caption="The new motion, with two fitted simulators." />
 
-**You cannot tell from that.** A slow swing hardly shows a delay, so many values fit it nearly equally well. Compare both on the same new motion.
+The fit made on a slow swing looks best on that swing and is four times worse on the new one: 6.02 degrees against 1.54. A slow swing hardly shows a delay. Fit on lively motion.
 
-</Predict>
+<Run file="sim-to-real/03_prove.py" title="Tested on motions they did not see" folded />
 
-This program borrows the search from the previous one. A file whose name starts with a digit cannot be named in a plain `import` line, so it uses `import_module`. The line `if __name__ == "__main__":` in `02_fit.py` keeps that file's printing from running when it is only being borrowed.
+Then move to the machine a stage at a time.
 
-<Run file="sim-to-real/03_prove.py" title="Tested on motions they did not see" />
-
-The fit on the slow motion is the best on the slow motion, 0.81° against 1.21°. On the new motion it is four times worse, 6.02° against 1.54°. It settled on 15 ms of delay, and the slow swing could not object.
-
-<Figure n={4} src="sim-to-real/prove" alt="Angle against time on the jumping motion. The fit made on the quick motion follows the robot closely; the fit made on the slow motion runs ahead of it." caption="The new motion, with the two fitted simulators." />
-
-Read the table by columns as well as rows. The "not fitted" row is the gap you started with. A useful fit is small in every column, including the one for motion it never saw. A fit that is excellent on its own column and poor elsewhere has learnt the recording rather than the joint.
-
-The same lesson as before: the motion you fit on should stir every term you want to find. Include quick changes, both directions and more than one size.
-
-What if the miss on new motion is still too large? Do not keep adding numbers until it falls, because a model with enough of them will copy anything and predict little. Look at **when** the two traces differ. A difference that appears only at reversals points to friction or slack. One that grows with speed points to damping or delay. One that appears only under load may be a weak supply or a bending part. Then make one measurement aimed at that suspect, add the term if the measurement supports it, and test again on motion that neither fit has seen. Sometimes the right answer is mechanical: tighten the joint, replace a worn gear or reroute the cable that pulls, and the simulator becomes right without being touched.
-
-Some differences will remain. Write down how big they are and in which conditions they appear. That note tells whoever trains the policy what to randomise and how widely, and tells whoever runs the robot which situations have never been checked.
-
-Once the simulator agrees on new motion, train or re-check the policy in it, and randomise over what you could not pin down, as in [domain randomisation](/lessons/domain-randomisation). Then move to the machine a stage at a time.
-
-<Walk n={5} src="sim-to-real/stages" caption="Four stages. Each must pass before the next." steps={[
-  { say: 'Feed the policy recorded sensor data on the robot computer, motors off, and check its outputs.', alt: 'The replay box is lit.' },
-  { say: 'Put the robot on a test stand, its feet or arm clear of everything.', alt: 'The supported box is lit.' },
-  { say: 'On the ground, with low torque and speed limits.', alt: 'The low limits box is lit.' },
+<Walk n={6} src="sim-to-real/stages" caption="Each stage must pass before the next." steps={[
+  { say: 'Motors off. Feed the policy recorded sensor data and check its outputs.', alt: 'The replay box is lit.' },
+  { say: 'On a stand, feet or arm clear of everything.', alt: 'The supported box is lit.' },
+  { say: 'On the ground, with low force and speed limits.', alt: 'The low limits box is lit.' },
   { say: 'Raise the limits step by step while the logs stay as expected.', alt: 'The free box is lit.' },
 ]} />
 
 <Term name="Test stand">A support that holds the robot while you try new code.</Term>
 
-Decide for each stage, before you start it, what would make you stop: a joint beyond an angle, a motor hotter than its limit, a sound that is new, or a miss above the number you chose. Stopping is then a matter of following your own rule, not of judging in the moment while the robot is moving.
-
-At every stage, keep recording and compare the log with what the simulator predicts for the same situation. A growing difference is your early warning.
-
-Before a policy drives real motors, have limits on angle, speed and torque in code that the policy cannot change, a [watchdog](/lessons/saturation-safety) that stops the motors if new commands cease, and a way to cut motor power that does not depend on the program. Keep people and loose things out of reach. A trained policy can do something violent and unexpected when it meets an input unlike its training. These are general precautions; they have not been checked against a safety standard or tried on hardware for this course.
-
-Adapting on the robot is another route. In rapid motor adaptation, a second network estimates from recent history what conditions the robot is in, and the policy uses that estimate. It does not remove the need to measure and to go in stages.
-
-<Example k="3.1" title="Pass or fail?" problem="You decide before testing that the miss on a new motion must be below 2°. Three simulators score 1.54°, 6.02° and 24.23°. Which pass, and why decide in advance?" steps={[{ do: 'Compare each with the limit', math: '1.54 < 2, while 6.02 > 2 and 24.23 > 2' }, { do: 'Say why the limit comes first', why: 'A limit chosen after seeing the numbers tends to move to fit them.' }]} answer="Only the first passes. The limit should come from what the task can tolerate." />
+Before a policy drives real motors, have limits on angle, speed and torque in code the policy cannot change, a [watchdog](/lessons/saturation-safety) that stops the motors if commands cease, and a way to cut motor power that does not depend on the program. Keep people and loose things out of reach. Decide before each stage what would make you stop. These precautions have not been checked against a safety standard or tried on hardware.
 
 <Turn id="sim-to-real:t3" />
 
 </Part>
 
-<Meet interview="“How do you find out why a policy fails on hardware?” Say: log commands and sensor readings, replay the commands in the simulator, compare, and look at delay and the actuator first. Then validate the corrected model on different motion, and say what it still cannot explain." job="Keep the raw log, the simulator version and the fitted numbers together. After changing a gear, a battery or the software on the motor controller, replay a short standard motion and compare the miss with last time. Do it with low limits and the robot supported. This habit is a suggestion, not a tested procedure.">
+<TryIt online={[
+  { href: '#lab-s2r-replay', label: 'The lab above', what: 'fit on the quick motion, then judge it on the new one.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/sim-to-real', label: 'The three programs', what: 'in _rig.py set the robot’s pull to 0 and see how far the leftover miss falls.' },
+]} />
 
-A matched simulator is a model you can trust a little further than before, for the motions and conditions you have checked.
-
-</Meet>
+<Meet interview="“How do you find why a policy fails on hardware?” Log commands and readings, replay the commands in the simulator, look at delay and the motor first, then check the repair on different motion." job="After changing a gear, a battery or motor software, replay a short standard motion, with low limits and the robot supported, and compare the miss." />

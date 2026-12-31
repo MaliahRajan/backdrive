@@ -112,3 +112,14 @@ for base, cls in [(True, "accent"), (False, "second")]:
 f.label(30, 540, "with a baseline", "t-accent")
 f.label(30, 110, "without", "t-second")
 f.save("policy-gradients/curves")
+
+# The three grasps: a two-finger gripper reaching the same cup from three sides.
+f = Fig(640, 230)
+for x, name, turn in ((110, "from above", 0), (320, "from the side", -90), (530, "tilted", -45)):
+    f.path([(x - 24, 130), (x + 24, 130), (x + 18, 180), (x - 18, 180), (x - 24, 130)], "line")
+    f.raw(f'<g transform="rotate({turn} {x} 145)">')
+    f.path([(x, 45), (x, 85)])
+    f.path([(x - 34, 125), (x - 34, 85), (x + 34, 85), (x + 34, 125)])
+    f.raw("</g>")
+    f.text(x, 210, name)
+f.save("policy-gradients/grasps")

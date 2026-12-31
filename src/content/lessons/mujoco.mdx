@@ -2,25 +2,24 @@
 full: true
 title: "Simulation and"
 em: "timesteps"
-summary: "Too large a step and the simulated world blows up. Models, data, integrators and contact in MuJoCo."
-minutes: 40
+summary: "A simulator moves the world forward in small steps. Make the steps too big and a pendulum swings higher with nothing pushing it."
+minutes: 10
 repo: { name: "MuJoCo", url: "https://github.com/google-deepmind/mujoco", license: "Apache-2.0" }
 parts:
-  - { title: "Model and data", goal: "Describe a robot once, then tell apart what stays fixed and what changes." }
-  - { title: "Timestep and integrator", goal: "See how two settings decide whether a simulation can be trusted." }
-  - { title: "Contact and the reality gap", goal: "Name what a simulator approximates when things touch, and check it." }
+  - { title: "Describe it once", goal: "Tell apart the model, which stays fixed, and the data, which changes." }
+  - { title: "How big a step", goal: "Spot a timestep that is too large, and test for it." }
+  - { title: "When things touch", goal: "Say what a simulator approximates, and check it." }
 remember:
   - "The model is fixed; the data changes every step."
   - "Too large a timestep can make a simulation invent energy and blow up."
-  - "A result that stays calm is not proof that it is right: halve the step and compare."
-  - "Contact and friction are approximations. The real robot will not match exactly."
+  - "A calm result is not proof: halve the step and compare."
+  - "Contact and friction are approximations. A real robot will not match exactly."
 recap:
   - { head: "Objects", points: ["MJCF: the description", "MjModel: what is fixed", "MjData: what is happening now"] }
-  - { head: "Stepping", points: ["mj_step advances one timestep", "Default timestep 0.002 s", "Change one setting and compare"] }
-  - { head: "Contact", points: ["Slightly soft by design", "Friction is set per shape", "Measure the real thing"] }
+  - { head: "Stepping", points: ["mj_step advances one timestep", "Halve the step and compare"] }
+  - { head: "Contact", points: ["Slightly soft on purpose", "The larger friction wins by default", "Measure the real thing"] }
 glossary:
   - { term: "MJCF", def: "MuJoCo's XML format for describing models." }
-  - { term: "qpos / qvel", def: "Joint positions and velocities: the heart of the state." }
   - { term: "Degrees of freedom", def: "The number of independent ways a system can move." }
   - { term: "Timestep", def: "How much simulated time one step covers." }
   - { term: "Integrator", def: "The rule that turns accelerations into the next state." }
@@ -37,50 +36,43 @@ links:
   - { title: "MuJoCo documentation: modelling", url: "https://mujoco.readthedocs.io/en/stable/modeling.html", note: "Contact settings, how two shapes' friction is combined, and the advice on timestep." }
   - { title: "MuJoCo Python bindings", url: "https://mujoco.readthedocs.io/en/stable/python.html", note: "Loading a model, making data and stepping it from Python." }
   - { title: "MuJoCo documentation: overview", url: "https://mujoco.readthedocs.io/en/stable/overview.html", note: "What the engine is for and how a model is put together." }
+style: 2
 ---
 
-You have written a controller for a robot leg. Before it touches a real servo you try it in a simulator, and the leg twitches, shakes and flies off the screen. Is the controller wrong, or is the simulator? Sometimes it is the simulator: one setting, the size of its time step, was too large for the model.
+Think of a flip book. Each page shows the ball a little further on. With many pages the ball seems to fly. With only a few it jumps, and it may jump straight through the wall drawn on page four.
 
-The pendulum below has no motor and, at first, no friction, so nothing can add energy to it. **Energy** here means its energy of movement plus its energy of height; a freely swinging pendulum trades one for the other. Watch the total, as a multiple of what it had at release.
+A robot simulator works page by page too. It works out the next moment, then the next. How far apart those moments are decides whether you can believe what you see. Below is a pendulum with no motor, so nothing can give it more **energy**: here, its energy of movement plus its energy of height.
 
-<Lab id="mujoco" title="Try it first: break a pendulum, then fix it" note="A 1 m, 1 kg pendulum written for this page to show the idea. Damping is friction at the hinge that grows with speed. It is not MuJoCo, which also handles contacts, constraints and many joints." />
+<Lab id="mujoco" title="Break a pendulum, then fix it" note="A 1 m, 1 kg pendulum written for this page. It is not MuJoCo. Damping is friction at the hinge that grows with speed." />
 
-Left as it starts, the energy climbs: the pendulum swings ever higher with nothing pushing it. Choose Semi-implicit Euler and the total wobbles by a few per cent but stays put, even at the largest step. Choose RK4 and the line looks flat. Same physics, three different answers. This lesson explains why, using MuJoCo itself.
+As it starts, the pendulum swings higher and higher. Press Play if it is still. Now choose **Semi-implicit Euler**, then **RK4**. Same pendulum, three different answers.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-In the first simulation lesson you wrote the loop yourself: find the acceleration, update the speed, update the position. **MuJoCo** is a free physics engine, maintained by Google DeepMind, that does the same for whole robots: many bodies joined by joints, with motors, and shapes that hit each other.
+**MuJoCo** is a free physics engine, kept up by Google DeepMind. It moves whole robots: many rigid pieces joined by joints, with motors, and shapes that bump into each other.
 
-You describe the robot in a text file in a format called **MJCF**. It is XML, text built from named tags nested inside one another. A `body` is a rigid piece, a `joint` says how it may move against the piece before it, and a `geom` is a shape.
+You describe the robot in a text file, in a format called **MJCF**. It names each piece (a `body`), how it may move (a `joint`) and its shape (a `geom`).
 
-<Figure n={1} src="mujoco/pendulum" alt="A pendulum drawn to scale: a hinge, a weightless 0.2 metre rod and a 0.5 kilogram point mass released at 1.5 radians, with the hanging position dashed." caption="The running example, drawn to scale: one hinge and a point mass on a weightless rod." />
+<Figure n={1} src="mujoco/pendulum" alt="A pendulum drawn to scale: a hinge, a weightless 0.2 metre rod and a 0.5 kilogram point mass released at 1.5 radians, with the hanging position dashed." caption="Our example in MuJoCo: one hinge and a small mass on a weightless rod." />
 
-Loading the file gives a **model** (`MjModel` in Python): everything that does not change during a run, such as lengths, masses and joint axes. Beside it you make a **data** object (`MjData`), which holds what does change: the time, joint positions (`qpos`), joint velocities (`qvel`), forces and motor commands. The function `mj_step` reads both and moves the data forward by one timestep.
+Loading the file gives a **model** (`MjModel` in Python): everything that stays the same, such as lengths and masses. Beside it sits the **data** (`MjData`): what changes, such as the time, each joint's angle and each joint's speed. The call `mj_step` moves the data on by one step.
 
 <Walk n={2} src="mujoco/parts" caption="From text to motion." steps={[
-  { say: 'You write MJCF: one hinge, one mass.', alt: 'The MJCF box is lit.' },
-  { say: 'MuJoCo turns it into a model. Changing the text later does not change a model already made.', alt: 'The MjModel box is lit.' },
-  { say: 'MjData holds the moment: at first, everything at its starting value and time zero.', alt: 'The MjData box is lit.' },
-  { say: 'mj_step writes the next moment over the old one. Copy any value you want to keep.', alt: 'The mj_step and MjData boxes are lit.' },
+  { say: 'You write the description: one hinge, one mass.', alt: 'The MJCF box is lit.' },
+  { say: 'MuJoCo turns it into a model.', alt: 'The MjModel box is lit.' },
+  { say: 'The data holds this moment. At first the time is zero.', alt: 'The MjData box is lit.' },
+  { say: 'Each mj_step writes the next moment over the old one.', alt: 'The mj_step and MjData boxes are lit.' },
 ]} />
 
-<Predict q="Our pendulum has one hinge. How many numbers are in qpos, and how many in qvel?">
-
-**One each.** The hinge has one angle and one rate of turn. Everything else about where the bob is follows from the angle.
-
-</Predict>
-
-The number of independent ways a system can move is its number of **degrees of freedom**. A hinge adds one.
+The number of independent ways something can move is its number of **degrees of freedom**.
 
 <Term name="Degrees of freedom">The number of independent ways a system can move. Each hinge adds one.</Term>
 
-A body free to float, such as a robot's torso, has six: three directions and three turns. MuJoCo stores its orientation as a quaternion, four numbers that together describe a rotation, so it takes seven numbers in `qpos` and six in `qvel`. MuJoCo calls those sizes `nq` and `nv`.
+Our pendulum has one hinge, so the data holds one angle and one speed.
 
-<Run file="mujoco/01_pendulum.py" title="The pendulum, 500 steps" />
+<Run file="mujoco/01_pendulum.py" title="The pendulum, 500 steps" folded />
 
-The program opens no window. It sets the angle, calls `mj_forward` to work out everything that follows from that state without moving time on, records the energy and then steps. The energy rises from 4.8356 J to 4.8377 J. Most of that 4.8 J is just the pendulum's height above the floor, so the change that matters is small but not zero.
-
-<Example k="1.1" title="Steps and time" problem="The timestep is 0.002 s. How many calls to mj_step simulate 3 seconds?" steps={[{ do: 'Divide the time by the step', math: '3 ÷ 0.002 = 1500' }]} answer="1500 calls. The simulated 3 seconds may take far less or far more than 3 real seconds." />
+The program opens no window. It sets the angle, steps 500 times and prints the energy, which creeps from 4.8356 J to 4.8377 J. To run it, install MuJoCo with `pip install mujoco`, save the file and start it with `python`.
 
 <Turn id="mujoco:t1" />
 
@@ -88,48 +80,38 @@ The program opens no window. It sets the angle, calls `mj_forward` to work out e
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Each step, MuJoCo works out the forces from the present state, turns them into accelerations and then moves the state forward. The rule that does the last move is the **integrator**, and the time it covers is the **timestep**.
-
-<Walk n={3} src="mujoco/step" caption="One call to mj_step, simplified." steps={[
-  { say: 'Start from the present angle and speed.', alt: 'The present state box is lit.' },
-  { say: 'Find every force on the robot: weight, motors, anything touching.', alt: 'The forces box is lit.' },
-  { say: 'Turn forces into accelerations, using the masses in the model.', alt: 'The acceleration box is lit.' },
-  { say: 'Advance speed and position by one timestep.', alt: 'The later state box is lit.' },
-]} />
+The time covered by one step is the **timestep**. MuJoCo's usual one is 0.002 seconds, so 3 seconds of robot time takes 3 ÷ 0.002 = 1500 steps.
 
 <Term name="Timestep">How much simulated time one step covers.</Term>
 
+The rule that turns the forces into the next angle and speed is the **integrator**. Euler, semi-implicit Euler and RK4 in your lab are three such rules.
+
 <Term name="Integrator">The rule that turns accelerations into the next state.</Term>
 
-MuJoCo's default step is 0.002 s and its default integrator is called `Euler`. It is the **semi-implicit** kind from the first simulation lesson, speed first and then position, with joint friction that grows with speed handled in a steadier way. It is not the explicit Euler that your lab starts on. MuJoCo also offers `RK4`, which looks at the forces four times in each step, and `implicit`, `implicitfast` and `discrete`, which treat some forces that depend on the new state more carefully. Its documentation recommends `implicitfast` for most models.
+<Walk n={3} src="mujoco/step" caption="One call to mj_step, simplified." steps={[
+  { say: 'Start from the present angle and speed.', alt: 'The present state box is lit.' },
+  { say: 'Find every force: weight, motors, anything touching.', alt: 'The forces box is lit.' },
+  { say: 'Turn forces into accelerations, using the masses.', alt: 'The acceleration box is lit.' },
+  { say: 'Move speed and position on by one timestep.', alt: 'The later state box is lit.' },
+]} />
 
-To see a failure, give the hinge a stiff spring: 50 N·m of turning force (torque) for each radian, an angle of about 57 degrees. The bob now swings about eight times a second. A fast motion needs a short step.
+Fast motion needs short steps. Give our hinge a stiff spring, and the mass swings about eight times a second.
 
-<Predict q="With Euler, the step is raised from 0.002 s to 0.045 s. A swing lasts about 0.125 s. Does the answer get slightly worse, or something else?">
+<Predict q="With the plain Euler rule, the step is raised from 0.002 s to 0.045 s. Is the answer slightly worse, or something else?">
 
 Something else. It **blows up**: within 0.14 simulated seconds the energy passes 100 times its starting value.
 
 </Predict>
 
-<Run file="mujoco/02_timestep.py" title="Four timesteps, two integrators" />
-
-**Instability** is what the last Euler row shows: each step overshoots by more than the one before, so the error feeds on itself.
-
 <Term name="Instability">Error that grows from step to step until the numbers are meaningless.</Term>
 
-For a simple spring stepped this way, the limit is about 2 divided by how fast it swings in radians per second. Ours swings at about 50, so the limit is near 0.04 s, between the last two rows. Just under the limit the energy stays bounded but is still badly wrong: 23 times the start at 0.038 s.
+<Figure n={4} src="mujoco/energy" alt="Energy divided by starting energy against time at a 0.02 second step: the Euler line oscillates between about 0.7 and 2, while the RK4 line falls steadily to about 0.2." caption="The stiff spring at a 0.02 s step. The true value is 1 throughout, so neither line is right." />
 
-<Figure n={4} src="mujoco/energy" alt="Energy divided by starting energy against time at a 0.02 second step: the Euler line oscillates between about 0.7 and 2, while the RK4 line falls steadily to about 0.2." caption="The 0.02 s step, first 2 s. Neither line is right: the true value is 1 throughout." />
+Look at the orange RK4 line. Nothing explodes. It quietly loses energy, as if there were friction where you put none. A calm picture can be just as wrong.
 
-Look at RK4 at 0.02 s. It does not blow up. It quietly drains the energy, as if there were friction where you put none. A calm picture can be just as wrong as an exploding one. At the 0.002 s step it holds the energy to three decimal places.
+So how do you know, when you do not know the right answer? **Halve the step and run again.** If the result hardly changes, the step is probably small enough. If it changes a lot, trust neither run. Smaller steps cost more work, so pick the largest step that passes.
 
-The test that works without knowing the right answer is the one from before: **halve the step and run again**. If the result hardly changes, the step is probably small enough. If it changes a lot, neither run can be trusted.
-
-Smaller steps cost more work, since the computer repeats the whole calculation at each one. Choose the largest step that passes the test for the fastest thing in your model: the stiffest spring, the hardest contact or the strongest motor controller.
-
-<Example k="2.1" title="The price of a small step" problem="You simulate 10 seconds. How many steps at 0.002 s and at 0.02 s?" steps={[{ do: 'Small step', math: '10 ÷ 0.002 = 5000 steps' }, { do: 'Large step', math: '10 ÷ 0.02 = 500 steps', why: 'A tenth of the work, but for our spring the answer at this size is badly wrong.' }]} answer="5000 against 500." />
-
-When a model of yours blows up, change one thing at a time so that you learn which one mattered. Shorten the timestep first. If that cures it, find what made the motion so fast: a very stiff spring, a tiny mass on a strong motor, or shapes that start the run already overlapping and are thrown apart. Fixing the model is often better than paying for a tiny step for ever. Keep a note of the settings with every result, because a number from a simulation means little without them.
+<Run file="mujoco/02_timestep.py" title="Four timesteps, two integrators" folded />
 
 <Turn id="mujoco:t2" />
 
@@ -137,49 +119,38 @@ When a model of yours blows up, change one thing at a time so that you learn whi
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Falling, walking and gripping are about **contact**. At each step MuJoCo finds where shapes touch or overlap and adds forces that push them apart and resist sliding.
+A place where two shapes touch is a **contact**. There the simulator adds forces that push them apart and resist sliding. MuJoCo makes contacts a little soft on purpose: shapes may sink into each other slightly.
 
-<Term name="Contact">A place where two shapes touch or overlap, at which a simulator adds forces to push them apart.</Term>
-
-MuJoCo's contacts are deliberately a little **soft**: shapes may sink into each other slightly, and the forces bring them back. This is smoother to calculate than perfectly rigid bodies, and real surfaces do give a little. Drop a 100 mm box from a height and see how far it sinks.
-
-<Walk n={5} src="mujoco/drop" caption="A box falling onto a floor, drawn to scale from the simulation's own heights." steps={[
+<Walk n={5} src="mujoco/drop" caption="A 100 mm box falling onto a floor, drawn from the simulation's own heights." steps={[
   { say: 'The box starts with its centre 150 mm up.', alt: 'A square well above a floor line.' },
   { say: 'It falls freely. No contact yet.', alt: 'The square is lower.' },
-  { say: 'On impact it sinks about 8 mm into the floor before the contact forces stop it.', alt: 'The square overlaps the floor line a little.' },
+  { say: 'On landing it sinks about 8 mm into the floor before the forces stop it.', alt: 'The square overlaps the floor line a little.' },
   { say: 'It settles with its centre at 49.9 mm, a tenth of a millimetre into the floor.', alt: 'The square rests on the floor line.' },
 ]} />
 
-<Predict q="Both the floor and the box use MuJoCo's default friction of 1. You change only the box's friction to 0.2 and push it. Does it now slide further?">
+Friction is a setting on each shape. Here is a surprise. The floor has friction 1. You lower only the box to 0.2. By default MuJoCo takes the **larger** of the two, so nothing changes. To make a slippery contact, lower both.
 
-**No.** When two shapes have equal priority, MuJoCo by default uses the **larger** of their friction values. The floor still has 1, so the pair has 1. To make a slippery contact, lower both.
+<Figure n={6} src="mujoco/slide" alt="Bar chart to scale of sliding distance: 254 millimetres at friction 0.2, 101 at 0.5 and 46 at 1.0." caption="A box pushed at 1 metre a second. More friction, shorter slide. Simulated values." />
 
-</Predict>
+<Run file="mujoco/03_box.py" title="Drop, then slide" folded />
 
-The program below sets the friction on every shape at once. Each box settles, is pushed sideways at 1 m/s and slides to a stop. A textbook rule says it travels speed² ÷ (2 × friction × 9.81).
-
-<Run file="mujoco/03_box.py" title="Drop, then slide" />
-
-<Figure n={6} src="mujoco/slide" alt="Bar chart to scale of sliding distance: 254 millimetres at friction 0.2, 101 at 0.5 and 46 at 1.0." caption="More friction, shorter slide. Simulated values, not measurements of any floor." />
-
-The first two cases agree with the rule to about a millimetre. At friction 1.0 the box slid about 10% less than the rule says. The rule treats the box as a point that only slides; a real box, and this simulated one, can also start to tip, which changes the forces at its corners. Agreement with a simple rule is a good check, and a disagreement is something to explain, not to ignore.
-
-<Example k="3.1" title="Predicting a slide" problem="A box is pushed at 2 m/s with friction 0.5. How far does the simple rule say it slides?" steps={[{ do: 'Square the speed', math: '2² = 4' }, { do: 'Work out the bottom line', math: '2 × 0.5 × 9.81 = 9.81' }, { do: 'Divide', math: '4 ÷ 9.81 = 0.41 m', why: 'Twice the speed gives four times the distance.' }]} answer="About 0.41 m." />
-
-Softness and friction are settings, with names such as `solref`, `solimp` and `friction`. They are not measured facts about your robot. The documentation also asks that the contact's time constant, the first number of `solref`, be at least twice the timestep, and by default MuJoCo enforces this.
-
-Real robots differ in more ways than these. Gears have play, motors weaken as they warm, commands arrive late, sensors are noisy and floors vary from place to place. All of this is the **sim-to-real gap**.
+These settings are not measurements of your robot. Real gears have play, motors weaken when warm, commands arrive late and sensors are noisy. All that is the **sim-to-real gap**.
 
 <Term name="Sim-to-real gap">The difference between simulated and real behaviour.</Term>
 
-You narrow it by measuring what you can, such as masses, lengths and delays, and putting those numbers into the model. For what you cannot pin down, you can train or test a controller over a range of values, which a later lesson covers. Neither removes the need to try the real robot.
+You narrow it by measuring masses, lengths and delays and putting them into the model. You still have to try the real robot.
 
 <Turn id="mujoco:t3" />
 
 </Part>
 
-<Meet interview="“Your simulation shakes and explodes. What do you check first?” Say you would halve the timestep, look at which part is stiff or colliding at the start, check that masses and inertias (how hard each part is to turn) are sensible, then consider another integrator, changing one thing at a time." job="A controller that works in simulation has not been shown to work on the robot. For the first run on hardware, lower the largest turning force the motors are allowed, support the robot and keep a way to cut the power within reach. To watch a model in MuJoCo's viewer with mujoco.viewer.launch_passive on macOS, run the script with mjpython.">
+<TryIt online={[
+  { href: '#lab-mujoco', label: 'The pendulum above', what: 'stay on Explicit Euler, lower the timestep to 0.001 and see how much more slowly the energy climbs.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/mujoco', label: 'The three programs', what: 'in the first, change the timestep to 0.02 and compare the energy with its starting value.' },
+]}>
 
-The reinforcement learning lessons that follow run this loop millions of times. Everything they learn is learned about the model, so its timestep, contacts and masses are part of the result.
+A controller that works in simulation has not been shown to work on a robot. For a first run on hardware, lower the largest turning force the motors are allowed, support the robot, and keep a way to cut the power within reach. To watch a model in MuJoCo's viewer with `mujoco.viewer.launch_passive` on macOS, run the script with `mjpython`.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Your simulation shakes and explodes. What do you check first?” Halve the timestep, look for a stiff spring or shapes that start overlapping, check the masses are sensible, then try another integrator, one change at a time." job="Keep the timestep and other settings beside every result. A number from a simulation means little without them." />

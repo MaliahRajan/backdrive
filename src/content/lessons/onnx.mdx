@@ -2,12 +2,12 @@
 full: true
 title: "Running a policy on"
 em: "board"
-summary: "Export a trained network, feed it exactly as it was trained, fit it inside one tick of the control loop, and measure what smaller numbers cost."
-minutes: 45
+summary: "Move a trained network onto the robot. Feed it exactly as it was trained, keep it inside one tick, and check what smaller numbers cost."
+minutes: 12
 parts:
-  - { title: "One file and its contract", goal: "Say what travels to the robot and what has to match training exactly." }
-  - { title: "The time budget", goal: "Fit reading, deciding and acting inside one tick, and say what happens when they do not." }
-  - { title: "Smaller numbers", goal: "Store weights in fewer bits and measure what it did to the joint." }
+  - { title: "One file and its contract", goal: "Say what travels to the robot and what must match training." }
+  - { title: "The time budget", goal: "Fit reading, deciding and acting inside one tick." }
+  - { title: "Smaller numbers", goal: "Store weights in fewer bits and check what it did to the joint." }
 remember:
   - "An ONNX file holds the network's operations and weights, not the meaning of its inputs."
   - "Input order, units and scaling must match training exactly, and nothing will warn you."
@@ -15,8 +15,8 @@ remember:
   - "Quantisation shrinks the weights; test the behaviour again afterwards."
 recap:
   - { head: "Export", points: ["Operations and weights", "Scaling travels too", "Same outputs before and after"] }
-  - { head: "Timing", points: ["50 Hz gives 20 ms", "Judge by the slowest tick", "Late action means delay"] }
-  - { head: "Quantise", points: ["real = scale × (q − zero point)", "Dynamic or static", "Test the closed loop"] }
+  - { head: "Timing", points: ["50 Hz gives 20 ms", "Judge by the slowest tick"] }
+  - { head: "Quantise", points: ["real = scale × (q − zero point)", "Test the closed loop"] }
 glossary:
   - { term: "Inference", def: "Using a trained model to get an output." }
   - { term: "Observation contract", def: "The agreed meaning and order of the network's inputs." }
@@ -35,47 +35,51 @@ links:
   - { title: "PyTorch: the ONNX exporter", url: "https://raw.githubusercontent.com/pytorch/pytorch/main/docs/source/onnx_export.md", note: "The packages it needs and a worked export." }
   - { title: "ONNX Runtime quantisation source and its notes", url: "https://raw.githubusercontent.com/microsoft/onnxruntime/main/onnxruntime/python/tools/quantization/quantize.py", note: "The dynamic and static functions, their arguments and advice by processor." }
   - { title: "ONNX operators: DequantizeLinear", url: "https://raw.githubusercontent.com/onnx/onnx/main/docs/Operators.md", note: "The formula that turns stored whole numbers back into values." }
+style: 2
 ---
 
-Your policy has learned its job on a large computer, using a large training program. The robot carries a small computer, and none of that program. All that has to cross over is a few arrays of numbers and the recipe for combining them. It sounds too simple to go wrong. Then the robot's first move is a full-power lurch, although the network is exactly the one that worked.
+You send a friend a recipe. It says "add 2 of flour". Two cups? Two spoons? The words arrived perfectly and the cake will still fail.
 
-This policy worked in training. It reads three numbers: the **error**, meaning the angle still to go to a target of 1 radian; the speed; and the sine of the angle. It returns a torque. (The lab's status line also reports a **mean error**, which is the average distance from the target over the whole run.) The lab starts with the policy fed wrongly. Run it as it is, then repair one setting at a time.
+A trained policy moves to a robot the same way. The numbers arrive intact. What they meant has to travel with them. This policy reads the angle still to go, the speed and the sine of the angle (how sideways the arm is), and returns a **torque**, a turning push.
 
-<Lab id="s2r-deploy" title="Try it first: deploy a policy and get it wrong" note="A real 12-neuron network computed in your browser, driving a simulated joint. The network run time is a setting you choose, not a measurement." />
+<Figure n={1} src="onnx/joint" alt="A motor with an arm hanging straight down, a 0.5 kilogram mass 0.2 metres below the pivot, and a dashed line showing the target at 1 radian." caption="The joint the policy drives." />
+
+The lab starts with the policy fed wrongly. Run it, then repair one setting at a time.
+
+<Lab id="s2r-deploy" title="Deploy a policy and get it wrong" note="A real 12-neuron network computed in your browser, driving a simulated joint. You choose the network's run time; it is not measured." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Using a trained network to get an output, without training it any further, is called **inference**.
-
 <Term name="Inference">Using a trained model to get an output.</Term>
 
-For inference the robot needs the operations to carry out, in order, and the numbers they use: the weights and biases of [neural networks](/lessons/neural-networks). **ONNX**, the Open Neural Network Exchange, is a file format for exactly that. A program that reads such a file and carries it out is called a **runtime**. **ONNX Runtime** is one, from Microsoft, that runs on many kinds of computer.
+The robot needs only the sums to do and the numbers to use in them. **ONNX** is a file format that holds exactly that. A program that reads the file and does the sums is a **runtime**, such as ONNX Runtime.
 
-<Figure n={1} src="onnx/travel" alt="Four boxes in a row: train on a big computer, export to one file, copy to the robot, run with a runtime." caption="The training program stays behind. Only the model crosses." />
+<Figure n={2} src="onnx/travel" alt="Four boxes in a row: train on a big computer, export to one file, copy to the robot, run with a runtime." caption="The training program stays behind. Only the model crosses." />
 
-It helps to know two words before looking inside. A **tensor** is an array of numbers with any number of dimensions, as you met in [training networks](/lessons/training-networks). Its **shape** lists the size of each dimension. One observation of our policy has shape (3,). Exported models usually expect a batch of observations, one per row, so a single one is sent as shape (1, 3): one row of three numbers. A tensor also has a number type. **float32** means a number with a fraction stored in 32 bits, or 4 bytes, which keeps about seven significant digits. NumPy makes 64-bit numbers unless told otherwise, so the code at the end of this lesson converts the observation with `astype(np.float32)` before handing it over. A model that declares float32 inputs rejects other types instead of guessing.
-
-According to the ONNX specification, a model holds a **graph**: a list of operations, called nodes; the stored arrays they use, called **initializers**; and the names, types and shapes of the inputs and outputs. It also records which version of the operator definitions it needs. A large model may keep its arrays in a second file beside the first, so copy every file the exporter writes.
-
-The operator version matters in practice. The definitions of operations are revised over time, and a runtime that is older than the file may not know the version it asks for. It then refuses to load it, which is at least a loud failure. Record the versions of the exporter and the runtime next to the model file, and try loading the file on the robot's computer early, not on the day of the first test.
-
-The file knows nothing about your robot. It does not say which motor the output drives, how often it should be called, or what a safe value is. Those live in your own program, which reads the sensors, builds the input, calls the runtime and checks the result. The runtime is only the middle step.
-
-Run one pass of our network by hand.
-
-<Walk n={2} src="onnx/network" caption="What happens to one observation." steps={[
-  { say: 'Observe: form three numbers from the sensors, in a fixed order.', alt: 'The observe box is lit.' },
-  { say: 'Scale: subtract the mean of each and divide by its standard deviation, the same values as in training.', alt: 'The scale box is lit.' },
-  { say: 'Layer 1: twelve weighted sums, each bent by tanh.', alt: 'The first layer box is lit.' },
+<Walk n={3} src="onnx/network" caption="What happens to one observation (one set of readings)." steps={[
+  { say: 'Observe: three numbers, in a fixed order.', alt: 'The observe box is lit.' },
+  { say: 'Scale: shift and divide each, with the same values as in training.', alt: 'The scale box is lit.' },
+  { say: 'Layer 1: twelve weighted sums, each bent by a curve.', alt: 'The first layer box is lit.' },
   { say: 'Layer 2: one weighted sum of those twelve.', alt: 'The second layer box is lit.' },
   { say: 'Clamp: limit the torque to what the motor may give.', alt: 'The clamp box is lit.' },
 ]} />
 
-The second step is often called **normalisation**: shifting and scaling each number so that across the training data its mean is 0 and its standard deviation is 1. The means and standard deviations are not decoration. The weights were chosen for scaled inputs, so the scaling is part of the model. Either build it into the exported graph or ship it beside the file and apply it yourself.
+Scaling and clamping are part of the policy. Build them into the file or carry them beside it.
 
-<Run file="onnx/01_model.py" title="What has to travel" />
+<Term name="Observation contract">The agreed meaning and order of the network's inputs.</Term>
 
-67 numbers make 268 bytes at 32 bits each. Real policies are larger, but the same kinds of thing travel. The programs import `_policy.py`. Save it in a folder with the four programs shown here, install NumPy as in [Python with NumPy](/lessons/python-numpy), and run each with `python 01_model.py` and so on.
+The contract covers order, units, which way is positive and scaling. The file cannot check it. Swap two inputs and the runtime computes happily while the joint spins. Forget the scaling and the joint is 19.8 degrees off on average, which is worse to debug because it almost works.
+
+So before any motor moves, record readings and outputs in the simulator, and compare what the robot computes for the same readings.
+
+<Run file="onnx/01_model.py" title="What has to travel" folded />
+
+<Run file="onnx/02_contract.py" title="Same network, three ways of feeding it" folded />
+
+The programs share one file. To run them, save it as `_policy.py` beside them and install NumPy.
+
+<details>
+<summary>The shared file _policy.py</summary>
 
 ```python
 """A tiny policy: 3 numbers in, 12 hidden neurons, 1 torque out. Fitted to copy a controller."""
@@ -131,113 +135,12 @@ def shown(error):
     return f"{error:5.1f} degrees" if error < 90 else "out of control"
 ```
 
-This network's first layer has random weights that are never changed; only the last layer is fitted, by [least squares](/lessons/least-squares), with a small penalty on large values. That is a shortcut to get a policy without a training run. Deployment treats it like any other network.
+</details>
 
-<Predict q="On the robot, the error and the speed are passed in the wrong order. What does the runtime report?">
+<details>
+<summary>Exporting to ONNX, not run for this course</summary>
 
-**Nothing.** It receives three numbers of the right type and shape and computes a torque. It has no idea what they were supposed to mean.
-
-</Predict>
-
-<Term name="Observation contract">The agreed meaning and order of the network's inputs.</Term>
-
-The contract covers more than order: units (radians or degrees), which direction is positive, where zero is, how the speed is estimated and filtered, what the previous action was, and the scaling. It covers the output too: whether the number is a torque, a target angle or a change of target.
-
-<Run file="onnx/02_contract.py" title="Same network, three ways of feeding it" />
-
-With two inputs swapped the joint spins. With the scaling forgotten it is 19.8° off on average and even pushes the wrong way at the sample point. The second is the more dangerous to debug, because the robot almost behaves.
-
-It helps to write the contract down as a table with one row for each input, in order: its name, its unit, which way is positive, how it is measured and how it is scaled. For our policy that is three rows. For a walking robot it is dozens, often including the last action the policy chose, so the program must remember that and start it at the same value the training did, usually zero.
-
-Test the contract before any motor moves. Record observations in the simulator along with the outputs they produced. Run the same observations through the model on the robot's computer and compare. Then check, with the motors off, that the observation the robot builds looks like one from the simulator: tilt it by hand and watch each number change the right way.
-
-<Example k="1.1" title="Scaling one input" problem="The speed has mean 0.108 rad/s and standard deviation 3.469 rad/s. What does the network receive when the speed is 2 rad/s, and what if someone sends degrees per second unconverted?" steps={[{ do: 'Subtract the mean and divide', math: '(2 − 0.108) ÷ 3.469 = 0.545' }, { do: '2 rad/s in degrees per second', math: '2 × 57.3 = 114.6' }, { do: 'Scale that', math: '(114.6 − 0.108) ÷ 3.469 = 33.0' }]} answer="0.545 when right. 33.0 when wrong, far outside anything seen in training." />
-
-<Turn id="onnx:t1" />
-
-</Part>
-
-<Part n={2} {...frontmatter.parts[1]}>
-
-A trained policy was taught at one particular rate, and it expects to be called at that rate on the robot. A policy runs once every tick. At 50 Hz a tick is 20 ms, and it holds everything: read the sensors, build the observation, run the network, check the result and write to the motors. The time from reading the input to producing the output is a **latency**.
-
-<Term name="Latency">Time from input to output.</Term>
-
-The [real-time loops](/lessons/realtime-loops) lesson showed that a job must be judged by its longest trip. Suppose the other work takes 5.5 ms. Then the network has 14.5 ms, on its worst day and not on average.
-
-<Walk n={3} src="onnx/tick" caption="One 20 ms tick with three network run times." steps={[
-  { say: '2 ms: plenty of room.', alt: 'Bars ending at 7.5 milliseconds, well before the deadline.' },
-  { say: '14 ms: it just fits.', alt: 'Bars ending at 19.5 milliseconds, just before the deadline.' },
-  { say: '18 ms: it misses. The motors keep obeying the old command.', alt: 'Bars running past the dashed deadline to 23.5 milliseconds.' },
-]} />
-
-<Predict q="The network takes 18 ms and the tick overruns by 3.5 ms. How late does the action reach the joint in a loop that only writes on the beat?">
-
-**A whole tick, 20 ms.** It missed this write and waits for the next. That is a delay, and you saw in [domain randomisation](/lessons/domain-randomisation) what delay does.
-
-</Predict>
-
-The next program assumes such a loop. It also models a second effect: a loop that overruns starts its next tick late too, so with an 18 ms network a new action is made only every 40 ms. Here **late** means beyond the beat the write was meant for. The fixed wait inside a tick, from reading the sensor to the write, is left out, which is why 2 ms and 14 ms give the same result.
-
-<Run file="onnx/03_budget.py" title="A slow network acts late and less often" />
-
-An action every 40 ms, 20 ms late, takes the error from 7.0° to 11.2°. An action every 60 ms, 40 ms late, takes it to 53.2°. These are results for this toy joint; how much delay your robot tolerates depends on the robot and on the policy, and you find out by putting the measured delay into the simulator.
-
-<Figure n={4} src="onnx/late" alt="Joint angle against time for actions on time, 20 milliseconds late and 40 milliseconds late. The last swings widely and does not settle." caption="The same network with its actions on time and late." />
-
-Where does a slow call come from, if the network does the same sums every time? From everything around it. The operating system may give the processor to another program in the middle of a tick. Python may pause to tidy memory. A small board that gets hot may lower its clock speed to protect itself. So a timing taken with nothing else running, for a few seconds, on a cold board, is the most flattering one you could choose. Measure for long enough to meet the slow cases, with the camera, logging and everything else switched on.
-
-To know your run time, measure it on the robot's computer, with everything else that will run there running too. Time each call with `time.perf_counter()`, a clock meant for measuring short intervals, keep thousands of results and look at the longest. A desktop computer's figures tell you little about a small board. The first call is often slower than the rest, so make some calls before the motors are enabled. ONNX Runtime can use several threads (several parts of the program running at once); for a tiny network that may bring nothing, so try the setting both ways and measure.
-
-<Example k="2.1" title="Does it fit?" problem="Reading takes 3 ms, building the observation 0.5 ms, checking 0.5 ms and writing 1.5 ms. The network takes 2 ms typically and 16 ms at worst. Is a 20 ms tick safe?" steps={[{ do: 'Add the fixed parts', math: '3 + 0.5 + 0.5 + 1.5 = 5.5 ms' }, { do: 'Typical tick', math: '5.5 + 2 = 7.5 ms' }, { do: 'Worst tick', math: '5.5 + 16 = 21.5 ms' }]} answer="No. It usually fits and sometimes misses by 1.5 ms. Find the cause of the slow calls, or use a smaller network." />
-
-Code around the network should not trust it. Check that every input and output is a finite number, clamp the output, and go to a safe state if a reading is missing or a tick is badly overrun.
-
-<Turn id="onnx:t2" />
-
-</Part>
-
-<Part n={3} {...frontmatter.parts[2]}>
-
-Training usually stores each weight as a 32-bit number. Using fewer bits is **quantisation**.
-
-<Term name="Quantisation">Replacing fine values with a limited set of steps, as in a sensor’s whole counts or a network’s low-bit numbers.</Term>
-
-Why bother? Fewer bits mean a smaller file, less memory to read on each call and, on some processors, faster arithmetic. For a network with millions of weights this can decide whether it runs at all. The price is that each weight moves to the nearest value that can be stored, so the network that runs is a slightly different network from the one that was tested.
-
-With 8 bits there are 256 whole numbers to choose from. A **scale** says how much one step is worth, and a zero point says which whole number means nothing at all:
-
-real value = scale × (q − zero point)
-
-<Term name="Zero point">The stored integer that stands for exactly 0.0.</Term>
-
-<Figure n={5} src="onnx/steps" alt="The 36 first-layer weights as dots on a line, spread evenly as trained, then gathered into 16 places at 4 bits and 4 places at 2 bits." caption="Fewer bits, fewer places a weight can be." />
-
-<Example k="3.1" title="One weight in 8 bits" problem="An array of weights runs from −2.0 to 3.1. Find the scale and zero point for 8 bits, and store 1.0." steps={[{ do: 'Scale: range over 255 steps', math: '(3.1 − (−2.0)) ÷ 255 = 0.02' }, { do: 'Zero point: steps from the bottom to zero', math: '2.0 ÷ 0.02 = 100' }, { do: 'Store 1.0', math: 'q = 1.0 ÷ 0.02 + 100 = 150' }, { do: 'Read it back', math: '0.02 × (150 − 100) = 1.0' }]} answer="Scale 0.02, zero point 100, stored number 150. Most values do not land so exactly, and are rounded to the nearest step." />
-
-<Predict q="Going from 8 bits to 4 bits halves the weight storage again. Does the joint's error also change only a little?">
-
-Here the error goes from 7.4° to 12.1°, and at 2 bits the joint spins. The damage does not grow in step with the saving, and the only way to know it is to run the loop.
-
-</Predict>
-
-<Run file="onnx/04_quantise.py" title="Smaller weights, same joint" />
-
-<Walk n={6} src="onnx/bits" caption="The joint under three versions of the weights." steps={[
-  { say: '32 bits: reaches the target with one small overshoot, settling slightly short.', alt: 'The angle settles just under 1 radian.' },
-  { say: '8 bits: hardly different to the eye.', alt: 'Nearly the same curve.' },
-  { say: '4 bits: slower, and settles clearly short.', alt: 'A slower curve ending further below the target.' },
-]} />
-
-Our program rounds only the weights and then computes with ordinary numbers, so it shows the effect on accuracy and none on speed. A real runtime may also compute in 8 bits. ONNX Runtime offers two routes. **Dynamic** quantisation stores 8-bit weights and works out the scales of the activations, the numbers passed between layers, while running. **Static** quantisation fixes those scales beforehand from sample inputs.
-
-<Term name="Calibration data">Sample inputs used to choose scales for static quantisation.</Term>
-
-To choose between them, start with dynamic, which needs no data. Try static if speed still matters, and collect the calibration inputs from the situations the robot will really meet, including the unusual ones. If the samples never include a fast fall, the scales will be chosen too small for one, and large values will be cut off.
-
-Speed is not promised. Converting to and from 8 bits takes time, and which number types run fastest depends on the processor, as the notes in the ONNX Runtime source explain. A tiny walking policy may already be fast enough, in which case quantising adds risk for nothing.
-
-Here is the real export and run. **It was not run for this course**, because PyTorch, ONNX and ONNX Runtime are not installed where the other programs ran, so treat it as a sketch to check against current documentation. Install the packages in a virtual environment with `pip install torch onnx onnxscript onnxruntime numpy`. Save the code as `export.py` beside `_policy.py` and run `python export.py`. It **writes files** into that folder, so use a new, empty one.
+This was **not run**, because PyTorch, ONNX and ONNX Runtime were not installed, so check it against current documentation. Install with `pip install torch onnx onnxscript onnxruntime numpy` in a virtual environment. Save the code as `export.py` beside `_policy.py` and run `python export.py`. It **writes files** into that folder, so use a new, empty one.
 
 ```python
 import numpy as np
@@ -262,11 +165,7 @@ torque = session.run(None, {"obs": scaled.reshape(1, 3)})[0]
 print("runtime:", float(np.clip(torque, -2, 2)[0, 0]), " numpy:", act(model, observe(0.0, 0.0)))
 ```
 
-Here is what the script does, in order. `fit()` rebuilds the network from the NumPy code. `torch.nn.Sequential` makes the same three steps in PyTorch: a layer from 3 numbers to 12, the tanh bend, and a layer from 12 to 1. The `copy_` lines overwrite PyTorch's random starting weights with ours; `torch.no_grad()` tells PyTorch not to record this for training, and `reshape(1, 12)` turns a flat list of 12 into one row, which is the shape that layer stores. `torch.onnx.export` runs the network once on an example input, `torch.zeros(1, 3)`, to learn the shapes and operations, and writes the file under the input and output names given. `InferenceSession` loads the file, and `CPUExecutionProvider` says to compute on the ordinary processor. `session.run` takes `None`, meaning "give me every output", and a dictionary from input name to array. It returns a list, so `[0]` picks the first output, and `[0, 0]` picks the single number in its one row and one column.
-
-How close is close? Both sides do the same arithmetic in different precision, so differences in the fourth decimal place or later are ordinary. A difference in the first or second place means something is wrong: a weight copied into the wrong shape, scaling applied twice or not at all, or a different activation function. Check many observations, including extreme ones, not only the one at rest, where the clamp can hide a difference by pinning both torques to 2.
-
-Scaling and clamping stay outside this file, so they are part of what you must carry over. For dynamic quantisation, add these lines at the end of the script. They were not run either.
+For 8-bit weights, add these lines at the end. They were not run either.
 
 ```python
 from onnxruntime.quantization import quantize_dynamic
@@ -277,16 +176,81 @@ torque8 = small.run(None, {"obs": scaled.reshape(1, 3)})[0]
 print("8-bit:", float(np.clip(torque8, -2, 2)[0, 0]))
 ```
 
-One input says little about behaviour, so compare many saved observations and then run the joint again.
+No code here should be connected to motors as it stands.
 
-Running it on a real robot is a further step, and no code here should be connected to motors as it stands. Before any policy drives hardware: support the robot so that nothing it moves can hit anything, set torque, speed and angle limits outside the policy, have a watchdog stop the motors if ticks cease, start with low gains or limits, and keep a way to cut motor power in your hand. These are general precautions that have not been checked against a safety standard or tried on hardware for this course.
+</details>
+
+<Turn id="onnx:t1" />
+
+</Part>
+
+<Part n={2} {...frontmatter.parts[1]}>
+
+The robot asks its policy again and again. Each turn is a **tick**. At 50 ticks a second (50 Hz), a tick is 20 milliseconds, and everything must fit: reading, thinking, checking and writing to the motors.
+
+<Term name="Latency">Time from input to output.</Term>
+
+If the other jobs take 5.5 ms, the network has 14.5 ms, on its worst tick and not on average.
+
+<Walk n={4} src="onnx/tick" caption="One 20 ms tick with three network run times." steps={[
+  { say: '2 ms: plenty of room.', alt: 'Bars ending at 7.5 milliseconds, well before the deadline.' },
+  { say: '14 ms: it just fits.', alt: 'Bars ending at 19.5 milliseconds, just before the deadline.' },
+  { say: '18 ms: it misses. The motors keep obeying the old command.', alt: 'Bars running past the dashed deadline to 23.5 milliseconds.' },
+]} />
+
+A loop that writes only on the beat must wait for the next one, so missing by 3.5 ms makes the action a whole 20 ms late.
+
+<Figure n={5} src="onnx/late" alt="Joint angle against time for actions on time, 20 milliseconds late and 40 milliseconds late. The last swings widely and does not settle." caption="The same network with its actions on time and late." />
+
+<Run file="onnx/03_budget.py" title="A slow network acts late and less often" folded />
+
+Time it on the robot's own computer, for a long time, with everything else running. Keep the longest result. The first call is often slow, so make a few before the motors are on.
+
+<Turn id="onnx:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+Weights are usually stored in 32 bits each. Using fewer bits saves space, and on some chips time.
+
+<Term name="Quantisation">Replacing fine values with a limited set of steps, as in a sensor’s whole counts or a network’s low-bit numbers.</Term>
+
+With 8 bits there are 256 whole numbers. A **scale** says what one step is worth.
+
+<Term name="Zero point">The stored integer that stands for exactly 0.0.</Term>
+
+In words: the real value is the stored number, minus the zero point, times the scale. With scale 0.02 and zero point 100, the stored number 150 means 1.0.
+
+<Figure n={6} src="onnx/steps" alt="The 36 first-layer weights as dots on a line, spread evenly as trained, then gathered into 16 places at 4 bits and 4 places at 2 bits." caption="Fewer bits, fewer places a weight can be." />
+
+<Walk n={7} src="onnx/bits" caption="The joint under three versions of the weights." steps={[
+  { say: '32 bits: reaches the target with one small overshoot, settling slightly short.', alt: 'The angle settles just under 1 radian.' },
+  { say: '8 bits: hardly different to the eye.', alt: 'Nearly the same curve.' },
+  { say: '4 bits: slower, and settles clearly short.', alt: 'A slower curve ending further below the target.' },
+]} />
+
+At 2 bits the joint spins. You only know the damage by running the joint again.
+
+<Run file="onnx/04_quantise.py" title="Smaller weights, same joint" folded />
+
+A runtime can also do its sums in 8 bits. **Dynamic** quantisation works out the in-between scales while running. **Static** quantisation fixes them beforehand from sample inputs.
+
+<Term name="Calibration data">Sample inputs used to choose scales for static quantisation.</Term>
+
+Speed is not promised: it depends on the chip. A tiny network may be fast enough already.
 
 <Turn id="onnx:t3" />
 
 </Part>
 
-<Meet interview="“Inference is fast on average but the robot twitches.” Talk about the slowest ticks, other processes, the processor slowing when hot, the first call, and then check input order, units and scaling against training." job="Keep the model file, the scaling values and the list of inputs in one versioned folder, and compare outputs on saved observations after every change, with the motors off.">
+<TryIt online={[
+  { href: '#lab-s2r-deploy', label: 'The lab above', what: 'repair the settings one at a time until the mean error is under 8 degrees.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/onnx', label: 'The four programs', what: 'in the second, swap a different pair of inputs and predict the result first.' },
+]}>
 
-Loading and running a model takes a few lines. Ask the session for its input names instead of guessing them, and write the observation contract down where the next person will find it.
+Before any policy drives hardware: support the robot so nothing it moves can hit anything, set torque, speed and angle limits outside the policy, have a watchdog stop the motors if ticks cease, start with low limits, and keep a way to cut motor power in your hand. Check that every input and output is a finite number. These precautions have not been checked against a safety standard or tried on hardware.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Inference is fast on average but the robot twitches.” Talk about the slowest ticks, other programs, a hot chip slowing down and the first call, then check input order, units and scaling." job="Keep the model file, scaling values and list of inputs in one versioned folder, and compare outputs on saved readings with the motors off." />

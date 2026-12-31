@@ -1,7 +1,9 @@
 import { html, onSeg, seg } from '../dom';
-import { batch, reward, trueScore, update, type Reuse } from '../logic/rl-clip';
+import { batch, BEST, reward, trueScore, update, type Reuse } from '../logic/rl-clip';
 import { met, tasks } from '../goals/rl-clip';
 import { missions, onAct } from '../missions';
+import { arm } from '../control-arm';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const state: Reuse & { ran: boolean } = { clip: 0, passes: 1, rate: 0.03, seed: 1, ran: false };
@@ -24,7 +26,18 @@ export default function mount(el: HTMLElement) {
   };
   // Bells are drawn with a fixed height at spread 1; a narrower one is taller, cut off at the top.
   const bell = (mean: number, spread: number) => (a: number) => Math.min(1.1, (0.6 / spread) * Math.exp(-0.5 * ((a - mean) / spread) ** 2));
+  // Read the action as an arm angle: the arm shows the policy's mean after each pass, the dashed arm the best action.
+  const picture = scene(el, $('#rlc-view'));
+  const swing = () => {
+    if (!state.ran) return picture(0.001, () => arm(0, BEST, 'mean 0.00, best 1.50'));
+    const means = Array.from({ length: state.passes + 1 }, (_, k) => update({ ...state, passes: k }).mean);
+    picture(3, (t) => {
+      const k = Math.round((t / 3) * state.passes);
+      return arm(means[k]!, BEST, `pass ${k}: mean ${means[k]!.toFixed(2)}`);
+    });
+  };
   const paint = () => {
+    swing();
     const done = state.ran ? update(state) : null;
     const before = trueScore(0, 1);
     const off = done && (done.mean < -4 || done.mean > 5);

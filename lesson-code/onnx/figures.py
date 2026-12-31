@@ -96,3 +96,17 @@ for n, bits in enumerate((32, 8, 4), 1):
     m = model if bits == 32 else dict(model, w1=levels(model["w1"], bits), w2=levels(model["w2"], bits))
     chart(f"onnx/bits-{n}", (0, 1.5), (0, 2), "seconds", "angle, rad",
           [(trace(m), "accent")], [(f"{bits}-bit weights", "accent")], target=1)
+
+# The joint itself: a 0.5 kg mass 0.2 m below a motor, and the 1 radian target.
+f = Fig(640, 260)
+f.rect(230, 40, 60, 40, "box")
+f.text(214, 58, "motor", "dim", "end")
+f.line(260, 60, 260, 200, "accent")
+f.line(260, 60, 260 + 140 * math.sin(1), 60 + 140 * math.cos(1), "line dash")
+f.circle(260, 60, 9, "box")
+f.circle(260, 200, 16, "soft")
+f.text(236, 204, "0.5 kg", "", "end")
+f.text(268, 140, "0.2 m", "dim", "start")
+f.text(260, 240, "hanging: angle 0", "dim")
+f.text(260 + 140 * math.sin(1) + 12, 60 + 140 * math.cos(1) + 4, "target: 1 radian", "t-accent", "start")
+f.save("onnx/joint")

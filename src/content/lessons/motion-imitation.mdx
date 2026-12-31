@@ -2,21 +2,21 @@
 full: true
 title: "Motion"
 em: "imitation"
-summary: "Reward the robot for matching a recorded movement. Fit one leg's motion onto a leg of another size, and catch a reward that pays a leg for doing nothing."
-minutes: 45
+summary: "Show the robot a movement and pay it for matching. Fit one leg's step onto a leg of another size, and catch a score that pays a leg for doing nothing."
+minutes: 11
 parts:
-  - { title: "A movement to copy", goal: "Turn a reference motion into reward terms, and judge how strict each is." }
-  - { title: "Following it with a real body", goal: "Retarget a motion to other proportions, and see why physics will not simply replay it." }
-  - { title: "Making the training work", goal: "Explain the phase variable, random starting points and early termination." }
+  - { title: "A movement to copy", goal: "Turn a recorded movement into a score, and judge how strict it is." }
+  - { title: "Fitting it to your robot", goal: "Say why copied joint angles can put the foot in the wrong place." }
+  - { title: "Making the training work", goal: "Explain the phase number, random starting points and stopping at a fall." }
 remember:
   - "An imitation reward pays for being close to a recording, moment by moment."
   - "The same joint angles on a different body put the feet somewhere else."
-  - "A forgiving reward term can score highly for a leg that never moves."
-  - "Starting episodes anywhere along the motion lets late parts be practised from the start."
+  - "A forgiving score can be high for a leg that never moves."
+  - "Starting anywhere along the motion lets late parts be practised from the start."
 recap:
   - { head: "Reward", points: ["Joint angles, speeds", "Feet and centre of mass", "Sharpness sets strictness"] }
-  - { head: "Body", points: ["Retarget to your robot", "Policy sets joint targets", "Servos and physics do the rest"] }
-  - { head: "Training", points: ["Phase tells the time", "Start anywhere in the clip", "Stop at a fall"] }
+  - { head: "Body", points: ["Retarget to your robot", "Servos and physics do the rest"] }
+  - { head: "Training", points: ["Phase tells the time", "Start anywhere", "Stop at a fall"] }
 glossary:
   - { term: "Reference motion", def: "A recorded or hand-made movement, as poses over time, that a robot is rewarded for matching." }
   - { term: "Retargeting", def: "Converting a movement made for one body into one that suits a body of other proportions." }
@@ -32,63 +32,41 @@ links:
   - { title: "Peng and others: DeepMimic", url: "https://arxiv.org/abs/1804.02717", note: "The reward terms, phase variable, random starts and early termination used on this page." }
   - { title: "Peng and others: Adversarial motion priors", url: "https://arxiv.org/abs/2104.02180", note: "Learns what a style looks like from many clips, instead of tracking one clip moment by moment." }
   - { title: "MuJoCo Playground README", url: "https://raw.githubusercontent.com/google-deepmind/mujoco_playground/main/README.md", note: "Lists ready-made tasks, including whole-body motion tracking." }
+style: 2
 ---
 
-You could try to describe a good walk with reward terms: this speed, this upright, feet lifted so long, no jerks. The result may satisfy every term and still look like nothing anyone would call walking. It is often easier to show the robot the movement and say: like that.
+Try to teach a dance step over the phone. "Lift the left foot, not too high, then sort of slide." It is hopeless. Show the step once and your friend has it.
 
-Here is the movement, for one leg. The follower is yours to choose, and so is the strictness of the score.
+Robots can be shown too. The robot’s **policy** is its rule for choosing actions. You give them a recording and pay them for moving like it. Here the recording is one step of one leg. You choose the follower, and how strict the judge is.
 
-<Lab id="rl-imitate" title="Try it first: score a follower" note="A made-up reference motion for a two-part leg with the hip held still, calculated in your browser. No physics and no learning: the follower is placed exactly where its method says. The total weighs the angle term 0.65 and the foot term 0.15, scaled to add to 1." />
+<Lab id="rl-imitate" title="Score a follower" note="A made-up step for a two-part leg with the hip held still. No physics and no learning: the follower is placed exactly where its method says." />
 
-Some followers score nearly full marks with a foot far from where it should be. One that never moves can score well too. Choosing the reward is as much of the work here as in [reward design](/lessons/walking).
+Choose **Holds still** and press **Play and score**. A leg that does nothing can score surprisingly well.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **reference motion** says where the body should be at every moment. It may come from motion capture, where cameras record a person or animal wearing markers, or from an animator, or from a program like the one below.
+The recording to be copied has a name.
 
 <Term name="Reference motion">A recorded or hand-made movement, as poses over time, that a robot is rewarded for matching.</Term>
 
-Ours is a stepping motion for the foot of a leg with a 20 cm thigh and a 20 cm shin. For 0.6 of each cycle the foot slides back along the floor, the stance of [gaits](/lessons/gaits). For the rest it lifts and swings forwards. [Inverse kinematics](/lessons/inverse-geometry) turns each foot position into a hip angle and a knee angle.
+Ours has a thigh and a shin of 20 cm each. The foot slides back along the floor, then lifts and swings forwards.
 
-<Walk n={1} src="motion-imitation/phase" caption="The reference leg at four moments. The dashed loop is the path of the foot." steps={[
+<Walk n={1} src="motion-imitation/phase" caption="The reference leg at four moments. The dashed loop is the foot's path." steps={[
   { say: 'The foot lands in front of the hip.', alt: 'A bent leg with its foot at the front of the loop.' },
   { say: 'It slides back under the hip while carrying the body.', alt: 'The foot is under the hip on the flat part of the loop.' },
   { say: 'At the back it lifts.', alt: 'The foot is at the rear end of the loop.' },
-  { say: 'It swings forwards along the arched part.', alt: 'The foot is raised at the top of the arch.' },
+  { say: 'It swings forwards along the arch.', alt: 'The foot is raised at the top of the arch.' },
 ]} />
 
-The first program prints the motion. It needs only Python: save it as `01_reference.py` and run `python3 01_reference.py` (`python` on Windows). The line beginning `if __name__` runs the printing only when the file is run itself, so later programs can borrow its functions without it.
+<Run file="motion-imitation/01_reference.py" title="The reference, as angles" folded />
 
-<Run file="motion-imitation/01_reference.py" title="The reference, as angles" />
+At each moment the judge measures the follower's miss and turns it into a mark between 0 and 1: 1 for no miss, sliding towards 0 as the miss grows. A number called the **sharpness** says how fast it slides.
 
-<Figure n={2} src="motion-imitation/angles" alt="Hip and knee angles over one cycle. The hip falls steadily during stance then rises and falls in swing. The knee stays near minus 70 degrees and bends to minus 100 in swing." caption="The same motion as two joint angles. The corners come from the simple path we chose." />
+<Figure n={2} src="motion-imitation/sharp" alt="The foot term against the size of the miss for three sharpness values. With 40 it falls gently; with 400 and 1000 it falls much faster." caption="Sharper means a miss costs more." />
 
-Now score a follower. At each moment, compare it with the reference and turn the error into a number between 0 and 1, with the same shape as the tracking term:
+With sharpness 40, a foot 5 cm out of place still gets 0.90. On a leg this small that is a large miss. But too sharp is bad too: far from the target the mark is flat at zero, and gives no hint which way to go.
 
-term = e to the power (−k × error²)
-
-The number k sets the **sharpness**: the larger it is, the faster the term falls. DeepMimic, a well-known method from computer animation, adds four such terms.
-
-| Term | What is compared | Sharpness | Weight |
-| --- | --- | --- | --- |
-| Pose | Joint angles (radians) | 2 | 0.65 |
-| Velocity | Joint speeds | 0.1 | 0.1 |
-| End effector | Positions of hands and feet (metres) | 40 | 0.15 |
-| Centre of mass | Position of the [centre of mass](/lessons/centre-of-mass) | 10 | 0.1 |
-
-The lab and our programs use two of them: the joint-angle term and the foot term.
-
-<Predict q="With sharpness 40, what does the foot term give a foot that is 5 cm from where it should be?">
-
-**About 0.90.** The error is 0.05 m, its square is 0.0025, times 40 is 0.1, and e to the power −0.1 is 0.90. On a leg this small, 5 cm is a large miss and barely costs anything.
-
-</Predict>
-
-<Figure n={3} src="motion-imitation/sharp" alt="The foot term against the size of the miss for three sharpness values. With 40 it falls gently; with 400 and 1000 it falls much faster." caption="Sharpness decides how large a miss still pays." />
-
-Sharpness depends on the size of the robot and the units. A value that is strict for a person-sized character may be generous for a small robot. Choose it by asking which misses should cost, and work out the numbers. A term that is too sharp has the opposite fault: far from the target it is flat at zero and gives the learner no direction.
-
-<Example k="1.1" title="One moment's score" problem="At one moment the hip is 0.2 rad off and the knee 0.3 rad off. With sharpness 2, what is the joint-angle term?" steps={[{ do: 'Add the squared errors', math: '0.04 + 0.09 = 0.13' }, { do: 'Raise e to minus 2 times that', math: 'e^(-0.26) = 0.77' }]} answer="0.77." />
+DeepMimic, a well-known method, adds marks for joint angles, joint speeds, feet and the body's [centre of mass](/lessons/centre-of-mass).
 
 <Turn id="motion-imitation:t1" />
 
@@ -96,39 +74,27 @@ Sharpness depends on the size of the robot and the units. A value that is strict
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A recording is made with one body, and your robot has another. Longer shins, shorter thighs, different joint ranges. Copying the joint angles keeps the shape of the pose but puts the feet somewhere else. Converting the movement so that it suits the new body is called **retargeting**.
+The recording was made with one body. Your robot has another. Changing a movement to suit the new body is **retargeting**.
 
 <Term name="Retargeting">Converting a movement made for one body into one that suits a body of other proportions.</Term>
 
-<Walk n={4} src="motion-imitation/retarget" caption="The same moment of the motion on a longer shin." steps={[
+<Walk n={3} src="motion-imitation/retarget" caption="The same moment on a longer shin." steps={[
   { say: 'The reference leg has its foot on the floor.', alt: 'A leg with its foot on the flat part of the loop.' },
-  { say: 'Give a 26 cm shin the same angles. The foot ends up below the floor line.', alt: 'A longer leg at the same angles with its foot below the loop.' },
-  { say: 'Keep the foot position and solve for new angles. The knee bends more.', alt: 'A longer, more bent leg with its foot back on the loop.' },
+  { say: 'Give a 26 cm shin the same angles. The foot ends up 6 cm below the floor.', alt: 'A longer leg at the same angles with its foot below the loop.' },
+  { say: 'Keep the foot position and work out new angles. The knee bends more.', alt: 'A longer, more bent leg with its foot back on the loop.' },
 ]} />
 
-<Run file="motion-imitation/02_reward.py" title="Five followers, one of them twice" />
+So a longer leg can have perfect angles and a foot 6 cm wrong. A score that demands both asks for the impossible. Work out a reference your robot can reach first, then score closeness to that.
 
-The second program borrows the functions of the first, which must be saved in the same folder. Look at the second and third rows. The copied angles score 1.00 on the angle term, a perfect imitation in one sense, while the foot misses by 6 cm. With foot sharpness 40 the total is still 0.97; with 1000 the foot term reports the miss. The fourth row copies the foot position instead: no miss at all, but the angle term drops to 0.68, because the right angles for this body are not the recorded ones. A reward that contains both terms, unadjusted, asks for two things that cannot both happen.
+<Run file="motion-imitation/02_reward.py" title="Five followers, one of them twice" folded />
 
-So retarget first: compute a reference that your robot can reach, angles and all, and then reward closeness to that. The DeepMimic authors describe processing and retargeting their clips by hand to fit each character.
+A real leg also has weight. The policy asks each joint for a **target** angle, and a [servo](/lessons/steppers-servos) (a motor that drives to an asked angle) pushes towards it. It lags and sags.
 
-<Predict q="The two last rows of the output are a leg that holds still. The first scores 0.88. Has that reward any hope of producing a step?">
+<Figure n={4} src="motion-imitation/servo" alt="Bars of the largest foot miss: 7.2 cm at gain 2, 3.5 cm at gain 10, 1.8 cm at gain 50, and 6.6 cm at gain 10 with a cycle twice as fast." caption="Gain is how hard the servo pushes. A harder push follows closer, but never exactly." />
 
-**Very little.** Holding still already earns 0.88 of the maximum and risks nothing. A learner would gain at most 0.12 by moving well, and could lose more by moving badly. With the sharper terms in the last row the same leg earns 0.43, and there is something to win.
+This is where learning helps: a policy can ask a little early and a little past the mark, and keep its balance, which the recording does not contain.
 
-</Predict>
-
-A second gap remains. Our lab places the leg wherever the method says. A real leg has mass. The policy does not set positions; it usually sends a **target** angle to each joint, and a position servo turns the difference into torque, as in [servos](/lessons/steppers-servos). The third program hangs the leg in MuJoCo, sends it the reference angles as targets and measures what it really does. There is no floor or body in this model.
-
-<Run file="motion-imitation/03_leg.py" title="Servos following the reference" />
-
-In the XML, `position` makes such a servo and `kp` is its gain, the torque per radian of error. A weak servo lags and sags. A stronger one follows more closely but never exactly, and playing the motion twice as fast nearly doubles the miss. Notice too that the angle term reads 1.00 while the foot is 3.5 cm out.
-
-<Figure n={5} src="motion-imitation/servo" alt="Bars of the largest foot miss: 7.2 cm at gain 2, 3.5 cm at gain 10, 1.8 cm at gain 50, and 6.6 cm at gain 10 with a cycle twice as fast." caption="What MuJoCo did, from the program above." />
-
-This is where learning earns its place. A policy can learn to ask for a target slightly beyond where it wants to be, early enough to arrive on time, and to keep its balance while doing so. Balance is something the recording does not contain at all: replaying a person's angles on a free-standing robot gives no correction when it starts to tip.
-
-<Example k="2.1" title="How far off are copied angles?" problem="The leg is straight down and the reference shin is 20 cm. The robot's shin is 26 cm, with the same joint angles. How far is the foot from its target?" steps={[{ do: 'Reference foot depth', math: '20 + 20 = 40 cm' }, { do: 'Robot foot depth', math: '20 + 26 = 46 cm' }]} answer="6 cm too low. On a floor it cannot go there, so the body is pushed up or the knee gives way." />
+<Run file="motion-imitation/03_leg.py" title="Servos following the reference" folded />
 
 <Turn id="motion-imitation:t2" />
 
@@ -136,51 +102,42 @@ This is where learning earns its place. A policy can learn to ask for a target s
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The reference changes with time, so the policy must know what time it is in the motion. Otherwise two moments that feel the same to the sensors, but need different moves, cannot be told apart. The usual answer is to add a **phase variable** to the observation.
+The policy must know where in the dance it is. Two moments can feel the same to the sensors and need different moves.
 
 <Term name="Phase variable">A number that rises from 0 to 1 over a motion and tells the policy how far through it it should be.</Term>
 
-<Walk n={6} src="motion-imitation/loop" caption="From the clock to the joints, once per decision." steps={[
+<Walk n={5} src="motion-imitation/loop" caption="From the clock to the joints, once per decision." steps={[
   { say: 'The phase says how far through the motion we are.', alt: 'The phase box is lit.' },
-  { say: 'The policy reads the body’s state together with the phase.', alt: 'The policy box is lit.' },
-  { say: 'It puts out a target for each joint. DeepMimic does this 30 times a second.', alt: 'The targets box is lit.' },
-  { say: 'Servos make torques and the physics decides the result, which is then scored against the reference at that phase.', alt: 'The servos box is lit.' },
+  { say: 'The policy reads the body together with the phase.', alt: 'The policy box is lit.' },
+  { say: 'It asks each joint for a target angle.', alt: 'The targets box is lit.' },
+  { say: 'Servos push, physics decides, and the result is marked against the reference.', alt: 'The servos box is lit.' },
 ]} />
 
-DeepMimic trains with [PPO](/lessons/ppo) and adds two ideas about episodes. The first concerns where they start. If each begins at the start of the motion, the learner rarely reaches the end until it has mastered everything before it. So start each episode at a random moment of the reference, with the body posed to match.
+If every practice run starts at the beginning, the end is hardly ever reached. So start each run at a random moment of the motion.
 
 <Term name="Reference state initialisation">Starting each training episode from a randomly chosen moment of the reference motion.</Term>
 
-The fourth program puts numbers on this with a crude model: a motion of 10 pieces, each survived with chance one half.
+<Figure n={6} src="motion-imitation/starts" alt="Share of episodes reaching each of ten pieces. Starting at the beginning it falls steeply from 1 towards 0. Starting anywhere it stays between 0.1 and 0.2." caption="A crude model: each piece of the motion is survived half the time." />
 
-<Run file="motion-imitation/04_start.py" title="Which pieces get practised" />
+<Run file="motion-imitation/04_start.py" title="Which pieces get practised" folded />
 
-Starting at the beginning, the last piece is practised in 2 episodes of 1000. Starting anywhere, in 200. The price is that the early pieces get less practice, and that a simulator can place a body mid-air while a real robot cannot.
-
-<Figure n={7} src="motion-imitation/starts" alt="Share of episodes reaching each of ten pieces. Starting at the beginning it falls steeply from 1 towards 0. Starting anywhere it stays between 0.1 and 0.2." caption="Random starts trade early practice for late practice." />
-
-<Predict q="A robot is learning a backflip and every episode starts standing. Why might it learn to stand still instead?">
-
-**Because a half-finished flip ends in a fall.** Until it can land, jumping scores worse than standing. Started mid-air or near the landing, it finds out that landings pay, and the jump then has something to lead to. The DeepMimic paper gives this argument.
-
-</Predict>
-
-The second idea is **early termination**: end the episode when the body has clearly failed, such as the torso hitting the floor. The rest of the episode earns nothing, which discourages falling, and the computer is not spent on a robot thrashing on the ground. It is safe here because every term is zero or more, so ending early never saves a penalty, unlike the loophole of the last lesson.
+A robot that has fallen has nothing useful left to practise, so end the attempt there.
 
 <Term name="Early termination">Ending a training episode as soon as it has clearly failed, for example when the body touches the floor.</Term>
 
-An imitation reward can be added to a task reward, such as walking towards a target. DeepMimic weighs imitation 0.7 and task 0.3, and reports that for kicking a target, the two together succeeded far more often than imitation alone, and also more than the task alone.
-
-Tracking one clip has limits. The robot does what the clip does, at the clip's speed. A later method, adversarial motion priors, trains a second network to tell the policy's movements from those in a collection of clips, and rewards the policy for being hard to tell apart. It asks for a style rather than a schedule.
-
-<Example k="3.1" title="Where in the motion?" problem="A walk cycle lasts 1.26 s and the policy runs 30 times a second. An episode started at phase 0.5 has run for 21 decisions. What is the phase now?" steps={[{ do: 'Time passed', math: '21 / 30 = 0.7 s' }, { do: 'As a share of a cycle', math: '0.7 / 1.26 = 0.56' }, { do: 'Add the start and wrap past 1', math: '0.5 + 0.56 = 1.06, so 0.06' }]} answer="About 0.06: the next cycle has just begun." />
+All the marks are zero or more, so a fall only loses what could still have been earned.
 
 <Turn id="motion-imitation:t3" />
 
 </Part>
 
-<Meet interview="“How would you make a humanoid copy a recorded movement?” Say: retarget the clip to the robot, reward closeness of joints, speeds, feet and centre of mass at each moment, give the policy the phase, start episodes at random points and end them at a fall, train in simulation with varied physics, and test with care." job="A movement that was safe for a person may not be safe for your robot: check joint limits, speeds and torques of the retargeted motion before training on it, and first run a trained policy with the robot supported and a way to cut power. This is general practice and has not been checked against a safety standard. Nothing on this page was run on a robot.">
+<TryIt online={[
+  { href: '#lab-rl-imitate', label: 'The leg lab above', what: 'make the foot term expose a follower that the angle term calls perfect.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/motion-imitation', label: 'The four programs', what: 'keep them in one folder. In the second, add a follower that runs 0.2 of a cycle late and predict its marks. The third needs MuJoCo (pip install mujoco).' },
+]}>
 
-A policy that imitates well in one simulator has learnt that simulator's mass, friction and motors. The lessons that follow deal with carrying it to the real robot.
+A movement that was safe for a person may not be safe for your robot. Check joint limits, speeds and torques of the retargeted motion before training on it, and first run a trained policy with the robot supported and a way to cut power. This is general practice and has not been checked against a safety standard. Nothing here was run on a robot.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How would you make a robot copy a recorded movement?” Retarget it, score joints, speeds, feet and centre of mass at each moment, give the policy the phase, start at random points and stop at a fall." job="Look at what the score pays a robot that stands still. If it is already high, there is little to learn." />

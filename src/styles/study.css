@@ -420,3 +420,9 @@ a.mrow:hover .mrow-title { color: var(--orange-ink); }
 .lab .btn[aria-pressed="true"] { background: var(--dark); color: var(--on-dark); }
 .experiments h2 { font-size: 20px; margin: 0; }
 .exp-icon { font-size: 40px; line-height: 1; }
+
+/* The moving picture above a lab's chart. */
+.scene-view svg { display: block; width: min(360px, 100%); margin: 0 auto; }
+.scene-bar { align-items: center; gap: 10px; flex-wrap: nowrap; }
+.scene-bar input { flex: 1; min-width: 0; accent-color: var(--orange); }
+.scene-bar output { min-width: 3.5em; text-align: right; font-size: 13px; }

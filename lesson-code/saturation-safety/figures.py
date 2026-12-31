@@ -123,3 +123,17 @@ for k, i in enumerate([0, 2, 3, 4, 5, 8], 1):
         f.path([(545, 56), (545, 40), (95, 40)], "second"); f.arrow(95, 40, 95, 56, "second")
     f.save(f"{OUT}states-{k}")
     print(k, what, state)
+
+# The same three stopped states as arms, one second after stopping
+f = Fig(640, 230)
+for i, (state, name) in enumerate([("off", "torque off"), ("damp", "damping"), ("hold", "holding")]):
+    angle = safe.fall(state)[-1][1]
+    x, y = 45 + i * 215, 70
+    ex, ey = x + 115 * math.cos(angle), y - 115 * math.sin(angle)
+    f.line(x, y, x + 135, y, "line dash")
+    f.rect(x - 22, y + 8, 44, 112, "soft", 6)
+    f.line(x, y, ex, ey, "accent")
+    f.circle(x, y, 9, "box").circle(ex, ey, 14, "fill-accent")
+    f.text(x + 65, 30, name)
+    f.text(x + 65, 218, f"{abs(deg(angle)):.0f} deg below level", "dim")
+f.save(OUT + "arms")

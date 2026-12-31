@@ -2,22 +2,22 @@
 full: true
 title: "State"
 em: "space"
-summary: "Write the whole condition of a robot as a list of numbers, and one matrix tells you whether it will settle or run away. A second one tells the motor what to do."
-minutes: 45
+summary: "Where an arm will be next depends on more than where it is. Write down the few numbers that matter, and control all of them with one line."
+minutes: 13
 parts:
-  - { title: "The state of a joint", goal: "Write a joint's motion as x' = Ax + Bu." }
-  - { title: "Will it settle?", goal: "Read stability and swinging from eigenvalues." }
-  - { title: "Feed the state back", goal: "Choose a gain matrix K, and check whether the motor can reach every state." }
-  - { title: "One step at a time", goal: "Convert the model to loop periods and test stability there." }
+  - { title: "The numbers that matter", goal: "Say what a state is and write how it changes." }
+  - { title: "Does it come back?", goal: "Read stability from eigenvalues." }
+  - { title: "Choosing the gains", goal: "Balance an arm with u = −Kx, and know what can spoil it." }
+  - { title: "One step at a time", goal: "Check that a sampled controller is still stable." }
 remember:
-  - "The state is the smallest set of numbers that, with the future inputs, fixes what happens next."
+  - "The state is the few numbers that, with future inputs, decide what happens next."
   - "A continuous system is stable when every eigenvalue has a negative real part."
-  - "State feedback u = −Kx turns A into A − BK, so choosing K chooses the eigenvalues."
-  - "In a sampled loop the test changes: every eigenvalue must have size below 1."
+  - "State feedback u = −Kx changes the matrix to A − BK."
+  - "In sampled time, every eigenvalue must have size below 1."
 recap:
-  - { head: "The model", points: ["x is the state, u the input", "x' = Ax + Bu", "For a joint: angle and speed"] }
-  - { head: "Stability", points: ["Av = λv defines an eigenvalue λ", "Real part: decay or growth", "Imaginary part: swinging"] }
-  - { head: "Control", points: ["u = −Kx gives A − BK", "Rank of [B AB] tells you if it can work", "Sampled: all sizes below 1"] }
+  - { head: "Model", points: ["x = angle and speed", "x' = Ax + Bu"] }
+  - { head: "Control", points: ["u = −Kx", "Check controllability", "Faster costs torque"] }
+  - { head: "Sampling", points: ["The input is held", "Slow loops can go unstable"] }
 glossary:
   - { term: "State", def: "The numbers that describe a system's condition well enough to predict it, given the inputs." }
   - { term: "Eigenvalue", def: "A number λ with Av = λv for some nonzero vector v. It sets how that pattern of motion grows or decays." }
@@ -36,61 +36,37 @@ links:
   - { title: "Underactuated Robotics, The Simple Pendulum, by Russ Tedrake", url: "https://underactuated.mit.edu/pend.html", note: "Free MIT course notes: phase portraits and stability of a pendulum." }
   - { title: "SciPy cont2discrete", url: "https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cont2discrete.html", note: "Converts a continuous model to a sampled one; zero-order hold is its default." }
   - { title: "python-control place", url: "https://python-control.readthedocs.io/en/latest/generated/control.place.html", note: "Pole placement as a library call. It cannot repeat a pole more times than there are inputs, so give it two slightly different values for a single motor." }
+style: 2
 ---
 
-Stand the small arm from the earlier lessons straight up, weight on top, and hold it there with the motor. Let it lean one degree and switch nothing on: in under a second it is far over. To catch it, the controller has to look at how far it has tipped **and** how fast it is tipping, because an arm one degree over and falling needs a very different push from one that is one degree over and already coming back.
+You see a photo of a ball in the air. Is it going up or coming down? You cannot tell. A photo gives where it is, not how fast it is moving.
 
-A six-joint arm has twelve such numbers, and each motor disturbs the others. You need a way of writing the problem that does not change shape as quantities are added. State space puts every number that matters in one list, and every rule connecting them in a matrix.
+An arm is the same. To control it well you must know both. Then try to balance it upright, like a broom on your hand.
+
+<Lab id="state-space-gains" title="Try it first: balance the arm" note="An arm standing upright, started 10 degrees off. Calculated in your browser, with no sensor noise or delay." />
+
+**k1** pushes against the lean. **k2** pushes against the speed. Set k1 below 1 and it falls, however you set k2.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Suppose someone photographs a moving arm and tells you only its angle. Can you say where it will be a second later? No. You do not know whether it is at rest, or passing through quickly.
+<Figure n={1} src="state-space/arms" alt="Three flat arms starting at 30 degrees: one at rest stays at 30, one turning up reaches 72, one turning down reaches minus 12 a second later." caption="The same angle, three futures. No motor torque." />
 
-<Predict q="Three arms lie flat on a table, each at 30°. One is at rest, one is turning forward at 2 rad/s, one backward at 2 rad/s. No motor torque. Where is each a second later?">
+The short list of numbers that decides the future is the **state**. For one joint: angle and speed. We call the list x. What you can choose, the motor torque, is the **input**, u.
 
-At **30°**, about **72°** and about **−12°**. The same angle leads to three different futures, so the angle alone is not enough. Add the speed and the future is fixed.
+<Term name="State">The numbers that describe a system's condition well enough to predict it, given the inputs.</Term>
 
-</Predict>
-
-The **state** is the smallest set of numbers that, together with the inputs from now on, decides what happens next. For one joint it is angle and speed, written as a column and called x. The thing you can choose, here the motor torque, is the **input**, u.
-
-<Term name="State">A short list of numbers that sums up everything about the past that still matters for the future.</Term>
-
-Now write how fast each number in the list is changing. A prime mark means "rate of change", so x' is read "x prime" (many books put a dot over the x instead and say "x dot"). The arm flat on the table obeys J × acceleration = u − b × speed, with inertia J = 0.02 kg·m² and friction b = 0.05 N·m·s/rad. That gives two rules:
+Then write how fast each number changes. A prime means "rate of change". For our arm lying flat on a table (0.5 kg, 0.2 m out, with a little friction):
 
 | Quantity | Its rate of change |
 | --- | --- |
 | angle | speed |
-| speed | −(b / J) × speed + (1 / J) × u |
+| speed | −2.5 × speed + 50 × torque |
 
-A **matrix** is a table of numbers that stores such rules. Each row builds one rate: multiply the row's entries by the state entries, one by one, and add. Stacking the two rules gives
+A **matrix** is a table of numbers that stores such rules, one row per line. Packed up, they read
 
 x' = A x + B u
 
-with A = [0, 1; 0, −2.5] and B = [0; 50]. The semicolon separates rows. A describes what the system does on its own. B describes where the input gets in: the torque changes the speed directly and the angle only later, through the speed.
-
-<Figure n={1} src="state-space/loop" alt="A loop: the arm, described by x' = Ax + Bu, is read by sensors giving angle and speed; a gain block computes u = minus K x and sends torque back to the arm." caption="The plan for this lesson. Parts 1 and 2 describe the arm box; Part 3 fills in the gain box." />
-
-<Example k="1.1" title="Which way is the state moving?" problem="The arm is at 0.2 rad, turning at 1 rad/s, and the motor gives 0.5 N·m. Find x'." steps={[{ do: 'First row of A, plus first entry of B', math: '0 × 0.2 + 1 × 1 + 0 × 0.5 = 1', why: 'The angle grows at 1 rad/s, which is just what speed means.' }, { do: 'Second row of A', math: '0 × 0.2 + (−2.5) × 1 = −2.5' }, { do: 'Add the input', math: '−2.5 + 50 × 0.5 = 22.5 rad/s²' }]} answer="x' = [1, 22.5]: the angle is increasing and the speed is increasing quickly." />
-
-Knowing x' at every state is enough to simulate. Take a tiny time step, move the state by x' times the step, and repeat.
-
-<Run file="state-space/01_state.py" title="Build A and B, then predict" />
-
-Step through the first few of these moves.
-
-<Walk n={2} src="state-space/steps" caption="Following x′ in small steps, from the state in Example 1.1 with a constant 0.5 N·m." steps={[
-  { say: 'The state is two numbers, angle 0.2 rad and speed 1 rad/s. On a chart of speed against angle it is one point.', alt: 'A single dot at angle 0.2 and speed 1.' },
-  { say: 'x′ = Ax + Bu says how fast each number is changing: the angle by 1 rad/s, the speed by 22.5 rad/s every second.', alt: 'Two arrows from the dot, one along the angle axis and one up the speed axis.' },
-  { say: 'Move the state by x′ times a short step, here 20 ms. That gives the next state.', alt: 'An arrow to a new dot at angle 0.22 and speed 1.45.' },
-  { say: 'Work out x′ again there and repeat. The dots trace the motion.', alt: 'Four arrows in a row, rising to the right.' },
-]} />
-
-Because a state is two numbers, it is also a point on a page, with angle across and speed upward. As the arm moves, the point traces a path. This picture is called the **state plane** (or phase portrait). Below, the arm hangs straight down instead of lying flat, is held 30° to one side and released.
-
-<Figure n={3} src="state-space/spiral" alt="A spiral in the plane of angle and speed, starting at 30 degrees with zero speed and winding inward to the origin." caption="A hanging arm let go from 30 degrees, computed with the small-angle model of Part 2. Each loop is one swing; the spiral shrinks because friction removes energy." />
-
-With no input, or an input set by the state alone, paths never cross, because one state has one future. If two paths did cross, the state would be missing something. That gives you a practical check: if your robot does different things from the same state under the same inputs, there is a hidden quantity, such as a spring in the gearbox or a motor current that takes time to build.
+In words: how the state changes = what the arm does by itself, plus what the motor adds. Knowing that, a computer can step forward in time, a little at a time.
 
 <Turn id="state-space:t1" />
 
@@ -98,54 +74,25 @@ With no input, or an input set by the state alone, paths never cross, because on
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Now turn the motor off and ask only about A: if the arm is nudged, does it come back?
+Switch the motor off and nudge the arm. Does it come back? Hanging down, yes. Standing up, no: gravity pushes it further.
 
-Gravity has to be in the model first. Measure the angle from the position you want to study, upright or hanging. The weight then adds a torque of m × g × L × sin(angle) that pushes it **further** from upright, where m × g × L = 0.5 × 9.81 × 0.2 = 0.981 N·m (mass, gravity and the distance from the joint). A matrix can only multiply and add, and sine is a curve. For small angles, though, sin(angle) is very nearly the angle itself in radians: at 10° the two differ by about 0.5%.
+(Gravity depends on the sine of the angle, which a matrix cannot hold. Near upright or hanging, sine is nearly the angle itself, so we use the angle. This is **linearisation**, and it is only good nearby.)
 
-Replacing the sine by the angle is called **linearisation**. It is an approximation, good near upright and poor far from it. With it, the bottom-left entry of A becomes +mgL / J upright, −mgL / J hanging and 0 flat:
+<Term name="Linearisation">Replacing curved equations with straight ones that match close to a chosen point.</Term>
 
-| Position | A | What gravity does |
+A matrix has a few natural patterns of movement. Each grows or shrinks at its own rate, called an **eigenvalue**. Negative dies away. Positive grows.
+
+<Term name="Eigenvalue">A number λ with Av = λv for some nonzero vector v. It sets how that pattern of motion grows or decays.</Term>
+
+An eigenvalue can also be a pair such as −1.25 ± 6.89j. The first number, the **real part**, says how fast it dies. The second says it swings while doing so. So: **stable means every eigenvalue has a negative real part**.
+
+| Position | Eigenvalues | What happens |
 | --- | --- | --- |
-| flat | [0, 1; 0, −2.5] | nothing |
-| hanging | [0, 1; −49.05, −2.5] | pulls back |
-| upright | [0, 1; 49.05, −2.5] | pushes away |
+| hanging | −1.25 ± 6.89j | swings and settles |
+| flat | −2.5 and 0 | stops, but does not return |
+| upright | −8.36 and +5.86 | falls |
 
-One sign separates a swinging pendulum from a falling one.
-
-To see what a matrix does over time, look for special states where x' points in the same line as x itself. If A v = λ v for a vector v and a number λ, then a state starting along v stays along v, and its size changes at the rate λ. It follows the exponential e<sup>λt</sup>, where t is time and e is about 2.718. Here λ is an **eigenvalue** and v its **eigenvector**. Most states are a mix of these patterns, and each part of the mix grows or shrinks on its own.
-
-<Term name="Eigenvalue">The growth rate of one natural pattern of motion. Negative means it dies away; positive means it grows.</Term>
-
-Eigenvalues can be complex numbers, written with j for the square root of −1 (mathematicians write i). They come in pairs like −1.25 ± 6.89j. The **real part**, −1.25, says how fast the pattern decays. The **imaginary part**, 6.89, says it swings at 6.89 radians per second while doing so. So the test is short: **stable means every eigenvalue has a negative real part**.
-
-For a 2 by 2 matrix of our shape, [0, 1; c, d], the eigenvalues are the two roots of λ² − d λ − c = 0.
-
-<Example k="2.1" title="Eigenvalues of the upright arm" problem="A = [0, 1; 49.05, −2.5]. Is it stable?" steps={[{ do: 'Write the equation', math: 'λ² + 2.5 λ − 49.05 = 0' }, { do: 'Apply the quadratic formula', math: 'λ = (−2.5 ± √(6.25 + 196.2)) / 2' }, { do: 'Evaluate the root', math: '√202.45 = 14.23' }, { do: 'Take both signs', math: 'λ = 5.86 or −8.36', why: 'One negative value is not enough. A single positive one makes the whole system unstable.' }]} answer="Unstable: one pattern grows as e to the power 5.86 t, doubling about every 0.12 s." />
-
-<Predict q="The flat arm has no gravity at all. It is neither pulled back nor pushed away. What would you expect its eigenvalues to be?">
-
-**−2.5 and 0.** The −2.5 is friction killing the speed. The 0 belongs to the angle: push the arm and it stops somewhere else and stays there. Here the single zero eigenvalue means "no return and no runaway". By the strict test it is not stable in the sense of coming back.
-
-</Predict>
-
-<Run file="state-space/02_eigen.py" title="Three positions, and a fall" />
-
-<Figure n={4} src="state-space/plane" alt="Eigenvalues plotted by real and imaginary parts. The hanging pair sits left of zero, above and below the axis; the flat pair is on the axis at minus 2.5 and zero; the upright pair is at minus 8.36 and plus 5.86." caption="Left of the dashed line things decay. Height above or below the axis is swinging." />
-
-The second half of that output shows the runaway. After the first doubling, each further doubling of the angle takes about 0.11 to 0.13 s, as the positive eigenvalue predicts. The first one takes longer, because at rest the state is a mix of both patterns and the decaying one has not yet faded.
-
-<Figure n={5} src="state-space/field" alt="Arrows showing the direction of motion of the upright arm in the state plane. Along one straight line the arrows lead into the centre; along another they lead away, and all other arrows bend from the first toward the second." caption="The upright arm with no motor. The two straight lines are the eigenvectors: one comes in, one leaves." />
-
-Step through one state to see its two patterns change.
-
-<Walk n={6} src="state-space/patterns" caption="One state of the upright arm, split into its two patterns. Small-angle model, no motor." steps={[
-  { say: 'The arm is 10° off upright and moving back towards it at 1 rad/s. The dashed lines are the two eigenvectors.', alt: 'A dot at 10 degrees and minus 1 rad/s between two crossing dashed lines.' },
-  { say: 'That state is the sum of a piece along each line: mostly the incoming pattern, and a little of the leaving one.', alt: 'Two arrows from the origin, one along each dashed line.' },
-  { say: 'After 0.1 s the incoming piece has shrunk and the leaving piece has grown. They are now about equal.', alt: 'The two arrows are of similar length and the dot is nearer the origin.' },
-  { say: 'After 0.4 s only the leaving piece matters. The arm has passed its closest point and is falling away.', alt: 'The dot lies on the leaving line, about 20 degrees out and moving away.' },
-]} />
-
-An arm tipped one way but moving back at just the right speed does approach upright. Any error puts some of the state on the outgoing pattern, and that part grows.
+One positive value is enough to fall. Upright, the lean doubles about every 0.12 s.
 
 <Turn id="state-space:t2" />
 
@@ -153,51 +100,31 @@ An arm tipped one way but moving back at just the right speed does approach upri
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-To change the eigenvalues, let the motor respond to the state. Multiply each state entry by its own gain and add:
+Now let the motor answer the state:
 
 u = −K x = −(k1 × angle + k2 × speed)
 
-K is a row of gains. Substitute it into x' = Ax + Bu and you get x' = (A − BK) x. The controlled arm is just a new system with a new matrix, and everything from Part 2 applies to it.
+K is the list of gains. This is **state feedback**, and for one joint it is just [PD control](/lessons/derivative). The arm now behaves as a new matrix, A − BK, with new eigenvalues. You get to choose them.
 
-<Term name="State feedback">Computing the input from every entry of the state, with one gain for each.</Term>
+<Term name="State feedback">A controller that computes the input from the whole state, u = −Kx.</Term>
 
-This should look familiar. k1 pushes against the angle error, like K<sub>p</sub> in the proportional lesson. k2 pushes against speed, the job of the D term. For one joint, state feedback **is** a PD controller holding at zero. The difference appears with more states: the same equation, u = −Kx, covers six joints with a 6 by 12 table of gains.
+Gravity on this arm is 0.981 N·m per radian near upright, so k1 must be bigger than that.
 
-For the upright arm, A − BK has the shape of before, and its eigenvalues are the roots of
+Eigenvalues further to the left settle faster. Why not put them at −1000?
 
-λ² + ((b + k2) / J) λ + (k1 − mgL) / J = 0
+<Predict q="Moving both from −10 to −20 makes the arm twice as quick. Starting 10° off, what happens to the biggest torque needed?">
 
-Both roots have negative real parts exactly when both coefficients are positive. So you need k1 > 0.981, or gravity wins, and k2 > −0.05, which any damping gain satisfies.
-
-Better than testing gains is working backwards. Decide which eigenvalues you want, also called **poles**, then solve for K. This is **pole placement**.
-
-<Example k="3.1" title="Placing both poles at −10" problem="Find k1 and k2 so that the upright arm has both eigenvalues at −10." steps={[{ do: 'Write the equation you want', math: '(λ + 10)² = λ² + 20 λ + 100 = 0' }, { do: 'Match the constant term', math: '(k1 − 0.981) / 0.02 = 100, so k1 = 2.981' }, { do: 'Match the middle term', math: '(0.05 + k2) / 0.02 = 20, so k2 = 0.35' }]} answer="K = [2.981, 0.35]. The first 0.981 of the angle gain only cancels gravity; 2.0 is left to act as a spring." />
-
-Why not choose −1000 and balance instantly? Predict the cost.
-
-<Predict q="You move the poles from −10 to −20, to respond twice as fast. Starting 10° off, what happens to the largest torque the motor must give?">
-
-It goes from 0.52 to **1.57 N·m**, three times as much. The part of the angle gain beyond what cancels gravity grows with the square of pole speed, and the speed gain grows too, so a small motor soon runs out.
+It goes from 0.52 to **1.57 N·m**, three times as much. A small motor soon runs out.
 
 </Predict>
 
-<Run file="state-space/03_feedback.py" title="Place poles, then limit the motor" />
+With the motor limited to 0.6 N·m, the sums still say "stable", yet from 45° the arm falls. The eigenvalues know nothing about limits.
 
-<Figure n={7} src="state-space/responses" alt="Angle from upright against time for three pole choices, all starting at 10 degrees: minus 20 settles fastest, then minus 10, then minus 5." caption="Faster poles settle sooner. What the picture does not show is the torque each one spends." />
+Gains can only help if the motor can affect every number in the state. Then the system is **controllable**.
 
-In the last lines, the eigenvalue test says the loop is stable, yet from 45° the arm falls. The motor can give 0.6 N·m and gravity there asks for 0.69. Eigenvalues describe the straight-line model without limits. Stability on paper is a promise only near the position you linearised about and only while the motor is not saturated.
+<Term name="Controllable">The input can move the state from any starting point to any other in finite time.</Term>
 
-<Lab id="state-space-gains" title="Balance the arm" note="Upright arm starting at 10°, with true sine gravity. A simulation only: no sensor noise, delay or gear play." />
-
-Could **any** system be tamed by a good enough K? No. The input has to be able to reach every part of the state. A system is **controllable** when some input history takes it from any state to any other in finite time. For two states there is a mechanical test: put B and A B side by side. B is where the input pushes now; A B is where that push spreads next. If the two columns point in different directions, you can reach the whole plane. In general, the **controllability matrix** [B, AB, A²B, ...], stopping at A<sup>n−1</sup>B for n states, must have **rank** equal to the number of states, rank being the number of independent directions among its columns.
-
-<Example k="3.2" title="Can one motor control angle and speed?" problem="For the flat arm, A = [0, 1; 0, −2.5] and B = [0; 50]. Test controllability." steps={[{ do: 'Compute A B', math: '[0 × 0 + 1 × 50; 0 × 0 − 2.5 × 50] = [50; −125]' }, { do: 'Place the columns side by side', math: '[0, 50; 50, −125]' }, { do: 'Check the determinant', math: '0 × (−125) − 50 × 50 = −2500', why: 'For a 2 by 2 matrix [p, q; r, s] the determinant is p s − q r. If it is not zero, the two columns point in different directions, so the rank is 2.' }]} answer="Rank 2, so controllable: one torque can set both the angle and the speed, though not independently at one instant." />
-
-<Run file="state-space/04_control.py" title="When one command is not enough" />
-
-Two identical wheels on one command cannot be controlled: whatever you send, the difference between their speeds just decays on its own. Make them slightly different and the test says controllable, but the smallest **singular value**, a measure of how far the matrix is from losing a direction, is tiny. Such a system is controllable only with very large inputs along one direction (here, making the two wheel speeds differ). Treat a near miss as a warning, and add a second motor command.
-
-State feedback also assumes you know the whole state, though speed is usually estimated from successive angles, which is noisy (see the derivative lesson). And choosing the poles by guesswork gets harder as states multiply; the LQR lesson chooses K from a statement of what you care about.
+One torque controls both angle and speed here. But two identical wheels on one command cannot be made to differ: the command pushes both alike. Software tests this for you.
 
 <Turn id="state-space:t3" />
 
@@ -205,69 +132,43 @@ State feedback also assumes you know the whole state, though speed is usually es
 
 <Part n={4} {...frontmatter.parts[3]}>
 
-Your code does not run continuously. It reads the state, sets a torque, and holds it for one loop period T. Holding the input constant like this is called a **zero-order hold**. What you need is a rule from one reading to the next:
+A program does not act smoothly. It reads the state, computes a torque and **holds** it until the next round. That is a **zero-order hold**.
 
-x[k+1] = Ad x[k] + Bd u[k]
+<Term name="Zero-order hold">Keeping the input constant between one loop step and the next.</Term>
 
-where k counts loop steps, and Ad and Bd are the discrete versions of A and B.
-
-<Term name="Zero-order hold">The input stays at its last value until the next update, giving a staircase rather than a smooth curve.</Term>
-
-The quickest estimate is **Euler's method**: assume the rate stays as it is for the whole period. Then Ad = I + A T and Bd = B T, where I is the identity matrix, which leaves a state unchanged. It is an approximation that improves as T shrinks. The **exact** version uses the matrix exponential, the matrix form of e<sup>at</sup>, which libraries compute for you. It is exact for the linear model with a held input, not for the real arm.
-
-<Example k="4.1" title="Euler at 10 ms" problem="Find Ad and Bd by Euler's method for the upright arm with T = 0.01 s." steps={[{ do: 'Multiply A by T', math: '[0, 0.01; 0.4905, −0.025]' }, { do: 'Add the identity [1, 0; 0, 1]', math: 'Ad = [1, 0.01; 0.4905, 0.975]' }, { do: 'Multiply B by T', math: 'Bd = [0; 50 × 0.01] = [0; 0.5]' }]} answer="Close to the exact matrices, but Euler misses that the torque moves the angle a little within the same step (the exact Bd, printed below, starts with 0.0025 rad per N·m, not 0)." />
-
-The stability test changes form. Each step now **multiplies** a natural pattern by its eigenvalue, usually written z, instead of giving it a rate. It shrinks if the size of z is below 1. Size means distance from zero, so in the complex plane stable eigenvalues lie **inside a circle of radius 1**. The two views are linked: if a system with no new input has the eigenvalue λ, then sampled every T it has z = e<sup>λT</sup>. This does not carry over to a feedback loop. There the torque is held between readings, so you must compute the eigenvalues of Ad − Bd K.
-
-<Predict q="The gains for poles at −20 are comfortably stable on paper. You run them unchanged in a loop that updates every 100 ms. What happens?">
-
-The loop is violently **unstable**: the largest eigenvalue has size 3.74, so the error nearly quadruples each step. A pole at −20 is a motion with a time scale of 1/20 s, or 50 ms. Updating every 100 ms is too slow to steer it.
-
-</Predict>
-
-<Run file="state-space/05_discrete.py" title="The same K at five loop periods" />
-
-<Figure n={8} src="state-space/unit-circle" alt="A circle of radius 1 with closed-loop eigenvalues for three loop periods. At 10 and 40 milliseconds both lie inside; at 60 milliseconds one lies outside on the negative side." caption="Sampled eigenvalues for one K. As the loop slows, one moves left until it leaves the circle." />
-
-Step through what holding the torque does between readings.
-
-<Walk n={9} src="state-space/hold" caption="A torque held for a whole loop period. The gain for poles at −20, linear model, starting 10° off." steps={[
-  { say: 'The program reads the state and computes one torque from it.', alt: 'A dot at 10 degrees, and the computed torque of minus 1.57 N·m.' },
-  { say: 'It holds that torque for the whole period, here 40 ms, although the arm is moving underneath it.', alt: 'A flat line of torque while the angle falls.' },
-  { say: 'Read, compute, hold, again and again. The torque is a staircase and the arm settles.', alt: 'A staircase of torque shrinking to zero and an angle curve settling on upright.' },
-  { say: 'With 60 ms, each torque is held too long and pushes the arm past upright. The next correction is bigger, and the swings grow.', alt: 'A torque staircase that flips sign and grows at every step, with the angle swinging ever wider.' },
+<Walk n={2} src="state-space/hold" caption="Gains for eigenvalues at −20, starting 10 degrees off." steps={[
+  { say: 'The program reads the state and computes one torque.', alt: 'Charts of angle and torque with the first reading marked.' },
+  { say: 'It holds that torque for 40 ms while the arm moves.', alt: 'A flat step of torque and the angle changing under it.' },
+  { say: 'Read, compute, hold. The torque is a staircase and the arm settles.', alt: 'A staircase of torque and the angle settling.' },
+  { say: 'With 60 ms, each push lasts too long. The swings grow.', alt: 'Growing swings with a 60 millisecond period.' },
 ]} />
 
-Stability is lost just above 53 ms. Do not read that as permission to run at 50 ms. Near the limit swings die slowly, and hardware adds sensor delay, communication time and model error. A common starting point is to run the loop at least ten times faster than the time scale of your fastest pole, here about 5 ms. That is a rule of thumb, not a guarantee.
+For sampled control the test changes. Each step **multiplies** a pattern by its eigenvalue, written z. It shrinks only if the size of z, its distance from zero, is **below 1**.
 
-The failure has a signature: an eigenvalue near −1.3 flips the sign of the error at every step. The model predicts a shaking or buzzing at half the loop rate (not tested here on hardware). If you meet it, cut motor power, then suspect gains that are too high for your period.
-
-The whole design recipe is now:
-
-1. Write the model, linearised about the position you want to hold.
-2. Check controllability.
-3. Choose eigenvalues your motor can afford, and compute K.
-4. Discretise at your real loop period and check all sizes are below 1.
-5. Simulate with the curved equations and the torque limit.
+With these gains, z is 0.849 in size at 10 ms (stable) and 3.741 at 100 ms (wildly unstable). The boundary is just above 53 ms. Do not run at 50: real robots add delays. A common starting point is a loop at least ten times faster than your quickest motion.
 
 <Turn id="state-space:t4" />
 
 </Part>
 
-<Meet interview="“What does it mean for a system to be controllable, and how would you test it?” Say that the input can drive the state from anywhere to anywhere in finite time, give the rank test on [B, AB, ...], and add that a system that only just has full rank passes the test but needs huge inputs." job="Before closing a balancing loop, support the robot, set a low torque limit and add a cut-off that stops the motor beyond a safe angle. Log the state and check every sign: a positive angle must produce a torque that reduces it. A motor wired backwards turns A − BK into A + BK, and even one flipped sensor sign can make it fall.">
+<TryIt online={[
+  { href: '#lab-state-space-gains', label: 'The balancing lab above', what: 'find the smallest torque limit that still saves the arm with your gains.' },
+  { href: '/lab/balance', label: 'The balancer experiment', what: 'four state numbers and four gains on a two-wheeled robot.' },
+  { href: '/lessons/lqr', label: 'LQR', what: 'the next step: let the maths choose K from what you care about.' },
+]}>
 
-A state feedback step is one line of arithmetic. Most of the work is producing a trustworthy state.
+A step of state feedback is one line. `read_state` and `set_torque` stand for your hardware:
 
 ```python
-import math
-
-angle, speed = read_state()                 # radians, rad/s, zero at the target
+angle, speed = read_state()            # radians, rad/s, zero at the target
 u = -(k1 * angle + k2 * speed)
 if not math.isfinite(u):
-    u = 0.0                                 # a bad reading would otherwise become full torque
+    u = 0.0                            # a bad reading must not become full torque
 set_torque(max(-limit, min(limit, u)))
 ```
 
-`read_state` and `set_torque` stand for whatever your hardware provides, and many hobby servos accept only a position, not a torque. These lines have not been run on a physical robot.
+If you ever balance a real arm: support it, set a low torque limit, cut the motor beyond a safe angle, and check that a positive angle gives a torque that reduces it. One flipped sign makes it fall. If it buzzes, cut motor power. These lines have not been run on hardware.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What does controllable mean?” The input can drive the state from anywhere to anywhere in finite time. Add that a system can pass the test and still need huge inputs." job="Write down the state, check every sign, and simulate with the torque limit before trusting eigenvalues." />

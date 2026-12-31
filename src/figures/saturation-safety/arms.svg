@@ -1,0 +1,23 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="line dash" x1="45.0" y1="70.0" x2="180.0" y2="70.0"/>
+<rect class="soft" x="23" y="78" width="44" height="112" rx="6"/>
+<line class="accent" x1="45.0" y1="70.0" x2="93.4" y2="174.3"/>
+<circle class="box" cx="45.0" cy="70.0" r="9"/>
+<circle class="fill-accent" cx="93.4" cy="174.3" r="14"/>
+<text x="110.0" y="30.0" text-anchor="middle">torque off</text>
+<text class="dim" x="110.0" y="218.0" text-anchor="middle">65 deg below level</text>
+<line class="line dash" x1="260.0" y1="70.0" x2="395.0" y2="70.0"/>
+<rect class="soft" x="238" y="78" width="44" height="112" rx="6"/>
+<line class="accent" x1="260.0" y1="70.0" x2="338.9" y2="153.7"/>
+<circle class="box" cx="260.0" cy="70.0" r="9"/>
+<circle class="fill-accent" cx="338.9" cy="153.7" r="14"/>
+<text x="325.0" y="30.0" text-anchor="middle">damping</text>
+<text class="dim" x="325.0" y="218.0" text-anchor="middle">47 deg below level</text>
+<line class="line dash" x1="475.0" y1="70.0" x2="610.0" y2="70.0"/>
+<rect class="soft" x="453" y="78" width="44" height="112" rx="6"/>
+<line class="accent" x1="475.0" y1="70.0" x2="589.9" y2="75.6"/>
+<circle class="box" cx="475.0" cy="70.0" r="9"/>
+<circle class="fill-accent" cx="589.9" cy="75.6" r="14"/>
+<text x="540.0" y="30.0" text-anchor="middle">holding</text>
+<text class="dim" x="540.0" y="218.0" text-anchor="middle">3 deg below level</text>
+</svg>

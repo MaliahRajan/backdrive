@@ -2,22 +2,21 @@
 full: true
 title: "LQR"
 em: ""
-summary: "Say what you care about as a cost, and let a short calculation choose the gains."
-minutes: 40
+summary: "Say how much error and effort cost, and let a short calculation choose the gains for you."
+minutes: 10
 parts:
-  - { title: "Putting a price on behaviour", goal: "Write a quadratic cost and choose starting values for Q and R." }
-  - { title: "Solving from the end", goal: "Work the Riccati recursion by hand for a one-number system." }
-  - { title: "Gains for the real joint", goal: "Compute the gain for the arm and compare it with hand-tuned PD." }
-  - { title: "What the cost cannot see", goal: "Name the cases where the optimal gain still fails." }
+  - { title: "Put a price on it", goal: "Write what you care about as a cost." }
+  - { title: "Work backwards", goal: "See how the gain is found from the end of the run." }
+  - { title: "Optimal for what?", goal: "Say what the gain does not cover." }
 remember:
-  - "LQR picks the gain K in u = −Kx that makes a quadratic cost as small as possible for a linear model."
-  - "Q prices state error and R prices control effort. Only their ratio changes the gain."
-  - "The gain comes from stepping the Riccati equation backwards until it stops changing."
-  - "Optimal for the model and cost you wrote is not the same as good on the robot."
+  - "LQR picks the gains that give the lowest total cost, for the model you give it."
+  - "Q prices error, R prices effort, and only their ratio matters."
+  - "A price on torque is not a torque limit."
+  - "What the model leaves out, the controller leaves out too."
 recap:
-  - { head: "The problem", points: ["Model x next = Ad x + Bd u", "Cost: sum of xᵀQx + uᵀRu", "Start with 1 / (largest acceptable value)²"] }
-  - { head: "The solution", points: ["K = (R + BdᵀPBd)⁻¹ BdᵀPAd", "P = Q + AdᵀP(Ad − Bd K)", "Repeat until K is steady"] }
-  - { head: "Limits", points: ["No torque limit", "No gravity unless modelled", "Gain tied to the loop period"] }
+  - { head: "Cost", points: ["Square the error and the effort", "Weigh each by 1 / limit²"] }
+  - { head: "Solve", points: ["Step back from the end", "Stop when the gain settles", "Run u = −Kx"] }
+  - { head: "Care", points: ["Check torque and loop period", "Gravity needs its own cure"] }
 glossary:
   - { term: "Cost", def: "One number that scores a whole run; lower is better." }
   - { term: "Q", def: "The weight matrix that prices state error." }
@@ -35,65 +34,50 @@ links:
   - { title: "Underactuated Robotics: Linear Quadratic Regulators, by Russ Tedrake", url: "https://underactuated.mit.edu/lqr.html", note: "MIT course notes deriving LQR from the cost-to-go." }
   - { title: "SciPy solve_discrete_are", url: "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solve_discrete_are.html", note: "The library solver used to check our loop." }
   - { title: "python-control dlqr", url: "https://python-control.readthedocs.io/en/latest/generated/control.dlqr.html", note: "A one-call discrete LQR design function." }
+style: 2
 ---
 
-In the last lesson you wrote a joint as x' = Ax + Bu and closed the loop with u = −Kx. K was two numbers: one multiplying the angle error, one multiplying the speed. Change them and the arm behaves differently. So which two numbers?
+Ordering a delivery, you trade speed against price. Say how much an hour of waiting is worth to you, and the best choice follows.
 
-You could guess, run, adjust and run again. With two gains that is tolerable. A balancing robot with four states has four, and a humanoid has dozens of states and many motors, each gain affecting the others. Guessing stops working.
+[State feedback](/lessons/state-space) needs two gains, for angle and speed. Instead of guessing them, **LQR** (linear quadratic regulator) asks what things are worth to you.
 
-The **linear quadratic regulator**, LQR, turns the question round. You do not choose the gains. You describe what a good response looks like, as a price, and a short calculation returns the gains that pay the least.
+<Lab id="lqr-weights" title="Try it first: set the prices" note="A made-up flat arm starting 0.5 radian (about 29 degrees) short. There is no torque limit." />
 
-<Figure n={1} src="lqr/pipeline" alt="A model and a cost both feed into the Riccati steps, which are run once and produce a gain K used as u equals minus K x." caption="The work happens before the robot moves. While it runs, the controller is still only u = −Kx." />
+Allow more torque and the arm gets there sooner, pushing harder.
+
+<Term name="Linear quadratic regulator">The controller that minimises a quadratic cost for a linear system.</Term>
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Our joint is the one from the earlier control lessons: a 0.5 kg weight 0.2 m out, inertia J = 0.02 kg·m², friction b = 0.05. It moves flat on a table for now, so gravity does not act on it. The state has two entries, the angle error e (measured angle minus target, the opposite sign to the error in the PID lessons, which is why u = −Kx) and the speed. The command u is torque in N·m.
+A good run has small error, soon gone, without slamming the motor. LQR adds that up into one number, step after step:
 
-A computer acts in steps, so we use the discrete model from the state space lesson, with a period of 10 ms:
+cost = sum of ( q₁ × error² + q₂ × speed² + r × torque² )
 
-x<sub>next</sub> = A<sub>d</sub> x + B<sub>d</sub> u
+<Term name="Cost">One number that scores a whole run; lower is better.</Term>
 
-What makes one response better than another? You want the error to be small, and you want it gone soon. You also do not want to slam the motor. LQR adds these up over every step of the run:
+Squares count both sides of the target alike, and punish one big miss more than several small ones.
 
-cost = sum of ( x<sup>T</sup> Q x + u<sup>T</sup> R u )
+The prices are the **weights**. The two for error and speed are called **Q**; the one for effort is **R**.
 
-The small T means the vector laid on its side, so that the product comes out as one number. With Q diagonal and a single motor this is just:
+<Term name="Q">The weight matrix that prices state error.</Term>
 
-cost = sum of ( q<sub>1</sub> e² + q<sub>2</sub> speed² + r u² )
+<Term name="R">The weight that prices control effort.</Term>
 
-<Term name="Cost">One number that scores a whole run. Lower is better. It is something you design, not something the robot measures.</Term>
+A handy start, called Bryson's rule: decide the largest value you would accept, and set the weight to 1 divided by its square. We accept 0.1 rad of error, 2 rad/s of speed and 1 N·m of torque (a turning push). That gives 100, 0.25 and 1.
 
-Why squares? A square is positive whichever side of the target you are on, so errors cannot cancel. It also punishes one large error more than several small ones: an error of 2 costs four times an error of 1. And squares, with a linear model, give an answer that can be computed exactly.
-
-**Q** says how much state error hurts. **R** says how much effort hurts. A large Q or small R gives an eager controller. A small Q or large R gives a gentle one.
-
-The numbers have different units, so choosing them blind is hard. A widely used starting point, usually called Bryson's rule, is to set each weight to one over the square of the largest value you would accept:
-
-q = 1 / (largest acceptable value)²
-
-Each term then equals 1 when its quantity is at your limit, so radians, radians per second and newton metres can be added fairly.
-
-<Example k="1.1" title="Weights from plain statements" problem="You accept about 0.1 rad of error, 2 rad/s of speed and 1 N·m of torque. Find Q and r, then the cost of one step when e = 0.05 rad, speed = 1 rad/s and u = 0.5 N·m." steps={[{ do: 'Weight the angle error', math: 'q1 = 1 / 0.1² = 100' }, { do: 'Weight the speed', math: 'q2 = 1 / 2² = 0.25' }, { do: 'Weight the torque', math: 'r = 1 / 1² = 1' }, { do: 'Price each part of this instant', math: '100 × 0.05² = 0.25,  0.25 × 1² = 0.25,  1 × 0.5² = 0.25', why: 'Each quantity is at half its limit, so each costs a quarter.' }, { do: 'Add them', math: '0.25 + 0.25 + 0.25 = 0.75' }]} answer="Q = diagonal(100, 0.25), r = 1, and this instant costs 0.75." />
-
-Step through it.
-
-<Walk n={2} src="lqr/price" caption="Pricing one instant, then a whole run." steps={[
-  { say: 'Compare each quantity with its largest accepted value.', alt: 'Three bars, each half full.' },
-  { say: 'Divide by the limit and square.', alt: 'Each price is 0.25.' },
-  { say: 'Add the three prices. This instant costs 0.75.', alt: 'Total 0.75.' },
-  { say: 'Double the angle error: its price is four times as large.', alt: 'Angle bar full, total 1.50.' },
-  { say: 'The cost of a run adds the price of every 10 ms step. For the run that starts 0.5 rad short, using the gain found in Part 3, the sum is 215. The program in Part 3 multiplies by 0.01 s and prints 2.15.', alt: 'Bars shrinking to nothing over 30 steps.' },
+<Walk n={1} src="lqr/price" caption="Pricing one instant, then a whole run." steps={[
+  { say: 'Compare each quantity with the most you accept.', alt: 'Three bars showing error, speed and torque at half their limits.' },
+  { say: 'Divide by the limit and square.', alt: 'Each bar priced at 0.25.' },
+  { say: 'Add them. This instant costs 0.75.', alt: 'The three prices added.' },
+  { say: 'Double the error and its price is four times as big.', alt: 'The error bar at its limit, priced at 1.' },
+  { say: 'A whole run adds the price of every 10 ms step.', alt: 'A chart of the price of each step, adding to 215.' },
 ]} />
 
-<Predict q="A colleague multiplies every weight by 7, both Q and r, because the numbers looked small. What happens to the controller?">
+<Predict q="You multiply every weight by 7. What happens to the gains?">
 
-**Nothing at all.** Every possible run now costs seven times as much, so the cheapest run is still the same one. The program further down confirms that the gain changes by zero. What matters is the price of error compared with the price of effort.
+**Nothing.** Every run now costs seven times as much, so the cheapest run is the same one. Only the ratios matter.
 
 </Predict>
-
-The "largest acceptable" numbers are only a way to set prices. Here is what three different acceptable torques do on a step of 0.5 rad.
-
-<Figure n={3} src="lqr/weights" alt="Angle against time for three torque weights. Accepting 0.2 newton metres rises slowly; accepting 1 or 5 rises much faster, and the last two are close together." caption="The same arm with three prices for torque. Making torque cheaper helps a great deal at first and much less later." />
 
 <Turn id="lqr:t1" />
 
@@ -101,59 +85,33 @@ The "largest acceptable" numbers are only a way to set prices. Here is what thre
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The cost covers the whole future, and each torque changes every state after it. Trying all sequences of torques is hopeless. The trick is to **start at the end and work backwards**, because at the end there is no future to worry about.
+Each push changes everything after it, so trying every series of pushes is hopeless. The trick is to **start at the end**, where there is no future to worry about, and step backwards.
 
-Shrink the problem to one number. Say x is how far a joint is from its target, and each step you may nudge it: x<sub>next</sub> = x + u. Each step costs x² + u², so q = r = 1.
+At each step the computer keeps one thing: the cost still to come from any position, if every later move is the best one. This is the **cost-to-go**.
 
-With no steps left to act, the cost is just x². With one step before that, you pay for x now, for the nudge, and for where you land:
+<Term name="Cost-to-go">The cost still to be paid from a given state, if you act as well as possible from now on.</Term>
 
-total = x² + u² + (x + u)²
-
-This is a curve in u with one lowest point. Setting its slope to zero gives 2u + 2(x + u) = 0, so u = −x/2. Put that back and the total is 1.5x². The best action is a gain of 0.5, and the cost-to-go is again a number times x².
-
-<Term name="Cost-to-go">The cost still to be paid from a given state if every remaining action is the best one. For LQR it is always x<sup>T</sup>Px for some matrix P.</Term>
-
-That second fact is why this works. Call the number P. Since the new cost-to-go has the same shape as the old one, you can repeat the step:
-
-gain = P / (r + P)
-
-P<sub>new</sub> = q + P − P² / (r + P)
-
-<Example k="2.1" title="Three steps backwards by hand" problem="With q = r = 1, start at the end with P = 1 and step back three times." steps={[{ do: 'First step back: gain', math: '1 / (1 + 1) = 0.5' }, { do: 'First step back: new P', math: '1 + 1 − 1/2 = 1.5' }, { do: 'Second step: gain and P', math: '1.5 / 2.5 = 0.6;  1 + 1.5 − 2.25/2.5 = 1.6' }, { do: 'Third step: gain and P', math: '1.6 / 2.6 = 0.615;  1 + 1.6 − 2.56/2.6 = 1.615' }, { do: 'Notice the change shrinking', math: '1.5, 1.6, 1.615', why: 'Steps far from the end barely differ from each other, so the values are settling.' }]} answer="The gain heads towards 0.618 and P towards 1.618." />
-
-Watch the order.
-
-<Walk n={4} src="lqr/backwards" caption="The one-number problem solved from the end backwards." steps={[
-  { say: 'At the end there is no nudge left, so P = 1.', alt: 'Four boxes in time order; the last has P = 1.' },
-  { say: 'One step earlier, P from the end gives the gain 0.5 and a new P of 1.5.', alt: 'The box one step before the end fills with P = 1.5 and gain 0.5.' },
-  { say: 'The same two formulas, fed with 1.5, give gain 0.6 and P = 1.6.', alt: 'The box two steps before fills with P = 1.6 and gain 0.6.' },
-  { say: 'Again: gain 0.615 and P = 1.615. Only the newest P was needed each time.', alt: 'All four boxes are filled; the earliest has P = 1.615 and gain 0.615.' },
-  { say: 'Further back the numbers stop changing. The controller uses the settled gain.', alt: 'P rises from 1 and flattens at 1.618.' },
+<Walk n={2} src="lqr/backwards" caption="A one-number version: each nudge and each miss costs its square. P is the cost-to-go from a miss of 1." steps={[
+  { say: 'At the end there is no nudge left: P = 1.', alt: 'A row of steps with only the end filled in.' },
+  { say: 'One step earlier, the best gain is 0.5 and P is 1.5.', alt: 'One step back filled in.' },
+  { say: 'Again: gain 0.6, P = 1.6.', alt: 'Two steps back filled in.' },
+  { say: 'Again: gain 0.615, P = 1.615.', alt: 'Three steps back filled in.' },
+  { say: 'The numbers stop changing. That settled gain, 0.618, is used.', alt: 'A chart of P settling at 1.618.' },
 ]} />
 
-The program starts one step earlier, at P = 0, so its second line is our first.
+For our arm the same sweep, with tables instead of single numbers, is called the **Riccati equation**.
 
-<Predict q="Keep stepping back a hundred more times. Does the gain keep climbing towards 1, which would jump to the target in one step, or settle?">
+<Term name="Riccati equation">The update that carries the cost-to-go matrix one step back in time.</Term>
 
-It **settles at 0.618**. Jumping there at once costs 1 for the nudge as well as 1 for where you started, total 2. Spreading the move out is cheaper, at 1.618.
+It settles after a few dozen steps and gives the gains **8.28** on angle error and **0.66** on speed. That is a [PD controller](/lessons/derivative) whose numbers were chosen for you. It is done once, on your computer; the robot only multiplies and adds.
 
-</Predict>
+| Gains (angle, speed) | Cost of the run | Overshoot |
+| --- | --- | --- |
+| LQR: 8.28, 0.66 | 2.15 | 0% |
+| By hand: 10, 1.5 | 2.59 | 0% |
+| By hand: 10, 0.2 | 4.49 | 48% |
 
-<Run file="lqr/01_scalar.py" title="Backwards, then checked by brute force" />
-
-The last lines of the program ignore the recursion entirely. They pick a fixed gain, run it, and add up the cost. No gain does better than the one the recursion found.
-
-<Figure n={5} src="lqr/scalar" alt="Total cost against a fixed gain: a smooth bowl with its lowest point at gain 0.618." caption="Too timid and the error lingers; too eager and the nudges cost too much. The bottom of the bowl is the LQR gain." />
-
-For matrices the two lines keep their shape. Division becomes multiplication by an inverse:
-
-K = (R + B<sub>d</sub><sup>T</sup> P B<sub>d</sub>)<sup>−1</sup> B<sub>d</sub><sup>T</sup> P A<sub>d</sub>
-
-P<sub>new</sub> = Q + A<sub>d</sub><sup>T</sup> P (A<sub>d</sub> − B<sub>d</sub> K)
-
-The second line is the **Riccati equation** in its step-by-step form. Start with P = Q and repeat until K stops moving. The limit is the gain for a run with no fixed end, which suits a joint that must hold position for as long as it is switched on.
-
-This needs two things. Any part of the state that would not die away by itself must be within the motor’s reach (the system is **stabilisable**, a weaker demand than the controllability of the state space lesson), and the cost must put a price on that part. If the motor cannot reach an unstable part, its cost grows without end.
+A patient person can get close with two gains. With a dozen, hand tuning gives up and LQR does not.
 
 <Turn id="lqr:t2" />
 
@@ -161,109 +119,43 @@ This needs two things. Any part of the state that would not die away by itself m
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Now the arm. With a 10 ms period, friction and inertia give:
+"Optimal" means cheapest for **this model** and **these prices**. The robot knows neither.
 
-A<sub>d</sub> = [[1, 0.00988], [0, 0.97531]], B<sub>d</sub> = [0.00248, 0.4938]
+- **Torque.** R makes torque dear; it does not forbid it. Asking for 0.2 N·m as acceptable still gives a peak of 0.94.
+- **Heavier arm.** Twice the inertia (resistance to being turned) gives a 9% overshoot here, and it still settles.
+- **Slow loop.** The gains were made for 10 ms between updates. At 100 ms the arm never settles.
+- **Gravity.** The model has none, so standing up the arm cannot hold level.
 
-and the weights are those of Example 1.1.
+<Figure n={3} src="lqr/sag" alt="An arm asked to hold level hangs 6.7 degrees below it, with gravity pulling down." caption="The same gains, with gravity the model never heard of." />
 
-<Predict q="The recursion starts knowing only Q. About how many steps back, each 10 ms, before the gain stops changing: a handful, a few tens, or tens of thousands?">
+At zero error the controller gives zero torque, so the weight drops until the error asks for enough. Add the known gravity torque ([feedforward](/lessons/feedforward)) or an [integral term](/lessons/integral).
 
-About **20 to 30 steps**, a quarter of a second, to be within a fraction of a percent. The program carries on to 65 steps only because it waits until nothing changes in the tenth decimal place. That is roughly how far ahead matters for this arm: anything later has almost no effect on what to do now.
+<Predict q="Which hurts more here: doubling the inertia, or running the loop every 100 ms?">
+
+The slow loop, by far. The answer was computed for a different period.
 
 </Predict>
-
-<Run file="lqr/02_riccati.py" title="The Riccati loop, checked against SciPy" />
-
-<Figure n={6} src="lqr/converge" alt="Both gains rise from near zero and flatten within about 25 steps back; k1 ends at 8.28 and k2, drawn ten times larger, at 6.63." caption="Far from the end of the run, the gains are constants." />
-
-The loop and the library agree to every digit printed. In daily work you would call the library. Writing the loop once shows you there is no magic in it.
-
-<Example k="3.1" title="From P to the gain to a torque" problem="Use P = [[861.05, 20.14], [20.14, 1.66]] and r = 1. Find K, then the torque when the arm is 0.5 rad short and still." steps={[{ do: 'Multiply P by Bd', math: '[861.05 × 0.00248 + 20.14 × 0.4938,  20.14 × 0.00248 + 1.66 × 0.4938] = [12.08, 0.87]' }, { do: 'Form r + Bd^T P Bd', math: '1 + 0.00248 × 12.08 + 0.4938 × 0.87 = 1.46' }, { do: 'Form Bd^T P Ad', math: '[12.08,  0.00988 × 12.08 + 0.97531 × 0.87] = [12.08, 0.97]' }, { do: 'Divide', math: 'K = [12.08, 0.97] / 1.4596 = [8.28, 0.66]', why: 'With one motor the inverse is an ordinary division.' }, { do: 'Apply u = −Kx with x = [−0.5, 0]', math: 'u = −(8.28 × −0.5) = 4.14 N·m' }]} answer="K is about [8.28, 0.66] and the first torque is 4.14 N·m towards the target." />
-
-Look at what came out. u = −8.28 × e − 0.66 × speed is a **PD controller** on a joint: 8.28 plays the part of K<sub>p</sub> and 0.66 the part of K<sub>d</sub>. The derivative lesson builds that structure from intuition. LQR does not invent a new kind of controller here; it chooses the numbers.
-
-So how good is a person guessing? This program scores four gains with the same cost.
-
-<Run file="lqr/03_compare.py" title="LQR against hand-tuned gains" />
-
-In the output, "settles" is the settling time with a band of 2% of the step, and the cost column is the sum multiplied by the 10 ms period, which changes the scale but not the ranking.
-
-<Term name="Settling time">The time after which the response stays inside a small band around the target. A curve that crosses the target early and leaves again has not settled.</Term>
-
-<Figure n={7} src="lqr/compare" alt="Three step responses. PD with light damping overshoots and rings, PD with heavy damping creeps in slowly at the end, and LQR settles on the target soonest, without overshoot." caption="Same target, same arm. One hand-picked pair overshoots, the other arrives more slowly than LQR." />
-
-The heavy-damping guess is not bad: 2.59 against 2.15. A patient person can get close on two gains. The LQR advantage is that its gains follow from limits you can state in words, and it scales to states where hand tuning cannot.
-
-<Run file="lqr/04_weights.py" title="Changing the price of torque" />
-
-Read the first line carefully. You called 0.2 N·m acceptable, yet the peak torque is 0.94 N·m. The number set a price; it did not set a limit.
-
-Is there a controller that beats LQR on both error and effort? Set the speed weight to zero so the cost holds only those two, then sweep r and plot each result.
-
-<Figure n={8} src="lqr/front" alt="Squared error against squared torque. LQR designs for many values of r form a falling curve, and three hand-picked PD controllers all lie above it." caption="The curve is the best trade available for this model and this starting point. Hand-picked gains land above it." />
-
-Moving along the curve buys less error with more effort. Changing r moves you along it. Nothing linear or otherwise gets below it, as long as the arm really is the model.
-
-<Lab id="lqr-weights" title="Set the prices" note="The same Riccati loop as the program above, then a simulation of the flat arm from 0.5 rad short. There is no torque limit." />
 
 <Turn id="lqr:t3" />
 
 </Part>
 
-<Part n={4} {...frontmatter.parts[3]}>
+<TryIt online={[
+  { href: '#lab-lqr-weights', label: 'The lab above', what: 'find prices that keep the peak torque under 1 N·m.' },
+  { href: '/lab/balance', label: 'The balancer experiment', what: 'tune the four numbers that keep a two-wheeled robot upright.' },
+  { href: '/lessons/mpc', label: 'Model predictive control', what: 'the next step: put the limits into the sums.' },
+]}>
 
-The word "optimal" is narrow. It means lowest cost for **this model** and **this cost**. The robot reads neither.
-
-<Predict q="The gain was designed for a flat, light arm with a 10 ms loop. Which hurts more: doubling the arm’s inertia, or running the loop every 100 ms?">
-
-The slow loop, by far. Doubling the inertia adds a small overshoot and the arm still settles. At 100 ms the arm **never settles**. With no torque limit the swings grow without end; this program caps the torque at 6 N·m, and it keeps swinging far around the target.
-
-</Predict>
-
-<Run file="lqr/05_limits.py" title="The same gain on arms that differ from the model" />
-
-Work through the lines.
-
-**A torque limit.** The design asked for 4.14 N·m. Clipped to 1 N·m, this arm still settles without overshoot. That is luck of this case, not a promise: the calculation assumed the motor would deliver whatever it asked. On a system that must brake hard, or an unstable one, clipping can make it fail. If limits shape the behaviour, model predictive control, the next lesson, puts them into the problem itself.
-
-**A wrong inertia.** Twice the inertia gives 9% overshoot. LQR designs are often fairly tolerant of this sort of error, but test it; do not assume it.
-
-**A slow loop.** A<sub>d</sub> and B<sub>d</sub> are built for one period. Run the gain at another and you are using the answer to a different question. Compute K for the period your loop actually achieves. The period also has a say in why the gain is 8.28 and not higher: recomputed with a 1 ms period and the same weights, it comes to about [9.8, 0.75], because a torque held for less time goes less stale.
-
-**Gravity.** Mount the arm so that it swings up and down, and ask it to hold level. The model has no gravity term, so at zero error the torque is zero and the weight falls until the error produces enough torque. It rests 6.7 degrees low, the same kind of sag you met with proportional control. Two standard cures: add the known gravity torque to u (the feedforward lesson), or add the accumulated error as a third state so that LQR prices it too (the integral lesson).
-
-Here they are as pictures, with the same gain throughout.
-
-<Walk n={9} src="lqr/mismatch" caption="One gain on different arms. Dashed: zero error." steps={[
-  { say: 'As designed, no overshoot.', alt: 'Error goes from minus 0.5 to zero quickly.' },
-  { say: 'With torque clipped at 1 N·m the start is slower, and in this case it still settles cleanly.', alt: 'A slower rise to zero with no overshoot.' },
-  { say: 'With twice the inertia it passes the target a little, then settles.', alt: 'The curve rises slightly above zero and comes back.' },
-  { say: 'Run the loop every 100 ms, with torque clipped at 6 N·m, and it never settles.', alt: 'The error swings widely above and below zero for the whole four seconds.' },
-  { say: 'Ask it to hold level against gravity, which the model lacks. It rests 6.7 degrees low.', alt: 'Starting at zero, the error sags to a steady value just below zero.' },
-]} />
-
-<Term name="Model error">Any difference between the equations used to design a controller and the thing it controls: mass, friction, delay, gravity, play in the gears.</Term>
-
-One more gap: LQR assumes you know the whole state. Here that means speed as well as angle. If speed comes from differencing a noisy encoder, the second gain multiplies that noise. Estimating hidden or noisy states is the job of the Kalman filter, in the estimation module.
-
-<Turn id="lqr:t4" />
-
-</Part>
-
-<Meet interview="“What do Q and R do, and how would you pick them?” Say that Q prices state error and R prices effort, that only the ratio matters, that you would start from the largest acceptable values, simulate, and then adjust. Add that R is not a torque limit." job="Treat the computed gain as a proposal. Print it and check the sizes are believable, simulate it with the real loop period, torque limit and a heavier load, and on hardware start with R high (a gentle controller), with the robot supported and an emergency stop in reach.">
-
-Designing the gain is a few lines with a library. This uses the functions from the programs above.
+With NumPy and SciPy, the gains take three lines. `Ad`, `Bd`, `Q` and `R` are your model and prices, and only `u = -K @ x` runs on the robot:
 
 ```python
-import numpy as np
-from scipy.linalg import solve_discrete_are
-
 P = solve_discrete_are(Ad, Bd, Q, R)
 K = np.linalg.solve(R + Bd.T @ P @ Bd, Bd.T @ P @ Ad)
 u = -K @ x
 ```
 
-Only the last line runs on the robot, once per period. Everything on this page was simulated; none of it has been run on a physical arm.
+Treat the answer as a proposal. Simulate it with your real loop period, torque limit and a heavier load. On hardware, start with a high R (gentle), with the robot supported and a way to cut power within reach. Nothing here has been run on a robot.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What do Q and R do?” Q prices error, R prices effort, and only the ratio matters. Add that R is not a torque limit." job="Print the gains and check their size is believable before they go near a motor." />

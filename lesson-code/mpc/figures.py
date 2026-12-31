@@ -201,3 +201,32 @@ knock("1", 1, "the knock leaves the joint at 3 rad/s")
 knock("2", 2, "the hardest braking the motor has still ends above the limit")
 knock("3", 2, "every plan breaks the limit at its first step: infeasible")
 knock("4", len(speeds), "limit made soft: the excess is priced, and full braking is a valid plan")
+
+# One plan as arm positions: where the model says each torque of "push all the way" leaves the joint
+import math as _m
+states = m.predict(m.START, m.PLANS["push all the way"])
+f = Fig(640, 260)
+x, y, length = 180, 220, 210
+f.line(x - 60, y + 22, x + 330, y + 22, "axis")
+f.rect(x - 26, y - 4, 52, 26, "soft", 6)
+
+
+def _tip(a, r=length):
+    return x + r * _m.cos(a), y - r * _m.sin(a)
+
+
+f.line(x, y, *_tip(1.0), "line dash")
+f.text(*_tip(1.0, length + 14), "target", "dim")
+for k in [4, 9, 14, 19, 24]:
+    a = 1.0 + states[k][0]
+    f.line(x, y, *_tip(a), "line")
+    f.circle(*_tip(a), 6, "box")
+    if k in (14, 19, 24):
+        f.text(*_tip(a, length + 26), f"{(k + 1) * T:.1f} s", "dim")
+f.line(x, y, *_tip(0.0), "accent")
+f.circle(*_tip(0.0), 13, "fill-accent")
+f.circle(x, y, 9, "box")
+f.text(x + length + 24, y + 4, "now", "t-accent", "start")
+f.text(480, 60, "25 planned pushes,", "dim")
+f.text(480, 80, "half a second ahead", "dim")
+f.save("mpc/lookahead")

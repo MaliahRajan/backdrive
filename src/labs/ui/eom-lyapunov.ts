@@ -1,3 +1,5 @@
+import { arm } from '../control-arm';
+import { at, scene } from '../scene';
 import { html, onSeg, seg, slider } from '../dom';
 import { run, score, type Gains } from '../logic/eom-lyapunov';
 import { met, tasks } from '../goals/eom-lyapunov';
@@ -14,6 +16,7 @@ export default function mount(el: HTMLElement) {
   const read = (): Gains => ({ kp: num('kp'), kd: num('kd'), period, share: num('share') });
   const paint = (released: boolean) => {
     const rows = released ? run(read()) : [];
+    if (released) swing(rows);
     const X = (t: number) => 50 + t * 125;
     const top = rows.length ? rows[0]!.V * 1.5 : 1;
     const V = (v: number) => 120 - Math.min(v / top, 1) * 100;
@@ -27,10 +30,15 @@ export default function mount(el: HTMLElement) {
       ${line(rows.map((r) => V(r.V)))}${line(rows.map((r) => A(r.phi)))}</svg>`;
   };
   const status = $('#eol-status');
+  const show = scene(el, $('#eol-view'));
+  // Angles are from hanging; the arm's are from level.
+  const swing = (rows: ReturnType<typeof run>) => show(4, (t) => arm((rows.length ? at(rows, t).phi : 0) - Math.PI / 2, 0, 'dashed: level'));
   const stale = () => { paint(false); status.textContent = 'Press Release from hanging.'; status.className = 'status'; };
-  for (const id of ['kp', 'kd', 'share']) $<HTMLInputElement>(`#eol-${id}`).addEventListener('input', () => { $(`#eol-${id}-out`).textContent = String(num(id)); stale(); });
-  onSeg($('#eol-period'), (v) => { period = Number(v); stale(); });
+  for (const id of ['kp', 'kd', 'share']) $<HTMLInputElement>(`#eol-${id}`).addEventListener('input', () => { $(`#eol-${id}-out`).textContent = String(num(id)); stale(); swing([]); });
+  onSeg($('#eol-period'), (v) => { period = Number(v); stale(); swing([]); });
   stale();
+  // Play before the first release shows the run for the starting settings.
+  swing(run(read()));
   const pass = missions(el, 'eom-lyapunov', tasks);
   $('#eol-go').addEventListener('click', () => {
     const g = read(), r = score(run(g));

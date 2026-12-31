@@ -192,3 +192,30 @@ for k, (T, count) in enumerate([(0.04, 0), (0.04, 1), (0.04, 9), (0.06, 6)], 1):
         f.text(X(T) + 10, A_(samples[0][1]) - 8, "the arm moves under one held torque", "", "start")
     f.save(f"state-space/hold-{k}")
     print("hold", k, [round(d, 1) for _, d in samples[:max(count, 2)]], [round(u, 2) for _, u in torques[:max(count, 2)]])
+
+# The same photo, three futures: flat arms at 30 degrees with three speeds, and one second later
+import math as _m
+_s = __import__("importlib").import_module("01_state")
+
+
+def _after(speed):
+    a, w = _m.radians(30), speed
+    for _ in range(10000):
+        a, w = a + w * 1e-4, w + (-2.5 * w) * 1e-4
+    return _m.degrees(a)
+
+
+f = Fig(640, 260)
+for i, (speed, name) in enumerate([(0.0, "at rest"), (2.0, "turning up, 2 rad/s"), (-2.0, "turning down, 2 rad/s")]):
+    x, y = 40 + i * 215, 165
+    end = _after(speed)
+    f.line(x, y, x + 140, y, "line dash")
+    f.rect(x - 20, y + 8, 40, 46, "soft", 6)
+    for deg_, cls in [(30, "line dash"), (end, "accent")]:
+        ex, ey = x + 120 * _m.cos(_m.radians(deg_)), y - 120 * _m.sin(_m.radians(deg_))
+        f.line(x, y, ex, ey, cls)
+        f.circle(ex, ey, 11, "fill-accent" if cls == "accent" else "box")
+    f.circle(x, y, 8, "box")
+    f.text(x + 70, 22, name)
+    f.text(x + 70, 248, f"1 s later: {end:.0f} deg", "dim")
+f.save("state-space/arms")

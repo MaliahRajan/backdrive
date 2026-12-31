@@ -2,6 +2,8 @@ import { html } from '../dom';
 import { checks, FAULTS, faultRun } from '../logic/pid-tuning';
 import { missions } from '../missions';
 import { plot } from '../plot';
+import { arm } from '../control-arm';
+import { at as sample, scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `<p class="label" id="ptf-head"></p><div class="draw" id="ptf-plot"></div>
@@ -25,11 +27,14 @@ export default function mount(el: HTMLElement) {
     b.addEventListener('click', () => onClick(b));
     return b;
   };
+  const animate = scene(el, $('#ptf-plot'));
   function show() {
     const fault = FAULTS[at]!;
     used = new Set(); misses = 0;
     $('#ptf-head').textContent = `Good gains, but something else is wrong. Faults found: ${found.size} of ${FAULTS.length}.`;
-    $('#ptf-plot').innerHTML = plot(faultRun(fault.id).filter((_, i) => i % 20 === 0).map((p) => [p.t, p.deg]), { x: [0, 4], y: [-120, 120], target: 30, label: 'Angle reported by the sensor over four seconds, target 30 degrees' });
+    const trace = faultRun(fault.id);
+    $('#ptf-plot').innerHTML = plot(trace.filter((_, i) => i % 20 === 0).map((p) => [p.t, p.deg]), { x: [0, 4], y: [-120, 120], target: 30, label: 'Angle reported by the sensor over four seconds, target 30 degrees' });
+    animate(4, (t) => arm((sample(trace, t).deg * Math.PI) / 180, Math.PI / 6, 'as the sensor reports it'));
     $('#ptf-results').replaceChildren();
     $('#ptf-status').className = 'status';
     $('#ptf-status').textContent = 'Read the curve, measure what you need, then decide.';

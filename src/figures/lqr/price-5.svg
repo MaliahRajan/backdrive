@@ -53,5 +53,5 @@
 <rect class="soft" x="588.1" y="276.0" width="14" height="0.0" rx="0"/>
 <rect class="soft" x="607.1" y="276.0" width="14" height="0.0" rx="0"/>
 <text class="t-accent" x="226.4" y="88.8" text-anchor="start">every bar added: 215</text>
-<text class="dim" x="226.4" y="114.8" text-anchor="start">a run starting 0.5 rad short, gain from Part 3</text>
+<text class="dim" x="226.4" y="114.8" text-anchor="start">a run starting 0.5 rad short, the gain found for this arm</text>
 </svg>

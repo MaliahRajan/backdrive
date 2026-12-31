@@ -123,7 +123,7 @@ p = Plot((0, 30), (0, 50), "step of 10 ms", "price of each step", xticks=6, ytic
 for n, price in enumerate(prices[:30]):
     p.rect(round(p.X(n) + 2, 1), round(p.Y(price), 1), 14, round(p.b - p.Y(price), 1), "soft", 0)
 p.label(9, 36, f"every bar added: {sum(prices):.0f}")
-p.label(9, 31, "a run starting 0.5 rad short, gain from Part 3", "dim")
+p.label(9, 31, "a run starting 0.5 rad short, the gain found for this arm", "dim")
 p.save("lqr/price-5")
 
 
@@ -193,3 +193,20 @@ mismatch("2", "torque limited to 1 N·m", limit=1.0)
 t = mismatch("3", "twice the inertia", inertia=2 * lqr.J)
 mismatch("4", "loop every 100 ms, torque limit 6 N·m", period=0.1, limit=6.0)
 mismatch("5", "gravity, asked to hold level", start=0.0, gravity=True)
+
+# The gravity the model left out: the arm asked to hold level, and where it comes to rest
+import math as _m
+K = gain()
+rest = limits.run(K, start=0.0, seconds=8.0, gravity=True)[-1][1]
+f = Fig(640, 210)
+x, y, length = 170, 80, 260
+f.rect(x - 30, y + 10, 60, 110, "soft", 6)
+f.line(x, y, x + 320, y, "line dash")
+f.text(x + 330, y + 4, "asked: level", "dim", "start")
+ex, ey = x + length * _m.cos(rest), y - length * _m.sin(rest)
+f.line(x, y, ex, ey, "accent")
+f.circle(x, y, 10, "box").circle(ex, ey, 17, "fill-accent")
+f.arrow(ex, ey + 22, ex, ey + 80, "second")
+f.text(ex + 10, ey + 65, "gravity", "t-second", "start")
+f.text(x + 160, 190, f"rests {abs(_m.degrees(rest)):.1f} deg low", "dim")
+f.save("lqr/sag")

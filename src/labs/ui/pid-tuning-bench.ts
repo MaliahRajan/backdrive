@@ -2,6 +2,8 @@ import { html, slider } from '../dom';
 import { BENCH_MISSIONS, passes, pidMeasure, pidReport, pidRun } from '../logic/pid-tuning';
 import { missions } from '../missions';
 import { plot } from '../plot';
+import { arm } from '../control-arm';
+import { at, scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const ids = ['ptb-kp', 'ptb-ki', 'ptb-kd', 'ptb-load'] as const;
@@ -9,10 +11,12 @@ export default function mount(el: HTMLElement) {
     <div class="draw" id="ptb-plot"></div><p class="status" role="status" id="ptb-status"></p>`);
   const pass = missions(el, 'pid-tuning-bench', BENCH_MISSIONS);
   const robust = new Map<string, Set<number>>();
+  const show = scene(el, $('#ptb-plot'));
   const paint = () => {
     const [kp, ki, kd, load] = ids.map((id) => Number($<HTMLInputElement>(`#${id}`).value)) as [number, number, number, number];
     const trace = pidRun({ kp, ki, kd, load, seconds: 4 });
     $('#ptb-plot').innerHTML = plot(trace.filter((_, i) => i % 20 === 0).map((p) => [p.t, p.deg]), { x: [0, 4], y: [-90, 90], target: 30, label: 'Joint angle in degrees over four seconds, target 30' });
+    show(4, (t) => arm((at(trace, t).deg * Math.PI) / 180, Math.PI / 6, `weight ${(0.5 * load).toFixed(2)} kg`));
     const m = pidMeasure(trace);
     if (load === 1 && passes(trace, 1, 15)) pass('target');
     if (load === 1 && passes(trace, 0.4, 5)) pass('fast');

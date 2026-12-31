@@ -2,6 +2,7 @@ import { html, slider } from '../dom';
 import { swing } from '../logic/pid-tuning';
 import { missions } from '../missions';
 import { plot } from '../plot';
+import { at, joint, scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('pts-kp', 'Kp (N·m per rad)', 1.5, 4, 0.02, 1.5)}
@@ -15,11 +16,13 @@ export default function mount(el: HTMLElement) {
     { id: 'kp', task: 'Turn your ultimate gain into the classic rule’s Kp.' },
   ]);
   const kp = $<HTMLInputElement>('#pts-kp');
+  const show = scene(el, $('#pts-plot'));
   const paint = () => {
     const k = Number(kp.value);
     const { trace, state, peaks } = swing(k);
     $('#pts-kp-out').textContent = k.toFixed(2);
     $('#pts-plot').innerHTML = plot(trace.filter((_, i) => i % 20 === 0).map((p) => [p.t, p.deg]), { x: [0, 4], y: [-30, 90], target: 30, label: 'Angle of the flat joint over four seconds, target 30 degrees' });
+    show(4, (t) => joint((at(trace, t).deg * Math.PI) / 180, Math.PI / 6, 'seen from above'));
     const status = $('#pts-status');
     status.className = `status ${state === 'steady' ? 'good' : state === 'growing' ? 'bad' : ''}`;
     status.textContent = state === 'steady' ? `Steady swinging. This is close to the ultimate gain. Peaks at ${peaks.slice(0, 4).map((t) => `${t.toFixed(2)} s`).join(', ')}.`

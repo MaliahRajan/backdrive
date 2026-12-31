@@ -43,6 +43,10 @@ driven by the same numbers as the chart (`joint`, `cart`, `wheel` there, or your
 viewBox about 320 x 180). Keep sliders, goals and missions as they are. If another of your labs shows no robot or
 part at all, do the same and say so in your report. Do not edit `scene.ts`, `dom.ts`, `plot.ts` or CSS.
 
+## Lessons learned from checking batch 1
+- Every table heading cell needs words (an empty corner cell fails the accessibility test).
+- A worked example must not break the rule it teaches; do not mention a lab result the reader has not produced yet.
+
 ## Rules
 - Touch only your module's `.mdx` and quiz files, its own lab files, and its `figures.py` and figures.
 - Do not commit, push, build, run `astro check` or the browser tests, or start servers. Others are working in the

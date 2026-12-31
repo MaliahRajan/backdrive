@@ -1,0 +1,14 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<rect class="fill-ink" x="20" y="150" width="600" height="36" rx="0"/>
+<text class="dim" x="600.0" y="210.0" text-anchor="end">dark line</text>
+<rect class="soft" x="240" y="50" width="160" height="130" rx="16"/>
+<rect class="box" x="212" y="70" width="24" height="60" rx="6"/>
+<rect class="box" x="404" y="70" width="24" height="60" rx="6"/>
+<text x="320.0" y="90.0" text-anchor="middle">robot</text>
+<circle class="fill-accent" cx="275.0" cy="168.0" r="13"/>
+<circle class="box" cx="365.0" cy="122.0" r="13"/>
+<line class="line dash" x1="365.0" y1="135.0" x2="365.0" y2="150.0"/>
+<text class="t-accent" x="190.0" y="130.0" text-anchor="end">sensor 1: on (1)</text>
+<text class="dim" x="450.0" y="122.0" text-anchor="start">sensor 2: off (0)</text>
+<text class="dim" x="320.0" y="30.0" text-anchor="middle">exactly one sensor sees the line: steer</text>
+</svg>

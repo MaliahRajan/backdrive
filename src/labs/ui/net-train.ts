@@ -1,9 +1,12 @@
 import { html, onSeg, seg } from '../dom';
 import { accuracy, forward, loss, SETS, start, step, testSet, type Net, type Set2 } from '../logic/net-train';
 import { met, tasks, type Run } from '../goals/net-train';
+import { scene } from '../scene';
 import { missions, onAct } from '../missions';
 
 const MAX = 2000;
+/** Object positions the gripper is shown over, one a second: inside and outside the region where a grab works. */
+const PLACES: [number, number][] = [[0, 0], [0.85, 0.1], [-0.4, 0.3], [-0.8, -0.8], [0.3, -0.45], [0.55, 0.65]];
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('nt-data', 'Training examples', [['clean', '200 clean'], ['noisy', '24 with a wrong label']], 'clean')}
@@ -15,8 +18,20 @@ export default function mount(el: HTMLElement) {
   let train: Set2, net: Net, steps = 0, prevLoss = 0, curve: number[] = [];
   const test = testSet();
   const read = (): Run => ({ data, steps, prevLoss, loss: loss(net, train), trainAcc: accuracy(net, train), testAcc: accuracy(net, test) });
+  const show = scene(el, $('#nt-view'));
+  // The table from above: the gripper visits each place and says what the network would do there.
+  const gripper = (says: boolean[]) => (t: number) => {
+    const i = Math.min(PLACES.length - 1, Math.floor(t));
+    const [a, b] = PLACES[i]!, x = 160 + a * 70, y = 92 - b * 70, works = a * a + b * b < 0.5;
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="A gripper over an object on a table. The network says ${says[i] ? 'try it' : 'move first'}">
+      <rect class="box" x="80" y="12" width="160" height="160" rx="4"/><circle class="fill-accent" cx="${x}" cy="${y}" r="7"/>
+      <path class="line" d="M${x - 14} ${y - 14}v28M${x + 14} ${y - 14}v28M${x - 14} ${y}h-10M${x + 14} ${y}h10"/>
+      <text x="10" y="30">says</text><text x="10" y="50">${says[i] ? 'try it' : 'move first'}</text>
+      <text class="dim" x="312" y="30" text-anchor="end">a grab</text><text class="dim" x="312" y="50" text-anchor="end">${works ? 'works' : 'misses'}</text></svg>`;
+  };
   const paint = () => {
     const now = read();
+    show(PLACES.length, gripper(PLACES.map((p) => forward(net, p).share[1]! > 0.5)));
     const X = (v: number) => 20 + (v + 1) * 100, Y = (v: number) => 20 + (1 - v) * 100;
     let cells = '';
     for (let i = 0; i < 20; i++) for (let j = 0; j < 20; j++) {

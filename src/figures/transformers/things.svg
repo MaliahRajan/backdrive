@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="20.0" y1="170.0" x2="620.0" y2="170.0"/>
+<rect class="soft" x="30" y="90" width="60" height="44" rx="8"/>
+<circle class="box" cx="92.0" cy="112.0" r="12"/>
+<line class="line" x1="60.0" y1="134.0" x2="60.0" y2="170.0"/>
+<text class="dim" x="60.0" y="76.0" text-anchor="middle">camera</text>
+<rect class="fill-accent" x="254" y="134" width="32" height="36" rx="4"/>
+<circle class="box" cx="410.0" cy="152.0" r="18"/>
+<rect class="soft" x="544" y="118" width="52" height="52" rx="2"/>
+<text x="270.0" y="108.0" text-anchor="middle">cup</text>
+<text class="dim" x="270.0" y="196.0" text-anchor="middle">45 cm</text>
+<text x="410.0" y="108.0" text-anchor="middle">ball</text>
+<text class="dim" x="410.0" y="196.0" text-anchor="middle">80 cm</text>
+<text x="570.0" y="108.0" text-anchor="middle">box</text>
+<text class="dim" x="570.0" y="196.0" text-anchor="middle">120 cm</text>
+</svg>

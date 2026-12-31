@@ -2,21 +2,21 @@
 full: true
 title: "Camera"
 em: "calibration"
-summary: "Photograph a printed chessboard, fit the camera model to the corners, and learn why a small error score can still be wrong."
-minutes: 40
-parts:
-  - { title: "Lenses bend lines", goal: "Describe radial distortion with one or two numbers and predict where it matters." }
-  - { title: "Fit the model to photographs", goal: "Explain what calibration measures and how the reprojection error scores it." }
-  - { title: "Use it, and check it", goal: "Straighten points, and recognise a calibration that should not be trusted." }
-remember:
-  - "Distortion grows quickly with distance from the centre of the picture."
-  - "Calibration is least squares: move the parameters until predicted corners meet found corners."
-  - "Photograph the board tilted, at several distances and right into the corners of the picture."
-  - "A small reprojection error does not prove that the parameters are right."
-recap:
-  - { head: "Lens", points: ["k1 < 0: barrel", "k1 > 0: pincushion", "Almost nothing at the centre"] }
-  - { head: "Fit", points: ["Known board, found corners", "fx, fy, cx, cy and distortion", "Error in pixels"] }
-  - { head: "Trust", points: ["Varied views", "Coverage of the picture", "Test on pictures not used"] }
+summary: "Real lenses bend straight lines. Photograph a chessboard to measure by how much, then undo it."
+minutes: 11
+parts: 
+  - { title: "Lenses bend lines", goal: "Say what lens distortion is and where it is worst." }
+  - { title: "Measure it with a chessboard", goal: "Take calibration photographs that can be trusted." }
+  - { title: "Straighten, then check", goal: "Undo the distortion and judge whether to believe the result." }
+remember: 
+  - "A lens moves points away from where a pinhole would put them, most near the edges."
+  - "Calibration fits the camera's numbers to photographs of a known pattern."
+  - "Tilt the board and reach the edges of the picture."
+  - "A small fitting error does not prove the answer is right."
+recap: 
+  - { head: "Distortion", points: ["Tiny in the middle", "Large at the edges"] }
+  - { head: "Calibrate", points: ["Count inner corners", "Vary tilt, place and distance"] }
+  - { head: "Use", points: ["Undistort", "Check with things the fit never saw"] }
 glossary:
   - { term: "Lens distortion", def: "The difference between where a real lens puts a point and where a pinhole camera would put it." }
   - { term: "Camera calibration", def: "Measuring a camera's focal lengths, principal point and distortion, usually from photographs of a pattern of known shape." }
@@ -31,28 +31,24 @@ links:
   - { title: "OpenCV tutorial source: camera calibration", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown", note: "The distortion formulas, the chessboard recipe and undistortion." }
   - { title: "OpenCV source: calibrateCamera documentation", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/modules/calib3d/include/opencv2/calib3d.hpp", note: "What is minimised, the advice on board poses and the scaling of parameters with resolution." }
   - { title: "numpy.linalg.lstsq", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html", note: "The linear least squares solver from the earlier lesson, for comparison." }
+style: 2
 ---
 
-Point a wide-angle camera at a door frame and the frame comes out curved. The pinhole model from the last lesson cannot do that: in it, straight lines stay straight. So the robot's floor positions come out wrong, a little in the middle and badly at the edges. And you still do not know the camera's focal length.
+Look through the peephole in a front door. The hallway bulges, and the straight door frames opposite turn into curves.
 
-Both problems are solved by fitting the model to what the camera actually does. Try the fitting by hand. The black dots are where a camera saw some points of known position. The blue crosses are where your numbers say they should be.
+Camera lenses do a milder version of the same thing. The last lesson's pinhole camera keeps straight lines straight, so on a real camera its floor positions come out wrong, badly so near the edges. And you still do not know the camera's focal length.
+
+Both are fixed by fitting the model to what your camera really does. Try fitting by hand. Black dots are what the camera saw. Blue crosses are what your numbers predict.
 
 <Lab id="vis-calib" title="Try it first: fit the camera by hand" note="Made-up dots with no noise, from a camera with one distortion number. The principal point is taken as known, and so are the positions of the points. Real calibration has to find those too." />
 
-Fitting with dots all over the picture pinned the numbers down. Dots from the middle alone let a badly wrong lens pass. That trap has a bigger relative, which real software falls into without a murmur.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-A real camera has a glass lens in place of a pinhole, so that it can gather more light. The price is **lens distortion**: points land a little away from where the pinhole rule would put them.
+A real camera uses a glass lens to gather more light. The price is that points land slightly off. This is **lens distortion**.
 
 <Term name="Lens distortion">The difference between where a real lens puts a point and where a pinhole camera would put it.</Term>
 
-The main part is **radial**: points move along the line joining them to the centre, by an amount that depends on how far out they are. Work with the quotients from the last lesson, X / Z and Y / Z. Call them x and y here (without the f that the last lesson's x included), and let r² = x² + y². OpenCV's model multiplies both by the same factor:
-
-x distorted = x × (1 + k1 r² + k2 r⁴)<br />
-y distorted = y × (1 + k1 r² + k2 r⁴)
-
-and then applies the focal length and principal point as before. The numbers k1 and k2 are **distortion coefficients**. OpenCV's usual five-number model adds a third radial one, k3, and two for **tangential** distortion, which appears when the lens is not quite parallel to the sensor. It has further optional terms. This lesson uses only k1 and k2.
+The main kind is **radial**: points slide along the line from the centre of the picture, inwards or outwards. A few numbers called **distortion coefficients**, named k1, k2 and so on, say by how much.
 
 <Walk n={1} src="calibration/bend" caption="A square grid as three lenses would record it." steps={[
   { say: 'No distortion: the pinhole case.', alt: 'A grid of straight lines.' },
@@ -60,21 +56,20 @@ and then applies the focal length and principal point as before. The numbers k1 
   { say: 'Positive k1 pushes them out, and the lines pinch inwards, like a pincushion.', alt: 'A grid whose sides curve in.' },
 ]} />
 
-<Predict q="With k1 = -0.3 and k2 = 0.08, how far does a point move if it sits 50 pixels from the centre of the picture? And at the side edge, 320 pixels out?">
-
-**Hardly at all, then a lot.** The shift as a fraction grows with r², and the fraction is multiplied by the distance, so the shift in pixels grows roughly with the cube of the distance. The program shows a tenth of a pixel near the middle and 35 pixels at the edge.
-
-</Predict>
-
-The program applies the formula to points along the middle row, then checks one point against `cv.projectPoints`, which takes the coefficients in the order k1, k2, p1, p2, k3. Install the libraries with `pip install opencv-python numpy` and run each program on this page with `python3` and its file name (on Windows, `py`).
-
-<Run file="calibration/01_distort.py" title="How far a lens moves a point" />
+In words: each point is stretched or shrunk by a factor, and the factor depends on how far out it is. So the shift is tiny near the middle and grows very fast. In the lesson's example it is a tenth of a pixel near the centre and 35 pixels at the edge.
 
 <Figure n={2} src="calibration/shift" alt="A curve of pixel shift against distance from the centre: flat near zero, then falling steeply to minus 35." caption="The shift grows much faster than the distance. The middle of the picture says little about k1." />
 
-That curve explains the lab. Near the centre every value of k1 gives nearly the same picture, so dots there cannot tell one from another.
+That curve explains the lab. Dots near the middle look almost the same for any k1, so they cannot tell you what it is.
 
-<Example k="1.1" title="One point through the lens" problem="With f = 500, k1 = −0.3 and k2 = 0, where does a point with x = 0.4, y = 0.3 land, measured from the principal point?" steps={[{ do: 'Square the distance', math: 'r² = 0.16 + 0.09 = 0.25' }, { do: 'Factor', math: '1 − 0.3 × 0.25 = 0.925' }, { do: 'Distorted quotients', math: '(0.370, 0.2775)' }, { do: 'Multiply by f', math: '(185, 138.75)' }]} answer="185 across and about 139 down, instead of 200 and 150: nearly 19 pixels of movement." />
+<details>
+<summary>How far a lens moves a point, in code</summary>
+
+OpenCV multiplies x = X / Z and y = Y / Z by (1 + k1 r² + k2 r⁴), where r² = x² + y², and then applies the focal length and principal point. Install the libraries with `pip install opencv-python numpy` and run each program on this page with `python3` and its file name (on Windows, `py`).
+
+<Run file="calibration/01_distort.py" title="How far a lens moves a point" folded />
+
+</details>
 
 <Turn id="calibration:t1" />
 
@@ -82,45 +77,44 @@ That curve explains the lab. Near the centre every value of k1 gives nearly the 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-**Camera calibration** is finding these numbers for one particular camera: fx, fy, cx, cy and the distortion coefficients.
+**Camera calibration** means finding the focal lengths, the principal point and the distortion for one particular camera.
 
 <Term name="Camera calibration">Measuring a camera's focal lengths, principal point and distortion, usually from photographs of a pattern of known shape.</Term>
 
-To fit them you need points whose true arrangement you know. The usual choice is a printed chessboard glued to something flat and stiff. The places where two black squares touch can be found very precisely, and their spacing is known. A board of 8 by 6 squares has 7 by 5 of these **inner corners**, and it is the inner corners you must count when you tell OpenCV the pattern size. Leave a white border about one square wide all round, or the corners may not be found. This 8 by 6 board looks the same turned upside down, which can reverse the corner order. When two cameras must agree on the order, use one odd and one even side, such as 9 by 6 squares.
+You need points whose true layout you already know. The usual choice is a printed chessboard, glued to something flat and stiff. The program finds the **inner corners**, where two black squares touch. A board of 8 by 6 squares has 7 by 5 of them, and that is the number to give OpenCV. Leave a white border round the board.
 
-For each photograph the software also has to find where the board was: a turn and a shift, the extrinsic parameters. Then it predicts where each corner should appear and compares that with where the corner was found. The distance between the two is the **reprojection error**.
+The fit moves all the unknown numbers until the predicted corners sit as close as possible to the found ones. The distance left over is the **reprojection error**.
 
 <Term name="Reprojection error">The distance in pixels between a point found in a picture and where the fitted camera model puts it, usually summed up as a root mean square.</Term>
 
-A root mean square is what it sounds like: square each distance, take the mean, then the square root. Calibration moves all the unknowns together to make the squared distances as small as possible. It is the least squares problem you know, with a model that is not a straight line, so it is solved by repeated steps from a first guess.
-
-<Walk n={3} src="calibration/photo" caption="One of the photographs used by the program below. It is drawn by the program, not taken with a camera." steps={[
+<Walk n={3} src="calibration/photo" caption="One of the photographs used by the lesson’s program. It is drawn by the program, not taken with a camera." steps={[
   { say: 'The board, tilted, seen through a lens with barrel distortion, with a little noise.', alt: 'A tilted chessboard with slightly curved rows.' },
-  { say: 'findChessboardCorners locates the inner corners, and cornerSubPix sharpens each to a fraction of a pixel.', alt: 'Blue circles on the inner corners.' },
+  { say: 'The program finds the inner corners, then sharpens each to a fraction of a pixel.', alt: 'Blue circles on the inner corners.' },
   { say: 'After fitting, the predicted positions, in orange, sit on the found ones.', alt: 'Orange crosses inside the blue circles.' },
 ]} />
 
-The second program does the whole job on pictures it draws itself, from a camera whose numbers we chose: f = 500, centre (320, 240), k1 = −0.3, k2 = 0.08. So the answers can be marked. It does this for two sets of 12 photographs. In the **varied** set the board is tilted in different directions and reaches towards the edges. In the **lazy** set it is held flat on to the camera, near the middle, far off, which is what people tend to do when nobody tells them otherwise.
+The lesson's program draws its own photographs, so the right answers are known. It tries two sets of 12. In the **varied** set the board is tilted every which way and reaches the edges. In the **lazy** set it is held flat and far off, near the middle.
 
-Most of the program draws the photographs, by following each pixel's line of sight to the board. For a real camera, reuse the lines of `calibrate` from `findChessboardCorners` onwards: replace the call to `photograph` with `image = cv.imread(path, cv.IMREAD_GRAYSCALE)` and loop over your own image files. `np.savez("camera.npz", K=K, dist=dist)` keeps the result. The flags hold k3 and the tangential terms at zero. The line `if __name__ == "__main__":` means "run this only when the file is run directly", so that the figure code can borrow the functions.
+<Predict q="The lazy set ends with the smaller error. Would you trust it more?">
 
-<Run file="calibration/02_calibrate.py" title="Calibrating from drawn photographs" />
-
-<Predict q="Look at the rms column. Which set would you believe if you did not know the truth?">
-
-**Most people would pick the lazy set**, because its error is smaller. It is also completely wrong: a focal length of 136 pixels where the truth is 500. The error only measures how well the model explains the pictures it was given.
+**No.** It is completely wrong: a focal length of 136 pixels where the truth is 500. The error only says how well the model explains the pictures it was given.
 
 </Predict>
 
+Why does it fail? Held flat, a long lens with a far board gives the same picture as a short lens with a near one.
+
 <Figure n={4} src="calibration/same" alt="Two side views: a short lens with a close board and a long lens with a far board, giving the same size on the screen." caption="Flat on, only f divided by distance shows up, not each of them alone." />
 
-Flat on, a longer lens with a farther board gives the same picture as a shorter lens with a nearer one. The fit cannot separate them, so it settles wherever the noise and the distortion terms push it. Tilting the board breaks the tie, because the near side then looks larger than the far side by an amount that depends on the distance.
+Tilting breaks the tie, because the near side of the board then looks bigger than the far side. Variety matters more than the number of pictures.
 
-<Figure n={5} src="calibration/coverage" alt="Two picture frames dotted with all the found corners. In the first the dots spread over most of the frame; in the second they cluster in the middle." caption="Where the corners fell. The lazy set tells the fit nothing about the edges of the picture." />
+<details>
+<summary>Calibrating from drawn photographs</summary>
 
-OpenCV's tutorial asks for at least 10 pictures, and its documentation advises several board poses with significant tilt and a spread of working distances. Count matters less than variety.
+For a real camera, reuse the lines of `calibrate` from `findChessboardCorners` onwards: replace the call to `photograph` with `image = cv.imread(path, cv.IMREAD_GRAYSCALE)` and loop over your own image files. `np.savez("camera.npz", K=K, dist=dist)` keeps the result. This board looks the same upside down, which can reverse the corner order; use one odd and one even side, such as 9 by 6 squares, when two cameras must agree.
 
-<Example k="2.1" title="Count the equations" problem="One photograph of the 7 by 5 board gives how many measured numbers? With 12 photographs, how many numbers are measured and how many are unknown, fitting fx, fy, cx, cy, k1 and k2?" steps={[{ do: 'Each corner gives u and v', math: '35 × 2 = 70 per photograph' }, { do: 'All photographs', math: '12 × 70 = 840' }, { do: 'Unknowns: six for the camera, six per board pose', math: '6 + 12 × 6 = 78' }]} answer="840 measurements for 78 unknowns. Plenty of numbers did not save the lazy set, because they all said the same thing." />
+<Run file="calibration/02_calibrate.py" title="Calibrating from drawn photographs" folded />
+
+</details>
 
 <Turn id="calibration:t2" />
 
@@ -128,49 +122,46 @@ OpenCV's tutorial asks for at least 10 pictures, and its documentation advises s
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-With the numbers in hand you can undo the lens. **Undistortion** moves each pixel to where a pinhole camera would have put it.
+Now you can undo the lens. **Undistortion** moves each pixel back to where a pinhole camera would have put it.
 
 <Term name="Undistortion">Moving pixels back to where a lens without distortion would have put them.</Term>
 
-`cv.undistort` does it for a whole picture. When you only care about a few points, such as the centre of a ball, `cv.undistortPoints` is far cheaper. The distortion formula has no simple inverse, so it works by repeated approximation, and the program asks for enough repeats to be accurate. OpenCV 4 and 5 give the call that accepts this request different names (`undistortPointsIter` in 4), so the programs pick whichever exists. They were run on OpenCV 5 only.
+OpenCV can fix a whole picture, or just the few points you care about, which is much quicker.
 
-<Walk n={6} src="calibration/straight" caption="One straight edge near the top of the picture." steps={[
+<Walk n={5} src="calibration/straight" caption="One straight edge near the top of the picture." steps={[
   { say: 'Through the lens it is a curve.', alt: 'A curved line near the top of a picture frame.' },
   { say: 'Each point is moved along its own radius, those far from the centre furthest.', alt: 'Short arrows from the curve out to a straight line.' },
   { say: 'The result is straight again, and the pinhole formulas apply.', alt: 'A straight line near the top of the frame.' },
 ]} />
 
-<Run file="calibration/03_straighten.py" title="A bent edge made straight" />
+Before you believe a calibration, ask questions the fit never saw:
 
-Before correction, five points that are in line sit at rows from 49 to 67. Afterwards all five are at row 40. Note that `P=K` passes the camera matrix again, so that the answer comes out in pixels of the same camera.
+- Is the principal point near the middle of the picture?
+- Are the two focal lengths close to each other?
+- Does a long straight edge near the border come out straight?
+- Does something at a tape-measured spot land on the right pixel?
 
-Undistorting a whole picture leaves a choice. Straightening a barrel picture pushes the corners outwards, so you either crop and lose some view, or keep everything and get empty regions round the edge. `cv.getOptimalNewCameraMatrix` sets this with a number from 0 to 1 and returns a new camera matrix. Use that new matrix, not the old one, with the corrected picture.
+A calibration belongs to one camera at one focus and zoom. Change either, or knock the lens, and do it again. If you shrink the whole picture to half size, halve fx, fy, cx and cy. The distortion numbers stay.
 
-<Predict q="You calibrated at 640 by 480 and now run the camera at 320 by 240. Which of the numbers must change?">
+<details>
+<summary>A bent edge made straight, in code</summary>
 
-**fx, fy, cx and cy are halved. The distortion coefficients stay.** They work on X / Z and Y / Z, which have nothing to do with pixel size. This holds when the smaller picture is a scaled copy of the whole view. A mode that crops the sensor moves the principal point by a different rule, so check by calibrating in the mode you use.
+The calls have different names in OpenCV 4 and 5 (`undistortPointsIter` in 4), so the program picks whichever exists. These programs were run on OpenCV 5 only. `P=K` asks for the answer in pixels of the same camera.
 
-</Predict>
+<Run file="calibration/03_straighten.py" title="A bent edge made straight" folded />
 
-How do you know a calibration is good? The error from the fit is a first filter: if it is several pixels, something is broken, often the wrong pattern size, a blurred picture or a bent board. A small error is necessary and not enough. Then check what the fit did not see:
+</details>
 
-- Is the principal point near the middle, and are fx and fy close to each other?
-- Does a long straight edge, near the border of a new picture, come out straight?
-- Does an object at a tape-measured distance and offset project to the right pixel?
-- Does a second calibration from fresh pictures give nearly the same numbers?
-
-A calibration belongs to one camera with one focus and zoom setting. Refocus it, zoom it or knock the lens and it must be done again. For very wide lenses the simple radial formula runs out, and OpenCV has a separate fisheye model.
-
-<Example k="3.1" title="Is this believable?" problem="A 640 by 480 camera is calibrated. The result is fx = 512, fy = 255, cx = 601, cy = 80, rms 0.4. Accept it?" steps={[{ do: 'Compare fx and fy', math: '512 against 255', why: 'They should be close for ordinary cameras.' }, { do: 'Look at the principal point', math: '(601, 80) against a centre of (320, 240)' }, { do: 'Weigh the small error', why: 'It shows only that the pictures are explained.' }]} answer="Reject it. Check the pattern size given to the software and take more varied pictures." />
-
-The photographs here were drawn by a program, with sharp edges and simple noise. Real ones add blur, uneven light and boards that are not quite flat, and no result on this page was measured with a physical camera.
+All the photographs here were drawn by a program. Real ones add blur, uneven light and boards that are not quite flat, and nothing was measured with a real camera.
 
 <Turn id="calibration:t3" />
 
 </Part>
 
-<Meet interview="“Your calibration has a reprojection error of 0.1 pixels. Are you done?” Say no: check that the views were tilted and covered the whole picture, that the parameters are physically sensible, and test on pictures that were not used in the fit." job="Keep the calibration file with the camera's serial number and resolution, and note the date. Print the board at full size, measure a few squares with a ruler, and glue it to something that will not bend. These are working habits, not checked against any standard.">
+<TryIt online={[
+  { href: '#lab-vis-calib', label: 'The fitting lab', what: 'find a wrong answer that still passes on the middle dots, then test it on all of them.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/calibration', label: 'The Python programs', what: 'calibrate from drawn photographs and compare the varied and lazy sets.' },
+  { href: '/lessons/camera-model', label: 'The camera model', what: 'for what the four camera numbers mean.' },
+]} />
 
-With a calibrated camera, pixels become trustworthy directions. The next lesson uses two such cameras side by side to measure distance.
-
-</Meet>
+<Meet interview="“Your calibration has a reprojection error of 0.1 pixels. Are you done?” Say no: check that the views were tilted and covered the whole picture, that the parameters are physically sensible, and test on pictures that were not used in the fit." job="Keep the calibration file with the camera's serial number and resolution, and note the date. Print the board at full size, measure a few squares with a ruler, and glue it to something that will not bend. These are working habits, not checked against any standard." />

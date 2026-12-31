@@ -2,21 +2,21 @@
 full: true
 title: "Visual"
 em: "odometry"
-summary: "Compare one picture with the next and work out how the camera moved, throw out the matches that lie, and watch the small errors add up."
-minutes: 45
-parts:
-  - { title: "What movement does to a picture", goal: "Tell a turn from a sideways or forward step by how points move, and say what one camera cannot measure." }
-  - { title: "Recover the motion from matches", goal: "Explain the line a match must lie on, and how RANSAC copes with wrong or moving points." }
-  - { title: "Chain the steps, and drift", goal: "Add camera steps into a path and predict how its errors grow." }
-remember:
-  - "Turning moves near and far points alike; stepping moves near ones more."
-  - "One camera gives the direction of a step, not its length."
-  - "A few wrong matches or a moving object can ruin a fit that trusts everything."
-  - "Each step's error stays in every later position."
-recap:
-  - { head: "Flow", points: ["Turn: all slide together", "Sideways: near slide more", "Forward: spread from a spot"] }
-  - { head: "Estimate", points: ["Match features", "Each match should lie on a line", "Keep what agrees"] }
-  - { head: "Path", points: ["Multiply the steps", "Length needs another sensor", "Close loops to correct"] }
+summary: "Work out how a camera moved from how the spots in its pictures moved, and why the guess drifts."
+minutes: 11
+parts: 
+  - { title: "Spots that slide", goal: "Tell a turn from a step by how the spots move." }
+  - { title: "Finding the motion", goal: "Explain how bad matches are outvoted." }
+  - { title: "Small errors add up", goal: "Say why the estimated path drifts." }
+remember: 
+  - "A turn shifts near and far spots alike; a step shifts near spots more."
+  - "One camera cannot tell how long its step was."
+  - "Keep the motion that most matches agree with."
+  - "Every error stays in the path, and heading errors grow worst."
+recap: 
+  - { head: "See", points: ["Match spots between pictures", "Near things slide more when you step"] }
+  - { head: "Solve", points: ["Guess a motion", "Count who agrees", "Length needs another source"] }
+  - { head: "Chain", points: ["Add step to step", "Drift builds up"] }
 glossary:
   - { term: "Visual odometry", def: "Working out how a camera has moved by comparing the pictures it takes." }
   - { term: "Essential matrix", def: "A 3 by 3 matrix, fixed by a camera's turn and direction of step, that says on which line in the second picture each point of the first must appear." }
@@ -32,23 +32,22 @@ links:
   - { title: "OpenCV 5 source: findEssentialMat and recoverPose documentation", url: "https://raw.githubusercontent.com/opencv/opencv/5.x/modules/geometry/include/opencv2/geometry/3d.hpp", note: "The functions used here, and why the step comes back with length one." }
   - { title: "ORB-SLAM: a versatile and accurate monocular SLAM system", url: "https://arxiv.org/abs/1502.00956", note: "A research system built on the features of an earlier lesson." }
   - { title: "Past, present and future of SLAM", url: "https://arxiv.org/abs/1606.05830", note: "A survey that places odometry inside the larger mapping problem." }
+style: 2
 ---
 
-A small robot drives across a gravel yard. Its wheels slip, so [wheel odometry](/lessons/odometry) says it has gone two metres when it has gone one and a half. Its camera, meanwhile, watched the stones go by. Could the pictures say how it moved?
+Look out of a train window. The fence by the track rushes past. The hills far off hardly move. From that alone you can tell you are moving, and roughly which way.
 
-Each picture is flat, and the robot has no map. Yet the way spots move from one picture to the next holds a lot of information. In the lab the camera takes a picture, moves as you choose, and takes another. Each line joins a spot in the first picture to the same spot in the second.
+A small robot on gravel needs this. Its wheels slip and overcount, but its camera watched the stones go by. In the lab the camera takes a picture, moves as you choose and takes another. Each line joins a spot to the same spot later.
 
 <Lab id="see3-flow" title="Try it first: move the camera" note="Made-up points seen by a made-up camera with a focal length of 400 pixels, with a little noise. The matches are given: no feature detector is run, and only the box can mislead. The estimator tries turns and step directions on a grid." />
 
-Turning, sliding and driving forward left different patterns. Some things could not be told apart at all. This lesson takes both in turn.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-Working out the camera's movement from its pictures is **visual odometry**.
+Working out the camera's movement from its pictures is **visual odometry**. Odometry means measuring how far you have travelled.
 
 <Term name="Visual odometry">Working out how a camera has moved by comparing the pictures it takes.</Term>
 
-The first step is to find the same spots twice. That is what [features](/lessons/edges-features) are for: find corners, describe them, match them. What is left is a list of pairs of pixels, one from before and one from after.
+First, find the same spots twice, using [features](/lessons/edges-features). Then look at how they moved.
 
 <Walk n={1} src="visual-odometry/flow" caption="The lab's points under three movements." steps={[
   { say: 'A turn slides the whole picture the other way.', alt: 'Short lines of similar length all pointing left.' },
@@ -56,29 +55,22 @@ The first step is to find the same spots twice. That is what [features](/lessons
   { say: 'A step forward spreads points out from the place you are heading for.', alt: 'Lines pointing away from the middle, longer near the edges.' },
 ]} />
 
-The [camera model](/lessons/camera-model) explains all three. A point lands at u = f X / Z + cx. Step 20 cm to the right and X shrinks by 0.2, so u changes by f × 0.2 / Z: large for a near point, small for a far one. This difference is called **parallax**, and it is the same effect that [stereo](/lessons/stereo-depth) uses, with the second camera replaced by a second moment.
+A **turn** swings every line of sight by the same angle, so near and far spots move alike. A **step** shifts near spots more than far ones. That difference is called **parallax**.
 
-A turn is different. It changes the direction of every line of sight by the same angle, and the distance along the line makes no difference.
-
-<Predict q="The camera turns on the spot without moving. How much can the pictures say about how far away things are?">
-
-**Nothing.** Near and far points move alike. Only when the camera changes its place do the two pictures differ in a way that depends on depth.
-
-</Predict>
-
-The first program puts one point at 2 m and another at 8 m on the same line of sight, so they start at the same pixel.
-
-<Run file="visual-odometry/01_flow.py" title="Near and far under three movements" />
-
-Look at the last line. Make every distance in the world three times larger, and the step three times longer, and no pixel changes at all. A single moving camera cannot tell which of the two happened. This is **scale ambiguity**.
+One thing stays hidden. Make the whole world three times bigger, and the step three times longer, and no pixel changes. This is **scale ambiguity**.
 
 <Term name="Scale ambiguity">The fact that one moving camera cannot tell a small step in a small world from a large step in a large one.</Term>
 
 <Figure n={2} src="visual-odometry/scale" alt="From one starting point, two triangles of the same shape, a small one with a short step and a near point and a large one with a long step and a far point." caption="The same angles, hence the same pictures." />
 
-To get metres, something else has to supply one length: the baseline of a stereo pair, a depth camera, wheel odometry, the known height of the camera above the floor, or an object of known size.
+To get metres, something else must supply one length: wheel counts, a depth camera, two cameras, or the camera's height above the floor.
 
-<Example k="1.1" title="Depth from a known step" problem="f = 400 pixels. The camera slides exactly 10 cm to the right, without turning. A spot moves 25 pixels to the left. How far away is it?" steps={[{ do: 'The formula for the shift', math: 'd = f × B / Z' }, { do: 'Turn it round', math: 'Z = 400 × 0.10 / 25 = 1.6 m' }, { do: 'If the step was really 5 cm', math: 'Z = 0.8 m', why: 'The depth is only as good as the length you assumed.' }]} answer="1.6 m, on the strength of the 10 cm." />
+<details>
+<summary>Near and far under three movements, in code</summary>
+
+<Run file="visual-odometry/01_flow.py" title="Near and far under three movements" folded />
+
+</details>
 
 <Turn id="visual-odometry:t1" />
 
@@ -86,7 +78,7 @@ To get metres, something else has to supply one length: the baseline of a stereo
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-How do the pairs of pixels give the motion? Take one spot in the first picture. It fixes a ray from the first camera. Where along the ray the point is, nobody knows. But the second camera sees that whole ray, as a line across its picture. Wherever the point is, its second pixel must lie on that line.
+How do pairs of pixels give the motion? One spot in the first picture is a line of sight. The point is somewhere on it. The second camera sees that whole line of sight as a line across its own picture, so the match must lie on it.
 
 <Walk n={3} src="visual-odometry/line" caption="Seen from above: why a match must lie on a line." steps={[
   { say: 'One pixel in the first picture: the point is somewhere on this ray.', alt: 'A ray from camera 1 with three possible points on it.' },
@@ -94,27 +86,13 @@ How do the pairs of pixels give the motion? Take one spot in the first picture. 
   { say: 'The match found by the feature matcher should be on that line.', alt: 'A ring around one spot on the line.' },
 ]} />
 
-This is the **epipolar line** of the stereo lesson. Where it lies depends on how the second camera is turned and in which direction it moved. Those facts can be packed into a 3 by 3 grid of numbers, the **essential matrix**.
+Where that line falls depends on how the camera turned and which way it stepped. Those two facts can be packed into a small table of numbers, the **essential matrix**.
 
 <Term name="Essential matrix">A 3 by 3 matrix, fixed by a camera's turn and direction of step, that says on which line in the second picture each point of the first must appear.</Term>
 
-So the recipe is: guess a motion, draw every match's line, and see how far each second pixel is from its line. The right motion makes the distances small.
+So: guess a motion, draw every match's line, and see how far each match is from its line. The right guess makes the misses small.
 
-The lines cannot tell a step from its exact reverse: both draw the same ones. What separates them is that a seen point must be in front of both cameras. For each guess, work out where the two rays of a match cross, and keep the direction that puts the points ahead. `cv.recoverPose` does this check for you, and so does the lab.
-
-The lab does this by trying thousands of guesses for a camera that stays level: one turn angle and one direction. A free camera has three angles of turn and a direction that takes two more, five unknowns, and clever solvers need only five matches to propose candidates.
-
-Now the trouble. Some matches are simply wrong, and some are right but belong to a thing that moved. If the score adds up the squares of all the misses, one large miss outweighs many small ones, and the answer bends to please the liars.
-
-<Predict q="Well over a third of the matched points, 14 of 36, are on a box that moves while the camera moves. If the score is the total of all squared misses, will the estimate be roughly right, since most points are still?">
-
-**No.** In the program below the direction of the step comes out as −2 degrees instead of 30, and only 3 matches agree with that answer. Counting how many matches agree recovers the truth.
-
-</Predict>
-
-The cure is the one that found the floor in [point clouds](/lessons/point-clouds): RANSAC. Make each guess from a few matches, count how many of all the matches lie near their lines, and keep the guess with most agreement. The third program is the lab's simpler version: it tries a grid of guesses instead of random picks, and scores them both ways.
-
-<Run file="visual-odometry/03_search.py" title="Two ways of scoring the same guesses" />
+The snag is that some matches are wrong, or sit on something that moved. In one test, 14 of 36 spots were on a moving box. Adding up all the misses gave a direction of −2 degrees when the truth was 30. A few big misses bent the answer. Counting **how many matches agree** found 30. This is RANSAC's idea, from [point clouds](/lessons/point-clouds).
 
 <Walk n={4} src="visual-odometry/score" caption="The same matches scored two ways." steps={[
   { say: 'Most points stand still; those on the box also move.', alt: 'Lines from dots, with a cluster in the middle moving differently.' },
@@ -122,17 +100,20 @@ The cure is the one that found the floor in [point clouds](/lessons/point-clouds
   { say: 'Counting agreement finds the camera motion, and the box points stand out as the ones that disagree.', alt: 'The still points are blue and many box points are orange rings.' },
 ]} />
 
-The winner is whatever most points agree on. If a lorry fills most of the view and drives off, the estimate follows the lorry.
+The winner is whatever most spots agree on. If a lorry fills the view and drives off, the estimate follows the lorry.
 
-In OpenCV, `cv.findEssentialMat` runs RANSAC over your matched pixels and the camera matrix, and `cv.recoverPose` splits the result into a turn and a step. Its step, `t`, says how the points shift into the second camera's frame. With the turn `R`, the camera itself moved along −Rᵀt. Both functions assume a lens without distortion, so with a real camera first correct the matched points with `cv.undistortPoints`, giving it your calibration numbers and `P=K` to get pixels back. The second program uses them on 120 matches of which 30 are nonsense.
+And if the camera only turned, a program may still report a step direction. It is pure noise.
 
-<Run file="visual-odometry/02_essential.py" title="OpenCV's estimate" />
+<details>
+<summary>Two ways of scoring, and OpenCV's estimate</summary>
 
-Three things deserve attention. The step comes back with length 1 whatever its real length, which is scale ambiguity again. The turn is out by half a degree and the direction by a few degrees, from a mere third of a pixel of noise and the bad matches. And when there was no step at all, the program still reports a direction, which is pure noise, with no warning. Check how far the pixels moved, apart from the turn, before believing a direction.
+`cv.findEssentialMat` runs RANSAC over matched pixels, and `cv.recoverPose` splits the result into a turn `R` and a step `t` of length 1. The camera itself moved along −Rᵀt. With a real camera, first correct the points with `cv.undistortPoints`, giving `P=K`.
 
-The function names are the same in OpenCV 4 and 5. Version 5 has moved their source code to other files, which matters only if you read it.
+<Run file="visual-odometry/03_search.py" title="Two ways of scoring the same guesses" folded />
 
-<Example k="2.1" title="How many random picks?" problem="Half of the matches are good, and each guess is made from 5 of them picked at random. How likely is one pick to be all good, and how many picks give about one all-good pick on average?" steps={[{ do: 'Five good in a row', math: '0.5 × 0.5 × 0.5 × 0.5 × 0.5 = 1/32' }, { do: 'Average picks needed', math: '32' }, { do: 'To be nearly sure', why: 'Use several times as many, say a few hundred, since 32 is only the average.' }]} answer="About 3 in 100 per pick, so hundreds of picks. That is cheap for a computer." />
+<Run file="visual-odometry/02_essential.py" title="OpenCV's estimate" folded />
+
+</details>
 
 <Turn id="visual-odometry:t2" />
 
@@ -140,21 +121,9 @@ The function names are the same in OpenCV 4 and 5. Version 5 has moved their sou
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Each pair of pictures gives one step: a small turn and shift from the last camera pose to the new one. The path is the product of the steps, each a transform multiplied on to the one before, as in [frame trees](/lessons/frame-trees):
+Each pair of pictures gives one small step. The path is all the steps joined end to end. Nothing looks back, so an error in step 10 stays in every position after it. This is **drift**.
 
-T<sub>start now</sub> = T<sub>start 1</sub> T<sub>1 2</sub> T<sub>2 3</sub> … T<sub>last now</sub>
-
-Nothing in this chain ever looks back. An error made in step 10 is built into every pose after it. This is [drift](/lessons/odometry), and a heading error is the worst kind, because the whole rest of the path swings round with it.
-
-<Predict q="Each 10 cm step has a turn error of 0.1 degrees, always the same way. After 100 steps the robot is about 0.9 m out. After 400 steps, is it 3.5 m out or far more?">
-
-**Far more: about 14 m.** The heading error itself grows with every step, to 40 degrees, and the position error grows roughly with the square of the distance while that heading error is small.
-
-</Predict>
-
-The fourth program drives a straight line with three kinds of error.
-
-<Run file="visual-odometry/04_chain.py" title="Small errors, added up" />
+A wrong heading is the worst, because the whole rest of the path swings with it. A steady error of 0.1 degrees per 10 cm step puts the robot about 14 m out after 40 m.
 
 <Walk n={5} src="visual-odometry/drift" caption="Position error from three kinds of fault. The random one is a single run; other runs differ." steps={[
   { say: 'A length error of 2% gives 2% of the distance.', alt: 'A low straight dashed line.' },
@@ -162,18 +131,25 @@ The fourth program drives a straight line with three kinds of error.
   { say: 'A steady turn error bends the whole path and soon dwarfs the others.', alt: 'A third curve rising steeply.' },
 ]} />
 
-Random errors partly cancel. A steady one, from a camera mounted a little askew or a wrong calibration, does not. Real systems fight drift in several ways. They compare the new picture with an older **keyframe**, a saved picture, rather than always with the last, so that a standing camera does not creep. They refine several recent poses and the points they saw together, fitting all to the pictures at once. They add an [IMU](/lessons/imu), which also gives a sense of scale. And when they recognise a place seen before, they close the loop and spread the error back along the path, which turns odometry into [SLAM](/lessons/slam). ORB-SLAM is a well-known system that does this with one camera.
+Random errors partly cancel. Steady ones, from a crooked camera or a poor calibration, do not. Real systems compare with an older saved picture, add other sensors, and correct the path when they recognise a place again, which is [SLAM](/lessons/slam).
 
-Visual odometry has its own ways of failing: a blank wall or smooth floor with no corners, darkness, blur during a fast turn, repeating tiles, reflections, and crowds. When few matches agree, the honest output is "I do not know", and another sensor should carry the robot through. Everything here ran on made-up points and was not tried on a moving camera.
+Blank floors, darkness, blur, repeating tiles and crowds all starve it. When few matches agree, the honest answer is "I do not know". Everything here ran on made-up points, not a moving camera.
 
-<Example k="3.1" title="Heading error to sideways miss" problem="After a turn the estimated heading is wrong by 2 degrees. The robot then drives 5 m straight. How far to the side is its real position from the estimate?" steps={[{ do: 'Sideways part', math: '5 × sin 2°' }, { do: 'Evaluate', math: '5 × 0.035 = 0.17 m' }]} answer="About 17 cm, from 2 degrees. After 20 m it would be 70 cm." />
+<details>
+<summary>Small errors added up, in code</summary>
+
+<Run file="visual-odometry/04_chain.py" title="Small errors, added up" folded />
+
+</details>
 
 <Turn id="visual-odometry:t3" />
 
 </Part>
 
-<Meet interview="“Why can a single camera not measure how far the robot moved?” Say that scaling the world and the motion together leaves every picture unchanged, so only the direction of the step and the turn are recovered. Name a source of scale: stereo, depth, wheels, IMU or camera height." job="Log the number of matches and how many agree for every frame. When the path jumps, that log usually shows a blank or blurred stretch. Keep a wheel or IMU estimate beside the visual one, and compare them before acting on either.">
+<TryIt online={[
+  { href: '#lab-see3-flow', label: 'The motion lab', what: 'add the moving box and estimate with both ways of scoring.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/visual-odometry', label: 'The Python programs', what: 'make the steady turn error in 04_chain.py smaller and see the drift shrink.' },
+  { href: '/lessons/odometry', label: 'Odometry', what: 'compare with counting wheel turns.' },
+]} />
 
-This lesson needed no prepared scene, only enough things that stand still and can be found twice. The price is that the camera knows how it moved but not where it started.
-
-</Meet>
+<Meet interview="“Why can a single camera not measure how far the robot moved?” Say that scaling the world and the motion together leaves every picture unchanged, so only the direction of the step and the turn are recovered. Name a source of scale: stereo, depth, wheels, IMU or camera height." job="Log the number of matches and how many agree for every frame. When the path jumps, that log usually shows a blank or blurred stretch. Keep a wheel or IMU estimate beside the visual one, and compare them before acting on either." />

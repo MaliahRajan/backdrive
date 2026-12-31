@@ -118,3 +118,18 @@ for i, hidden in enumerate((2, 4, 32), 1):
     region(f, net, Xn, yn)
     f.text(320, 242, f"{hidden} hidden neurons", "dim")
     f.save(f"training-networks/overfit-{i}")
+
+# The gripper and two logged grabs: where the object lay, and whether it worked.
+from svg import Fig
+f = Fig(640, 260)
+f.line(30, 220, 610, 220, "line")
+for x, title, ok in [(170, "grab worked", True), (470, "grab missed", False)]:
+    f.line(x, 20, x, 90, "line")
+    f.line(x - 34, 90, x + 34, 90, "line")
+    f.line(x - 34, 90, x - 34, 150, "line")
+    f.line(x + 34, 90, x + 34, 150, "line")
+    ox = x if ok else x + 62
+    f.circle(ox, 120 if ok else 200, 20, "fill-accent" if ok else "soft")
+    f.text(x, 248, title, "t-accent" if ok else "dim")
+f.text(320, 40, "gripper", "dim")
+f.save("training-networks/grabs")

@@ -2,21 +2,21 @@
 full: true
 title: "Neural"
 em: "networks"
-summary: "Weighted sums, a bend and more weighted sums. Set the numbers of a tiny network by hand and find out what the bend is for."
-minutes: 40
-parts:
-  - { title: "One neuron", goal: "Work out what one neuron puts out from its inputs, weights and bias term." }
-  - { title: "Layers are matrices", goal: "Write a layer as a matrix product, follow the shapes and count the numbers in a network." }
-  - { title: "What the bend buys", goal: "Say why layers without a bend collapse into one, and read a network's scores as shares." }
-remember:
-  - "A neuron multiplies each input by a weight, adds them and a bias term, then applies a bend."
-  - "A layer is a matrix of weights, one row for each neuron, followed by the bend."
-  - "Without the bend, any number of layers does no more than one."
-  - "A network with numbers that nobody has chosen well gives answers that mean nothing."
-recap:
-  - { head: "Neuron", points: ["Weighted sum", "Add the bias term", "Bend: ReLU keeps positives"] }
-  - { head: "Layer", points: ["One row of weights per neuron", "h = bend(W x + b)", "Output of one layer feeds the next"] }
-  - { head: "Scores", points: ["Forward pass: inputs to outputs", "Softmax gives shares adding to 1", "A share is not a guarantee"] }
+summary: "Multiply, add and bend. Put a few of these together and they can do what one straight rule cannot."
+minutes: 11
+parts: 
+  - { title: "One neuron", goal: "Work out what a neuron puts out." }
+  - { title: "Layers", goal: "Follow numbers through a small network and count what it holds." }
+  - { title: "Why the bend matters", goal: "Say what the bend adds, and what softmax shares mean." }
+remember: 
+  - "A neuron multiplies, adds and bends."
+  - "A network is layers of neurons feeding the next."
+  - "Without the bend, many layers are no better than one."
+  - "A large share from softmax is not proof the network is right."
+recap: 
+  - { head: "Neuron", points: ["Weights times inputs", "Add the bias term", "ReLU: negatives become 0"] }
+  - { head: "Network", points: ["Layers in a row", "Weights and bias terms are learned"] }
+  - { head: "Bend", points: ["Each adds a kink", "Softmax turns scores into shares"] }
 glossary:
   - { term: "Network weight", def: "A number that one input of a neuron is multiplied by." }
   - { term: "Bias term", def: "A number that a neuron adds to its weighted sum before the bend." }
@@ -33,62 +33,54 @@ links:
   - { title: "PyTorch tutorial: build the neural network", url: "https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html", note: "Linear layers, ReLU and softmax as they are written in a widely used library." }
   - { title: "PyTorch: torch.nn.Linear", url: "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html", note: "The weighted sum plus bias term of one layer, with its shapes." }
   - { title: "numpy.matmul", url: "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html", note: "The @ operator and the shapes it accepts." }
+style: 2
 ---
 
-Your robot has two small light sensors pointing at the floor, side by side. A dark line runs across the room. You want a signal for one situation only: **exactly one** sensor sees the line, which means the robot is half on it and should steer. Both seeing floor is fine, and so is both seeing line, at a crossing.
+Deciding whether to take an umbrella, you weigh things up. Dark clouds count a lot for it, a dry forecast counts against, and past a certain point you pick it up.
 
-Each sensor reports 1 for dark and 0 for light. You could write an `if` statement, and you should. But suppose instead that you are only allowed to multiply the inputs by numbers, add, and apply one very simple bend. Can you still build the rule? Try it.
+A robot can weigh its sensor readings the same way. Say it has two light sensors over a dark line, each giving 1 for dark and 0 for light. You want a "yes" only when **exactly one** sees the line. Can you build that rule using nothing but multiplying, adding and one simple bend? Try it.
+
+<Figure n={1} src="neural-networks/sensors" alt="A robot seen from above over a dark line. One of its two sensors is on the line and the other is off it." caption="The one case where the robot should steer." />
 
 <Lab id="net-bend" title="Try it first: build the rule from sums" note="A network of three units, calculated in your browser. Both hidden units add the two inputs and then a number called a bias term. The bend (called ReLU) turns a negative result into 0 and leaves a positive one alone; the results are h1 and h2. The last unit multiplies each by its output weight, adds them, and says yes if this score is above 0.5." />
 
-What you were turning are the numbers of a **neural network**. Large ones find objects in camera pictures and choose a walking robot's next movement, and they are built from the same three steps: multiply, add, bend. This lesson takes those steps one at a time. It does not say how to find good numbers automatically. That is the next lesson, on training.
+Those knobs are the numbers of a **neural network**.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **neuron**, also called a unit, is a tiny calculation. It takes some numbers in and puts one number out. The name comes from nerve cells, but do not read much into it: this is arithmetic.
+A **neuron** is a tiny calculation: numbers in, one number out.
 
-It does three things in order. First it multiplies each input by its own number and adds the results. That is the dot product you met with vectors.
+First, it multiplies each input by its own **weight** and adds the results. A large positive weight pushes the output up, a negative one pushes it down, and zero ignores the input.
 
 <Term name="Network weight">A number that one input of a neuron is multiplied by.</Term>
 
-A large positive weight means "this input pushes the output up strongly", a negative one means "it pushes down", and zero means "ignore it". This weight is nothing to do with the force of gravity on a mass, which is also called weight. People in this field simply say "weight", and so will we.
-
-Second, the neuron adds one more number that does not depend on the inputs.
+Second, it adds one extra number, the **bias term**, which shifts the point where the neuron starts to respond.
 
 <Term name="Bias term">A number that a neuron adds to its weighted sum before the bend.</Term>
 
-It moves the point at which the neuron starts to respond, rather like the trim on a sensor. Again the word has another life: in the lessons on sensors, a bias was an unwanted error. Here it is a number chosen on purpose.
-
-Third, it bends the sum. The most common bend is called **ReLU**, short for rectified linear unit, and it is as plain as a bend can be: if the sum is negative, put out 0; otherwise put out the sum.
+Third, it bends the result. The common bend is **ReLU**: a negative number becomes 0, a positive one passes through.
 
 <Term name="Activation function">The fixed bend applied to a neuron's sum to give its output.</Term>
 
-<Figure n={1} src="neural-networks/relu" alt="Output against the sum going in. The dashed line without a bend goes straight through zero. The solid ReLU line is flat at zero for negative sums and then rises." caption="ReLU is flat on the left and a straight line on the right." />
+<Figure n={2} src="neural-networks/relu" alt="Output against the sum going in. The dashed line without a bend goes straight through zero. The solid ReLU line is flat at zero for negative sums and then rises." caption="ReLU is flat on the left and a straight line on the right." />
 
-Here is one neuron that judges how urgently to brake. Its inputs are the distance to a wall in metres and the robot's speed in metres per second. I chose the weights by hand: distance counts against braking and speed counts for it. Step through one case.
+Here is a neuron that judges how urgently to brake. Distance to the wall counts against braking. Speed counts for it.
 
-<Walk n={2} src="neural-networks/neuron" caption="One neuron at distance 0.5 m and speed 0.6 m/s." steps={[
+<Walk n={3} src="neural-networks/neuron" caption="One neuron at distance 0.5 m and speed 0.6 m/s." steps={[
   { say: 'Two inputs arrive: the distance, 0.5, and the speed, 0.6.', alt: 'Two lit input boxes feeding a box marked add up, then a bend, then an unknown output.' },
   { say: 'Each is multiplied by its weight: minus 2 for distance and 3 for speed. That gives minus 1.0 and 1.8.', alt: 'The two weights are highlighted on the arrows.' },
   { say: 'Add the two products and the bias term 0.5. The sum is 1.30.', alt: 'The adding box shows the sum 1.30 and the bias term is highlighted.' },
   { say: 'The sum is positive, so ReLU passes it through unchanged. The output is 1.30.', alt: 'The bend box is lit and the output box shows 1.30.' },
 ]} />
 
-<Predict q="The same neuron sees a wall 1.00 m away at a speed of 0.2 m/s. What does it put out?">
+At 1 m and 0.2 m/s the sum is −0.9, so it puts out 0 and stays quiet. It cannot know that a failed sensor sending 0 is not a wall touching the robot. Check for impossible readings before the network.
 
-**Zero.** The sum is −2 × 1.00 + 3 × 0.2 + 0.5 = −0.9, and ReLU turns any negative number into 0. The neuron stays silent for every safe enough case, and only speaks once the sum crosses zero.
+<details>
+<summary>One neuron, four cases, in code</summary>
 
-</Predict>
+<Run file="neural-networks/01_neuron.py" title="One neuron, four cases" folded />
 
-The program below runs four cases. In it, `weights @ x` multiplies the two arrays pair by pair and adds the products, and `np.maximum(0, z)` returns the larger of 0 and z.
-
-<Run file="neural-networks/01_neuron.py" title="One neuron, four cases" />
-
-The output 2.10 has no unit and no natural meaning. It is larger than 0.10, so this case is "more urgent" by the neuron's measure, and that is all. If the program that drives the motors wants a yes or no, it has to compare the output with a threshold that somebody picks.
-
-Notice also what the neuron cannot know. If the distance sensor sends 0 because it failed, the neuron calculates with 0 as if a wall were touching the robot. Checks for impossible readings still come first, as they did with arrays.
-
-<Example k="1.1" title="Where does it wake up?" problem="For the braking neuron with weights −2 and 3 and bias term 0.5, at what distance does the output leave zero when the speed is 0.5 m/s?" steps={[{ do: 'Write the sum', math: '−2 × d + 3 × 0.5 + 0.5' }, { do: 'Find where it is zero', math: '2 − 2d = 0, so d = 1' }, { do: 'Check one side', math: 'd = 0.8 gives 0.4, above zero' }]} answer="At 1 m. Closer than that, the output grows by 2 for every metre." />
+</details>
 
 <Turn id="neural-networks:t1" />
 
@@ -96,47 +88,34 @@ Notice also what the neuron cannot know. If the distance sensor sends 0 because 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-One neuron can only express one opinion. So we put several side by side, all reading the same inputs, each with its own weights and bias term.
+One neuron holds one opinion. Put several side by side, reading the same inputs, and you have a **layer**.
 
 <Term name="Layer">A group of neurons that all read the same inputs and are worked out together.</Term>
 
-Then we feed their outputs into more neurons.
+Feed their outputs into more neurons and you have a network. The layer in the middle is called **hidden**, because nobody says what its numbers should be.
 
 <Term name="Neural network">Layers of neurons in which the outputs of one layer are the inputs of the next.</Term>
 
-<Figure n={3} src="neural-networks/network" alt="Two inputs on the left, each joined by lines to two middle units, which are both joined to one output unit." caption="Two inputs, a hidden layer of two neurons and an output layer of one. Every line carries one weight." />
+<Figure n={4} src="neural-networks/network" alt="Two inputs on the left, each joined by lines to two middle units, which are both joined to one output unit." caption="Two inputs, a hidden layer of two neurons and an output layer of one. Every line carries one weight." />
 
-A layer between the inputs and the final answer is called a **hidden layer**, because you do not see its numbers from outside and nobody says what they should be. The network in the figure is the one from the lab.
+Working from the inputs to the outputs is the **forward pass**. It is what a robot runs, over and over, when it uses a finished network.
 
-There is no need for a new piece of mathematics. Write each neuron's weights as one row of a table and you have a matrix, here called W. The bias terms make a list b. The whole layer is then
-
-h = bend(W @ x + b)
-
-where x holds the inputs, h holds the layer's outputs and the bend is applied to each number separately. The next layer does the same to h with its own matrix and its own bias terms.
-
-<Walk n={4} src="neural-networks/layer" caption="The hidden layer working on the inputs 1 and 0. Both neurons have weights 1 and 1; their bias terms differ." steps={[
+<Walk n={5} src="neural-networks/layer" caption="The hidden layer working on the inputs 1 and 0. Both neurons have weights 1 and 1; their bias terms differ." steps={[
   { say: 'The first row of the matrix, with the first bias term: 1 × 1 + 1 × 0 + 0 = 1. ReLU keeps it.', alt: 'The top row of weights and bias is lit, giving the sum 1 and output 1.' },
   { say: 'The second row: 1 × 1 + 1 × 0 − 1 = 0. The output is 0.', alt: 'The bottom row is lit, giving the sum 0 and output 0.' },
   { say: 'One matrix product does both rows together. The layer has turned (1, 0) into (1, 0).', alt: 'Both rows are lit and both outputs are shown.' },
 ]} />
 
-Working from the inputs through every layer to the outputs is called the **forward pass**. It is what a robot runs, over and over, when it uses a network that is already finished.
+This little network has 9 numbers to choose. They are its **parameters**. Big ones grow fast: a 32 by 32 grey picture into a layer of 100 neurons already needs 102,500. Each one costs time on every picture.
 
-Real programs feed many examples through at once, one per row of a table X. Then the layer is written `X @ W.T + b`, where `.T` turns the matrix on its side so that the shapes fit. An array of shape (4, 2), four examples of two inputs, times a (2, 2) matrix gives (4, 2): four examples of two hidden values. NumPy's rule for adding b to every row is broadcasting.
+A layer is usually written as a table of weights, W, one row per neuron. Such a table is called a **matrix**. In words: multiply the inputs by the table, add the bias terms, then bend each result.
 
-<Predict q="The second program feeds four examples through a hidden layer of two neurons and then an output layer of one. What is the shape of the final array Y?">
+<details>
+<summary>The lab network as tables of numbers</summary>
 
-**(4, 1).** There is one row for each example and one column for each output neuron. The number of hidden neurons does not appear in it: it is used up in the middle of the calculation.
+<Run file="neural-networks/02_layers.py" title="The lab network as matrices" folded />
 
-</Predict>
-
-<Run file="neural-networks/02_layers.py" title="The lab network as matrices" />
-
-The answers are 0, 1, 1 and 0: yes for exactly one sensor. In the line `count = ...`, `.size` is the number of items in an array. This network has 9 numbers to choose. They are what a training method adjusts, and collectively they are often called the network's **parameters**. The number of layers and the number of neurons in each are not among them. A person chooses those.
-
-Counting is a quick check on size. A layer that takes n numbers in and has m neurons holds n × m weights and m bias terms. A small grey picture of 32 by 32 pixels is 1,024 inputs, so a first layer of 100 neurons on it already has 102,500 numbers. Each one is a multiplication on every frame, so size costs memory and time on a small robot computer.
-
-<Example k="2.1" title="Count a network" problem="A network reads 8 sensor values, has a hidden layer of 16 neurons and then 2 outputs, one per motor. How many numbers does it hold?" steps={[{ do: 'First layer', math: '8 × 16 weights + 16 bias terms = 144' }, { do: 'Second layer', math: '16 × 2 weights + 2 bias terms = 34' }, { do: 'Add', math: '144 + 34' }]} answer="178 numbers, with 8 × 16 + 16 × 2 = 160 multiplications in one forward pass." />
+</details>
 
 <Turn id="neural-networks:t2" />
 
@@ -144,49 +123,44 @@ Counting is a quick check on size. A layer that takes n numbers in and has m neu
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Now, why bother with the bend? Each layer without it is "multiply by a matrix and add". Do that twice and, after a little algebra, you have W2 @ (W1 @ x + b1) + b2, which is the same as (W2 @ W1) @ x + (W2 @ b1 + b2). That is one matrix and one list of bias terms. Two layers have collapsed into one, and so would twenty.
+Why bother with the bend? Without it, two layers of "multiply and add" work out to the same thing as one. So would twenty.
 
-<Predict q="A colleague removes every ReLU from a 20 layer network to make it faster. What can the network still do?">
+One layer alone can only draw a straight line through this job. But the job goes up, then down: 0 with no sensor on the line, 1 with one, 0 with both.
 
-Only what **one** layer without a bend can do: each output is a weighted sum of the inputs plus a constant. It could not solve the two sensor task, however its numbers were chosen.
-
-</Predict>
-
-The next program checks this with random numbers. `np.random.default_rng(3)` makes a source of random numbers with the seed 3, so it gives the same ones each time, and `normal` draws them around zero. It then asks `lstsq`, from least squares, for the best possible single layer for the job.
-
-<Run file="neural-networks/03_bend.py" title="Collapse, and then the bend" />
-
-Over the four cases, the best a straight rule can do is answer 0.5 to everything. That is no use at all. With two bent neurons the answers are exact. Step through how.
-
-<Walk n={5} src="neural-networks/bend" caption="The job against the number of sensors that are on. The dots are the wanted answers." steps={[
+<Walk n={6} src="neural-networks/bend" caption="The job against the number of sensors that are on. The dots are the wanted answers." steps={[
   { say: 'We want 0 when neither is on, 1 for one and 0 again for both: up, then down.', alt: 'Three dots, low, high and low.' },
   { say: 'A rule without a bend is a straight line here, and a straight line cannot go up and come down. Counting all four cases (two of them have one sensor on), the best one is flat at 0.5.', alt: 'A flat line at 0.5 misses all three dots.' },
   { say: 'Hidden neuron 1 puts out h1, the total itself. Neuron 2 stays at 0 until the total passes 1.', alt: 'One rising straight line and one line that is flat and then rises.' },
   { say: 'Take h1 and subtract twice h2. The result rises, then falls, and passes through all three dots.', alt: 'A peaked line through the three dots.' },
 ]} />
 
-This is the whole trick. Each bent neuron contributes one kink, and by adding many of them with different weights a network can follow very wiggly shapes. Being **able** to follow a shape does not mean that training will find the numbers, or that the network will behave sensibly between and beyond the examples it was shown.
+Each bent neuron adds one kink. With enough kinks a network can follow very wiggly shapes. That it *can* does not mean training will find the numbers, or that it will behave well on cases it never saw.
 
-Networks that choose between classes, such as "ball", "cup" or "floor", end with one output per class. These raw outputs are called **scores**. They can be any size, positive or negative, which is awkward to read. The usual remedy raises the number e, about 2.718, to the power of each score, which `np.exp` does, so every result is positive. Then it divides each by their total.
+A network that chooses between "ball", "cup" and "floor" ends with one **score** for each. **Softmax** turns scores into positive shares that add up to 1: bigger score, bigger share.
 
 <Term name="Softmax">A rule that turns a list of scores into positive shares that add up to 1, giving larger scores larger shares.</Term>
 
-<Figure n={6} src="neural-networks/softmax" alt="Scores 2, 1 and 0.1 for ball, cup and floor become bars with shares 0.659, 0.242 and 0.099." caption="The largest score gets the largest share, and the shares add to 1." />
+<Figure n={7} src="neural-networks/softmax" alt="Scores 2, 1 and 0.1 for ball, cup and floor become bars with shares 0.659, 0.242 and 0.099." caption="The largest score gets the largest share, and the shares add to 1." />
 
-In this program, `zip` walks through two lists in step, and `[... for n, v in zip(names, p)]`, written here inside `join`, is a **list comprehension**: it makes one piece of text for each pair, and `"  ".join` strings the pieces together.
+People often call these shares probabilities. Be careful. Show a ball-or-cup network a shoe and it must still split the whole of 1 between ball and cup.
 
-<Run file="neural-networks/04_softmax.py" title="Scores into shares" />
+<details>
+<summary>Losing the bend, and scores into shares, in code</summary>
 
-Look at the first two rows: adding 10 to every score changed nothing, because only the **differences** between scores matter. The third row has large differences, and one share is printed as 1.000. These shares are often called probabilities. Treat that word with care. A network can give a share close to 1 to something it has never seen, such as a shoe shown to a ball-or-cup classifier, because softmax must share the whole of 1 among the classes it has.
+<Run file="neural-networks/03_bend.py" title="Collapse, and then the bend" folded />
 
-<Example k="3.1" title="Softmax by hand" problem="Two classes have scores 0 and 1.0986. What are the shares? (e to the power 1.0986 is 3.)" steps={[{ do: 'Raise e to each score', math: 'e^0 = 1 and e^1.0986 = 3' }, { do: 'Add them', math: '1 + 3 = 4' }, { do: 'Divide each by the total', math: '1 / 4 and 3 / 4' }]} answer="0.25 and 0.75." />
+<Run file="neural-networks/04_softmax.py" title="Scores into shares" folded />
+
+</details>
 
 <Turn id="neural-networks:t3" />
 
 </Part>
 
-<Meet interview="“Why does a neural network need activation functions?” Say that without them the layers multiply out into a single matrix, then give the exactly-one-sensor case as something one straight rule cannot do." job="Never let a network's output drive a motor unchecked. Put ordinary code after it that limits speed and stops the robot when the inputs are impossible, and try it first with the wheels off the ground. This safety advice is general practice and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-net-bend', label: 'The network lab', what: 'solve "exactly one", then switch the bend off and try again.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/neural-networks', label: 'The Python programs', what: 'change the braking weights in 01_neuron.py and predict the outputs first.' },
+  { href: '/lessons/training-networks', label: 'Training a network', what: 'let the computer find the numbers.' },
+]} />
 
-The networks here have nine numbers that you can set by hand. Ones used for camera pictures have millions, and no person sets them. The next lesson finds them with the downhill walk from least squares.
-
-</Meet>
+<Meet interview="“Why does a neural network need activation functions?” Say that without them the layers multiply out into a single matrix, then give the exactly-one-sensor case as something one straight rule cannot do." job="Never let a network's output drive a motor unchecked. Put ordinary code after it that limits speed and stops the robot when the inputs are impossible, and try it first with the wheels off the ground. This safety advice is general practice and has not been checked against a safety standard." />

@@ -2,22 +2,22 @@
 full: true
 title: "Filtering and"
 em: "colour"
-summary: "Blur away the noise, pick out a colour, find its centre and turn that into a steering value."
-minutes: 40
+summary: "Blur away the specks, pick out a colour, find its centre and turn that into a steering value."
+minutes: 11
 repo: { name: "OpenCV", url: "https://github.com/opencv/opencv", license: "Apache-2.0" }
-parts:
-  - { title: "Blur away the noise", goal: "Explain what a blur does to specks and to edges." }
-  - { title: "Pick out a colour", goal: "Turn a colour image into a mask with bounds in HSV." }
-  - { title: "From mask to steering", goal: "Turn a mask into one number, and find the light that fools it." }
-remember:
-  - "A blur replaces each pixel with a mix of its neighbours: less noise, less detail."
-  - "A threshold turns an image into a mask of yes and no."
-  - "For coloured objects, threshold in HSV, and expect the bounds to depend on the light."
-  - "A robot needs a number to act on, such as how far the target is from the centre."
-recap:
-  - { head: "Clean", points: ["Blur before thresholding", "Bigger windows lose small things"] }
-  - { head: "Select", points: ["cvtColor to HSV", "inRange gives a mask"] }
-  - { head: "Decide", points: ["findContours and moments", "Error from the image centre", "Check something was found"] }
+parts: 
+  - { title: "Calm the specks", goal: "Say what a blur does to specks and to edges." }
+  - { title: "Pick out a colour", goal: "Turn a colour picture into a mask of yes and no." }
+  - { title: "From mask to steering", goal: "Turn a mask into one number, and know what fools it." }
+remember: 
+  - "A blur mixes each pixel with its neighbours: less noise, less detail."
+  - "A threshold turns a picture into a mask of yes and no."
+  - "For coloured things, use hue, saturation and value, and expect the limits to depend on the light."
+  - "If nothing is found, say so. Zero steering means straight ahead."
+recap: 
+  - { head: "Clean", points: ["Blur first", "Too much loses small things"] }
+  - { head: "Select", points: ["Change to HSV", "Keep pixels inside your limits"] }
+  - { head: "Steer", points: ["Take the largest region", "Measure how far its centre is from the middle", "Check something was found"] }
 glossary:
   - { term: "Pixel", def: "One point of an image." }
   - { term: "Kernel", def: "A small window of weights moved across an image." }
@@ -36,19 +36,22 @@ links:
   - { title: "OpenCV tutorial source: changing colour spaces", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_imgproc/py_colorspaces/py_colorspaces.markdown", note: "HSV ranges and picking out a coloured object." }
   - { title: "OpenCV tutorial source: contours", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_imgproc/py_contours/py_contours_begin/py_contours_begin.markdown", note: "Finding the outlines of white regions." }
   - { title: "OpenCV tutorial source: contour features", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_imgproc/py_contours/py_contour_features/py_contour_features.markdown", note: "Moments, area and the centroid." }
+style: 2
 ---
 
-A small camera hands the robot hundreds of thousands of numbers, many times a second. The motors need one: turn left, turn right, or carry on. In between you have a noisy picture, a floor, a cup, a cardboard box, and the orange ball you want to follow.
+Sorting laundry, you pick out the red socks without thinking. You look past the creases and the shadows and grab what is red.
 
-**OpenCV** is a widely used free library for the steps in between. Try the first of those steps before reading about them. The lab opens on the camera picture. Press **Threshold** to see a black and white version: the Threshold slider sets how bright a pixel must be to turn white. The aim is for only the ball to be white. At the start the dim block on the left, a cup seen from the side, passes too.
+A robot chasing an orange ball has to do that step by step. It starts with a camera picture full of specks, a floor, a cup and a box. It must end with one decision: turn left, turn right or carry on.
+
+**OpenCV** is a free, widely used library for the steps in between. Start with the simplest one. Press **Threshold** and try to make only the ball white. A cup on the left wants to join in.
 
 <Lab id="opencv" title="Try it first: find the ball" note="A small drawn grey scene with added noise, processed by simplified versions of box blur and threshold. The Edges view marks where brightness changes sharply; it is not used to find the ball. The lab takes the centre of all white pixels, not just the largest region, so anything else that passes the threshold pulls the cross away." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Real pictures are noisy: single pixels jump up or down for no reason in the scene. A **blur** replaces each pixel with a mix of itself and its neighbours. The simplest, a box blur, takes the plain mean of a small square window.
+Real pictures are speckled: single pixels jump up or down for no reason. A **blur** replaces each pixel with a mix of itself and its neighbours. The plainest one, a **box blur**, takes the average of a small square.
 
-The window, with the weight given to each pixel inside it, is called a **kernel**. For a 3 by 3 box blur, all nine weights are one ninth.
+That small square, together with how much each pixel in it counts, is called a **kernel**.
 
 <Term name="Kernel">A small window of weights moved across an image.</Term>
 
@@ -58,27 +61,20 @@ The window, with the weight given to each pixel inside it, is called a **kernel*
   { say: 'On the edge of the object the result is in between. A blur softens edges.', alt: 'The window straddles dark and bright; the mean is 110.' },
 ]} />
 
-A blur does not know which bright pixels are noise. It spreads **everything**. A speck that is alone fades; a large object keeps its middle and loses its crisp edge. A small or distant object can fade away like a speck.
+A blur cannot tell noise from the thing you want. It spreads **everything**. A lonely speck fades away. A large object keeps its middle but loses its crisp edge.
 
-The window is usually an odd number of pixels wide, so that it has a middle pixel to replace. At the border of the picture part of the window hangs outside, and the library fills the gap by copying or mirroring the nearest pixels. Expect slightly odd values along the edges.
+<Predict q="You make the blur window much wider. The ball is far away, only three pixels across. What happens?">
 
-<Predict q="You double the width of the blur window to remove more noise. The ball you are looking for is far away and only three pixels across. What happens?">
-
-It is averaged with the floor around it and becomes dim. It may then fail the threshold, so the robot loses the target. Blur strength has to suit the size of the smallest thing you need to see.
+It gets averaged with the floor around it and turns dim. The robot may lose it. Match the blur to the smallest thing you need to see.
 
 </Predict>
 
-This program blurs the same patch and counts the pixels above a cut-off of 150.
+<details>
+<summary>A speck before and after, in code</summary>
 
-<Run file="opencv/01_blur.py" title="A speck before and after" />
+<Run file="opencv/01_blur.py" title="A speck before and after" folded />
 
-Without the blur, ten pixels pass: the nine of the object and the speck. After it, eight pass. The speck has gone, but the object's shape has changed too.
-
-OpenCV offers other filters. `GaussianBlur` gives nearer pixels more weight, which looks smoother. `medianBlur` takes the middle value of the window instead of the mean, and is very good against specks that are fully black or white.
-
-<Example k="1.1" title="One output pixel" problem="A 3 by 3 window holds eight pixels of 40 and one of 250. What does a box blur give, and what would a median give?" steps={[{ do: 'Add the values', math: '8 × 40 + 250 = 570' }, { do: 'Divide by nine', math: '570 / 9 = 63.3' }, { do: 'For the median, sort and take the fifth', math: '40' }]} answer="The box blur gives 63: the speck is spread around. The median gives 40: the speck is removed entirely." />
-
-Filtering costs time. Every output pixel of a 5 by 5 window looks at 25 inputs, and a 640 by 480 picture has 307,200 output pixels, in each of three channels. Libraries use shortcuts, but the lesson stands: blur as much as you need and no more, and shrink the picture first if you can.
+</details>
 
 <Turn id="opencv:t1" />
 
@@ -86,7 +82,7 @@ Filtering costs time. Every output pixel of a 5 by 5 window looks at 25 inputs, 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A **threshold** asks a yes or no question of every pixel, such as "are you brighter than 150?". The answers form a new picture in black and white, called a **mask**: white for yes.
+Now ask every pixel a yes or no question, such as "are you brighter than 150?". This is a **threshold**. The answers make a black and white picture, the **mask**, where white means yes.
 
 <Term name="Image threshold">A cut-off that marks each pixel as selected or not.</Term>
 
@@ -98,35 +94,32 @@ A **threshold** asks a yes or no question of every pixel, such as "are you brigh
   { say: 'The threshold keeps what is above 150. The speck is gone, but the square object has become a cross shape.', alt: 'A mask of 0 and 255 with eight white pixels around the object.' },
 ]} />
 
-Brightness alone is a poor test for an orange ball. A pale box can be just as bright. You want to ask about colour, and blue, green and red are awkward for that, because all three fall together when the light dims.
+Brightness alone is a poor test for an orange ball, because a pale box can be just as bright. You want to ask about colour. Blue, green and red numbers are awkward for that, since all three drop together when the light dims.
 
-**HSV** describes the same colour differently. **Hue** says which colour: red, orange, green. **Saturation** says how strong it is, from grey to vivid. **Value** says how bright.
+**HSV** describes the same colour another way:
+
+- **Hue**: which colour it is, such as red, orange or green.
+- **Saturation**: how strong the colour is, from grey to vivid.
+- **Value**: how bright it is.
 
 <Term name="HSV">Colour as hue, saturation and value.</Term>
 
-In OpenCV's ordinary 8-bit images, hue runs from 0 to 179, half the usual degrees on a colour circle, so that it fits in a byte. Saturation and value run from 0 to 255.
+In OpenCV's usual pictures, hue runs from 0 to 179, half the degrees of a colour circle, so it fits in one byte.
 
 <Figure n={3} src="opencv/hue" alt="A strip of hues from 0 to 179, running red, orange, yellow, green, blue, purple and back to red, with the range 5 to 20 marked over the oranges." caption="The hue scale. Red appears at both ends, so picking out red takes two ranges joined together." />
 
-A mask for orange then asks three questions of each pixel: is the hue between 5 and 20, the saturation at least 120 and the value at least 120? In code this is `cv.inRange`. The last two bounds throw out greys and near-black pixels, whose hue means nothing.
+A mask for orange asks three things of each pixel: is the hue between 5 and 20, is the saturation at least 120, and is the value at least 120?
 
-<Predict q="The lamp is dimmed to half. The ball's blue, green and red all halve. What happens to its hue, saturation and value?">
+Dim the lamp to half and the ball's hue and saturation stay put. Its value halves, and at 115 it falls just under the limit. A warm lamp does a different trick: the box's hue slides from 25 to 19, and the box sneaks in.
 
-Hue and saturation stay the same, because they depend on the proportions between the three. **Value** halves. So the hue bounds still fit, but a lower bound on value can reject the ball.
+So do not guess limits from a colour's name. Photograph your object under your own lamp, print the HSV numbers of several pixels, shaded side included, and set the limits a little outside them.
 
-</Predict>
+<details>
+<summary>The same things under four lamps, in code</summary>
 
-The program converts a ball, a cardboard box and the grey floor under different lamps. The lamps are modelled simply, by scaling each channel.
+<Run file="opencv/02_hsv.py" title="The same things in four kinds of light" folded />
 
-<Run file="opencv/02_hsv.py" title="The same things in four kinds of light" />
-
-Read the ball's rows. At half light its hue is still 15, but its value has fallen to 115, just under the bound of 120. Under the warm lamp the box's hue moves from 25 to 19 and it slips inside the range.
-
-<Example k="2.1" title="Hue by hand" problem="The ball is blue 30, green 130, red 230. Red is the largest. Find OpenCV's hue, saturation and value." steps={[{ do: 'Value is the largest of the three', math: 'V = 230' }, { do: 'Spread is largest minus smallest', math: '230 − 30 = 200' }, { do: 'Saturation', math: '255 × 200 / 230 = 222' }, { do: 'Hue when red is largest, in degrees', math: '60 × (130 − 30) / 200 = 30°' }, { do: 'Halve for OpenCV', math: 'H = 15' }]} answer="H = 15, S = 222, V = 230, as the program prints." />
-
-How do you find bounds for your own object? Do not guess them from the name of its colour. Take a picture with your camera under your lamp, convert it to HSV, and print several pixels on the object, including its shaded side. Set the hue bounds a little outside the smallest and largest hue you saw, and set the lower bounds on saturation and value below the weakest pixel. Then look at the mask with the object removed. Whatever is still white is a false match that your bounds let in, and it tells you which bound to tighten.
-
-A mask often has ragged edges and small holes. Two further operations, **erosion**, which shaves a layer of pixels off every white region, and **dilation**, which adds one, can be applied one after the other to remove specks or fill gaps.
+</details>
 
 <Turn id="opencv:t2" />
 
@@ -134,19 +127,19 @@ A mask often has ragged edges and small holes. Two further operations, **erosion
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A mask is still a picture. To steer you need a position. `cv.findContours` traces the outline of every white region. Each outline is a **contour**. Noise and other objects make extra ones, so a simple rule is to keep the largest.
+A mask is still a picture, and a motor needs a number. OpenCV traces the outline of each white patch. An outline is called a **contour**. Noise and other things make extra ones, so a simple rule is to keep the largest.
 
 <Term name="Contour">The outline of a connected region in a mask.</Term>
 
-The position of that region is its **centroid**. `cv.moments` returns sums over the shape: `m00` is its area, and dividing `m10` by `m00` gives the mean x.
+The middle of that patch, the average position of its pixels, is its **centroid**.
 
 <Term name="Centroid">The average position of a shape.</Term>
 
-Now compare it with the middle of the picture. For an image W pixels wide,
+Then ask how far the centroid is from the middle of the picture, as a fraction of half the width. Call its column x and the width W:
 
 steer = (x − W / 2) / (W / 2)
 
-which runs from about −1 at the left edge, through 0 in the middle, to about +1 at the right. This ignores a half-pixel detail about where exactly the middle lies.
+The answer runs from about −1 at the left edge, through 0, to about +1 at the right. In a picture 640 wide, a ball at column 480 gives 0.5: turn right, half strength.
 
 <Walk n={4} src="opencv/steer" caption="The whole chain for a ball on the right of a 32 pixel wide picture." steps={[
   { say: 'The frame: a box near the top and the ball lower right.', alt: 'A grey image with a tan box and an orange ball.' },
@@ -155,35 +148,26 @@ which runs from about −1 at the left edge, through 0 in the middle, to about +
   { say: 'It is right of the middle, so the steering value is positive.', alt: 'A middle line is drawn and the cross lies to its right.' },
 ]} />
 
-<Run file="opencv/03_steer.py" title="Steering, under two lamps" />
-
-Under the white lamp the value follows the ball. Under the warm lamp it says 0.09 wherever the ball is: the box has entered the mask, it is larger, and the program follows it. Nothing crashed and nothing warned.
-
-<Figure n={5} src="opencv/lamps" alt="Two camera pictures and their masks. Under the white lamp only the ball is white in the mask. Under the warm lamp the box is white too." caption="One set of bounds, two lamps." />
+Now change the lamp and see the rule break.
 
 <Lab id="img-colour" title="Colour in changing light" note="A drawn scene with no noise or blur. The mask needs a saturation of at least 120, and the region centre is the mean of its pixels. Lamps are modelled by scaling the three channels, which is cruder than real light." />
 
-Taking the largest region is a guess that the biggest orange thing is your ball. The lab shows when that guess fails. It also fails with no noise at all and a perfect camera: put an orange jacket in the room and it will win.
+"Largest orange patch" is only a guess that the biggest orange thing is your ball. A warm lamp lets the box in, and the robot follows the box. Nothing crashes and nothing warns you.
 
-<Predict q="No pixel passes the bounds. What should the program do: steer 0, or something else?">
+<Predict q="No pixel is inside the limits. Should the program steer 0?">
 
-Something else. A steer of 0 means "the ball is straight ahead", and the robot would drive on confidently. Report that nothing was found, and let the code that drives decide to stop or search.
+No. Zero means "the ball is straight ahead", and the robot would drive on confidently. Report that nothing was found, so the driving code can stop or search.
 
 </Predict>
 
-You can harden this without any learning. Reject regions that are too small. Reject shapes that are far from round. Look near where the ball was a moment ago. Fix the camera's exposure and colour balance so they do not drift. When the background and the light vary widely, a learned detector, a program trained from example pictures, is often the better tool.
+Two more habits help. Keep a set of test pictures: near, far, lamp light, daylight and no ball at all. And turn gently, because by the time you have a steering value the picture is already old.
 
-<Example k="3.1" title="Which way to turn?" problem="The image is 640 pixels wide and the ball's centre is at x = 480." steps={[{ do: 'Find the image centre', math: '640 / 2 = 320' }, { do: 'Subtract', math: '480 − 320 = +160' }, { do: 'Scale', math: '160 / 320 = 0.5' }]} answer="Turn right, at half strength. A negative value would mean left." />
+<details>
+<summary>Steering in code, and the whole chain on a live camera</summary>
 
-Finally, mind the delay. By the time the steering value is computed, the picture is already old: it was exposed, transferred, blurred and searched. A robot that turns fast on old information overshoots the ball and swings back. Measure how long one trip through your loop takes, and keep the turning gentle enough that the ball does not move far in that time. Smoothing the steering value over several frames calms jitter, but adds more delay, so use as little as works.
+<Run file="opencv/03_steer.py" title="Steering, under two lamps" folded />
 
-To test a tracker, keep a set of pictures: the ball near and far, in daylight and lamp light, partly hidden, and absent. Run every change to your bounds against all of them. A fix for the evening that breaks the morning then shows up at your desk instead of on the floor.
-
-<Turn id="opencv:t3" />
-
-</Part>
-
-The program below puts the whole chain on a live camera. Install the library with `pip install opencv-python numpy`, save the program as `tracker.py` and run `python tracker.py`. `cv.VideoCapture(0)` opens the first camera, and `cam.read()` returns one picture at a time, called a frame. `np.array` holds the three bounds, `cv.imshow` shows the mask in a window, and `cv.waitKey(1)` lets that window redraw and reports a key press. Click the mask window and press q to stop. If the program ends at once without a message, no frame arrived: check the camera. It was not run with a camera here.
+The program below puts the whole chain on a live camera. Install the library with `pip install opencv-python numpy`, save the program as `tracker.py` and run `python tracker.py`. `cv.VideoCapture(0)` opens the first camera, and `cam.read()` returns one picture at a time, called a frame. `cv.imshow` shows the mask in a window. Click that window and press q to stop. If the program ends at once without a message, no frame arrived: check the camera. It was not run with a camera here.
 
 ```python
 import cv2 as cv
@@ -208,8 +192,16 @@ while True:
 cam.release()
 ```
 
-<Meet interview="“Your colour tracker works at noon and fails in the evening.” Talk about value falling below its bound, lamp colour shifting hue, automatic exposure, and when a learned detector is the better choice." job="A tracker for an orange object fits on one screen. Tune the bounds for your object and your light, and test with the lamp you will really use. The tracker above should not drive motors until you have handled a lost camera and a lost target.">
+</details>
 
-The same chain, clean, select, find a centre and turn it into one number, appears in line followers, in docking to a coloured marker and in sorting parts by colour.
+<Turn id="opencv:t3" />
 
-</Meet>
+</Part>
+
+<TryIt online={[
+  { href: '#lab-opencv', label: 'The threshold lab', what: 'raise the noise, then find a blur and threshold that still put the cross on the ball.' },
+  { href: '#lab-img-colour', label: 'The lamp lab', what: 'choose the warm lamp and move the hue limits until the box drops out of the mask.' },
+  { href: '/lessons/images', label: 'Images as numbers', what: 'if pixels and channels are still hazy.' },
+]} />
+
+<Meet interview="“Your colour tracker works at noon and fails in the evening.” Talk about value falling below its bound, lamp colour shifting hue, automatic exposure, and when a learned detector is the better choice." job="A tracker for an orange object fits on one screen. Tune the bounds for your object and your light, and test with the lamp you will really use. The tracker above should not drive motors until you have handled a lost camera and a lost target." />

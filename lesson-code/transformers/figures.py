@@ -126,3 +126,20 @@ for x, n in [(80, 4), (230, 8), (420, 16)]:
             f.rect(x + c * cell, 20 + r * cell, cell - 1, cell - 1, "soft", 0)
     f.text(x + n * cell / 2, 172, f"{n} tokens: {n * n} scores", "dim")
 f.save("transformers/cost")
+
+# The robot's camera and the three things it reports, at their distances from the lab.
+from svg import Fig
+f = Fig(640, 220)
+f.line(20, 170, 620, 170, "line")
+f.rect(30, 90, 60, 44, "soft", 8)
+f.circle(92, 112, 12, "box")
+f.line(60, 134, 60, 170, "line")
+f.text(60, 76, "camera", "dim")
+X = lambda cm: 90 + cm * 4
+f.rect(X(45) - 16, 134, 32, 36, "fill-accent", 4)
+f.circle(X(80), 152, 18, "box")
+f.rect(X(120) - 26, 118, 52, 52, "soft", 2)
+for cm, name in [(45, "cup"), (80, "ball"), (120, "box")]:
+    f.text(X(cm), 108, name)
+    f.text(X(cm), 196, f"{cm} cm", "dim")
+f.save("transformers/things")

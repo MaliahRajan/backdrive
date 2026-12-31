@@ -2,21 +2,21 @@
 full: true
 title: "Attention and"
 em: "transformers"
-summary: "Let each piece of the input choose which other pieces to take information from, then stack that idea into a transformer."
-minutes: 45
-parts:
-  - { title: "Looking something up, softly", goal: "Work out attention for one query: scores, shares and a weighted average." }
-  - { title: "Everyone looks at everyone", goal: "Write self-attention as matrix products, and say how the weights are learned." }
-  - { title: "From attention to a transformer", goal: "Give tokens a position, hide what must not be seen, and estimate the cost." }
-remember:
-  - "Attention is a weighted average whose weights are worked out from the input itself."
-  - "A query is compared with each key; the shares then mix the values."
-  - "Without position information, shuffling the input only shuffles the output."
-  - "Comparing every token with every other costs the square of the number of tokens."
-recap:
-  - { head: "One query", points: ["Dot product with each key", "Softmax into shares", "Average the values"] }
-  - { head: "Self-attention", points: ["Q, K and V come from the same input", "Divide scores by the square root of d", "The three matrices are learned"] }
-  - { head: "Transformer", points: ["Add position", "Attention, then a small network", "Several heads side by side"] }
+summary: "Attention is a soft way of looking things up: compare a question with every item, then blend the answers."
+minutes: 11
+parts: 
+  - { title: "A soft look-up", goal: "Work out which item a query picks, and how strongly." }
+  - { title: "Every item asks", goal: "Say what self-attention does and where its numbers come from." }
+  - { title: "Building a transformer", goal: "Say why position and masks are needed, and what it costs." }
+remember: 
+  - "Attention compares a query with every key and averages the values."
+  - "In self-attention, every item looks at every item."
+  - "Order must be added, or the list is just a bag."
+  - "Twice as many items means four times as many comparisons."
+recap: 
+  - { head: "Look-up", points: ["Query against keys", "Softmax gives shares", "Blend the values"] }
+  - { head: "Self-attention", points: ["Every token asks", "The matrices are learned"] }
+  - { head: "Transformer", points: ["Position marks", "Masks hide", "Cost grows fast"] }
 glossary:
   - { term: "Token", def: "One item of the sequence a transformer works on, held as a list of numbers." }
   - { term: "Embedding", def: "The list of numbers that stands for an item, usually learned during training." }
@@ -35,52 +35,50 @@ links:
   - { title: "An Image is Worth 16x16 Words (Dosovitskiy and others)", url: "https://arxiv.org/abs/2010.11929", note: "A transformer that reads a picture as a sequence of patches." }
   - { title: "PyTorch: scaled_dot_product_attention", url: "https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html", note: "The core calculation as a library function, with its mask convention." }
   - { title: "PyTorch: torch.nn.MultiheadAttention", url: "https://docs.pytorch.org/docs/2.16/generated/torch.nn.MultiheadAttention.html", note: "Attention with several heads, ready to use." }
+style: 2
 ---
 
-Your robot's camera reports a list: a ball at 80 cm, a cup at 45 cm, a box at 120 cm. Then a person asks it to fetch the cup. Next time the list is in another order, or has six things in it, or two. Which entry should the program read?
+At a noisy party, you catch your own name across the room. All the voices reach your ears, but you give one of them most of your attention.
 
-With ordinary code you would search the list for the word "cup". A network has no words and no `if`; it has multiplication, addition and softmax. There is a way to search with only those, and it is the idea underneath large language models and many recent robot control models. Try steering it.
+A robot's program faces something similar. Its camera reports a list: a ball at 80 cm, a cup at 45 cm, a box at 120 cm. Asked to fetch the cup, which entry should it listen to? Next time the list is in another order, or longer.
+
+A network has only multiplying, adding and softmax. There is a way to search with just those, and it is the idea underneath large language models and many recent robot control models. Try steering it.
+
+<Figure n={1} src="transformers/things" alt="A camera looking along a table at a cup at 45 cm, a ball at 80 cm and a box at 120 cm." caption="What the camera reports." />
 
 <Lab id="net-attend" title="Try it first: ask for the cup" note="Made-up detections. Each kind of object has a key arrow. You choose the query arrow; the shares and the answer are calculated from the two." />
 
-You pointed one arrow among some others, and the answer leant towards whichever you pointed at. This lesson names the pieces and then lets a computer find the arrows.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-A transformer works on a list of items called tokens.
+A **transformer** works on a list of items called **tokens**: words for a language model, or detected objects for our robot.
 
 <Term name="Token">One item of the sequence a transformer works on, held as a list of numbers.</Term>
 
-In a language model a token is a word or a piece of a word. For a robot it might be one detected object, one patch of a picture or one moment of joint readings. Each is turned into numbers.
+Each token is turned into a list of numbers, its **embedding**.
 
 <Term name="Embedding">The list of numbers that stands for an item, usually learned during training.</Term>
 
-Our items have two parts. The **key** says what sort of thing the item is, here as an arrow: ball (1, 0), cup (0, 1), box (−1, 0). The **value** is what we want to get out, its distance. Then we make a **query**, another arrow of the same size, meaning "this is what I am looking for".
+Our items have two parts. The **key** says what kind of thing it is, drawn as an arrow. The **value** is what we want back, the distance. To search we make another arrow, the **query**, meaning "this is what I am after".
 
-Compare the query with each key by the dot product, which is large when two arrows point the same way, zero at right angles and negative when they oppose. Softmax turns these scores into shares. The answer is each value times its share, added up.
+Compare the query with each key using the **dot product**: multiply matching numbers and add. It is large when the arrows point the same way. Softmax turns these scores into shares that add to 1. The answer is each value times its share, added up.
 
 <Term name="Attention">A weighted average of values, with weights found by comparing a query with a key for each value.</Term>
 
-<Walk n={1} src="transformers/lookup" caption="Looking up the cup with the query (0, 5)." steps={[
+<Walk n={2} src="transformers/lookup" caption="Looking up the cup with the query (0, 5)." steps={[
   { say: 'Three items, each with a key and a distance. The query points the same way as the cup key, with length 5.', alt: 'A table of ball, cup and box with their keys and distances.' },
   { say: 'Dot product of the query with each key: 0, 5 and 0.', alt: 'A column of scores with the cup score lit.' },
   { say: 'Softmax: the cup gets 0.987 and the others 0.007 each.', alt: 'A long bar for the cup and two very short ones.' },
   { say: 'Weighted average: 0.987 × 45 plus 0.007 × 80 plus 0.007 × 120 is 45.7 cm.', alt: 'The cup distance is lit and the answer 45.7 is shown.' },
 ]} />
 
-This is a look-up with soft edges. An ordinary search returns exactly one entry. Attention returns a blend, which is nearly one entry when one score stands well above the rest. The softness is what makes it trainable: nudge a key a little and the answer moves a little, so there is a slope to follow.
+A short query gives a mushy answer: 68.3 cm, where nothing stands at all. A longer one makes the winner stand out. And two cups with identical keys get equal shares, so you get a spot halfway between them.
 
-<Run file="transformers/01_attend.py" title="A short query and a long one" />
+<details>
+<summary>A short query and a long one, in code</summary>
 
-In the program, `[... for n, s in zip(names, shares)]` builds one piece of text for each item, and `keepdims=True` keeps a row's largest value or total in place so that it lines up with the row. The line `shares @ values` multiplies the two lists pair by pair and adds. With a query of length 1 the answer is 68.3 cm, a distance at which there is nothing at all. A longer query makes the differences between scores larger, and softmax then favours the winner more strongly.
+<Run file="transformers/01_attend.py" title="A short query and a long one" folded />
 
-<Predict q="There are two cups, at 45 cm and 150 cm, with identical keys, and the query points at cups. What comes out?">
-
-**About 97.5 cm, halfway between them.** Both get the same score, so the same share. No query can separate items whose keys are identical. To choose the nearer one, something about distance or position would have to be in the key.
-
-</Predict>
-
-<Example k="1.1" title="Two items by hand" problem="Two items have keys (1, 0) and (0, 1) and values 10 and 30. The query is (0, 1.0986). What is the answer? (e to the power 1.0986 is 3.)" steps={[{ do: 'Dot products', math: '0 and 1.0986' }, { do: 'Raise e to each', math: '1 and 3' }, { do: 'Shares', math: '0.25 and 0.75' }, { do: 'Weighted average', math: '0.25 × 10 + 0.75 × 30' }]} answer="25." />
+</details>
 
 <Turn id="transformers:t1" />
 
@@ -88,45 +86,36 @@ In the program, `[... for n, s in zip(names, shares)]` builds one piece of text 
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-In a transformer every token asks a question of all the tokens, itself included, all at once. Put the tokens in the rows of a matrix X, one row each. Three more matrices make a query, a key and a value for every token:
-
-Q = X Wq, K = X Wk, V = X Wv
-
-Here X Wq means the matrix product, `X @ Wq` in NumPy. Then all the comparisons are one product, Q times K turned on its side, giving a square table with a score for each pair. Softmax along each row turns scores into shares, and the shares times V give the new tokens.
+In a transformer, **every** token asks a question of all the tokens, itself included. Three tables of numbers, called W matrices, make a query, a key and a value from each token. This is **self-attention**.
 
 <Term name="Self-attention">Attention in which the queries, keys and values are all made from the same set of tokens.</Term>
 
-The paper that introduced the transformer writes it in one line, with d the number of entries in each key:
+The original paper writes it in one line. In words: compare queries with keys, scale the scores down, softmax them, and use the shares to average the values.
 
 Attention(Q, K, V) = softmax(Q K^T / sqrt(d)) V
 
-K^T is K turned on its side, `.T` in NumPy. The one new thing is the division by the square root of d. A dot product of long vectors adds up many terms, so it tends to be large, and a softmax of large scores puts nearly everything on one item. There its slope is almost flat and training stalls. The program checks this with random vectors. The line `(k @ q[:, :, None])[:, :, 0]` works out 2,000 sets of eight dot products at once.
+Q, K and V hold the queries, keys and values. K^T is K turned on its side, and d is the length of each key. Why divide? Long arrows give big dot products, and then softmax puts nearly everything on one item and learning stalls.
 
-<Run file="transformers/02_scale.py" title="Why divide" />
+<Figure n={3} src="transformers/scale" alt="Bars of the largest share for vectors of 4, 64 and 1024 numbers. Without division they grow towards 1; with division they stay near 0.36." caption="Dividing keeps the shares spread out however long the vectors are." />
 
-<Figure n={2} src="transformers/scale" alt="Bars of the largest share for vectors of 4, 64 and 1024 numbers. Without division they grow towards 1; with division they stay near 0.36." caption="Dividing keeps the shares spread out however long the vectors are." />
+Where do the W matrices come from? They are learned, by the same downhill steps as in [training](/lessons/training-networks). In a small test, the robot was asked for the distance of one colour. Starting from all zeros, training built a table that matches red to red, green to green and blue to blue.
 
-<Predict q="X holds 10 tokens of 32 numbers. Wq, Wk and Wv are each 32 by 32. What shape is the table of shares?">
-
-**10 by 10.** Q, K and V are all 10 by 32. Q times K on its side is (10 by 32) times (32 by 10): one score for each token looking at each token.
-
-</Predict>
-
-Where do Wq, Wk and Wv come from? They are learned, by exactly the loss and gradient descent of the training lesson. Here is a small case. The robot sees a red, a green and a blue thing, in any order, and is asked the distance of one colour. It starts with a matching matrix M of zeros, which plays the part of the query and key matrices together (in the letters above, M is Wq times Wk turned on its side): the score is query @ M @ key. There is no Wv here, because the values are the distances themselves.
-
-Two lines of the program are new. `np.einsum` is a compact way to say which indices to multiply and add; here it works out every score for all 200 examples. `grad.flat[i]` reaches the i-th number of a table as if it were one long row. The slopes are found by nudging, which is fine for nine numbers.
-
-<Run file="transformers/04_learn.py" title="Learning what matches" />
-
-<Walk n={3} src="transformers/learn" caption="The matching matrix during training. Each row is a colour asked for, each column the colour of an item." steps={[
+<Walk n={4} src="transformers/learn" caption="The matching matrix during training. Each row is a colour asked for, each column the colour of an item." steps={[
   { say: 'All zeros: every score is equal, so the answer is the average of the three distances.', alt: 'A three by three table of zeros.' },
   { say: 'After 10 steps the diagonal is positive and the rest negative.', alt: 'Positive diagonal, negative elsewhere.' },
   { say: 'After 300 steps the pattern is sharper. Red now matches red, green matches green and blue matches blue.', alt: 'A strong diagonal.' },
 ]} />
 
-Nobody wrote "match the same colour". The only instruction was to make the distance error small, and matching colours is what does that.
+Nobody wrote "match the colour". The only instruction was to make the distance error small.
 
-<Example k="2.1" title="Count the learned numbers" problem="Each token has 64 numbers, and Wq, Wk and Wv each map 64 numbers to 64. How many numbers are learned, ignoring bias terms?" steps={[{ do: 'One matrix', math: '64 × 64 = 4,096' }, { do: 'Three matrices', math: '3 × 4,096' }]} answer="12,288. The number of tokens does not appear: the same matrices serve a list of any length." />
+<details>
+<summary>Why divide, and learning what matches</summary>
+
+<Run file="transformers/02_scale.py" title="Why divide" folded />
+
+<Run file="transformers/04_learn.py" title="Learning what matches" folded />
+
+</details>
 
 <Turn id="transformers:t2" />
 
@@ -134,46 +123,33 @@ Nobody wrote "match the same colour". The only instruction was to make the dista
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Self-attention has a surprise. Nothing in it looks at the row number. Shuffle the tokens and you get the same outputs, shuffled the same way. For a set of objects that is welcome. For a sequence of joint readings it is a disaster: "moving up" and "moving down" would be the same set.
+Self-attention never looks at the order. Shuffle the tokens and the outputs shuffle the same way. For a set of objects that is fine. For joint readings over time it is a disaster. So numbers that mark each token's place are added, a **positional encoding**.
 
 <Term name="Positional encoding">Numbers added to each token to mark where in the sequence it is.</Term>
 
-The original paper adds waves of different frequencies; learned position numbers work too.
+A model that predicts the next step must not peek at the future. A **mask** here is a table saying which looks are forbidden. Their shares become exactly 0.
 
-<Predict q="Each token now has a position mark added before attention. Is 'shuffle the input, get a shuffled output' still true?">
-
-**No.** A token moved to another row gets that row's mark, so it is a different token with different keys. The program below prints False for this case.
-
-</Predict>
-
-A second tool is the **mask**, which forbids some looks. This is a different thing from the mask in image filtering: here it is a table saying which scores to throw away. A model that predicts the next step must not see the future, so the scores for later tokens are set to minus infinity, `-np.inf`, before softmax, which gives them a share of exactly 0. `np.triu` picks out the part of a table above its diagonal.
-
-<Run file="transformers/03_self.py" title="Shapes, shuffling and masking" />
-
-<Walk n={4} src="transformers/matrix" caption="The table of shares from the program, without and with the mask. Row looks at column." steps={[
+<Walk n={5} src="transformers/matrix" caption="The table of shares from the program, without and with the mask. Row looks at column." steps={[
   { say: 'Without a mask each row spreads its attention over all four tokens.', alt: 'A four by four table with all entries above zero.' },
   { say: 'With later tokens hidden, everything above the diagonal is zero, and each row still adds to 1.', alt: 'A table whose upper right half is all zeros.' },
 ]} />
 
+A **transformer** stacks blocks. In each, the tokens first exchange information by attention, then a small network works on each one alone.
+
 <Term name="Transformer">A network built from repeated blocks of attention followed by a small network applied to each token.</Term>
 
-One **block** has two halves. Self-attention lets tokens exchange information. Then a small two-layer network, the kind from the first lesson on networks, works on each token by itself. Around each half is a shortcut that adds the input back to the output, followed by a step that shifts and scales the numbers in each token so that their average is 0 and their spread is 1, before a learned adjustment. Both help deep stacks to train.
+<Figure n={6} src="transformers/block" alt="A chain: tokens, self-attention, add and scale, small network, add and scale, with dashed shortcuts around the two main stages." caption="One block, as in the original paper. Real models stack many." />
 
-<Figure n={5} src="transformers/block" alt="A chain: tokens, self-attention, add and scale, small network, add and scale, with dashed shortcuts around the two main stages." caption="One block, as in the original paper. Real models stack many." />
+The price is the table of shares. With 10 tokens it holds 100 scores; with 20, it holds 400.
 
-Attention is usually split into several **heads**: smaller attentions side by side, each with its own matrices, whose outputs are joined and mixed. One head can then match by kind while another matches by nearness.
+<Figure n={7} src="transformers/cost" alt="Square grids for 4, 8 and 16 tokens, holding 16, 64 and 256 scores." caption="Twice the tokens, four times the scores." />
 
-Pictures fit too. The Vision Transformer cuts a picture into square patches, turns each patch into a token, adds position and feeds the sequence to a transformer. Its authors report excellent results when it is first trained on large amounts of data. No sliding window is built in, so the model has to learn from examples that neighbouring patches belong together.
+If the rule is known, such as "take the nearest cup", a few lines of ordinary code are faster and easier to check.
 
-The price is the table. With n tokens it has n × n scores.
+<details>
+<summary>Masking and shuffling in code, and a PyTorch version that has not been run</summary>
 
-<Figure n={6} src="transformers/cost" alt="Square grids for 4, 8 and 16 tokens, holding 16, 64 and 256 scores." caption="Twice the tokens, four times the scores." />
-
-<Example k="3.1" title="Patches of a picture" problem="A 224 by 224 picture is cut into patches of 16 by 16 pixels. How many tokens and how many scores per head in one block?" steps={[{ do: 'Patches along one side', math: '224 / 16 = 14' }, { do: 'Tokens', math: '14 × 14 = 196' }, { do: 'Scores', math: '196 × 196' }]} answer="196 tokens and 38,416 scores. Halving the patch size gives 4 times the tokens and 16 times the scores." />
-
-Lists also vary in length: four objects now, nine a moment later. The same matrices handle both, but to process several lists together, programs fill the short ones with blank tokens up to a common length, called **padding**, and use a mask so that nobody looks at the blanks. Forget that mask and the blanks take a share of the attention, which quietly spoils the answers.
-
-None of this means that every robot program should use a transformer. If the rule is known, such as "take the nearest cup", a few lines of ordinary code are faster, can be checked by reading them, and need no training data. A transformer earns its cost when what matters in the input changes from case to case and nobody can write the rule.
+<Run file="transformers/03_self.py" title="Shapes, shuffling and masking" folded />
 
 PyTorch provides the parts. **This program has not been run for this lesson**, because PyTorch was not installed where it was built. It assumes `pip install torch`.
 
@@ -188,14 +164,18 @@ out, shares = attention(tokens, tokens, tokens, attn_mask=later)
 print(out.shape, shares.shape)
 ```
 
-Masks are a trap here. In `nn.MultiheadAttention` a True in a Boolean mask hides a position. In the function `scaled_dot_product_attention` a True means the opposite: that position takes part. Test a mask on a tiny case and look at the shares.
+In `nn.MultiheadAttention` a True in a Boolean mask hides a position. In the function `scaled_dot_product_attention` a True means the opposite. Test a mask on a tiny case and look at the shares.
+
+</details>
 
 <Turn id="transformers:t3" />
 
 </Part>
 
-<Meet interview="“Explain attention.” Say that each query is compared with every key, softmax turns the scores into weights, and the output is the weighted sum of values; then mention the division by the square root of the key size and the cost that grows with the square of the length." job="Before putting a transformer in a robot's control loop, time one forward pass on the robot's own computer at the longest input it will see. Keep the ordinary safety limits on its outputs. This safety advice is general practice and has not been checked against a safety standard.">
+<TryIt online={[
+  { href: '#lab-net-attend', label: 'The attention lab', what: 'pick out the cup, then choose two cups and see what comes out.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/transformers', label: 'The Python programs', what: 'lengthen the query in 01_attend.py and watch the shares.' },
+  { href: '/lessons/neural-networks', label: 'Neural networks', what: 'for softmax and the small network in each block.' },
+]} />
 
-Shares can be drawn as a picture of where a model looked. That is useful for debugging, but it is not a full explanation of why the model answered as it did.
-
-</Meet>
+<Meet interview="“Explain attention.” Say that each query is compared with every key, softmax turns the scores into weights, and the output is the weighted sum of values; then mention the division by the square root of the key size and the cost that grows with the square of the length." job="Before putting a transformer in a robot's control loop, time one forward pass on the robot's own computer at the longest input it will see. Keep the ordinary safety limits on its outputs. This safety advice is general practice and has not been checked against a safety standard." />

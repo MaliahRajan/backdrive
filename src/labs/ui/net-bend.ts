@@ -1,5 +1,6 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { answers, score, wanted, type Bend } from '../logic/net-basics';
+import { scene } from '../scene';
 import { met, tasks } from '../goals/net-bend';
 import { missions, onAct } from '../missions';
 
@@ -17,6 +18,16 @@ export default function mount(el: HTMLElement) {
     const [b1, b2, v1, v2] = KNOBS.map((k) => Number($<HTMLInputElement>(`#nb-${k}`).value)) as [number, number, number, number];
     return { b1, b2, v1, v2, bend, job, tested };
   };
+  const show = scene(el, $('#nb-view'));
+  // The robot from above, taking the four cases one second each: what it sees and what the network says.
+  const robot = (rows: ReturnType<typeof answers>) => (t: number) => {
+    const r = rows[Math.min(3, Math.floor(t))]!;
+    const eye = (x: number, on: number) => `<circle class="${on ? 'fill-accent' : 'box'}" cx="${x}" cy="112" r="11"/><text class="dim" x="${x}" y="164" text-anchor="middle">sees ${on ? 'line' : 'floor'}</text>`;
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="A robot from above. Sensor 1 reads ${r.c[0]}, sensor 2 reads ${r.c[1]}, and the network says ${r.yes ? 'yes' : 'no'}">
+      <rect class="soft" x="90" y="36" width="140" height="96" rx="14"/>${eye(125, r.c[0])}${eye(195, r.c[1])}
+      <text x="160" y="72" text-anchor="middle">says ${r.yes ? 'yes: steer' : 'no'}</text>
+      <text class="dim" x="160" y="20" text-anchor="middle">${r.right ? 'right' : 'wrong'} for this case</text></svg>`;
+  };
   const paint = () => {
     const n = read(), rows = answers(n);
     const X = (s: number) => 75 + s * 112;
@@ -31,6 +42,7 @@ export default function mount(el: HTMLElement) {
       ${[0, 1, 2].map((s) => `<circle class="${wanted(job, s === 2 ? [1, 1] : s === 1 ? [0, 1] : [0, 0]) ? 'fill-accent' : 'box'}" cx="${X(s)}" cy="${Y(score(s, n))}" r="6"/>`).join('')}
       <text class="dim" x="345" y="30">x1 x2</text><text class="dim" x="405" y="30">h1</text><text class="dim" x="450" y="30">h2</text><text class="dim" x="495" y="30">score</text><text class="dim" x="550" y="30">says</text>
       ${rows.map((r, i) => `<text x="345" y="${60 + i * 34}">${r.c[0]} ${r.c[1]}</text><text x="405" y="${60 + i * 34}">${r.h[0]}</text><text x="450" y="${60 + i * 34}">${r.h[1]}</text><text x="495" y="${60 + i * 34}">${r.y}</text><text x="550" y="${60 + i * 34}">${word(r.yes)}${r.right ? '' : ' ✗'}</text>`).join('')}</svg>`;
+    show(4, robot(rows));
     const good = rows.filter((r) => r.right).length;
     const out = $('#nb-status');
     out.textContent = tested ? `Tested: ${good} of 4 cases right.` : `${good} of 4 cases would be right. Filled dots should be yes. Press Test to record it.`;

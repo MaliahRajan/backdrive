@@ -2,21 +2,21 @@
 full: true
 title: "Images"
 em: "as numbers"
-summary: "A picture is a grid of numbers. Read them, change them, and see what light and noise do to them."
-minutes: 35
-parts:
-  - { title: "A grid of numbers", goal: "Find any pixel by its row and column, and work out the size of an image." }
-  - { title: "Three numbers for colour", goal: "Read a colour pixel in blue, green, red order and turn it into grey." }
-  - { title: "Brightness, exposure and noise", goal: "Say what clipping loses and why readings of the same scene differ." }
-remember:
+summary: "A picture is a grid of numbers. Find one, read its colour and see what light and noise do to it."
+minutes: 10
+parts: 
+  - { title: "A grid of numbers", goal: "Find any pixel by its row and column." }
+  - { title: "Three numbers for colour", goal: "Read a colour pixel in blue, green, red order." }
+  - { title: "Light and noise", goal: "Say what too much light loses and why readings jitter." }
+remember: 
   - "A grey image is a grid of values, usually 0 for black to 255 for white."
-  - "Index a pixel as image[row, column]: down first, then across."
+  - "Name a pixel as image[row, column]: down first, then across."
   - "OpenCV stores colour as blue, green, red."
-  - "A value clipped at 255 has lost information that no later step can bring back."
-recap:
+  - "A value stuck at 255 has lost detail that no later step can bring back."
+recap: 
   - { head: "Grid", points: ["Rows count down", "Columns count right", "Row 0, column 0 is top left"] }
-  - { head: "Colour", points: ["Three channels per pixel", "Order: blue, green, red", "Grey weighs green most"] }
-  - { head: "Light", points: ["Exposure sets how much light is collected", "Clipping loses detail", "Averaging reduces random noise"] }
+  - { head: "Colour", points: ["Three numbers per pixel", "Order: blue, green, red", "Grey counts green most"] }
+  - { head: "Light", points: ["Too much light clips", "Noise is strongest in dim light", "Averaging shots calms noise"] }
 glossary:
   - { term: "Pixel", def: "One point of an image." }
   - { term: "Resolution", def: "The number of pixels in an image, given as width by height." }
@@ -34,17 +34,20 @@ links:
   - { title: "OpenCV source: colour conversions", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/modules/imgproc/doc/colors.markdown", note: "The exact formulas, including the weights used for grey." }
   - { title: "NumPy: data types", url: "https://numpy.org/doc/stable/user/basics.types.html", note: "Why whole-number types have a limited range." }
   - { title: "OpenCV tutorial source: getting started with videos", url: "https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_gui/py_video_display/py_video_display.markdown", note: "Reading frames from a camera and checking that each arrived." }
+style: 2
 ---
 
-Your robot has a camera, and an orange ball lies on the floor in front of it. You can see the ball at a glance. The program cannot see anything. What it receives is a long list of numbers, and somewhere in that list the ball is hiding.
+Think of a cross-stitch picture. From across the room you see a flower. Up close there are only tiny squares, each one a single colour.
 
-The picture below was drawn by this page's own code. It is tiny, 16 points across and 12 down, so that you can read every number in it. Move the outline, switch to the numbers, then change the light.
+A robot's camera only ever gets the close-up view. Its program receives a long list of numbers, and somewhere in that list is the orange ball you want it to find.
+
+Here is a tiny picture, 16 squares across and 12 down. Switch it to numbers and change the light.
 
 <Lab id="img-grid" title="Try it first: inside a picture" note="A made-up scene calculated in your browser. A real camera does more processing, and its noise is not spread as evenly as here." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-An image is a rectangular grid. Each small square of the grid is a **pixel**, short for picture element, and holds a value. In a **grey** image there is one value per pixel, its brightness. The usual kind stores a whole number from 0, black, to 255, white, because that is what fits in one **byte** of memory.
+Each small square of a picture is a **pixel**, short for picture element. In a **grey** picture each pixel holds one number, its brightness. Usually 0 means black and 255 means white. Those are the 256 values that fit in one **byte** of computer memory.
 
 <Term name="Pixel">One point of an image.</Term>
 
@@ -54,33 +57,32 @@ An image is a rectangular grid. Each small square of the grid is a **pixel**, sh
   { say: 'This is what the program has: numbers. The ball is only a patch where they are larger.', alt: 'The marked block enlarged, each square showing its grey value.' },
 ]} />
 
-The number of pixels is the image's **resolution**, written width by height, such as 640 by 480. A larger resolution shows finer detail and costs more time and memory.
+The number of pixels is the **resolution**, written width by height, such as 640 by 480. More pixels show finer detail, and cost more time and memory.
 
 <Term name="Resolution">The number of pixels in an image, given as width by height.</Term>
 
-To name one pixel you need two numbers. Here is the trap that catches nearly everybody. Image libraries count **rows** from the top downwards and **columns** from the left, both starting at 0, and you write the row first.
+To name one pixel you give two numbers. Here is the trap that catches nearly everybody. You give the **row** first, counted from the top downwards, and then the **column**, counted from the left. Both start at 0.
 
 <Figure n={2} src="images/coords" alt="A grid of 4 rows and 6 columns. Columns are numbered to the right, rows downwards. The pixel in row 1, column 4 is filled." caption="Row first, then column. The top left pixel is image[0, 0]." />
 
-So `image[1, 4]` is one step down and four across. People often say "x, y", with x across. That is the same pixel, written the other way round: x = 4, y = 1. Note also that y grows **downwards**, unlike the graphs you drew at school.
+So `image[1, 4]` is one step down and four across. It is not one across and four down.
 
 <Predict q="An image has 480 rows and 640 columns. You ask for image[500, 100]. What happens?">
 
-It fails with an error: there is no row 500, since rows run from 0 to 479. You have probably swapped the numbers. The nasty case is `image[100, 400]` written as `image[400, 100]`: both exist, so there is no error, only the wrong pixel.
+You get an error, because rows only run from 0 to 479. You probably swapped the numbers. The nastier case is when both orders exist: then there is no error, only the wrong pixel.
 
 </Predict>
 
-In Python an image is usually a **NumPy array**, a block of numbers of one type, arranged in rows and columns. NumPy is a Python library for such arrays, taught in [Python with NumPy](/lessons/python-numpy); install it with `pip install numpy` and load it with `import numpy as np`. The program below makes one by hand. In `image[1:4, 4:7]` the range `1:4` means rows 1, 2 and 3: the end number is left out.
+In Python, a picture is usually a **NumPy array**: a block of numbers arranged in rows and columns. NumPy is a Python library for such blocks. An array's **shape** is its size in each direction, rows first. A picture 640 wide and 480 tall has shape (480, 640).
 
-<Run file="images/01_grid.py" title="A small grey image" />
+<details>
+<summary>Try it on your own computer</summary>
 
-The **shape** of an array is its size in each direction, rows first. So a picture that is 640 wide and 480 tall has shape (480, 640).
+Install NumPy with `pip install numpy` and load it with `import numpy as np`. In `image[1:4, 4:7]` the range `1:4` means rows 1, 2 and 3, because the end number is left out. A part cut out this way is not a copy: paint on it and the original changes too. Ask for `.copy()` to keep the picture untouched.
 
-The same indexing cuts out a part of a picture. `image[1:4, 4:7]` is itself a small image, often called a **region of interest**. Working on a region is a cheap way to save time: if the ball can only be on the floor, there is no need to search the top half of the picture, where the floor never appears.
+<Run file="images/01_grid.py" title="A small grey image" folded />
 
-One warning about that. In NumPy a region cut out this way is a view of the original, not a copy. If you paint over the region, the original changes too. Ask for `.copy()` when you want to keep the picture untouched.
-
-<Example k="1.1" title="How big is a frame?" problem="A camera delivers 640 by 480 grey images, one byte per pixel, 30 times a second. How much data is that?" steps={[{ do: 'Count the pixels', math: '640 × 480 = 307,200' }, { do: 'One byte each', math: '307,200 bytes, about 0.3 MB' }, { do: 'Thirty images a second', math: '307,200 × 30 = 9,216,000 bytes' }]} answer="About 9 MB every second, before any colour. Robots often shrink images first when detail is not needed." />
+</details>
 
 <Turn id="images:t1" />
 
@@ -88,11 +90,11 @@ One warning about that. In NumPy a region cut out this way is a view of the orig
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-A colour image holds three numbers for each pixel. You can think of it as three grey images stacked on top of one another, each called a **channel**. Its shape is (rows, columns, 3).
+A colour pixel holds three numbers. Picture three grey images stacked on top of each other. Each one is called a **channel**.
 
 <Term name="Channel">One of the grids of numbers that make up an image, such as the blue one.</Term>
 
-Screens make colour by mixing red, green and blue light, and most people say "RGB". **OpenCV**, the image library used in this course, stores the three in the reverse order: **blue, green, red**, or BGR. Our orange is (30, 130, 230): a little blue, a middling amount of green, a lot of red.
+Screens mix red, green and blue light, so people say "RGB". **OpenCV**, the picture library used in this course, stores the three the other way round: **blue, green, red**, or BGR. Our orange is (30, 130, 230): a little blue, some green, a lot of red.
 
 <Walk n={3} src="images/channels" caption="Four pixels, and each of their channels shown on its own as brightness." steps={[
   { say: 'Orange, blue, red and grey, with their three numbers in blue, green, red order.', alt: 'Four coloured squares with their number triples.' },
@@ -101,31 +103,26 @@ Screens make colour by mixing red, green and blue light, and most people say "RG
   { say: 'The red channel. Orange and red are both bright here, so red alone cannot tell them apart.', alt: 'The four squares show 230, 0, 255 and 90.' },
 ]} />
 
-Notice the grey pixel: all three numbers are equal. That is what grey is. Black is (0, 0, 0) and white is (255, 255, 255).
+Notice the grey pixel. When all three numbers are equal, you see grey.
 
 <Predict q="You load a photo with OpenCV and show it with a tool that expects RGB, without converting. What do you see?">
 
-Red and blue are exchanged. The orange ball turns blue, while greens and greys look unchanged. It is the usual sign of a BGR and RGB mix-up. `cv.cvtColor(image, cv.COLOR_BGR2RGB)` puts the order right (`cv` is OpenCV after `import cv2 as cv`).
+Red and blue swap places. The orange ball turns blue, while greys look normal. When you see that, you have mixed up BGR and RGB.
 
 </Predict>
 
-Many methods want one number per pixel, so colour is often turned into grey. The three channels are not simply averaged. OpenCV uses
+Often one number per pixel is enough, so colour is turned into grey. It is not a plain average. In words: take a lot of the green, less of the red and only a little of the blue.
 
-grey = 0.299 R + 0.587 G + 0.114 B
+grey = 0.299 × red + 0.587 × green + 0.114 × blue
 
-Green counts most and blue least, roughly following how bright each colour looks to a human eye.
+Our orange becomes 149, a middle grey. A grey floor of 149 would look exactly the same in a grey picture. So keep the colour when colour is what tells your object apart.
 
-<Run file="images/02_colour.py" title="Three numbers per pixel" />
+<details>
+<summary>The colour program</summary>
 
-The pure blue pixel becomes a very dark grey, 29, although its blue number is as high as it can be. The program uses `@`, which here multiplies each pixel's three numbers by the three weights and adds them.
+<Run file="images/02_colour.py" title="Three numbers per pixel" folded />
 
-<Example k="2.1" title="Grey from orange" problem="Turn the orange pixel, blue 30, green 130, red 230, into grey." steps={[{ do: 'Weigh the red', math: '0.299 × 230 = 68.77' }, { do: 'Weigh the green', math: '0.587 × 130 = 76.31' }, { do: 'Weigh the blue', math: '0.114 × 30 = 3.42' }, { do: 'Add and round', math: '148.50 → 149' }]} answer="149, a middle grey. A grey floor of 149 would look identical to this orange in a grey image." />
-
-That last sentence is the reason to keep colour when colour is what tells the object apart. The next lesson uses it to find the ball.
-
-A colour image is three times the size of a grey one: 640 × 480 × 3 = 921,600 bytes. Some methods need only shape and brightness, such as finding the edge of a dark line on a pale floor, and converting to grey first saves two thirds of the work. Decide by asking what differs between the thing you want and everything else.
-
-Real programs get their pictures from a file or a camera. `cv.imread` reads a file and returns `None`, not an error, when it cannot. A camera read returns a flag that says whether a frame arrived. Check both, or the next line fails with a message that says nothing about the real cause.
+</details>
 
 <Turn id="images:t2" />
 
@@ -133,11 +130,11 @@ Real programs get their pictures from a file or a camera. `cv.imread` reads a fi
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The same ball gives different numbers on a bright morning and in the evening. The camera collects light for a short time and reports how much arrived. How much it is allowed to collect is the **exposure**: a longer exposure time, or a wider opening in the lens, means larger numbers. A related setting, gain, multiplies the signal electronically.
+The same ball gives different numbers at noon and in the evening. The camera collects light for a short moment and reports how much arrived. How much it is allowed to collect is the **exposure**.
 
 <Term name="Exposure">How much light the camera's sensor is allowed to collect for one picture.</Term>
 
-The numbers cannot go past 255. Anything brighter is recorded as 255. This is **clipping**.
+The numbers stop at 255. Anything brighter is written down as 255 too. This is **clipping**.
 
 <Term name="Clipping">Holding a value at the end of its range, so that larger or smaller values all look the same.</Term>
 
@@ -147,40 +144,36 @@ The numbers cannot go past 255. Anything brighter is recorded as 255. This is **
   { say: 'At double exposure every red number along the ball is 255. The red shading is gone, and the orange has turned yellow.', alt: 'A very bright image; all the red values are 255 and the ball looks yellow.' },
 ]} />
 
-The colour changed as well. Red hit the ceiling and stopped, while green went on rising, so the mix is no longer the same.
+The colour changed as well. Red hit the ceiling while green kept rising, so the mix is different. Turning the numbers down afterwards does not help: every clipped 255 drops by the same amount, and they stay equal. Shorten the exposure *before* the picture is taken.
 
-The low end has the same limit. A very short exposure in a dim room records many pixels as 0 or close to it, and their differences are lost among the noise. A good exposure puts the thing you care about well away from both ends. You can check that without looking at the picture: count how many pixels are at 0 or 255. The lab counts those the camera clipped at 255.
+A long exposure has its own cost on a moving robot: things smear, which is called **motion blur**.
 
-<Predict q="The picture is clipped. The red channel along the ball is clipped. You lower the brightness in software by subtracting 60 from every number. Do you get the red shading back?">
-
-**No.** Every clipped red number was 255 and is now 195. They are equal, so there is nothing to recover. The fix has to happen before the picture is taken: shorten the exposure.
-
-</Predict>
-
-A longer exposure also has a cost on a moving robot. Whatever moves while the sensor is collecting light is smeared, called motion blur. Many cameras choose the exposure automatically, which keeps pictures pleasant but means the numbers for one object change as the background changes.
-
-Even a still scene does not give the same numbers twice. The differences are **image noise**, and they are strongest in dim light.
+Even a still scene never gives the same numbers twice. These random differences are **image noise**, strongest in dim light.
 
 <Term name="Image noise">Random differences in pixel values that are not part of the scene.</Term>
 
 <Figure n={5} src="images/noise" alt="Two grey images of the same ball. The single shot is speckled and the ball is hard to make out; the average of sixteen shots is much smoother." caption="Strong noise, one picture and an average of sixteen." />
 
-<Figure n={6} src="images/profile" alt="Grey level along one row. The solid line without noise rises smoothly over the ball; the dashed line of one noisy shot jumps up and down around it." caption="The same noise along one row." />
+Averaging several shots of a still scene calms the noise. Four shots halve the error. To halve it again you need sixteen.
 
-Arithmetic on images has one more trap. The type that holds 0 to 255 is called `uint8`, an unsigned whole number of 8 bits (a bit is a single 0 or 1). Adding past 255 in NumPy wraps round to 0, so a very bright pixel becomes very dark.
+For a robot, the cheapest cure for most of this is **more light**. A lamp allows a short exposure, so there is less blur and less noise.
 
-<Run file="images/03_numbers.py" title="Wrapping, clipping and averaging" />
+<details>
+<summary>Wrapping, clipping and averaging in code</summary>
 
-<Example k="3.1" title="How much does averaging help?" problem="One shot of a still scene has a typical noise error of 8 grey levels. The noise is independent from shot to shot. What do you expect from averaging 4 shots, and 16?" steps={[{ do: 'The error shrinks with the square root of the number of shots', math: 'error = 8 / √n' }, { do: 'Four shots', math: '8 / 2 = 4' }, { do: 'Sixteen shots', math: '8 / 4 = 2' }]} answer="4 and then 2, as the program measures. Each halving costs four times as many pictures, and a moving scene would smear." />
+The type that holds 0 to 255 is called `uint8`. Add past 255 with it and the number wraps round to 0, so a very bright pixel turns very dark.
 
-For a robot, the cheapest cure for most of these problems is more light. A lamp lets the camera use a short exposure, which means less blur and less amplified noise, and it makes the numbers change less between morning and night. Averaging helps when the scene holds still. Blurring, the subject of the next lesson, averages neighbouring pixels of one picture instead, and so works even when things move.
+<Run file="images/03_numbers.py" title="Wrapping, clipping and averaging" folded />
+
+</details>
 
 <Turn id="images:t3" />
 
 </Part>
 
-<Meet interview="“Your camera code works at noon and fails in the evening. Why?” The numbers for the same object depend on the light and the exposure. In dim light they are smaller and noisier; in strong light they clip. Say what you would fix: the lighting, the exposure, then the thresholds." job="Before writing any vision code, print the shape, the data type and one pixel of a real frame. It settles rows against columns and BGR against RGB in a minute. Check that the camera actually returned a frame before using it. This lesson's programs use made-up images, not a camera.">
+<TryIt online={[
+  { href: '#lab-img-grid', label: 'The lab above', what: 'raise the exposure until pixels clip, then try to repair the picture with the brightness slider.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/images', label: 'The Python programs', what: 'move the bright square in 01_grid.py and predict image[1, 4] before you run it.' },
+]} />
 
-Everything in camera vision starts from this grid. Filtering changes the numbers, detection groups them, and calibration works out which direction in the world each pixel looks.
-
-</Meet>
+<Meet interview="“Your camera code works at noon and fails in the evening. Why?” The numbers for the same object depend on the light and the exposure. In dim light they are smaller and noisier; in strong light they clip. Say what you would fix: the lighting, the exposure, then the thresholds." job="Before writing any vision code, print the shape, the data type and one pixel of a real frame. It settles rows against columns and BGR against RGB in a minute. Check that the camera actually returned a frame before using it. This lesson's programs use made-up images, not a camera." />

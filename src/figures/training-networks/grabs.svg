@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="line" x1="30.0" y1="220.0" x2="610.0" y2="220.0"/>
+<line class="line" x1="170.0" y1="20.0" x2="170.0" y2="90.0"/>
+<line class="line" x1="136.0" y1="90.0" x2="204.0" y2="90.0"/>
+<line class="line" x1="136.0" y1="90.0" x2="136.0" y2="150.0"/>
+<line class="line" x1="204.0" y1="90.0" x2="204.0" y2="150.0"/>
+<circle class="fill-accent" cx="170.0" cy="120.0" r="20"/>
+<text class="t-accent" x="170.0" y="248.0" text-anchor="middle">grab worked</text>
+<line class="line" x1="470.0" y1="20.0" x2="470.0" y2="90.0"/>
+<line class="line" x1="436.0" y1="90.0" x2="504.0" y2="90.0"/>
+<line class="line" x1="436.0" y1="90.0" x2="436.0" y2="150.0"/>
+<line class="line" x1="504.0" y1="90.0" x2="504.0" y2="150.0"/>
+<circle class="soft" cx="532.0" cy="200.0" r="20"/>
+<text class="dim" x="470.0" y="248.0" text-anchor="middle">grab missed</text>
+<text class="dim" x="320.0" y="40.0" text-anchor="middle">gripper</text>
+</svg>

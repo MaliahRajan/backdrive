@@ -1,16 +1,29 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { attend, type Look } from '../logic/net-attention';
 import { met, tasks } from '../goals/net-attend';
+import { scene } from '../scene';
 import { missions, onAct } from '../missions';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('na-list', 'Objects seen', [['one', 'One of each'], ['two', 'Two cups'], ['shuffled', 'One of each, shuffled']], 'one')}
     ${slider('na-angle', 'Direction of the query (degrees)', 0, 345, 15, 0)}${slider('na-length', 'Length of the query', 0, 8, 1, 1)}
-    <p><button type="button" class="btn small dark" id="na-run">Attend</button></p>
+    <p><button type="button" class="btn small dark" id="na-go">Attend</button></p>
     <div class="draw" id="na-view"></div><p class="status" role="status" id="na-status"></p>`);
   const state: Look = { list: 'one', angle: 0, length: 1, ran: false };
+  const show = scene(el, $('#na-view'));
+  // A gripper reaches along the table to the answer's distance. Before Attend it waits at the start.
+  const reach = (r: ReturnType<typeof attend>, ran: boolean) => (t: number) => {
+    const X = (cm: number) => 30 + cm * 1.7;
+    const x = ran ? X((r.answer * Math.min(t, 2)) / 2) : X(0);
+    const things = r.items.map((it) => `<circle class="box" cx="${X(it.value)}" cy="126" r="11"/><text class="dim" x="${X(it.value)}" y="160" text-anchor="middle">${it.name}</text>`).join('');
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="A gripper reaching over the objects on a table${ran ? `, heading for ${r.answer.toFixed(1)} cm` : ''}">
+      <line class="axis" x1="10" x2="310" y1="139" y2="139"/>${things}
+      <path class="accent" d="M${x} 30v50M${x - 16} 80h32M${x - 16} 80v24M${x + 16} 80v24"/>
+      <text class="dim" x="312" y="20" text-anchor="end">${ran ? `reaching for ${r.answer.toFixed(1)} cm` : 'waiting'}</text></svg>`;
+  };
   const paint = () => {
     const r = attend(state);
+    show(state.ran ? 2 : 0.001, reach(r, state.ran));
     const cx = 100, cy = 110;
     const arrow = (x: number, y: number, cls: string) => `<line class="${cls}" x1="${cx}" y1="${cy}" x2="${cx + x}" y2="${cy - y}"/><circle class="fill-ink" cx="${cx + x}" cy="${cy - y}" r="3"/>`;
     const a = (state.angle * Math.PI) / 180;
@@ -30,7 +43,7 @@ export default function mount(el: HTMLElement) {
     $(`#na-${k}-out`).textContent = v;
     set({ [k]: Number(v) });
   });
-  $('#na-run').addEventListener('click', () => { state.ran = true; paint(); });
+  $('#na-go').addEventListener('click', () => { state.ran = true; paint(); });
   paint();
   const pass = missions(el, 'net-attend', tasks);
   onAct(el, () => met(state).forEach(pass));

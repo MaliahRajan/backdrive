@@ -7,7 +7,7 @@ export default {
   ],
   check: [
     { q: "What does backpropagation compute?", right: "The slope of the loss for every weight and bias term", wrong: ["The best learning rate", "The number of layers the network needs", "Labels for the examples"], why: "It passes backwards through the stages, multiplying rates; a separate update then uses the slopes." },
-    { q: "Why does the PyTorch loop call zero_grad on each step?", right: "New slopes are added to the ones already stored", wrong: ["It resets the weights to zero", "It sets the loss to zero", "It turns the backward pass off"], why: "Without clearing, each update would use the sum of all earlier slopes." },
+    { q: "What is one training step?", right: "Forward pass, loss, backward pass and update", wrong: ["Choosing the number of layers", "Testing once on the test set", "Labelling one example"], why: "The loop repeats those four things." },
     { q: "What is a validation set for?", right: "Choosing between settings without touching the test set", wrong: ["Adding more examples to each training step", "Measuring the speed of the processor", "Storing the weights after training"], why: "Choosing with the test set would make its score optimistic." },
   ],
 } satisfies LessonQuiz;

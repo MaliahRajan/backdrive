@@ -2,8 +2,8 @@ import type { LessonQuiz } from './index';
 export default {
   turns: [
     { q: "Between two pictures, near and far points have all moved left by the same amount. What did the camera most likely do?", right: "Turned to the right", wrong: ["Stepped to the right", "Drove forward", "Turned to the left"], why: "A step moves near points more than far ones; a turn to the right carries the whole picture left." },
-    { q: "findEssentialMat and recoverPose return a step t = (0, 0, 1). What does that say?", right: "The camera moved straight back, by an unknown distance", wrong: ["The camera moved 1 m straight back", "The camera turned 1 radian", "The nearest point is 1 m away"], why: "t is how the points shift into the second camera's frame, so with no turn the camera went the opposite way. Its length is 1 by convention, whatever the real length." },
-    { q: "A robot's heading estimate is off by 1 degree and it drives 10 m straight. Roughly how far to the side is its estimate?", right: "17 cm", wrong: ["1 cm", "1.7 cm", "1.7 m"], why: "10 x sin 1 degree = 0.17 m." },
+    { q: "One moving camera estimates its step between two pictures. What can it not tell?", right: "How long the step was", wrong: ["Which way it turned", "Which way it stepped", "Which spots moved"], why: "A bigger world and a longer step give the same pictures." },
+    { q: "Why is a heading error the worst kind in a chain of steps?", right: "The whole rest of the path swings round with it", wrong: ["It is removed by the next picture", "It changes the camera's focal length", "It only affects the first step"], why: "Each new step is added in the wrong direction, so the miss keeps growing." },
   ],
   check: [
     { q: "Why must a matched point lie on a particular line in the second picture?", right: "It lies on one ray from the first camera, and the second camera sees that ray as a line", wrong: ["Cameras can only move along straight lines", "Features are only found on edges", "The lens bends every ray into that line"], why: "The unknown depth only moves the point along the line." },

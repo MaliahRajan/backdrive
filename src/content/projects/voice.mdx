@@ -5,7 +5,17 @@ summary: "Run the voice SDK's tests on your computer, then, with a StackChan, ta
 time: "2 to 6 hours"
 needs: ["ESP-IDF 5.5.6 with ESP32-S3 tools, on macOS or Linux", "Optional: M5Stack StackChan (K151)", "For the StackChan part: your own OpenAI API key, which is billed for use"]
 done: "The host tests pass. With hardware, the head moves when you ask and refuses a request outside its limits."
+browser:
+  - { href: "/lessons/saturation-safety#lab-safety-watchdog", label: "The watchdog lab", what: "see why limits sit outside whatever gives the orders." }
+result: "The voice kit’s own tests passing on your computer and, if you own a StackChan, a desk robot that turns its head when asked."
 ---
+We found no StackChan at the four shops this course links to. It is made by M5Stack and listed as model K151.
+
+## Safety
+
+- Keep the key out of the repository, screenshots and messages. Anyone who has it can spend your money.
+- The voice service receives what the microphone hears. Tell people in the room.
+
 ## Without hardware
 
 ```bash
@@ -38,3 +48,9 @@ idf.py -C examples/stackchan build
 4. Ask it to look left. Then test the limit over USB with `tools/device_console.py`: `live head look 90 15` must be refused (yaw runs from -40 to 40 degrees, pitch from 10 to 60).
 
 Never publish the build folder, firmware or backups: they can contain your key.
+
+## If it does not work
+
+- **CMake cannot find the tools.** Run the `export.sh` line in the same terminal, and check that ESP-IDF is version 5.5.6.
+- **A test fails.** Read its name and message first. The repository may have changed since this was written.
+- **The robot connects but does not answer.** Check the Wi-Fi details and that your key is valid and has credit.

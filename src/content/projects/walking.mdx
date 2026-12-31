@@ -5,7 +5,15 @@ summary: "Run one training job, watch the result and read its reward terms."
 time: "an afternoon"
 needs: ["uv, as the Playground README describes", "Walking needs an NVIDIA GPU with CUDA (or a paid cloud job); a small arm task can start on a CPU", "A Weights & Biases account for Microduck's play command", "A Linux shell; on Windows use WSL, as the shell lesson explains"]
 done: "You have watched a trained policy play, and can say what each large reward term asks for."
+browser:
+  - { href: "/lessons/walking#lab-rl-reward", label: "The reward lab", what: "find a reward that makes a toy robot walk to its goal." }
+  - { href: "/lessons/ppo#lab-rl-clip", label: "The clipping lab", what: "see why training limits each change." }
+result: "A trained policy that you have watched, and a plain account of what its reward asked for."
 ---
+## Safety
+
+- This stays in simulation. Do not load a policy from this project onto a real robot without the steps in the sim-to-real lesson.
+
 ## Steps
 
 1. Follow the Playground README to train the small arm task.
@@ -22,3 +30,9 @@ uv run train Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096
 4. Change one weight that no training schedule overrides, for example `air_time`, train again, and compare the videos, not only the reward curve. (`action_rate_l2` is set by a schedule further down the task file, so edit the schedule to change it.)
 
 Training can take hours and cloud GPUs cost money. Check prices before you start one.
+
+## If it does not work
+
+- **Out of memory on the GPU.** Lower the number of environments.
+- **The reward rises but the video looks wrong.** That is reward hacking. Read the terms one by one.
+- **The command is not found.** Run it inside the repository with `uv run`, as written.

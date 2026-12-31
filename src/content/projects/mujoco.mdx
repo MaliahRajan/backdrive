@@ -5,7 +5,14 @@ summary: "Build a pendulum in MuJoCo and test how the timestep changes its energ
 time: "1 hour"
 needs: ["Python 3", "No hardware"]
 done: "You have a table of timestep, integrator and energy drift, and can explain the trend."
+browser:
+  - { href: "/lessons/mujoco#lab-mujoco", label: "The pendulum lab", what: "break the energy with a large timestep, then repair it." }
+result: "A small table of your own measurements showing how the timestep and integrator change a simulation."
 ---
+## Safety
+
+- No hardware moves in this project.
+
 ## Steps
 
 1. Install MuJoCo.
@@ -25,3 +32,9 @@ pip install mujoco
 
 4. Try timesteps 0.001, 0.01 and 0.05 with `Euler` and `RK4`. Expect the drift to grow with the timestep and to be much smaller with `RK4` on this model. The explicit Euler in the lesson's lab is a method MuJoCo does not use.
 5. Add a floor with `<geom type="plane" size="2 2 0.1"/>` inside `<worldbody>` and lower the pivot to `pos="0 0 0.15"`, so the pendulum hits it.
+
+## If it does not work
+
+- **`import mujoco` fails.** Check that `pip` and `python` belong to the same environment.
+- **The numbers become enormous or `nan`.** The timestep is too large for this model. That is a result: write it down.
+- **Energy is always zero.** The `energy="enable"` flag is missing from your `<option>`.

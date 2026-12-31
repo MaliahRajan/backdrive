@@ -134,9 +134,9 @@ Also empty the total when the motor is switched off, so an old push is not waiti
 <TryIt online={[
   { href: '#lab-i-windup', label: 'The lab above', what: 'find the anti-windup method that barely goes above level.' },
   { href: '/lessons/derivative', label: 'The derivative term', what: 'the next step: calm the swings.' },
-]} need={['uno', 'micromotor', 'drv8833', 'battery', 'jumpers']}>
+]} need={['uno', 'encodermotor', 'drv8833', 'battery', 'jumpers']}>
 
-You also need an angle sensor, such as a motor with an encoder, which these parts do not include. A PI controller with a clamp is only a few lines. `read_angle` and `set_torque` stand for your hardware. Set `i_torque` to zero first, then repeat every `dt` seconds:
+The encoder on the motor is your angle sensor. A PI controller with a clamp is only a few lines. `read_angle` and `set_torque` stand for your hardware. Set `i_torque` to zero first, then repeat every `dt` seconds:
 
 ```python
 error = target - read_angle()

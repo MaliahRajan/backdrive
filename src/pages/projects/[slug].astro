@@ -1,5 +1,7 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
+import PartsTable from '../../components/PartsTable.astro';
+import type { PartId } from '../../data/parts';
 import StudyLayout from '../../layouts/StudyLayout.astro';
 import { fullTitle } from '../../lib/lessons';
 
@@ -17,9 +19,15 @@ const { Content } = await render(project);
       <p class="label">Project · {project.data.time} · {repo && <a href={repo.url} rel="noopener" target="_blank">{repo.name}</a>}</p>
       <h1 class="h1">{project.data.title}</h1>
       <p class="sub">{project.data.summary}</p>
+      <h2>What you will have</h2>
+      <p>{project.data.result}</p>
       <div class="box" style="margin:28px 0"><h2 class="boxhead">You need</h2><ul>{project.data.needs.map((n) => <li>{n}</li>)}</ul></div>
+      {project.data.parts.length > 0 && <PartsTable need={project.data.parts as PartId[]} />}
+      <h2>Try it in the browser first</h2>
+      <ul>{project.data.browser.map((o) => <li><a href={o.href}>{o.label}</a>: {o.what}</li>)}</ul>
+      <p class="label">Nothing in this project has been built or run on real hardware for this course.</p>
       <Content />
-      <div class="term"><dfn>You're done when</dfn><p>{project.data.done}</p></div>
+      <div class="term"><dfn>How to tell it works</dfn><p>{project.data.done}</p></div>
       <nav class="lfoot" aria-label="Project navigation">
         <a class="navcard" href="/projects"><small>Back to</small><b>All projects</b></a>
         {lesson && <a class="navcard next" href={`/lessons/${lesson.id}`}><small>The lesson behind it</small><b>{fullTitle(lesson.data)}</b></a>}

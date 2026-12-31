@@ -19,5 +19,8 @@ export const parts = {
   jumpers: { name: 'Jumper wires', for: 'The connections.', links: [ada(758)] },
   meter: { name: 'Digital multimeter', for: 'Measures the voltage and current you have been calculating.', links: [ec('dt830d-digital-multimeter-price-india'), ada(2034)] },
   lidar: { name: '360° lidar, such as the Slamtec RPLIDAR A1', for: 'Measures distance all round. By far the most expensive part here.', links: [['ElectronicsComp (India)', 'https://www.electronicscomp.com/lidar-sensor'], ada(4010)] },
+  encodermotor: { name: 'N20 gear motor with a magnetic encoder, 6 V', for: 'A small motor that also reports how far it has turned: the angle sensor a control loop needs.', links: [ada(4638)] },
+  webcam: { name: 'USB webcam', for: 'The eye. A webcam you already own will do.', links: [ec('arducam-8mp-1080p-usb-camera-module-1-4-cmos-imx219-mini-uvc-usb20-webcam-with-microphone'), ada(5733)] },
+  pizero: { name: 'Raspberry Pi Zero 2 W', for: 'The small computer that a Robot HAT sits on.', links: [ec('raspberry-pi-zero-2-w-india'), ada(5291)] },
 } satisfies Record<string, Part>;
 export type PartId = keyof typeof parts;

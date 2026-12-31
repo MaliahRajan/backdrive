@@ -153,9 +153,9 @@ A little filtering helps a lot. A lot of it brings the swinging back.
 <TryIt online={[
   { href: '#lab-d-term', label: 'The lab above', what: 'make the filter so slow that the arm swings badly again.' },
   { href: '/lessons/pid-tuning', label: 'Tuning a PID', what: 'the next step: choose all three gains together.' },
-]} need={['uno', 'micromotor', 'drv8833', 'battery', 'jumpers']}>
+]} need={['uno', 'encodermotor', 'drv8833', 'battery', 'jumpers']}>
 
-You also need an angle sensor, such as a motor with an encoder, which these parts do not include. The two new ideas take three lines. Set `last_angle` to the first real reading, or the first difference is a kick of its own:
+The encoder on the motor is your angle sensor. The two new ideas take three lines. Set `last_angle` to the first real reading, or the first difference is a kick of its own:
 
 ```python
 speed += alpha * ((angle - last_angle) / period - speed)

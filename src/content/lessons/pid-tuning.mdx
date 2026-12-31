@@ -144,9 +144,9 @@ In the simulation, the same gains fail with a program that runs every 30 millise
 <TryIt online={[
   { href: '#lab-pid-tuning-bench', label: 'The tuning bench above', what: 'find one set of gains that works with both 0.5 kg and 1.5 kg.' },
   { href: '/lab/drone', label: 'The drone experiment', what: 'tune a flying machine and watch what each term does.' },
-]} need={['uno', 'micromotor', 'drv8833', 'battery', 'jumpers']}>
+]} need={['uno', 'encodermotor', 'drv8833', 'battery', 'jumpers']}>
 
-You also need an angle sensor, such as a motor with an encoder, which these parts do not include. Follow the safety list in part 4, with the motor clamped and nothing on the shaft but a light pointer at first. Write every change in a log: date, gains, loop period, load and the four scores. Nothing here has been tried on hardware.
+The encoder on the motor is your angle sensor. Follow the safety list in part 4, with the motor clamped and nothing on the shaft but a light pointer at first. Write every change in a log: date, gains, loop period, load and the four scores. Nothing here has been tried on hardware.
 
 </TryIt>
 

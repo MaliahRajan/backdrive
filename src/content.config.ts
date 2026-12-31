@@ -38,6 +38,12 @@ const projects = defineCollection({
     summary: z.string(),
     time: z.string(),
     needs: z.array(z.string()),
+    /** What the reader has at the end, in one sentence. */
+    result: z.string(),
+    /** Ways to try the idea with nothing to buy. */
+    browser: z.array(z.object({ href: z.string(), label: z.string(), what: z.string() })).min(1),
+    /** Ids from src/data/parts.ts, for the shop table. */
+    parts: z.array(z.string()).default([]),
     done: z.string(),
   }),
 });

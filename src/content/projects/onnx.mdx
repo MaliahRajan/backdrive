@@ -5,7 +5,14 @@ summary: "Export a small network to ONNX, quantise it and measure the slow cases
 time: "1 to 2 hours"
 needs: ["Python 3", "No hardware"]
 done: "You report median and worst latency for both models on your own computer (the robot's board will differ), and how far their outputs differ."
+browser:
+  - { href: "/lessons/onnx#lab-s2r-deploy", label: "The deployment lab", what: "see what a swapped input or a late answer does." }
+result: "Two model files and a table of how long each takes, including the slow cases."
 ---
+## Safety
+
+- No hardware moves in this project. Do not connect these models to motors.
+
 ## Steps
 
 1. Install the tools.
@@ -38,7 +45,7 @@ after = session.run(None, {'obs': x})[0]
 print(np.abs(before - after).max())
 ```
 
-4. Quantise it with `quantize_dynamic`, as in the lesson.
+4. Quantise it with `quantize_dynamic`: the lines are in the lesson’s folded section on exporting to ONNX.
 5. Time 10,000 runs of each model and print the median, the 99th percentile (the time that 99 runs in 100 stay under) and the maximum. For the second model, make a second session from the quantised file.
 
 ```python
@@ -55,3 +62,9 @@ print(np.median(times), np.percentile(times, 99), max(times))
 6. Feed both models the same random inputs and record the largest difference between their outputs.
 
 The code on this page was not run for this course. Add each block below the one before in one file, and run it in a new, empty folder, because it writes files.
+
+## If it does not work
+
+- **The export fails.** Check the versions of `torch`, `onnx` and `onnxscript` against the current PyTorch documentation. This code was not run here.
+- **The outputs differ a lot.** Check that both get the same input, as 32-bit floats.
+- **The times vary wildly.** Close other programs, throw away the first few runs and repeat.

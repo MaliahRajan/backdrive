@@ -126,9 +126,9 @@ The plan has one more gift: you can check it before moving. Halve the move time 
 <TryIt online={[
   { href: '#lab-ff-track', label: 'The lab above', what: 'set the believed mass to zero and compare it with feedback only.' },
   { href: '/lab/arm', label: 'The arm experiment', what: 'move a whole arm and see what each joint has to carry.' },
-]} need={['uno', 'micromotor', 'drv8833', 'battery', 'jumpers']}>
+]} need={['uno', 'encodermotor', 'drv8833', 'battery', 'jumpers']}>
 
-You also need an angle sensor, which these parts do not include. A cheap driver sets voltage, not newton metres, so first hang a known weight level and find the power setting that holds it.
+The encoder on the motor is your angle sensor. A cheap driver sets voltage, not newton metres, so first hang a known weight level and find the power setting that holds it.
 
 Bring up gravity feedforward alone, at half strength, on a supported arm, with a low power limit, a hand on the stop button and nothing within reach. A sign mistake drives the weight the wrong way. Never touch a powered arm to feel whether it is right. Nothing here has been tried on hardware.
 

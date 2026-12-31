@@ -151,9 +151,9 @@ The higher the gain, the faster the loop must run. Try both limits here.
 <TryIt online={[
   { href: '#lab-p-limits', label: 'The lab above', what: 'find the longest loop period at which Kp = 5 still comes to rest.' },
   { href: '/lab/drone', label: 'The drone experiment', what: 'see what each control term does to a flying machine.' },
-]} need={['uno', 'micromotor', 'drv8833', 'battery', 'jumpers']}>
+]} need={['uno', 'encodermotor', 'drv8833', 'battery', 'jumpers']}>
 
-To close the loop you also need an angle sensor, such as a motor with an encoder, which these parts do not include.
+The encoder on the motor is the angle sensor that closes the loop.
 
 The heart of the controller is three lines. `read_angle` and `set_torque` stand for whatever your hardware gives you:
 

@@ -5,7 +5,14 @@ summary: "Trace power, sensor and servo paths through the Robot HAT schematics."
 time: "2 hours"
 needs: ["KiCad 9 or newer", "git"]
 done: "You can draw, from memory, how power and each data link reach their parts."
+browser:
+  - { href: "/lessons/robot-hat#lab-board-3d", label: "The board in 3D", what: "take it apart and find each part." }
+  - { href: "/lessons/robot-hat#lab-robot-hat", label: "The wiring lab", what: "wire it and switch on, with nothing to burn." }
+parts: ["pizero"]
+result: "A one-page description, in your own words, of how power and data move around a real robot board."
 ---
+The Robot HAT itself is not sold by the four shops this course links to. You only need its files for the reading part.
+
 ## Steps
 
 1. Get the files and open the project in KiCad.
@@ -22,3 +29,9 @@ git clone https://github.com/pollen-robotics/elec_RPI_Robot_HAT
 **Before you connect power:** the board has no protection against a reversed supply. Check that your lead has ground on pin 1 and plus on pin 2, and fit the HAT with all power off.
 
 If you have the board and a Pi Zero 2 W: unplug the servos and check the supply voltage (the servo connectors carry it unregulated, and XL330 servos take 3.7 to 6 V). Power the board and check that the Pi starts, then add the sensor, one servo and audio, one at a time, with the power off while you connect. The README covers only the audio setup.
+
+## If it does not work
+
+- **KiCad will not open the project.** Check that your KiCad is version 9 or newer.
+- **You cannot find a net.** Use the search in the schematic editor, and follow the sheet labels.
+- **The Pi does not start.** Turn the power off at once. Check the lead’s polarity and the supply voltage.

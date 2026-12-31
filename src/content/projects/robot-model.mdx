@@ -5,7 +5,14 @@ summary: "Load Microduck, list its joints, then change one and see the effect."
 time: "1 to 2 hours"
 needs: ["Python 3", "git", "MuJoCo (pip install mujoco)", "No hardware"]
 done: "You can name each joint of one leg with its range, and show what a tighter knee limit does."
+browser:
+  - { href: "/lessons/robot-model#lab-mdl-urdf", label: "The model file lab", what: "change a robot file until it matches the arm." }
+result: "A list of one robot leg’s joints and their limits, and proof of what changing one does."
 ---
+## Safety
+
+- No hardware moves in this project. Work on a copy of the folder, so the original stays as it was.
+
 ## Steps
 
 1. Get the repository and go to the model folder.
@@ -15,7 +22,7 @@ git clone https://github.com/pollen-robotics/microduck_rl
 cd microduck_rl/src/mjlab_microduck/robot/microduck
 ```
 
-2. Run the joint-listing script from the lesson on `robot_walk.xml`.
+2. In the lesson, open “A script that lists the joints of an MJCF model”, save the script and run it on `robot_walk.xml`.
 3. Open the viewer to see it. On macOS use `mjpython -m mujoco.viewer`.
 
 ```bash
@@ -23,3 +30,9 @@ python -m mujoco.viewer --mjcf=scene_walk.xml
 ```
 
 4. Copy the folder. In the copy of `robot_walk.xml`, change the range of `left_knee` to `-0.5 0.5` (radians). Open the copy's `scene_walk.xml`, set the `left_knee` control slider to 1.0, and compare where the knee stops in each version.
+
+## If it does not work
+
+- **`import mujoco` fails.** Check that `pip` and `python` belong to the same environment.
+- **The viewer shows no window.** It needs a desktop. Over a remote connection it may not open.
+- **The file is not there.** The repository may have moved it. Search it for `robot_walk.xml`.

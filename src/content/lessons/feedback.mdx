@@ -139,9 +139,9 @@ So check the sign by hand before a new joint drives itself. The box below says h
 <TryIt online={[
   { href: '#lab-feedback-loop', label: 'The lab above', what: 'make the sensor lie, then work out where the arm will rest before you look.' },
   { href: '/lessons/proportional', label: 'Proportional control', what: 'the next step: choose how hard to push for each degree of error.' },
-]} need={['uno', 'micromotor', 'drv8833', 'battery', 'jumpers']}>
+]} need={['uno', 'encodermotor', 'drv8833', 'battery', 'jumpers']}>
 
-A feedback joint also needs an angle sensor: a motor with an encoder, or a potentiometer (a knob whose reading follows its angle). The parts above do not include one. A hobby servo has the whole loop inside it already.
+A feedback joint also needs an angle sensor. The motor above has one built in, an encoder. A potentiometer (a knob whose reading follows its angle) is another kind. A hobby servo has the whole loop inside it already.
 
 **Check the sign before closing the loop**, on any new joint:
 

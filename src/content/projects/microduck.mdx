@@ -5,7 +5,15 @@ summary: "Run the real robot software against a simulated body."
 time: "2 to 4 hours"
 needs: ["A computer meeting the simulation guide requirements", "git"]
 done: "The simulated duck walks on command and you can say which service did what."
+browser:
+  - { href: "/lab/duck", label: "The duck simulator here", what: "drive a simulated duck with nothing to install." }
+  - { href: "/lessons/microduck#lab-microduck", label: "The control tick lab", what: "follow what happens 50 times a second." }
+result: "The real robot programs running on your computer against a simulated body."
 ---
+## Safety
+
+- This drives a simulation only. If you later run a real duck, support it, keep fingers clear of its legs and read the microduck lesson first.
+
 ## Steps
 
 1. Clone the repository and read `docs/robot/simulation.md` fully.
@@ -19,3 +27,8 @@ cd microduck
 3. Start the simulation as the guide shows with `scripts/duck-sim`.
 4. Walk it forward with `scripts/duck-sim drive 0.15 0` (speed in m/s, turn rate in rad/s), and watch `scripts/duck-sim log` in a second terminal.
 5. Draw the services involved from your command to a moving joint.
+
+## If it does not work
+
+- **The simulation does not start.** Read the requirements at the top of the simulation guide again. On Windows, work inside WSL.
+- **The duck does not walk.** Read `scripts/duck-sim log`. It says which program is complaining.

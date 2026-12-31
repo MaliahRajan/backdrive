@@ -1,0 +1,13 @@
+---
+/** The parts to buy, with the shop pages that were opened for them. */
+import { parts, type PartId } from '../data/parts';
+interface Props { need: PartId[] }
+const { need } = Astro.props;
+---
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Part</th><th>What it is for</th><th>Where to buy</th></tr></thead>
+    <tbody>{need.map((id) => parts[id]).map((p) => <tr><td>{p.name}</td><td>{p.for}</td><td>{p.links.map(([shop, url], i) => <Fragment>{i > 0 && <br />}<a href={url} target="_blank" rel="noopener">{shop}</a></Fragment>)}</td></tr>)}</tbody>
+  </table>
+</div>
+<p class="label">Shop pages were opened on 31 December 2026. We earn nothing from them. Check the voltage and pins of what you actually receive: nothing here has been tested on hardware.</p>

@@ -5,7 +5,16 @@ summary: "Use a webcam to print a steering value toward something brightly colou
 time: "1 to 2 hours"
 needs: ["A webcam", "Python 3", "A bright orange object"]
 done: "The value is negative when the object is on the left of the camera's picture and positive when it is on the right (facing the webcam, it falls as you move the object to your own right). After step 4, nothing is printed when the object is gone."
+browser:
+  - { href: "/lessons/opencv#lab-opencv", label: "The threshold lab", what: "find blur and threshold settings that pick out only the ball." }
+  - { href: "/lessons/opencv#lab-img-colour", label: "The lamp lab", what: "watch colour limits fail under another lamp." }
+parts: ["webcam"]
+result: "A program that says whether a coloured object is to the left or the right of the camera."
 ---
+## Safety
+
+- Nothing moves in this project. Do not point a camera at people without asking them.
+
 ## Steps
 
 1. Install OpenCV.
@@ -14,7 +23,7 @@ done: "The value is negative when the object is on the left of the camera's pict
 pip install opencv-python numpy
 ```
 
-2. Copy the program near the end of the lesson, save it as `tracker.py` and run `python tracker.py`. Click the mask window and press q to stop.
+2. In the lesson, open “Steering in code, and the whole chain on a live camera”, copy the program, save it as `tracker.py` and run `python tracker.py`. Click the mask window and press q to stop.
 3. Tune the HSV bounds until only your object is white in the mask.
 4. Ignore tiny blobs. Under the line that starts `contours, _ =`, add this line, then raise or lower 200 to suit your object:
 
@@ -22,3 +31,10 @@ pip install opencv-python numpy
     contours = [c for c in contours if cv.contourArea(c) > 200]
 ```
 5. Test by daylight and by lamp light, and note what changed.
+
+## If it does not work
+
+- **The program ends at once.** No picture arrived. Try `cv.VideoCapture(1)`, and close other programs that use the camera.
+- **The mask is all black.** Print the HSV values of a few pixels on your object and set the limits around them.
+- **Other things show up white.** Raise the saturation and value limits, or take the object out of the clutter.
+- **It works by day and not at night.** Light changes the numbers. Set the limits for the lamp you will use.

@@ -5,7 +5,18 @@ summary: "Write a script that moves one servo back and forth and reports where i
 time: "1 to 2 hours"
 needs: ["One XL330, or another X-series servo whose control table has the same addresses", "A USB adapter and a supply within the servo rating", "Python 3"]
 done: "The servo moves between 90° and 270° and your script prints positions close to each goal."
+browser:
+  - { href: "/lessons/dynamixel#lab-dynamixel", label: "The packet builder", what: "put together the message that moves a servo, and read its bytes." }
+result: "One servo on your desk that swings between two angles and reports where it is."
 ---
+We found no XL330 or its USB adapter at the four shops this course links to. The servo and its values are described in the [maker’s manual](https://docs.robotis.com/) pages.
+
+## Safety
+
+- Use the voltage on your servo’s manual page. More can destroy it.
+- Keep fingers clear of the horn, and hold or clamp the servo body so it cannot flip.
+- Keep the supply switch within reach.
+
 ## Steps
 
 1. Install the SDK.
@@ -60,3 +71,9 @@ finally:
 ```
 
 No hardware? Build the same packets in the lesson's lab and compare the bytes.
+
+## If it does not work
+
+- **The port will not open.** Check the port name. On Linux your user may need permission for serial ports.
+- **No reply from the servo.** Check that its supply is on, the ID is 1 and the baud rate is 57600. A servo used before may have other settings.
+- **The script stops at `assert`.** The servo is in another mode. Set position control mode and a velocity-based profile with the maker’s tool, with torque off.

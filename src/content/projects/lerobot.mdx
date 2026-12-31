@@ -5,8 +5,15 @@ summary: "Collect demonstrations for a simple pick and place, train a policy and
 time: "a weekend"
 needs: ["An SO-101 leader and follower pair with their power supplies", "A camera", "A GPU or a paid training job"]
 done: "You have a success count over 20 trials, with the start positions written down."
+browser:
+  - { href: "/lessons/lerobot#lab-lerobot", label: "The behaviour cloning lab", what: "see why a copy drifts, using its lab." }
+  - { href: "/lessons/teleoperation#lab-dem-teleop", label: "The copying lab", what: "demonstrate a movement and see it recorded." }
+parts: ["webcam"]
+result: "A robot arm that picks up one object by itself, and an honest count of how often it succeeds."
 ---
-The commands are in the Behaviour cloning lesson. They have not been run for this course.
+We found no SO-101 kit at the four shops this course links to. The [LeRobot guide](https://huggingface.co/docs/lerobot/so101) lists where the parts come from.
+
+The commands are in the folded section “The real-arm commands and their safety notes” of the Behaviour cloning lesson. They have not been run for this course.
 
 ## Before you power anything
 
@@ -27,3 +34,10 @@ The commands are in the Behaviour cloning lesson. They have not been run for thi
 5. Train ACT, then run it and count successes over 20 trials, including positions you did not record.
 
 No arm? Do this smaller version instead: open a public dataset in the LeRobot dataset visualiser on the Hugging Face Hub and write down how five of its episodes differ.
+
+## If it does not work
+
+- **A command cannot find an arm.** Run `lerobot-find-port` again: port names can change when you replug.
+- **The follower moves strangely.** Calibrate both arms again.
+- **The policy fails from every position.** Watch your episodes. Check the camera has not moved since recording, and that you did the task the same way each time.
+- **It only works where you recorded.** That is expected. Record more start positions.

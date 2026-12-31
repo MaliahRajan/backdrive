@@ -94,3 +94,20 @@ speed_plot("speed", [(raw, "second"), (true, "line dash"), (est, "accent")], "fi
 for k, (a, words) in enumerate([(0.5, "expects 0.5: smooth, slow to notice"), (8.0, "expects 8: quicker, rougher"), (32.0, "expects 32: quickest, very rough")], 1):
     est, true, raw = cruise(a)
     speed_plot(f"brake-{k}", [(true, "line dash"), (est, "accent")], words)
+
+
+def side_robot(f, x, floor, cls="soft"):
+    f.rect(x - 34, floor - 50, 68, 34, cls)
+    f.circle(x - 18, floor - 11, 11)
+    f.circle(x + 18, floor - 11, 11)
+
+f = Fig(640, 220)
+f.line(20, 170, 620, 170, "axis")
+for x, cls in [(110, "box"), (210, "box"), (320, "soft")]:
+    side_robot(f, x, 170, cls)
+    f.circle(x, 188, 4, "fill-ink")
+f.arrow(362, 145, 470, 145, "accent")
+f.text(420, 134, "speed?", "t-accent")
+f.text(215, 100, "positions, half a second apart", "dim")
+f.text(320, 212, "the sensor reports where the robot is, never how fast", "dim")
+f.save("kalman/robot")

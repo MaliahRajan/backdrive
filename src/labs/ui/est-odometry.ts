@@ -1,6 +1,7 @@
 import { html, onSeg, seg, slider } from '../dom';
 import { drive, encode, met, tasks, type Run } from '../goals/est-odometry';
 import { missions } from '../missions';
+import { topBot } from '../est-pictures';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${slider('odo-w', 'Distance between the wheels that the program uses (cm)', 15.5, 17, 0.05, 16)}
@@ -32,8 +33,8 @@ export default function mount(el: HTMLElement) {
     const end = path.at(-1)!;
     $('#odo-view').innerHTML = `<svg viewBox="0 0 560 320" role="img" aria-label="The robot drove the square and finished ${miss.toFixed(1)} centimetres from the start">
       <path class="line dash" d="M${X(0)} ${Y(0)}L${X(1)} ${Y(0)}L${X(1)} ${Y(way)}L${X(0)} ${Y(way)}Z"/>
-      <path class="accent" d="${line}"/><circle class="fill-ink" cx="${X(0)}" cy="${Y(0)}" r="5"/><circle class="box" cx="${X(end.x)}" cy="${Y(end.y)}" r="7"/>
-      <text class="dim" x="400" y="140">Dashed: odometry</text><text class="dim" x="400" y="160">Blue: the truth</text><text class="dim" x="400" y="180">Side of square: 1 m</text></svg>`;
+      <path class="accent" d="${line}"/><circle class="fill-ink" cx="${X(0)}" cy="${Y(0)}" r="5"/>${topBot(X(0), Y(0), 0, 'line dash')}${topBot(X(end.x), Y(end.y), end.heading)}
+      <text class="dim" x="400" y="140">Dashed: odometry</text><text class="dim" x="400" y="200">Robots: where each</text><text class="dim" x="400" y="218">says it finished</text><text class="dim" x="400" y="160">Blue: the truth</text><text class="dim" x="400" y="180">Side of square: 1 m</text></svg>`;
     const out = $('#odo-status');
     out.textContent = `Odometry says the robot is back at the start. It is really ${miss.toFixed(1)} cm away.`;
     out.className = `status ${miss < 2 ? 'good' : 'bad'}`;

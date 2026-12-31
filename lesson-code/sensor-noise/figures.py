@@ -116,3 +116,22 @@ for cm in [47, 48, 49, 50, 51, 52, 53]:
     f.text(200 + (cm - 47) * 72, 184, f"{cm}", "dim")
 f.text(416, 204, "cm; the dashed line is the truth", "dim")
 f.save("sensor-noise/bias")
+
+
+def side_robot(f, x, floor, cls="soft"):
+    f.rect(x - 34, floor - 50, 68, 34, cls)
+    f.circle(x - 18, floor - 11, 11)
+    f.circle(x + 18, floor - 11, 11)
+
+f = Fig(640, 230)
+f.line(20, 190, 620, 190, "axis")
+side_robot(f, 90, 190)
+f.line(520, 40, 520, 190, "line")
+f.text(520, 30, "wall, 50 cm from the sensor", "dim")
+for i, r in enumerate(data[:3]):
+    y = 70 + 30 * i
+    x = 124 + (r - 46) * 99
+    f.arrow(124, y, x, y, "second")
+    f.text(300, y - 7, f"reading {i + 1}: {r} cm", "t-second")
+f.text(320, 215, "same robot, same wall, three answers (ends stretched to show the gap)", "dim")
+f.save("sensor-noise/robot")

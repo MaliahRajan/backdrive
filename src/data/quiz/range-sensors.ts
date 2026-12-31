@@ -2,8 +2,8 @@ import type { LessonQuiz } from './index';
 export default {
   turns: [
     { q: "Sound travels at 340 m/s. An echo returns after 10 ms. How far away is the target?", right: "1.7 m", wrong: ["3.4 m", "34 m", "17 cm"], why: "340 × 0.01 = 3.4 m there and back, so the target is half of that." },
-    { q: "A reading in a ROS range message is plus infinity. What does it mean?", right: "Nothing was detected within the sensor's range", wrong: ["Something is too close to measure", "The sensor is faulty", "A wall is exactly at maximum range"], why: "REP 117 uses plus infinity for nothing in range, minus infinity for too close and nan for a faulty reading." },
-    { q: "A scan beam at 90 degrees returns 0.5 m. Where is the point?", right: "0.5 m to the left", wrong: ["0.5 m straight ahead", "0.5 m to the right", "0.5 m behind"], why: "Angles run anticlockwise from straight ahead. cos 90 is 0 and sin 90 is 1." },
+    { q: "A reading in ROS is plus infinity. What does it mean?", right: "Nothing was detected within the sensor's range", wrong: ["Something is too close to measure", "The sensor is faulty", "A wall is exactly at maximum range"], why: "Plus infinity means nothing in range, minus infinity too close and nan a faulty reading." },
+    { q: "Why does your program not time a lidar's light itself?", right: "The time is a few billionths of a second, handled inside the sensor", wrong: ["Light does not come back to the sensor", "The time is the same for every distance", "A lidar measures with sound instead"], why: "Light covers a metre and back in about 7 billionths of a second." },
   ],
   check: [
     { q: "A program assumes warm air but the air is cold. What happens to ultrasonic readings?", right: "They come out longer than the true distance", wrong: ["They come out shorter than the true distance", "They are unaffected", "They become infinite"], why: "Sound is slower in cold air, so the echo takes longer, and converting that long time with a high speed gives too large a distance." },

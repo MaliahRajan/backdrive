@@ -2,21 +2,21 @@
 full: true
 title: "Probability"
 em: "and Bayes"
-summary: "Keep a number for every possibility, and let each new reading raise the ones that explain it best."
-minutes: 40
-parts:
-  - { title: "Chances as numbers", goal: "Write what a robot believes as probabilities that add to 1." }
-  - { title: "Turning a reading round", goal: "Use Bayes' rule to go from what a sensor says to what is likely true." }
-  - { title: "Beliefs that move", goal: "Run a belief through moves and readings, and keep it from becoming certain too soon." }
-remember:
-  - "A probability is a number from 0 to 1, and the probabilities of all the possibilities add to 1."
-  - "Posterior is proportional to likelihood times prior: multiply, then divide by the total."
+summary: "A robot that is not sure keeps a chance for every possibility, and lets each new reading raise the ones that explain it."
+minutes: 11
+parts: 
+  - { title: "Chances as numbers", goal: "Write what a robot believes as numbers that add to 1." }
+  - { title: "What a reading tells you", goal: "Update a belief with Bayes' rule." }
+  - { title: "Beliefs that move", goal: "Run a belief through moves and readings without becoming too sure." }
+remember: 
+  - "A probability is a number from 0 to 1, and those of all the possibilities add to 1."
+  - "To update: multiply what you believed by how well each case explains the reading, then divide by the total."
   - "Moving spreads a belief out. Looking sharpens it."
-  - "A possibility given probability 0 stays at 0 however much evidence arrives, unless motion can carry probability back into it."
-recap:
-  - { head: "Words", points: ["Prior: before the reading", "Likelihood: how well each case explains it", "Posterior: after the reading"] }
-  - { head: "The loop", points: ["Move: shift and blur", "Look: multiply by likelihoods", "Rescale to add to 1"] }
-  - { head: "Care", points: ["Never claim a sensor is perfect", "Repeated readings may share a fault", "A total of 0 means the model is wrong"] }
+  - "Never give anything a chance of exactly zero just because one sensor says so."
+recap: 
+  - { head: "Words", points: ["Prior: before the reading", "Likelihood: how well a case explains it", "Posterior: after"] }
+  - { head: "The loop", points: ["Move: shift and blur", "Look: multiply", "Divide by the total"] }
+  - { head: "Care", points: ["No sensor is perfect", "Repeated readings may share a fault"] }
 glossary:
   - { term: "Probability", def: "A number from 0 to 1 that says how likely something is, with 0 for never and 1 for always." }
   - { term: "Belief", def: "The probability a robot currently gives to each possible answer." }
@@ -32,58 +32,40 @@ links:
   - { title: "OpenStax Statistics: probability terminology", url: "https://openstax.org/books/statistics/pages/3-1-terminology", note: "Probability, events and conditional probability." }
   - { title: "OpenStax Principles of Data Science: probability theory", url: "https://openstax.org/books/principles-data-science/pages/3-4-probability-theory", note: "Conditional probability and Bayes' theorem with worked cases." }
   - { title: "Kalman and Bayesian Filters in Python: the discrete Bayes filter", url: "https://raw.githubusercontent.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python/master/02-Discrete-Bayes.ipynb", note: "A free book chapter by Roger Labbe on the same idea, as the raw notebook file." }
+style: 2
 ---
 
-A robot drives round a looped corridor. It knows the map: ten places, with doors at places 1, 2 and 5 and plain wall at the rest. It does not know where it is. It has one poor sensor, which says "door" or "no door" and is sometimes wrong.
+You cannot find your keys. You think the coat pocket is likely, the kitchen less so. The pocket is empty, so you shift your bets elsewhere. You have just done what this page is about.
 
-<Figure n={1} src="bayes/corridor" alt="Ten places in a row, numbered 1 to 10. Places 1, 2 and 5 are doors and the rest are wall." caption="The map. After place 10 the corridor comes back to place 1." />
-
-One reading cannot settle it, because three places have doors and the sensor can lie. Yet after some driving and looking, you could work it out. How should a program do that? Try it yourself first. Press the buttons, and watch the ten bars: they are how strongly the program believes the robot is at each place. The word "robot" under the drawing shows you the true place, which the program is not told.
+A robot drives round a looped corridor of ten places, with doors at places 1, 2 and 5. It does not know where it is. Its one sensor says "door" or "no door", and is sometimes wrong. The bars show what it believes. Find the robot.
 
 <Lab id="flt-bayes" title="Try it first: where is the robot?" note="A simulated corridor, calculated in your browser. The robot always moves exactly one place; the program allows for it moving none or two." />
 
-Each look raised some bars and lowered others. Each move slid them along and flattened them a little. This lesson builds that machine from nothing.
+The robot drawn under the bars is the truth, which the program is not told.
+
+<Figure n={1} src="bayes/robot" alt="A robot in a corridor, with doors at places 1, 2 and 5 and plain wall at places 3 and 4." caption="The first five places of the corridor." />
+
+<Figure n={2} src="bayes/corridor" alt="Ten places in a row, numbered 1 to 10. Places 1, 2 and 5 are doors and the rest are wall." caption="The map. After place 10 comes place 1 again." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A **probability** is a number that says how likely something is. It runs from 0, never, to 1, certain. A fair coin lands heads with probability 0.5. A fair six-sided die shows a 3 with probability 1/6, about 0.17. You can also read 0.2 as "about 20 times in every 100 tries, in the long run".
+A **probability** is a number that says how likely something is. A fair coin lands heads with probability 0.5.
 
 <Term name="Probability">A number from 0 to 1 that says how likely something is, with 0 for never and 1 for always.</Term>
 
-It is written P(something): P(heads) = 0.5. If a list of possibilities covers everything and no two can happen together, their probabilities add to 1. The robot is at exactly one of ten places, so the ten numbers must total 1. It follows that P(not at place 3) = 1 − P(at place 3).
-
-The whole list of ten numbers is what the robot **believes**.
+The robot is in exactly one of the ten places, so the ten probabilities add to 1. The whole list is what the robot **believes**.
 
 <Term name="Belief">The probability a robot currently gives to each possible answer.</Term>
 
-With no information at all, the fair choice is to give each place the same share, 0.1. This is called a uniform belief. It does not say the robot is in ten places. It says the program has no reason yet to prefer one.
+Knowing nothing, give every place the same: 0.1. Now suppose you learn that the robot is not at a door.
 
-<Predict q="The robot learns for certain that it is not at places 1, 2 or 5, and it has nothing else to go on. What probability should place 3 get?">
-
-**1/7**, about 0.14. Seven places remain, equally likely, and they must add to 1. The probability that was on the ruled-out places is shared among the rest.
-
-</Predict>
-
-Two more ideas are needed. The first is a probability **given** something, written with an upright bar. P(says door | at a door) is read "the probability that the sensor says door, given that the robot is at a door". Our sensor's makers would have to measure it. We will suppose:
-
-| Where the robot is | P(says "door") | P(says "no door") |
-| --- | --- | --- |
-| at a door | 0.9 | 0.1 |
-| at a wall | 0.2 | 0.8 |
-
-Each row adds to 1, because the sensor says one thing or the other.
-
-The second idea: to get the probability that two things both happen, multiply the probability of the first by the probability of the second given the first. If the robot is at a door with probability 0.3, and at a door it says "door" with probability 0.9, then P(at a door **and** says door) = 0.3 × 0.9 = 0.27.
-
-<Example k="1.1" title="A wall that looks like a door" problem="The robot is put at a random place, each equally likely. What is the probability that it is at a wall and the sensor says door?" steps={[{ do: 'Probability of a wall', math: '7 places in 10 = 0.7' }, { do: 'Probability it says door at a wall', math: '0.2' }, { do: 'Multiply', math: '0.7 × 0.2 = 0.14', why: 'So 14 looks in every 100 are false alarms of this kind.' }]} answer="0.14." />
-
-<Walk n={2} src="bayes/share" caption="What happens when some possibilities are ruled out." steps={[
+<Walk n={3} src="bayes/share" caption="Ruling places out." steps={[
   { say: 'Ten places, nothing known: 0.1 each.', alt: 'Ten equal bars of 0.10.' },
-  { say: 'Suppose we learn that it is not at a door. Those three drop to 0, and what is left adds to only 0.7.', alt: 'Bars of 0 at places 1, 2 and 5 and 0.10 elsewhere.' },
+  { say: 'Not at a door. Three drop to 0, and the rest add to only 0.7.', alt: 'Bars of 0 at places 1, 2 and 5 and 0.10 elsewhere.' },
   { say: 'Divide every number by 0.7. Seven places now hold 1/7 each.', alt: 'Bars of 0 at the doors and 0.14 elsewhere.' },
 ]} />
 
-Dividing by the total so that the numbers add to 1 again is called **rescaling**, or normalising. You will use it after every reading.
+Dividing by the total, so that the numbers add to 1 again, is called **rescaling**.
 
 <Turn id="bayes:t1" />
 
@@ -91,25 +73,19 @@ Dividing by the total so that the numbers add to 1 again is called **rescaling**
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The sensor table tells you P(says door | at a door). The robot needs the opposite: P(at a door | says door). These are different numbers, and mixing them up is one of the commonest mistakes with probability.
+Real sensors are not certain. Suppose this one says "door" 9 times in 10 at a door, and 2 times in 10 at a plain wall.
 
-<Predict q="The sensor says “door” 90% of the time at a real door. It says “door” just now. Is the probability that the robot is at a door 0.9?">
+<Predict q="It says “door” just now, from a random place. Is the chance that the robot is at a door 0.9?">
 
-**No.** It is about 0.66. There are more than twice as many wall places as door places, so even a small share of false alarms from walls adds up to a lot of the "door" readings.
+**No, about 0.66.** There are far more wall places than door places, so false alarms from walls make up a good share of the "door" readings.
 
 </Predict>
 
-Count it out. Imagine 1000 looks from places chosen at random. About 300 are at a door and 700 at a wall. Of the 300, 270 say "door". Of the 700, 140 say "door". So 410 looks say "door", and 270 of those really are at a door.
+Count it out over 1000 looks from random places.
 
-<Figure n={3} src="bayes/counting" alt="A tree: 1000 looks split into 300 at a door and 700 at a wall; of the 300, 270 say door; of the 700, 140 say door." caption="Of the 410 readings that say “door”, only 270 come from doors." />
+<Figure n={4} src="bayes/counting" alt="A tree: 1000 looks split into 300 at a door and 700 at a wall; of the 300, 270 say door; of the 700, 140 say door." caption="410 looks say “door”, and only 270 of them come from doors: 270 / 410 = 0.66." />
 
-P(door | says door) = 270 / 410 = 0.66
-
-Written with probabilities in place of counts, this is **Bayes' rule**:
-
-P(A | reading) = P(reading | A) × P(A) / P(reading)
-
-Each piece has a name. P(A) is the **prior**, what you believed before. P(reading | A) is the **likelihood**, how well A explains what you saw. P(A | reading), the result, is the **posterior**.
+This turning round is **Bayes' rule**. Its three words are these.
 
 <Term name="Prior">The belief held before a new reading is taken into account.</Term>
 
@@ -117,30 +93,16 @@ Each piece has a name. P(A) is the **prior**, what you believed before. P(readin
 
 <Term name="Posterior">The belief after a new reading has been taken into account.</Term>
 
-The bottom of the fraction, P(reading), is the probability of that reading from all causes together: 0.27 + 0.14 = 0.41. You never have to find it separately. Work out likelihood × prior for every possibility, then divide each by their total. In short:
+In words: for every case, multiply its prior by its likelihood. Then divide each result by their total. Do that for all ten places.
 
-posterior ∝ likelihood × prior
-
-The sign ∝ means "is proportional to": the same up to one shared scale.
-
-Now do the same for the corridor, one number per place.
-
-<Walk n={4} src="bayes/update" caption="The arithmetic of one look that says “door”. Each panel is a row of ten numbers." steps={[
-  { say: 'Start with every place equally likely: 0.1 each.', alt: 'Ten equal bars of 0.10.' },
-  { say: 'For each place, ask how likely the reading “door” would be if the robot were there.', alt: 'Tall bars of 0.90 at places 1, 2 and 5 and short bars of 0.20 elsewhere.' },
-  { say: 'Multiply the two, place by place. The results add to only 0.41.', alt: 'Bars of 0.09 at the doors and 0.02 at the walls.' },
-  { say: 'Divide every one by 0.41 so that they add to 1 again.', alt: 'Bars of 0.22 at the doors and 0.05 at the walls.' },
+<Walk n={5} src="bayes/update" caption="One look that says “door”." steps={[
+  { say: 'Prior: 0.1 everywhere.', alt: 'Ten equal bars of 0.10.' },
+  { say: 'Likelihood: how probable is “door” from each place?', alt: 'Tall bars of 0.90 at places 1, 2 and 5 and short bars of 0.20 elsewhere.' },
+  { say: 'Multiply, place by place. The total is only 0.41.', alt: 'Bars of 0.09 at the doors and 0.02 at the walls.' },
+  { say: 'Divide by 0.41. This is the posterior.', alt: 'Bars of 0.22 at the doors and 0.05 at the walls.' },
 ]} />
 
-One look has done something, but not much: each door now has 0.22, and the three together hold 0.66, which matches the counting.
-
-<Example k="2.1" title="A rare event" problem="A stall detector on a motor raises an alarm with probability 0.99 when the motor is stalled and 0.02 when it is not. The motor is stalled 1 time in 1000. The alarm sounds. How likely is a stall?" steps={[{ do: 'Stalled and alarm', math: '0.001 × 0.99 = 0.00099' }, { do: 'Not stalled and alarm', math: '0.999 × 0.02 = 0.01998' }, { do: 'Divide the first by the total', math: '0.00099 / 0.02097 = 0.047', why: 'False alarms outnumber true ones by about twenty to one, because stalls are rare.' }]} answer="About 5%. These rates are invented to show the arithmetic." />
-
-The first program does the corridor count both ways, by arithmetic and by making 100 000 random looks. Here <code>random.random()</code> gives a number from 0 up to 1, so it is below 0.3 about 30% of the time. Save it as <code>01_counting.py</code> and type <code>python3 01_counting.py</code> (on Windows, <code>py 01_counting.py</code>).
-
-<Run file="bayes/01_counting.py" title="Bayes by counting" />
-
-The two agree closely but not exactly, as random trials do not.
+<Run file="bayes/01_counting.py" title="Bayes by counting" folded />
 
 <Turn id="bayes:t2" />
 
@@ -148,58 +110,39 @@ The two agree closely but not exactly, as random trials do not.
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The robot does not stand still. Suppose it drives on by one place. Its belief must move too: what was believed of place 4 now belongs to place 5.
+The robot drives, so its belief must move too. Wheels slip: say it moves one place with probability 0.8, stays with 0.1 and goes two with 0.1. Each place then collects belief from three old places.
 
-But wheels slip. Say the robot moves one place with probability 0.8, fails to move with 0.1, and goes two with 0.1. Then the new probability of place 5 collects from three old places:
-
-new P(5) = 0.8 × P(4) + 0.1 × P(5) + 0.1 × P(3)
-
-that is, it was at 4 and moved one, or at 5 and stayed, or at 3 and moved two. Do this for all ten places. The total stays 1, but the peaks get lower and wider.
-
-<Walk n={5} src="bayes/move" caption="Moving without looking loses information." steps={[
+<Walk n={6} src="bayes/move" caption="Moving without looking loses information." steps={[
   { say: 'The belief after one “door”.', alt: 'Three equal peaks at places 1, 2 and 5.' },
-  { say: 'After one move the peaks have shifted one place to the right and dropped a little.', alt: 'Peaks now at places 2, 3 and 6, around 0.20.' },
-  { say: 'After five moves with no look, the belief is nearly flat again.', alt: 'All ten bars between 0.05 and 0.16.' },
+  { say: 'After one move the peaks have shifted right and dropped a little.', alt: 'Peaks now at places 2, 3 and 6, around 0.20.' },
+  { say: 'After five moves with no look, it is nearly flat.', alt: 'All ten bars between 0.05 and 0.16.' },
 ]} />
 
-<Predict q="You can move five times then look once, or look after every move. Which leaves a sharper belief?">
+So the robot goes round a loop: move, which blurs; look, which sharpens. The answer from one step is the prior for the next. This is a **Bayes filter**.
 
-**Looking after every move.** Each look multiplies in more evidence, and the pattern of doors and walls seen along the way is what tells places apart.
+<Figure n={7} src="bayes/loop" alt="A chain of look, belief, move and belief." caption="Old readings are not stored. All that was learnt is in the ten numbers." />
 
-</Predict>
+<Run file="bayes/02_corridor.py" title="Look, move, repeat" folded />
 
-So the robot goes round a loop: move, which blurs; look, which sharpens. The posterior from one step is the prior for the next. This is a **Bayes filter**, and because it keeps one number for every cell of a divided-up world, it is often called a grid or histogram filter.
+Now the trap. Suppose you declare the sensor never wrong. Every place that disagrees gets exactly 0, and zero times anything stays zero.
 
-<Figure n={6} src="bayes/loop" alt="A chain of look, belief, move and belief." caption="Old readings are not stored. Everything learnt from them is in the ten numbers." />
-
-The second program runs five looks. In <code>move</code>, <code>belief[i - 1]</code> with i = 0 means the last item, because Python counts negative positions from the end, which suits a looped corridor. <code>zip</code> walks two lists side by side. Run it the same way.
-
-<Run file="bayes/02_corridor.py" title="Look, move, repeat" />
-
-Read the rows downwards. The "door" in the middle of the run is the helpful one. By the end, place 7 has 0.37, the largest, and the robot really is there. It is not certain, and it should not be.
-
-Now the trap. Suppose you decide the sensor is never wrong: likelihoods 1 and 0. Every place that disagrees with the reading gets exactly 0, and no later reading can raise it: zero times anything is zero. Only a move can put probability back, and only from a neighbouring place or one two back. In a filter for something that does not move, one wrong reading removes the truth for good.
-
-<Walk n={7} src="bayes/trap" caption="A sure belief meets a surprising reading." steps={[
+<Walk n={8} src="bayes/trap" caption="A sure belief meets a surprising reading." steps={[
   { say: 'The filter is certain the robot is at place 3, a wall.', alt: 'One bar of 1.00 at place 3.' },
-  { say: 'The sensor wrongly says “door”. A model that allows mistakes keeps its belief: 0.2 is small but not zero.', alt: 'The bar at place 3 stays at 1.00.' },
-  { say: 'A model that says the sensor is never wrong multiplies 1 by 0. Every place is now 0.', alt: 'All ten bars are zero.' },
+  { say: 'The sensor wrongly says “door”. A model that allows mistakes keeps its belief.', alt: 'The bar at place 3 stays at 1.00.' },
+  { say: 'A “never wrong” model multiplies 1 by 0. Every place is now 0.', alt: 'All ten bars are zero.' },
 ]} />
 
-<Run file="bayes/03_certain.py" title="Why nothing should be certain" />
+<Run file="bayes/03_certain.py" title="Why nothing should be certain" folded />
 
-Notice the first case too: a filter that is already certain ignores the reading however good the sensor, because every other place has 0 to multiply. Keep a little probability everywhere. Allowing for slips in <code>move</code> does this naturally.
-
-A second, quieter trap: multiplying assumes each reading's error is independent of the others. Press Look ten times without moving and a stuck or confused sensor gives the same answer ten times. The filter counts it as ten pieces of evidence and becomes far too sure.
-
-<Example k="3.1" title="One move by hand" problem="The belief is 0.6 at place 2, 0.4 at place 3 and 0 elsewhere. The robot drives one place. What is the belief in place 3?" steps={[{ do: 'It was at 2 and moved one', math: '0.8 × 0.6 = 0.48' }, { do: 'It was at 3 and stayed', math: '0.1 × 0.4 = 0.04' }, { do: 'It was at 1 and moved two', math: '0.1 × 0 = 0' }, { do: 'Add', math: '0.48 + 0.04 = 0.52' }]} answer="0.52." />
+A quieter trap: looking ten times without moving may give the same mistake ten times. The filter counts it as ten pieces of evidence and grows far too sure.
 
 <Turn id="bayes:t3" />
 
 </Part>
 
-<Meet interview="“Explain Bayes' rule with a robot example.” State prior, likelihood and posterior, do the counting for one sensor and one reading, and add that a filter repeats predict and update, with the last posterior as the next prior." job="To get real likelihoods, stand the robot in front of a door a few hundred times and count what the sensor says, then do the same at a wall. If a count comes out as zero, do not enter zero: it only means you have not seen it yet. Do this with the robot held or its wheels off the ground.">
+<TryIt online={[
+  { href: '#lab-flt-bayes', label: 'The lab above', what: 'set the sensor to never wrong and make the filter sure of the wrong place.' },
+  { href: '/lessons/particle-filter', label: 'The particle filter', what: 'the same loop when there are too many places to list.' },
+]} />
 
-A grid filter is easy to follow but grows quickly: a floor cut into small squares, with many headings, needs millions of numbers. The next lesson keeps just two numbers, for the case where the belief is a single smooth bump. The sensor and corridor here are invented and nothing was run on a robot.
-
-</Meet>
+<Meet interview="“Explain Bayes' rule with a robot example.” State prior, likelihood and posterior, count one sensor and one reading, and add that each posterior is the next prior." job="To get real likelihoods, hold the robot in front of a door a few hundred times and count, then at a wall. If a count is zero, do not enter zero: you have only not seen it yet. The sensor and corridor here are invented." />

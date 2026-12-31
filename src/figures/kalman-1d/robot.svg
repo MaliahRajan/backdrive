@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="180.0" x2="620.0" y2="180.0"/>
+<line class="line" x1="580.0" y1="50.0" x2="580.0" y2="180.0"/>
+<text class="dim" x="580.0" y="40.0" text-anchor="middle">wall</text>
+<rect class="soft" x="116" y="130" width="68" height="34" rx="8"/>
+<circle class="box" cx="132.0" cy="169.0" r="11"/>
+<circle class="box" cx="168.0" cy="169.0" r="11"/>
+<rect class="accent dash" x="171" y="130" width="68" height="34" rx="8"/>
+<circle class="box" cx="187.0" cy="169.0" r="11"/>
+<circle class="box" cx="223.0" cy="169.0" r="11"/>
+<line class="second" x1="184.0" y1="105.0" x2="576.0" y2="105.0"/>
+<path class="second" d="M569.0 108.8 L576.0 105.0 L569.0 101.2"/>
+<text class="t-second" x="390.0" y="96.0" text-anchor="middle">sensor: 96.2 cm to the wall</text>
+<text class="t-accent" x="205.0" y="115.0" text-anchor="middle">plan: 95 cm</text>
+<text class="dim" x="320.0" y="208.0" text-anchor="middle">two answers that disagree a little (gap between the robots exaggerated)</text>
+</svg>

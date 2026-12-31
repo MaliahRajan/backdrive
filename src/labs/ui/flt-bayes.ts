@@ -2,6 +2,7 @@ import { html, onSeg, seg } from '../dom';
 import { DOORS, replay, type Model } from '../logic/flt-bayes';
 import { met, tasks } from '../goals/flt-bayes';
 import { missions } from '../missions';
+import { sideBot } from '../est-pictures';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('fltb-model', 'What the filter assumes about the sensor', [['allows', 'Allows mistakes'], ['certain', 'Never wrong']], 'allows')}
@@ -16,9 +17,9 @@ export default function mount(el: HTMLElement) {
       const x = 40 + i * 50;
       return `<rect class="soft" x="${x}" y="${180 - b * 150}" width="40" height="${Math.max(b * 150, 0.5)}" rx="2"/><text class="dim" x="${x + 20}" y="${172 - b * 150}" text-anchor="middle">${Math.round(b * 100)}%</text>
         <text x="${x + 20}" y="200" text-anchor="middle">${i + 1}</text>${DOORS[i] ? `<text class="t-accent" x="${x + 20}" y="218" text-anchor="middle">door</text>` : ''}
-        ${i === place ? `<text class="t-second" x="${x + 20}" y="238" text-anchor="middle">robot</text>` : ''}`;
+        ${i === place ? sideBot(x + 20, 258) : ''}`;
     }).join('');
-    $('#fltb-view').innerHTML = `<svg viewBox="0 0 560 250" role="img" aria-label="Belief over ten places. The robot is at place ${place + 1}, given ${Math.round(belief[place]! * 100)} per cent.">
+    $('#fltb-view').innerHTML = `<svg viewBox="0 0 560 262" role="img" aria-label="Belief over ten places. The robot is at place ${place + 1}, given ${Math.round(belief[place]! * 100)} per cent.">
       <line class="axis" x1="30" x2="540" y1="180" y2="180"/>${bars}</svg>`;
     const last = steps.at(-1);
     const said = last === 'L' || last === 'F' ? `The sensor says ${reading ? '“door”' : '“no door”'}. ` : last === 'M' ? 'Moved. ' : 'Every place is equally likely. ';

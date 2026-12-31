@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="120.0" y1="232.0" x2="520.0" y2="232.0"/>
+<g transform="rotate(14 320 210)"><rect class="soft" x="290" y="60" width="60" height="140" rx="10"/><rect class="box" x="300" y="84" width="40" height="28" rx="3"/></g>
+<circle class="box" cx="320.0" cy="210.0" r="22"/>
+<line class="line dash" x1="320.0" y1="210.0" x2="320.0" y2="40.0"/>
+<text class="t-accent" x="352.0" y="44.0" text-anchor="start">lean angle</text>
+<text x="420.0" y="100.0" text-anchor="start">IMU: gyro and accelerometer</text>
+<line class="line" x1="414.0" y1="97.0" x2="362.0" y2="100.0"/>
+<text class="dim" x="320.0" y="254.0" text-anchor="middle">a two-wheeled robot that must know how far it leans</text>
+</svg>

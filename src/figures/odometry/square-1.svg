@@ -4,7 +4,7 @@
 <circle class="fill-ink" cx="195.0" cy="295.0" r="5"/>
 <circle class="box" cx="196.8" cy="296.7" r="6"/>
 <text class="t-accent" x="320.0" y="18.0" text-anchor="middle">ruler numbers, turning left: nearly closes</text>
-<text x="432.0" y="150.0" text-anchor="start">misses the start by 1.0 cm</text>
+<text x="432.0" y="150.0" text-anchor="start">misses by 1.0 cm</text>
 <text class="dim" x="462.0" y="176.0" text-anchor="start">dashed: what the</text>
 <text class="dim" x="462.0" y="194.0" text-anchor="start">robot believes</text>
 <text class="dim" x="462.0" y="212.0" text-anchor="start">dot: the start</text>

@@ -6,7 +6,7 @@
 <rect class="soft" x="190" y="50" width="132" height="48" rx="8"/>
 <text x="256.0" y="78.0" text-anchor="middle">good</text>
 <rect class="box" x="330" y="50" width="132" height="48" rx="8"/>
-<text x="396.0" y="78.0" text-anchor="middle">poor when slipping</text>
+<text x="396.0" y="78.0" text-anchor="middle">poor on slips</text>
 <rect class="box" x="470" y="50" width="132" height="48" rx="8"/>
 <text x="536.0" y="78.0" text-anchor="middle">none</text>
 </svg>

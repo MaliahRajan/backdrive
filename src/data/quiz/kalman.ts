@@ -1,8 +1,8 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "P = [4, 0; 0, 1], F = [1, 1; 0, 1] and there is no process noise. What is F P Fᵀ?", right: "[5, 1; 1, 1]", wrong: ["[4, 0; 0, 1]", "[5, 0; 0, 1]", "[4, 1; 1, 1]"], why: "The position variance is 4 + 1 from the speed doubt, and the covariance becomes 1 × 1 = 1. The speed variance stays 1." },
-    { q: "P = [8, 2; 2, 4], H = [1, 0] and R = 8. What is the gain K?", right: "(0.5, 0.125)", wrong: ["(1, 0.25)", "(0.5, 0.25)", "(0.5, 0)"], why: "S = 8 + 8 = 16, and K is the first column of P divided by S: 8/16 and 2/16." },
+    { q: "The errors in position and speed have a positive covariance. A position reading is further on than expected. What happens to the speed estimate?", right: "It goes up", wrong: ["It goes down", "It stays the same", "It is reset to zero"], why: "The link says that a robot further on than expected is probably also going faster." },
+    { q: "The variance of the predicted position is 8 and of the reading 8. The reading is 4 cm further on. How far does the position estimate move?", right: "2 cm", wrong: ["0 cm", "4 cm", "8 cm"], why: "The gain is your doubt over the total doubt, 8 / 16, so half of the surprise is taken." },
     { q: "The sensor measures speed only, and the state is position and speed. What happens to the position variance as readings arrive?", right: "It keeps growing", wrong: ["It settles to the sensor variance", "It falls to zero", "It stays at its first value"], why: "Speed readings never say where the robot started, and each step adds more doubt to the summed position." },
   ],
   check: [

@@ -2,25 +2,24 @@
 full: true
 title: "The"
 em: "IMU"
-summary: "An accelerometer feels what holds it up. A gyroscope feels turning. Each is wrong in its own way, and knowing how is what makes them useful."
-minutes: 35
-parts:
-  - { title: "The accelerometer: which way is up", goal: "Read a tilt angle from a still accelerometer." }
-  - { title: "When the robot moves", goal: "Explain why speeding up and shaking spoil that tilt angle." }
-  - { title: "The gyroscope: how fast it turns", goal: "Turn a rate of turning into an angle, and predict the drift." }
-remember:
+summary: "A chip that tells a robot which way is up and how fast it is turning, and how each answer can be wrong."
+minutes: 10
+parts: 
+  - { title: "Which way is up", goal: "Read a tilt angle from a still accelerometer." }
+  - { title: "When the robot moves", goal: "Say why speeding up and shaking spoil that angle." }
+  - { title: "How fast it turns", goal: "Turn a gyro's readings into an angle and predict the drift." }
+remember: 
   - "A still accelerometer reads about 9.81 m/s² pointing up, so its axes reveal the tilt."
   - "It cannot tell tilting from speeding up, and it cannot tell which way you face."
   - "A gyroscope reports rate of turning; you add it up to get an angle."
-  - "A small gyro bias becomes an angle error that grows for as long as you keep adding."
-recap:
-  - { head: "Accelerometer", points: ["Reads the push that holds it up", "tilt = atan2(ax, az)", "Wrong while speeding up or shaking"] }
-  - { head: "Gyroscope", points: ["Reads rate of turning", "angle = sum of rate × time step", "Drifts with bias"] }
-  - { head: "Before use", points: ["Check the axis directions", "Measure the gyro bias while still", "Check the units"] }
+  - "A small gyro bias becomes an angle error that keeps growing."
+recap: 
+  - { head: "Accelerometer", points: ["Feels the push that holds it up", "Tilt from two axes", "Fooled by speeding up and shaking"] }
+  - { head: "Gyroscope", points: ["Reads rate of turning", "Add rate × time step", "Drifts with bias"] }
+  - { head: "Before use", points: ["Check axis directions and units", "Measure the gyro bias while still"] }
 glossary:
   - { term: "IMU", def: "Inertial measurement unit: senses acceleration and rotation." }
   - { term: "Accelerometer", def: "A sensor that reports, along each of its axes, its own acceleration minus the acceleration of free fall." }
-  - { term: "Specific force", def: "The push on each kilogram from everything except gravity, which is what an accelerometer reports." }
   - { term: "Gyroscope", def: "A sensor that reports how fast it is turning about each of its axes." }
   - { term: "Bias", def: "An error that stays on the same side, reading after reading." }
 tryIt:
@@ -34,11 +33,12 @@ links:
   - { title: "ROS 2 sensor_msgs Imu message", url: "https://raw.githubusercontent.com/ros2/common_interfaces/rolling/sensor_msgs/msg/Imu.msg", note: "The message itself, with units in its comments." }
   - { title: "Kalibr: IMU noise model", url: "https://raw.githubusercontent.com/wiki/ethz-asl/kalibr/IMU-Noise-Model.md", note: "Noise plus slowly changing bias, and how datasheet figures relate to them." }
   - { title: "University Physics: mass and weight", url: "https://openstax.org/books/university-physics-volume-1/pages/5-4-mass-and-weight", note: "Gravity, weight and free fall." }
+style: 2
 ---
 
-A two-legged robot starts to tip forwards. It has perhaps a fraction of a second to notice and move a foot. A camera could tell it, but slowly. What it needs is something inside its body that senses, many times a second, which way is up and how fast it is turning.
+Close your eyes on a train. You can still tell when it tips into a bend or pulls away, because something inside your head feels it. A walking robot needs the same, to move a foot before it falls.
 
-That something is an **IMU**. It is a small chip holding two kinds of sensor. Each answers part of the question, and each gives a wrong answer under conditions that a robot meets every day. Try them both.
+That something is an **IMU**, a small chip holding two kinds of sensor.
 
 <Term name="IMU">Inertial measurement unit: senses acceleration and rotation.</Term>
 
@@ -46,48 +46,30 @@ That something is an **IMU**. It is a small chip holding two kinds of sensor. Ea
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Acceleration is how quickly speed or direction changes, in metres per second, every second (m/s²). You might expect a sensor called an **accelerometer** to read zero while it sits on your desk. It does not. It reads about 9.81 m/s², pointing **up**.
+The first sensor is an **accelerometer**. You might expect it to read zero on your desk. It reads about 9.81 m/s², pointing **up**. (m/s² means metres per second, every second: the unit of speeding up.)
 
-Here is why. Think of a small weight held inside the chip on fine springs, and the sensor reporting how far the springs are bent. On your desk, gravity pulls the weight down and the springs must push it up, so they bend. Drop the chip, and weight and chip fall together: the springs relax, and it reads zero. The sensor does not feel gravity. It feels the push that stops it from falling.
+Picture a tiny weight on springs inside the chip. On a desk, the springs must hold the weight up, so they bend. Drop the chip and weight and chip fall together, the springs relax, and it reads zero. The sensor does not feel gravity. It feels the push that stops it falling.
 
 <Term name="Accelerometer">A sensor that reports, along each of its axes, its own acceleration minus the acceleration of free fall.</Term>
 
-The proper name for what it reports is **specific force**: the push on each kilogram from everything except gravity. A table pushes up with 9.81 newtons on each kilogram, so the reading is 9.81 upwards.
+The chip has axes at right angles. We use two: x points forwards, z out of the top. When the robot tips, the axes tip with it but "up" does not. So the upward push is shared differently between them.
 
-<Term name="Specific force">The push on each kilogram from everything except gravity, which is what an accelerometer reports.</Term>
-
-An accelerometer has three axes at right angles, fixed to the chip. We need two of them here: x, pointing forwards along the robot, and z, pointing out of its top. When the robot tips, the axes tip with it, but "up" stays where it was. So the same upward arrow gets shared differently between them. Step through it.
-
-<Walk n={1} src="imu/tilt" caption="One upward push of 9.81, split between the board's own axes as it tips." steps={[
-  { say: 'Level. The forward axis lies across the push and reads nothing.', alt: 'A level board with one arrow straight up; forward reads 0 and upward reads 9.81.' },
-  { say: 'Nose up by 30°. The forward axis now points partly upwards, so it picks up 4.90.', alt: 'A tilted board with the upward arrow split into two parts, 4.90 forward and 8.50 upward.' },
-  { say: 'Standing on its tail. The forward axis points straight up and takes all of it.', alt: 'A vertical board; forward reads 9.81 and upward reads 0.' },
-  { say: 'Let go of it. In free fall nothing pushes, and every axis reads zero.', alt: 'A falling board with no upward arrow; both axes read 0.' },
+<Walk n={1} src="imu/tilt" caption="One upward push of 9.81, split between the board's own axes." steps={[
+  { say: 'Level. The forward axis reads nothing; the upward one takes it all.', alt: 'A level board with one arrow straight up; forward reads 0 and upward reads 9.81.' },
+  { say: 'Nose up by 30°. The forward axis now picks up 4.90.', alt: 'A tilted board with the upward arrow split into two parts, 4.90 forward and 8.50 upward.' },
+  { say: 'Standing on end. The forward axis takes all of it.', alt: 'A vertical board; forward reads 9.81 and upward reads 0.' },
+  { say: 'Falling freely. Nothing pushes, so both read zero.', alt: 'A falling board with no upward arrow; both axes read 0.' },
 ]} />
 
-The two readings are the two sides of a right-angled triangle, so the angle follows from atan2, which you met in the lesson on vectors:
+So the tilt is the angle whose two sides are those readings. Code has a function for that, atan2:
 
-tilt = atan2(ax, az)
+tilt = atan2(forward reading, upward reading)
 
-Here ax is the forward reading, az the upward one, and the tilt is positive with the nose up. That sign is our choice for this page. Robots and their software do not all agree, so always tip your own sensor by hand and watch which way the numbers go.
+<Example k="1.1" title="Tilt from two readings" problem="A still robot reads 1.70 forwards and 9.66 upwards. What is its tilt?" steps={[{ do: 'Ask atan2', math: 'atan2(1.70, 9.66) = 10°' }]} answer="About 10°, nose up." />
 
-<Figure n={2} src="imu/axes" alt="A board tipped nose up by 25 degrees with an arrow straight up for the push holding it, and its two parts along the board as ax and az." caption="The push points straight up; ax and az are its parts along the board's own axes." />
+It can find nose up or down, and leaning left or right. It cannot find which way the robot **faces**: turning on a level floor changes no reading.
 
-<Predict q="A still accelerometer reads ax = 4.905 and az = 8.496. Before calculating: is the tilt nearer 30°, 45° or 60°?">
-
-**30°.** ax is half of 9.81, and the sine of 30° is one half. Equal readings on both axes would mean 45°.
-
-</Predict>
-
-<Example k="1.1" title="Tilt from two readings" problem="A still robot reports ax = 1.70 and az = 9.66 m/s². What is its tilt?" steps={[{ do: 'Check the total size', math: '√(1.70² + 9.66²) = 9.81', why: 'It matches gravity, so the robot is probably not accelerating much.' }, { do: 'Apply atan2', math: 'atan2(1.70, 9.66) = 0.174 rad' }, { do: 'Convert to degrees', math: '0.174 × 180 / π = 10.0°' }]} answer="About 10°, nose up." />
-
-The program does this for four poses. To run it, save it as <code>01_tilt.py</code> and type <code>python3 01_tilt.py</code> in a terminal in that folder (on Windows, <code>py 01_tilt.py</code>).
-
-<Run file="imu/01_tilt.py" title="Tilt from a still accelerometer" />
-
-Notice the last column. Whatever the pose, the two readings combine to about 9.81. That is a cheap check: when the total is far from 9.81, something besides holding up is going on, and the angle should not be trusted.
-
-With three axes you can find two tilts: nose up or down, and leaning left or right. The third, which way the robot faces, is invisible. Turn the robot on a level floor and gravity still points straight down through it, so no reading changes. Heading needs something else: a gyroscope for changes, and a compass, camera or map for the absolute direction.
+<Run file="imu/01_tilt.py" title="Tilt from a still accelerometer" folded />
 
 <Turn id="imu:t1" />
 
@@ -95,33 +77,21 @@ With three axes you can find two tilts: nose up or down, and leaning left or rig
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The tilt formula assumed that the only push is the one holding the robot up. A robot that speeds up also gets a forward push, from its wheels through its body to the sensor. The accelerometer cannot separate the two. It reports their sum.
+That worked because the only push was the one holding the robot up. A robot that speeds up also gets a forward push, and the accelerometer reports the two added together.
 
-<Predict q="A perfectly level robot speeds up forwards. Will its accelerometer tilt calculation say nose up, nose down or level?">
-
-**Nose up.** A forward push gives a positive ax, which the formula reads as the nose being raised. Braking does the opposite and looks like nose down.
-
-</Predict>
-
-<Walk n={3} src="imu/moving" caption="A level robot speeding up hard, at 4 m/s²." steps={[
-  { say: 'At rest, the only push is upwards, 9.81.', alt: 'A level cart with an arrow straight up.' },
-  { say: 'It starts to speed up. A forward push of 4 is added.', alt: 'The upward arrow with a forward arrow of 4 added at its tip.' },
-  { say: 'The sensor feels one slanted push and treats that as “up”. The angle is wrong by 22°.', alt: 'A slanted arrow from the cart, labelled apparent tilt 22.2 degrees.' },
+<Walk n={2} src="imu/moving" caption="A level robot speeding up hard, at 4 m/s²." steps={[
+  { say: 'At rest, the only push is upwards.', alt: 'A level cart with an arrow straight up.' },
+  { say: 'It speeds up. A forward push of 4 is added.', alt: 'The upward arrow with a forward arrow of 4 added at its tip.' },
+  { say: 'The sensor feels one slanted push and calls it “up”. The angle is 22° wrong.', alt: 'A slanted arrow from the cart, labelled apparent tilt 22.2 degrees.' },
 ]} />
 
-The program calculates the false angle for a few accelerations.
+Even a gentle 1 m/s² gives nearly 6° of error, enough to make a balancing robot lean the wrong way.
 
-<Run file="imu/02_moving.py" title="A level robot speeding up" />
+<Run file="imu/02_moving.py" title="A level robot speeding up" folded />
 
-Even a gentle 1 m/s² gives nearly 6° of error. That is plenty to make a balancing robot lean the wrong way.
+Shaking from motors and footsteps does harm too. It tends to average out, so the angle is right on average but jumpy. A firm mounting away from the motors helps.
 
-<Figure n={4} src="imu/false-tilt" alt="A nearly straight line of false tilt against forward acceleration, from 0 to about 22 degrees at 4 metres per second squared." caption="The false tilt grows with acceleration: the angle whose tangent is a divided by g." />
-
-<Example k="2.1" title="How hard may it accelerate?" problem="You want the false tilt while speeding up to stay under 2°. What acceleration is allowed?" steps={[{ do: 'Write the false angle', math: 'error = atan(a / g)', why: 'atan is the angle whose tangent is the given number.' }, { do: 'Turn it round', math: 'a = g × tan(2°)' }, { do: 'Calculate', math: '9.81 × 0.0349 = 0.34 m/s²', why: 'That is a very gentle start.' }]} answer="About 0.34 m/s², which is about a thirtieth of g." />
-
-Shaking is the other trouble. Motors, gears and footsteps jolt the chip many times a second, and each jolt is an acceleration. These jolts tend to average out, since the robot is not going anywhere because of them, so the accelerometer's angle is right on average and noisy in the moment. The mean from the lesson on noise helps, at the price of delay. Mounting the sensor firmly, away from motors, helps without any delay. A soft mount can cut vibration too, but a wobbly one adds motion of its own.
-
-One more source of error sits in the chip itself. An accelerometer has a bias, a small constant offset on each axis. Rest it level: if ax reads 0.2 instead of 0, angles near level are out by about 1.2°. Measure that offset once on a surface you know is level and subtract it. The offset can shift with temperature, so a value measured long ago is only roughly right.
+The chip also has a small constant offset on each axis. Rest it on a surface you know is level, note what it reads, and subtract that.
 
 <Turn id="imu:t2" />
 
@@ -129,54 +99,43 @@ One more source of error sits in the chip itself. An accelerometer has a bias, a
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The second sensor in the chip is a **gyroscope**, usually shortened to gyro. It reports the rate of turning about each axis, in degrees or radians per second. Speeding up in a straight line does not disturb it, because nothing turns.
+The second sensor is a **gyroscope**, or gyro. It reports how **fast** the chip is turning. Speeding up in a straight line does not disturb it.
 
 <Term name="Gyroscope">A sensor that reports how fast it is turning about each of its axes.</Term>
 
-It tells you a rate, not an angle. To get the angle you add up: each time step, new angle = old angle + rate × time step. You did the same kind of sum in the lesson on rates and sums, turning speed into distance. It has the same weakness. Whatever error each reading carries is added in and stays.
+To get an angle you add up. In words: the new angle is the old angle plus the rate times the time step. Whatever error each reading carries is added in and stays.
 
-Take care with the axis and the sign. With x forwards and z up, the third axis, y, points left, and our tilt is a turning about it. In the usual right-handed convention (point your right thumb along the axis; your curled fingers show the positive direction), a positive y rate means the nose going **down**. So for our nose-up angle, use minus the y reading. Sensors can be mounted any way round, so tip yours by hand and check that the gyro angle and the accelerometer angle move the same way.
-
-The most important error is **bias**: a still gyro does not read exactly zero.
+The worst error is **bias**: a still gyro does not read exactly zero.
 
 <Term name="Bias">An error that stays on the same side, reading after reading.</Term>
 
 <Predict q="A still gyro reads 0.5 degrees per second. The program adds it up for one minute. How far has the robot turned, according to the program?">
 
-**30°**, although it has not moved at all: 0.5 × 60. After two minutes it is 60°. The error has no upper limit.
+**30°**, although it has not moved: 0.5 × 60. After two minutes it is 60°.
 
 </Predict>
 
-<Walk n={5} src="imu/adding" caption="Adding up a still gyro with a bias of 0.5 degrees per second and some noise. Note how the scales grow." steps={[
-  { say: 'After 1 s the error is about half a degree, and noise makes the line wobble.', alt: 'A slightly uneven rising line reaching about 0.45 degrees.' },
-  { say: 'After 10 s it is about 5°. The bias now dominates the wobble.', alt: 'A nearly straight line reaching 5 degrees.' },
-  { say: 'After 60 s it is about 30°. A straight climb that never stops.', alt: 'A straight line reaching 30 degrees.' },
+<Walk n={3} src="imu/adding" caption="Adding up a still gyro with a bias of 0.5 degrees per second and some noise. Watch the scales." steps={[
+  { say: 'After 1 s the error is about half a degree.', alt: 'A slightly uneven rising line reaching about 0.45 degrees.' },
+  { say: 'After 10 s it is about 5°.', alt: 'A nearly straight line reaching 5 degrees.' },
+  { say: 'After 60 s it is about 30°. It never stops.', alt: 'A straight line reaching 30 degrees.' },
 ]} />
 
-The growing error is called **drift**. The remedy for the constant part is simple: before moving, keep the robot still for a few seconds, average the readings, and subtract that average from every later one. The next program does it, using made-up readings with a fixed seed.
+This growing error is **drift**. The cure is to keep the robot still for a few seconds before moving, average the readings, and subtract that average ever after.
 
-<Run file="imu/03_drift.py" title="Adding up a gyro, with and without the bias taken off" />
+<Figure n={4} src="imu/drift" alt="Two lines over 60 seconds: the raw sum climbs to 30 degrees while the corrected sum stays near 1 degree." caption="Measuring the bias while still removes most of the drift, but not all of it." />
 
-<Figure n={6} src="imu/drift" alt="Two lines over 60 seconds: the raw sum climbs to 30 degrees while the corrected sum stays near 1 degree." caption="Measuring the bias while still removes most of the drift, but not all of it." />
+<Run file="imu/03_drift.py" title="Adding up a gyro, with and without the bias taken off" folded />
 
-The corrected error is small but not zero, for two reasons. The bias measured from a few seconds of noisy readings is itself a little wrong: here 0.483 instead of 0.5. And the random noise, added up, wanders further from zero the longer you go, though much more slowly than a bias does. On real hardware the bias also changes as the chip warms. So a gyro angle is excellent over a second and poor over ten minutes.
-
-<Example k="3.1" title="When is it too far?" problem="After correction, 0.02 degrees per second of bias remains. How long until the drift reaches 2°?" steps={[{ do: 'Drift is bias times time', math: 'error = 0.02 × t' }, { do: 'Solve for t', math: 't = 2 / 0.02 = 100 s' }]} answer="About 100 seconds, so something must correct the angle well before then." />
-
-Put the two sensors side by side and a plan appears.
-
-<Figure n={7} src="imu/pair" alt="Two boxes. The accelerometer is right on average when still but fooled by speeding up and shaking. The gyroscope ignores speeding up but its errors pile up with time." caption="Each sensor is strong where the other is weak." />
-
-For the balancing robot at the start, that means the gyro reports the first moment of a fall at once, while the accelerometer, whose reading is disturbed by every step, is only trusted on average.
-
-Use the gyro for quick changes and the accelerometer to pull the angle gently back over the long run. A calculation that does this is called a complementary filter.
+A gyro angle is excellent over a second and poor over ten minutes. The accelerometer is the other way round. Using both together is the job of the [complementary filter](/lessons/complementary-filter).
 
 <Turn id="imu:t3" />
 
 </Part>
 
-<Meet interview="“What is in an IMU and why can you not use either sensor alone?” Say that the accelerometer gives tilt from gravity but is disturbed by acceleration and vibration, the gyro gives rotation rate but drifts when added up, neither gives heading for certain, and that a filter combines them." job="When you connect a new IMU, lay the robot level and check that one axis reads about plus 9.81. Then tip and turn it by hand about each axis and write down which number changes and in which direction. Check the units too: chips and libraries differ between g and m/s², and between degrees and radians per second, while ROS expects m/s² and radians per second. These checks need no motor power, so leave the motors off.">
+<TryIt online={[
+  { href: '#lab-sen-imu', label: 'The lab above', what: 'fool the accelerometer into reporting a tilt while the board stays level.' },
+  { href: '/lessons/complementary-filter', label: 'The complementary filter', what: 'let the two sensors correct each other.' },
+]} />
 
-IMU drivers in ROS publish these readings in a message with the acceleration in m/s² and the turning rate in radians per second, so convert before you publish. The programs and lab on this page use made-up readings. They have not been run against a real IMU, and a real one will have errors this page leaves out, such as axes that are not exactly at right angles.
-
-</Meet>
+<Meet interview="“What is in an IMU and why not use either sensor alone?” The accelerometer gives tilt but is disturbed by acceleration and shaking; the gyro gives turning rate but drifts; neither gives heading for certain." job="With a new IMU and the motors off, check that the upward axis reads about plus 9.81. Turn it by hand about each axis and write down which number changes and which way. Check the units: ROS expects m/s² and radians per second. None of this page has been run against a real IMU." />

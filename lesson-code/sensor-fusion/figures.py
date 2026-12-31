@@ -9,7 +9,7 @@ from svg import Fig, Plot, chain
 two = importlib.import_module("01_two_rates")
 fz = importlib.import_module("02_fuse")
 
-rows = [("wheel encoders", ["good", "poor when slipping", "none"]),
+rows = [("wheel encoders", ["good", "poor on slips", "none"]),
         ("gyroscope", ["none", "good, small bias", "none"]),
         ("position fix", ["none", "only over time", "good, but rare"])]
 for k in range(1, 4):
@@ -78,3 +78,19 @@ for k, (title, on) in enumerate([("odom0, the wheels", {"vx", "vy", "vyaw"}), ("
         x, y = 20 + 122 * (i % 5), 44 + 46 * (i // 5)
         f.box(x, y, 112, 36, n + (": true" if n in on else ""), "", "soft" if n in on else "box")
     f.save(f"sensor-fusion/config-{k}")
+
+f = Fig(640, 250)
+f.rect(210, 85, 160, 90, "soft")
+f.rect(235, 65, 60, 18, "fill-ink", 3)
+f.rect(235, 177, 60, 18, "fill-ink", 3)
+f.rect(275, 112, 44, 36, "box", 3)
+f.arrow(370, 130, 420, 130, "accent")
+f.text(265, 52, "wheel encoders: count turns")
+f.text(297, 216, "gyroscope on the body: feels turning")
+f.line(297, 200, 297, 150, "line")
+f.rect(520, 20, 60, 40, "box", 3)
+f.text(550, 76, "camera", "dim")
+f.line(530, 60, 340, 95, "line dash")
+f.text(505, 100, "position fix, now and then", "dim")
+f.text(320, 242, "a robot seen from above, with three sources", "dim")
+f.save("sensor-fusion/robot")

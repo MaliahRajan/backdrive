@@ -2,21 +2,21 @@
 full: true
 title: "Sensor"
 em: "noise"
-summary: "No reading is exact. Measure the same thing many times, see how much the answers wander, and decide what to believe."
-minutes: 35
-parts:
-  - { title: "Readings that disagree", goal: "Describe a set of repeated readings with a picture and with their mean." }
-  - { title: "How far they wander", goal: "Calculate a standard deviation, and say what averaging can and cannot fix." }
-  - { title: "The reading that is wrong", goal: "Spot an outlier and combine readings so that it does little harm." }
-remember:
+summary: "Ask a sensor the same question twice and you get two answers. Find out how far they wander, and which one to believe."
+minutes: 10
+parts: 
+  - { title: "Readings that disagree", goal: "Describe repeated readings with a picture and with their mean." }
+  - { title: "How far they wander", goal: "Say what the standard deviation tells you and what averaging can fix." }
+  - { title: "The wild reading", goal: "Spot an outlier and stop it from doing harm." }
+remember: 
   - "A sensor gives a different answer each time, even when nothing has changed."
-  - "The mean says where the readings centre; the standard deviation says how far they typically stray."
-  - "Averaging n independent readings shrinks the random spread by the square root of n."
-  - "Averaging does not remove bias, and one wild reading can drag a mean a long way. A median resists it."
-recap:
+  - "The mean is the centre; the standard deviation is the typical miss."
+  - "Four times as many readings halve the random spread, but do nothing about bias."
+  - "One wild reading drags a mean a long way. A median resists it."
+recap: 
   - { head: "Describe", points: ["Histogram: the shape", "Mean: the centre", "Standard deviation: the spread"] }
-  - { head: "Improve", points: ["Average: halves the spread with 4 times the readings", "Median: ignores wild values", "Calibrate: removes bias"] }
-  - { head: "Watch for", points: ["Outliers", "Bias", "Delay while you collect readings"] }
+  - { head: "Improve", points: ["Average: less random spread", "Median: ignores wild values", "Calibrate: removes bias"] }
+  - { head: "Watch for", points: ["Outliers", "Delay while you collect readings"] }
 glossary:
   - { term: "Noise", def: "Random differences between readings of something that has not changed." }
   - { term: "Histogram", def: "A bar chart that shows how many values fall in each of a row of equal ranges." }
@@ -35,57 +35,44 @@ links:
   - { title: "OpenStax Statistics: measures of location", url: "https://openstax.org/books/statistics/pages/2-3-measures-of-the-location-of-the-data", note: "Median and potential outliers." }
   - { title: "OpenStax Statistics: the mean of many samples", url: "https://openstax.org/books/statistics/pages/7-1-the-central-limit-theorem-for-sample-means-averages", note: "Why the spread of an average shrinks with the square root of the count." }
   - { title: "Python statistics module", url: "https://docs.python.org/3/library/statistics.html", note: "mean, median and stdev, with a warning about outliers." }
+style: 2
 ---
 
-The wall robot stands still, exactly 50 cm from a wall. Its distance sensor reports 48.8 cm. You ask again: 50.4. Again: 51.0. Nothing moved. Which number is the distance?
+You step on the bathroom scales, then step on again. The two numbers differ a little, although you have not changed. A robot's sensors do the same thing, many times a second.
 
-No single one of them. Every sensor you will use behaves like this to some degree, and a program that believes each reading as it arrives will twitch, stop early or drive into things. Before fixing that, try it. The sensor in this lab is simulated: its readings are fifty made-up numbers, so that we know the true distance and can see how wrong each answer is.
+A robot stands still, exactly 50 cm from a wall. Its distance sensor says 48.8 cm, then 50.4, then 51.0. Which is the distance? Try to get a good answer.
 
 <Lab id="sen-noise" title="Try it first: what is the distance?" note="Simulated readings from a fixed list, the same ones the programs below print. With wild echoes on, the 4th, 12th, 20th and every eighth reading after those is replaced by 20 cm." />
 
-You probably found that more readings helped, until something made them stop helping. This lesson explains both halves.
+More readings helped, until something stopped them helping. This page explains both halves.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Here are fifty readings of the same wall from the same spot, in the order they came.
+<Figure n={1} src="sensor-noise/robot" alt="A two-wheeled robot facing a wall, with three arrows of different lengths labelled 48.8, 50.4 and 51 centimetres." caption="Three readings of the same wall from the same spot." />
 
-<Figure n={1} src="sensor-noise/dots" alt="Fifty dots showing readings against reading number, scattered between 48.2 and 53.3 centimetres around a dashed line at 50." caption="Fifty readings of a wall 50 cm away. No pattern from one to the next, but most stay close to the truth." />
+Here are fifty readings of the same wall from the same spot.
 
-The scatter is called **noise**. It comes from many small causes at once: electrical disturbance, tiny changes in the air, the last step of turning a voltage into a number. You cannot predict the next reading, but the readings as a whole have a clear shape, and that shape is something you can use.
+<Figure n={2} src="sensor-noise/dots" alt="Fifty dots showing readings against reading number, scattered between 48.2 and 53.3 centimetres around a dashed line at 50." caption="Fifty readings of a wall 50 cm away. No pattern from one to the next, but most stay near the truth." />
+
+This scatter is **noise**. It comes from many small causes at once, such as electrical disturbance.
 
 <Term name="Noise">Random differences between readings of something that has not changed.</Term>
 
-These readings come from the program below. It uses Python's <code>random</code> module to make them up. The line <code>random.seed(11)</code> fixes the starting point of the random numbers, so you get the same fifty every time you run it. <code>random.gauss(50.0, 1.0)</code> picks a number near 50, usually within a centimetre or two. The square brackets with a <code>for</code> inside build a list in one line.
+A list of fifty numbers is hard to read. So sort them into ranges, each half a centimetre wide, and draw one bar for each range. The taller the bar, the more readings landed there. This picture is a **histogram**.
 
-To run it, save the lines as <code>01_readings.py</code>, open a terminal in that folder and type <code>python3 01_readings.py</code> (on Windows, <code>py 01_readings.py</code>). Python is set up in the lesson Python from zero.
-
-<Run file="sensor-noise/01_readings.py" title="Fifty readings" />
-
-A list of fifty numbers is hard to read. Sort them into ranges instead, each half a centimetre wide, and draw one bar for each range, as tall as the number of readings in it. That picture is a **histogram**. Step through it as the readings arrive.
-
-<Walk n={2} src="sensor-noise/pile" caption="The same readings as a histogram. The shape only becomes clear when there are many." steps={[
+<Walk n={3} src="sensor-noise/pile" caption="The same readings piling up into a histogram." steps={[
   { say: 'Five readings. They could have come from almost anything.', alt: 'Five short bars of one reading each, spread from 48.5 to 51 centimetres.' },
-  { say: 'Fifteen readings. Some ranges are starting to fill faster than others.', alt: 'Bars of up to four readings between 48.5 and 51.5 centimetres.' },
-  { say: 'All fifty. Tall in the middle near 50, low at the edges: a rough bell.', alt: 'A bell-like shape with its tallest bar, twelve readings, at 50 centimetres.' },
+  { say: 'Fifteen readings. Some ranges are filling faster than others.', alt: 'Bars of up to four readings between 48.5 and 51.5 centimetres.' },
+  { say: 'All fifty. Tall in the middle, low at the edges: a rough bell.', alt: 'A bell-like shape with its tallest bar, twelve readings, at 50 centimetres.' },
 ]} />
 
 <Term name="Histogram">A bar chart that shows how many values fall in each of a row of equal ranges.</Term>
 
-The bell shape is common when many small, unrelated causes add up. It is not guaranteed. A real sensor may have a lopsided histogram, or two humps, and that is worth knowing: plot your own readings before you assume anything about them.
-
-The first number to take from a set of readings is its centre. Add them all and divide by how many there are. This is the **mean**, what everyday speech calls the average.
-
-mean = (reading 1 + reading 2 + … + reading n) / n
+To find the centre, add all the readings and divide by how many there are. This is the **mean**, or average. For the first four: (48.8 + 50.4 + 51.0 + 49.5) / 4 = 49.925 cm. The truth is 50, although the first reading alone was 1.2 cm out.
 
 <Term name="Mean">The sum of the values divided by how many there are.</Term>
 
-<Example k="1.1" title="The mean of four readings" problem="The first four readings are 48.8, 50.4, 51.0 and 49.5 cm. What is their mean?" steps={[{ do: 'Add them', math: '48.8 + 50.4 + 51.0 + 49.5 = 199.7' }, { do: 'Divide by how many', math: '199.7 / 4 = 49.925 cm' }, { do: 'Compare with the truth', why: 'The truth is 50 cm. The mean is 0.075 cm out, although the first reading alone was 1.2 cm out.' }]} answer="49.925 cm." />
-
-<Predict q="The smallest of the fifty readings is 48.2 cm and the largest is 53.3 cm. Is the mean likely to be halfway between them, at 50.75 cm?">
-
-**No.** The mean of all fifty is 50.04 cm. The halfway point depends only on the two most unusual readings, while the mean uses every reading, and most of them sit near 50.
-
-</Predict>
+<Run file="sensor-noise/01_readings.py" title="Fifty readings" folded />
 
 <Turn id="sensor-noise:t1" />
 
@@ -93,50 +80,40 @@ mean = (reading 1 + reading 2 + … + reading n) / n
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Two sensors can have the same mean and be very different to work with. One might always land within a millimetre; another might swing by several centimetres. You need a second number for the width of the histogram.
+Two sensors can have the same mean and be very different to work with. One stays within a millimetre; another swings by several centimetres. So you need a second number: how wide the histogram is.
 
-The obvious idea is to take each reading's distance from the mean and average those distances with their signs. That gives zero every time, because the readings above the mean exactly balance those below. So square each distance first, which makes all of them positive. Then add the squares, divide, and take the square root to get back to centimetres. Step through it with the same four readings.
+It is found like this, in words. Measure how far each reading is from the mean. Square those distances, so that none is negative. Add them, divide by one less than the count, and take the square root.
 
-<Walk n={3} src="sensor-noise/sd" caption="The standard deviation of four readings, one step at a time." steps={[
-  { say: 'Start with the readings and their mean, 49.925 cm.', alt: 'Four dots at different positions either side of a vertical line marking the mean.' },
-  { say: 'Measure how far each one is from the mean. The signs show which side.', alt: 'Each dot joined to the mean line, labelled minus 1.125, plus 0.475, plus 1.075 and minus 0.425.' },
-  { say: 'Square each distance. A large distance now counts for much more than a small one.', alt: 'The squares 1.266, 0.226, 1.156 and 0.181.' },
-  { say: 'Add, divide by one less than the count, and take the square root.', alt: 'The result, 0.97 centimetres.' },
+<Walk n={4} src="sensor-noise/sd" caption="The same four readings, one step at a time." steps={[
+  { say: 'The four readings and their mean, 49.925 cm.', alt: 'Four dots either side of a vertical line marking the mean.' },
+  { say: 'How far is each from the mean? The sign shows which side.', alt: 'Each dot joined to the mean line, labelled minus 1.125, plus 0.475, plus 1.075 and minus 0.425.' },
+  { say: 'Square each distance. A large one now counts for much more.', alt: 'The squares 1.266, 0.226, 1.156 and 0.181.' },
+  { say: 'Add, divide by 3, take the square root.', alt: 'The result, 0.97 centimetres.' },
 ]} />
 
-The result is the **standard deviation**. It is often written with the Greek letter σ (sigma) or with s. A small one means the readings bunch together; a large one means they spread out.
+The result is the **standard deviation**: roughly, the typical miss. A small one means the readings bunch together.
 
 <Term name="Standard deviation">A number that measures how far values typically lie from their mean.</Term>
 
-Why divide by 3 and not by 4? The distances were measured from the mean of these same readings, which sits a little closer to them than the true value does. Dividing by one less than the count makes up for that. With hundreds of readings it hardly matters. The number before the square root is called the **variance**, a word you will see in sensor software and datasheets.
+For all fifty it is 1.03 cm, and 34 of them lie within that distance of the mean. Some miss by two or three times as much.
 
-<Example k="2.1" title="A standard deviation by hand" problem="Three readings of the wall are 49, 50 and 54 cm. Find the standard deviation." steps={[{ do: 'Find the mean', math: '(49 + 50 + 54) / 3 = 51 cm' }, { do: 'Find the distances from it', math: '-2, -1, +3' }, { do: 'Square and add', math: '4 + 1 + 9 = 14' }, { do: 'Divide by one less than the count', math: '14 / 2 = 7' }, { do: 'Take the square root', math: '√7 = 2.65 cm', why: 'The one reading of 54 gives most of this: it supplies 9 of the 14.' }]} answer="About 2.65 cm." />
+Averaging helps. The errors partly cancel, but only partly: to halve the spread you need **four** times as many readings.
 
-The next program does the same for all fifty readings, checks itself against Python's own <code>statistics</code> module, and then runs an experiment: it averages readings in groups of 1, 4, 16 and 64, 2000 times each, and measures how much those averages still wander. <code>**</code> means "to the power of", so <code>** 0.5</code> is a square root.
+<Figure n={5} src="sensor-noise/average" alt="A curve of spread against the number of readings averaged, falling steeply at first and then flattening, with the program's four results lying on it." caption="The first few readings buy the most. This works when one reading's error says nothing about the next." />
 
-<Predict q="One reading wanders with a standard deviation of 1 cm. You average 4 readings. How much does the average wander: 1 cm, 0.5 cm or 0.25 cm?">
+There is a price. At 20 readings a second, averaging 64 takes more than three seconds, and a moving robot has moved by then.
 
-**0.5 cm.** The errors partly cancel, but not completely. The spread of an average of n readings is the spread of one reading divided by the square root of n, and the square root of 4 is 2.
+<Predict q="A sensor always reads 2 cm high. What does averaging a thousand readings give you?">
+
+**A very steady 52 cm.** An error that stays on one side is **bias**, and averaging cannot touch it. You remove it by **calibration**: compare with a distance you measured another way, and correct the difference.
 
 </Predict>
-
-<Run file="sensor-noise/02_spread.py" title="Spread, and what averaging does to it" />
-
-The fifty readings have a standard deviation of 1.03 cm, and 34 of them, about two in three, lie within that distance of the mean. For bell-shaped noise roughly that share is normal, so the standard deviation is a "typical miss", not a largest one. Some readings miss by two or three times as much.
-
-<Figure n={4} src="sensor-noise/spread" alt="The histogram of fifty readings with a line at the mean, 50.04, and dashed lines one standard deviation, 1.03, either side." caption="The mean marks the centre; one standard deviation either side takes in most of the bulk." />
-
-The experiment shows the square root rule, which holds when the errors in different readings are independent: one reading's error tells you nothing about the next.
-
-<Figure n={5} src="sensor-noise/average" alt="A curve of spread against the number of readings averaged, falling steeply at first and then flattening, with the program's four results lying on it." caption="The first few readings buy the most. Going from 16 to 64 costs 48 more readings and gains little." />
-
-That rule has a price. At 20 readings a second, averaging 64 takes more than three seconds, and a moving robot's distance has changed by then. You are trading noise against delay.
-
-It also has a limit. Suppose the sensor always reads 2 cm high. Averaging a thousand readings gives you a very steady 52 cm. An error that stays on one side is **bias**, which you met in Rates and sums, and no amount of averaging touches it. You remove it by **calibration**: compare the sensor with a distance you have measured another way, and correct for the difference. The lesson Least squares and optimisation shows how to do that over a range of distances.
 
 <Figure n={6} src="sensor-noise/bias" alt="Two rows of dots. The first is widely scattered around the true value of 50. The second is tightly bunched around 52, away from the truth." caption="Noise and bias are different faults. Averaging cures only the first." />
 
 <Term name="Bias">An error that stays on the same side, reading after reading.</Term>
+
+<Run file="sensor-noise/02_spread.py" title="Spread, and what averaging does to it" folded />
 
 <Turn id="sensor-noise:t2" />
 
@@ -144,43 +121,40 @@ It also has a limit. Suppose the sensor always reads 2 cm high. Averaging a thou
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Now one reading in the set is not merely noisy. It says 20 cm when the wall is at 50: perhaps a chair leg passed through the beam, or a wire glitched. A reading far from the pattern of the rest is an **outlier**.
+Now one reading says 20 cm when the wall is at 50. Perhaps a chair leg crossed the beam, or a wire glitched. A reading far from the rest is an **outlier**.
 
 <Term name="Outlier">A reading that lies far from the pattern of the others, often because something went wrong.</Term>
 
-<Predict q="Six readings are close to 50 cm and one is 20 cm. Roughly where does the mean of all seven land?">
+With six good readings and this one, the mean drops to about 46 cm. One value did several times the damage of ordinary noise.
 
-About **46 cm**. The wild reading is 30 cm low, and shared among seven readings that pulls the mean down by a bit more than 4 cm. That is several times the ordinary noise, caused by a single value.
+Another kind of centre barely notices. Put the readings in order and take the middle one: the **median**.
 
-</Predict>
-
-There is another kind of centre that barely notices. Put the readings in order and take the one in the middle. This is the **median**.
-
-<Walk n={7} src="sensor-noise/median" caption="Finding the median of seven readings, one of them wild." steps={[
-  { say: 'The readings in the order they arrived. The 20.0 is the wild one.', alt: 'Seven boxes holding 50.3, 49.6, 50.1, 20.0, 49.8, 50.4 and 49.9.' },
-  { say: 'Sort them. The wild reading moves to one end.', alt: 'The boxes in order from 20.0 to 50.4.' },
+<Walk n={7} src="sensor-noise/median" caption="The median of seven readings, one of them wild." steps={[
+  { say: 'The readings as they arrived. The 20.0 is the wild one.', alt: 'Seven boxes holding 50.3, 49.6, 50.1, 20.0, 49.8, 50.4 and 49.9.' },
+  { say: 'Sort them. The wild one moves to an end.', alt: 'The boxes in order from 20.0 to 50.4.' },
   { say: 'Cross off the smallest and the largest.', alt: 'The first and last boxes are crossed off.' },
   { say: 'Repeat until one is left. How wild the 20 was made no difference.', alt: 'Only the middle box, 49.9, remains.' },
 ]} />
 
 <Term name="Median">The middle value when the values are put in order; with an even number of them, halfway between the middle two.</Term>
 
-Change the 20 to 2 or to minus 1000 and the median stays at 49.9 cm, because only the order matters. The program below compares three answers. The third one first uses the median to decide which readings to believe, throws out those more than 3 cm from it, and takes the mean of the rest. The 3 cm is our own choice, about three standard deviations of this sensor.
+<Run file="sensor-noise/03_outlier.py" title="One wild reading" folded />
 
-<Run file="sensor-noise/03_outlier.py" title="One wild reading" />
+Be careful with throwing readings away. If a person steps in front of the robot, the first readings of 20 cm look just like outliers, and they are true. A median of the last five readings switches to 20 once three of them say so. It is a little late, but it does not ignore the person.
 
-Each choice costs something. A median uses less of the information: when the noise is bell-shaped and there are no outliers, the mean is usually a little closer to the truth. Rejecting readings depends on a limit that you must choose. Set it too tight and you discard good readings; set it too loose and wild ones get through.
-
-There is a deeper trap. Imagine a person steps in front of the robot, and the true distance drops from 50 to 20 cm. The first readings of 20 look exactly like outliers. A filter that rejects everything unexpected will ignore the person. A median over the last five readings does better: once three of the five say 20, it says 20. It is late by a couple of readings, and you should know how long that is at your sensor's rate.
-
-Never delete odd readings without a trace. Count them and write them to a log. A sensor that suddenly produces many outliers is telling you something: a loose wire, a dirty window, a surface it cannot see.
+Count the odd readings and write them to a log. Many of them can mean a loose wire or a dirty sensor.
 
 <Turn id="sensor-noise:t3" />
 
 </Part>
 
-<Meet interview="“Your distance sensor is noisy. What do you do?” Say that you would first log readings of a still target and look at the histogram, measure mean and standard deviation, separate noise from bias and outliers, then pick an average or a median and state the delay it adds." job="Before trusting any sensor on a robot, hold it still against a target at a distance you measured with a ruler and record a few hundred readings. Keep the file. When the robot misbehaves months later, you can repeat the test and see whether the sensor has changed. Do this with the motors off and again with them running, with the wheels off the ground so that the robot cannot drive away, because motors often add noise.">
+<TryIt online={[
+  { href: '#lab-sen-noise', label: 'The lab above', what: 'turn wild echoes on and compare Mean with Median at the same number of readings.' },
+  { href: '/lessons/range-sensors', label: 'Distance sensors and lidar', what: 'see where the noisy readings come from.' },
+]} need={['uno', 'sonar', 'breadboard', 'jumpers']}>
 
-Estimating anything from sensors starts here. A program that combines two sensors needs a number for how much to trust each, and that number is often the variance you have just learned to measure.
+Point the sensor at a wall you have measured with a ruler and record a few hundred readings. The sketch on [What a robot is](/lessons/what-is-a-robot) times the echo; add `Serial.begin(9600)` and `Serial.println(cm)` to see the number, and leave the motor driver unconnected. Wire with the power off. Not tried on hardware.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Your distance sensor is noisy. What do you do?” Log readings of a still target, look at the histogram, separate noise from bias and outliers, then pick an average or a median and state the delay it adds." job="Keep the log of your still test. Repeat it with the motors running and the wheels off the ground, so that the robot cannot drive away: motors often add noise." />

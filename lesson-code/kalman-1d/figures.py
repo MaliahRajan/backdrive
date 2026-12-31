@@ -77,3 +77,21 @@ for k, (q, gate, words) in enumerate([(0.25, False, "small Q: lags far behind af
     f.series(est)
     f.label(5, 245, words, "t-accent")
     f.save(f"kalman-1d/slip-{k}")
+
+
+def side_robot(f, x, floor, cls="soft"):
+    f.rect(x - 34, floor - 50, 68, 34, cls)
+    f.circle(x - 18, floor - 11, 11)
+    f.circle(x + 18, floor - 11, 11)
+
+f = Fig(640, 220)
+f.line(20, 180, 620, 180, "axis")
+f.line(580, 50, 580, 180, "line")
+f.text(580, 40, "wall", "dim")
+side_robot(f, 150, 180)
+side_robot(f, 205, 180, "accent dash")
+f.arrow(184, 105, 576, 105, "second")
+f.text(390, 96, "sensor: 96.2 cm to the wall", "t-second")
+f.text(205, 115, "plan: 95 cm", "t-accent")
+f.text(320, 208, "two answers that disagree a little (gap between the robots exaggerated)", "dim")
+f.save("kalman-1d/robot")

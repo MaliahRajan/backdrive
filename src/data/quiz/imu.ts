@@ -1,8 +1,8 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "A still accelerometer reads ax = 6.94 and az = 6.94 m/s². What is the nose-up tilt?", right: "45°", wrong: ["30°", "90°", "0°"], why: "atan2 of two equal positive numbers is 45°. Their combined size is 9.81, as it should be." },
-    { q: "A level robot brakes hard while driving forwards. What does its accelerometer tilt calculation report?", right: "Nose down, although it is level", wrong: ["Nose up, although it is level", "Level, because braking is not turning", "A heading change"], why: "Braking is a backward acceleration, so ax is negative, which the formula reads as nose down." },
+    { q: "A still accelerometer reads 6.94 forwards and 6.94 upwards, in m/s². What is the nose-up tilt?", right: "45°", wrong: ["30°", "90°", "0°"], why: "Equal readings on both axes mean the upward push is shared equally, at 45°." },
+    { q: "A level robot brakes hard while driving forwards, which is a push backwards. What does its accelerometer tilt calculation report?", right: "Nose down, although it is level", wrong: ["Nose up, although it is level", "Level, because braking is not turning", "A heading change"], why: "Speeding up looks like nose up. A push the other way looks like nose down." },
     { q: "A gyro's remaining bias is 0.1 degrees per second. How large is the angle error after 3 minutes of adding up?", right: "18°", wrong: ["0.3°", "1.8°", "0.1°"], why: "Three minutes is 180 s, and 0.1 × 180 = 18." },
   ],
   check: [

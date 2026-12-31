@@ -2,7 +2,7 @@ import type { LessonQuiz } from './index';
 export default {
   turns: [
     { q: "Which sensor or motion rule would a plain Kalman filter handle without change?", right: "A reading that equals the position plus noise", wrong: ["The range to a post on the floor", "The bearing to a post on the floor", "A step along the robot's heading angle"], why: "Only a reading that is a fixed multiple and sum of the state fits H x. The others involve square roots, angles or cosines of the state." },
-    { q: "The robot is at the origin and a post at (0, 2). What is the top (range) row of H?", right: "(0, −1, 0)", wrong: ["(−1, 0, 0)", "(0, 1, 0)", "(0, −1, −1)"], why: "dx = 0, dy = 2, r = 2, so the row is (−dx/r, −dy/r, 0). Moving towards the post, up y, shortens the range." },
+    { q: "A robot turns on the spot near a post. Which of the two readings changes?", right: "The bearing, but not the range", wrong: ["The range, but not the bearing", "Both by the same amount", "Neither of them"], why: "Turning changes the angle from straight ahead to the post, and not the distance to it." },
     { q: "A filter expects a bearing of 175° and reads −178°. What surprise should it use?", right: "+7°", wrong: ["−353°", "−3°", "+3°"], why: "−178 − 175 = −353. Adding one whole turn gives 7 degrees." },
   ],
   check: [

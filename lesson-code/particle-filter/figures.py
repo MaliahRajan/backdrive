@@ -132,3 +132,20 @@ chain(f, 24, [("move", "each particle, with noise"), ("weigh", "likelihood of th
 f.arrow(540, 90, 100, 90 , "line dash")
 f.text(320, 122, "the new set goes round again", "dim")
 f.save("particle-filter/loop")
+
+
+def side_robot(f, x, floor, cls="soft"):
+    f.rect(x - 34, floor - 50, 68, 34, cls)
+    f.circle(x - 18, floor - 11, 11)
+    f.circle(x + 18, floor - 11, 11)
+
+f = Fig(640, 220)
+f.line(X(0), 170, X(10), 170, "line")
+for d in w.DOORS:
+    f.rect(X(d) - 18, 60, 36, 110, "box", 2)
+    f.text(X(d), 50, "door", "dim")
+for d in w.DOORS[:2]:
+    side_robot(f, X(d), 170, "accent dash")
+side_robot(f, X(w.DOORS[2]), 170)
+f.text(320, 200, "it sees a door: any of these three places would explain that", "dim")
+f.save("particle-filter/robot")

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<line class="axis" x1="20.0" y1="190.0" x2="620.0" y2="190.0"/>
+<rect class="soft" x="56" y="140" width="68" height="34" rx="8"/>
+<circle class="box" cx="72.0" cy="179.0" r="11"/>
+<circle class="box" cx="108.0" cy="179.0" r="11"/>
+<line class="line" x1="520.0" y1="40.0" x2="520.0" y2="190.0"/>
+<text class="dim" x="520.0" y="30.0" text-anchor="middle">wall, 50 cm from the sensor</text>
+<line class="second" x1="124.0" y1="70.0" x2="401.2" y2="70.0"/>
+<path class="second" d="M394.2 73.8 L401.2 70.0 L394.2 66.2"/>
+<text class="t-second" x="300.0" y="63.0" text-anchor="middle">reading 1: 48.8 cm</text>
+<line class="second" x1="124.0" y1="100.0" x2="559.6" y2="100.0"/>
+<path class="second" d="M552.6 103.8 L559.6 100.0 L552.6 96.2"/>
+<text class="t-second" x="300.0" y="93.0" text-anchor="middle">reading 2: 50.4 cm</text>
+<line class="second" x1="124.0" y1="130.0" x2="619.0" y2="130.0"/>
+<path class="second" d="M612.0 133.8 L619.0 130.0 L612.0 126.2"/>
+<text class="t-second" x="300.0" y="123.0" text-anchor="middle">reading 3: 51.0 cm</text>
+<text class="dim" x="320.0" y="215.0" text-anchor="middle">same robot, same wall, three answers (ends stretched to show the gap)</text>
+</svg>

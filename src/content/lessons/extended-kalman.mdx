@@ -2,21 +2,21 @@
 full: true
 title: "The extended"
 em: "Kalman filter"
-summary: "Robots move in curves. Flatten the curve at your current guess, and the Kalman filter works again, as long as the guess is good."
-minutes: 45
-parts:
-  - { title: "Where straight-line rules break", goal: "Say why a curved model does not fit the Kalman filter, and what flattening it means." }
-  - { title: "The two Jacobians", goal: "Write the matrices that describe how small errors pass through the motion and the sensor." }
-  - { title: "The filter on a robot, and its traps", goal: "Run predict and update, wrap angles, and recognise when the flattening misleads." }
-remember:
-  - "The Kalman filter needs F and H as matrices. A turning robot and an angle-measuring sensor are curved."
-  - "The extended filter moves the estimate with the true curved formulas and moves the doubt with Jacobians taken at the estimate."
-  - "A difference between two angles must be wrapped to lie between −180 and 180 degrees."
-  - "If the estimate is far from the truth, the flattened model describes the wrong place."
-recap:
-  - { head: "Predict", points: ["state = f(state, command)", "P = F P Fᵀ + Q"] }
-  - { head: "Update", points: ["surprise = z − h(state), angles wrapped", "K = P Hᵀ S⁻¹", "state = state + K surprise", "P = (I − K H) P"] }
-  - { head: "Watch for", points: ["Angle wrap", "A poor first guess", "Surprises that stay one-sided"] }
+summary: "Robots move in curves. Treat each small piece of a curve as straight, and the Kalman filter works again, while the guess is good."
+minutes: 11
+parts: 
+  - { title: "Flatten the curve", goal: "Say why curves trouble the plain filter, and what flattening means." }
+  - { title: "The filter on a robot", goal: "Follow one predict and update with a post." }
+  - { title: "Its traps", goal: "Wrap angles and start with honest doubt." }
+remember: 
+  - "The plain Kalman filter needs straight-line rules. A turning robot and an angle sensor are curved."
+  - "The extended filter moves the estimate with the true curved rules and moves the doubt with a flattened copy."
+  - "A difference between two angles must be brought between −180 and 180 degrees."
+  - "If the estimate is far off, the flattened copy describes the wrong place."
+recap: 
+  - { head: "Flatten", points: ["Curves bend doubt", "Near one point they look straight", "A Jacobian is that straight copy"] }
+  - { head: "Loop", points: ["Predict with the motion rule", "Compare range and bearing", "Correct"] }
+  - { head: "Watch for", points: ["Angle wrap", "A poor first guess", "Too much confidence"] }
 glossary:
   - { term: "Extended Kalman filter", def: "A Kalman filter for curved motion or sensors, which flattens them at the current estimate to move the doubt along." }
   - { term: "Linearisation", def: "Replacing curved equations with straight ones that match close to a chosen point." }
@@ -31,66 +31,42 @@ links:
   - { title: "Kalman and Bayesian Filters in Python: the extended Kalman filter", url: "https://raw.githubusercontent.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python/master/11-Extended-Kalman-Filters.ipynb", note: "Roger Labbe's free book, raw notebook file: Jacobians, robot localisation with landmarks and angle residuals." }
   - { title: "robot_localization: state estimation nodes", url: "https://raw.githubusercontent.com/cra-ros-pkg/robot_localization/rolling-devel/doc/state_estimation_nodes.rst", note: "A widely used ROS package that runs an extended Kalman filter for a robot's pose." }
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Section 13.4 on odometry, the motion step that such a filter starts from." }
+style: 2
 ---
 
-Your robot drives circles in a room with a post in one corner. It has [odometry](/lessons/odometry), which drifts, and a sensor that reports how far away the post is and in which direction, which scatters. The [Kalman filter](/lessons/kalman) was made for exactly this: a prediction, a reading and a weighted blend.
+The Earth is round, yet a street map is flat and works well, because a town is a tiny patch of the globe. The same trick rescues the [Kalman filter](/lessons/kalman).
 
-There is a problem. That filter needs the motion written as `x = F x` and the sensor as `H x`, matrices with fixed numbers. But a robot's next position depends on the **cosine** of its heading, and the distance to a post involves a **square root**. No fixed matrix does that.
-
-The extended Kalman filter is the standard way round it. Try it first.
+A robot drives circles in a room with a post. Its [odometry](/lessons/odometry) drifts. A sensor reports how far away the post is and in which direction, with some scatter. Try it.
 
 <Lab id="est-ekf" title="Try it first: one lap with posts" note="A simulated robot drives a circle of radius 1 m, with a fixed random seed. Not run on hardware." />
 
-With no posts the estimate is a clean circle that is not where the robot is. With posts it follows. And one switch makes it fail spectacularly. Here is how it works.
+With no posts, the estimate is a clean circle that is not where the robot is. With posts it follows. One switch makes it fail badly.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Three numbers describe the robot: x, y and the heading θ. We will call this list the **state**. From the kalman lesson you have the covariance matrix P, which says how unsure each number is and how their errors go together.
+The plain filter needs straight-line rules: multiply and add. But the next position depends on the **cosine** of the heading (the way the robot faces), and the distance to a post needs a **square root**. Those are curves.
 
-The motion rule, from odometry, is
-
-new x = x + ds cos(θ + turn/2)<br />
-new y = y + ds sin(θ + turn/2)<br />
-new θ = θ + turn
-
-In the odometry lesson `ds` and `turn` were measured by the encoders. To keep this simulation short, the filter uses the commanded values instead. On a real robot, use the measured ones. The sensor reading of a post at a known place is its **range** (distance) and its **bearing** (the angle from the robot's heading to the post). A thing like this post has a name.
+The sensor reports two things about the post, a fixed thing whose position is known.
 
 <Term name="Landmark">A fixed thing in the world whose position is known and which the robot can recognise.</Term>
 
-<Figure n={1} src="extended-kalman/measure" alt="A robot with a heading arrow and a dashed line to a post. The line's length is labelled range and the angle from the heading to the line is labelled bearing." caption="What the sensor reports about one post: how far, and at what angle from straight ahead." />
+<Figure n={1} src="extended-kalman/measure" alt="A robot with a heading arrow and a dashed line to a post. The line's length is labelled range and the angle from the heading to the line is labelled bearing." caption="Range is how far. Bearing is the angle from straight ahead." />
 
-For a post at (px, py), with dx = px − x and dy = py − y, the expected reading is
+Why do curves matter? The filter pictures each doubt as a smooth bell shape. A curve bends that shape.
 
-range = √(dx² + dy²)<br />
-bearing = atan2(dy, dx) − θ
-
-Both are curved functions of the state. Why does that matter? The Kalman filter pictures each doubt as a Gaussian, the bell-shaped curve of the one-dimensional lesson. A straight rule, multiply and add, turns a Gaussian into another Gaussian. A curved rule bends it, and the bent shape is no longer described by a mean and a variance alone.
-
-<Predict q="A robot is 2 m from the origin. Its direction from the x axis is 0 degrees on average, with a standard deviation of 10 degrees. Is the average of its x position exactly 2 × cos 0 = 2 m?">
-
-**No.** The average is about 3 cm short, at 1.97 m, because positions on either side of the mean angle are all drawn towards smaller x. The curve pulls the average inwards.
-
-</Predict>
-
-<Walk n={2} src="extended-kalman/bend" caption="Positions that match an uncertain angle. Only the spread of the angle changes." steps={[
-  { say: 'Spread 5 degrees: the points lie on almost a straight piece. Flattening loses nearly nothing.', alt: 'A short, nearly straight band of dots on an arc, with the two marks on top of each other.' },
-  { say: 'Spread 20 degrees: the arc shows. The average sits a little inside it.', alt: 'A longer curved band of dots, with the average just inside the arc.' },
-  { say: 'Spread 45 degrees: the dots wrap far round, and their average is well inside the arc, where no dot lies.', alt: 'Dots spread around much of a circle with the average far inside.' },
+<Walk n={2} src="extended-kalman/bend" caption="Possible positions when an angle is uncertain." steps={[
+  { say: 'Spread 5 degrees: almost a straight piece. Flattening loses nearly nothing.', alt: 'A short, nearly straight band of dots on an arc, with the two marks on top of each other.' },
+  { say: 'Spread 20 degrees: the arc shows.', alt: 'A longer curved band of dots, with the average just inside the arc.' },
+  { say: 'Spread 45 degrees: the average lies well inside the arc, where no dot is.', alt: 'Dots spread around much of a circle with the average far inside.' },
 ]} />
 
-<Run file="extended-kalman/01_bend.py" title="How wrong is the straight-line answer?" />
-
-Save it as <code>01_bend.py</code> and type <code>python3 01_bend.py</code> (on Windows, <code>py 01_bend.py</code>). `rng.gauss` draws a random number from a bell shape with the given mean and standard deviation, and `100_000` is just 100000 written with a separator.
-
-The idea of the **extended Kalman filter**, usually EKF, is to treat the curve as straight over the small region where the estimate probably lies. This is **linearisation**, and it is the same idea as the straight-line guess of the [derivatives lesson](/lessons/derivatives-jacobians).
+So while the doubt is small, treat the curve as straight there. This is **linearisation**, and a filter built on it is the **extended Kalman filter**, or EKF.
 
 <Term name="Linearisation">Replacing curved equations with straight ones that match close to a chosen point.</Term>
 
 <Term name="Extended Kalman filter">A Kalman filter for curved motion or sensors, which flattens them at the current estimate to move the doubt along.</Term>
 
-The gap in the program's last line shows when this is safe: a small spread, so that the curve barely bends across it.
-
-<Example k="1.1" title="Is flattening good enough?" problem="A heading is uncertain with a standard deviation of 3 degrees. The robot is 2 m from a point. Is the curve's bend large enough to worry about for a sensor that scatters by 5 cm?" steps={[{ do: 'The pull inwards is about r σ² / 2, with σ in radians', math: 'σ = 0.0524' }, { do: 'Put in the numbers', math: '2 × 0.0524² / 2 = 0.0027 m' }, { do: 'Compare', math: '0.3 cm against 5 cm', why: 'The bend is far smaller than the noise, so a flat model is fine.' }]} answer="No. At 3 degrees the error from flattening is hidden inside the sensor noise." />
+<Run file="extended-kalman/01_bend.py" title="How wrong is the straight-line answer?" folded />
 
 <Turn id="extended-kalman:t1" />
 
@@ -98,49 +74,30 @@ The gap in the program's last line shows when this is safe: a small spread, so t
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The Kalman filter used F and H for two jobs: to move the estimate and to move its doubt. The EKF splits them. It moves the **estimate** with the real curved formulas, f for motion and h for the sensor. It moves the **doubt** with the Jacobians, the tables of partial derivatives from the derivatives lesson, worked out at the current estimate. Those tables say how a small error in each state number changes each output.
+The filter keeps the **state**, x, y and heading, and its doubt. It does two jobs differently.
 
-For the motion rule, write m = θ + turn/2. Changing x or y changes only the same one in the result, so those columns are simply 1 and 0. A small change in θ swings the step, so
+- The **estimate** moves with the true curved formulas.
+- The **doubt** moves with a flattened copy of them, taken at the estimate.
 
-F = [1, 0, −ds sin m; 0, 1, ds cos m; 0, 0, 1]
+That flattened copy is a small table called a **Jacobian**. It answers: if this state number were a little wrong, how wrong would each result be? Turning the robot by a little, for example, changes the bearing by exactly minus that much.
 
-For the sensor, with r the expected range and q = r²,
+<Run file="extended-kalman/02_jacobians.py" title="The formulas, checked by nudging" folded />
 
-H = [−dx/r, −dy/r, 0; dy/q, −dx/q, −1]
+Each step it predicts, then for each post compares the reading with what it expected, and corrects.
 
-The top row says how the range changes: moving the robot towards the post shortens it, and turning does nothing to it. The bottom row is the bearing. Turning the robot by a small angle changes the bearing by exactly minus that angle, which is the −1.
-
-<Predict q="The robot is straight below a post: dx = 0 and dy = 2. Which state numbers does a range reading tell it about?">
-
-**Only y.** The top row is (0, −1, 0). A small step in x hardly changes the distance to something directly along y, and turning does not change it at all.
-
-</Predict>
-
-<Run file="extended-kalman/02_jacobians.py" title="The formulas, checked by nudging" />
-
-The function `numerical` nudges each state number in turn, as in the derivatives lesson, and `np.allclose` checks the two agree. Do this whenever you write a Jacobian. A single wrong sign here makes a filter that looks plausible and slowly goes astray.
-
-The prediction is state = f(state, command) and P = F P Fᵀ + Q.
-
-The motion noise needs one more step. The unknown errors are in `ds` and `turn`, not directly in x, y and θ. A third matrix V, the Jacobian of the motion with respect to those two, converts them:
-
-Q = V M Vᵀ
-
-where M holds the two variances on its diagonal. The update step is then the kalman lesson's, with h in place of H x:
-
-surprise = z − h(state)<br />
-S = H P Hᵀ + R<br />
-K = P Hᵀ S⁻¹<br />
-state = state + K × surprise<br />
-P = (I − K H) P
-
-<Walk n={3} src="extended-kalman/doubt" caption="The doubt about position, drawn on the floor. The robot faces right. Outlines join equally likely places." steps={[
-  { say: 'After driving 1 m, the doubt is a long thin shape across the path: heading error becomes sideways error.', alt: 'A tall narrow ellipse at the robot.' },
-  { say: 'A range reading to the post narrows it along the line to the post.', alt: 'The tall ellipse dashed and a smaller tilted one.' },
-  { say: 'Adding the bearing narrows it further.', alt: 'A small round ellipse inside the previous one.' },
+<Walk n={3} src="extended-kalman/doubt" caption="Doubt about position, drawn on the floor. The robot faces right." steps={[
+  { say: 'After 1 m, the doubt is long across the path: a heading error becomes a sideways error.', alt: 'A tall narrow ellipse at the robot.' },
+  { say: 'A range reading narrows it along the line to the post.', alt: 'The tall ellipse dashed and a smaller tilted one.' },
+  { say: 'The bearing narrows it further.', alt: 'A small round ellipse inside the previous one.' },
 ]} />
 
-<Example k="2.1" title="Fill in H" problem="The robot is at the origin and the post at (3, 4). Find H." steps={[{ do: 'Differences and range', math: 'dx = 3, dy = 4, r = 5, q = 25' }, { do: 'Range row', math: '(−3/5, −4/5, 0) = (−0.6, −0.8, 0)' }, { do: 'Bearing row', math: '(4/25, −3/25, −1) = (0.16, −0.12, −1)' }, { do: 'Check by sense', why: 'Stepping towards the post shortens the range, so both first entries are negative.' }]} answer="H = [−0.6, −0.8, 0; 0.16, −0.12, −1]." />
+<Walk n={4} src="extended-kalman/lap" caption="One lap, three setups." steps={[
+  { say: 'No posts. The estimate is the commanded circle; the robot drifts off it.', alt: 'A clean blue circle and a dashed path slightly off it.' },
+  { say: 'One post pulls the estimate onto the truth.', alt: 'The blue path follows the dashed one more closely.' },
+  { say: 'Two posts, from different sides, pin it down.', alt: 'The two paths almost coincide.' },
+]} />
+
+<Run file="extended-kalman/03_filter.py" title="A lap with one post" folded />
 
 <Turn id="extended-kalman:t2" />
 
@@ -148,58 +105,35 @@ P = (I − K H) P
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Here is the whole filter on a simulated lap. Each step the true motion gets small random errors, the program predicts with the command, and then it updates once for every post it can see.
+Angles wrap round. Say the filter expects a bearing of −179° and reads +178°. They are 3° apart, but plain subtraction gives 357°, and the filter would swing wildly to explain it.
 
-<Run file="extended-kalman/03_filter.py" title="A lap with one post" />
+<Figure n={5} src="extended-kalman/wrap" alt="A number line from minus 180 to 180 with a reading at plus 178 and an expected value at minus 179, at opposite ends." caption="Close on the circle, far apart on the line." />
 
-The variable names follow the formulas. `np.linalg.inv` is the matrix inverse and `@` multiplies matrices, as in the kalman lesson. A state of three numbers makes P a 3 by 3 matrix.
-
-<Predict q="The bearing is read as +178 degrees and the filter expects −179 degrees. What surprise should the filter use?">
-
-**−3 degrees.** The two directions are 3 degrees apart, straight behind the robot. Plain subtraction gives 357 degrees, and the filter would swing the estimate violently to explain it.
-
-</Predict>
-
-The fix is **angle wrapping**: after subtracting two angles, add or remove whole turns until the answer lies between −180° and 180°. In the program the function is `wrap`, written with `%`, the remainder after division.
+The fix is **angle wrapping**.
 
 <Term name="Angle wrapping">Rewriting an angle as the equal one between −180 and 180 degrees.</Term>
 
-<Figure n={4} src="extended-kalman/wrap" alt="A number line from minus 180 to 180 with a reading at plus 178 and an expected value at minus 179, at opposite ends." caption="Close on the circle, far apart on the line." />
+This bug hides until the bearing passes the wrap point.
 
-The bug does not show at once. In this simulation it waits until the expected bearing passes the wrap point, and then the estimate is thrown off and does not come back.
+<Figure n={6} src="extended-kalman/miss" alt="Position error against step. The wrapped filter stays near zero; the unwrapped one is fine until about step 31 and then jumps to about 3 metres." caption="Same drive, same readings. Only the wrapping differs." />
 
-<Figure n={5} src="extended-kalman/miss" alt="Position error against step. The wrapped filter stays near zero; the unwrapped one is fine until about step 31 and then jumps to about 3 metres." caption="Same drive, same readings. Only the wrapping differs." />
+The other trap is a poor start. The copy is flattened at the **estimate**. If that is far off, it describes a place the robot is not. In the simulation, two posts recovered from every start tried. One usually did, more slowly. Nothing promises recovery.
 
-<Run file="extended-kalman/04_fails.py" title="Posts, wrapping and bad starting guesses" />
+<Predict q="The starting heading is wrong by 90 degrees, but the doubt says it is within 11. What is mistaken?">
 
-It runs each setting 50 times with different noise and reports the typical miss. The line `**settings` passes whichever named settings were given on to `run`.
-
-The last three lines show the other trap. Jacobians are taken at the **estimate**. If the estimate is far off, the flattened model describes a place the robot is not. With two posts the filter recovered from every starting error tried here. With one it usually did, more slowly, and the misses varied with the error in no tidy way. Nothing promises recovery in general, and a filter given a bad start with a small P can settle on a wrong answer and report that it is sure.
-
-<Predict q="The robot's starting heading is wrong by 90 degrees, but P says it is within 11 degrees. Which part of the filter is mistaken?">
-
-**P.** The filter believes its guess is good, so it gives the readings less weight than they deserve, and flattens the model at a heading that is wrong. Start with a P large enough to include the truth.
+**The doubt.** The filter gives the readings too little weight. Start with a doubt large enough to include the truth.
 
 </Predict>
 
-<Walk n={6} src="extended-kalman/lap" caption="One lap, three sensor setups." steps={[
-  { say: 'No posts. The estimate is the commanded circle; the robot drifts off it.', alt: 'A clean blue circle and a dashed path slightly off it.' },
-  { say: 'One post pulls the estimate onto the truth.', alt: 'The blue path follows the dashed one more closely.' },
-  { say: 'Two posts, from different directions, pin it down.', alt: 'The two paths almost coincide.' },
-]} />
-
-One post can only narrow the doubt along its own directions at any moment. Two posts, seen from different sides, cover more of them.
-
-<Example k="3.1" title="Wrap before you subtract" problem="The robot is at the origin facing 170°. A post is at (−2, −0.5). The bearing read is 25°. Find the surprise." steps={[{ do: 'Direction to the post', math: 'atan2(−0.5, −2) = −166.0°' }, { do: 'Expected bearing', math: '−166.0 − 170 = −336.0°' }, { do: 'Plain subtraction', math: '25 − (−336.0) = 361.0°', why: 'Wrong: that is more than a whole turn.' }, { do: 'Wrap', math: '361.0 − 360 = 1.0°' }]} answer="About 1 degree." />
-
-The EKF is not the only choice. The unscented filter pushes a few sample points through the curves instead of using Jacobians, and the next lesson's particle filter keeps many guesses and needs no flattening at all. The EKF is popular because it is cheap and, when the estimate stays close to the truth, good.
+<Run file="extended-kalman/04_fails.py" title="Posts, wrapping and bad starting guesses" folded />
 
 <Turn id="extended-kalman:t3" />
 
 </Part>
 
-<Meet interview="“What is the difference between a Kalman filter and an EKF?” The EKF uses the true nonlinear functions to predict the state and the expected reading, and their Jacobians at the current estimate to move the covariance. Mention angle wrapping and the risk of divergence from a bad start." job="Before trusting a filter on a real robot, record the readings and replay them, plotting the estimate and the surprises. Check that each angle is wrapped. Try the robot with the wheels off the ground first, and keep the power switch within reach on the first floor run.">
+<TryIt online={[
+  { href: '#lab-est-ekf', label: 'The lab above', what: 'switch angle wrap off and watch the miss.' },
+  { href: '/lessons/particle-filter', label: 'The particle filter', what: 'many guesses, and no flattening at all.' },
+]} />
 
-The programs and lab here are simulations with invented sensor noise. Nothing was run on a robot.
-
-</Meet>
+<Meet interview="“What is the difference between a Kalman filter and an EKF?” The EKF predicts with the true curved rules and moves the doubt with Jacobians at the estimate. Mention angle wrap and a bad start." job="Record readings and replay them, plotting estimate and surprises, and check that every angle is wrapped. Try the robot with its wheels off the ground first, and keep the power switch within reach on the first floor run. These are simulations only." />

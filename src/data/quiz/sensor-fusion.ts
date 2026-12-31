@@ -1,8 +1,8 @@
 import type { LessonQuiz } from './index';
 export default {
   turns: [
-    { q: "Two readings of one speed: 1.0 m/s with σ = 0.1 and 2.0 m/s with σ = 0.1. What does weighting by 1 / σ² give?", right: "1.5 m/s", wrong: ["1.0 m/s", "2.0 m/s", "3.0 m/s"], why: "Equal claimed doubts give equal weights, so the answer is the average." },
-    { q: "Fixes arrive every 2 s. What does the filter do at a tick without a fix?", right: "It predicts only, and P grows", wrong: ["It reuses the last fix again", "It waits and does nothing", "It updates, and P shrinks"], why: "An update is made once for each new reading. Reusing one would count it twice." },
+    { q: "Two sensors report one speed, 1.0 and 2.0 m/s, and claim the same doubt. What does the filter's weighting give?", right: "1.5 m/s", wrong: ["1.0 m/s", "2.0 m/s", "3.0 m/s"], why: "Equal claimed doubts give equal weights, so the answer is the average." },
+    { q: "Fixes arrive every 2 s. What does the filter do at a tick without a fix?", right: "It predicts only, and its doubt grows", wrong: ["It reuses the last fix again", "It waits and does nothing", "It corrects, and its doubt shrinks"], why: "A correction is made once for each new reading. Reusing one would count it twice." },
     { q: "In the 15-value list, which entries should be true for a gyro that reports only turn rate about the upright axis?", right: "vyaw only", wrong: ["yaw only", "vyaw and yaw", "vroll only"], why: "The gyro measures the rate of yaw, not the angle, and roll is a different axis." },
   ],
   check: [

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<rect class="soft" x="210" y="85" width="160" height="90" rx="8"/>
+<rect class="fill-ink" x="235" y="65" width="60" height="18" rx="3"/>
+<rect class="fill-ink" x="235" y="177" width="60" height="18" rx="3"/>
+<rect class="box" x="275" y="112" width="44" height="36" rx="3"/>
+<line class="accent" x1="370.0" y1="130.0" x2="420.0" y2="130.0"/>
+<path class="accent" d="M413.0 133.8 L420.0 130.0 L413.0 126.2"/>
+<text x="265.0" y="52.0" text-anchor="middle">wheel encoders: count turns</text>
+<text x="297.0" y="216.0" text-anchor="middle">gyroscope on the body: feels turning</text>
+<line class="line" x1="297.0" y1="200.0" x2="297.0" y2="150.0"/>
+<rect class="box" x="520" y="20" width="60" height="40" rx="3"/>
+<text class="dim" x="550.0" y="76.0" text-anchor="middle">camera</text>
+<line class="line dash" x1="530.0" y1="60.0" x2="340.0" y2="95.0"/>
+<text class="dim" x="505.0" y="100.0" text-anchor="middle">position fix, now and then</text>
+<text class="dim" x="320.0" y="242.0" text-anchor="middle">a robot seen from above, with three sources</text>
+</svg>

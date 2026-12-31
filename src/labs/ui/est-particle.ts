@@ -2,6 +2,7 @@ import { html, onSeg, seg } from '../dom';
 import { CORRIDOR, DOORS, HALF, replay } from '../logic/particle-filter';
 import { met, tasks } from '../goals/est-particle';
 import { missions } from '../missions';
+import { sideBot } from '../est-pictures';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('pf-n', 'Number of particles', [['10', '10 particles'], ['100', '100'], ['1000', '1000']], '10')}
@@ -20,7 +21,7 @@ export default function mount(el: HTMLElement) {
     const doors = DOORS.map((d) => `<line class="accent" x1="${X(d - HALF)}" x2="${X(d + HALF)}" y1="156" y2="156"/><text class="dim" x="${X(d)}" y="175" text-anchor="middle">door</text>`).join('');
     $('#pf-view').innerHTML = `<svg viewBox="0 0 560 210" role="img" aria-label="Particles along a 10 metre corridor. ${Math.round(r.share * 100)} per cent are within half a metre of the robot">
       <line class="line" x1="30" x2="530" y1="150" y2="150"/>${bars}${doors}
-      <circle class="fill-ink" cx="${X(r.truth)}" cy="192" r="6"/><text class="dim" x="30" y="20">Bars: where the particles are. Black dot: the robot.</text></svg>`;
+      ${sideBot(X(r.truth), 208)}<text class="dim" x="30" y="20">Bars: where the particles are. Below them: the robot.</text></svg>`;
     const heard = r.says === null ? '' : `The sensor says ${r.says ? '“door”' : '“no door”'}. `;
     const last = actions.at(-1);
     $('#pf-status').textContent = `${!actions ? 'Particles spread at random. ' : last === 'K' ? 'The robot was moved 4.3 m. The filter was not told. ' : heard}${Math.round(r.share * 100)}% of the particles are within 0.5 m of the robot.`;

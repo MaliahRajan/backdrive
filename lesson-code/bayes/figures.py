@@ -95,3 +95,22 @@ for k, (values, words) in enumerate([([0.1] * 10, "no information: 0.10 each, to
     f.text(290, 22, words, "t-accent")
     bars(f, values, height=450)
     f.save(f"bayes/share-{k}")
+
+
+def side_robot(f, x, floor, cls="soft"):
+    f.rect(x - 34, floor - 50, 68, 34, cls)
+    f.circle(x - 18, floor - 11, 11)
+    f.circle(x + 18, floor - 11, 11)
+
+f = Fig(640, 210)
+f.line(20, 170, 620, 170, "axis")
+for i in range(5):
+    x = 60 + 130 * i
+    if i in (0, 1, 4):
+        f.rect(x - 24, 40, 48, 130, "box", 2)
+        f.circle(x + 14, 108, 3, "fill-ink")
+    f.text(x, 30, f"place {i + 1}", "dim")
+side_robot(f, 320, 170)
+f.arrow(360, 140, 410, 140, "accent")
+f.text(320, 198, "the robot sees only one thing: is there a door beside me?", "dim")
+f.save("bayes/robot")

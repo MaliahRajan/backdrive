@@ -2,25 +2,24 @@
 full: true
 title: "The"
 em: "complementary filter"
-summary: "Blend a gyroscope and an accelerometer in one line of code: the gyro for quick changes, the accelerometer for the long run."
-minutes: 35
-parts:
-  - { title: "One line that blends two sensors", goal: "Calculate one step of the filter by hand and say what each share does." }
-  - { title: "How long to trust the gyro", goal: "Choose the blend from a time constant and predict both kinds of error." }
-  - { title: "Where the blend fails", goal: "Recognise long pushes, shaking, gyro bias and wrapped angles, and guard against them." }
-remember:
-  - "New angle = α × (old angle + gyro rate × time step) + (1 − α) × accelerometer angle."
-  - "The time constant τ = α × time step / (1 − α) says how long the filter believes the gyro over the accelerometer."
-  - "A short τ lets pushes and shaking through. A long τ lets gyro bias through, as an error of bias × τ."
-  - "The filter cannot tell which sensor is wrong. It only shares the blame in a fixed way."
-recap:
-  - { head: "One step", points: ["Add the gyro rate to the old angle", "Move a small share towards the accelerometer", "Repeat every time step"] }
-  - { head: "Tuning", points: ["τ short: quick to correct, jumpy", "τ long: smooth, keeps bias", "Recalculate α if the time step changes"] }
-  - { head: "Guards", points: ["Remove gyro bias first", "Skip odd accelerometer totals", "Blend the wrapped difference"] }
+summary: "Two sensors with opposite faults, joined in one line of code: one for quick changes, the other for the long run."
+minutes: 10
+parts: 
+  - { title: "One line, two sensors", goal: "Work one step of the filter by hand." }
+  - { title: "How long to trust the gyro", goal: "Choose the blend and predict both kinds of error." }
+  - { title: "Where the blend fails", goal: "Recognise long pushes, wrapped angles and other traps." }
+remember: 
+  - "Move the old angle by the gyro, then close a small share of the gap to the accelerometer."
+  - "The time constant says how long the filter believes the gyro over the accelerometer."
+  - "Short lets pushes and shaking through. Long lets gyro bias through."
+  - "The filter cannot tell which sensor is wrong."
+recap: 
+  - { head: "One step", points: ["Add the gyro rate × time step", "Nudge towards the accelerometer", "Repeat"] }
+  - { head: "Tuning", points: ["Short: jumpy", "Long: keeps bias", "Recalculate if the time step changes"] }
+  - { head: "Guards", points: ["Remove gyro bias first", "Skip odd accelerometer totals", "Blend angles the short way"] }
 glossary:
   - { term: "Complementary filter", def: "A blend that takes fast changes from one sensor and the slow, long-run value from another." }
   - { term: "Time constant", def: "A measure of how slowly a filter responds; a longer one smooths more and lags more." }
-  - { term: "Low-pass filter", def: "A calculation that lets slow changes through and smooths out fast ones." }
 tryIt:
   need: ["Python 3, no extra packages", "The three programs shown on this page"]
   look: ["In 01_blend.py, set ALPHA to 0.5 and predict the first blended value before running", "In 03_gate.py, lower LIMIT to 0.02 and see which pushes are now caught"]
@@ -30,63 +29,42 @@ links:
   - { title: "imu_tools: the ROS 2 complementary filter", url: "https://raw.githubusercontent.com/CCNYRoboticsLab/imu_tools/rolling/imu_complementary_filter/README.md", note: "A ready-made node, with an accelerometer gain, bias estimation and a rule that reduces the gain when the total is far from gravity." }
   - { title: "Kalibr: IMU noise model", url: "https://raw.githubusercontent.com/wiki/ethz-asl/kalibr/IMU-Noise-Model.md", note: "Why a gyro reading carries both quick noise and a slowly wandering bias." }
   - { title: "REP 145: conventions for IMU sensor drivers", url: "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0145.rst", note: "Units and signs for the readings you feed into a filter. Marked as a draft." }
+style: 2
 ---
 
-A balancing robot needs to know how far it is leaning, a hundred times a second. It has the two sensors from the lesson on the IMU. The accelerometer gives a tilt that is right on average but jumps whenever the robot speeds up or shakes. The gyroscope gives smooth, quick changes, but adding them up drifts away from the truth.
+You have two friends giving directions. One notices every turn at once but slowly loses track. The other is right on average but jumpy. You would listen to the first for quick changes and check with the second now and then.
 
-<Figure n={1} src="complementary-filter/two" alt="Angle over 20 seconds. The dashed truth rises to 20 degrees. The gyro alone climbs steadily above it to 40. The accelerometer alone follows the truth but jumps to 37 during a push from 10 to 13 seconds." caption="A made-up test with a gyro bias of 1°/s and a push from 10 s to 13 s. Neither sensor alone gives the dashed line." />
-
-Each is good where the other is bad. Can a few lines of code take the good half of each? Try it. The lab runs a simulated board that tips to 20° between 4 s and 6 s. Its accelerometer shakes, and between 10 s and 13 s the board is speeding up. You choose one number, τ (the Greek letter tau), in seconds. For now read it as "how long to believe the gyro".
+A balancing robot has these two. The [IMU](/lessons/imu)'s gyro gives smooth, quick changes that drift. Its accelerometer gives a tilt that jumps whenever the robot shakes or speeds up. Join them.
 
 <Lab id="flt-comp" title="Try it first: blend the two sensors" note="Simulated readings with a fixed seed, calculated in your browser. Not measured on a real IMU." />
 
-You probably found that a small τ lets the push straight through, that a large τ leaves the drift in, and that no setting removes both. The rest of the lesson shows why.
+The board tips to 20° between 4 s and 6 s, and speeds up from 10 s to 13 s. The slider, τ (the Greek letter tau), is roughly "how long to believe the gyro".
+
+<Figure n={1} src="complementary-filter/robot" alt="A two-wheeled robot leaning to one side of an upright dashed line, with its IMU marked on the body." caption="The job: find the lean angle." />
+
+<Figure n={2} src="complementary-filter/two" alt="Angle over 20 seconds. The dashed truth rises to 20 degrees. The gyro alone climbs steadily above it to 40. The accelerometer alone follows the truth but jumps to 37 during a push from 10 to 13 seconds." caption="The same test with each sensor on its own. Neither gives the dashed truth." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-The filter keeps one number, its current angle. Each time a new pair of readings arrives, it does two things.
-
-First it moves the old angle by what the gyro reports, just as you added up a gyro in the IMU lesson. Call the result the **gyro side**:
-
-gyro side = old angle + gyro rate × time step
-
-Then it blends the gyro side with the angle worked out from the accelerometer:
-
-new angle = α × gyro side + (1 − α) × accelerometer angle
-
-The Greek letter α (alpha) is a number between 0 and 1, usually very close to 1. With α = 0.98, the new angle is 98 parts gyro side and 2 parts accelerometer.
+The filter keeps one number, its angle. Each time new readings arrive, it does two things. First it moves the old angle by what the gyro says (rate times time step). Call that the **gyro side**. Then it moves a small share of the way from there towards the accelerometer's angle.
 
 <Term name="Complementary filter">A blend that takes fast changes from one sensor and the slow, long-run value from another.</Term>
 
-A **filter** here is a calculation that turns a stream of readings into a better stream. This one is called complementary because the two shares, α and 1 − α, always add up to 1. What one sensor is not given, the other gets.
+It is often written with α (alpha), a number just under 1:
 
-<Walk n={2} src="complementary-filter/step" caption="One step, with a time step of 0.01 s and α = 0.98." steps={[
-  { say: 'The gyro moves the old angle of 10° by 0.2°. The accelerometer says 12°.', alt: 'Boxes showing the old angle and gyro rate giving a gyro side of 10.2 degrees, and an accelerometer box reading 12.' },
+new angle = α × gyro side + (1 − α) × accelerometer angle
+
+The two shares add to 1, hence "complementary".
+
+<Walk n={3} src="complementary-filter/step" caption="One step, with α = 0.98 and a time step of 0.01 s." steps={[
+  { say: 'The gyro moves the old 10° by 0.2°. The accelerometer says 12°.', alt: 'Boxes showing the old angle and gyro rate giving a gyro side of 10.2 degrees, and an accelerometer box reading 12.' },
   { say: 'Take 0.98 of the gyro side and 0.02 of the accelerometer.', alt: 'A box for the two shares is added between them.' },
-  { say: 'The new angle is 10.236°. It has moved a little way towards the accelerometer.', alt: 'A final box shows the new angle, 10.236 degrees.' },
+  { say: 'The new angle is 10.236°, a little nearer the accelerometer.', alt: 'A final box shows the new angle, 10.236 degrees.' },
 ]} />
 
-The same line can be rearranged into a form that shows what is going on:
+One step is a tiny nudge; a hundred a second make a steady pull. A single jolt moves the angle by only 2% of the jolt, while a drifting gyro is pulled back.
 
-new angle = gyro side + (1 − α) × (accelerometer angle − gyro side)
-
-Start from the gyro side, look at how far the accelerometer disagrees, and close 2% of that gap. One step is a tiny nudge. A hundred steps a second of tiny nudges is a steady pull.
-
-<Predict q="The gyro reads exactly zero, the filter's angle is 0°, and the accelerometer suddenly says 10° and stays there. With α = 0.98, what is the filter's angle after one step?">
-
-**0.2°.** It closes 2% of the 10° gap. The next step closes 2% of the remaining 9.8°, so the angle creeps towards 10° by smaller and smaller amounts.
-
-</Predict>
-
-Notice what this does to the two faults. A jolt that makes the accelerometer wrong for one reading moves the angle by only 2% of the jolt. A gyro drift that pushes the angle away is pulled back, because the gap to the accelerometer grows and 2% of a bigger gap is a bigger pull.
-
-<Example k="1.1" title="A step with a disagreement" problem="The angle is 5.00°, the gyro reads −30°/s, the time step is 0.01 s, the accelerometer says 6.00° and α = 0.98. Find the new angle." steps={[{ do: 'Gyro side', math: '5.00 + (−30) × 0.01 = 4.70°' }, { do: 'Gap to the accelerometer', math: '6.00 − 4.70 = 1.30°' }, { do: 'Close 2% of it', math: '4.70 + 0.02 × 1.30 = 4.726°', why: 'The robot is tipping back fast, and the filter follows the gyro almost completely.' }]} answer="About 4.73°." />
-
-The first program runs five steps with a gyro that says the nose is rising at 50°/s and an accelerometer that scatters. <code>enumerate</code> numbers the items of a list as the loop goes through them. Save it as <code>01_blend.py</code>, open a terminal in that folder and type <code>python3 01_blend.py</code> (on Windows, <code>py 01_blend.py</code>).
-
-<Run file="complementary-filter/01_blend.py" title="Five steps of the blend" />
-
-Read the accelerometer column: 0.9, 0.4, 2.1, 1.2, 3.0. The blended column climbs smoothly by about half a degree a step, which is what the gyro says is happening.
+<Run file="complementary-filter/01_blend.py" title="Five steps of the blend" folded />
 
 <Turn id="complementary-filter:t1" />
 
@@ -94,55 +72,27 @@ Read the accelerometer column: 0.9, 0.4, 2.1, 1.2, 3.0. The blended column climb
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-α = 0.98 does not mean much by itself. At 100 steps a second it gives one behaviour and at 1000 steps a second a very different one, because ten times as many nudges happen in each second.
-
-A better number to choose is the **time constant**, τ:
-
-τ = α × time step / (1 − α)
-
-and, turned round, when you have chosen τ:
-
-α = τ / (τ + time step)
+α = 0.98 means little by itself, because running more often means more nudges each second. It is better to choose a time. The **time constant** τ says how slowly the filter gives way to the accelerometer.
 
 <Term name="Time constant">A measure of how slowly a filter responds; a longer one smooths more and lags more.</Term>
 
-It has a precise meaning. If the accelerometer's angle suddenly changes and stays changed, the filter covers about 63% of the change in τ seconds and about 95% in three times τ. The figure shows the two shares of a sudden change, for τ = 1 s.
+Choose τ, then get α: τ divided by (τ plus the time step). At a step of 0.01 s, α = 0.98 means τ is about half a second.
 
-<Figure n={3} src="complementary-filter/passes" alt="Two curves over five seconds. The accelerometer's share rises from 0 towards 1 and the gyro's share falls from 1 towards 0, crossing at about 0.7 seconds." caption="A sudden change is believed from the gyro at first and from the accelerometer later." />
+Each choice has a price.
 
-For the accelerometer the filter is a **low-pass filter**: slow changes pass and quick ones are smoothed away. For the gyro it does the opposite, a high-pass: quick changes pass and anything constant, such as a bias, is held back to a limited size. The names are worth knowing because they appear in many driver settings.
-
-<Term name="Low-pass filter">A calculation that lets slow changes through and smooths out fast ones.</Term>
-
-<Predict q="You run the same filter ten times as often, every 0.001 s, and keep α = 0.98. Does the accelerometer now have more say, less say or the same, per second?">
-
-**More.** τ = 0.98 × 0.001 / 0.02 = 0.049 s, a tenth of what it was. The filter now forgets the gyro in a twentieth of a second, and shaking comes straight through. Recalculate α from τ whenever the loop rate changes.
-
-</Predict>
-
-<Example k="2.1" title="What τ is α = 0.98?" problem="The loop runs every 0.01 s. Find τ for α = 0.98." steps={[{ do: 'Put the numbers in', math: 'τ = 0.98 × 0.01 / 0.02' }, { do: 'Calculate', math: 'τ = 0.49 s' }]} answer="About half a second." />
-
-Now the price of each choice. A gyro bias of b degrees per second leaves a standing error in the filter. Each step the bias adds b × time step, and the pull towards the accelerometer takes a share of the whole error away. The two balance when the error is b × τ. With b = 1°/s and τ = 5 s, the filter settles 5° wrong.
-
-A push works the other way round. The longer τ is, the less of the false tilt gets in during a push of a given length, but the longer the little that got in takes to leave.
-
-<Figure n={4} src="complementary-filter/tradeoff" alt="Error against time constant from 0 to 10 seconds. The error caused by the push falls from 17 degrees to about 4. The error left by gyro bias, measured at 20 seconds, rises from 0 to almost 9." caption="For a 3 s push of 3 m/s² and a bias of 1°/s, with the bias error measured at 20 s. Lowering one error raises the other." />
-
-<Walk n={5} src="complementary-filter/tau" caption="The test from the top of the page, with three settings. No shaking here, so the shape is easy to see." steps={[
-  { say: 'τ = 0.1 s. The filter is almost the accelerometer: the push gives 17° of error.', alt: 'The blue line follows the dashed truth but jumps to 37 degrees during the push.' },
-  { say: 'τ = 10 s. The push gets in slowly, but the bias has carried the angle well above the truth.', alt: 'The blue line runs several degrees above the truth and rises during the push.' },
-  { say: 'τ = 4 s. A middle course: both errors are present, neither as large.', alt: 'The blue line sits a few degrees above the truth and has a rounded bump during the push.' },
+<Walk n={4} src="complementary-filter/tau" caption="The lab's test with three settings, without shaking." steps={[
+  { say: 'τ = 0.1 s. Almost the accelerometer: the push gives 17° of error.', alt: 'The blue line follows the dashed truth but jumps to 37 degrees during the push.' },
+  { say: 'τ = 10 s. The push gets in slowly, but the gyro bias has carried the angle high.', alt: 'The blue line runs several degrees above the truth and rises during the push.' },
+  { say: 'τ = 4 s. Some of each error.', alt: 'The blue line sits a few degrees above the truth and has a rounded bump during the push.' },
 ]} />
 
-The program measures both errors. It contains two small functions from the test: <code>true_tilt</code>, what the board really does, and <code>accel_tilt</code>, what the accelerometer reports while speeding up. The underscore in <code>_, bias_error</code> means "one value I do not need". Save it as <code>02_filter.py</code> and run it the same way.
+A gyro bias of b leaves a standing error of b × τ. With 1° per second and τ = 5 s, the filter settles 5° wrong.
 
-<Run file="complementary-filter/02_filter.py" title="Both errors for five settings" />
+<Figure n={5} src="complementary-filter/tradeoff" alt="Error against time constant from 0 to 10 seconds. The error caused by the push falls from 17 degrees to about 4. The error left by gyro bias, measured at 20 seconds, rises from 0 to almost 9." caption="Lowering one error raises the other." />
 
-The bias column is a little below b × τ for the long settings because 20 s is not long enough for the error to finish building up.
+The best cure for bias is to remove it first: hold the robot still at the start, average the gyro, subtract. Then τ can be longer.
 
-<Example k="2.2" title="Choose α from a limit" problem="After calibration the gyro may still be wrong by 0.5°/s. You will accept 1° of standing error from that. The loop runs every 0.01 s. What τ and α?" steps={[{ do: 'Standing error is b × τ', math: '0.5 × τ = 1, so τ = 2 s' }, { do: 'Turn τ into α', math: 'α = 2 / 2.01 = 0.995' }, { do: 'Keep enough digits', math: 'α = 0.99502', why: 'Rounding to 1 would switch the accelerometer off completely.' }]} answer="τ = 2 s and α about 0.995." />
-
-The best remedy for a bias is not a short τ but removing the bias before it reaches the filter: hold the robot still at the start, average the gyro, and subtract, as in the IMU lesson. Then τ can be long.
+<Run file="complementary-filter/02_filter.py" title="Both errors for five settings" folded />
 
 <Turn id="complementary-filter:t2" />
 
@@ -150,44 +100,35 @@ The best remedy for a bias is not a short τ but removing the bias before it rea
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The filter assumes the accelerometer is right **on average**. Shaking fits that: it is quick, up one moment and down the next, and the low-pass removes it. A robot that speeds up for three seconds does not. That error is one-sided and slow, and slow is exactly what the filter lets through.
+Shaking is quick and both-ways, so the filter smooths it out. A robot that speeds up for a long time is different. Its error is slow and one-sided, and slow things get through. After many τ, the filter reports the full false tilt.
 
-<Predict q="A wheeled robot speeds up steadily for 30 seconds, and the filter's τ is 1 s. What tilt does the filter report near the end?">
+One cheap guard helps. A still accelerometer's two readings combine to about 9.81. If the total is far from that, skip the accelerometer for this step. This is **gating**.
 
-**The full false tilt**, the same as the accelerometer alone. After many time constants the filter has followed the accelerometer all the way. A complementary filter delays a lasting error but does not remove it.
-
-</Predict>
-
-One guard is cheap. A still accelerometer reads a total of about 9.81 m/s². If the total √(ax² + az²) is far from that, skip the accelerometer for this step and use the gyro side alone. This is called **gating**: a gate that lets a reading in only if it passes a test.
-
-<Walk n={6} src="complementary-filter/gate" caption="The total size of the reading for a level robot speeding up, with a limit of 0.15 m/s² above gravity." steps={[
-  { say: 'At rest the total is 9.81 m/s².', alt: 'A number line from 9.8 to 10.3 with a dot at 9.81.' },
+<Walk n={6} src="complementary-filter/gate" caption="Total size of the reading for a level robot speeding up." steps={[
+  { say: 'At rest the total is 9.81.', alt: 'A number line from 9.8 to 10.3 with a dot at 9.81.' },
   { say: 'We choose to distrust anything more than 0.15 above that.', alt: 'A vertical limit line at 9.96.' },
-  { say: 'Pushes of 2 and 3 m/s² are caught. Pushes of 0.5 and 1 m/s² slip through.', alt: 'Four more dots: two below the limit for pushes of 0.5 and 1, two above it for pushes of 2 and 3.' },
+  { say: 'Pushes of 2 and 3 m/s² are caught. Pushes of 0.5 and 1 slip through.', alt: 'Four more dots: two below the limit for pushes of 0.5 and 1, two above it for pushes of 2 and 3.' },
 ]} />
 
-<Run file="complementary-filter/03_gate.py" title="What the size check catches" />
+Gentle pushes slip through because they are at right angles to gravity, so they barely change the total.
 
-Read the middle rows of the first table. A push of 1 m/s² gives a false tilt of nearly 6° while the total changes by only 0.05. Gravity and a sideways push add at right angles, so a small push barely changes the length. The gate is useful against hard pushes and knocks, and blind to gentle ones. Set its limit below the noise of your sensor and it will reject good readings all the time. The ROS complementary filter listed below uses a softer version that turns the accelerometer's share down gradually.
+<Run file="complementary-filter/03_gate.py" title="What the size check catches" folded />
 
-While the gate is shut there is no correction at all, so the gyro drifts freely. A gate that stays shut is a gyro on its own.
-
-The next trap is in the arithmetic. Angles wrap: −179° and +179° are only 2° apart. Put them into the blend as plain numbers with equal shares and the answer is 0°, pointing the opposite way. A robot's tilt rarely gets there, but its heading does.
+The next trap is arithmetic. −179° and +179° are only 2° apart, but their plain average is 0°, pointing the opposite way.
 
 <Figure n={7} src="complementary-filter/wrap" alt="A circle with two arrows very close together at plus and minus 179 degrees, and their plain average pointing the other way at 0 degrees." caption="Averaging the numbers is not averaging the directions." />
 
-The cure uses the second form of the filter. Work out the gap, bring it into the range −180° to 180° by adding or subtracting 360°, and close a share of that. For a gyro side of 179° and a reading of −179°, the plain gap is −358°; add 360 and it is 2°, which is right.
+So work out the gap, add or take away 360° until it lies between −180° and 180°, and close a share of that.
 
-<Example k="3.1" title="A gap across the wrap" problem="The gyro side is −178°, the other sensor says 177°, and you close 2% of the gap. What is the new angle?" steps={[{ do: 'Plain gap', math: '177 − (−178) = 355°' }, { do: 'Bring it into range', math: '355 − 360 = −5°' }, { do: 'Close 2%', math: '−178 + 0.02 × (−5) = −178.1°', why: 'The angle moves the short way round.' }]} answer="−178.1°." />
-
-Last, know what this filter does not give you. It has no idea how sure it is. Its shares are fixed, so it trusts the accelerometer as much while the robot is crashing about as while it sits still. It does not estimate the gyro bias by itself. A filter that keeps track of its own uncertainty and changes the shares as it goes is the Kalman filter, two lessons from here.
+The filter also has no idea how sure it is: its shares never change. The [Kalman filter](/lessons/kalman-1d) fixes that.
 
 <Turn id="complementary-filter:t3" />
 
 </Part>
 
-<Meet interview="“How would you get a tilt angle from an IMU?” Say that you integrate the gyro and correct it slowly with the accelerometer angle, write the one-line blend, explain α through the time constant, and name the failures: long accelerations, remaining gyro bias and wrapped angles." job="Test a new filter by hand before it drives anything: motors unpowered or wheels off the ground, plot the accelerometer angle, the summed gyro and the filter together, then tip the board quickly, hold it, and shake it. If the summed gyro moves the opposite way to the accelerometer, a sign is wrong. Fix that before tuning.">
+<TryIt online={[
+  { href: '#lab-flt-comp', label: 'The lab above', what: 'with push and bias both on, keep the worst error under 13°.' },
+  { href: '/lessons/kalman-1d', label: 'Kalman filter in one dimension', what: 'let the filter work out its own shares.' },
+]} />
 
-The blend turns up wherever a fast sensor that drifts meets a slow one that does not: tilt from an IMU, heading from a gyro and a compass, height from an accelerometer and a distance sensor. The programs and lab here use made-up readings and have not been run against a real IMU.
-
-</Meet>
+<Meet interview="“How would you get a tilt angle from an IMU?” Add up the gyro, correct it slowly with the accelerometer angle, and name the failures: long accelerations, leftover bias and wrapped angles." job="Test with the motors unpowered or the wheels off the ground. Plot both sensors and the filter, then tip and shake the board. If the gyro angle moves opposite to the accelerometer, a sign is wrong. The programs and lab here were not run against a real IMU." />

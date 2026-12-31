@@ -2,21 +2,21 @@
 full: true
 title: "Force and"
 em: "touch sensing"
-summary: "A robot that handles things has to know when it touches them and how hard. Feel contact through bending metal, through pressure, or through the motor itself."
-minutes: 40
-parts:
-  - { title: "Weigh by bending", goal: "Explain how a strain gauge measures force, and calibrate a load cell." }
+summary: "How a robot knows that it has touched something and how hard: bending metal, a threshold, or the motor's own current."
+minutes: 10
+parts: 
+  - { title: "Weigh by bending", goal: "Say how a load cell measures force and how to calibrate it." }
   - { title: "Decide that you touched", goal: "Choose a threshold that avoids false alarms without missing the touch." }
   - { title: "Feel through the motor", goal: "Estimate a force from motor current and say how far to trust it." }
-remember:
+remember: 
   - "A force bends metal a little; a strain gauge turns that bend into a change of resistance."
   - "Raw counts mean nothing until you have measured the empty reading and a known weight."
   - "A low threshold gives false alarms, a high one misses touches, and averaging costs time."
   - "Motor current hints at force, but friction hides small forces."
-recap:
-  - { head: "Force", points: ["Strain gauge in a bridge", "Load cell and amplifier", "Tare, then scale with a known mass"] }
-  - { head: "Touch", points: ["Switch: yes or no", "Pressure = force / area", "Threshold with two levels"] }
-  - { head: "Through the motor", points: ["torque = Kt × current", "force = torque / lever arm", "Subtract friction and gravity; keep the doubt"] }
+recap: 
+  - { head: "Force", points: ["Strain gauge in a load cell", "Tare, then a known weight"] }
+  - { head: "Touch", points: ["Switch: yes or no", "Threshold", "Two levels stop flicker"] }
+  - { head: "Through the motor", points: ["Current gives torque", "Torque over arm gives force", "Friction hides small touches"] }
 glossary:
   - { term: "Strain", def: "The change in a length divided by the length it started with. It has no unit." }
   - { term: "Strain gauge", def: "A thin metal pattern on a flexible backing whose resistance changes when it is stretched or squeezed." }
@@ -24,7 +24,6 @@ glossary:
   - { term: "Tare", def: "The reading with nothing on the sensor, which is subtracted from later readings." }
   - { term: "Threshold", def: "The level a signal must pass before the software treats it as real." }
   - { term: "Hysteresis", def: "Using one level to switch on and a lower one to switch off, so that a signal near one level does not flicker." }
-  - { term: "Pressure", def: "Force pushing on each unit of area, measured in pascals. 1 bar is 100 000 Pa." }
   - { term: "Torque constant", def: "Kt: the torque a motor gives for each amp of current." }
 tryIt:
   need: ["Python 3, no extra packages", "The four programs shown on this page"]
@@ -36,65 +35,49 @@ links:
   - { title: "College Physics: null measurements", url: "https://openstax.org/books/college-physics-2e/pages/21-5-null-measurements", note: "The Wheatstone bridge." }
   - { title: "University Physics: density and pressure", url: "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure", note: "Pressure as force over area." }
   - { title: "XL330-M288 in ROBOTIS Docs", url: "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/xl330-m288/", note: "A small servo that reports its current, and where that current is measured." }
+style: 2
 ---
 
-Ask a robot hand to pick up an egg. A camera can show where the egg is, but not how hard the fingers are squeezing. A few newtons too little and it slips; a few too many and you have to clean the table. To handle things, or even to walk without stamping, a robot needs to feel.
+Pick up an egg with your eyes shut. You do not break it, because your fingers feel how hard they squeeze. A camera can show a robot where the egg is, but not that.
 
-The simplest feeling is a yes or no: am I touching? It sounds easy until the signal is noisy and the motors are shaking the whole arm. Try it. A finger arrives at exactly 1 second in this simulated recording, and two jolts from the motors happen before it.
+The simplest question is: am I touching? In this made-up recording, a finger arrives at exactly 1 second, and two jolts from the motors come before it. Try to catch the finger and not the jolts.
 
 <Lab id="sen-force" title="Try it first: notice the finger" note="A made-up force signal at 100 readings each second, the same one the third program below uses." />
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Push down on the free end of a ruler held flat over the edge of a table. It bends. Its top surface stretches a little and its bottom surface is squeezed. More force, more bend. So if you can measure the stretch, you can measure the force.
+Push down on the free end of a ruler held over a table edge. It bends, and its top surface stretches. More force, more stretch. So measure the stretch and you know the force.
 
-The stretch as a share of the original length is the **strain**, which you met in the lesson on loads and materials. In a stiff metal part it is tiny, often less than a thousandth.
+The stretch as a share of the length is the **strain**. In stiff metal it is tiny.
 
 <Term name="Strain">The change in a length divided by the length it started with. It has no unit.</Term>
 
-A **strain gauge** measures it. It is a flexible backing carrying a fine zigzag of metal foil, glued firmly to the part. When the part stretches, the foil is stretched with it, becoming longer and thinner, and its resistance rises. That follows from the resistance of a conductor, which grows with length and falls with cross-section.
-
 <Term name="Strain gauge">A thin metal pattern on a flexible backing whose resistance changes when it is stretched or squeezed.</Term>
 
-<Walk n={1} src="force-touch/gauge" caption="A gauge on top of a metal strip. The bend is drawn far larger than in real life." steps={[
-  { say: 'No force: the strip is straight and the gauge has its resting resistance.', alt: 'A straight strip fixed at one end with a gauge on top.' },
-  { say: 'A force at the free end stretches the top surface. The resistance rises.', alt: 'The strip bent downwards under an arrow.' },
-  { say: 'Twice the force gives about twice the bend and twice the change, while the metal stays springy.', alt: 'The strip bent further under a longer arrow.' },
+<Walk n={1} src="force-touch/gauge" caption="A gauge on a metal strip. The bend is drawn far larger than real." steps={[
+  { say: 'No force: the gauge has its resting resistance.', alt: 'A straight strip fixed at one end with a gauge on top.' },
+  { say: 'A force stretches the top surface. The resistance rises.', alt: 'The strip bent downwards under an arrow.' },
+  { say: 'Twice the force gives about twice the change, while the metal stays springy.', alt: 'The strip bent further under a longer arrow.' },
 ]} />
 
-A shaped piece of metal with gauges already fixed to it is sold as a **load cell**. A kitchen scale has one inside, and a robot's foot or wrist can have them too.
+A shaped piece of metal with gauges fixed on is a **load cell**. A kitchen scale has one inside.
 
 <Term name="Load cell">A shaped piece of metal with strain gauges on it, made to measure force.</Term>
 
-<Predict q="Suppose a strain of one thousandth changes a 350 ohm gauge by 0.7 ohm. Could you measure that well by putting it in an ordinary voltage divider and reading it with a 10-bit converter?">
+The change in resistance is very small, so the gauge is wired in a ring of four resistors called a **Wheatstone bridge**. It reads zero at rest, and only the change shows.
 
-**Poorly.** The divider's output sits near half the supply and moves by only about 1.6 mV out of 3.3 V, while one step of a 10-bit converter is about 3.2 mV. The whole signal is smaller than one step.
+<Figure n={2} src="force-touch/bridge" alt="Four resistors in a diamond between supply and ground, one of them the gauge, with the output taken across the middle points." caption="A Wheatstone bridge." />
 
-</Predict>
-
-The trick is to subtract the large, uninteresting half. Two voltage dividers side by side, with the output taken between their middle points, make a **Wheatstone bridge**. With all four resistances equal, both middles sit at the same voltage and the output is zero. Change the gauge and only the change appears, which an amplifier can then enlarge.
-
-<Figure n={2} src="force-touch/bridge" alt="Four resistors in a diamond between supply and ground, one of them the gauge, with the output taken across the middle points." caption="A Wheatstone bridge. The output is the difference between two voltage dividers." />
-
-How large the change is depends on the gauge factor: the fractional change in resistance divided by the strain. We assume 2.0 here. Take the real value from your gauge's datasheet.
-
-<Run file="force-touch/02_bridge.py" title="The size of the signal" />
-
-Save a program from this page under the name in its title bar and run it with <code>python3</code> and that name (on Windows, <code>py</code>), as in Python from zero.
-
-Millivolts at most. In practice a load cell is wired to a small amplifier board that includes its own converter, and your program reads whole numbers from it, called **counts**. Power the board so that its data pins stay within what your computer's pins accept (3.3 V on a Raspberry Pi), and check its datasheet. A count is not a newton. You find out what it is worth by measuring two things you know: nothing, and a known mass. The reading with nothing on the sensor is the **tare**.
+A small amplifier board turns this into whole numbers called **counts**. Power it so that its data pins stay within what your computer accepts. A count is not a newton. To find its worth, read two things you know: nothing, and a known mass. The empty reading is the **tare**.
 
 <Term name="Tare">The reading with nothing on the sensor, which is subtracted from later readings.</Term>
 
-<Figure n={3} src="force-touch/calibrate" alt="A straight line of force against raw counts, through the empty reading at zero newtons and the reading with half a kilogram, with an unknown load marked on it." caption="Two known points fix the line; every other reading is read off it." />
+<Figure n={3} src="force-touch/calibrate" alt="A straight line of force against raw counts, through the empty reading at zero newtons and the reading with half a kilogram, with an unknown load marked on it." caption="Two known points fix the line. Every other reading is read off it." />
 
-<Example k="1.1" title="Counts to newtons" problem="Empty, a load cell reads 8421 counts. With 0.500 kg it reads 50505. With an unknown object it reads 33663. What is the object's mass?" steps={[{ do: 'Weight of the known mass', math: '0.500 × 9.81 = 4.905 N' }, { do: 'Newtons for each count', math: '4.905 / (50505 - 8421) = 0.0001166 N' }, { do: 'Force from the unknown', math: '(33663 - 8421) × 0.0001166 = 2.942 N' }, { do: 'Back to mass', math: '2.942 / 9.81 = 0.300 kg' }]} answer="About 300 g." />
+The tare drifts with temperature and loose bolts. Take it again only when you know nothing is touching.
 
-The program averages five readings at each step, for the reasons in the lesson on noise.
-
-<Run file="force-touch/01_calibrate.py" title="Calibrate a load cell" />
-
-The tare does not stay put. Resistance changes with temperature, glue relaxes, and a bolt that moves changes the strain with no load at all. Take the tare again when you know nothing is touching. Never do it blindly at start-up if the robot might be standing on the sensor.
+<Run file="force-touch/01_calibrate.py" title="Calibrate a load cell" folded />
+<Run file="force-touch/02_bridge.py" title="The size of the signal" folded />
 
 <Turn id="force-touch:t1" />
 
@@ -102,44 +85,26 @@ The tare does not stay put. Resistance changes with temperature, glue relaxes, a
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Often the robot does not need a number, only the moment of contact. A bumper with a small switch does that: the switch is open until something presses it. A switch is cheap and certain about strong contact, but it says nothing about how hard, and nothing until the force is enough to move it.
-
-Between a switch and a load cell are sensors for **pressure**, force spread over area.
-
-<Term name="Pressure">Force pushing on each unit of area, measured in pascals. 1 bar is 100 000 Pa.</Term>
-
-<Figure n={4} src="force-touch/pressure" alt="Two blocks each pushed with 5 newtons, one with a large contact area at 5 kilopascals and one with a tiny area at 500 kilopascals." caption="The same force over a small area presses much harder on each square millimetre." />
-
-A robot foot may hold an air-filled pocket joined to a pressure sensor, and a gripper may have soft pads whose resistance changes when squeezed. Both report something that depends on force and on the shape of what is touching, so treat them as rough unless you have calibrated them in the way they will be used.
-
-Whatever the sensor, "am I touching?" means comparing a reading with a **threshold**.
+Often only the moment of contact matters. A bumper switch does that, but says nothing about how hard. With a force signal, "touching" means passing a **threshold**.
 
 <Term name="Threshold">The level a signal must pass before the software treats it as real.</Term>
 
-<Predict q="The resting signal is zero with noise of 0.15 N, and the touch you want is 2 N. A motor jolt can reach about 1 N. Is a threshold of 0.5 N safe?">
-
-**No.** Ordinary noise stays below it, but the first jolt passes it, and the robot believes it has touched something in mid-air. A threshold must clear the worst disturbance, not only the typical one.
-
-</Predict>
-
-<Walk n={5} src="force-touch/contact" caption="The same two seconds, read four ways." steps={[
-  { say: 'The raw signal: noise, two jolts, and the finger arriving at 1 s.', alt: 'A noisy trace near zero with two sharp spikes, rising to about 2 newtons at 1 second.' },
-  { say: 'Threshold 0.5 N: the first jolt triggers it, long before the finger.', alt: 'A dot on the first spike.' },
-  { say: 'Threshold 2.5 N: safe from jolts, and it never sees the finger either.', alt: 'A threshold line above the whole trace.' },
+<Walk n={4} src="force-touch/contact" caption="The same two seconds, read four ways." steps={[
+  { say: 'The raw signal: noise, two jolts, and the finger at 1 s.', alt: 'A noisy trace near zero with two sharp spikes, rising to about 2 newtons at 1 second.' },
+  { say: 'Threshold 0.5 N: the first jolt sets it off.', alt: 'A dot on the first spike.' },
+  { say: 'Threshold 2.5 N: safe from jolts, but it never sees the finger.', alt: 'A threshold line above the whole trace.' },
   { say: 'Average the last 5 readings first. The jolts shrink, and 0.6 N works.', alt: 'A smoother trace crossing the threshold just after 1 second.' },
 ]} />
 
-<Run file="force-touch/03_contact.py" title="Thresholds and averaging" />
+Averaging quietens noise but follows a sudden change slowly. At a threshold of 1.2 N, averaging 25 readings turns a 60 ms response (thousandths of a second) into 200 ms.
 
-In the program, <code>noise</code> builds repeatable random numbers by hand so that the lab can use exactly the same ones. You do not need to follow how it works.
+<Example k="2.1" title="How far does it push meanwhile?" problem="A fingertip closes at 5 cm each second. How far does it travel in 60 ms, and in 200 ms?" steps={[{ do: '60 ms', math: '5 × 0.060 = 0.3 cm' }, { do: '200 ms', math: '5 × 0.200 = 1.0 cm' }]} answer="3 mm against 10 mm. A faster hand needs a faster sense." />
 
-Read the rows together. At the same threshold of 1.2 N, averaging 25 readings turns a 60 ms response into 200 ms. The average follows a sudden change only gradually, so it takes longer to pass the same level. Averaging also quietens the noise, which can make a lower threshold safe and win some of that time back.
-
-<Example k="2.1" title="How far does it push meanwhile?" problem="A fingertip closes at 5 cm/s. How much further does it travel while waiting 60 ms, and while waiting 200 ms?" steps={[{ do: 'Distance in 60 ms', math: '5 × 0.060 = 0.3 cm' }, { do: 'Distance in 200 ms', math: '5 × 0.200 = 1.0 cm', why: 'A centimetre of extra squeeze on something stiff can mean a very large force.' }]} answer="3 mm against 10 mm. A faster hand needs a faster sense." />
-
-One more refinement. A signal hovering near the threshold flips between "touching" and "not touching" many times a second. The cure is **hysteresis**: switch on above one level and off only below a lower one, for instance on at 0.8 N and off at 0.4 N.
+A signal hovering at the threshold flickers between yes and no. So switch on at one level and off at a lower one, say 0.8 N and 0.4 N. This is **hysteresis**.
 
 <Term name="Hysteresis">Using one level to switch on and a lower one to switch off, so that a signal near one level does not flicker.</Term>
+
+<Run file="force-touch/03_contact.py" title="Thresholds and averaging" folded />
 
 <Turn id="force-touch:t2" />
 
@@ -147,41 +112,30 @@ One more refinement. A signal hovering near the threshold flips between "touchin
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A robot can feel without any added sensor. A motor makes torque in proportion to its current, with the **torque constant** K<sub>t</sub>. Push against a moving joint and the controller has to drive more current to keep going.
+A robot can also feel with no added sensor. A motor's turning force, its **torque**, grows with its current. Push against a moving joint and the motor must draw more.
+
+In words: extra current, times the motor's **torque constant**, gives extra torque. Divide by the distance from joint to fingertip to get a force.
 
 <Term name="Torque constant">Kt: the torque a motor gives for each amp of current.</Term>
 
-To get a force at a fingertip, take the current beyond what the motion needs on its own, multiply by K<sub>t</sub> to get torque, and divide by the lever arm from the joint to the tip. Here K<sub>t</sub> is measured at the joint's output, after the gears.
-
-<Walk n={6} src="force-touch/current" caption="From a current reading to a force, with made-up numbers." steps={[
-  { say: 'The joint draws 0.50 A more than it does when moving freely.', alt: 'One row: extra current 0.50 amps.' },
-  { say: 'Times the torque constant gives the extra torque.', alt: 'A second row: 0.180 newton metres.' },
-  { say: 'Divided by the distance to the tip gives a force.', alt: 'A third row: 1.80 newtons.' },
-  { say: 'Friction is only known roughly, so the answer is a band, not a number.', alt: 'A fourth row: 1.20 to 2.40 newtons.' },
+<Walk n={5} src="force-touch/current" caption="From a current reading to a force, with made-up numbers." steps={[
+  { say: 'The joint draws 0.50 A more than when moving freely.', alt: 'One row: extra current 0.50 amps.' },
+  { say: 'Times the torque constant, measured after the gears.', alt: 'A second row: 0.180 newton metres.' },
+  { say: 'Divided by the distance to the tip.', alt: 'A third row: 1.80 newtons.' },
+  { say: 'Friction is known only roughly, so the answer is a band.', alt: 'A fourth row: 1.20 to 2.40 newtons.' },
 ]} />
 
-<Predict q="Friction is uncertain by 0.06 N·m and the fingertip is 0.10 m from the joint. Can this joint reliably feel a 0.3 N touch?">
+The doubt here is ±0.6 N. A large push is measured fairly well; a 0.3 N touch is lost in friction. High gear ratios make friction worse. Weight and speeding up need current too, so subtract those first. And check what your servo calls "current": the XL330 measures it at the power input, not in the motor's windings.
 
-**No.** A torque uncertainty of 0.06 N·m at 0.10 m is 0.6 N of doubt, twice the touch you are looking for. It could easily be friction.
-
-</Predict>
-
-<Run file="force-touch/04_current.py" title="Force from current, with the doubt shown" />
-
-The doubt, ±0.6 N, is the same in every row (the first is cut off at zero), so a large push is measured fairly well and a small one hardly at all. High gear ratios make this worse: friction felt at the joint grows with the ratio, so it hides more of an outside push. The lesson on backdrivability takes this further.
-
-<Example k="3.1" title="A lighter lever" problem="The same joint and friction doubt, but the contact is 0.20 m from the joint. What force is the same size as the friction doubt?" steps={[{ do: 'Divide the torque doubt by the lever arm', math: '0.06 / 0.20 = 0.3 N' }]} answer="About 0.3 N, half as much as at 0.10 m. A longer lever makes a given force produce more torque. To be sure of catching a push, it should be about twice this." />
-
-Check also what your servo's "current" really is. The XL330 servo, for example, reports Present Current in milliamps, but its documentation says it is measured at the power input, not in the motor's windings, so it may differ from what the windings carry. A reading like that suits detecting that something is wrong better than weighing anything. Test on your own joint.
-
-Gravity and acceleration need current too. Before calling extra current "contact", subtract what the arm needs to hold its own weight in that pose and to speed itself up.
+<Run file="force-touch/04_current.py" title="Force from current, with the doubt shown" folded />
 
 <Turn id="force-touch:t3" />
 
 </Part>
 
-<Meet interview="“How could a robot arm detect that it has hit something?” Compare a force sensor at the wrist, a skin or bumper, and motor current: what each can feel, its delay, its cost, and why current detection needs a model of gravity and friction." job="Test contact detection first against soft objects fixed in place, not held, at low speed with a low current or torque limit. Keep a power switch within reach, and keep hands and face out of the reach of the arm and away from pinch points. A software threshold is not a safety system: it can fail with the program. Do not load a sensor beyond its rated force. This is general advice and has not been tried on the hardware of this page.">
+<TryIt online={[
+  { href: '#lab-sen-force', label: 'The lab above', what: 'average so much that noticing the finger takes 150 ms or more.' },
+  { href: '/lessons/backdrivability', label: 'Backdrivability', what: 'see why some joints feel a push and others hide it.' },
+]} />
 
-The signals and counts here are made up. No load cell, pressure sensor or servo was measured for this page, so expect real ones to drift and to be noisier in ways you will only find by recording them.
-
-</Meet>
+<Meet interview="“How could a robot arm detect that it has hit something?” Compare a wrist force sensor, a bumper or skin, and motor current: what each can feel, its delay and its cost." job="Test contact detection first against soft objects fixed in place, not held, at low speed with a low current or torque limit. Keep a power switch within reach, and keep hands and face away from the arm and its pinch points. A software threshold is not a safety system. Do not load a sensor beyond its rated force. None of this has been tried on hardware." />

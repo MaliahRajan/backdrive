@@ -8,13 +8,13 @@ import { css, html, onSeg, seg, slider } from './dom';
 
 const colour = { compute: '--blue', sense: '--green', control: '--orange', power: '--red', body: '--ink-3' } as const;
 
-const paints: Record<Paint, [colour: string, metal: number]> = {
+export const paints: Record<Paint, [colour: string, metal: number]> = {
   alu: ['#c3c8d2', 0.5], steel: ['#878d99', 0.6], dark: ['#454954', 0.2], black: ['#191a1f', 0.1], rubber: ['#24252a', 0], white: ['#e8ebf1', 0],
   yellow: ['#f2b705', 0.1], orange: ['#e8701a', 0.1], red: ['#c4352b', 0.1], blue: ['#2c58cf', 0.2], pcb: ['#1d7449', 0.1], gold: ['#d6a53b', 0.6], glass: ['#2e5f9e', 0.7],
 };
 
 /** The meshes of one shape. Each remembers its own paint, if it has one. */
-function meshes(shape: Shape): THREE.Mesh[] {
+export function meshes(shape: Shape): THREE.Mesh[] {
   const at = new THREE.Vector3(...('at' in shape && shape.at ? shape.at : [0, 0, 0]));
   const make = (g: THREE.BufferGeometry, p: THREE.Vector3, paint = shape.paint) => {
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.5 }));

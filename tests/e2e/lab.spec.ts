@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 test.describe.configure({ mode: 'serial' });
 
 async function wake(page: Page) {
-  await page.goto('/lab');
+  await page.goto('/lab/duck');
   await page.getByRole('button', { name: 'Wake the duck' }).click();
   await expect(page.locator('#lab')).toHaveAttribute('data-state', 'running', { timeout: 30_000 });
 }

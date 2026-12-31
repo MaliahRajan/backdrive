@@ -32,7 +32,12 @@ change the folder in `build:pages` in `package.json` and build with that.
 In scripts, write site paths with `import.meta.env.BASE_URL`. Links in pages can stay as `/learn`:
 `scripts/base-path.mjs` prefixes them after the build.
 
-## Duck Lab (`/lab`)
+## Lab (`/lab`)
+
+Five experiments: a rover, an arm, a balancer, a drone and a walking duck. The first four are small
+simulations of our own (`src/labs/logic/sim-*.ts`, tested in `tests/unit/lab-sims.test.ts`).
+
+## Duck Lab (`/lab/duck`)
 
 The real Microduck walking policy and MuJoCo physics, running in the browser (about 6 MB
 compressed, downloaded only when the visitor presses the button). Policy and model are

@@ -1,0 +1,29 @@
+---
+import StudyLayout from '../../layouts/StudyLayout.astro';
+import Lab from '../../components/lesson/Lab.astro';
+import { experiments } from '../../data/experiments';
+import { place } from '../../data/curriculum';
+
+export function getStaticPaths() {
+  return experiments.map((e) => ({ params: { id: e.id }, props: { e } }));
+}
+const { e } = Astro.props;
+---
+<StudyLayout title={`${e.title} lab`} description={e.summary} page="lab" crumbs={[{ label: 'Lab', href: '/lab' }, { label: e.title }]}>
+  <header class="card pad">
+    <h1 class="h1">{e.title}</h1>
+    <p class="lede">{e.goal} {e.summary}</p>
+  </header>
+  <nav class="robots" aria-label="Experiments">
+    {[...experiments, { id: 'duck', title: 'Walking duck' }].map((x) => <a class="btn" href={`/lab/${x.id}`} aria-current={x.id === e.id ? 'page' : undefined}>{x.title}</a>)}
+  </nav>
+  <section class="card body">
+    <Lab id={`lab-${e.id}`} title={e.title} note={e.note} />
+    <h2>Why it behaves like that</h2>
+    <ul>{e.lessons.map((slug) => <li><a href={`/lessons/${slug}`}>{place.get(slug)!.title}</a></li>)}</ul>
+  </section>
+  <script>
+    import { mountLabs } from '../../labs';
+    void mountLabs();
+  </script>
+</StudyLayout>

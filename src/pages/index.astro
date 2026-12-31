@@ -28,46 +28,55 @@ const more = [
 <HomeLayout>
   <section class="hero" aria-labelledby="hero-title">
     <div class="floats" aria-hidden="true">
-      <Folder id="kicad" class="float f1" /><Folder id="dynamixel" class="float f2" /><Folder id="mujoco" class="float f3" /><Folder id="microduck" class="float f4" />
+      <Folder id="kicad" class="float f1" /><Folder id="dynamixel" class="float f2" /><Folder id="mujoco" class="float f3" /><Folder id="what-is-a-robot" class="float f4" />
     </div>
     <h1 class="display" id="hero-title">
       <span class="sr">{site.tagline}</span>
       <span aria-hidden="true">Move <span class="rot" data-words="it,servos,joints,legs">it</span><span class="caret"></span> <br />until you <i>get it</i>.</span>
     </h1>
-    <p class="hero-sub">From a single motor to a walking robot, in interactive lessons with every step shown.</p>
-    <div class="hero-cta"><a class="key key-dark" href="/learn">Start learning</a><a class="quiet" href="/lab">Drive the duck</a><a class="quiet" href="#how">See a lesson</a></div>
+    <p class="hero-sub">Learn how robots work from the very beginning. Read a little, try it on a robot in your browser, then build it for real.</p>
+    <div class="hero-cta"><a class="key key-dark" href="/learn">Start learning</a><a class="quiet" href="/lab">Play in the Lab</a><a class="quiet" href="#how">Try a question</a></div>
   </section>
 
   <section class="sec" id="how" aria-labelledby="how-title">
     <div class="sec-head"><h2 class="display" id="how-title">Open up a <i>lesson</i>.</h2><p>Plain words, small numbers, every step written out.</p></div>
     <div class="book">
       <div class="leaf">
-        <p class="folio"><span>{place.get('dynamixel')!.order}</span><span>Smart servos</span></p>
-        <h3>Asking a servo “are you <i>there</i>?”</h3>
-        <p>A smart servo listens for packets of bytes. Each starts the same way, names one servo, and ends with a check value.</p>
-        <p class="k">Example 2.1</p>
+        <p class="folio"><span>1</span><span>Robot basics</span></p>
+        <h3>Stopping before the <i>wall</i></h3>
+        <p>A small robot drives at a wall. It looks at the distance, decides, and moves, again and again.</p>
+        <p class="k">Example</p>
         <ol>
-          <li><b>Start the packet</b><code>FF FF FD 00</code></li>
-          <li><b>Name the servo and the length</b><code>01 · 03 00</code>Three bytes will follow.</li>
-          <li><b>Say what you want</b><code>01</code>01 means ping.</li>
-          <li><b>Add the CRC</b><code>19 4E</code>Computed from every byte before it.</li>
+          <li><b>Sense</b><code>the wall is 40 cm away</code></li>
+          <li><b>Think</b><code>is 40 more than 30? yes</code></li>
+          <li><b>Act</b><code>keep driving, 10 cm</code></li>
+          <li><b>Again</b><code>the wall is 30 cm away</code>Not more than 30, so stop.</li>
         </ol>
-        <p class="ans"><b>FF FF FD 00 01 03 00 01 19 4E</b></p>
+        <p class="ans"><b>It stops 30 cm from the wall.</b></p>
       </div>
       <div class="leaf">
-        <p class="folio"><span>Protocol 2.0</span><span>25</span></p>
+        <p class="folio"><span>Your turn</span><span>2</span></p>
         <p class="k">Your turn</p>
-        <p>In the packet on the left, which byte says which servo should answer?</p>
+        <p>The sensor breaks and always says 100 cm. What does the same robot do?</p>
         <ul class="book-opts">
-          <li><button type="button">A · the first FF</button></li>
-          <li><button type="button" data-right>B · the 01 before the length</button></li>
-          <li><button type="button">C · the 03</button></li>
-          <li><button type="button">D · the 4E at the end</button></li>
+          <li><button type="button">A · stops at once</button></li>
+          <li><button type="button" data-right>B · drives into the wall</button></li>
+          <li><button type="button">C · stops at 30 cm as before</button></li>
+          <li><button type="button">D · turns round</button></li>
         </ul>
         <p class="book-say" id="book-say" role="status"></p>
       </div>
     </div>
-    <p class="center"><a class="quiet" href="/lessons/dynamixel">Read the whole lesson →</a></p>
+    <p class="center"><a class="quiet" href="/lessons/what-is-a-robot">Read the first lesson →</a></p>
+  </section>
+
+  <section class="sec" aria-labelledby="play-title">
+    <div class="sec-head"><h2 class="display" id="play-title">Then <i>try</i> it.</h2><p>Robots to drive, tune and take apart, with nothing to install.</p></div>
+    <a class="labshot" href="/lab">
+      <img src="/img/lab.jpg" width="1100" height="618" loading="lazy" alt="A six-joint robot arm beside coloured blocks on a table, in the Lab" />
+      <span class="key key-dark">Open the Lab</span>
+    </a>
+    <p class="center"><a class="quiet" href="/workbench">Take a robot apart in the Workbench →</a></p>
   </section>
 
   <section class="sec" aria-labelledby="more-title">
@@ -87,14 +96,6 @@ const more = [
     <ul class="tools">
       {lessons.filter((l) => l.data.repo).map((l) => <li><a href={l.data.repo!.url} rel="noopener" target="_blank" style={`border-bottom:3px solid ${coverFor(l.id).fold}`}>{l.data.repo!.name}</a></li>)}
     </ul>
-  </section>
-
-  <section class="sec" aria-labelledby="lab-title">
-    <div class="sec-head"><h2 class="display" id="lab-title">Drive the real <i>brain</i>.</h2><p>A walking robot's trained policy, running in your browser against real physics.</p></div>
-    <a class="labshot" href="/lab">
-      <img src="/img/lab.jpg" width="800" height="500" loading="lazy" alt="A small duck-like robot walking on a grid floor in the Duck Lab" />
-      <span class="key key-dark">Open the Duck Lab</span>
-    </a>
   </section>
 
   <section class="sec" id="faq" aria-labelledby="faq-title">

@@ -50,6 +50,6 @@ document.querySelectorAll<HTMLButtonElement>('.book-opts button').forEach((b) =>
     document.querySelectorAll('.book-opts button').forEach((o) => o.classList.remove('right', 'wrong'));
     const right = 'right' in b.dataset;
     b.classList.add(right ? 'right' : 'wrong');
-    say!.textContent = right ? 'Yes. The fifth byte, right after the four header bytes, is the ID.' : 'Not that one. Count past the four header bytes.';
+    say!.textContent = right ? 'Yes. It keeps believing the wall is 100 cm away, so it never stops.' : 'Not that one. Ask what the program believes, not what is true.';
   }),
 );

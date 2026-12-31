@@ -1,0 +1,16 @@
+---
+import StudyLayout from '../../layouts/StudyLayout.astro';
+import { experiments } from '../../data/experiments';
+const all = [...experiments, { id: 'duck', title: 'Walking duck', goal: 'Drive a trained walking policy, and knock it over.', summary: 'A real learned controller on a physics engine. About 10 MB to download.', icon: '🦆' }];
+---
+<StudyLayout title="Lab" description="Five robots to drive, tune and break in your browser." page="lab" crumbs={[{ label: 'Lab' }]}>
+  <header class="card pad">
+    <h1 class="h1">The <i>Lab</i></h1>
+    <p class="lede">Five robots to drive, tune and break. Each has goals to reach, and nothing to install.</p>
+  </header>
+  <ul class="grid experiments">
+    {all.map((e) => (
+      <li><a class="card mod" href={`/lab/${e.id}`}><span class="exp-icon" aria-hidden="true">{e.icon}</span><span class="mod-body"><h2>{e.title}</h2><p><strong>{e.goal}</strong></p><p>{e.summary}</p></span></a></li>
+    ))}
+  </ul>
+</StudyLayout>

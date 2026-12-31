@@ -1,8 +1,8 @@
 ---
-import StudyLayout from '../layouts/StudyLayout.astro';
-import '../styles/lab.css';
-import { challenges } from '../sim/challenges';
-import { OBS_GROUPS, JOINTS } from '../sim/core';
+import StudyLayout from '../../layouts/StudyLayout.astro';
+import '../../styles/lab.css';
+import { challenges } from '../../sim/challenges';
+import { OBS_GROUPS, JOINTS } from '../../sim/core';
 const drive = [['KeyW', '↑', 'Forward'], ['KeyA', '←', 'Turn left'], ['KeyS', '↓', 'Back'], ['KeyD', '→', 'Turn right']] as const;
 const knobs = [
   ['friction', 'Floor grip', 0.05, 1.5, 0.05, 1],
@@ -13,7 +13,7 @@ const knobs = [
   ['delay', 'Control delay (×20 ms)', 0, 6, 1, 0],
 ] as const;
 ---
-<StudyLayout title="Duck Lab" description="Drive a simulated walking robot with its real trained brain, then look inside it." page="lab" crumbs={[{ label: 'Lab' }]}>
+<StudyLayout title="Duck Lab" description="Drive a simulated walking robot with its real trained brain, then look inside it." page="lab" crumbs={[{ label: 'Lab', href: '/lab' }, { label: 'Duck' }]}>
   <header class="card pad">
     <h1 class="h1">Drive the real <i>brain</i></h1>
     <p class="lede">This is Microduck's actual trained walking policy, running in your browser against real MuJoCo physics. Drive it, shove it, change the world, and watch what goes in and what comes out.</p>
@@ -101,6 +101,6 @@ const knobs = [
 
   <p class="label credit">Policy <a href="https://huggingface.co/pollen-robotics/microduck-policies" target="_blank" rel="noopener">alpha_walking</a> and robot model by Pollen Robotics, Apache 2.0 (<a href="/sim/NOTICE.txt">notice</a>). The body you see is drawn by us; the physics uses flat box soles and MuJoCo's simple motor model, so a real Microduck will behave differently. Independent, not endorsed by Pollen Robotics.</p>
   <script>
-    import '../scripts/duck-lab';
+    import '../../scripts/duck-lab';
   </script>
 </StudyLayout>

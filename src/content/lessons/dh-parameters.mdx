@@ -2,21 +2,21 @@
 full: true
 title: "Denavit-Hartenberg"
 em: "parameters"
-summary: "Place the frames by rule, and each joint of an arm is described by four numbers. Write them in a table and the hand's pose follows by multiplication."
-minutes: 45
+summary: "Place the frames by rule, and four numbers describe each joint of an arm. A whole robot fits in a small table."
+minutes: 11
 parts:
-  - { title: "Frames placed by rule", goal: "Put a frame on each joint of an arm so that neighbouring frames differ in a simple way." }
-  - { title: "Four numbers, four moves", goal: "Turn one row of a table into a transform, and read what each number does." }
-  - { title: "A table for a whole arm", goal: "Build and check a table, and recognise the two ways it commonly goes wrong." }
+  - { title: "Frames by rule", goal: "Say where the x and z axes of a joint frame go." }
+  - { title: "Four numbers", goal: "Say what each of the four numbers in a row does." }
+  - { title: "A table for an arm", goal: "Read a table for a whole arm and check it." }
 remember:
-  - "The z axis of each frame lies along its joint; the x axis lies along the shortest line to the next joint."
-  - "In this lesson's convention a row is: turn about x by α, slide a along x, slide d along z, turn about z by θ."
-  - "For a hinge θ is the variable; for a slider d is."
-  - "A table means nothing without its convention: check it against a pose you can work out by hand."
+  - "The z axis lies along the joint. The x axis lies along the shortest line to the next joint."
+  - "A row here is: turn about x by α, slide a along x, slide d along z, turn about z by θ."
+  - "For a hinge θ is the number that changes. For a slider it is d."
+  - "Conventions differ, so test a table at a pose you can work out by hand."
 recap:
-  - { head: "Frames", points: ["z on the joint axis", "x on the common perpendicular", "Special cases need a choice"] }
-  - { head: "A row", points: ["α: twist between axes", "a: distance between axes", "d and θ: along and about the joint"] }
-  - { head: "Checking", points: ["Multiply the rows in order", "Test known poses", "State the convention"] }
+  - { head: "Frames", points: ["z on the joint line", "x on the shortest line to the next"] }
+  - { head: "A row", points: ["α and a: fixed by the link", "d and θ: along and about the joint"] }
+  - { head: "Checking", points: ["Multiply the rows in order", "Test known poses", "Say which convention"] }
 glossary:
   - { term: "Denavit-Hartenberg parameters", def: "Four numbers, two lengths and two angles, that give the transform from one joint frame to the next when the frames are placed by the Denavit-Hartenberg rules." }
   - { term: "Joint axis", def: "The line a hinge turns about, or the direction a slider moves along." }
@@ -32,57 +32,37 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Appendix C gives the convention used here, its special cases and worked tables." }
   - { title: "Modern Robotics wiki", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "The book's home page, with its software." }
   - { title: "numpy.matmul", url: "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html", note: "The @ operator that multiplies the transforms." }
+style: 2
 ---
 
-Your team buys a second-hand arm. You want to compute where its hand is, and the previous owner has left a single sheet of paper: a table with six rows and four columns of numbers. No drawings. Can six rows of four numbers really describe a whole arm in three dimensions?
+A friend gives you directions in a city: "walk this far, turn, walk that far, turn". If you both agree what the words mean, a few numbers are enough. If one of you counts turns the other way, you end up in the wrong street.
 
-They can, if you know the rules that were used to make them. In the lesson on homogeneous transforms you chained frames that you placed however you liked, and each step could be any turn and any shift. A general shift and turn in space takes six numbers. The trick on that sheet is to place the frames so cleverly that four are always enough.
-
-Try four numbers before hearing the rules.
+Robot makers describe arms like this: a small table of numbers, four for each joint. First, try four numbers yourself.
 
 <Lab id="kin-dh" title="Try it first: four numbers, one frame" note="The grey frame is the one you start from. Set the four numbers to make your frame land on the orange one, then press Check." />
 
-Three of the frames can be matched exactly. The fourth cannot, however you set the numbers. That limit is the price of using four.
+A **frame** is a set of three arrows, x, y and z, at right angles, stuck to one spot on the robot. It says where that spot is and which way it is turned. Some of the orange frames can be matched exactly. One cannot.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-Each joint of an arm has a line that matters. For a hinge it is the line it turns about, like the pin of a door hinge. For a slider it is the direction of travel.
+Each joint has one line that matters.
 
 <Term name="Joint axis">The line a hinge turns about, or the direction a slider moves along.</Term>
 
-The shape of a rigid link, as far as movement is concerned, is nothing more than how the axis at one end sits relative to the axis at the other. The link may be a tube, a plate or a curved casting. Only the two lines matter.
-
-Two lines in space always have a shortest connection, and it meets both at right angles.
+As far as movement goes, a link is only this: how the line at one end sits compared with the line at the other. Its shape does not matter.
 
 <Term name="Common perpendicular">The shortest line segment between two joint axes; it meets both at right angles.</Term>
 
 <Walk n={1} src="dh-parameters/axes" caption="Building one frame from two joint axes." steps={[
   { say: 'Two joint axes. They need not be parallel and need not cross.', alt: 'An upright line and a leaning line, apart from each other.' },
-  { say: 'Draw the shortest line between them. It meets both at right angles.', alt: 'A dashed line joins the two axes.' },
-  { say: 'The x axis of the first frame runs along that line, towards the next joint.', alt: 'An arrow labelled x from the first axis along the dashed line.' },
-  { say: 'The z axis of the frame runs along its own joint axis. The origin is where the two meet.', alt: 'An arrow labelled z up the first axis.' },
+  { say: 'Draw the shortest line between them.', alt: 'A dashed line joins the two axes.' },
+  { say: 'The x axis runs along that line, towards the next joint.', alt: 'An arrow labelled x from the first axis along the dashed line.' },
+  { say: 'The z axis runs along its own joint. The frame sits where they meet.', alt: 'An arrow labelled z up the first axis.' },
 ]} />
 
-So the rules are these. Number the joints from the base. Frame i belongs to joint i.
+So number the joints from the base, and give each a frame: z along the joint, x along the shortest line to the next joint. The y axis then has only one place to go.
 
-1. The **z** axis of frame i lies along joint axis i.
-2. The **x** axis of frame i lies along the common perpendicular from axis i to axis i + 1, pointing towards the next joint.
-3. The origin is where that x axis meets the z axis.
-4. The **y** axis is then settled, because x, y and z form the right-handed set you met in the lesson on rotation in 3D.
-
-Turning about z is positive by the right-hand rule: point your right thumb along z and your fingers curl the positive way.
-
-Two cases need a decision. If two neighbouring axes **cross**, the common perpendicular has no length: put the origin where they cross and point x at right angles to both, either way. If two axes are **parallel**, there is no single shortest line, since every level line across is equally short. Choose the one that makes the most numbers zero.
-
-The base frame and the hand frame are also yours to choose, within limits. A common choice puts frame 0 on top of frame 1 when the arm is at zero.
-
-<Predict q="Two axes cross, as they often do at a robot's shoulder. What is the distance between the two frames' z axes, measured along x?">
-
-**Zero.** Crossing lines have no gap between them. The shoulder is usually described by a zero length and a twist of 90 degrees.
-
-</Predict>
-
-<Example k="1.1" title="Which way does x point?" problem="Joint 1 turns about a vertical line. Joint 2 turns about a level line that crosses it. Where can x of frame 1 point?" steps={[{ do: 'Name the two directions', math: 'z1 is up, z2 is level' }, { do: 'x must be at right angles to both', why: 'It is at right angles to up, so it is level. It is also at right angles to the second axis.' }, { do: 'Count the choices', math: '2', why: 'The two level directions at right angles to z2.' }]} answer="Level, at right angles to the second axis, in either of two directions. The choice changes the signs in the table, not the arm." />
+Two cases leave you a choice. If two axes **cross**, the shortest line has no length, so you point x at right angles to both. If they are **parallel**, many lines are equally short, so you pick a convenient one.
 
 <Turn id="dh-parameters:t1" />
 
@@ -90,37 +70,40 @@ The base frame and the hand frame are also yours to choose, within limits. A com
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-With frames placed by those rules, you can always get from frame i − 1 to frame i by four moves, using only the x and z axes.
+A general turn and shift in space needs six numbers. With frames placed like this, four moves always take you from one frame to the next.
 
 <Term name="Denavit-Hartenberg parameters">Four numbers, two lengths and two angles, that give the transform from one joint frame to the next when the frames are placed by the Denavit-Hartenberg rules.</Term>
 
-They are named after Jacques Denavit and Richard Hartenberg, and are usually shortened to **DH**. In the order you apply them:
+They are named after Jacques Denavit and Richard Hartenberg, and called **DH** for short. A **transform** is a turn and a shift written as one block of numbers (a matrix). In order:
 
-- **α** (alpha): turn about the old x. It is the angle from the old z axis to the new z axis. It is zero when the two z axes point the same way.
-- **a**: slide along the old x. It is the distance along that x from the old z axis to the new one.
-- **d**: slide along the new z. It is measured from the point where the old x line meets the new joint axis to the new origin. It is negative if you have to go against z.
-- **θ** (theta): turn about the new z. It is the angle from the old x to the new x. It is zero when the two x axes point the same way. For a hinge it is the joint angle.
-
-Both angles are positive by the right-hand rule about the x or z axis named. To fill in a row from a drawing, draw both frames, then read the four numbers in this order. The x axis of the new frame points towards the joint after it, so θ = 0 describes the pose in which that x is lined up with the one before. Since each x points from its own axis towards the next, a comes out zero or positive. The signs of α and d follow from the directions you chose for the z axes and the x axes.
+1. **α** (alpha): turn about x, so the old z leans the way the new z does.
+2. **a**: slide along x, across the gap between the two joint lines.
+3. **d**: slide along the new z.
+4. **θ** (theta): turn about the new z. For a hinge, this is the joint angle.
 
 <Term name="Link twist">The angle between one joint axis and the next, measured about the common perpendicular.</Term>
 
-α is the link twist and a is called the link length. Despite that name, a need not equal the length of the part in your hand. It is the distance between two lines. d is called the link offset.
+That is α. The distance a is called the link length, although it need not match the length of the metal part.
 
-<Walk n={2} src="dh-parameters/moves" caption="One row, one move at a time: alpha 60 degrees, a 0.2 m, d 0.1 m, theta 40 degrees." steps={[
-  { say: 'Turn about x by alpha. The new z axis now leans, ready to match the next joint.', alt: 'A second frame at the origin, rolled about the x axis.' },
-  { say: 'Slide along x by a, the gap between the two joint axes.', alt: 'The turned frame moved along x.' },
-  { say: 'Slide along the new z by d.', alt: 'The frame moved along its own leaning z axis.' },
-  { say: 'Turn about z by theta. For a hinge, this is the only number that changes as the robot moves.', alt: 'The frame spun about its z axis.' },
+<Walk n={2} src="dh-parameters/moves" caption="One row, one move at a time: α 60 degrees, a 0.2 m, d 0.1 m, θ 40 degrees." steps={[
+  { say: 'Turn about x by α. The new z axis now leans.', alt: 'A second frame at the origin, rolled about the x axis.' },
+  { say: 'Slide along x by a.', alt: 'The turned frame moved along x.' },
+  { say: 'Slide along the new, leaning z by d.', alt: 'The frame moved along its own leaning z axis.' },
+  { say: 'Turn about z by θ.', alt: 'The frame spun about its z axis.' },
 ]} />
 
-Each move is a transform you can already write. A turn about x, a shift along x, a shift along z and a turn about z, multiplied left to right because each move is made from where you now are:
+For each link, α and a are fixed by the metal. As the robot moves, only **θ changes for a hinge, or d for a slider**.
 
-T = Rot(x, α) · Trans(x, a) · Trans(z, d) · Rot(z, θ)
+<Predict q="α is 90 degrees and then you slide d along z. Do you move upwards?">
 
-For each link, α and a are fixed by the metal. Then one of the other two moves as the robot moves: **θ for a hinge, d for a slider**. That is the whole idea. A six-joint arm has 24 numbers, of which six change.
+**No.** The turn came first, so the new z points along the old minus y. Every later move follows the new arrows.
 
-Save the first file below as `_dh.py`. It holds the four moves and a function that multiplies a list of rows. In `np.eye(4)`, "eye" stands for the identity matrix, and `T[0, 3]` picks row 0, column 3, counting from zero.
+</Predict>
+
+That explains frame D in the lab. It is shifted along y and not turned at all. To move along y you must twist first, and then no later turn can untwist you. Frame D does not follow the rules, so four numbers cannot describe it.
+
+<details>
+<summary>The shared file `_dh.py`, which the three programs import</summary>
 
 ```python
 """One Denavit-Hartenberg step, in the order Lynch and Park use. Angles in degrees, lengths in metres."""
@@ -159,21 +142,9 @@ def show(v):
     return "(" + ", ".join(f"{n + 0.0:6.3f}" for n in np.round(v, 3)) + ")"
 ```
 
-Then run the first program from the same folder with `python3 01_one_joint.py`.
+</details>
 
-<Run file="dh-parameters/01_one_joint.py" title="Reading a frame from one row" />
-
-<Figure n={3} src="dh-parameters/row" alt="The old frame, a dashed path 0.2 m along x and then 0.1 m towards the viewer, ending at a new frame whose z axis points towards the viewer." caption="With alpha at 90 degrees, the slide d goes along the old minus y." />
-
-<Predict q="In that row α is 90 degrees. The d of 0.10 m is a slide along z. Why does the origin end up at y = −0.10 and not at z = 0.10?">
-
-**Because the turn came first.** After turning 90 degrees about x, the new z axis points along the old minus y. The slide follows the new axis, as every later move in the product does.
-
-</Predict>
-
-That is also why frame D in the lab defeats you. It is shifted along y and not turned at all. The only way to shift along y without also shifting along z is to twist by 90 degrees and then slide d, which leaves the frame twisted, and no turn about the new z can untwist it. Frame D does not follow the rules relative to the frame before it, so four numbers cannot describe it.
-
-<Example k="2.1" title="Where does a row put the origin?" problem="Find the origin of the new frame for α = −90°, a = 0.10 m, d = 0.10 m." steps={[{ do: 'The slide a is along x', math: 'x = 0.10' }, { do: 'Turning −90° about x sends z to plus y', math: 'new z = old +y' }, { do: 'So the slide d goes that way', math: 'y = 0.10, z = 0' }, { do: 'θ does not move the origin', why: 'It spins the frame about an axis through the origin.' }]} answer="(0.10, 0.10, 0) m." />
+<Run file="dh-parameters/01_one_joint.py" title="Reading a frame from one row" folded />
 
 <Turn id="dh-parameters:t2" />
 
@@ -181,63 +152,52 @@ That is also why frame D in the lab defeats you. It is shifted along y and not t
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-To describe an arm, write one row for each joint, in order from the base, and usually one more for the hand. Multiply the transforms in the same order, and the result is the pose of the hand seen from the base.
+For a whole arm, write one row per joint, often one more for the hand, and multiply the transforms in order. The result says where the hand is.
 
-Start with the flat two-link arm. Both axes point out of the table, parallel. The rows are:
+Here is an arm with a **waist** that turns the whole thing about an upright line, 10 cm above the base, then a shoulder and an elbow.
 
-| row | α | a (m) | d (m) | θ |
-|---|---|---|---|---|
-| shoulder | 0 | 0 | 0 | θ1 |
-| elbow | 0 | 0.20 | 0 | θ2 |
-| hand | 0 | 0.15 | 0 | 0 |
-
-Notice that the 0.20 m upper link appears in the **elbow** row. In this convention, a and α describe the link you cross to get to that joint.
-
-Now a three-dimensional arm. A **waist** joint turns the whole arm about an upright line, 10 cm above the base. A shoulder and an elbow, with level parallel axes, lift it. Its links are 0.20 m and 0.15 m.
-
-<Figure n={4} src="dh-parameters/waist" alt="An arm standing on a base: an upright column to the shoulder, a link rising to the elbow and a link going straight up to the hand, with the two level joint axes drawn." caption="The waist arm with the waist at 0, the shoulder at 30 and the elbow at 60 degrees." />
+<Figure n={3} src="dh-parameters/waist" alt="An arm standing on a base: an upright column to the shoulder, a link rising to the elbow and a link going straight up to the hand, with the two level joint axes drawn." caption="The waist arm with the waist at 0, the shoulder at 30 and the elbow at 60 degrees." />
 
 | row | α | a (m) | d (m) | θ |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | waist | 0 | 0 | 0.10 | θ1 |
 | shoulder | 90° | 0 | 0 | θ2 |
 | elbow | 0 | 0.20 | 0 | θ3 |
 | hand | 0 | 0.15 | 0 | 0 |
 
-The waist and shoulder axes cross, so the shoulder row has a = 0 and a twist of 90°. The program checks the table against plain trigonometry: find the reach r outwards and the height z in the arm's upright plane, then swing r round by the waist angle.
+Notice that the 0.20 m upper arm sits in the **elbow** row: a row describes the link you cross to reach that joint.
 
-<Run file="dh-parameters/02_arms.py" title="Two tables, checked" />
+A table with a wrong sign still gives a believable answer. So check it. At waist 0, shoulder 30 and elbow 60, plain triangles say: out 0.20 cos 30° + 0.15 cos 90° = 0.173 m, up 0.10 + 0.20 sin 30° + 0.15 sin 90° = 0.350 m.
 
-Both methods agree. That check is the habit to keep. A table with a wrong sign or a misplaced length still multiplies happily and returns a believable position. Test it at poses you can work out yourself: all zeros first, then one joint at a time.
+<Run file="dh-parameters/02_arms.py" title="Two tables, checked" folded />
 
-<Predict q="Two neighbouring axes are meant to be parallel, 0.2 m apart. They are built leaning towards each other by one tenth of a degree. What happens to the table?">
+Both ways agree. Two traps remain.
 
-**It changes wildly.** The axes now cross, far away, so the gap a becomes 0 and the offset d jumps from 0 to about 115 m, the distance up to the crossing point. The arm itself has hardly changed.
+**Convention.** This lesson's order is usually called **modified DH**. Another common one, **standard DH**, puts θ and d first and numbers the frames differently. The same four numbers then mean a different arm.
 
-</Predict>
+**Nearly parallel axes.** If two "parallel" joints are built leaning by a tenth of a degree, they now cross about 115 m up, and d jumps from 0 to about that.
 
-<Walk n={5} src="dh-parameters/lean" caption="Two axes that lean together cross somewhere, and the common perpendicular moves there." steps={[
-  { say: 'Parallel axes. Any level line is a shortest line, so you choose a convenient one.', alt: 'Two upright lines joined by a dashed level line.' },
+<Walk n={4} src="dh-parameters/lean" caption="Two axes that lean together cross somewhere, and the shortest line moves there." steps={[
+  { say: 'Parallel axes. Any level line is a shortest line.', alt: 'Two upright lines joined by a dashed level line.' },
   { say: 'At 8 degrees of lean the lines cross about 1.4 m up.', alt: 'The second line leans towards the first.' },
   { say: 'At 16 degrees they cross about 0.7 m up. The smaller the lean, the farther the crossing runs away.', alt: 'The second line leans more.' },
 ]} />
 
-This matters when you try to measure a real arm and fit the numbers to it: between nearly parallel axes, a tiny measuring error produces enormous changes in d and a. The last program shows that, and the other common mistake.
+<Run file="dh-parameters/03_traps.py" title="Wrong order, and nearly parallel" folded />
 
-<Run file="dh-parameters/03_traps.py" title="Wrong order, and nearly parallel" />
-
-The first trap is **convention**. Other books and software number the frames differently or apply the four moves in another order, for instance θ and d first. This lesson's form is usually called **modified DH**, and is the one in John Craig's textbook. The other common one, called **standard** or **classic DH**, puts θ and d first and numbers the frames differently. The same four numbers then mean a different arm. Lynch and Park themselves advise stating where the frames are whenever you publish a table. When you inherit one, find out which convention made it, then test a pose against the real arm or a drawing.
-
-DH is not the only way to describe a robot. The description files used by ROS 2 and by simulators give each joint a full position, orientation and axis, using more numbers and fewer rules. You will still meet DH tables in data sheets, papers and older controllers. Nothing on this page has been tried on a physical arm.
-
-<Example k="3.1" title="One pose from the waist table" problem="Find the waist arm's hand with θ1 = 90°, θ2 = 30°, θ3 = 60°." steps={[{ do: 'Reach outwards', math: '0.20 cos 30° + 0.15 cos 90° = 0.173' }, { do: 'Height', math: '0.10 + 0.20 sin 30° + 0.15 sin 90° = 0.350' }, { do: 'Swing by the waist angle of 90°', math: '(0, 0.173, 0.350)' }]} answer="(0, 0.173, 0.350) m, the same as the program's line for (90, 30, 60)." />
+The robot description files used by ROS 2, the robot software in this course, skip DH and give each joint a full position, direction and axis. You will still meet DH tables in data sheets, papers and older controllers.
 
 <Turn id="dh-parameters:t3" />
 
 </Part>
 
-<Meet interview="“What are DH parameters?” Name the four, say which one is the joint variable for a hinge and for a slider, and say that conventions differ so you would confirm which is meant." job="Before driving an arm from a table you did not write, compare the computed hand position with the real one at several safe poses, with the motors limited in speed and torque and nobody within reach.">
+<TryIt online={[
+  { href: '#lab-kin-dh', label: 'The lab above', what: 'match the frames and find the one that cannot be matched.' },
+  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/dh-parameters', label: 'The Python programs', what: 'run them on your computer and change one row at a time.' },
+]}>
 
-A DH table is compact enough to print on a label, and that is its appeal. The next lesson runs the question backwards: given where you want the hand, which joint angles put it there?
+This lesson is maths, so there is nothing to build. Add a 5 cm tool sideways on the waist arm, predict where it ends up, then check with the program. Nothing on this page has been tried on a physical arm.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“What are DH parameters?” Name the four, say which changes for a hinge and for a slider, and say that conventions differ so you would ask which is meant." job="Before driving an arm from a table you did not write, compare the computed hand position with the real one at several safe poses, with speed and torque limited and nobody within reach." />

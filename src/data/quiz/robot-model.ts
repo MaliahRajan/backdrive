@@ -8,6 +8,6 @@ export default {
   check: [
     { q: 'Which structure can plain URDF not describe?', right: 'A closed loop of links, such as a four-bar linkage', wrong: ['A torso with two arms', 'A sliding joint', 'A camera fixed to a link'], why: 'URDF is a tree: each link has at most one parent.' },
     { q: 'Why might a collision shape be a plain box while the visual shape is a detailed mesh?', right: 'Testing contact between simple shapes takes much less computing', wrong: ['A simulator cannot read mesh files at all', 'A box makes the link weigh less', 'Visual shapes are what touch things, so the box is ignored'], why: 'Contact is worked out from the collision shape, and simple shapes are quick to test.' },
-    { q: 'An inertia entry passes the check that no value exceeds the sum of the other two. What does that show?', right: 'The numbers are not ruled out, but they may still be far from the real part', wrong: ['The numbers match the real part', 'The mass must be correct', 'The collision shape is correct'], why: '1, 1 and 1 passes the check and is wildly wrong for a small link.' },
+    { q: 'What does the inertial entry of a link describe?', right: 'Its mass, its balance point and how hard it is to spin up', wrong: ['The colour and look of the part', 'The shape used to test contact', 'Where the next joint is'], why: 'Looks are in visual, contact in collision and the next joint in the joint origin.' },
   ],
 } satisfies LessonQuiz;

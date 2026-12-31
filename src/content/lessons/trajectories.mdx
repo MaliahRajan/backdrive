@@ -2,21 +2,21 @@
 full: true
 title: "Trajectories"
 em: ""
-summary: "Telling a joint where to end up is not enough. Say where it should be at every moment, and choose how sharply it starts, cruises and stops."
-minutes: 40
+summary: "Saying where a joint should end up is not enough. Say where it should be at every moment, so it starts and stops gently."
+minutes: 11
 parts:
-  - { title: "A plan in time, not a target", goal: "Separate the route a robot takes from the timing along it, and say why a sudden target is a bad command." }
-  - { title: "Curves that start and stop gently", goal: "Use cubic and quintic curves and work out their peak speed and acceleration." }
-  - { title: "As fast as the limits allow", goal: "Find the shortest time for a move and keep several joints and the hand in step." }
+  - { title: "A plan in time", goal: "Say why a sudden target is a bad command, and tell a path from its timing." }
+  - { title: "Gentle curves", goal: "Use cubic and quintic curves and find how fast they get." }
+  - { title: "As fast as allowed", goal: "Choose the quickest safe plan and keep joints and hand in step." }
 remember:
-  - "A trajectory gives a position, speed and acceleration for every moment."
-  - "A sudden change of speed asks for an enormous acceleration, and so an enormous torque."
-  - "A quintic starts and ends with zero speed and zero acceleration."
-  - "Halving the time doubles the peak speed and multiplies the peak acceleration by four."
+  - "A trajectory says where to be at every moment."
+  - "A sudden change of speed asks for a huge acceleration, and so a huge torque."
+  - "A quintic starts and ends with no speed and no acceleration."
+  - "Halving the time doubles the peak speed and makes the peak acceleration four times bigger."
 recap:
-  - { head: "Parts", points: ["Path: the route", "Time scaling: when", "Together: a trajectory"] }
-  - { head: "Curves", points: ["Cubic: zero speed at both ends", "Quintic: zero acceleration too", "Check both peaks against limits"] }
-  - { head: "Fast moves", points: ["Trapezoid: ramp, cruise, ramp", "Short moves never cruise", "Slowest joint sets the time"] }
+  - { head: "Parts", points: ["Path: which way", "Time scaling: when"] }
+  - { head: "Curves", points: ["Cubic: gentle speed", "Quintic: gentle acceleration too", "Check both peaks"] }
+  - { head: "Fast moves", points: ["Trapezoid: ramp, cruise, ramp", "The slowest joint sets the time"] }
 glossary:
   - { term: "Trajectory", def: "A planned angle, speed and acceleration at every moment of a move." }
   - { term: "Time scaling", def: "The rule that says what fraction of a route is done at each moment." }
@@ -31,47 +31,34 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Section 9.2 gives cubic, quintic, trapezoidal and S-curve time scalings." }
   - { title: "ros2_controllers: trajectory representation", url: "https://control.ros.org/rolling/doc/ros2_controllers/joint_trajectory_controller/doc/trajectory.html", note: "How a real controller joins waypoints with linear, cubic or quintic pieces." }
   - { title: "Python math module", url: "https://docs.python.org/3/library/math.html", note: "sqrt, acos and atan2, used in the programs." }
+style: 2
 ---
 
-You want your arm's shoulder to turn from 0 to 90 degrees. The easy program sends one command: go to 90. The motor, seeing an error of 90 degrees, pushes with everything it has. The arm lurches, the table shakes, something in its gripper flies off, and it rings around the target before settling.
+A good lift driver eases away from your floor and eases to a stop. A bad one jolts, and your stomach notices. Both arrive at the same floor. The difference is all in the timing.
 
-The fix is to stop asking for the destination and to ask, a hundred times a second, for the place the arm should be **now**. How that "now" changes is your choice. Try some.
+A robot joint told "go to 90 degrees" behaves like the bad driver: it pushes as hard as it can, lurches and shakes. Shape a move yourself.
 
 <Lab id="mov-trajectory" title="Try it first: shape a move" note="A calculation in your browser for one joint moving 90 degrees. The limits, 120 degrees per second and 360 degrees per second each second, are made up. Pick a shape and a time, then run it." />
 
-Some choices break a limit, however you time them. Some are safe but slow. This lesson shows where the numbers on that screen come from.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-A move has two separate questions in it. **Which way** do you go: through which positions, in what order? And **when** are you at each one? The first answer is the **path**, a route with no clock. The second is added on top.
+A move answers two questions. **Which way** do you go? That is the **path**, a route with no clock. And **when** are you at each point?
 
 <Term name="Time scaling">The rule that says what fraction of a route is done at each moment.</Term>
 
-Call that fraction s. It starts at 0 and ends at 1. For one joint going from 0 to 90 degrees, angle = 90 × s. A path and a time scaling together make a trajectory.
-
 <Term name="Trajectory">A planned angle, speed and acceleration at every moment of a move.</Term>
 
-You met one in [feedforward](/lessons/feedforward), where it was handed to you ready made. Now build it.
+**Speed** is how fast the angle changes. **Acceleration** is how fast the speed changes, and it takes torque, the turning push of a motor.
 
 <Walk n={1} src="trajectories/ways" caption="Three ways to command the same 90 degree move." steps={[
   { say: 'Send the target at once. The command jumps from 0 to 90 in an instant.', alt: 'A graph of target angle that rises vertically then stays flat.' },
   { say: 'Move the target at a steady 60 degrees per second. Better, but the speed still jumps at both ends.', alt: 'A straight sloping line with a sharp corner where it flattens.' },
-  { say: 'Ease in and ease out. The speed starts at zero, rises, falls and ends at zero.', alt: 'A smooth S shaped curve.' },
+  { say: 'Ease in and ease out. The speed starts at zero and ends at zero.', alt: 'A smooth S shaped curve.' },
 ]} />
 
-[Speed](/lessons/rates-sums) is how fast the angle changes, and acceleration is how fast the speed changes. Torque is what produces acceleration: the more sharply you demand a change of speed, the more torque it takes.
+The corners are the trouble. Jumping from rest to 60 degrees per second in one 10 ms step asks for 6000 degrees per second each second. No motor can, so the arm falls behind, then overshoots while catching up.
 
-<Predict q="The second plan has a steady speed of 60 degrees per second. What is its acceleration during the move, and at the very start?">
-
-**Zero during the move, and unlimited at the start.** The speed goes from 0 to 60 in no time at all. No motor can do that, so the real arm falls behind the plan, then overshoots while catching up. The corners are the trouble, not the middle.
-
-</Predict>
-
-The same is true at the stop. A plan the robot cannot follow is not a plan. A good trajectory asks only for speeds and accelerations the joints can deliver, with margin to spare for feedback to correct errors.
-
-<Figure n={2} src="trajectories/quintic-1" alt="A smooth S shaped curve of angle from 0 to 90 degrees over 1.5 seconds." caption="Where this lesson is heading: a 90 degree move that starts and stops gently." />
-
-<Example k="1.1" title="How big is the lurch?" problem="A controller updates every 10 ms. A plan jumps from rest to 60 degrees per second in one update. What acceleration is it asking for?" steps={[{ do: 'Change in speed', math: '60 − 0 = 60 deg/s' }, { do: 'Time it must happen in', math: '0.01 s' }, { do: 'Divide', math: '60 / 0.01 = 6000 deg/s²' }, { do: 'Compare with a limit of 360', why: 'It is over by a factor of about 17, and a faster loop would ask for even more.' }]} answer="6000 degrees per second each second." />
+<Figure n={2} src="trajectories/arm" alt="A single arm joint drawn at five equal steps of time from level to upright. The arm positions are close together near the start and the end and far apart in the middle." caption="A gentle move: small steps at the start and end, big ones in the middle." />
 
 <Turn id="trajectories:t1" />
 
@@ -79,50 +66,23 @@ The same is true at the stop. A plan the robot cannot follow is not a plan. A go
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-We want s to leave 0 gently and arrive at 1 gently. Let u be the fraction of the **time** gone: u = t / T, where T is how long the whole move takes. The simplest polynomial that starts and ends with zero speed is the **cubic**:
-
-s = 3u² − 2u³
-
-To check the ends you need the rate of change of a power. A rule extends what you [saw for t²](/lessons/rates-sums): the rate of change of uⁿ is n × uⁿ⁻¹, so u² gives 2u and u³ gives 3u². Apply it term by term, keeping the number in front.
-
-Check the ends: at u = 0, s = 0, and at u = 1, s = 3 − 2 = 1. Its rate of change with u is 6u − 6u², which is zero at both ends. Its acceleration, 6 − 12u, is **not** zero there. It steps from nothing to full in an instant.
-
-The **quintic**, which goes up to u to the fifth power, removes that step:
+Let u be the share of the **time** gone, from 0 to 1, and s the share of the **move** done. The **cubic** curve s = 3u² − 2u³ starts and ends with zero speed. But its acceleration switches on suddenly. The **quintic**, with powers up to five, fixes that:
 
 s = 10u³ − 15u⁴ + 6u⁵
 
-Its speed, 30u² − 60u³ + 30u⁴, and its acceleration, 60u − 180u² + 120u³, are both zero at u = 0 and at u = 1.
-
 <Walk n={3} src="trajectories/quintic" caption="One quintic move of 90 degrees in 1.5 s." steps={[
   { say: 'The angle. Flat at both ends, steepest in the middle.', alt: 'An S shaped curve of angle.' },
-  { say: 'The speed. A single smooth hill, 112.5 degrees per second at its top.', alt: 'A hump shaped curve of speed.' },
-  { say: 'The acceleration. Positive while speeding up, negative while slowing, and zero at both ends.', alt: 'A wave shaped curve of acceleration crossing zero in the middle.' },
+  { say: 'The speed. One smooth hill, 112.5 degrees per second at the top.', alt: 'A hump shaped curve of speed.' },
+  { say: 'The acceleration. Positive while speeding up, negative while slowing, zero at both ends.', alt: 'A wave shaped curve of acceleration crossing zero in the middle.' },
 ]} />
 
-The rate at which acceleration changes is called **jerk**. A step in acceleration is a very large jerk, which tends to set a flexible arm shaking.
+<Figure n={4} src="trajectories/accel" alt="Acceleration against time for a cubic, which jumps to 240 at the start and from minus 240 at the end, and a quintic, which rises and falls smoothly." caption="The cubic switches its torque on and off. The quintic feeds it in." />
 
-<Figure n={4} src="trajectories/accel" alt="Acceleration against time for a cubic, which jumps to 240 at the start and from minus 240 at the end, and a quintic, which rises and falls smoothly." caption="The same move and time. The cubic switches its torque on and off; the quintic feeds it in." />
+You only need the peaks. For a quintic over D degrees in T seconds, peak speed is 15 D / (8 T), and peak acceleration is 5.77 D / T². So halving the time **doubles** the speed and makes the acceleration **four times** bigger.
 
-<Predict q="The quintic is smoother than the cubic. For the same move in the same time, is its top speed higher, lower or the same?">
+<Example k="2.1" title="Is this move allowed?" problem="A quintic moves 90 degrees in 1.2 s. The limits are 120 deg/s and 360 deg/s²." steps={[{ do: 'Peak speed', math: '15 × 90 / (8 × 1.2) = 140.6 deg/s' }, { do: 'Peak acceleration', math: '5.77 × 90 / 1.44 = 361 deg/s²' }, { do: 'Shortest time for the speed limit', math: '15 × 90 / (8 × 120) = 1.41 s' }]} answer="No. Give it at least 1.41 s." />
 
-**Higher**: 112.5 against 90 degrees per second. Both cover 90 degrees in 1.5 s. The quintic spends longer creeping at the ends, so it has to go faster in the middle.
-
-</Predict>
-
-<Run file="trajectories/01_scaling.py" title="Five instants of each curve" />
-
-Dividing by T turns a rate in u into a rate in time. Divide by T once for speed and twice for acceleration. So the peaks for a move of D degrees are
-
-quintic speed = 15 D / (8 T), quintic acceleration = 5.77 D / T²<br />
-cubic speed = 1.5 D / T, cubic acceleration = 6 D / T²
-
-Halve the time and the speed doubles, while the acceleration goes up four times. That is why a move that is comfortable at 2 s can be far out of reach at 1 s.
-
-These formulas work for any move, not only one from zero. To go from a start angle to an end angle, let D be end minus start, and command start + D × s. A move from 120 down to 30 degrees has D = −90, so the speed comes out negative and nothing else changes. When you compare with a limit, compare the size of the speed and ignore its sign.
-
-A quintic can also begin and end while moving. It has six numbers to choose, one for each power of u from none to five, so you can ask for six things: position, speed and acceleration at the start, and the same three at the end. That is how one piece of a long motion is joined to the next without a bump.
-
-<Example k="2.1" title="Is this move allowed?" problem="A quintic moves 90 degrees in 1.2 s. The limits are 120 deg/s and 360 deg/s². Is it inside them?" steps={[{ do: 'Peak speed', math: '15 × 90 / (8 × 1.2) = 140.6 deg/s' }, { do: 'Peak acceleration', math: '5.77 × 90 / 1.44 = 361 deg/s²' }, { do: 'Compare', why: 'Speed is well over, and acceleration is just over.' }, { do: 'Find a time that works for speed', math: 'T = 15 × 90 / (8 × 120) = 1.41 s' }]} answer="No. It needs at least 1.41 s, and the speed limit is what decides." />
+<Run file="trajectories/01_scaling.py" title="Five instants of each curve" folded />
 
 <Turn id="trajectories:t2" />
 
@@ -130,54 +90,53 @@ A quintic can also begin and end while moving. It has six numbers to choose, one
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A quintic reaches its top speed for one instant only. To get there sooner, spend more of the move at the limits.
+A curve touches its top speed for one instant only. To be quicker, stay at the limit longer.
 
 <Term name="Trapezoidal profile">A speed plan that rises at a steady acceleration, holds, then falls at the same rate.</Term>
 
-The [steppers and servos lesson](/lessons/steppers-servos) used this shape to stop a motor losing steps. With speed limit v and acceleration a, the ramp up takes v / a seconds and covers half of v × (v / a) degrees. The ramp down covers the same. If the move D is longer than v² / a, the total time is
-
-T = D / v + v / a
-
-A shorter move never reaches v. It speeds up for half the way and slows for the other half, making a triangle, and takes T = 2 √(D / a).
+With speed limit v and acceleration a, a move D long enough to cruise takes D / v + v / a seconds.
 
 <Walk n={5} src="trajectories/trapezoid" caption="The fastest ramps allowed for three lengths of move." steps={[
   { say: '90 degrees: ramp up, cruise at 120 degrees per second, ramp down. 1.083 s.', alt: 'A trapezium shaped speed graph touching the limit.' },
-  { say: '40 degrees: the ramps meet exactly at the limit. There is no cruise.', alt: 'A triangle with its tip on the limit line.' },
-  { say: '10 degrees: the joint has to start slowing before it gets anywhere near the limit.', alt: 'A small triangle well under the limit line.' },
+  { say: '40 degrees: the ramps meet right at the limit. No cruise.', alt: 'A triangle with its tip on the limit line.' },
+  { say: '10 degrees: the joint must start slowing long before the limit.', alt: 'A small triangle well under the limit line.' },
 ]} />
 
-<Predict q="For a 90 degree move with these limits, which is quickest: cubic, quintic or trapezoid?">
+For 90 degrees the trapezoid takes 1.083 s, the cubic 1.225 s and the quintic 1.406 s. The price of the trapezoid is jumping acceleration.
 
-**The trapezoid**, at 1.083 s, then the cubic at 1.225 s and the quintic at 1.406 s. The trapezoid sits on the limits; the curves only touch them. The price is that its acceleration jumps, like the cubic's.
+With several joints, give them all the time the **slowest** one needs, so they start and stop together.
+
+Smooth joints do not mean a straight hand.
+
+<Figure n={6} src="trajectories/paths" alt="Two routes between the same start and end points of the hand: a dashed straight line and a blue curve bulging away from the shoulder." caption="Straight in the joint angles is a curve at the hand: here up to 75 mm from the line." />
+
+To go straight, plan the **hand** position in time and find the angles at each step with [inverse kinematics](/lessons/inverse-geometry). Check the joint speeds along the whole line, especially near a straight elbow.
+
+<Predict q="Your program freezes for two seconds in the middle of a move. It then asks the plan where to be now. What happens?">
+
+**It may ask for a point far along the route**, a sudden jump. If the program is badly late, stop, read where the joint really is and plan again from there.
 
 </Predict>
 
-<Run file="trajectories/02_fastest.py" title="Shortest times, and two joints together" />
+Start every plan from the joint's measured angle, for the same reason.
 
-For very short moves the quintic edges past the cubic, because there the acceleration limit decides and the quintic's peak is slightly lower. Controllers that want both speed and smoothness use an **S-curve**: a trapezoid with its corners rounded by limiting jerk.
+<Run file="trajectories/02_fastest.py" title="Shortest times, and two joints together" folded />
 
-The last lines handle more than one joint. If each ran as fast as it could, the elbow would finish first. Usually you want them to start and stop together, so give every joint the time the slowest one needs. The others simply go more gently. To pass through several points without stopping, choose a speed for each point and fit a curve to each piece. The ROS 2 joint trajectory controller does this: cubic pieces if you give positions and speeds, quintic pieces if you give accelerations too.
-
-A finished trajectory is only a formula, or a list of numbers, until something plays it. A control loop does that. On each tick it reads a clock, works out how long the move has been running, asks the trajectory for the position and speed at **that** time, and sends them to the joint. Use the clock and not a count of ticks. If one tick runs late, a clock puts the next command where it belongs, while a counter would make the whole move slowly fall behind the other joints. That is right for a small delay only. After a long stall, such as a frozen program or a pause in a debugger, the clock would ask for a point far along the move, perhaps its end: the very jump you are trying to avoid. So if a tick is very late (more than a few periods, say), do not jump. Stop, read where the joint is, and plan again from there. When the time passes T, hold the end position and set the speed to zero. Before the first tick, read where the joint really is and use that as the start angle. A plan that assumes the arm is at zero, while it rests at 20 degrees, begins with exactly the sudden jump this lesson set out to remove.
-
-One surprise remains. Moving each joint smoothly does **not** move the hand in a straight line.
-
-<Figure n={6} src="trajectories/paths" alt="Two routes between the same start and end points of the hand: a dashed straight line and a blue curve bulging away from the shoulder." caption="Straight in the joint angles is a curve at the hand." />
-
-<Run file="trajectories/03_paths.py" title="Joint route against straight line" />
-
-The joint route strays 75 mm from the straight line. If a box sits there, it matters. To go straight, apply the time scaling to the **hand** position, and at each step use [inverse kinematics](/lessons/inverse-geometry) to find the angles. The price: joint speeds are no longer under your direct control, and near a [singularity](/lessons/singularities) they can be huge. Compute them along the whole line and check the limits before moving.
-
-<Example k="3.1" title="Time for a short move" problem="Move 20 degrees with limits of 120 deg/s and 360 deg/s² as a trapezoidal profile. How long?" steps={[{ do: 'Is it long enough to cruise?', math: 'v² / a = 14400 / 360 = 40 degrees, and 20 is less' }, { do: 'So it is a triangle', math: 'T = 2 × √(20 / 360) = 0.471 s' }, { do: 'Find the top speed', math: '360 × 0.236 = 85 deg/s' }]} answer="0.471 s, reaching 85 deg/s." />
+<Run file="trajectories/03_paths.py" title="Joint route against straight line" folded />
 
 <Turn id="trajectories:t3" />
 
 </Part>
 
-<Meet interview="“How would you move an arm from one pose to another?” Say you would choose a path, in joint space unless the hand must go straight, then a time scaling that respects speed, acceleration and, if needed, jerk limits; synchronise the joints; check the whole move against limits and obstacles; and stream the setpoints to the controller at a fixed rate." job="Run a new trajectory at a quarter of its speed first, with the space clear, limbs supported and the power switch within reach. Make sure the first point of the plan matches where the arm really is, or the controller will jump to it. These programs have not been run on a physical robot.">
+<TryIt online={[
+  { href: '#lab-mov-trajectory', label: 'The lab above', what: 'find the quickest quintic and trapezoid that stay inside both limits.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'move an arm and watch how it starts and stops.' },
+]}>
 
-A smooth plan does not replace feedback. The plan says where to be; the controller's job is still to get there.
+<h3>Move your own arm both ways</h3>
 
-Next, [robot description files](/lessons/robot-model) write down the arm itself, so that software can plan for it.
+Swing your arm from one wall to another, first jerkily and then smoothly, and notice the difference in your shoulder. Then double the acceleration limit in the second program and see which times change. These programs have not been run on a physical robot.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“How would you move an arm from one pose to another?” Choose a path, then a timing that respects speed and acceleration limits, keep the joints in step, and check the whole move for collisions." job="Run a new trajectory at a quarter speed first, with the space clear, the arm supported and the power switch within reach. Make sure its first point is where the arm really is." />

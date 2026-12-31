@@ -2,6 +2,7 @@ import { html, onSeg, seg, slider } from '../dom';
 import { dhFrame, frameMiss, type Frame } from '../logic/kin-arm';
 import { met, targets, tasks, type Guess, type Target } from '../goals/kin-dh';
 import { missions } from '../missions';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   let target: Target = 'A';
@@ -19,7 +20,26 @@ export default function mount(el: HTMLElement) {
     const [tx, ty] = P(f.p.map((v, i) => v + f[k][i]! * reach));
     return `<line class="${cls}" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><text class="dim" x="${tx}" y="${ty! + 4}" text-anchor="middle">${k}${name}</text>`;
   }).join('');
+  // The same four numbers as a robot link, built one move a second: turn α, slide a, slide d, turn θ.
+  const play = scene(el, $('#kd-view'));
+  const link = (s: Guess, t: number) => {
+    const part = (i: number) => Math.min(1, Math.max(0, t - i));
+    const at = { alpha: s.alpha * part(0), a: s.a * part(1), d: s.d * part(2), theta: s.theta * part(3) };
+    const f = dhFrame(at);
+    const Q = ([x, y, z]: number[]) => `${(105 + x! * 3.3 + y! * 1.65).toFixed(1)} ${(92 - z! * 3.3 - y! * 1.65).toFixed(1)}`;
+    const along = (p: number[], v: number[], k: number) => p.map((c, i) => c + v[i]! * k);
+    const joint = (p: number[], v: number[]) => `<path d="M${Q(along(p, v, -4))}L${Q(along(p, v, 4))}" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" opacity=".35"/>`;
+    const step = ['turn α about x', 'slide a along x', 'slide d along z', 'turn θ about z'][Math.min(3, Math.floor(t))]!;
+    return `<svg viewBox="0 0 320 180" role="img" aria-label="A link from one joint to the next, built from α ${s.alpha}°, a ${s.a} cm, d ${s.d} cm and θ ${s.theta}°">
+      ${joint([0, 0, 0], [0, 0, 1])}${joint(f.p, f.z)}
+      <path class="accent" style="stroke-width:7" d="M${Q([0, 0, 0])}L${Q([at.a, 0, 0])}L${Q(f.p)}"/>
+      <path class="second" d="M${Q(f.p)}L${Q(along(f.p, f.x, 9))}"/><path class="line" d="M${Q(f.p)}L${Q(along(f.p, f.z, 9))}"/>
+      <text class="dim" x="${Q(along(f.p, f.x, 11)).split(' ')[0]}" y="${Q(along(f.p, f.x, 11)).split(' ')[1]}">x</text>
+      <text class="dim" x="${Q(along(f.p, f.z, 11)).split(' ')[0]}" y="${Q(along(f.p, f.z, 11)).split(' ')[1]}">z</text>
+      <text class="dim" x="312" y="20" text-anchor="end">${step}</text><text class="dim" x="8" y="172">grey: the two joints</text></svg>`;
+  };
   const paint = (s: Guess) => {
+    play(4, (t) => link(s, t));
     const mine = dhFrame(s), want = targets[target];
     const before: Frame = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1], p: [0, 0, 0] };
     $('#kd-view').innerHTML = `<svg viewBox="0 0 540 420" role="img" aria-label="The old frame, the target frame ${target} and your frame">

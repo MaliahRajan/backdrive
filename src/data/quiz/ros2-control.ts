@@ -7,7 +7,7 @@ export default {
   ],
   check: [
     { q: 'Which part publishes joint_states in the set-up of this lesson?', right: 'The joint state broadcaster', wrong: ['The forward command controller', 'The spawner', 'robot_state_publisher'], why: 'The broadcaster reads state interfaces and publishes them. robot_state_publisher listens to that topic.' },
-    { q: 'The forward controller is active. What happens when you try to activate a trajectory controller for the same joints and interfaces?', right: 'It is refused until the first one is deactivated', wrong: ['Both write, and the hardware averages them', 'The newer one silently takes over', 'The manager merges them into one'], why: 'A command interface can be claimed by one controller at a time.' },
+    { q: 'The forward controller is active. What happens when you try to activate a second controller for the same joints and interfaces?', right: 'It is refused until the first one is deactivated', wrong: ['Both write, and the hardware averages them', 'The newer one silently takes over', 'The manager merges them into one'], why: 'A command interface can be claimed by one controller at a time.' },
     { q: 'In gz_ros2_control with a 100 Hz loop and position gain 0.1, what is a command of 1 rad from rest like?', right: 'The joint approaches it gradually, covering about a tenth of what remains at each update', wrong: ['The joint is at 1 rad after one update', 'The joint moves at 0.1 rad/s until it arrives', 'The joint overshoots and oscillates'], why: 'The speed is gain times error times rate, so each period covers that fraction of the error.' },
   ],
 } satisfies LessonQuiz;

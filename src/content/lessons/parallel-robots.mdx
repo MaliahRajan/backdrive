@@ -2,21 +2,21 @@
 full: true
 title: "Parallel and"
 em: "closed-chain robots"
-summary: "Hold one hand with two arms and both motors can stay on the base. The robot gets stiffer in places, smaller in reach, and gains a strange new way to fail."
-minutes: 40
+summary: "Hold one hand with two arms and both motors can stay on the base. The robot gets stiffer in places and gains a strange new way to fail."
+minutes: 10
 parts:
-  - { title: "Two arms, one hand", goal: "Count the freedom of a closed loop and solve it in both directions." }
-  - { title: "What you gain and what you pay", goal: "Compare stiffness, reach and moving weight with a serial arm." }
-  - { title: "Where it goes loose", goal: "Recognise a pose where locked motors no longer hold the hand, and meet the six-legged platform." }
+  - { title: "Two arms, one hand", goal: "Count the freedom of a closed loop and say how it is solved." }
+  - { title: "Gain and price", goal: "Compare a parallel robot with an ordinary arm." }
+  - { title: "Where it goes loose", goal: "Spot a pose where locked motors no longer hold the hand." }
 remember:
   - "A parallel robot holds one part with several legs, and only some joints have motors."
-  - "Going from hand position to motor values is usually easy, and the other way can have several answers."
-  - "It can be much stiffer than a serial arm in one place and much softer in another."
+  - "Finding the motor angles is easy. Going the other way can have more than one answer."
+  - "It can be much stiffer than an ordinary arm in one place and much softer in another."
   - "At a parallel singularity the hand can move although every motor is holding still."
 recap:
-  - { head: "The loop", points: ["Five links, five hinges", "Two degrees of freedom", "Two motors, three passive joints"] }
-  - { head: "The trade", points: ["Motors stay on the base", "Stiffness depends on the pose", "Less reach than a serial arm"] }
-  - { head: "The hazard", points: ["Hand links nearly in line", "Small push, large movement", "Keep the workspace away from it"] }
+  - { head: "The loop", points: ["Two motors on the base", "Three joints without motors"] }
+  - { head: "The trade", points: ["Light moving parts", "Stiffness depends on the pose", "Less reach"] }
+  - { head: "The hazard", points: ["Hand links nearly in line", "Keep well away"] }
 glossary:
   - { term: "Parallel robot", def: "A robot whose moving part is held by several chains of links that all start at the base." }
   - { term: "Passive joint", def: "A joint with no motor, which goes wherever the rest of the mechanism puts it." }
@@ -31,51 +31,40 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Chapter 2 gives Grübler's formula. Chapter 7 treats parallel mechanisms, the Stewart platform and five-bar singularities." }
   - { title: "NumPy: linalg.solve", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html", note: "Used here to find the Jacobian and to take each step of the search." }
   - { title: "Python math module", url: "https://docs.python.org/3/library/math.html", note: "acos, atan2 and dist, used in the first program." }
+style: 2
 ---
 
-A two-link arm has a problem hidden in plain sight: the elbow motor rides on the upper arm. The shoulder motor has to lift it and swing it, along with everything further out. A fast pick-and-place machine cannot afford that.
+Carry a tray with one hand and it wobbles. Hold it with both and it is far steadier, but you can no longer reach as far to the side.
 
-One answer is to leave both motors bolted to the base and reach out with **two** short arms that hold the same hand. Set the two motors and see where the hand goes.
+Robots make the same bargain. Two short arms hold one hand, and both motors stay bolted to the base. Turn the motors and see where the hand goes.
 
 <Lab id="mov-fivebar" title="Try it first: two motors, one hand" note="A geometry model in your browser. The motor links are 17 cm, the hand links 18 cm and the motors 10 cm apart. Each motor is treated as a spring of 20 N·m per radian, a made-up figure. Set both angles, then press the button." />
 
-Some angle pairs put the hand somewhere sensible. Some leave it wobbly. Some cannot be built at all. A one-arm robot does none of the last two, so something new is going on.
+Some angles give a sensible hand. Some leave it wobbly. Some cannot be built at all.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-An arm like the one in [forward kinematics](/lessons/forward-kinematics) is a **serial** chain: links one after another, with a free end. Here the links form a closed loop, which is called a **closed chain**. You met a small one in [linkages](/lessons/linkages): the four-bar.
+An ordinary arm is a **serial** arm: one link after another, with a free end. Here the links form a loop.
 
 <Term name="Parallel robot">A robot whose moving part is held by several chains of links that all start at the base.</Term>
 
-Ours is the **five-bar**: the base counts as one link, then there are two motor links and two hand links, joined by five hinges. Only the two hinges on the base have motors.
+<Figure n={1} src="parallel-robots/parts" alt="A five-bar robot: two motors on a base, a link from each to a passive joint, and a link from each passive joint to a shared hand." caption="A five-bar: five links (the base is one), five hinges, two motors." />
 
 <Term name="Passive joint">A joint with no motor, which goes wherever the rest of the mechanism puts it.</Term>
 
-<Figure n={1} src="parallel-robots/parts" alt="A five-bar robot: two motors on a base, a link from each to a passive joint, and a link from each passive joint to a shared hand." caption="Five links, five hinges, two motors. Three of the joints are passive." />
+Count its freedoms with Grübler's formula from [joints](/lessons/joints-dof): 3 × (5 − 1 − 5) + 5 = **2**. So two motors fix the whole shape.
 
-Grübler's formula counts the [degrees of freedom](/lessons/joints-dof): 3 × (links − 1 − joints) + the freedom of the joints. Here it gives 3 × (5 − 1 − 5) + 5 = **2**. Two motors are exactly enough to fix the whole shape.
-
-<Predict q="You know where you want the hand. Is it harder to find the two motor angles for that, or to find where the hand is from two motor angles?">
-
-With a serial arm, finding the hand is the easy direction. Here **finding the motor angles is at least as easy**: each side is a separate two-link arm whose tip must be at the hand, which you have solved before. Going the other way means finding where two circles cross.
-
-</Predict>
-
-**Inverse kinematics** runs one side at a time. From a motor to the hand is a triangle with sides 17 cm, 18 cm and the measured distance, so the [law of cosines](/lessons/inverse-geometry) gives the angle. Choose both elbows bent outwards.
-
-**Forward kinematics** starts from the two passive joints, whose positions follow from the motor angles. The hand is 18 cm from each, so it lies where two circles cross.
+Which way is easier to calculate? To get **motor angles from a hand position**, treat each side as its own two-link arm that must touch the hand. You already know [that triangle](/lessons/inverse-geometry). To get the **hand from the motor angles**, you find where two circles cross.
 
 <Walk n={2} src="parallel-robots/close" caption="Closing the loop from two motor angles." steps={[
   { say: 'The motor angles place the two passive joints.', alt: 'Two short links on a base, each ending in a small circle.' },
-  { say: 'The hand is 18 cm from each passive joint, so it is on both circles.', alt: 'Two dashed arcs are added around the passive joints.' },
-  { say: 'The arcs cross twice. The hand links can be fitted to A or to B. This robot is assembled at A.', alt: 'The hand links reach the upper crossing A, and the lower crossing B is marked near the base.' },
+  { say: 'The hand is 18 cm from each, so it is on both circles.', alt: 'Two dashed arcs are added around the passive joints.' },
+  { say: 'The arcs cross twice. This robot is assembled at A, not B.', alt: 'The hand links reach the upper crossing A, and the lower crossing B is marked near the base.' },
 ]} />
 
-<Run file="parallel-robots/01_fivebar.py" title="There and back" />
+And if the motors spread the passive joints more than 36 cm apart, two 18 cm links cannot join. The loop will not close.
 
-Each target gives motor angles, and those angles give back two points, the target and a second one near the base. The last line asks for angles that spread the passive joints more than 36 cm apart. Two 18 cm links cannot span that. A serial arm can take any pair of angles; a closed chain cannot.
-
-<Example k="1.1" title="Motor angle for a hand on the centre line" problem="The hand is at (0, 0.25) m. The left motor is at (−0.05, 0). Find its angle, with the elbow bent outwards." steps={[{ do: 'Distance from motor to hand', math: '√(0.05² + 0.25²) = 0.255 m' }, { do: 'Direction to the hand', math: 'atan2(0.25, 0.05) = 78.7°' }, { do: 'Bend, by the law of cosines', math: 'acos((0.17² + 0.255² − 0.18²) / (2 × 0.17 × 0.255)) = 44.8°' }, { do: 'Add the bend for the outward elbow', math: '78.7° + 44.8° = 123.5°' }]} answer="123.5 degrees. By symmetry the right motor is at 56.5 degrees." />
+<Run file="parallel-robots/01_fivebar.py" title="There and back" folded />
 
 <Turn id="parallel-robots:t1" />
 
@@ -83,35 +72,23 @@ Each target gives motor angles, and those angles give back two points, the targe
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Why build something with fussier geometry? Three reasons, and each has a price.
+**Gain: light moving parts.** On an ordinary arm the elbow motor rides along, and the shoulder has to swing it. Here no motor moves.
 
-**Weight.** No motor moves. Suppose the serial arm's elbow motor weighs 60 g and sits 20 cm from the shoulder. It alone adds 0.06 × 0.2² = 0.0024 kg·m² to what the shoulder must speed up. The five-bar pays nothing of that kind, though it does carry one extra pair of links.
+**Gain: stiffness, in places.** A motor gives a little when you push, like a spring. How far that lets the hand move depends on the pose.
 
-**Stiffness.** A motor holding an angle is not rigid: push on it and it gives a little, like the spring in [proportional control](/lessons/proportional). How much the hand moves depends on how those small angle errors pass through the linkage, which is what a Jacobian describes.
-
-<Predict q="Both robots use two identical motors. Is the five-bar stiffer than the serial arm everywhere the two can reach?">
-
-**No.** High above the base it is several times stiffer. Low down it is far softer than the arm, because its hand links are flattening out.
-
-</Predict>
-
-The second program works this out. For the five-bar, each hand link fixes the distance from a passive joint to the hand, which ties hand speed to that motor's speed. Writing that once for each side and solving gives the Jacobian J. If each motor gives like a spring of stiffness k, a force F moves the hand by J Jᵀ F / k, where Jᵀ is J with rows and columns swapped. The largest movement over all push directions uses the largest eigenvalue of J Jᵀ, which `np.linalg.eigvalsh` returns: it is how much that table stretches in its most stretched direction.
-
-<Run file="parallel-robots/02_stiffness.py" title="Give under a 5 N push" />
-
-<Walk n={3} src="parallel-robots/push" caption="The same motors and the same 5 N push at three heights. These are small-movement estimates." steps={[
+<Walk n={3} src="parallel-robots/push" caption="The same motors and the same 5 N push at three heights, compared with an ordinary two-link arm. These are estimates." steps={[
   { say: 'High up, the five-bar gives 7 mm where the arm gives 28.', alt: 'The five-bar stretched upwards.' },
   { say: 'In the middle it still wins: 10 mm against 18.', alt: 'The five-bar in a rounded pentagon shape.' },
   { say: 'Low down it loses badly: 58 mm against 6.', alt: 'The five-bar squashed, with its hand links nearly level.' },
 ]} />
 
-These figures assume the links are perfectly rigid and the hinges have no play. Real hinges add slack, and a five-bar has five of them.
+The figures assume rigid links and hinges with no slack. Real hinges add some.
 
-**Reach.** The hand must be reachable by both sides at once, so the region is where two rings overlap. The last line of the output compares it: 0.314 m² against 0.377 m² for a serial arm of the same total length of 35 cm. The real usable region is smaller again, because you must stay clear of the soft poses, and one assembly cannot visit all of it.
+**Price: reach.** Both sides must reach the hand at once. The five-bar covers 0.314 m² against 0.377 m² for an arm of the same length, and less once you stay clear of the soft poses.
 
-<Figure n={4} src="parallel-robots/reach" alt="A disc of dots. Blue dots, where both robots reach, fill most of it; black dots at the left and right rim are reached only by the serial arm." caption="Geometric reach, ignoring collisions and soft poses. The five-bar loses ground at the sides." />
+<Figure n={4} src="parallel-robots/reach" alt="A disc of dots. Blue dots, where both robots reach, fill most of it; black dots at the left and right rim are reached only by the serial arm." caption="Blue: both reach. Black: only the ordinary arm." />
 
-<Example k="2.1" title="Is the stiffness worth it?" problem="Your task is between 25 and 31 cm above the base, on the centre line. Which robot moves less under 5 N, and by what factor?" steps={[{ do: 'Read the table at 25 cm', math: '18.2 / 10.0 = 1.8' }, { do: 'Read it at 31 cm', math: '28.3 / 7.0 = 4.0' }, { do: 'Decide', why: 'Both heights favour the five-bar. If the task reached down to 15 cm, the answer would reverse.' }]} answer="The five-bar, by about 2 to 4 times over this range." />
+<Run file="parallel-robots/02_stiffness.py" title="Give under a 5 N push" folded />
 
 <Turn id="parallel-robots:t2" />
 
@@ -119,48 +96,49 @@ These figures assume the links are perfectly rigid and the hinges have no play. 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-Lower the hand along the centre line and watch the two hand links.
+Now lower the hand and watch the two hand links.
 
 <Walk n={5} src="parallel-robots/flat" caption="Approaching the flat pose." steps={[
-  { say: 'At 20 cm, each hand link slopes well away from the straight line between the passive joints.', alt: 'A five-bar with its hand links forming a clear roof shape.' },
-  { say: 'At 14 cm the roof is nearly flat.', alt: 'The hand links are close to horizontal.' },
-  { say: 'At about 10.9 cm the two hand links form one straight line. The hand can now move up or down with both motors locked.', alt: 'The two hand links lie in one horizontal line.' },
+  { say: 'At 20 cm the hand links make a clear roof, 49 degrees from flat.', alt: 'A five-bar with its hand links forming a clear roof shape.' },
+  { say: 'At 14 cm the roof is nearly flat: 18 degrees.', alt: 'The hand links are close to horizontal.' },
+  { say: 'At about 10.9 cm they make one straight line. The hand can move up or down with both motors locked.', alt: 'The two hand links lie in one horizontal line.' },
 ]} />
 
-In the last frame the two links pull on the hand along the same line, left and right. Neither can resist a push up or down. It is like hanging a picture on a string pulled perfectly straight: the smallest weight moves it a lot.
+It is like a washing line pulled straight: hang one sock and it sags. Neither link can resist a push across the line.
 
 <Term name="Parallel singularity">A pose of a parallel robot where the moving part can shift although every motor is held still.</Term>
 
-This is the opposite of the [singularity](/lessons/singularities) of a serial arm. There, a direction is **lost** and the arm holds loads that way for free. Here, a direction is **gained** that nothing controls. The hand may also snap either way as it leaves the flat pose, so the program no longer knows which shape the robot is in. A five-bar has the serial kind too, when one side stretches straight.
+It is the opposite of an arm's [singularity](/lessons/singularities). There a direction is **lost**. Here one appears that nothing controls.
 
-<Predict q="At the flat pose, would a stronger motor hold the hand still?">
+<Predict q="At the flat pose, would stronger motors hold the hand still?">
 
-**No.** The motors are already holding their angles perfectly in this thought experiment, and the hand still moves. The weakness is in the geometry. Only a different shape, a third motor or a mechanical stop helps.
+**No.** The motors are already holding their angles. The weakness is in the shape.
 
 </Predict>
 
-Staying clear is a matter of watching one angle. Call it the angle between the two hand links, measured from the straight line: 49 degrees at 20 cm, 18 degrees at 14 cm and 0 at the flat pose. A controller can work it out before every move and refuse any target, or any point on the way, where it is below a chosen margin such as 30 degrees. Checking only the end of a move is not enough, because the route between two good poses can pass through a bad one. A designer can also move the trouble out of the way, by changing the link lengths or the motor spacing until the flat poses lie where the task never goes.
+So keep the angle from flat above a margin, such as 30 degrees, for every target **and every point on the way**.
 
-The same ideas reach into three dimensions. A **Stewart platform** holds a plate on six legs, each able to change length. A rigid body in space can move in six ways, three shifts and three turns, and six legs control all six. Count it with the spatial version of Grübler's formula, which starts from 6 in place of 3. With a two-way joint at the bottom of each leg, a sliding joint in its middle and a ball joint at the top, there are 14 links, 18 joints and 36 freedoms of joints: 6 × (14 − 1 − 18) + 36 = 6.
+The same idea works in space. A **Stewart platform** is a plate on six legs that change length. Six legs control all six ways a body can move.
 
-<Figure n={6} src="parallel-robots/stewart" alt="A line drawing of a small top plate held above a larger base by six slanted legs." caption="A six-legged platform, drawn from one side." />
+<Figure n={6} src="parallel-robots/stewart" alt="A line drawing of a small top plate held above a larger base by six slanted legs." caption="A six-legged platform." />
 
-As with the five-bar, one direction is easy. Given the pose of the plate, each leg length is the distance between two known points, using a [transform](/lessons/transforms) for the top ones. Given the six lengths, there is no tidy formula in general, so the program searches as in [numerical inverse kinematics](/lessons/numerical-ik): guess a pose, see how wrong the lengths are, correct and repeat.
+As before, one way is easy: from the plate's pose, each leg length is just a distance. From lengths back to pose, the program guesses and corrects.
 
-<Run file="parallel-robots/03_stewart.py" title="Lengths from pose, and pose from lengths" />
-
-Three steps are enough from a nearby guess. In a running machine the last pose is an excellent guess for the next. From a poor guess, the search may settle on another pose with the same leg lengths.
-
-<Example k="3.1" title="One leg of a platform" problem="A leg joins the base point (0.10, 0, 0) to the plate point that is at (0.07, 0.02, 0.15), in metres. How long is it?" steps={[{ do: 'Take the difference', math: '(−0.03, 0.02, 0.15)' }, { do: 'Square and add', math: '0.0009 + 0.0004 + 0.0225 = 0.0238' }, { do: 'Take the square root', math: '0.154 m' }]} answer="About 154 mm. All six lengths are found the same way, with no searching." />
+<Run file="parallel-robots/03_stewart.py" title="Lengths from pose, and pose from lengths" folded />
 
 <Turn id="parallel-robots:t3" />
 
 </Part>
 
-<Meet interview="“Compare a serial and a parallel robot.” Say a serial arm reaches far and has easy forward kinematics but carries its own motors; a parallel one keeps motors at the base and can be stiff and fast, but has a small workspace, easy inverse and hard forward kinematics, and singularities where it loses control of the platform. Say that stiffness depends on pose." job="If you build a five-bar, first, with the power off, move it by hand and find where the two hand links come near a straight line, and where links collide. Fit end stops that block those poses, and add software angle limits inside the stops. Power it only once those poses are blocked: if they are not, expect the hand to jump there. Keep fingers out of the loop, which can close like scissors. Nothing on this page has been built or tried on hardware.">
+<TryIt online={[
+  { href: '#lab-mov-fivebar', label: 'The lab above', what: 'find a pose where a small push moves the hand a long way.' },
+  { href: '/lessons/linkages', label: 'Linkages', what: 'look again at the simplest closed loop.' },
+]}>
 
-Parallel robots are common where a light, quick or stiff motion matters more than a long reach.
+<h3>A cardboard five-bar</h3>
 
-The [next lesson](/lessons/wheeled-robots) leaves the arm bolted to its bench and puts the robot on wheels.
+Cut two 17 cm and two 18 cm strips, measured between holes. Pin the short ones to a board 10 cm apart and join the rest with paper fasteners. Find the flat pose and feel how loose it goes. With a motor-driven one, block that pose with end stops before powering it, and keep fingers out of the loop, which closes like scissors. Nothing on this page has been built or tried on hardware.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Compare a serial and a parallel robot.” A serial arm reaches far but carries its own motors. A parallel one can be light, stiff and fast, but has a small workspace and poses where it loses control of the hand." job="With the power off, move the mechanism by hand and find where it goes flat or collides, before any software drives it." />

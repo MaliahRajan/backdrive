@@ -2,26 +2,25 @@
 full: true
 title: "Joints and degrees of"
 em: "freedom"
-summary: "Count the independent ways a robot can move, find what its hand can reach, and see why the number of motors is not the whole story."
-minutes: 35
+summary: "Count the independent ways a robot can move, and see why three motors do not always give a hand three ways to move."
+minutes: 10
 parts:
-  - { title: "The kinds of joint", goal: "Name the common joints and say how many freedoms each one gives." }
-  - { title: "Counting a whole robot", goal: "Count the degrees of freedom of an arm and of a closed loop, and know when the count fails." }
-  - { title: "What the hand can do", goal: "Separate joint freedoms from hand freedoms, and describe a workspace." }
+  - { title: "Kinds of joint", goal: "Say how many freedoms a hinge, a slider and a ball joint give." }
+  - { title: "Counting a robot", goal: "Count the freedoms of an open arm and of a closed loop." }
+  - { title: "What the hand can do", goal: "Tell joint freedoms from hand freedoms." }
 remember:
   - "A hinge and a slider each give one freedom. A ball joint gives three."
-  - "A free rigid body has 3 freedoms in a flat plane and 6 in space."
-  - "For an open chain, add up the joint freedoms. For a loop, use Grübler's formula and then check it makes sense."
-  - "Joint freedoms are not hand freedoms: two motors can leave a hand stuck on a line."
+  - "A free body has 3 freedoms on a flat table and 6 in space."
+  - "For an arm with a free end, add up the joints. For a loop, use a formula and then check the answer makes sense."
+  - "Two motors can still leave a hand stuck on a line."
 recap:
-  - { head: "Joints", points: ["Revolute: turns", "Prismatic: slides", "Spherical: three turns"] }
-  - { head: "Counting", points: ["Open chain: add the joints", "Loop: Grübler", "Special shapes can beat the formula"] }
-  - { head: "Reach", points: ["Workspace: where the hand can go", "Spare joints give many poses", "Same count, different shapes"] }
+  - { head: "Joints", points: ["Hinge: turns", "Slider: slides", "Ball: turns three ways"] }
+  - { head: "Counting", points: ["Open chain: add the joints", "Loop: Grübler's formula", "Check against what you see"] }
+  - { head: "The hand", points: ["Workspace: where it can go", "Spare joints give many poses"] }
 glossary:
   - { term: "Degrees of freedom", def: "The number of independent ways a system can move." }
   - { term: "Revolute joint", def: "A hinge: a joint that lets one link turn against another about one line." }
   - { term: "Prismatic joint", def: "A sliding joint: a joint that lets one link move in a straight line along another." }
-  - { term: "Configuration", def: "A full description of where every part of a robot is, usually the list of all its joint values." }
   - { term: "Reachable workspace", def: "Every position the end of the arm can reach." }
   - { term: "Redundant arm", def: "An arm with more joint freedoms than its task needs, so that many poses do the same job." }
 tryIt:
@@ -34,57 +33,44 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapter 2 covers joint types, Grübler's formula and workspaces." }
   - { title: "Modern Robotics wiki", url: "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", note: "The book's home page, with its videos and software." }
   - { title: "MuJoCo XML reference", url: "https://mujoco.readthedocs.io/en/stable/XMLreference.html", note: "The joint types one simulator offers: free, ball, slide and hinge." }
+style: 2
 ---
 
-A shop offers you two robot arms. Each has three motors. The seller says they are therefore equally capable. One of them can put a pen anywhere on a sheet of paper and tilt it as you like. The other can only drag the pen to and fro along one straight line. The motor count is the same. What differs is how the joints are arranged.
+Two desk lamps each have three joints. One lets you aim the light almost anywhere. The other only lets the shade go up and down. Counting joints does not tell you which to buy. How they are arranged does.
 
-Build both kinds yourself before reading how to tell them apart.
+Robot arms are the same. Build a few and see.
 
 <Lab id="kin-joints" title="Try it first: build an arm from joints" note="A flat arm, seen from above. Each joint is followed by a 10 cm link. Hinges turn 150 degrees each way; sliders have a few centimetres of travel. No collisions are modelled." />
 
-You saw that some choices give a broad patch of places for the hand, and some give only a thin line. This lesson explains the counting behind that.
+Some choices give a broad patch of places for the hand. Some give only a thin line.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-A robot is made of rigid pieces and the connections between them.
-
-<Term name="Link">One rigid piece of a robot, between two joints or at its end.</Term>
-
-<Term name="Joint">The connection that lets one link move against another, such as a hinge.</Term>
-
-To compare joints, you need a way to measure how much movement each allows. Ask how many separate numbers you must give to say where one link is, once you know where the other one is.
+A robot is made of stiff pieces, called **links**, and the connections between them, called **joints**. To compare joints, ask: how many separate numbers must I give to say where one link is, once I know where the other one is?
 
 <Term name="Degrees of freedom">The number of independent ways a system can move.</Term>
 
-A door on its hinges needs one number, the angle of opening. So a hinge gives one degree of freedom. People shorten the phrase to "DoF" or just "freedom".
+A door needs one number, how far it is open. So a hinge gives one degree of freedom, or one "freedom" for short. A drawer also needs one number, how far it is pulled out.
 
-A hinge is called a **revolute joint** in robotics books. A drawer on its runners needs one number too, how far it is pulled out. That sliding connection is a **prismatic joint**.
+<Walk n={1} src="joints-dof/types" caption="Three common joints and what you must state to describe each." steps={[
+  { say: 'A hinge. One angle describes it: one freedom.', alt: 'Two links joined at a pivot, with an arc showing the angle between them.' },
+  { say: 'A slider. One distance describes it: one freedom.', alt: 'A rod sliding inside a sleeve, with a two headed arrow.' },
+  { say: 'A ball in a socket, like your shoulder. It swings forwards, swings sideways and twists: three freedoms.', alt: 'A ball held in a socket, with a link sticking out and a curved arrow.' },
+]} />
+
+Robotics books use longer names, so it helps to know them.
 
 <Term name="Revolute joint">A hinge: a joint that lets one link turn against another about one line.</Term>
 
 <Term name="Prismatic joint">A sliding joint: a joint that lets one link move in a straight line along another.</Term>
 
-Some joints give more than one freedom. Your shoulder can swing forwards, swing sideways and twist. A ball in a socket does the same three things, and is called a **spherical joint**. Step through the three you will meet most.
+The ball joint is called a **spherical joint**. It is hard to drive with a motor, so robot builders usually put three small hinges close together instead.
 
-<Walk n={1} src="joints-dof/types" caption="Three common joints and what you must state to describe each." steps={[
-  { say: 'A hinge, or revolute joint. One angle describes it: one freedom.', alt: 'Two links joined at a pivot, with an arc showing the angle between them.' },
-  { say: 'A slider, or prismatic joint. One distance describes it: one freedom.', alt: 'A rod sliding inside a sleeve, with a two headed arrow.' },
-  { say: 'A ball, or spherical joint. It takes three numbers to describe which way the link points and how it is twisted: three freedoms.', alt: 'A ball held in a socket, with a link sticking out and a curved arrow.' },
-]} />
+<Predict q="A screw turns and moves along at the same time. Is that one freedom or two?">
 
-There are others. A **cylindrical joint** lets a rod both slide in a tube and spin in it, so it has two. A **universal joint**, used in car drive shafts, is two hinges with their lines crossing at right angles, so it has two. A **helical joint** is a screw: turning it also moves it along, but the two are tied together, so it has only one.
-
-Most robot motors turn one hinge each. When a designer wants a shoulder that moves three ways, the usual answer is three small hinges placed close together, each with its own motor, because it is hard to drive a ball directly.
-
-Simulators have their own short list. MuJoCo offers hinge, slide, ball and **free**. The free "joint" is not a physical part: it says that a body, such as the trunk of a walking robot, is connected to nothing and may go anywhere.
-
-<Predict q="A screw turns and moves along at the same time. Why does it count as one freedom and not two?">
-
-**Because you cannot choose the two separately.** Once you know how far the screw has turned, the distance it has moved is fixed by the pitch of the thread. One number describes both.
+**One.** You cannot choose the two separately. Once you know how far the screw has turned, you know how far it has moved.
 
 </Predict>
-
-<Example k="1.1" title="Freedoms of a simple wrist" problem="A wrist is built from three hinge motors, and the gripper has one sliding finger pair moved by a single motor. How many joint freedoms is that?" steps={[{ do: 'Count the hinges', math: '3 × 1 = 3' }, { do: 'Count the gripper', math: '1', why: 'The two fingers are tied together, so one number describes both.' }, { do: 'Add', math: '3 + 1 = 4' }]} answer="Four, although data sheets often list the gripper separately from the arm." />
 
 <Turn id="joints-dof:t1" />
 
@@ -92,45 +78,33 @@ Simulators have their own short list. MuJoCo offers hinge, slide, ball and **fre
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-Start with no joints at all. Lay a playing card on a table. To say exactly where it is, you can give how far across one of its points is, how far up, and which way the card faces. Three numbers, and they are independent: you can change any one without changing the others.
+Lay a playing card on a table. How many numbers say exactly where it is?
 
 <Walk n={2} src="joints-dof/place" caption="The three numbers that place a flat shape." steps={[
-  { say: 'First, how far across the centre is.', alt: 'A rectangle above a horizontal arrow.' },
-  { say: 'Second, how far up it is. The centre is now fixed, but the card can still spin.', alt: 'The same rectangle with a vertical arrow added.' },
+  { say: 'First, how far across its centre is.', alt: 'A rectangle above a horizontal arrow.' },
+  { say: 'Second, how far up. The centre is now fixed, but the card can still spin.', alt: 'The same rectangle with a vertical arrow added.' },
   { say: 'Third, which way it faces. Nothing is left to choose.', alt: 'The rectangle turned, with an arrow showing its direction.' },
 ]} />
 
-So a free rigid body in a flat plane has 3 degrees of freedom. Lift the card off the table and it has 6: three for position and three for orientation, which you met in the lesson on rotation in 3D.
+So a free body on a flat table has 3 freedoms. Lift it into the air and it has 6: three for where it is and three for which way it is turned.
 
-The list of numbers that fixes where every part of the robot is has a name.
+An arm bolted to a bench, with its far end free, is an **open chain**. Counting is easy: add the joints. Six hinges give 6.
 
-<Term name="Configuration">A full description of where every part of a robot is, usually the list of all its joint values.</Term>
-
-Now join bodies together. An arm bolted to a bench, with each link hanging from the one before and the far end free, is called an **open chain**. Counting is easy here: each joint adds its own freedoms, so add them up. Six hinges give 6.
-
-A **closed chain** contains a loop, so that you can trace from one link through the joints and come back to where you started. A person standing with both feet on the floor is one.
+A **closed chain** has a loop in it, like you standing with both feet on the floor.
 
 <Figure n={3} src="joints-dof/chains" alt="On the left, three links joined end to end from a fixed point, with the far end free. On the right, the same links with a further link closing a loop." caption="An open chain and a closed chain." />
 
-In a loop, joints are not free to choose their angles on their own, because the loop has to meet itself. In the lesson on linkages you used Grübler's formula for flat loops. The same formula works in three dimensions if you change one number:
+In a loop the joints cannot move on their own, because the loop must still meet itself. **Grübler's formula** counts what is left. In words: give every moving link all its freedoms, take away what each joint removes, and give back what the joint allows.
 
-degrees of freedom = m × (links − 1 − joints) + total freedom of the joints
+freedoms = m × (links − 1 − joints) + total freedoms of the joints
 
-Here m is 3 for a flat machine and 6 for a spatial one. The ground counts as a link. The idea is that every link except the ground starts with m freedoms, and each joint takes away all m and hands back what it allows.
+Here m is 3 for a flat machine and 6 for one that moves in space. The ground counts as a link.
 
-<Predict q="A four-bar linkage has four hinges in a loop, and you know it moves with one freedom. What will the formula say if you count it in three dimensions, with m = 6?">
+<Example k="2.1" title="A flat robot leg" problem="A leg is one loop of five links, one of them the body, joined by five hinges. How many freedoms?" steps={[{ do: 'Count', math: 'links = 5, joints = 5, each with 1 freedom' }, { do: 'Apply the formula with m = 3', math: '3 × (5 − 1 − 5) + 5 = 2' }]} answer="Two. It needs two motors, and they can place the foot anywhere in a patch." />
 
-**Minus two**, which is nonsense: the linkage plainly moves. The formula assumes that every joint removes different freedoms. In a flat four-bar all four hinge lines are parallel, so several of the constraints say the same thing twice.
+Be careful: the formula can be fooled. A flat loop of four hinges plainly moves with one freedom. Counted with m = 6 the formula says minus 2, which is nonsense. When several hinge lines are parallel, some limits repeat each other. If the answer is zero or less for something you can see moving, trust your eyes.
 
-</Predict>
-
-The program below counts five machines. Save it under the name shown and run it with `python3 01_count.py` (on Windows, `python 01_count.py`). A SCARA is a common bench assembly robot with three hinges and one slider.
-
-<Run file="joints-dof/01_count.py" title="Grübler's formula on five machines" />
-
-The last row is the warning. Grübler's formula is a count of constraints, not a proof. It holds in ordinary cases and fails when constraints repeat each other. If it gives zero or less for something you can see moving, look for parallel or crossing joint lines. The surprise also works the other way in real hardware: if a loop's holes are drilled slightly out of line, a linkage that moves freely on paper can bind, because the constraints no longer repeat exactly.
-
-<Example k="2.1" title="Count a flat leg mechanism" problem="A flat leg mechanism is a single loop of five links, one of which is the robot body, joined by five hinges. The foot is on one of the links. Count its freedoms." steps={[{ do: 'Count links and joints', math: 'links = 5, joints = 5, each with 1 freedom' }, { do: 'Apply the formula with m = 3', math: '3 × (5 − 1 − 5) + 5' }, { do: 'Work it out', math: '−3 + 5 = 2' }]} answer="Two: it needs two motors, and the foot can be placed anywhere in a patch of the plane." />
+<Run file="joints-dof/01_count.py" title="Grübler's formula on five machines" folded />
 
 <Turn id="joints-dof:t2" />
 
@@ -138,52 +112,47 @@ The last row is the warning. Grübler's formula is a count of constraints, not a
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The count so far describes the joints. What you usually care about is the end of the arm, which we call the hand. Where can it go?
+What you really care about is the end of the arm, which we call the hand. Where can it go?
 
 <Term name="Reachable workspace">Every position the end of the arm can reach.</Term>
 
-Two arms with the same number of freedoms can have workspaces of quite different shapes.
+<Figure n={4} src="joints-dof/shapes" alt="On the left a flat ring; on the right a rectangle with an arrow along each side." caption="Two freedoms each. Two hinges cover a ring; two sliders cover a rectangle." />
 
-<Figure n={4} src="joints-dof/shapes" alt="On the left a flat ring; on the right a rectangle with an arrow along each side." caption="Two freedoms each. The hinges cover a ring and the sliders a rectangle." />
+The head of many 3D printers moves on sliders like the ones on the right.
 
-Two hinges in a plane sweep out a ring, as the next lesson works out exactly. Two sliders at right angles cover a rectangle, which is how the head of many 3D printers moves. Lynch and Park give a third case: two hinges whose lines cross at right angles can only carry the tip over the surface of a sphere.
+Now the catch. **Joint freedoms are not hand freedoms.** Two sliders pointing the same way are two motors, but the hand can only move along one line. Both push in the same direction.
 
-The shape is one question. The other is how many independent things you can control about the hand. In a flat plane there are at most three: across, up and direction. No arrangement of motors gives a flat hand a fourth. In space there are at most six. The program finds the number by nudging each joint in turn, the method from the lesson on derivatives and Jacobians. Each joint gives one column saying how across, up and direction change. `np.linalg.matrix_rank` counts how many of those columns point in genuinely different directions, ignoring differences smaller than `tol`.
+On a flat table, a hand can have at most three freedoms: across, up and which way it points. In space the most is six. No number of extra motors raises that.
 
-<Run file="joints-dof/02_hand.py" title="Joint freedoms against hand freedoms" />
-
-Look at the row for two sliders in line. There are two motors and two joint freedoms, yet the hand has only one freedom: it moves along a line. Both motors push the same way. In the row slide, across, slide there are three motors and the hand still has only two, because nothing turns it.
-
-So the number of hand freedoms can be smaller than the number of joint freedoms, never larger. It can also depend on the pose. A straight two-hinge arm momentarily cannot move its hand directly in or out, although in most poses it can.
+Extra motors still help. Here three hinges hold the hand on one spot.
 
 <Walk n={5} src="joints-dof/spare" caption="Three hinges, and a task that only asks for a position." steps={[
   { say: 'The hand is on the spot, with the last link level.', alt: 'A three link arm with its tip at a point.' },
-  { say: 'The hand is on the same spot. The last link now points down at 60 degrees, and the other joints have moved to suit.', alt: 'The same hand position with the arm held high.' },
+  { say: 'Same spot. The last link now points down at 60 degrees, and the other joints have moved to suit.', alt: 'The same hand position with the arm held high.' },
   { say: 'Same spot again, with the last link pointing up at 45 degrees. There are endless poses in between.', alt: 'The same hand position with the elbow low.' },
 ]} />
 
-When an arm has more joint freedoms than its task needs, it is **redundant**.
-
 <Term name="Redundant arm">An arm with more joint freedoms than its task needs, so that many poses do the same job.</Term>
 
-Redundancy is relative to the task. The three-hinge arm is redundant if you only care where a pen tip is, and not redundant if the pen's direction matters too. Your own arm is redundant: hold your hand still on a table and you can still move your elbow. A robot with seven joints working in space has this spare freedom, and can use it to reach round an obstacle.
+Your own arm is redundant: hold your hand still on a table and you can still move your elbow. A robot can use that spare freedom to reach round an obstacle.
 
-<Predict q="A spray gun must be placed at a point and aimed. Spinning the gun about its own nozzle makes no difference to the paint. How many hand freedoms does the task need in space?">
+A count of freedoms says nothing about how far each joint turns, how long the links are, or what the motors can lift. All of those shrink the real workspace.
 
-**Five:** three for the position of the nozzle and two for the direction it points. An arm with six joints is therefore redundant for this job, though it is not for placing a part that must also be turned the right way round.
-
-</Predict>
-
-Remember what the count leaves out. It says nothing about how far each joint can travel, how long the links are, whether links collide or whether the motors can hold the weight. Every one of those shrinks the real workspace. Two arms with six freedoms can differ hugely in what they can do. Nothing here has been built or tried on hardware.
-
-<Example k="3.1" title="Is there a spare joint?" problem="A flat arm has four hinges. Its task is to hold a cup at a given point, upright. How much freedom is spare?" steps={[{ do: 'Count the joint freedoms', math: '4' }, { do: 'Count what the task fixes', math: 'across, up, direction = 3' }, { do: 'Subtract', math: '4 − 3 = 1', why: 'This assumes the pose is not one where the hand loses a freedom.' }]} answer="One: there is a continuous family of poses that hold the cup the same way." />
+<Run file="joints-dof/02_hand.py" title="Joint freedoms against hand freedoms" folded />
 
 <Turn id="joints-dof:t3" />
 
 </Part>
 
-<Meet interview="“How many degrees of freedom does this robot have?” Say what you are counting. Give the joint freedoms first, then say what the hand can control, and mention if the gripper is included." job="Before trusting a count of freedoms made on paper, power the motors off, support the arm and move each joint gently by hand. Do not force a geared joint that will not turn. Listen and feel for a loop that binds. Keep fingers clear of places where links can close on each other.">
+<TryIt online={[
+  { href: '#lab-kin-joints', label: 'The lab above', what: 'find two arms with the same number of motors and very different reach.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'move an arm and count what you are choosing.' },
+]}>
 
-Freedom counts appear on every robot arm's description, and in simulation files where each joint is declared with its type. The next lesson takes the simplest arm with two hinges and works out exactly where its hand is.
+<h3>Count something in your home</h3>
 
-</Meet>
+Pick a desk lamp, a pair of scissors or a folding chair. Write down each joint and its freedoms before moving it. Then move it and see whether you were right. Keep fingers out of places where parts can close on each other. On a real robot, switch off the motor power and support the arm before moving its joints by hand, and do not force a geared joint.
+
+</TryIt>
+
+<Meet interview="“How many degrees of freedom does this robot have?” Say what you are counting: first the joints, then what the hand can control, and whether the gripper is included." job="Before trusting a count made on paper, check the real machine: with power off, move each joint gently and feel for a loop that binds." />

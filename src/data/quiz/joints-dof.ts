@@ -6,8 +6,8 @@ export default {
     { q: "A flat arm has two sliders that both move along the same direction, and nothing else. What can its hand do?", right: "Move along one line only", wrong: ["Cover a rectangle", "Move and turn independently", "Cover a ring"], why: "Both motors push the same way, so there is one hand freedom despite two joint freedoms." },
   ],
   check: [
-    { q: "Which joint gives exactly one degree of freedom?", right: "A prismatic joint", wrong: ["A spherical joint", "A universal joint", "A cylindrical joint"], why: "A slider is described by one distance. The others need three, two and two numbers." },
-    { q: "How many degrees of freedom does a free rigid body have in three-dimensional space?", right: "6", wrong: ["3", "4", "9"], why: "Three for position and three for orientation." },
-    { q: "When is an arm redundant?", right: "When it has more joint freedoms than its task needs", wrong: ["When two of its motors are identical", "When it has a closed loop", "When it has a joint that slides"], why: "Spare freedom means many poses satisfy the same task." },
+    { q: "Which joint gives exactly one degree of freedom?", right: "A slider", wrong: ["A ball joint", "A solid glued joint", "Two hinges used together"], why: "A slider is described by one distance. The others give three, none and two." },
+    { q: "How many degrees of freedom does a free body have in space?", right: "6", wrong: ["3", "4", "9"], why: "Three for where it is and three for which way it is turned." },
+    { q: "When is an arm redundant?", right: "When it has more joint freedoms than its task needs", wrong: ["When two of its motors are identical", "When it has a closed loop", "When it has a joint that slides"], why: "Spare freedom means many poses do the same job." },
   ],
 } satisfies LessonQuiz;

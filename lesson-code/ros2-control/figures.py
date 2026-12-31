@@ -60,3 +60,17 @@ for n, (name, note) in enumerate([("mock", "copies commands"), ("Gazebo", "simul
     f.arrow(320, 62, 110 + (n - 1) * 210, 128, "accent")
     f.text(320, 208, "only the hardware entry in the description changes", "dim")
     f.save(f"ros2-control/swap-{n}")
+
+# Figure: one elbow joint, with the number written to it and the number read back.
+f = Fig(640, 250)
+f.line(40, 200, 230, 200, "accent")
+f.line(230, 200, 330, 70, "accent")
+f.circle(230, 200, 16, "box")
+f.circle(330, 70, 9, "fill-ink")
+f.box(400, 40, 200, 50, "controller", "writes and reads", "soft")
+f.arrow(400, 80, 250, 186, "second")
+f.arrow(252, 200, 470, 95, "line")
+f.text(400, 180, "orange: command, go to here", "t-second", "start")
+f.text(400, 202, "black: state, it is here", "", "start")
+f.text(230, 236, "elbow", "dim")
+f.save("ros2-control/arm")

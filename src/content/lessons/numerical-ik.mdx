@@ -2,21 +2,21 @@
 full: true
 title: "Numerical inverse"
 em: "kinematics"
-summary: "When there is no formula for the joint angles, guess them, measure how far the hand misses, and let the Jacobian say which way to correct."
-minutes: 40
+summary: "No formula for the joint angles? Guess them, see how far the hand misses, correct, and repeat."
+minutes: 11
 parts:
-  - { title: "Guess, miss, correct", goal: "Carry out a step of the Newton method and know when to stop." }
-  - { title: "Where the plain method goes wrong", goal: "Recognise the effect of the starting guess, a straight elbow and an impossible target." }
-  - { title: "Damping", goal: "Trade a little accuracy per step for steps you can trust." }
+  - { title: "Guess, miss, correct", goal: "Follow the loop and say when it should stop." }
+  - { title: "When it goes wrong", goal: "Spot the effect of the starting guess, a straight elbow and an impossible target." }
+  - { title: "Damping", goal: "Say how damping keeps the steps small enough to trust." }
 remember:
-  - "Each step solves J × change = miss, then adds the change to the guess."
-  - "The answer depends on the starting guess, and there may be others."
-  - "Near a straight elbow, or for a target out of reach, the plain step can be enormous."
-  - "Damped least squares asks for a small miss and a small step together."
+  - "Each step asks J which change in the angles would remove the miss."
+  - "The answer depends on where you start."
+  - "Near a straight elbow, or with a target out of reach, a plain step can be enormous."
+  - "Damping trades a little speed for steps you can trust."
 recap:
-  - { head: "Loop", points: ["miss = target − hand", "Solve for the change", "Stop on a small miss or a step limit"] }
-  - { head: "Trouble", points: ["Far starts leap", "Many answers", "No answer: never converges"] }
-  - { head: "Damping", points: ["Δ = Jᵀ(JJᵀ + λ²I)⁻¹ miss", "Larger λ: calmer and slower", "Check the result before moving"] }
+  - { head: "Loop", points: ["miss = target − hand", "Solve for a change", "Stop on a small miss or a step limit"] }
+  - { head: "Trouble", points: ["Big leaps", "More than one answer", "Sometimes none"] }
+  - { head: "Damping", points: ["Charge for big joint moves", "Larger λ: calmer, slower", "Check before moving"] }
 glossary:
   - { term: "Newton-Raphson method", def: "A way of solving an equation by repeatedly replacing the curve with its straight-line approximation at the current guess and solving that." }
   - { term: "Converge", def: "To get closer and closer to a settled answer as the steps go on." }
@@ -30,41 +30,49 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Section 6.2 gives the algorithm, the pseudoinverse and advice on initial guesses." }
   - { title: "numpy.linalg.solve", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html", note: "Solves the linear equations in each step." }
   - { title: "numpy.linalg.pinv", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.pinv.html", note: "The pseudoinverse, for arms whose Jacobian is not square." }
+style: 2
 ---
 
-For the two-link arm, triangles gave a formula for the joint angles. Add a third joint, or tilt one axis, and the triangles get hard. Many six-joint arms have no convenient formula at all. Yet forward kinematics stays easy for every one of them: give it angles and it returns the hand.
+You are tuning an old radio. You turn the dial, listen, and turn a bit more or back a bit, until the station is clear. You never calculate where the station is. You guess and correct.
 
-So use what is easy to solve what is hard. Guess some angles, see where the hand would be, and correct the guess. Watch it happen.
+Many robot arms find their joint angles this way, because no tidy formula exists for them. Going forwards, from angles to hand, is always easy. So use it to check guesses.
 
 <Lab id="kin-ik" title="Try it first: guess and correct" note="A calculation on the 20 cm and 15 cm arm, with no joint limits. Choose a target and a starting guess, then step. The damped method uses λ = 0.10 m per radian (10 cm)." />
 
-Some runs walked straight in. Others flung the arm to the far side first, and some targets were never reached. Each of those has a cause you can name.
-
 <Part n={1} {...frontmatter.parts[0]}>
 
-The problem is to find angles q with hand(q) = target. Start with a guess. Compute the **miss**:
+Start with any angles. Work out where the hand would be. The gap to the target is the **miss**:
 
-miss = target − hand(q)
+miss = target − hand
 
-You want the change in the angles that removes it. In the lesson on the robot Jacobian, a small change in the angles moved the hand by about J × change. So ask for
+Now you need a change in the angles that removes it. The **Jacobian**, J, from the robot Jacobian lesson, says how a small change in the angles moves the hand: by about J × change. So solve
 
 J × change = miss
 
-solve that for the change, add it to q, and go round again. You are pretending that the curved arm is a straight-line machine for one step, then correcting the pretence with a fresh J.
-
-The name for this comes from two mathematicians, Isaac Newton and Joseph Raphson. Lynch and Park draw it for a single joint: at the current guess, lay a straight line against the curve of the miss, find where the line reaches zero, and take that angle as the next guess. With two joints the straight line becomes the matrix J, and finding where it reaches zero means solving two equations. Nothing else changes, however many joints there are.
+add the change to your angles, and go round again.
 
 <Term name="Newton-Raphson method">A way of solving an equation by repeatedly replacing the curve with its straight-line approximation at the current guess and solving that.</Term>
 
-It resembles the lesson on least squares: there too you started with a guess and improved it step by step. The difference is that gradient descent crawls downhill using the slope of the cost, while this method jumps straight to where the straight-line model says the miss is zero.
+For one step you pretend the arm behaves in a straight-line way. It does not quite, which is why you repeat.
 
-<Predict q="The miss is 289 mm at the start. Can one Newton step make it larger?">
+<Walk n={1} src="numerical-ik/newton" caption="One real run, asking for the hand at (0.10, 0.25)." steps={[
+  { say: 'The first guess: elbow at 30 degrees. The hand is far from the ring.', alt: 'A nearly straight arm pointing right, far from the target ring.' },
+  { say: 'One step later it is farther off!', alt: 'The arm points down and away.' },
+  { say: 'Step 2. It is coming back.', alt: 'The hand is to the right of the target.' },
+  { say: 'Step 4, with the hand 71 mm off.', alt: 'The hand is close to the target.' },
+  { say: 'Step 6, within half a millimetre.', alt: 'The hand sits in the ring.' },
+]} />
 
-**Yes.** The straight-line model is only good near the guess. If the step it suggests is large, the arm's true curve can take the hand somewhere much worse.
+<Figure n={2} src="numerical-ik/miss" alt="A graph of the miss on a scale of powers of ten: ragged for four steps, then plunging steeply." caption="Ragged at first, then very fast." />
 
-</Predict>
+<Term name="Converge">To get closer and closer to a settled answer as the steps go on.</Term>
 
-The arm functions go in `_arm.py`. Save each program in the same folder and run it there, for example `python3 01_newton.py` (`python` on Windows). Use a new folder for this lesson, because its `_arm.py` differs from the ones in other lessons. `np.dot` multiplies matching entries of two lists and adds the results, and `%` gives the remainder, used here to bring angles into one turn.
+Close to the answer this method converges very fast. Far away, it makes no promise.
+
+The loop needs two ways to stop. **Success:** the miss is small enough, here 0.1 mm. **Failure:** a fixed number of steps has gone by. Without the second, an impossible target keeps it running for ever.
+
+<details>
+<summary>The shared file `_arm.py`, which the three programs import</summary>
 
 ```python
 """A flat arm with any number of hinges. Angles in radians, lengths in metres."""
@@ -90,33 +98,9 @@ def wrapped(q):
     return np.degrees((q + np.pi) % (2 * np.pi) - np.pi)
 ```
 
-The first program asks for the hand at (0.10, 0.25), starting from shoulder 0° and elbow 30°.
+</details>
 
-<Run file="numerical-ik/01_newton.py" title="Seven steps to a target" />
-
-The first step made things worse. Then the miss fell, and once close it fell very fast: 13 mm, then 0.4 mm, then less than a thousandth of a millimetre.
-
-<Walk n={1} src="numerical-ik/newton" caption="The same run, drawn." steps={[
-  { say: 'The guess: elbow at 30 degrees. The hand is far from the ring.', alt: 'A nearly straight arm pointing right, far from the target ring.' },
-  { say: 'One step later it is farther off, pointing downwards.', alt: 'The arm points down and away.' },
-  { say: 'Step 2. It is coming back.', alt: 'The hand is to the right of the target.' },
-  { say: 'Step 4, with the hand 71 mm off.', alt: 'The hand is close to the target.' },
-  { say: 'Step 6, within half a millimetre.', alt: 'The hand sits in the ring.' },
-]} />
-
-<Figure n={2} src="numerical-ik/miss" alt="A graph of the miss on a scale of powers of ten: ragged for four steps, then plunging steeply." caption="Ragged at first, then very fast." />
-
-To **converge** is to close in on a settled answer.
-
-<Term name="Converge">To get closer and closer to a settled answer as the steps go on.</Term>
-
-Fast convergence near the answer is the mark of this method. The straight-line error grows roughly with the square of the step, as you saw in the lesson on derivatives, so once the step is small the error left behind is far smaller still. Far from the answer there is no such promise.
-
-A loop needs two ways to stop. Stop successfully when the miss is below what you care about, here 0.1 mm, which is already finer than a small arm can position itself. Stop with a failure after a fixed number of steps. Without the second rule, a program asked for an impossible target runs for ever.
-
-<Example k="1.1" title="One step by hand" problem="At θ1 = 30°, θ2 = 60° the hand is at (0.173, 0.250) and J has rows (−0.25, −0.15) and (0.173, 0). The target is (0.173, 0.270). Find the next guess." steps={[{ do: 'The miss', math: '(0, 0.020)' }, { do: 'Second row: 0.173 × Δ1 = 0.020', math: 'Δ1 = 0.116 rad = 6.6°' }, { do: 'First row: −0.25 × Δ1 − 0.15 × Δ2 = 0', math: 'Δ2 = −0.193 rad = −11.0°' }, { do: 'Add to the guess', math: '(36.6°, 49.0°)' }]} answer="Shoulder 36.6°, elbow 49.0°. A further step would remove most of the error that is left." />
-
-Notice what the method does not need. It never uses the law of cosines, an arctangent or anything special about this arm. Give it a function for the hand and a function for J, and it works on a three-joint arm, a leg or a finger. That generality is why it is so widely used, and why it pays to understand how it fails.
+<Run file="numerical-ik/01_newton.py" title="Seven steps to a target" folded />
 
 <Turn id="numerical-ik:t1" />
 
@@ -124,32 +108,26 @@ Notice what the method does not need. It never uses the law of cosines, an arcta
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-You know from inverse geometry that most targets have two answers, elbow one way or the other. The loop knows nothing of this. It finds whichever one its path leads to.
+Most targets for this arm have two answers, with the elbow bent one way or the other. The loop finds whichever its path leads to.
 
 <Walk n={3} src="numerical-ik/starts" caption="One target, two starting guesses." steps={[
-  { say: 'Starting with a positive elbow leads to the answer with the elbow at 80.4 degrees.', alt: 'A dashed starting arm and a solid arm reaching the ring.' },
-  { say: 'Starting with a negative elbow leads to the mirror answer at minus 80.4 degrees.', alt: 'A different start and an arm bent the other way reaching the same ring.' },
+  { say: 'Start with a positive elbow and you get the answer with the elbow at 80.4 degrees.', alt: 'A dashed starting arm and a solid arm reaching the ring.' },
+  { say: 'Start with a negative elbow and you get the mirror answer, at minus 80.4 degrees.', alt: 'A different start and an arm bent the other way reaching the same ring.' },
 ]} />
 
-<Predict q="The robot is following a path, one target every 10 ms. Which starting guess would you use for each new target?">
+So when a robot follows a path, start each search from where the arm already is.
 
-**The angles of the previous answer**, which are where the arm already is. The new target is close, so the loop needs a step or two and stays on the same elbow side instead of flipping.
+**Nearly straight arm.** Starting with the elbow at 2°, one step asked a joint to turn 4715°: thirteen full turns. A straight arm can barely move its hand inwards, so asking for that needs a huge change.
+
+**Out of reach.** For a point 41 cm from the shoulder of a 35 cm arm there is no answer. The loop never settles. After 50 steps it was 90 mm away, although a straight arm aimed at the target would miss by only 62 mm.
+
+<Predict q="The loop gives up. Does that prove there is no answer?">
+
+**No.** A different starting guess may succeed. But check the distance first: if the target is farther than the arm is long, do not even start.
 
 </Predict>
 
-The second program runs four cases and records the biggest single change to a joint along the way.
-
-<Run file="numerical-ik/02_trouble.py" title="Starts, a straight elbow and an impossible target" />
-
-Read the last column. From a nearly straight start, with the elbow at 2°, one step asked a joint to turn 4715°: thirteen full turns. It still landed on an answer, only because turning a hinge by whole turns changes nothing in this mathematics. A real arm has end stops and cables. The reason is the one from the last lesson: near a straight elbow J can barely move the hand inwards, so solving for that asks for a huge change.
-
-The fourth case asks for a point 41 cm from the shoulder of a 35 cm arm. There is no solution. No pose removes the miss, so the loop never settles. Each time a guess comes close to straight or folded, J is nearly flat and the next step throws the arm somewhere else. After 50 steps it is 90 mm away with an arbitrary pose, though an arm stretched towards the target would miss by only 62 mm.
-
-A good habit is to print the miss at every step while you are developing. A miss that falls smoothly is healthy. A miss that jumps up and down, or angles that change by hundreds of degrees, tells you that the straight-line model is being trusted much too far.
-
-Three more cautions. A solution on paper may break a joint limit, or put the elbow through the table, so check the result before moving. The loop finds **one** answer and gives no list of the others. And a failure does not prove that no answer exists: a different start may succeed.
-
-<Example k="2.1" title="Is the target in reach at all?" problem="Links 0.20 and 0.15 m. A target is at (0.30, 0.25). Should you start the loop?" steps={[{ do: 'Distance from the shoulder', math: '√(0.09 + 0.0625) = 0.391 m' }, { do: 'Compare with the longest reach', math: '0.391 > 0.35' }]} answer="No. Refuse it, and report that it is 4 cm out of reach. A cheap check like this is worth making whenever you know the reach. Check the inner limit too: here nothing closer than 5 cm can be reached." />
+<Run file="numerical-ik/02_trouble.py" title="Starts, a straight elbow and an impossible target" folded />
 
 <Turn id="numerical-ik:t2" />
 
@@ -157,56 +135,43 @@ Three more cautions. A solution on paper may break a joint limit, or put the elb
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-The trouble comes from insisting that each step remove the whole miss, however large a joint change that takes. Ask for something gentler. From the lesson on least squares, give each possible change a score and pick the change with the lowest:
+The trouble comes from demanding that each step remove the **whole** miss, whatever it costs. Ask for less. Pick the change that keeps two things small together: the miss left over, and the size of the joint movement. A number λ (lambda) sets the price of movement. This is **damped least squares**.
 
-(J × change − miss)² + λ² × (change)²
-
-The first part is the squared distance left after the step. The second charges for moving the joints. The number λ (lambda) sets the price. This is **damped least squares**: a step that keeps the squared miss and a penalty on the size of the step, added together, as small as possible. The same idea is at the heart of the Levenberg-Marquardt method for curve fitting.
-
-Setting the partial derivatives of that score to zero gives a formula for the lowest point:
+It has a formula. T means rows and columns swapped, ⁻¹ means the inverse, and I is the matrix that changes nothing:
 
 change = Jᵀ (J Jᵀ + λ² I)⁻¹ miss
 
-where I is the identity matrix. In code it is one call to `solve` and one multiplication. You never need to form the inverse.
+<Figure n={4} src="numerical-ik/damping" alt="Two curves of joint step against how strongly the joints move the hand. The dashed plain curve climbs off the top of the graph as the strength falls. The solid damped curve rises to a modest peak and falls to zero." caption="Where the joints can hardly move the hand, the plain step explodes and the damped step stays small." />
 
-<Figure n={4} src="numerical-ik/damping" alt="Two curves of joint step against how strongly the joints move the hand. The dashed plain curve climbs off the top of the graph as the strength falls. The solid damped curve rises to a modest peak and falls to zero." caption="Damping leaves strong directions almost alone and tames the weak ones." />
-
-The figure shows the effect for one direction of hand movement. If the joints move the hand strongly that way, s is large and the step is nearly the plain one, miss divided by s. If s is nearly zero, the plain step explodes, while the damped step shrinks to nothing: the method gives up on that direction instead of thrashing.
-
-<Predict q="With damping on, the target is out of reach. Where does the arm settle?">
-
-**Stretched towards the target**, at the closest point it can reach. The loop is minimising a distance, so a smallest value exists even when zero does not.
-
-</Predict>
-
-<Run file="numerical-ik/03_damped.py" title="Damped steps" />
-
-With λ = 0.10 the arm settles 62.3 mm short, which is the best possible. With λ = 0.03 it was still hopping about at the step limit, 75 mm away: too little damping for a target out of reach. The price of more damping shows in the first two rows, where the reachable target took 13 steps instead of 5.
-
-<Walk n={5} src="numerical-ik/far" caption="An out-of-reach target with damping 0.10." steps={[
+<Walk n={5} src="numerical-ik/far" caption="An out-of-reach target with λ = 0.10." steps={[
   { say: 'The starting guess.', alt: 'A bent arm and a target beyond a dashed arc.' },
   { say: 'After two steps the arm is reaching out, still 72.5 mm short.', alt: 'The arm is straighter.' },
-  { say: 'After 15 steps it is stretched towards the target, 62.3 mm short, and has stopped changing.', alt: 'A straight arm pointing at the ring.' },
+  { say: 'After 15 steps it is stretched towards the target, 62.3 mm short, and has stopped changing. That is the best possible.', alt: 'A straight arm pointing at the ring.' },
 ]} />
 
-There is no perfect λ. Its units are those of J, here metres per radian. A common refinement makes it small normally and larger near trouble, or changes it according to whether the last step helped. Many libraries also cap the size of any step and refuse results outside the joint limits.
+The price is patience: one reachable target took 13 steps with λ = 0.10 and 5 with λ = 0.03. Too little damping is no help either: at 0.03 the out-of-reach case was still hopping about at the step limit.
 
-The last rows use three joints. Then J has two rows and three columns, so it cannot be inverted, yet the damped formula works unchanged, because J Jᵀ is still 2 by 2. Without damping you can use `np.linalg.pinv`, which computes the **pseudoinverse**.
+With three joints J cannot be inverted, yet the damped formula still works. Without damping, NumPy offers this:
 
 <Term name="Pseudoinverse">A stand-in for the inverse of a matrix that need not be square; for a Jacobian it gives the smallest joint change that meets the request, or comes closest to it.</Term>
 
- Three starts gave three different poses, all exact: the spare freedom of a redundant arm.
+<Run file="numerical-ik/03_damped.py" title="Damped steps" folded />
 
-These programs use a perfect model of the arm. On hardware, an exact solution of an inaccurate model still misses by the model's error, so measure where the hand really ends up.
-
-<Example k="3.1" title="A damped step in one dimension" problem="One joint moves the hand one way with s = 0.02 m per radian. The miss is 0.04 m and λ = 0.05. Compare the plain and damped steps." steps={[{ do: 'Plain', math: '0.04 / 0.02 = 2 rad, about 115°' }, { do: 'Damped: s × miss / (s² + λ²)', math: '0.0008 / (0.0004 + 0.0025)' }, { do: 'Work it out', math: '0.28 rad, about 16°' }]} answer="115° plain and 16° damped. The damped step leaves most of the miss for later, and is one you could survive." />
+Finally, the loop solves a **model** of the arm. It does not know about joint limits or the table. Check the result before anything moves.
 
 <Turn id="numerical-ik:t3" />
 
 </Part>
 
-<Meet interview="“How would you do inverse kinematics for a seven-joint arm?” Describe the loop with the Jacobian, say you would use damping and a step limit, start from the current pose, and check reach, joint limits and collisions on the result." job="Never stream the intermediate guesses to the motors. Finish the calculation, check the final angles against limits and obstacles, then move there along a path at a limited speed.">
+<TryIt online={[
+  { href: '#lab-kin-ik', label: 'The lab above', what: 'make the first plain step swing a joint right round, then tame it with damping.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'place a hand yourself and notice how you correct.' },
+]}>
 
-Solvers in robot software follow this pattern with more joints and with orientation as well as position.
+<h3>Run the loop on your computer</h3>
 
-</Meet>
+With Python and NumPy, try other starting guesses in the second program and write down which answer each finds. These programs use a perfect model and have not been run on an arm.
+
+</TryIt>
+
+<Meet interview="“How would you do inverse kinematics for a seven-joint arm?” The Jacobian loop, with damping and a step limit, started from the current pose, then checks for reach, joint limits and collisions." job="Never send the in-between guesses to the motors. Finish the sum, check the final angles, then move there slowly along a safe path." />

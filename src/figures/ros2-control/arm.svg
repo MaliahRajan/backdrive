@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<line class="accent" x1="40.0" y1="200.0" x2="230.0" y2="200.0"/>
+<line class="accent" x1="230.0" y1="200.0" x2="330.0" y2="70.0"/>
+<circle class="box" cx="230.0" cy="200.0" r="16"/>
+<circle class="fill-ink" cx="330.0" cy="70.0" r="9"/>
+<rect class="soft" x="400" y="40" width="200" height="50" rx="8"/>
+<text x="500.0" y="65.0" text-anchor="middle">controller</text>
+<text class="dim" x="500.0" y="82.0" text-anchor="middle">writes and reads</text>
+<line class="second" x1="400.0" y1="80.0" x2="250.0" y2="186.0"/>
+<path class="second" d="M253.5 178.8 L250.0 186.0 L257.9 185.1"/>
+<line class="line" x1="252.0" y1="200.0" x2="470.0" y2="95.0"/>
+<path class="line" d="M465.3 101.5 L470.0 95.0 L462.0 94.6"/>
+<text class="t-second" x="400.0" y="180.0" text-anchor="start">orange: command, go to here</text>
+<text x="400.0" y="202.0" text-anchor="start">black: state, it is here</text>
+<text class="dim" x="230.0" y="236.0" text-anchor="middle">elbow</text>
+</svg>

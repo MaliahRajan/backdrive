@@ -68,3 +68,18 @@ for i, (a, b) in enumerate([("in the file", "on the bench"), ("even floor", "rug
     if i:
         f.arrow(282, y + 18, 358, y + 18)
 f.save("gazebo/gap")
+
+# Figure: the simulated robot and the board, side view.
+f = Fig(640, 220)
+f.line(30, 180, 610, 180, "line")
+f.rect(90, 110, 130, 46, "soft", 8)
+f.rect(170, 92, 30, 18, "box", 3)
+for x in (115, 195):
+    f.circle(x, 166, 14, "box")
+f.line(206, 101, 478, 101, "accent dash")
+f.rect(480, 50, 18, 130, "box", 2)
+f.text(155, 138, "robot")
+f.text(340, 90, "distance reading", "t-accent")
+f.text(489, 38, "board")
+f.text(320, 210, "all of it exists only as numbers", "dim")
+f.save("gazebo/robot")

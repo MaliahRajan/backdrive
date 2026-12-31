@@ -2,21 +2,21 @@
 full: true
 title: "Simulating in"
 em: "Gazebo"
-summary: "Put your robot and its surroundings into a simulator, join it to your ROS 2 nodes and learn what its clock and its step size can hide."
-minutes: 45
+summary: "Try your robot in a pretend world first, join it to your ROS 2 programs, and learn what the pretending can hide."
+minutes: 11
 parts:
-  - { title: "A world in a file", goal: "Read a world file and say what the step size decides." }
-  - { title: "Joining Gazebo to ROS 2", goal: "Bring a robot into the world and carry each message in the right direction." }
-  - { title: "Time, and what to trust", goal: "Use simulated time, and list what a passed test does not prove." }
+  - { title: "A world in steps", goal: "Say what a world file holds and why the step size matters." }
+  - { title: "Joining Gazebo to ROS 2", goal: "Carry each message across in the right direction." }
+  - { title: "Time and trust", goal: "Use simulated time, and say what a passed test does not prove." }
 remember:
-  - "A simulator advances in steps. Contact is only found at the moments it looks."
-  - "Gazebo and ROS 2 each have their own topics. A bridge carries chosen messages in a chosen direction."
-  - "In simulation, give every node use_sim_time and bridge /clock."
-  - "Passing in simulation removes some faults. It does not show that the real robot is safe."
+  - "A simulator moves in steps, and only looks for contact at those moments."
+  - "Gazebo and ROS 2 have separate messages. A bridge carries the ones you choose, one way."
+  - "In simulation, tell every program to use the simulator's clock."
+  - "Passing in simulation does not show that the real robot is safe."
 recap:
-  - { head: "World", points: ["SDF file", "static models do not move", "systems are plug-ins", "step size and real-time factor"] }
-  - { head: "Bridge", points: ["ros_gz_bridge", "name both message types", "one direction for each topic"] }
-  - { head: "Time", points: ["/clock", "use_sim_time", "press play"] }
+  - { head: "World", points: ["An SDF file", "Step size", "Still things stay still"] }
+  - { head: "Bridge", points: ["One direction per topic", "Name both message types"] }
+  - { head: "Time", points: ["/clock", "use_sim_time", "Press play"] }
 glossary:
   - { term: "Gazebo", def: "A free robot simulator that models bodies, contacts and sensors, and can exchange messages with ROS 2 through a bridge." }
   - { term: "SDF", def: "Simulation Description Format: an XML format that describes worlds and models for simulators." }
@@ -37,23 +37,50 @@ links:
   - { title: "Gazebo documentation: moving the robot", url: "https://gazebosim.org/docs/latest/moving_robot/", note: "The differential drive system." }
   - { title: "Gazebo documentation: sensors", url: "https://gazebosim.org/docs/latest/sensors/", note: "Adding a lidar and the sensors system." }
   - { title: "rclcpp source: the time source", url: "https://raw.githubusercontent.com/ros2/rclcpp/rolling/rclcpp/src/rclcpp/time_source.cpp", note: "With use_sim_time, the clock is set to zero until a time message arrives." }
+style: 2
 ---
 
-You have changed the driver node of your wall robot. It builds without a complaint. Does it stop before the wall, or through it? One way to find out costs a dented robot. Another is to give the node a robot and a wall that exist only as numbers, let it drive them, and watch. If the code is wrong, you press a button and everything is back where it started.
-
-**Gazebo** is a free simulator that works with ROS 2. It has its own programs, its own files and its own messages, so most first attempts fail at the joins: nothing moves, and no error says why. The lab is a small model of those joins. The robot, a thin board and one driver node start out wrongly connected.
-
-<Lab id="mdl-gazebo" title="Try it first: wire up a simulated robot" note="A one-dimensional model written for this page, not Gazebo. It keeps the choices that matter: bridge directions, the clock, the step size and pause. The stop-at-the-board driver reads ten times a second and stops early at every step size offered." />
+Pilots practise engine failures in a flight simulator, where a mistake costs a reset button. Your robot program deserves the same: does it stop before the wall, or drive through it?
 
 <Term name="Gazebo">A free robot simulator that models bodies, contacts and sensors, and can exchange messages with ROS 2 through a bridge.</Term>
 
+**ROS 2** is the robot software of this course: programs, called **nodes**, send each other messages on named channels, called **topics**. Here is a small model of a simulator joined to one such node. It starts wrongly connected.
+
+<Lab id="mdl-gazebo" title="Try it first: wire up a simulated robot" note="A one-dimensional model written for this page, not Gazebo. It keeps the choices that matter: bridge directions, the clock, the step size and pause." />
+
+<Figure n={1} src="gazebo/robot" alt="A small wheeled robot with a sensor facing a board, with a dashed line for its distance reading." caption="The wall robot, in a world made of numbers." />
+
 <Part n={1} {...frontmatter.parts[0]}>
 
-A Gazebo **world** is everything being simulated: floor, walls, lights, robots and the rules of motion. It is written in **SDF**, the Simulation Description Format, another XML format. [URDF](/lessons/robot-model) describes one robot. SDF can describe a whole scene with many models in it.
+The **world** is everything being simulated: floor, walls, lights and robots.
 
 <Term name="SDF">Simulation Description Format: an XML format that describes worlds and models for simulators.</Term>
 
-This world holds a floor and the board from our story. Save it as `wall_world.sdf`. A tag that ends in `/>` opens and closes at once.
+Each object in it is a **model**. A model marked `static` never moves, which suits floors and walls:
+
+```xml
+<model name="board">
+  <static>true</static>
+  <pose>1.525 0 0.2 0 0 0</pose>
+```
+
+The world also says how long one **step** is.
+
+<Walk n={2} src="gazebo/step" caption="One step of a simulator, simplified." steps={[
+  { say: 'Commands that have arrived are read.', alt: 'The commands box is lit.' },
+  { say: 'Forces and contacts are worked out, and bodies move.', alt: 'The physics box is lit.' },
+  { say: 'Simulated time goes forward by one step.', alt: 'The clock box is lit.' },
+  { say: 'Sensors report. Then it all repeats.', alt: 'The sensors box is lit.' },
+]} />
+
+Between steps, nothing is checked. Something that moves further in one step than an obstacle is thick can jump right past it.
+
+<Figure n={3} src="gazebo/tunnel" alt="Two rows of dots showing positions after each step: with 100 millisecond steps a dot lands inside the board, with 500 millisecond steps the dots jump over it." caption="Where the robot is found after each step." />
+
+At 0.25 m/s with half-second steps, the robot moves 12.5 cm per step and passes through a 5 cm board. Smaller steps are safer but cost more computing. These numbers come from a simple model, not from Gazebo.
+
+<details>
+<summary>The world file, `wall_world.sdf` (not run in Gazebo here)</summary>
 
 ```xml
 <?xml version="1.0"?>
@@ -99,46 +126,83 @@ This world holds a floor and the board from our story. Save it as `wall_world.sd
 </sdf>
 ```
 
-Inside `world` come settings and then models. A **model** is one object, made of links and joints as before. `static` true means it never moves, however hard it is hit, which suits floors and walls. The `pose` is six numbers: x, y and z in metres, then roll, pitch and yaw in radians. The board's centre is 1.525 m along x and 0.2 m up, so this 5 cm thick, 0.4 m high board stands on the floor with its near face 1.5 m away.
+</details>
 
-The three `plugin` lines load **systems**, pieces of code that the simulator runs: one does the physics, one lets you create and move things while it runs, and one sends the scene to the window you look at. When a world file names its own plug-ins, the default ones are not loaded, so a world with a lidar or an inertial sensor needs that sensor's system added too.
+<Run file="gazebo/01_world.py" title="What is in the world" folded />
 
-<Figure n={1} src="gazebo/world" alt="A tree: the world at the top with physics, systems, light and models below it." caption="The contents of the world file." />
-
-With Gazebo installed, `gz sim wall_world.sdf` opens it. It was **not run here**, so treat the file as untried in Gazebo itself. A program can still read it and report what it says.
-
-<Run file="gazebo/01_world.py" title="What is in the world" />
-
-The simulator does not move things smoothly. It moves them in **steps**, like the small time steps of your [first simulation](/lessons/first-simulation). `max_step_size` is how much simulated time one step covers, here 1 ms. Smaller steps are more accurate and cost more computing.
-
-<Walk n={2} src="gazebo/step" caption="One step of a simulator, simplified." steps={[
-  { say: 'Commands that have arrived are read: for instance a wanted wheel speed.', alt: 'The commands box is lit.' },
-  { say: 'The physics engine works out forces and contacts, and moves every free body.', alt: 'The physics box is lit.' },
-  { say: 'Simulated time goes forward by one step.', alt: 'The clock box is lit.' },
-  { say: 'Sensors report on the new state, each at its own rate. Then it all repeats.', alt: 'The sensors box is lit.' },
-]} />
-
-The program that solves the physics is the **physics engine**. Gazebo uses one called DART unless told otherwise. All engines share a weakness with step size. Contact is worked out from where things are at particular moments, so something that moves further in one step than an obstacle is thick can be on one side at one moment and on the other at the next.
-
-<Predict q="A robot moving at 0.25 m/s meets a board 5 cm thick. With steps of half a second, what does it do?">
-
-It moves 12.5 cm in each step, more than the board is thick. In this model the robot is only its front edge. In the simple model below it is **never found touching the board** and carries straight on. Real engines have more elaborate contact handling and their own limits, so do not read the exact numbers as Gazebo's.
-
-</Predict>
-
-<Run file="gazebo/02_step.py" title="Three step sizes, one board" />
-
-<Figure n={3} src="gazebo/tunnel" alt="Two rows of dots showing positions after each step: with 100 millisecond steps a dot lands inside the board, with 500 millisecond steps the dots jump over it." caption="Where the robot is found at the end of each step." />
-
-Read the middle line too. With 100 ms steps the robot is caught, but only after it is already 25 mm inside the board. A real engine then has to push it out again, which can show as a bounce or a jitter.
-
-<Example k="1.1" title="How far in one step?" problem="A robot arm tip moves at 2 m/s and the step is 10 ms. Can it be trusted to hit a 1 cm sheet?" steps={[{ do: 'Distance for each step', math: '2 × 0.010 = 0.020 m, or 2 cm' }, { do: 'Compare with the sheet', math: '2 cm is more than 1 cm' }, { do: 'Try the 1 ms step', math: '2 mm, five samples across the sheet', why: 'Ten times the computing for each simulated second.' }]} answer="Not at 10 ms. At 1 ms the engine has several chances to see the contact." />
+<Run file="gazebo/02_step.py" title="Three step sizes, one board" folded />
 
 <Turn id="gazebo:t1" />
 
 </Part>
 
 <Part n={2} {...frontmatter.parts[1]}>
+
+Gazebo has its own topics, and ROS 2 cannot see them.
+
+<Term name="Bridge">A program that receives messages in one system and sends them on in the other, converting the type.</Term>
+
+<Walk n={4} src="gazebo/bridge" caption="A round trip between your driver node and the simulated robot." steps={[
+  { say: 'The simulated sensor sends a reading. The bridge converts it.', alt: 'Arrows run from Gazebo through the bridge towards the driver.' },
+  { say: 'Your driver node gets an ordinary ROS message.', alt: 'The driver box is lit.' },
+  { say: 'The driver sends a speed on cmd_vel, and the bridge converts that for Gazebo.', alt: 'A second pair of arrows runs from the driver to Gazebo.' },
+  { say: 'The robot moves, and the next reading changes.', alt: 'Both directions are shown and the driver is lit.' },
+]} />
+
+Each bridged topic has a direction. In the command, `]` means ROS to Gazebo and `[` means Gazebo to ROS:
+
+```bash
+ros2 run ros_gz_bridge parameter_bridge '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist' '/lidar@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'
+```
+
+It has not been run here. A bridge can reach any real robot listening on the same network. Switch the real robot off, or give the simulation its own `ROS_DOMAIN_ID` (a group number) in every terminal.
+
+<Predict q="You bridge cmd_vel with [ instead of ]. The driver publishes speeds. What does the robot do?">
+
+**Nothing**, and no error says why. The bridge is listening on the Gazebo side.
+
+</Predict>
+
+To install, use the Gazebo release that matches your ROS 2: Jetty with Lyrical, Harmonic with Jazzy. The links below cover setting up a robot in it.
+
+<Turn id="gazebo:t2" />
+
+</Part>
+
+<Part n={3} {...frontmatter.parts[2]}>
+
+The simulated world has its own clock. A slow computer may manage only half a simulated second for each real one.
+
+<Term name="Real-time factor">Simulated seconds that pass for each real second.</Term>
+
+<Walk n={5} src="gazebo/clocks" caption="Four seconds on your watch." steps={[
+  { say: 'At 1, both clocks agree.', alt: 'Two bars of equal length.' },
+  { say: 'At 0.5, the world has lived only two seconds.', alt: 'The simulation bar is half as long.' },
+  { say: 'At 0.2, less than one second.', alt: 'The simulation bar is a fifth as long.' },
+]} />
+
+<Term name="Simulation time">The time kept by the simulator, which may run slower or faster than a wall clock.</Term>
+
+Set each node's `use_sim_time` to true and bridge `/clock`, and its timers follow the world. You need both. Without `/clock`, its time never moves, and "wait 4 seconds" never ends.
+
+<Run file="gazebo/03_clock.py" title="Wall clock against simulation time" folded />
+
+A world can also start **paused**: nothing moves at all. Press play first.
+
+What has a passed test shown? That the parts connect and the logic works in the situations you built. Not that the real robot will behave the same.
+
+<Figure n={6} src="gazebo/gap" alt="Three pairs: an even floor against rugs and cables, an ideal motor against lag and limits, a clean reading against noise and glare." caption="Things a simple world leaves out." />
+
+The first run on hardware stays a first run. Put the robot on a stand with its wheels off the ground, check each motor's direction at very low speed, keep the power switch within reach, and check the motors stop when commands stop.
+
+<Turn id="gazebo:t3" />
+
+</Part>
+
+<details>
+<summary>Set-up: install Gazebo and load the arm</summary>
+
+Do this first: save the world file from Part 1, install, open the world, then add the arm.
 
 Install the pair that belongs to your ROS 2 release. The Gazebo documentation recommends ROS 2 Lyrical with Gazebo Jetty on Ubuntu 26.04, or ROS 2 Jazzy with Gazebo Harmonic on Ubuntu 24.04. On Windows, work inside WSL, as in [shell and Linux](/lessons/shell-linux). This command installs Gazebo and the packages that join it to ROS. It changes your system and asks for your password. None of the commands in this part were run here.
 
@@ -172,16 +236,12 @@ gz service -s /world/wall_world/create --reqtype gz.msgs.EntityFactory --reptype
 
 The model now exists, and nothing drives its joints yet. Motion needs a plug-in in the robot's description: a differential drive system for a two-wheeled robot, which turns a speed command into wheel motion, or the controllers of the [next lesson](/lessons/ros2-control) for an arm.
 
-Now the join. Gazebo passes messages between its own parts on its own **topics**, listed with `gz topic -l`. ROS 2 nodes cannot see them, and Gazebo does not see ROS topics. They look alike, which causes much confusion. A **bridge** called `ros_gz_bridge` subscribes on one side, converts the message and publishes on the other.
+</details>
 
-<Term name="Bridge">A program that receives messages in one system and sends them on in the other, converting the type.</Term>
+<details>
+<summary>Set-up: the bridge, bridge.yaml and the launch file</summary>
 
-<Walk n={4} src="gazebo/bridge" caption="A round trip between a driver node and the simulated robot." steps={[
-  { say: 'The simulated distance sensor publishes a Gazebo message. The bridge converts it.', alt: 'Arrows run from Gazebo through the bridge towards the driver.' },
-  { say: 'The driver node receives an ordinary ROS message. It cannot tell whether a real sensor sent it.', alt: 'The driver box is lit.' },
-  { say: 'The driver publishes a speed on cmd_vel, and the bridge converts that for Gazebo.', alt: 'A second pair of arrows runs from the driver to Gazebo.' },
-  { say: 'The robot moves, the next reading changes, and the loop closes.', alt: 'Both directions are shown and the driver is lit.' },
-]} />
+Do this second, with the world running: bridge the topics, then start everything from one launch file. Not run here.
 
 Each bridged topic states the ROS type, the Gazebo type and a direction. In the command line form, the character between them sets the direction: `]` is from ROS to Gazebo, `[` is from Gazebo to ROS, and `@` is both ways. The quotation marks stop the shell from reading the brackets itself. A bridge or a driver can reach any robot listening on the same ROS network, so switch the real robot off, or give the simulation its own `ROS_DOMAIN_ID`, a number that keeps groups of ROS programs apart, in every terminal you use for it.
 
@@ -215,15 +275,7 @@ Save it as `bridge.yaml`. This starts the bridge from the file, in place of the 
 ros2 launch ros_gz_bridge ros_gz_bridge.launch.py bridge_name:=ros_gz_bridge config_file:=/home/you/sim/bridge.yaml
 ```
 
-<Example k="2.1" title="Which direction?" problem="A simulated camera makes images, and your node sends a wanted angle to a simulated gripper. Which directions does the bridge need?" steps={[{ do: 'Ask who produces the image', math: 'Gazebo' }, { do: 'So the image goes', math: 'Gazebo to ROS, written [' }, { do: 'Ask who produces the wanted angle', math: 'your node' }, { do: 'So the angle goes', math: 'ROS to Gazebo, written ]' }]} answer="One topic each way. Follow the data from whoever makes it." />
-
 A simulated lidar publishes a `LaserScan`, a list of distances in many directions. The `driver` from [ROS 2 topics](/lessons/ros2-topics) expects a single `Float32` called `distance`. So a small node in between must pick the nearest distance ahead and publish it. The bridge converts formats. It does not change what a message means.
-
-<Predict q="You bridge cmd_vel with [ instead of ]. The driver publishes, ros2 topic echo shows its speeds, and the bridge runs without errors. What does the robot do?">
-
-**Nothing.** The bridge is listening on the Gazebo side and publishing to ROS. The driver's messages are real, and they never cross. Check with `gz topic -e -t /cmd_vel` while the driver runs: silence there, and speeds on the ROS side, point at the bridge.
-
-</Predict>
 
 When it works, start it all with one [launch file](/lessons/ros2-launch). `gz_args` hands Gazebo its world file. The part that starts Gazebo comes from the `ros_gz_sim` package.
 
@@ -256,62 +308,17 @@ ros2 launch ./sim_launch.py
 
 Add the other two bridges and your distance converter for a full loop.
 
-<Turn id="gazebo:t2" />
+</details>
 
-</Part>
+<TryIt online={[
+  { href: '#lab-mdl-gazebo', label: 'The lab above', what: 'send the robot through the board, then make it stop properly.' },
+  { href: 'https://gazebosim.org/docs/latest/ros_installation/', label: 'Install Gazebo', what: 'if you have Ubuntu, pick the pair that matches your ROS 2.' },
+]}>
 
-<Part n={3} {...frontmatter.parts[2]}>
+<h3>Run the models</h3>
 
-A simulated world has its own clock. A heavy world on a modest computer may manage only half a simulated second for each real one. The ratio is the **real-time factor**, and Gazebo's window can show it.
+Keep `wall_world.sdf` beside the three Python programs and run them. In the second, find the largest step that still stops the robot. Loading the world in Gazebo itself has not been tried here.
 
-<Term name="Real-time factor">Simulated seconds that pass for each real second.</Term>
+</TryIt>
 
-<Walk n={5} src="gazebo/clocks" caption="Four seconds on your watch, at three real-time factors." steps={[
-  { say: 'At 1, both clocks agree.', alt: 'Two bars of equal length.' },
-  { say: 'At 0.5, the world has lived only two seconds.', alt: 'The simulation bar is half as long.' },
-  { say: 'At 0.2, less than one second. Anything timed by your watch is now badly wrong.', alt: 'The simulation bar is a fifth as long.' },
-]} />
-
-A node that uses the computer's clock measures your watch, not the world. ROS has an answer. A topic called `/clock` carries **simulation time**, and a node with the parameter `use_sim_time` set to true takes its time from there. Timers and time stamps then follow the world, including when it is paused.
-
-<Term name="Simulation time">The time kept by the simulator, which may run slower or faster than a wall clock.</Term>
-
-The parameter and the clock are a pair. With `use_sim_time` true and no `/clock` arriving, the node's time does not advance, so a "wait four seconds" never ends. In the lab, the node that drives for 4 s sends its speed and then waits for a time that never comes, so the robot keeps going into the board.
-
-<Predict q="A node drives at 0.25 m/s for 4 seconds by the computer's clock. The real-time factor is 0.5. How far does the simulated robot go?">
-
-**0.5 m**, half of what you wanted. Four real seconds contain only two simulated ones. With simulation time it goes 1.0 m and you wait eight seconds for it.
-
-</Predict>
-
-<Run file="gazebo/03_clock.py" title="Wall clock against simulation time" />
-
-<Example k="3.1" title="How long will the test take?" problem="A patrol lasts 90 simulated seconds and the window shows a real-time factor of 0.3. How long do you wait?" steps={[{ do: 'Real time = simulated time / factor', math: '90 / 0.3 = 300 s' }, { do: 'In minutes', math: '300 / 60 = 5' }]} answer="Five minutes, if the factor holds steady." />
-
-One more trap is simply **pause**. A world may start paused, and then no step happens: no motion, no sensor data and no clock. Press the play button before you start debugging anything else.
-
-When nothing moves, work outwards from the simulator:
-
-- Is the world playing, and is its time increasing?
-- Does `gz topic -l` show the topic, and does `gz topic -e -t` show data?
-- Does `ros2 topic echo` show it on the ROS side?
-- Are the type and direction in the bridge right?
-- Does each node have `use_sim_time`, and does `ros2 topic echo /clock` print times?
-
-Now the harder question: what has a passing test shown? That your nodes connect, that the message types fit, that the logic reaches the right decision in the situations you built, and that nothing obvious is reversed. These are worth a great deal. It has not shown that the real robot will behave the same.
-
-<Figure n={6} src="gazebo/gap" alt="Three pairs: an even floor against rugs and cables, an ideal motor against lag and limits, a clean reading against noise and glare." caption="Things a simple world leaves out." />
-
-Every number in the world is a guess until you measure it: mass, friction, motor strength, sensor noise, delay. This difference is called the **sim-to-real gap**. Add noise and delay to the simulation on purpose, run the test with friction higher and lower, and keep the faults you find on the real robot as new tests. [Testing and deployment](/lessons/testing-deployment) puts such tests into a routine.
-
-The first run on hardware stays a first run. Put the robot on a stand with its wheels off the ground, check the direction of every motor at a very low speed, keep the power switch in your hand's reach, and make sure the motors stop when commands stop. Only then put it on the floor, in clear space.
-
-<Turn id="gazebo:t3" />
-
-</Part>
-
-<Meet interview="“Your robot works in Gazebo and crashes on the floor. What do you look at?” Say delay, motor limits, friction, sensor noise and field of view, frame and sign mistakes hidden by an ideal model, and clock handling. Then describe how you would measure them and put them back into the simulation." job="Keep the world file, bridge file and launch file in the robot's repository, so that anyone can repeat a test. Note the real-time factor with every timed result.">
-
-The same driver node should run on the simulation and on the robot, with only the launch file different. Keep settings that differ, such as `use_sim_time`, in that launch file. If you find yourself writing `if simulated:` inside the driver, the test is no longer testing the code you will ship.
-
-</Meet>
+<Meet interview="“Your robot works in Gazebo and crashes on the floor. What do you look at?” Delay, motor limits, friction, sensor noise, direction mistakes and clock handling." job="Keep the world, bridge and launch files with the robot's code, so anyone can repeat a test." />

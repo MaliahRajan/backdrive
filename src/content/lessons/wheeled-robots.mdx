@@ -2,21 +2,21 @@
 full: true
 title: "Wheeled"
 em: "robots"
-summary: "Two motors, two speeds, and a robot that goes anywhere on a floor except straight sideways. Work out the path, track where you are and ask for the motion you want."
-minutes: 35
+summary: "Two motors, two speeds, and a robot that goes anywhere on a floor except straight sideways."
+minutes: 11
 parts:
-  - { title: "Every move is an arc", goal: "Find the forward speed, turn rate and turning radius from two wheel speeds." }
-  - { title: "Where am I now?", goal: "Update the position and heading from wheel motion, and say why the estimate drifts." }
-  - { title: "Asking for a motion", goal: "Turn a wanted motion into wheel speeds, respect their limits and work around the sideways one." }
+  - { title: "Every move is a curve", goal: "Find the forward speed and turning of a robot from its two wheel speeds." }
+  - { title: "Where am I now?", goal: "Keep track of position from the wheels, and say why it drifts." }
+  - { title: "Asking for a motion", goal: "Turn a wanted motion into wheel speeds, and respect the motor limit." }
 remember:
-  - "Steady wheel speeds give a circular arc, with a straight line and a spin as special cases."
-  - "Turn rate is the difference of the wheel speeds divided by the distance between them."
-  - "Position worked out from the wheels drifts, and a heading error makes it drift faster."
-  - "When one wheel is over its limit, slow both by the same factor to keep the curve."
+  - "Steady wheel speeds give a circle, with a straight line and a spin as special cases."
+  - "The average of the wheel speeds moves the robot. The difference turns it."
+  - "A position worked out from the wheels drifts further the longer you drive."
+  - "If one wheel is over its limit, slow both by the same factor."
 recap:
-  - { head: "Forwards", points: ["v = (right + left) / 2", "ω = (right − left) / W", "R = v / ω"] }
-  - { head: "Tracking", points: ["Add up short arcs", "Small wheel errors turn the heading", "Check against the outside world"] }
-  - { head: "Backwards", points: ["left = v − ω W / 2", "right = v + ω W / 2", "No direct sideways motion"] }
+  - { head: "Forwards", points: ["v = (right + left) / 2", "ω = (right − left) / W"] }
+  - { head: "Tracking", points: ["Add up short arcs", "Small errors grow", "Check against something outside"] }
+  - { head: "Commands", points: ["left = v − ω W / 2", "right = v + ω W / 2", "No direct sideways motion"] }
 glossary:
   - { term: "Turning centre", def: "The point on the floor that a turning robot is circling at that instant." }
   - { term: "Dead reckoning", def: "Working out where you are from where you started and how you have moved, without looking outside." }
@@ -30,54 +30,45 @@ links:
   - { title: "ros2_controllers: wheeled mobile robot kinematics", url: "https://control.ros.org/rolling/doc/ros2_controllers/doc/mobile_robot_kinematics.html", note: "The same formulas for two-wheel drive, and others for car-like and omni-wheel robots." }
   - { title: "ros2_controllers: differential drive controller", url: "https://control.ros.org/rolling/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html", note: "A real controller with speed limits and a command timeout." }
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf", note: "Chapter 13 covers omnidirectional and nonholonomic wheeled robots." }
+style: 2
 ---
 
-A small robot has two driven wheels, one on each side. You want it parked in a particular spot, facing a particular way. There is no steering wheel and no way to push it. All you choose is how fast each wheel turns, and for how long.
+Push a supermarket trolley with your left hand faster than your right and it swings round to the right. Push both evenly and it goes straight. A two-wheeled robot steers in just that way: it has no steering wheel, only two wheel speeds.
 
-Try to park it.
+Try to park one.
 
 <Lab id="mov-wheels" title="Try it first: park the robot" note="An ideal robot in your browser: wheels 16 cm apart, no slip, top speed 30 cm/s per wheel. It starts at the crossing of the lines, facing right. Each press adds one move." />
 
-The square is reachable in a few moves. The circle, straight to the robot's left, looks easier and is not, because no single move gets there and leaves the robot facing the way it started. By the end of this lesson you can calculate both.
+The square takes a few moves. The circle, straight to the robot's left, looks easier and is not.
 
 <Part n={1} {...frontmatter.parts[0]}>
 
-You met [differential drive](/lessons/first-simulation): steering by running two wheels at different speeds. Call the speeds along the floor v_left and v_right, and the distance between the wheels W. Then the robot's forward speed v and its turn rate ω (omega, in radians per second, anticlockwise positive) are
+Call the wheel speeds along the floor v_left and v_right, and the distance between the wheels W. The robot's forward speed v is the **average** of the two. Its turn rate ω (omega, in radians per second, anticlockwise positive) comes from the **difference**:
 
 v = (v_right + v_left) / 2<br />
 ω = (v_right − v_left) / W
 
-Now ask what shape the path has. Hold both speeds steady and v and ω are steady too. Something that moves forwards at a steady speed while turning at a steady rate goes round a **circle**.
+Moving at a steady speed while turning at a steady rate takes you round a circle.
 
 <Term name="Turning centre">The point on the floor that a turning robot is circling at that instant.</Term>
 
-Textbooks call it the instantaneous centre of rotation. It lies on the line through the two wheel axles, at a distance from the middle of the robot of
+Its distance from the middle of the robot is the **turning radius**, R = v / ω.
 
-R = v / ω
-
-R is the **turning radius**. Positive means the centre is to the left.
-
-<Figure n={1} src="wheeled-robots/arcs" alt="A robot shown at the start and end of a left turn. The left wheel traces a short inner arc and the right wheel a long outer arc around one turning centre." caption="Both wheels circle the same centre. The outer one has further to go in the same time, so it must be faster." />
+<Figure n={1} src="wheeled-robots/arcs" alt="A robot shown at the start and end of a left turn. The left wheel traces a short inner arc and the right wheel a long outer arc around one turning centre." caption="Both wheels circle the same centre. The outer one has further to go, so it must be faster." />
 
 <Walk n={2} src="wheeled-robots/centre" caption="Moving the turning centre by changing the two speeds." steps={[
   { say: 'Left 0.15, right 0.25 m/s: a gentle left turn about a point 32 cm away.', alt: 'A robot with its turning centre well off to its left and a wide dashed arc.' },
-  { say: 'Left stopped, right 0.20 m/s: the centre is on the left wheel, 8 cm from the middle.', alt: 'The turning centre sits on the left wheel.' },
-  { say: 'Left −0.10, right 0.10 m/s: the centre is in the middle and the robot spins on the spot.', alt: 'The turning centre is at the centre of the robot.' },
+  { say: 'Left stopped, right 0.20 m/s: the centre is on the left wheel.', alt: 'The turning centre sits on the left wheel.' },
+  { say: 'Left −0.10, right 0.10 m/s: the robot spins on the spot.', alt: 'The turning centre is at the centre of the robot.' },
 ]} />
 
-Equal speeds make ω zero. The radius is then infinitely large: a straight line.
+<Predict q="You double both wheel speeds. Does the circle get bigger?">
 
-<Predict q="You double both wheel speeds and drive for the same time. What happens to the turning radius and the length of the path?">
-
-**The radius stays the same and the path is twice as long.** R = v / ω, and both v and ω doubled. The robot follows the same circle, twice as far round. The radius depends only on the **ratio** of the wheel speeds.
+**No.** v and ω both double, so R stays the same. The robot goes round the same circle, twice as fast.
 
 </Predict>
 
-<Run file="wheeled-robots/01_arcs.py" title="Five pairs of speeds" />
-
-The last columns convert each floor speed into what a motor sees. A wheel of radius 3 cm covers 2π × 0.03 m in one turn, as you found for [speed and torque](/lessons/force-speed-torque), so 0.20 m/s is about 64 turns each minute.
-
-<Example k="1.1" title="Which way does it curve?" problem="The wheels are 16 cm apart. Left runs at 0.20 m/s and right at 0.10 m/s. Find v, ω and R." steps={[{ do: 'Forward speed', math: '(0.10 + 0.20) / 2 = 0.15 m/s' }, { do: 'Turn rate', math: '(0.10 − 0.20) / 0.16 = −0.625 rad/s' }, { do: 'Radius', math: '0.15 / (−0.625) = −0.24 m' }, { do: 'Read the signs', why: 'Negative means clockwise: the centre is 24 cm to the robot’s right.' }]} answer="0.15 m/s forwards, turning right about a point 24 cm away." />
+<Run file="wheeled-robots/01_arcs.py" title="Five pairs of speeds" folded />
 
 <Turn id="wheeled-robots:t1" />
 
@@ -85,45 +76,27 @@ The last columns convert each floor speed into what a motor sees. A wheel of rad
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-To get anywhere on purpose the robot needs to keep track of itself. Its [pose](/lessons/transforms) on a flat floor is three numbers: x, y and the heading θ, the direction it faces, measured from the x axis.
+A robot's position and the way it faces, together, are its **pose**. **Encoders**, sensors that count how far each wheel has turned, let it keep updating the pose.
 
 <Term name="Dead reckoning">Working out where you are from where you started and how you have moved, without looking outside.</Term>
 
-[Encoders](/lessons/encoders) on the wheels report how far each has turned. A controller reads them many times a second. In each short interval it has v, ω and a time t, and updates the pose. For an arc the exact update is
+The robot adds up many small moves. A popular shortcut treats each as "go straight, then turn". With too few steps it goes badly wrong.
 
-new θ = θ + ω t<br />
-new x = x + R (sin(new θ) − sin θ)<br />
-new y = y − R (cos(new θ) − cos θ)
-
-When ω is zero, R has no value, so the program treats a straight line separately: x + v t cos θ and y + v t sin θ.
-
-A shortcut is popular: pretend the robot goes straight a little, then turns a little, and repeat. It is easy to write and it is only nearly right.
-
-<Predict q="The true path is a quarter circle of radius 40 cm. You use the shortcut with a single step. Where does it say the robot is: near the true end, or somewhere quite different?">
-
-**Quite different.** One step goes 63 cm straight ahead and only then turns, ending at (0.63, 0.00) where the truth is (0.40, 0.40). That is 46 cm out.
-
-</Predict>
-
-<Walk n={3} src="wheeled-robots/steps" caption="The shortcut against the true quarter circle." steps={[
-  { say: 'One step: straight along the starting direction, far from the truth.', alt: 'A straight blue line and a dashed quarter circle ending far apart.' },
+<Walk n={3} src="wheeled-robots/steps" caption="The shortcut against the true quarter circle of radius 40 cm." steps={[
+  { say: 'One step: straight ahead, 46 cm away from the truth.', alt: 'A straight blue line and a dashed quarter circle ending far apart.' },
   { say: 'Four steps: a rough curve, still 11 cm out.', alt: 'A blue path of four segments outside the dashed arc.' },
   { say: 'Sixteen steps: close to the arc, 2.8 cm out.', alt: 'A blue path nearly following the dashed arc.' },
 ]} />
 
-<Run file="wheeled-robots/02_pose.py" title="Arcs, shortcuts and a wrong wheel" />
+A robot that updates hundreds of times a second makes this error tiny. A worse one remains. Suppose one wheel is just 1 per cent bigger than the program believes. Told to drive straight, the robot slowly curves: 3 cm off after 1 m, and 77 cm off after 5 m.
 
-Four times as many steps cuts the miss to about a quarter. A loop that updates hundreds of times a second makes this error tiny.
+<Figure n={4} src="wheeled-robots/drift" alt="A curve of sideways error against distance driven, rising ever more steeply to 77 cm at 5 m." caption="A small wheel error grows into a large one." />
 
-The second table is the serious one. Here the arithmetic is exact and the **model** is wrong: one wheel is 1 per cent bigger than the program believes, because of wear, tyre pressure or a manufacturing tolerance. Told to drive straight, the robot gently curves. After 1 m it is 3 cm off; after 5 m it is 77 cm off.
+The encoders cannot notice, because they count wheel turns, not ground covered. Slipping is hidden from them too. Over long distances the robot must check against something outside: a wall, a marker or a camera.
 
-<Figure n={4} src="wheeled-robots/drift" alt="A curve of sideways error against distance driven, rising ever more steeply to 77 cm at 5 m." caption="A heading error grows with distance, and a sideways error grows with distance times heading error: roughly the square." />
+You can reduce a steady error by **calibration**: command a 2 m run, measure with a tape, and correct the wheel size in the program.
 
-The program cannot notice this from the encoders, which report exactly what they were asked for. Wheel slip is also invisible to them. Dead reckoning is good over short distances, and any robot that must be accurate over long ones has to correct itself against something outside: a wall, a marker, a camera or a compass.
-
-You can shrink the error before correcting for it. This is called **calibration**: measuring the real robot and putting the measured numbers into the program. Mark a start line, command a straight run of 2 m, and measure with a tape how far the robot really went. If it went 2.04 m, the wheels are effectively 2 per cent bigger than the program assumed, so raise the wheel radius by that much. Then command ten full turns on the spot and count how far short or past the robot ends up. Do the straight run and its radius correction first. Then, if the robot turned too far, make W smaller in the program, and if it fell short, make W larger, in the same proportion: 1 per cent too far means W about 1 per cent smaller. A turn depends on the distance between the wheels, W, which people often call the **track width**. On a soft tyre the true value can differ from what a ruler shows, because the point that touches the floor is somewhere across the width of the tyre. Repeat both tests in each direction and on the floor the robot will really use. Calibration reduces a steady error. It cannot remove slip on a wet tile or a bump over a cable, which differ every time.
-
-<Example k="2.1" title="One update by hand" problem="At the origin, facing along x, the robot drives an arc with R = 0.32 m and ω = 0.625 rad/s for 2 s. Where is it?" steps={[{ do: 'New heading', math: '0 + 0.625 × 2 = 1.25 rad' }, { do: 'New x', math: '0.32 × (sin 1.25 − 0) = 0.304 m' }, { do: 'New y', math: '−0.32 × (cos 1.25 − 1) = 0.219 m' }]} answer="At about (0.30, 0.22) m, facing 72 degrees to the left of the start." />
+<Run file="wheeled-robots/02_pose.py" title="Arcs, shortcuts and a wrong wheel" folded />
 
 <Turn id="wheeled-robots:t2" />
 
@@ -131,53 +104,48 @@ You can shrink the error before correcting for it. This is called **calibration*
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-A program higher up does not think in wheel speeds. It says "go forwards at v and turn at ω". Solve the two equations from Part 1 for the wheels:
+The rest of the program does not think in wheels. It says "go forwards at v and turn at ω". Each wheel gets the forward speed, minus or plus its share of the turn:
 
 v_left = v − ω W / 2<br />
 v_right = v + ω W / 2
 
-That is all the inverse kinematics this robot needs. ROS 2 controllers for wheeled robots take their commands in this form, a forward speed and a turn rate.
+Motors have a top speed. Suppose the sum asks for 0.18 m/s on the left and 0.42 on the right, and neither can pass 0.30.
 
-The catch is the motor limit. Ask for 0.30 m/s while turning at 1.5 rad/s and the right wheel needs 0.42 m/s when it can only do 0.30.
+<Predict q="You cut just the right wheel to 0.30. Same curve, only slower?">
 
-<Predict q="The controller simply cuts the right wheel to 0.30 m/s and leaves the left alone. Does the robot follow the same curve, only slower?">
-
-**No.** The ratio of the wheel speeds has changed, so the radius has too: 32 cm in place of 20 cm. The robot swings wide of the path it was asked for.
+**No.** The curve has changed: its radius is now 32 cm instead of 20 cm. Shrink **both** wheels by the same factor (0.13 and 0.30) and the radius stays 20 cm. Late on the right path beats on time on the wrong one.
 
 </Predict>
 
-<Run file="wheeled-robots/03_commands.py" title="Clip or scale" />
+<Run file="wheeled-robots/03_commands.py" title="Clip or scale" folded />
 
-**Scaling** both wheels by the same factor keeps the ratio, so the curve is right and the robot is merely late. Being late on the right path is usually much safer than being on time on the wrong one.
+Now the sideways problem. A wheel rolls forwards and back, and resists being dragged along its axle. So the robot cannot slide sideways. It can still get there.
 
-Speed is not the only limit. A motor cannot jump from rest to full speed, and if the command changes suddenly, the wheels may slip or the robot may tip. So a controller also limits how fast v and ω may change. The same care applies here as with clipping: if one wheel lags because it is asked to change faster than it can, the ratio is wrong for that moment and the robot points a little off its path, an error that dead reckoning then carries forwards. The differential drive controller in ROS 2 offers limits on speed and on acceleration for exactly this reason.
-
-Now the sideways problem. Each wheel rolls forwards and backwards and resists being dragged along its axle. So at any instant the robot's velocity points the way it faces, or exactly backwards. It can still reach a point to its left, by going round.
+<Walk n={5} src="wheeled-robots/sideways" caption="Ending up 20 cm to the left, in three moves." steps={[
+  { say: 'Spin a quarter turn to face the goal.', alt: 'The robot turned to face up the page, not yet moved.' },
+  { say: 'Drive straight for 20 cm.', alt: 'The robot 20 cm further up, still facing up.' },
+  { say: 'Spin back. It has moved sideways without ever travelling sideways.', alt: 'The robot 20 cm to the left of where it began, facing right again.' },
+]} />
 
 <Term name="Nonholonomic">Limited in which way it can move at any instant, yet still able to reach any position by a longer route.</Term>
 
-A car is the everyday example: it cannot slide into a parking space, but it can get there with forward and reverse moves.
+A car parking is the everyday example. Some robots escape the limit with **omni wheels**, which have small rollers round the rim so they can also slide sideways.
 
-<Walk n={5} src="wheeled-robots/sideways" caption="Moving 20 cm sideways in three moves." steps={[
-  { say: 'Spin on the spot through a quarter turn to face the goal.', alt: 'The robot turned to face up the page, not yet moved.' },
-  { say: 'Drive straight for 20 cm.', alt: 'The robot 20 cm further up, still facing up.' },
-  { say: 'Spin back to the first heading. It has moved sideways, though it never travelled sideways.', alt: 'The robot 20 cm to the left of where it began, facing right again.' },
-]} />
-
-Some wheels avoid the limit. An **omni wheel** has small free rollers round its rim, so it can be driven one way while sliding freely along its axle; three or four of them let a robot move in any direction at once. A **mecanum wheel** does the same with slanted rollers. The price is more motors and parts, and they suit hard, flat floors best.
-
-<Figure n={6} src="wheeled-robots/omni" alt="A round robot seen from above with three wheels spaced evenly, each ringed with small rollers." caption="Three wheels with rollers, set 120 degrees apart." />
-
-<Example k="3.1" title="From a command to the motors" problem="Wheels 16 cm apart, radius 3 cm. The command is 0.10 m/s forwards and 1.0 rad/s to the left. What must each motor do?" steps={[{ do: 'Left wheel speed', math: '0.10 − 1.0 × 0.08 = 0.02 m/s' }, { do: 'Right wheel speed', math: '0.10 + 1.0 × 0.08 = 0.18 m/s' }, { do: 'Divide by the wheel radius', math: '0.67 and 6.0 rad/s' }, { do: 'Check the limit', why: 'Both are under 0.30 m/s, so no scaling is needed.' }]} answer="About 6 turns each minute on the left and 57 on the right." />
+<Figure n={6} src="wheeled-robots/omni" alt="A round robot seen from above with three wheels spaced evenly, each ringed with small rollers." caption="Three omni wheels let a robot move in any direction." />
 
 <Turn id="wheeled-robots:t3" />
 
 </Part>
 
-<Meet interview="“Your two-wheeled robot is told to drive straight but curves. What do you check?” Say: unequal wheel radius or a wrong track width in the model, one motor not reaching its commanded speed, a slipping or dragging wheel, and encoder scale. Measure by driving a known distance, then compare what the encoders say with a tape measure." job="Test new drive code with the wheels off the ground first, then on an open floor at low speed, with a way to cut power within reach. Keep a command timeout, so that a crashed program or lost link stops the motors. The programs and lab here are ideal models and have not been run on a robot.">
+<TryIt online={[
+  { href: '#lab-mov-wheels', label: 'The lab above', what: 'reach the circle and finish facing the way you started.' },
+  { href: '/lab/rover', label: 'The rover', what: 'write your own driving rule and let it run a warehouse.' },
+]} need={['chassis', 'uno', 'l298n', 'battery', 'jumpers']}>
 
-The ROS 2 differential drive controller has such a timeout: by default it treats a velocity command older than half a second as stale.
+<h3>Drive straight, then measure</h3>
 
-The [next lesson](/lessons/trajectories) plans how to start and stop a motion smoothly, which wheels need as much as arm joints do.
+Wire the two motors to the driver as in [what a robot is](/lessons/what-is-a-robot), and give both the same power for two seconds. Test with the wheels off the ground first, then on an open floor at low speed, within reach of the battery switch. Unplug the battery before moving a wire, and never power a motor from the board's pins. Measure how far off straight it ends. This experiment has not been tried on hardware by us.
 
-</Meet>
+</TryIt>
+
+<Meet interview="“Your robot is told to drive straight but curves. What do you check?” Unequal wheel sizes or a wrong wheel spacing in the program, a motor not reaching its speed, a dragging or slipping wheel, and the encoder scale." job="Add a command timeout, so that a crashed program or a lost link stops the motors." />

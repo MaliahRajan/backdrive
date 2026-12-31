@@ -3,21 +3,20 @@ full: true
 title: "Inverse kinematics"
 em: "by geometry"
 summary: "The cup is here: what should the two angles be? A triangle answers, sometimes twice, sometimes not at all."
-minutes: 45
+minutes: 10
 parts:
-  - { title: "The question backwards", goal: "See why one target can have two answers, one or none." }
-  - { title: "The elbow angle", goal: "Find the elbow angle from the distance to the target." }
-  - { title: "The shoulder angle", goal: "Find the shoulder angle and check the answer with forward kinematics." }
-  - { title: "When there is no good answer", goal: "Refuse unreachable targets and pick between the two solutions." }
+  - { title: "Two ways, one, or none", goal: "Say why a target can have two answers, one or none." }
+  - { title: "Finding the angles", goal: "Get the elbow angle, then the shoulder angle, and check them." }
+  - { title: "Bad targets", goal: "Refuse unreachable targets and pick between two good answers." }
 remember:
-  - "The distance to the target fixes the elbow angle, apart from its sign."
-  - "Shoulder = direction to the target minus the angle the bent arm adds."
-  - "Check every solution by putting it back through forward kinematics."
-  - "Refuse a target you cannot reach and say so; do not move somewhere else in silence."
+  - "The distance to the target fixes how far the elbow bends, but not which way."
+  - "Find the elbow first, then turn the shoulder until the hand is on the target."
+  - "Check every answer by putting it back through forward kinematics."
+  - "Refuse a target you cannot reach, and say so."
 recap:
-  - { head: "Elbow", points: ["r² = x² + y²", "cos θ2 = (r² − L1² − L2²) / (2 L1 L2)", "θ2 = plus or minus acos of that"] }
-  - { head: "Shoulder", points: ["θ1 = atan2(y, x) − atan2(L2 sin θ2, L1 + L2 cos θ2)", "Use the same θ2 sign in both places", "Verify with forward kinematics"] }
-  - { head: "Guards", points: ["Cosine outside −1 to 1: no solution", "Allow a tiny rounding margin", "Check elbow, table and joint limits"] }
+  - { head: "Elbow", points: ["Distance r to the target", "Law of cosines gives cos θ2", "Plus or minus: two answers"] }
+  - { head: "Shoulder", points: ["Direction to the target", "Minus the angle the bend adds", "Check forwards"] }
+  - { head: "Guards", points: ["Cosine past 1: no answer", "Check elbow, table and limits", "Take the nearest good pose"] }
 glossary:
   - { term: "Inverse kinematics", def: "Working out joint angles that put the end of a limb at a wanted position." }
   - { term: "Law of cosines", def: "For any triangle, c² = a² + b² − 2ab cos C, where C is the angle opposite side c." }
@@ -32,48 +31,39 @@ links:
   - { title: "Modern Robotics, by Lynch and Park (free preprint, PDF)", url: "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", note: "Chapter 6 opens with this two-link problem and its two solutions." }
   - { title: "OpenStax Algebra and Trigonometry 2e: law of cosines", url: "https://openstax.org/books/algebra-and-trigonometry-2e/pages/10-2-non-right-triangles-law-of-cosines", note: "Where the triangle rule comes from." }
   - { title: "Python math module", url: "https://docs.python.org/3/library/math.html", note: "acos and atan2." }
+style: 2
 ---
 
-The cup is at a known spot. Your arm takes orders as two angles. Which two?
+Put your finger on the tip of your nose. Now do it again with your elbow held high. Same spot, different arm shape. You did not work out any angles, but a robot has to: a camera says the cup is *here*, and the motors only understand angles.
 
-In this lesson the arm stands upright on the table: x runs along the table, y is height, and the line y = 0 is the table top.
+That is the last lesson run backwards. Try asking an arm for a few places.
 
-In the last lesson you went from angles to the hand. Now you need the reverse, and it is a different kind of question. Ask the arm for a few places and see how it can respond.
-
-<Lab id="arm-target" title="Try it first: ask for a point" note="The same 20 cm and 15 cm arm, standing upright on a table with no joint limits. Choose a target and an elbow, then press the button. Clamp means: force the sum into range and answer anyway. Refuse means: give no answer." />
-
-Now switch the elbow and send the same target again. Many targets have two answers, and some are refused. Finding joint angles that put the hand where you want it is **inverse kinematics**.
-
-<Part n={1} {...frontmatter.parts[0]}>
+<Lab id="arm-target" title="Try it first: ask for a point" note="A 20 cm and 15 cm arm, standing upright on a table with no joint limits. Choose a target and an elbow, then press the button. Refuse means: give no answer. Clamp means: force the sum into range and answer anyway." />
 
 <Term name="Inverse kinematics">Working out joint angles that put the end of a limb at a wanted position.</Term>
 
-Forget the angles for a moment and think only about where the elbow can be. It is fixed at 0.20 m from the shoulder, so it lies on a circle round the shoulder. It must also be 0.15 m from the hand. If the hand is to be on the target, the elbow lies on a second circle, round the target.
+Here x runs along the table, y is height, θ1 is the shoulder angle and θ2 the elbow angle.
 
-<Walk n={1} src="inverse-geometry/two" caption="Where can the elbow be, if the hand is on the target at (0.173, 0.250)?" steps={[
+<Part n={1} {...frontmatter.parts[0]}>
+
+Where could the elbow be? It is 0.20 m from the shoulder, so it lies on a circle round the shoulder. It must also be 0.15 m from the hand. With the hand on the target, that is a second circle.
+
+<Walk n={1} src="inverse-geometry/two" caption="Where can the elbow be, if the hand is on the target?" steps={[
   { say: 'We know two points: the shoulder, and where we want the hand.', alt: 'A dot for the shoulder and a dot for the target.' },
-  { say: 'Every possible elbow is 0.20 m from the shoulder: a circle.', alt: 'A dashed arc round the shoulder.' },
-  { say: 'It must also be 0.15 m from the target: a second circle.', alt: 'A second dashed arc round the target, crossing the first.' },
-  { say: 'The circles cross twice. Each crossing is a place for the elbow, so there are two ways to reach the same target.', alt: 'Two arm poses, one through each crossing point.' },
+  { say: 'The elbow is 0.20 m from the shoulder: a circle.', alt: 'A dashed arc round the shoulder.' },
+  { say: 'It is also 0.15 m from the target: a second circle.', alt: 'A second dashed arc round the target, crossing the first.' },
+  { say: 'The circles cross twice, so there are two ways to reach the same spot.', alt: 'Two arm poses, one through each crossing point.' },
 ]} />
 
-One solution has the elbow below the line from the shoulder to the target, the other above it. For a target to the right of the shoulder these are usually called **elbow down** and **elbow up**. In our angle convention, elbow down has θ2 positive and elbow up has θ2 negative. For a target to the left, up and down swap, so the sign of θ2 is the safer name.
+For a target to the right, these are called **elbow up** (θ2 negative) and **elbow down** (θ2 positive).
 
-The picture also shows the other cases:
+The circles also explain the other cases. If they never meet, the target is too far, or too close: **no answer**. If they only touch, there is **one**, with the arm straight or folded flat.
 
-- Target too far away: the circles never meet. **No solution.**
-- Target very close to the shoulder: the small circle lies inside the big one without touching. **No solution.**
-- Target exactly at full reach, or exactly at the closest distance: the circles touch once. **One solution**, with the arm straight or folded.
+<Predict q="The target is only 0.04 m from the shoulder. Can the arm reach it?">
 
-<Predict q="The target is 0.04 m from the shoulder. The links are 0.20 m and 0.15 m. Can the arm reach it, seeing that it is so close?">
-
-**No.** Even folded flat, the hand is 0.20 − 0.15 = 0.05 m from the shoulder. The reachable distances run from 0.05 m to 0.35 m, and 0.04 m is below the range.
+**No.** Folded right back, the hand is still 0.20 − 0.15 = 0.05 m out.
 
 </Predict>
-
-<Figure n={2} src="inverse-geometry/both" alt="Two arm poses with their hands on the same point, one with the elbow high and one with it low, above a table." caption="Two answers for one target. They differ in where the elbow goes, which matters when there are things to hit." />
-
-<Example k="1.1" title="Count the solutions" problem="Links 0.20 m and 0.15 m, no joint limits. How many ways can the arm reach (0.35, 0), (0.25, 0) and (0.40, 0)?" steps={[{ do: 'Distances from the shoulder', math: '0.35, 0.25 and 0.40 m' }, { do: 'Compare with the range 0.05 to 0.35', why: 'On the edge, inside, and outside.' }]} answer="One, two and none." />
 
 <Turn id="inverse-geometry:t1" />
 
@@ -81,51 +71,45 @@ The picture also shows the other cases:
 
 <Part n={2} {...frontmatter.parts[1]}>
 
-The shoulder, the elbow and the target make a triangle. All three sides are known: L1, L2, and the distance r to the target, where r² = x² + y².
+The shoulder, elbow and target make a triangle. You know all three sides: the two links, and the distance r from shoulder to target, with r² = x² + y².
 
 <Walk n={2} src="inverse-geometry/elbow" caption="The triangle that fixes the elbow." steps={[
   { say: 'Join the shoulder to the target. Its length r is 0.304 m.', alt: 'The arm with a third side drawn from shoulder to hand.' },
   { say: 'θ2 is the bend at the elbow, measured from the straight-on line.', alt: 'A dashed extension of link 1 and an arc to link 2.' },
-  { say: 'The angle inside the triangle is the rest of the straight line: 180 degrees − θ2.', alt: 'A second arc inside the triangle at the elbow.' },
+  { say: 'The angle inside the triangle is what is left: 180 degrees minus θ2.', alt: 'A second arc inside the triangle at the elbow.' },
 ]} />
-
-The **law of cosines** links the three sides of any triangle to one of its angles. It is Pythagoras with a correction for angles that are not 90°.
 
 <Term name="Law of cosines">For any triangle, c² = a² + b² − 2ab cos C, where C is the angle opposite side c.</Term>
 
-Here the side opposite the elbow is r, and the inside angle is 180° − θ2, so
-
-r² = L1² + L2² − 2 L1 L2 cos(180° − θ2)
-
-On the unit circle, the points at θ2 and 180° − θ2 are mirror images left to right, so cos(180° − θ2) = −cos θ2 and the minus becomes a plus:
-
-r² = L1² + L2² + 2 L1 L2 cos θ2
-
-You found the same line in the forward kinematics lesson by another route. Solve it for the cosine:
+It is Pythagoras with a correction for corners that are not square. Put our triangle in and turn it round, and you get the elbow. In words: **how far the target is tells you the cosine of the bend.** L1 and L2 are the link lengths.
 
 cos θ2 = (r² − L1² − L2²) / (2 L1 L2)
 
-To get from a cosine back to an angle, use the **arccosine**, `acos`. It returns an angle from 0° to 180°. But cos(−θ) equals cos θ, so the negative of that angle has the same cosine. That is your second solution:
+The **arccosine**, `acos`, turns a cosine back into an angle. A bend of +60° and one of −60° have the same cosine, so take either sign. There are your two answers.
 
-θ2 = +acos(k) or −acos(k)
+Then the shoulder. In words: **point at the target, then back off by however far the bent elbow swings the hand round.**
 
-where k stands for the fraction above, the value of cos θ2.
+θ1 = atan2(y, x) − atan2(L2 sin θ2, L1 + L2 cos θ2)
 
-<Predict q="The program computes k = 1.958 for the target (0.30, 0.30). What should acos(k) return?">
+`atan2(up, across)` gives the direction of a point, in all four quarters. It takes the up part first.
 
-**Nothing.** No angle has a cosine above 1. The number is not a small error to be tidied up: it is the arithmetic saying that no triangle with these sides exists, because the target is out of reach.
+<Walk n={3} src="inverse-geometry/shoulder" caption="Elbow down, target (0.173, 0.250)." steps={[
+  { say: 'The target is 55.3 degrees round from the x axis.', alt: 'A dashed line to the hand and an arc from the table to it.' },
+  { say: 'With the elbow bent, the hand sits 25.3 degrees round from link 1.', alt: 'A second arc between link 1 and the dashed line.' },
+  { say: 'So link 1 goes 25.3 degrees short of the target: 30.0 degrees.', alt: 'A small arc from the table to link 1.' },
+]} />
 
-</Predict>
-
-<Run file="inverse-geometry/01_elbow.py" title="Elbow angles for five targets" />
-
-Look down the output. The distance alone decides: (0.173, 0.250) needs about 60° of bend, (0.200, 0.150) needs a right angle because it is 25 cm away, and (0.050, 0.000) needs the arm folded right back. The first gives 60.1° and not 60° because the target was rounded to the nearest millimetre.
-
-A formula like this, which gives the answer directly, is called a **closed-form solution**. Simple arms have one. Many robots with more joints or awkward shapes do not, and search for the angles numerically instead: guess, measure the miss and improve the guess.
+A formula like this, which gives the answer directly, has a name.
 
 <Term name="Closed-form solution">An answer given by a fixed formula, with no guessing or repeating.</Term>
 
-<Example k="2.1" title="Elbow angle for a cup" problem="Find θ2 for a target at (0.25, 0.15)." steps={[{ do: 'Distance squared', math: 'r² = 0.0625 + 0.0225 = 0.085' }, { do: 'The cosine', math: '(0.085 − 0.04 − 0.0225) / 0.06 = 0.375' }, { do: 'Arccosine', math: 'acos 0.375 = 68.0°' }]} answer="θ2 = +68.0 degrees or −68.0 degrees." />
+<Example k="2.1" title="Reach for the cup" problem="Target (0.25, 0.15), elbow down." steps={[{ do: 'Distance squared', math: 'r² = 0.0625 + 0.0225 = 0.085' }, { do: 'Elbow', math: 'cos θ2 = (0.085 − 0.0625) / 0.06 = 0.375, θ2 = 68.0°' }, { do: 'Direction to the target', math: 'atan2(0.15, 0.25) = 31.0°' }, { do: 'Angle the bend adds', math: 'atan2(0.139, 0.256) = 28.5°' }, { do: 'Shoulder', math: '31.0° − 28.5° = 2.5°' }]} answer="θ1 ≈ 2.5°, θ2 = 68.0°." />
+
+Always put the answer back through **forward kinematics**. If the hand does not land on the target, something is swapped or in the wrong units.
+
+<Run file="inverse-geometry/01_elbow.py" title="Elbow angles for five targets" folded />
+
+<Run file="inverse-geometry/02_both.py" title="Both solutions, checked" folded />
 
 <Turn id="inverse-geometry:t2" />
 
@@ -133,82 +117,49 @@ A formula like this, which gives the answer directly, is called a **closed-form 
 
 <Part n={3} {...frontmatter.parts[2]}>
 
-With θ2 chosen, the arm is a rigid shape, and the shoulder only has to swing it until the hand is on the target.
+Targets are sometimes wrong: a camera misjudges a distance, or someone types centimetres as metres. Then cos θ2 comes out above 1 or below −1. No angle has such a cosine.
 
-Two angles do it. The first is the direction of the target: atan2(y, x). The second is how far the bent arm's hand sits round from its own first link. Measured along link 1 the hand is L1 + L2 cos θ2, and sideways it is L2 sin θ2, so that angle is atan2(L2 sin θ2, L1 + L2 cos θ2). Subtract:
+One tempting fix is to **clamp** it: force it back into range.
 
-θ1 = atan2(y, x) − atan2(L2 sin θ2, L1 + L2 cos θ2)
-
-<Walk n={3} src="inverse-geometry/shoulder" caption="Elbow down, target (0.173, 0.250)." steps={[
-  { say: 'The target lies 55.3 degrees round from the x axis.', alt: 'A dashed line to the hand and an arc from the table to it.' },
-  { say: 'With the elbow bent 60 degrees, the hand sits 25.3 degrees anticlockwise of link 1.', alt: 'A second arc between link 1 and the dashed line.' },
-  { say: 'So link 1 must be 25.3 degrees short of the target direction: 30.0 degrees.', alt: 'A small arc from the table to link 1.' },
+<Walk n={4} src="inverse-geometry/far" caption="A target at (0.45, 0.20), out of reach." steps={[
+  { say: 'The target is 0.49 m away. The arm reaches 0.35 m at most.', alt: 'A cross beyond a dashed quarter circle.' },
+  { say: 'Clamping turns a cosine of 3 into 1, and the arm points straight at the target.', alt: 'A straight arm ending on the dashed circle.' },
+  { say: 'The hand stops 14 cm short, and nothing says so.', alt: 'A line shows the gap from the hand to the cross.' },
 ]} />
 
-<Predict q="For the elbow-up solution θ2 is negative. Will θ1 be larger or smaller than the 55.3 degree direction to the target?">
+Clamp only tiny rounding errors: computers can return 1.0000000000000002 for an arm that is exactly straight. Anything further out, **refuse**: keep the arm still and report why.
 
-**Larger.** sin θ2 is negative, so the second atan2 is negative, and subtracting a negative adds. The first link rises above the line to the target and the elbow bends back down to it. Here θ1 is about 80.6°.
+<Run file="inverse-geometry/03_refuse.py" title="Rounding, and refusing" folded />
+
+<Term name="Reachable target">A target for which at least one set of allowed joint angles exists.</Term>
+
+With two good answers, choose like this:
+
+1. Drop any that breaks a joint's limit.
+2. Drop any that puts the elbow into the table or an obstacle.
+3. Of the rest, take the one nearest the current pose, so the elbow does not flip over mid-job.
+
+Check the journey too: two safe poses can have an unsafe path between them.
+
+<Predict q="The target is low, at (0.25, 0.03), with the shoulder at table height. Which elbow works?">
+
+**Only elbow up.** Elbow down would put the elbow below the table.
 
 </Predict>
-
-<Run file="inverse-geometry/02_both.py" title="Both solutions, checked" />
-
-In the program, `bend` is +1 or −1. It sets the sign of the sine, so one function produces either solution: `s = bend * sqrt(1 - c * c)`, and then θ2 = atan2(s, c). This is the same angle as ±acos(c), and it hands you the sine needed for θ1 at once.
-
-The last column is the habit to copy. Put the angles back through **forward kinematics** and compare with the target. It costs two lines and catches swapped arguments, degrees passed as radians and mismatched signs. atan2 takes y first and x second; swapping them is an easy mistake that the check finds immediately, for most targets.
-
-A check in the maths cannot find a wrong link length or a wrong motor zero, though, because both directions use the same numbers. Only measuring the real arm does that.
-
-One more detail: subtracting two angles can leave a result outside −180° to 180°, for targets on the left side. The angle −200° points the same way as 160°, but a motor told to go there may try to travel the long way or hit a stop. Wrap the result, for example with `atan2(sin(t1), cos(t1))`, then check it against the joint's limits.
-
-<Example k="3.1" title="Finish the cup" problem="For the target (0.25, 0.15) with θ2 = +68.0 degrees, find θ1." steps={[{ do: 'Direction to the target', math: 'atan2(0.15, 0.25) = 31.0°' }, { do: 'Hand measured from link 1', math: '(0.20 + 0.15 × 0.375, 0.15 × 0.927) = (0.256, 0.139)' }, { do: 'Its angle', math: 'atan2(0.139, 0.256) = 28.5°' }, { do: 'Subtract', math: 'θ1 = 31.0° − 28.5° = 2.5°' }]} answer="θ1 ≈ 2.5 degrees, θ2 = 68.0 degrees." />
 
 <Turn id="inverse-geometry:t3" />
 
 </Part>
 
-<Part n={4} {...frontmatter.parts[3]}>
+<TryIt online={[
+  { href: '#lab-arm-target', label: 'The lab above', what: 'find a target that only one elbow can reach safely.' },
+  { href: '/lab/arm', label: 'The arm lab', what: 'place the hand on a spot of your choosing.' },
+]}>
 
-Real programs receive bad targets: a camera misjudges a distance, someone types metres as centimetres. What should the code do?
+<h3>Run the check yourself</h3>
 
-One tempting fix is to **clamp** the cosine, forcing it into the range −1 to 1 before calling acos. The error message goes away. The arm stretches towards the target and stops at full reach.
+Run the second program with a target on the other side of the shoulder, and add a line that rejects any answer with the elbow below zero. None of the programs here has been run on a physical arm. Before any real arm moves, print the angles and check them against its limits.
 
-<Walk n={4} src="inverse-geometry/far" caption="A target at (0.45, 0.20), out of reach." steps={[
-  { say: 'The target is 0.49 m away. The arm reaches 0.35 m at most.', alt: 'A cross beyond a dashed quarter circle.' },
-  { say: 'Clamping turns cos θ2 from 3 into 1: the arm points at the target, fully straight.', alt: 'A straight arm ending on the dashed circle.' },
-  { say: 'The hand ends 14 cm short, and nothing in the program says so.', alt: 'A line shows the gap from the hand to the cross.' },
-]} />
+</TryIt>
 
-<Predict q="The arm is straight, pointing 1 degree above the x axis, and you ask for exactly that point. Will the computed cosine be exactly 1?">
-
-**Not necessarily.** Here it comes out as 1.0000000000000002, because computers round. `acos` then raises an error for a target the arm can in fact reach.
-
-</Predict>
-
-<Run file="inverse-geometry/03_refuse.py" title="Rounding, and refusing" />
-
-So clamping has one proper job: absorbing **tiny rounding**. The rule is to allow a very small margin, here 0.000000001, clamp inside it, and **refuse** anything further out. Refusing means returning "no solution" and leaving the arm where it is, with a message a person can act on. If moving as close as possible really is what you want, make that a separate, named choice and report how far short it will be.
-
-A target is only truly usable if some solution also respects the joints.
-
-<Term name="Reachable target">A target for which at least one set of allowed joint angles exists.</Term>
-
-Choosing between two good solutions comes next. A sensible order is:
-
-1. Throw out any solution outside a joint limit.
-2. Throw out any that puts the elbow or another part into the table or an obstacle.
-3. Of those left, take the one closest to the current angles, so the arm does not flip its elbow in the middle of a job.
-
-With the shoulder at table height, a low target such as (0.25, 0.03) can be reached only with the elbow up: elbow down would put the elbow below the surface. And two safe end poses do not make a safe journey between them, so check the path too. At full stretch the two solutions merge and small target changes need large joint changes; keep targets a little inside the edge. Poses like these are called singularities.
-
-<Example k="4.1" title="Choose a solution" problem="The solutions are (30.0, 60.1) and (80.6, −60.1) degrees. The arm is now at (75, −50), and the elbow joint can turn from −90 to 90." steps={[{ do: 'Check the limits', why: 'Both elbow angles are inside them.' }, { do: 'Distance in angle to the first', math: '45 and 110.1 degrees of joint travel' }, { do: 'Distance to the second', math: '5.6 and 10.1 degrees' }]} answer="Take (80.6, −60.1): it is far closer, and the elbow stays up." />
-
-<Turn id="inverse-geometry:t4" />
-
-</Part>
-
-<Meet interview="“Solve inverse kinematics for a two-link arm.” Get the elbow from the law of cosines, the shoulder from two atan2 calls, then say there are two solutions, none outside the ring, and how you would choose and verify." job="Before sending solved angles to hardware: verify them with forward kinematics, compare with joint limits, check the elbow against the table, and limit the speed. Try new code with the arm unpowered and print the angles first. None of the programs here has been run on a physical arm.">
-
-Every time a robot is told "go to this point", something like this runs underneath. Legs use it too: a two-link leg placing a foot solves the same triangle, hip and knee in place of shoulder and elbow.
-
-</Meet>
+<Meet interview="“Solve inverse kinematics for a two-link arm.” Elbow from the law of cosines, shoulder from two atan2 calls, two answers inside the reach, none outside, then say how you would choose and check." job="Before sending solved angles to hardware: check them forwards, compare with joint limits, look for collisions, and limit the speed." />

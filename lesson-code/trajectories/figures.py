@@ -1,10 +1,10 @@
 import sys
-from math import acos, atan2, cos, sin, sqrt
+from math import acos, atan2, cos, pi, sin, sqrt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vectors"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_lib"))
 from _view import L1, L2, View
-from svg import Plot
+from svg import Fig, Plot
 
 D, T = 90.0, 1.5
 
@@ -86,3 +86,19 @@ f.at(start, "start", 16, 4, "", "start")
 f.at(end, "end", -14, 0, "", "end")
 f.notes(380, [("blue: straight in the joints", "t-accent"), ("dashed: straight hand", "")])
 f.save("trajectories/paths")
+
+# Figure: one joint seen from the side, drawn at equal steps of time along the quintic.
+f = Fig(640, 320)
+px, py, length = 160, 270, 220
+f.rect(px - 30, py + 8, 60, 34, "soft")
+for k in range(5):
+    a = D * quintic(k / 4)[0] * pi / 180
+    x, y = px + length * cos(a), py - length * sin(a)
+    f.line(px, py, x, y, "accent" if k in (0, 4) else "line")
+    f.circle(x, y, 7, "fill-ink")
+f.circle(px, py, 10, "box")
+f.text(420, 130, "one arm at five instants,", "", "start")
+f.text(420, 150, "0.375 s apart", "", "start")
+f.text(420, 176, "close together at the ends,", "t-accent", "start")
+f.text(420, 196, "far apart in the middle", "t-accent", "start")
+f.save("trajectories/arm")

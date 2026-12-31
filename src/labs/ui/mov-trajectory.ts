@@ -1,8 +1,10 @@
+import { arm } from '../control-arm';
 import { html, onSeg, seg, slider } from '../dom';
 import { AMAX, VMAX, at, judge, peaks, type Shape } from '../logic/trajectory';
 import { met, tasks, type State } from '../goals/mov-trajectory';
 import { plot } from '../plot';
 import { missions } from '../missions';
+import { scene } from '../scene';
 
 export default function mount(el: HTMLElement) {
   const $ = html(el, `${seg('mt-shape', 'Shape of the move', [['constant', 'Constant speed'], ['cubic', 'Cubic'], ['quintic', 'Quintic'], ['trapezoid', 'Trapezoid']], 'constant')}
@@ -11,10 +13,20 @@ export default function mount(el: HTMLElement) {
     <p class="label">Speed (°/s), dashed line: the limit</p><div class="draw" id="mt-speed"></div>
     <p class="label">Acceleration (°/s²), dashed line: the limit</p><div class="draw" id="mt-acc"></div>
     <p class="status" role="status" id="mt-status"></p>`);
+  // The joint itself, making the move over the same seconds as the charts.
+  const play = scene(el, $('#mt-go').nextElementSibling!);
+  const show = (s: State) => {
+    const moves = s.ran && at(s, 0) !== null;
+    play(moves ? s.time : 1, (t) => {
+      const [angle, speed] = moves ? at(s, t)! : [0, 0];
+      return arm((angle * Math.PI) / 180, Math.PI / 2, moves ? `${angle.toFixed(0)}°, ${speed.toFixed(0)} °/s` : s.ran ? 'no such move' : 'not run yet');
+    });
+  };
   let shape: Shape = 'constant';
   const value = (id: string) => Number($<HTMLInputElement>(`#${id}`).value);
   const read = (ran: boolean): State => ({ shape, time: value('mt-time'), accel: value('mt-accel'), ran });
   const paint = (s: State) => {
+    show(s);
     const out = $('#mt-status');
     const top = s.ran ? peaks(s) : null;
     const times = Array.from({ length: 301 }, (_, i) => (s.time * i) / 300);

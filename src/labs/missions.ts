@@ -1,4 +1,5 @@
 /** Goals inside a lab. Passed ones are saved with the learner's progress, so they follow the account. */
+import { track } from '../scripts/analytics';
 import { load, touchDay, update } from '../lib/progress';
 import { labKey } from '../lib/levels';
 
@@ -25,6 +26,8 @@ export function missions(el: HTMLElement, lab: string, list: Mission[]) {
   return (id: string) => {
     if (done.has(id) || !list.some((m) => m.id === id)) return;
     done.add(id);
+    track('mission_pass', { lab_id: lab, mission_id: id });
+    if (done.size === list.length) track('lab_complete', { lab_id: lab });
     update((p) => { if (!p.badges.includes(key(lab, id))) p.badges.push(key(lab, id)); touchDay(p); });
     box.querySelector('[role="status"]')!.textContent = `Mission passed: ${list.find((m) => m.id === id)!.task}`;
     paint();

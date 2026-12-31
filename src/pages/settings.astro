@@ -16,6 +16,7 @@ import StudyLayout from '../layouts/StudyLayout.astro';
   <script>
     import { KEY, load, parse, reset, save } from '../lib/progress';
     import { setTheme } from '../scripts/common';
+    import { track } from '../scripts/analytics';
     const msg = document.querySelector('#msg')!;
     const themeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-set-theme]')];
     const paint = (t: string) => themeButtons.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)); b.classList.toggle('dark', b.dataset.setTheme === t); });
@@ -28,6 +29,7 @@ import StudyLayout from '../layouts/StudyLayout.astro';
       const url = URL.createObjectURL(new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' }));
       const a = Object.assign(document.createElement('a'), { href: url, download: `${KEY}.json` });
       a.click();
+      track('progress_export');
       URL.revokeObjectURL(url);
     });
     document.querySelector<HTMLInputElement>('#import')!.addEventListener('change', async (e) => {
@@ -37,11 +39,11 @@ import StudyLayout from '../layouts/StudyLayout.astro';
       const data = parse(await file.text());
       const empty = !Object.keys(data.done).length && !Object.keys(data.answers).length && !Object.keys(data.seen).length;
       if (empty) msg.textContent = 'That file holds no progress, so nothing was changed.';
-      else if (confirm('Replace the progress in this browser with the file?')) { save(data); msg.textContent = 'Progress imported.'; }
+      else if (confirm('Replace the progress in this browser with the file?')) { save(data); track('progress_import'); msg.textContent = 'Progress imported.'; }
       input.value = '';
     });
     document.querySelector('#reset')!.addEventListener('click', () => {
-      if (confirm('Delete all progress in this browser?')) { reset(); msg.textContent = 'Progress deleted.'; }
+      if (confirm('Delete all progress in this browser?')) { reset(); track('progress_reset'); msg.textContent = 'Progress deleted.'; }
     });
   </script>
   <script>

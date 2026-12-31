@@ -57,7 +57,7 @@ const toc = [
     </nav>
     <span class="progressline" aria-hidden="true"><i id="readbar"></i></span>
   </div>
-  <article class="card body sheets" data-lesson={lesson.id} data-locked={locked ? '' : undefined} style={`--tint:${coverFor(lesson.id).tint}`}>
+  <article class="card body sheets" data-lesson={lesson.id} data-level={level} data-module={mod.id} data-locked={locked ? '' : undefined} style={`--tint:${coverFor(lesson.id).tint}`}>
     <div class="prose">
       <header class="open">
         <div>

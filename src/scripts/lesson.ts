@@ -21,8 +21,9 @@ function paintDone() {
 doneBtn.addEventListener('click', () => {
   update((p) => {
     if (lesson in p.done) delete p.done[lesson];
-    else { p.done[lesson] = today(); touchDay(p); track('lesson_done', { lesson }); }
+    else { p.done[lesson] = today(); touchDay(p); }
   });
+  track(lesson in load().done ? 'lesson_done' : 'lesson_undone');
   paintDone();
 });
 
@@ -41,9 +42,11 @@ function paintSeen() {
   const seen = new Set(load().seen[lesson] ?? []);
   toc.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => a.classList.toggle('seen', seen.has(a.hash.slice(1))));
 }
+const viewed = new Set<string>();
 const io = new IntersectionObserver((entries) => {
   const ids = entries.filter((e) => e.isIntersecting).map((e) => e.target.id);
   if (!ids.length) return;
+  for (const id of ids) if (!viewed.has(id)) { viewed.add(id); track('section_view', { section_id: id }); }
   update((p) => { p.seen[lesson] = [...new Set([...(p.seen[lesson] ?? []), ...ids])]; });
   paintSeen();
 }, { rootMargin: '0px 0px -60% 0px' });
@@ -72,6 +75,7 @@ article.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
   btn.className = 'copy';
   btn.textContent = 'Copy';
   btn.addEventListener('click', async () => {
+    track('code_copy');
     try { await navigator.clipboard.writeText(pre.textContent ?? ''); btn.textContent = 'Copied'; }
     catch { btn.textContent = 'Select and copy'; }
     setTimeout(() => (btn.textContent = 'Copy'), 1600);
@@ -81,6 +85,7 @@ article.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
 
 paintDone();
 paintSeen();
+track('lesson_view');
 // Labs measure themselves, so in a lesson that asks for sign-in they wait until it is open.
 if (article.hasAttribute('data-locked')) void gate(article, () => void mountLabs());
 else void mountLabs();

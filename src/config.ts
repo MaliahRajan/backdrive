@@ -3,6 +3,9 @@ import type { Level } from './data/curriculum';
 /** Lessons of these levels ask the reader to sign in. An empty list opens everything. */
 export const signInLevels: readonly Level[] = ['Pro'];
 
+/** A Google Tag Manager container ID, such as 'GTM-ABC1234'. Empty: Tag Manager is not loaded. */
+export const gtmId: string = '';
+
 /** The web app's settings from the Firebase console (project bare-bots). They identify the project and are
  *  sent to every visitor, so they are not secrets. Never put a service account key in this repository. */
 export const firebaseConfig = {

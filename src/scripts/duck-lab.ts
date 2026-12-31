@@ -3,6 +3,7 @@ import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { createDuck, DEFAULT_KNOBS, DT, LIMITS, OBS_GROUPS, type Duck, type Knobs } from '../sim/core';
 import { challenges, type Sample } from '../sim/challenges';
 import { load, update } from '../lib/progress';
+import { track } from './analytics';
 import { interpret, motion, reject } from '../sim/commands';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -74,6 +75,7 @@ function run(duck: Duck, view: ReturnType<typeof import('../sim/view').createVie
 
   function say(text: string) {
     const call = interpret(text);
+    track('duck_command', { command: call?.name ?? 'not_understood' });
     $('#say-call').textContent = call ? JSON.stringify(call, null, 2) : 'No tool call.';
     if (!call) return tell('Nothing to do. Try “walk forward” or “turn right”.');
     const why = reject(call);
@@ -146,6 +148,7 @@ function run(duck: Duck, view: ReturnType<typeof import('../sim/view').createVie
     for (const c of challenges) {
       if (got.has(c.id) || !c.check(s)) continue;
       update((p) => { if (!p.badges.includes(c.id)) p.badges.push(c.id); });
+      track('mission_pass', { lab_id: 'duck', mission_id: c.id });
       $('#announce').textContent = `Challenge done: ${c.name}`;
       paintBadges();
     }
@@ -195,6 +198,7 @@ function run(duck: Duck, view: ReturnType<typeof import('../sim/view').createVie
   $('.hud').hidden = false;
   for (const el of $$<HTMLButtonElement>('#lab button[disabled], #lab input[disabled]')) el.disabled = false;
   root.dataset.state = 'running';
+  track('sim_ready', { lab_id: 'duck' });
   canvas.focus({ preventScroll: true });
   requestAnimationFrame(frame);
 }

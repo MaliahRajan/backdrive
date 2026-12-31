@@ -1,6 +1,6 @@
 /** Sign-in with Google, through Firebase Authentication. */
 import { GoogleAuthProvider, deleteUser, getAdditionalUserInfo, getAuth, onAuthStateChanged, signInWithPopup, signOut as leave } from 'firebase/auth';
-import { track } from '../scripts/analytics';
+import { identify, track } from '../scripts/analytics';
 import { app } from './firebase';
 
 export interface User { name: string }
@@ -19,12 +19,16 @@ const listeners: ((user: User | null) => void)[] = [];
 export function watchUser(fn: (user: User | null) => void): void {
   const test = testUser();
   if (test) { listeners.push(fn); fn(test); return; }
-  onAuthStateChanged(getAuth(app), (u) => fn(u && { name: u.displayName || u.email || 'Signed in' }));
+  onAuthStateChanged(getAuth(app), (u) => {
+    identify(u?.uid ?? null);
+    fn(u && { name: u.displayName || u.email || 'Signed in' });
+  });
 }
 
 /** What to tell the reader when something fails. Nothing, if they closed the window themselves. */
 function explain(err: unknown): string {
   const code = (err as { code?: string }).code ?? '';
+  track('sign_in_error', { code });
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return '';
   if (code === 'auth/popup-blocked') return 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.';
   if (code === 'auth/network-request-failed') return 'No connection. Check your network and try again.';
@@ -35,6 +39,7 @@ function explain(err: unknown): string {
 
 /** Returns a message for the reader, empty if there is nothing to say. */
 export async function signIn(): Promise<string> {
+  track('sign_in_start', { method: 'google' });
   try {
     const result = await signInWithPopup(getAuth(app), new GoogleAuthProvider());
     track(getAdditionalUserInfo(result)?.isNewUser ? 'sign_up' : 'login', { method: 'google' });
@@ -48,11 +53,11 @@ export async function signOut(): Promise<string> {
     listeners.forEach((fn) => fn(null));
     return '';
   }
-  try { await leave(getAuth(app)); return ''; } catch (err) { return explain(err); }
+  try { await leave(getAuth(app)); track('logout'); return ''; } catch (err) { return explain(err); }
 }
 
 export async function deleteAccount(): Promise<string> {
   const user = getAuth(app).currentUser;
   if (!user) return '';
-  try { await deleteUser(user); return 'Your account is deleted.'; } catch (err) { return explain(err); }
+  try { await deleteUser(user); track('account_delete'); return 'Your account is deleted.'; } catch (err) { return explain(err); }
 }

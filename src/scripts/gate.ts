@@ -1,3 +1,5 @@
+import { track } from './analytics';
+
 /** Keeps a lesson closed until the reader signs in. The pages are static, so this asks; it cannot enforce. */
 export async function gate(article: HTMLElement, opened: () => void) {
   const card = article.querySelector<HTMLElement>('#signin')!;
@@ -9,10 +11,11 @@ export async function gate(article: HTMLElement, opened: () => void) {
       msg.textContent = '';
       msg.textContent = await signIn();
     });
-    let shown = false;
+    let shown = false, asked = false;
     watchUser((user) => {
       article.toggleAttribute('data-locked', !user);
       button.disabled = !!user;
+      if (!user && !asked) { asked = true; track('sign_in_wall_view'); }
       if (!user || shown) return;
       shown = true;
       opened();

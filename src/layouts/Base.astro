@@ -40,7 +40,8 @@ const full = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <script>
-      import '../scripts/analytics';
+      import { autotrack } from '../scripts/autotrack';
+      autotrack();
     </script>
   </body>
 </html>

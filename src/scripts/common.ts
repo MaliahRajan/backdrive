@@ -1,3 +1,5 @@
+import { track } from './analytics';
+
 const root = document.documentElement;
 // The site's old name, kept so that a visitor's choice is not lost.
 const THEME = 'backdrive.theme';
@@ -8,6 +10,7 @@ export function setTheme(t: 'light' | 'dark' | 'system') {
     else localStorage.setItem(THEME, t);
   } catch { /* blocked */ }
   root.dataset.theme = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t;
+  track('theme_change', { theme: t });
 }
 document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
   b.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark')),
@@ -70,7 +73,20 @@ addEventListener('keydown', (e) => {
     else void open();
   }
 });
-input?.addEventListener('input', () => { sel = 0; render(); });
+// One event for what was searched, once the reader stops typing.
+let typing = 0;
+input?.addEventListener('input', () => {
+  sel = 0;
+  render();
+  clearTimeout(typing);
+  const term = input.value.trim();
+  if (term) typing = window.setTimeout(() => track('search', { search_term: term, results: shown.length }), 1000);
+});
+const chose = (url: string) => track('select_content', { content_type: 'search_result', item_id: url, search_term: input?.value.trim() ?? '' });
+list?.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest('a');
+  if (a) chose(a.getAttribute('href')!);
+});
 input?.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -78,6 +94,7 @@ input?.addEventListener('keydown', (e) => {
     render();
     document.getElementById(`hit-${sel}`)?.scrollIntoView({ block: 'nearest' });
   } else if (e.key === 'Enter' && shown[sel]) {
+    chose(shown[sel]!.url);
     location.href = shown[sel]!.url;
   }
 });

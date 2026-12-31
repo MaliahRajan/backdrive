@@ -1,6 +1,7 @@
 import type { Level } from '../data/curriculum';
 import { badgeKey, PASS_MARK, pickQuestions, standing } from '../lib/levels';
 import { load, touchDay, update } from '../lib/progress';
+import { track } from './analytics';
 import { wireQuiz } from './quiz';
 
 const root = document.getElementById('test')!;
@@ -27,6 +28,7 @@ if (start) {
   };
   const finish = () => {
     const passed = score >= PASS_MARK;
+    track('level_test_complete', { level, score, passed: passed ? 'yes' : 'no' });
     if (passed) update((p) => { if (!p.badges.includes(badgeKey(level))) p.badges.push(badgeKey(level)); touchDay(p); });
     $('lt-stage').replaceChildren();
     $('lt-count').textContent = '';
@@ -44,6 +46,7 @@ if (start) {
     i = 0;
     score = 0;
     start.hidden = true;
+    track('level_test_start', { level });
     $('lt-score').hidden = true;
     show();
   });

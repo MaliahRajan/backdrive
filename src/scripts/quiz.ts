@@ -1,4 +1,5 @@
 import { record } from '../lib/practice';
+import { track } from './analytics';
 import { today, touchDay, update } from '../lib/progress';
 
 /** One answer locks the question, shows why, and feeds daily practice. */
@@ -19,6 +20,7 @@ export function wireQuiz(el: HTMLElement, done?: (right: boolean) => void) {
       verdict.classList.toggle('right', right);
       verdict.querySelector('strong')!.textContent = right ? 'Correct.' : 'Not quite.';
       update((p) => { record(p, id, right, today()); touchDay(p); });
+      track('quiz_answer', { question_id: id, correct: right ? 'yes' : 'no', answer: b.querySelector('.letter + span')?.textContent ?? '' });
       done?.(right);
     });
   }

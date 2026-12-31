@@ -6,7 +6,7 @@
 
 ## Publishing to Cloudflare
 - Live at https://backdrive.m-maliah-rajan.workers.dev: a Worker named `backdrive` that serves `dist/` as static files.
-- A push to `main` does not update it (that runs only the GitHub Pages workflow). Publish by hand with Node from `.nvmrc`:
+- A push to `main` publishes it (`.github/workflows/cloudflare.yml`, using the repository secret `CLOUDFLARE_API_TOKEN`). If that cannot run, publish by hand with Node from `.nvmrc`:
 
       npm ci && npm run build && npm run links   # root build, not build:pages
       repo="$PWD"; cd "$(mktemp -d)"             # run Wrangler outside the repo

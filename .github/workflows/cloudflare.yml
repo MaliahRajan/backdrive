@@ -1,0 +1,53 @@
+name: Cloudflare
+
+# Needs the repository secret CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" template).
+# CLOUDFLARE_ACCOUNT_ID is needed only if the token can see more than one account.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare
+  cancel-in-progress: false
+
+env:
+  SITE: https://backdrive.m-maliah-rajan.workers.dev
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'MaliahRajan/backdrive'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check
+      - run: npm run build
+      - run: npm run links
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || unset CLOUDFLARE_ACCOUNT_ID
+          cd "$(mktemp -d)"
+          npx --yes wrangler@4 deploy --assets "$GITHUB_WORKSPACE/dist" --name backdrive --compatibility-date 2026-12-30
+      - name: Check the live pages
+        run: |
+          for page in index.html workbench/arm/index.html; do
+            url="$SITE/${page%index.html}"
+            for attempt in 1 2 3 4 5 6; do
+              curl -fsSL "$url" | cmp -s - "dist/$page" && break
+              [ "$attempt" = 6 ] && { echo "::error::$url does not match this build"; exit 1; }
+              sleep 10
+            done
+          done

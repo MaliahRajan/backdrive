@@ -2,7 +2,7 @@
 
 A free, open-source robotics course of 17 modules and 173 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
 
-**Read it at https://maliahrajan.github.io/backdrive/**
+**Read it at https://backdrive.m-maliah-rajan.workers.dev**
 
 No robotics engineer has reviewed the safety advice in the lessons. Treat it with care around real hardware.
 
@@ -22,13 +22,12 @@ No robotics engineer has reviewed the safety advice in the lessons. Treat it wit
 
 ## Publish it
 
-The site is plain files. A push to `main` builds it and deploys it to GitHub Pages
-(`.github/workflows/pages.yml`; set Settings → Pages → Source to GitHub Actions).
+The site is plain files. A push to `main` tests it, builds it and publishes `dist/` to Cloudflare as a
+Worker named `backdrive` (`.github/workflows/cloudflare.yml`). The repository needs the secret
+`CLOUDFLARE_API_TOKEN`. In your own copy, change the repository name and the site address in that file.
 
-    npm run build:pages      # the build GitHub Pages serves, under /backdrive/
-
-If your copy is served from another folder, change `build:pages` in `package.json`. At the root of a
-domain, `npm run build` is enough.
+At the root of a domain, `npm run build` is enough for any host. If your copy is served from a folder,
+change the folder in `build:pages` in `package.json` and build with that.
 
 In scripts, write site paths with `import.meta.env.BASE_URL`. Links in pages can stay as `/learn`:
 `scripts/base-path.mjs` prefixes them after the build.

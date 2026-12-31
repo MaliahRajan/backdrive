@@ -1,4 +1,4 @@
-Third-party software in Backdrive's virtual Arduino Uno
+Third-party software in Barebots' virtual Arduino Uno
 
 === avr8js (runs the chip in the browser) ===
 The MIT License (MIT)

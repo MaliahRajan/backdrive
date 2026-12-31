@@ -1,4 +1,5 @@
 const root = document.documentElement;
+// The site's old name, kept so that a visitor's choice is not lost.
 const THEME = 'backdrive.theme';
 
 export function setTheme(t: 'light' | 'dark' | 'system') {

@@ -12,7 +12,7 @@ body.study { background: var(--frame); font: 400 15.5px/1.6 var(--sans); min-hei
 .top { display: flex; align-items: center; gap: 12px; min-height: 52px; }
 .wordmark { font: 750 21px/1 var(--display); letter-spacing: -.02em; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
 .wordmark i { font-style: normal; color: var(--orange-ink); }
-.wordmark svg { width: 20px; height: 20px; }
+.wordmark svg { width: 25px; height: 25px; }
 .crumbs { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--ink-2); font-size: 15px; }
 .crumbs .sep { flex: none; width: 1.5px; height: 17px; background: var(--rule-2); transform: rotate(18deg); }
 .crumbs a { white-space: nowrap; }

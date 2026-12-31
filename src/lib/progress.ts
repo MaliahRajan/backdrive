@@ -12,6 +12,7 @@ export interface Progress {
 }
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
+/** The site's old name, kept on purpose: a new key would lose everyone's progress. */
 export const KEY = 'backdrive.progress.v1';
 
 export const empty = (): Progress => ({ done: {}, seen: {}, answers: {}, review: {}, days: [], badges: [], best: {} });

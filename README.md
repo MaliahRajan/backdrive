@@ -1,8 +1,11 @@
-# backdrive
+# Barebots
 
 A free, open-source robotics course of 17 modules and 173 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
 
 **Read it at https://backdrive.m-maliah-rajan.workers.dev**
+
+Barebots was called Backdrive until December 2026. The repository, the web address and the names of the saved
+progress in the browser still use the old name, so that links and progress keep working.
 
 No robotics engineer has reviewed the safety advice in the lessons. Treat it with care around real hardware.
 
@@ -54,7 +57,8 @@ in `src/labs/logic/workbench-robots.ts` and the bench sums in `src/labs/logic/wo
 
 | What | Where |
 | --- | --- |
-| Name, tagline, stages | `src/config.ts` |
+| Name, tagline, site address | `src/config.ts` |
+| Logo | `src/components/Mark.astro` and `public/favicon.svg`; pictures made from it: `node scripts/brand.mjs` |
 | Lesson text | `src/content/lessons/*.mdx` |
 | Quiz questions | `src/data/quiz/*.ts` (`right` is shuffled at build time) |
 | Project guides | `src/content/projects/*.mdx` |
@@ -73,5 +77,5 @@ Corrections are welcome, above all to anything about safety or hardware. Run the
 ## Licence
 
 - Code: MIT, in `LICENSE`.
-- Lessons, figures, quizzes and project guides: CC BY 4.0, in `LICENSE-CONTENT`. Credit "the Backdrive authors".
+- Lessons, figures, quizzes and project guides: CC BY 4.0, in `LICENSE-CONTENT`. Credit "the Barebots authors".
 - Third-party work keeps its own licence: `public/third-party.txt` and `public/sim/`.

@@ -7,4 +7,4 @@ microduck.xml   Modified from robot_walk.xml in
                 Changes: all 3D meshes removed (they are not Apache licensed), foot soles
                 replaced by boxes of the same extent, a floor and light added.
 
-backdrive is independent and not endorsed by Pollen Robotics.
+Barebots is independent and not endorsed by Pollen Robotics.

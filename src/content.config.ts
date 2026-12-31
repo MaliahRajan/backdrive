@@ -8,9 +8,9 @@ const lessons = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/lessons' }),
   schema: z.object({
     /** Module and position come from src/data/curriculum.ts. */
-    /** Set once the lesson is written to the full standard; scripts/check-lessons.mjs then enforces it. */
+    /** Set once the lesson is written to the standard; scripts/check-lessons.mjs then enforces it. */
     full: z.boolean().default(false),
-    /** 2: the shorter standard with a Try it box. See docs/lesson-standard.md. */
+    /** 2: the page ends with a Try it box. See docs/lesson-standard.md. */
     style: z.literal(2).optional(),
     /** The heading is `title` followed by `em` in italic. */
     title: z.string(),

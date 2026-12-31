@@ -14,7 +14,6 @@ const modules = curriculum.map((m) => ({ id: m.id, name: m.name, lessons: m.less
 
 const python = existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3';
 const words = (s) => (s.match(/[A-Za-z0-9’']+/g) ?? []).length;
-const count = (s, re) => (s.match(re) ?? []).length;
 
 function runCode(slug, fail) {
   const dir = join('lesson-code', slug);
@@ -29,13 +28,14 @@ function runCode(slug, fail) {
   }
 }
 
-/** The shorter standard: little to read, no long programs on show, and a way to try the thing. */
-function short(slug, text, fail) {
+/** Little to read, no long programs on show, and a way to try the thing. */
+function standard(slug, text, fail) {
   const body = text.split(/^---\n/m).slice(2).join('---\n');
   const prose = body.replace(/```[\s\S]*?```|<details>[\s\S]*?<\/details>|<TryIt[\s\S]*?<\/TryIt>|<TryIt[\s\S]*?\/>/g, ' ').replace(/\b(src|file|id|n|k|alt)="[^"]*"/g, ' ').replace(/<\/?[A-Z]\w*|\/?>/g, ' ');
   const n = words(prose);
   const open = body.replace(/<details>[\s\S]*?<\/details>/g, '');
   const need = [
+    [/^style: 2$/m.test(text), 'frontmatter needs style: 2, which adds "Try it" to the page'],
     [n >= 500 && n <= 1500, `words ${n}, want 500 to 1500`],
     [[...open.matchAll(/```\w*\n([\s\S]*?)```/g)].every(([, code]) => code.trimEnd().split('\n').length <= 15), 'a program on the page is over 15 lines'],
     [[...open.matchAll(/<Run\b[^>]*>/g)].every(([run]) => /\bfolded\b/.test(run)), 'programs from lesson-code/ are folded'],
@@ -56,36 +56,6 @@ function files(body, fail) {
   }
   for (const [, f] of body.matchAll(/<Figure[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}.svg`)) fail(`figure ${f} is missing`);
   for (const [, f] of body.matchAll(/<Walk[^>]*\ssrc="([^"]+)"/g)) if (!existsSync(`src/figures/${f}-1.svg`)) fail(`walk ${f} is missing`);
-}
-
-function standard(slug, text, fail) {
-  const [, front, ...rest] = text.split(/^---\n/m);
-  const body = rest.join('---\n');
-  const proseOf = (s) => s.replace(/```[\s\S]*?```/g, '').replace(/<\/?[A-Z]\w*|\/?>/g, ' ').replace(/\b(src|file|id|n|k|alt)="[^"]*"/g, ' ').replace(/\b(src|file|id|n|k|do|math|why|title|problem|answer|steps|caption|q|name|note|interview|job|frontmatter)\b(?=[=:])/g, ' ');
-  const n = words(proseOf(body));
-  // What a walk says one step at a time does not make the page longer to read through, so the maximum leaves it out.
-  const read = words(proseOf(body.replace(/<Walk\b[\s\S]*?\]\}\s*\/>/g, ' ')));
-  const parts = count(body, /<Part\b/g);
-  const need = [
-    [n >= 2000, `words ${n}, want at least 2000`],
-    [read <= 3300, `words outside walks ${read}, want at most 3300`],
-    [parts >= 3 && parts <= 4, `parts ${parts}, want 3 or 4`],
-    [count(body, /<(Figure|Walk)\b/g) >= 5, `figures ${count(body, /<(Figure|Walk)\b/g)}, want 5`],
-    [body.split(/<Part\b/).slice(1).every((p) => /<(Lab|Walk)\b/.test(p.split('</Part>')[0])), 'every part needs a lab or a walk'],
-    [count(body, /<Lab\b/g) >= 1, 'no lab'],
-    [count(body, /<Predict\b/g) >= parts, `predictions ${count(body, /<Predict\b/g)}, want one per part`],
-    [count(body, /<Example\b/g) >= 2, 'fewer than 2 worked examples'],
-    [count(body, /<Run\b/g) >= 1, 'no verified code'],
-    [count(body, /<Term\b/g) >= parts, 'fewer terms than parts'],
-    [count(body, /<Turn\b/g) === parts, 'want one "your turn" per part'],
-    [/<Meet\b/.test(body), 'no "where you will meet it"'],
-    [/^watch:\s*\n\s+-/m.test(front), 'no video to watch'],
-    [count(front.slice(front.indexOf('\nlinks:')), /url:/g) >= 3, 'fewer than 3 sources'],
-    [existsSync(`src/data/quiz/${slug}.ts`), 'no quiz file'],
-    [existsSync(`src/labs/ui`), 'no labs folder'],
-  ];
-  for (const [ok, why] of need) if (!ok) fail(why);
-  files(body, fail);
 }
 
 async function links(text, fail) {
@@ -115,7 +85,7 @@ for (const m of modules) {
       const full = /^full: true$/m.test(text);
       if ((!only || only === m.id) && (!slug || slug === l.slug)) {
         runCode(l.slug, fail);
-        if (full) (/^style: 2$/m.test(text) ? short : standard)(l.slug, text, fail);
+        if (full) standard(l.slug, text, fail);
         if (args.includes('--links')) await links(text, fail);
       }
       state = slug && slug !== l.slug ? 'not checked' : problems.length ? 'failing' : full ? 'passes' : 'short draft';

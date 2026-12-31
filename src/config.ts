@@ -7,4 +7,5 @@ export const site = {
   /** Where the site is published; link previews need the full address. */
   url: 'https://backdrive.m-maliah-rajan.workers.dev',
   repo: 'https://github.com/MaliahRajan/backdrive',
+  youtube: 'https://www.youtube.com/@bare-bots',
 };

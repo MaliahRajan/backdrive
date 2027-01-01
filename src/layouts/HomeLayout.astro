@@ -5,14 +5,14 @@ import '../styles/home.css';
 import { site } from '../config';
 // The top menu stays short; everything else is in the footer.
 const links = [
+  { label: 'Discover', href: '/workbench' },
   { label: 'Learn', href: '/learn' },
-  { label: 'Lab', href: '/lab' },
-  { label: 'Practice', href: '/practice' },
-  { label: 'Projects', href: '/projects' },
+  { label: 'Simulate', href: '/lab' },
+  { label: 'Build', href: '/projects' },
 ];
 const more = [
+  { label: 'Practice', href: '/practice' },
   { label: 'Ladder', href: '/path' },
-  { label: 'Workbench', href: '/workbench' },
   { label: 'Progress', href: '/progress' },
 ];
 ---
@@ -33,14 +33,14 @@ const more = [
           <div class="pill"><i class="pill-hi" aria-hidden="true"></i>{links.map((l) => <a href={l.href}>{l.label}</a>)}</div>
         </nav>
         <div class="nav-right">
-          <a class="key key-dark" href="/learn">Start learning</a>
+          <a class="key key-dark" href="/learn">Explore robotics</a>
           <button class="burger" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
         </div>
       </div>
     </header>
     <nav class="menu" id="menu" aria-label="Menu" hidden>
       {links.map((l) => <a href={l.href}>{l.label}<span aria-hidden="true">→</span></a>)}
-      <a class="key key-dark" href="/learn">Start learning</a>
+      <a class="key key-dark" href="/learn">Explore robotics</a>
     </nav>
     <main id="main"><slot /></main>
   </div>

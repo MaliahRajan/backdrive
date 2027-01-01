@@ -17,7 +17,7 @@ p{margin:.75em 0 0;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 const tile = `<body style="background:#3D3BF3">${markTile.replace('<svg ', '<svg style="width:100vw;height:100vh;display:block" ')}`;
 const pictures = [
   ['public/apple-touch-icon.png', 180, 180, tile],
-  ['public/img/share.png', 1200, 630, `<body class="light" style="--s:168px">${word(mark)}<p style="font-size:46px">Learn robots from the bare <i>bones</i>.</p>`],
+  ['public/img/share.png', 1200, 630, `<body class="light" style="--s:168px">${word(mark)}<p style="font-size:46px">The fascinating world of <i>robotics</i>.</p>`],
   ['brand/logo.png', 1600, 480, `<body style="--s:280px">${word(mark)}`],
   ['brand/logo-on-dark.png', 1600, 480, `<body style="--s:280px;color:#FCFBF8"><style>i{color:#A9A8FF}</style>${word(markDark)}`],
   ['brand/youtube-picture.png', 800, 800, tile],

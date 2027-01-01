@@ -87,14 +87,6 @@ body.home { background: transparent; font: 400 18px/1.5 var(--sans); overflow-x:
 .tools a { display: inline-flex; padding: 10px 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule-2); font: 500 15px var(--mono); text-decoration: none; }
 .tools a:hover { background: var(--card); }
 
-.faqs { max-width: 760px; margin: 0 auto; }
-.faqs details { border-bottom: 1px solid var(--rule-2); }
-.faqs summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 4px; cursor: pointer; font-weight: 500; list-style: none; }
-.faqs summary::-webkit-details-marker { display: none; }
-.faqs summary::after { content: "+"; font: 400 24px/1 var(--mono); color: var(--ink-3); }
-.faqs details[open] summary::after { content: "−"; }
-.faqs p { margin: 0; padding: 0 4px 22px; color: var(--ink-2); font-size: 17px; }
-
 .foot { background: var(--navy); color: #F6F4EE; padding: 100px 28px 36px; margin-top: -40px; text-align: center; }
 .foot-mark { font: 750 clamp(44px, 10vw, 140px)/1 var(--display); letter-spacing: -.045em; }
 .foot-mark i { font-style: normal; color: var(--orange-ink); }

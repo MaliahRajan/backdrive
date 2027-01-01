@@ -55,7 +55,7 @@ import StudyLayout from '../layouts/StudyLayout.astro';
       let signedIn = false;
       watchUser((user) => {
         signedIn = !!user;
-        who.textContent = user ? `Signed in as ${user.name}.` : 'Not signed in. Some lessons ask you to sign in.';
+        who.textContent = user ? `Signed in as ${user.name}.` : 'Not signed in. You are asked to after a few lessons.';
         account.textContent = user ? 'Sign out' : 'Sign in with Google';
         account.disabled = false;
         remove.hidden = !user;

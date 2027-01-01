@@ -42,6 +42,8 @@ const full = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`
     <script>
       import { autotrack } from '../scripts/autotrack';
       autotrack();
+      import { countTime } from '../lib/sign-in-rule';
+      countTime();
     </script>
   </body>
 </html>

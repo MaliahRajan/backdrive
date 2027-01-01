@@ -22,7 +22,7 @@ Each event goes to Google Analytics, and onto the data layer for Google Tag Mana
 | `sim_ready`, `duck_command` | Duck Lab starts; a movement is asked for in words | `lab_id`, `command` |
 | `practice_complete`, `clock_complete` | A practice set or timed round ends | `score`, `total` |
 | `level_test_start`, `level_test_complete` | Level tests | `level`, `score`, `passed` |
-| `sign_in_wall_view` | A signed-out reader reaches a closed lesson | |
+| `sign_in_wall_view` | A signed-out reader is asked to sign in | `reason` (`lessons`, `minutes`) |
 | `sign_in_start`, `sign_up`, `login`, `sign_in_error`, `logout`, `account_delete` | Accounts | `method`, `code` |
 | `search`, `select_content` | Site search, and a result chosen | `search_term`, `results`, `item_id` |
 | `ui_click` | Any link or button | `element_text`, `element_id`, `element_type`, `area`, `link_url` |
@@ -43,7 +43,7 @@ Do this before publishing: reports on a custom parameter start from the day it i
 
 1. Admin, Custom definitions: add event-scoped dimensions for `page_type`, `signed_in`, `lesson_id`, `lesson_level`,
    `module_id`, `section_id`, `question_id`, `correct`, `answer`, `lab_id`, `mission_id`, `element_text`, `element_id`,
-   `area`, `link_url`, `value`, `level`, `passed`, `code`, `command`. Add custom metrics for `score`, `total`, `results`.
+   `area`, `link_url`, `value`, `level`, `passed`, `code`, `command`, `reason`. Add custom metrics for `score`, `total`, `results`.
 2. Admin, Data retention: choose 14 months.
 3. Admin, Data streams: check that enhanced measurement is on.
 4. Mark `sign_up`, `lesson_done` and `lab_complete` as key events.

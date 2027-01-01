@@ -1,7 +1,8 @@
+import type { Reason } from '../lib/sign-in-rule';
 import { track } from './analytics';
 
 /** Keeps a lesson closed until the reader signs in. The pages are static, so this asks; it cannot enforce. */
-export async function gate(article: HTMLElement, opened: () => void) {
+export async function gate(article: HTMLElement, why: Reason, opened: () => void) {
   const card = article.querySelector<HTMLElement>('#signin')!;
   const button = card.querySelector<HTMLButtonElement>('[data-sign-in]')!;
   const msg = card.querySelector<HTMLElement>('[data-sign-msg]')!;
@@ -15,7 +16,7 @@ export async function gate(article: HTMLElement, opened: () => void) {
     watchUser((user) => {
       article.toggleAttribute('data-locked', !user);
       button.disabled = !!user;
-      if (!user && !asked) { asked = true; track('sign_in_wall_view'); }
+      if (!user && !asked) { asked = true; track('sign_in_wall_view', { reason: why }); }
       if (!user || shown) return;
       shown = true;
       opened();

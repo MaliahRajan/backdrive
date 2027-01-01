@@ -84,7 +84,7 @@ a.mod:hover .vis .folder { transform: rotate(1deg) translateY(-4px); }
 .prose th, .prose td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .prose th { font-weight: 700; border-bottom-color: var(--rule-2); }
 .lead > p:first-child { margin-top: 28px; font-size: 19px; }
-/* A lesson that asks for sign-in shows its opening and the sign-in box only. */
+/* A closed lesson shows its opening and the sign-in box only. */
 [data-locked] .lead, [data-locked] section, [data-locked] #done-btn, .lhead:has(+ [data-locked]) #toc-btn, [data-lesson]:not([data-locked]) .signin { display: none; }
 .signin { margin-top: 28px; }
 .signin h2 { margin-top: 0; }

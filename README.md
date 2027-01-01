@@ -71,7 +71,8 @@ Progress is stored in the browser only, through `src/lib/progress.ts`.
 
 ## Sign-in and visit counts (Firebase)
 
-Lessons of the levels in `signInLevels` (`src/config.ts`) ask for a Google sign-in; an empty list opens them all.
+A signed-out reader is asked for a Google sign-in when opening a new lesson, once they have done 3 lessons or used the site for
+20 minutes (`signInAfter` in `src/config.ts`). Lessons already opened stay open.
 The site is static files and its source is public, so this asks readers to sign in but cannot keep the text from them.
 Google Analytics runs on the published address only; `docs/tracking.md` lists what is recorded. In the Firebase console of your project:
 

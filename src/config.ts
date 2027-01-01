@@ -1,7 +1,6 @@
-import type { Level } from './data/curriculum';
-
-/** Lessons of these levels ask the reader to sign in. An empty list opens everything. */
-export const signInLevels: readonly Level[] = ['Pro'];
+/** A reader is asked to sign in after this many lessons done, or this many minutes of use, whichever comes first.
+ *  0 turns a rule off; with both at 0 nobody is asked. */
+export const signInAfter = { lessons: 3, minutes: 20 };
 
 /** A Google Tag Manager container ID, such as 'GTM-ABC1234'. Empty: Tag Manager is not loaded. */
 export const gtmId: string = '';

@@ -1,5 +1,6 @@
 import { load, today, touchDay, update } from '../lib/progress';
-import { track } from './analytics';
+import { noteOpened, reasonFor } from '../lib/sign-in-rule';
+import { signedIn, track } from './analytics';
 import { gate } from './gate';
 import { wireQuiz } from './quiz';
 import { wireWalk } from './walk';
@@ -12,6 +13,10 @@ const doneBtn = document.querySelector<HTMLButtonElement>('#done-btn')!;
 const tocBtn = document.querySelector<HTMLButtonElement>('#toc-btn')!;
 const toc = document.querySelector<HTMLElement>('#toc')!;
 const bar = document.querySelector<HTMLElement>('#readbar')!;
+
+// Decided first, so that a closed lesson is hidden before anything else happens.
+const why = signedIn() ? null : reasonFor(lesson);
+if (why) article.setAttribute('data-locked', '');
 
 function paintDone() {
   const done = lesson in load().done;
@@ -86,6 +91,7 @@ article.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
 paintDone();
 paintSeen();
 track('lesson_view');
-// Labs measure themselves, so in a lesson that asks for sign-in they wait until it is open.
-if (article.hasAttribute('data-locked')) void gate(article, () => void mountLabs());
-else void mountLabs();
+// Labs measure themselves, so in a closed lesson they wait until it is open.
+const open = () => { noteOpened(lesson); void mountLabs(); };
+if (why) void gate(article, why, open);
+else open();

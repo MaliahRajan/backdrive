@@ -10,6 +10,9 @@ interface Sender { send(name: string, params: Params): void; user(id: string | n
 const UID_KEY = 'barebots.uid';
 const stored = () => { try { return localStorage.getItem(UID_KEY); } catch { return null; } };
 
+/** Whether someone signed in on this browser and has not signed out. */
+export const signedIn = () => stored() !== null;
+
 /** Cut to the length Analytics keeps, without email addresses or long numbers. */
 export const clean = (text: string) =>
   text.replace(/\S+@\S+/g, '[email]').replace(/\d[\d\s-]{6,}\d/g, '[number]').replace(/\s+/g, ' ').trim().slice(0, 100);

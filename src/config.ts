@@ -31,6 +31,6 @@ export const site = {
   description: 'Discover how things work, explore the science behind intelligent machines, and experience robotics through interactive learning.',
   /** Where the site is published; link previews need the full address. */
   url: 'https://barebots.io',
-  repo: 'https://github.com/MaliahRajan/backdrive',
+  repo: 'https://github.com/MaliahRajan/barebots',
   youtube: 'https://www.youtube.com/@bare-bots',
 };

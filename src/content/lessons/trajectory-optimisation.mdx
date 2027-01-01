@@ -144,7 +144,7 @@ The third program does the same job with a ready-made minimiser from SciPy, a Py
 <TryIt online={[
   { href: '#lab-nav-p-optimise', label: 'The lab above', what: 'find settings where every point is outside the table but the line is not.' },
   { href: '/lessons/trajectories', label: 'Time scaling', what: 'see how a gentle start and stop are made.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/trajectory-optimisation', label: 'The Python programs', what: 'in 02_settings.py, try 6 pieces.' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/trajectory-optimisation', label: 'The Python programs', what: 'in 02_settings.py, try 6 pieces.' },
 ]} />
 
 <Meet interview="“How does trajectory optimisation differ from a sampling planner?” It improves one whole path by following a cost downhill, so it gives smooth results but depends on the first guess. A sampling planner finds which way round but returns a jagged route. They are often used one after the other." job="Before a robot follows an optimised path, check it with a finer, stricter collision test than the cost uses, and check speeds against the limits. Try it slowly, with space clear and the power switch in reach. These programs and the lab are models and have not been run on a robot." />

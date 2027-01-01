@@ -246,7 +246,7 @@ Speed is not promised: it depends on the chip. A tiny network may be fast enough
 
 <TryIt online={[
   { href: '#lab-s2r-deploy', label: 'The lab above', what: 'repair the settings one at a time until the mean error is under 8 degrees.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/onnx', label: 'The four programs', what: 'in the second, swap a different pair of inputs and predict the result first.' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/onnx', label: 'The four programs', what: 'in the second, swap a different pair of inputs and predict the result first.' },
 ]}>
 
 Before any policy drives hardware: support the robot so nothing it moves can hit anything, set torque, speed and angle limits outside the policy, have a watchdog stop the motors if ticks cease, start with low limits, and keep a way to cut motor power in your hand. Check that every input and output is a finite number. These precautions have not been checked against a safety standard or tried on hardware.

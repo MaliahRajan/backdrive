@@ -134,7 +134,7 @@ Our model also flatters the planner. It sees round corners, knows exactly where 
 
 <TryIt online={[
   { href: '#lab-nav-p-dwa', label: 'The lab above', what: 'switch to the U-shaped desk and compare aiming at the goal with following the guide path.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/local-avoidance', label: 'The Python programs', what: 'add a horizon of 3.0 in 02_runs.py and compare the times.' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/local-avoidance', label: 'The Python programs', what: 'add a horizon of 3.0 in 02_runs.py and compare the times.' },
 ]} />
 
 <Meet interview="“Your robot stops in front of an obstacle it could drive round. Why?” The local planner scores only a short arc, so a detour that first moves away scores worse than stopping. Check the global planner has the obstacle in its map, then the horizon and weights." job="Test obstacle avoidance with soft, light obstacles such as empty cardboard boxes, at low speed, with a way to cut power within reach. Never use a person or an animal as the test obstacle, and keep the robot away from stairs, which a flat lidar scan does not see. A planner like this is not a safety system. The programs and lab are models and have not been run on a robot." />

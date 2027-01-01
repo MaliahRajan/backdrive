@@ -180,7 +180,7 @@ Last, what the sensor cannot see. A laser may pass through glass, and a flat sca
 <TryIt online={[
   { href: '#lab-map-occupancy', label: 'The lab above', what: 'put in the box, scan, take it out and see how long it lingers.' },
   { href: '/workbench/mapping', label: 'The mapping bench', what: 'build a map while you drive.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/occupancy-maps', label: 'The Python programs', what: 'try a limit of 1.5 and then 10 in 04_box.py.' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/occupancy-maps', label: 'The Python programs', what: 'try a limit of 1.5 and then 10 in 04_box.py.' },
 ]} />
 
 <Meet interview="“How does a robot represent free space?” A grid of occupancy chances, updated in log odds from a sensor model, with unknown kept apart from free. It assumes a known position and a world that holds still." job="Before a robot plans on a map, walk the room with the map on screen and look for glass, mirrors, table tops and stairs that the scan missed, and mark them as keep-out areas. A square marked free is not a promise that driving there is safe, so keep separate protection against collisions and falls.">

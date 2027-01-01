@@ -2,7 +2,8 @@
 
 ## Name
 - The project is **Barebots** (renamed from Backdrive on 2026-12-31). Use the new name in anything people read.
-- Still `backdrive` on purpose: the repository, the Worker and its address, and the browser storage keys `backdrive.progress.v1` and `backdrive.theme` (changing a key would lose learners' progress).
+- The repository was renamed to `MaliahRajan/barebots` on 2027-01-01; the publish workflow runs only under that name.
+- Still `backdrive` on purpose: the Worker and its old address, and the browser storage keys `backdrive.progress.v1` and `backdrive.theme` (changing a key would lose learners' progress).
 - "Backdrivability" and "backdrivable" are robotics terms, not the old name. Leave them.
 - Logo and channel artwork are in `brand/`; `node scripts/brand.mjs` redraws them.
 

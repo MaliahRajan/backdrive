@@ -148,7 +148,7 @@ Nav2, the navigation software for ROS 2, works with such costs on its map. It wa
 <TryIt online={[
   { href: '#lab-pln-astar', label: 'The lab above', what: 'find a goal where a heavy weight gives a longer route.' },
   { href: '/lessons/graph-search', label: 'The search without a hint', what: 'compare how many squares it explores.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/a-star', label: 'The Python programs', what: 'make manhattan return 0 and compare the counts.' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/a-star', label: 'The Python programs', what: 'make manhattan return 0 and compare the counts.' },
 ]} />
 
 <Meet interview="“Explain A*.” It takes the node with the smallest cost so far plus estimated cost to go. An estimate that never exceeds the truth keeps the result cheapest (and if finished nodes are never reopened, it must also be consistent). With a zero estimate it is Dijkstra's algorithm." job="If a planned route hugs walls, do not fix it by shrinking the robot radius or deleting obstacles. Add cost near obstacles and keep the growth that protects the robot. Try changes at low speed. This advice is general and was not tested here." />

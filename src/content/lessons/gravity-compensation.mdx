@@ -172,7 +172,7 @@ If the arm rises at every angle, your value is too high. If it sinks, it is too 
 
 <TryIt online={[
   { href: '#lab-eom-gravity', label: 'The joint above', what: 'find the largest payload the arm can pick up without moving.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/gravity-compensation', label: 'The full Python programs', what: 'set F to 0.02 in _joint.py and find the new range of estimates that stay put.' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/gravity-compensation', label: 'The full Python programs', what: 'set F to 0.02 in _joint.py and find the new range of estimates that stay put.' },
 ]} />
 
 <Meet interview="“How would you make an arm that a person can guide by hand?” Gravity compensation from the measured angles, on joints that accept a torque command. Friction, inertia and errors in the model or payload limit how light it feels." job="Bring compensation up gently: support the arm, start at half the calculated torque with a low torque limit, and keep hands and faces out of its path. A wrong sign drives the arm with gravity, not against it. This has not been tried on hardware for this course." />

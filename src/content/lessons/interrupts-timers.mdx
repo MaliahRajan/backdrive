@@ -174,7 +174,7 @@ Timers can also switch a pin high and low with no handler at all. That keeps PWM
 
 <TryIt online={[
   { href: '#lab-uno-torn', label: 'The virtual Uno', what: 'catch a torn reading, then stop it with the protected program.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/interrupts-timers', label: 'The three programs', what: 'in 01_count.py poll every 1 ms and find the first rate that still goes wrong.' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/interrupts-timers', label: 'The three programs', what: 'in 01_count.py poll every 1 ms and find the first rate that still goes wrong.' },
 ]} need={['uno', 'jumpers']}>
 
 With no motors connected, take the handler sketch from Part 1. Add `Serial.begin(9600);` to `setup()`, and in `loop()` print a protected copy of `pulses`. Upload it and open the serial monitor. Touch a wire from pin 2 to GND and lift it: the count should rise, often by more than one, because a bare wire bounces. This has not been tried on hardware.

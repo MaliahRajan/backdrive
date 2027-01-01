@@ -137,7 +137,7 @@ To change the lengths you add `--policy.chunk_size=100 --policy.n_action_steps=5
 
 <TryIt online={[
   { href: '#lab-dem-chunk', label: 'The lab above', what: 'move the box and find a setting that still reaches it.' },
-  { href: 'https://github.com/MaliahRajan/backdrive/tree/main/lesson-code/action-chunking', label: 'The Python programs', what: 'run 02_moved.py and compare the two columns (the third program also needs NumPy).' },
+  { href: 'https://github.com/MaliahRajan/barebots/tree/main/lesson-code/action-chunking', label: 'The Python programs', what: 'run 02_moved.py and compare the two columns (the third program also needs NumPy).' },
 ]} />
 
 <Meet interview="“Why predict a sequence of actions?” Fewer decisions for errors to build on, and a pause can be carried through. Then give the cost: slower reaction and joins between chunks." job="Write the chunk length, the steps run per look and the control rate next to every result. Before a long chunk drives a real arm, limit how far each command may go (on the SO-101 follower, --robot.max_relative_target=5.0, a starting value not tested here), because nothing the policy sees will stop it early. This safety advice is general practice and has not been checked against a safety standard." />

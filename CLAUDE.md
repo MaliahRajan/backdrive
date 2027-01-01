@@ -21,5 +21,5 @@
 - Sign in with a scoped `CLOUDFLARE_API_TOKEN` ("Edit Cloudflare Workers" template) set in the shell. This repository is public: never commit tokens, keys, account IDs or login emails.
 
 ## Address
-- The site's address is barebots.io, bought on 2027-01-01. Keep the old workers.dev address serving: readers' progress is stored per address, and `moveReaders` in `src/config.ts` carries it across. Turn that on only once barebots.io is listed under Firebase Authorised domains.
+- The site's address is barebots.io, bought on 2027-01-01. Keep the old workers.dev address serving: readers' progress is stored per address, and `moveReaders` in `src/config.ts` (on) sends visitors across with it. A new address needs adding to Firebase Authorised domains first, or sign-in fails there.
 - Free addresses are `<worker>.<account subdomain>.workers.dev`. Changing the account subdomain affects every Worker on the account.

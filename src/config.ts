@@ -21,7 +21,7 @@ export const firebaseConfig = {
 export const oldHosts: readonly string[] = ['backdrive.m-maliah-rajan.workers.dev', 'www.barebots.io'];
 /** Send visitors of an old address to the new one, with their progress. Turn on only when the new address
  *  works, sign-in included: Firebase must list it under Authorised domains. */
-export const moveReaders: boolean = false;
+export const moveReaders: boolean = true;
 
 export const site = {
   name: 'Barebots',

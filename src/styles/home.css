@@ -29,6 +29,7 @@ body.home { background: transparent; font: 400 18px/1.5 var(--sans); overflow-x:
 .hero { position: relative; isolation: isolate; min-height: max(580px, calc(100svh - 64px)); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px 24px 90px; text-align: center; overflow: hidden; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(var(--rule-2) 1px, transparent 1.2px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, #000 30%, transparent 78%); mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, #000 30%, transparent 78%); }
 .hero h1 { font-size: clamp(48px, 7.4vw, 104px); max-width: 9.5em; position: relative; z-index: 3; }
+.hero h1 .keep { white-space: nowrap; }
 .rot { font: 800 .74em/1 var(--dot); letter-spacing: -.05em; }
 .caret { display: inline-block; width: .07em; height: .7em; margin-left: .1em; background: var(--orange); animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }

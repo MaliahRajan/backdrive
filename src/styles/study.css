@@ -85,7 +85,7 @@ a.mod:hover .vis .folder { transform: rotate(1deg) translateY(-4px); }
 .prose th { font-weight: 700; border-bottom-color: var(--rule-2); }
 .lead > p:first-child { margin-top: 28px; font-size: 19px; }
 /* A closed lesson shows its opening and the sign-in box only. */
-[data-locked] .lead, [data-locked] section, [data-locked] #done-btn, [data-locked] .support, .lhead:has(+ [data-locked]) #toc-btn, [data-lesson]:not([data-locked]) .signin { display: none; }
+[data-locked] .lead, [data-locked] section, [data-locked] #done-btn, .lhead:has(+ [data-locked]) #toc-btn, [data-lesson]:not([data-locked]) .signin { display: none; }
 .signin { margin-top: 28px; }
 .signin h2 { margin-top: 0; }
 

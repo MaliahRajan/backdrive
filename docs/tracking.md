@@ -28,7 +28,6 @@ Each event goes to Google Analytics, and onto the data layer for Google Tag Mana
 | `ui_click` | Any link or button | `element_text`, `element_id`, `element_type`, `area`, `link_url` |
 | `ui_change` | A slider, tick box, choice or number is changed | `element_id`, `element_type`, `value`, `area` |
 | `scroll_depth` | 25, 50, 75, 100 per cent of a page | `percent` |
-| `donate_click` | The donation button | `area` |
 | `theme_change`, `progress_export`, `progress_import`, `progress_reset` | Settings | `theme` |
 | `exception` | A script error (five per page at most) | `description`, `fatal` |
 

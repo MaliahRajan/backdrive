@@ -1,6 +1,0 @@
----
-/** The donation link. It is nothing at all until donateUrl is set in src/config.ts. */
-import { donateUrl } from '../config';
-interface Props { class?: string }
----
-{donateUrl && <a class={Astro.props.class} href={donateUrl} rel="noopener" target="_blank" data-donate>Buy me a coffee</a>}

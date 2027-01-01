@@ -58,7 +58,6 @@ in `src/labs/logic/workbench-robots.ts` and the bench sums in `src/labs/logic/wo
 | What | Where |
 | --- | --- |
 | Name, tagline, site address | `src/config.ts` |
-| Donation button | `donateUrl` in `src/config.ts`; empty hides it |
 | Logo | `src/components/Mark.astro` and `public/favicon.svg`; pictures made from it: `node scripts/brand.mjs` |
 | Lesson text | `src/content/lessons/*.mdx` |
 | Quiz questions | `src/data/quiz/*.ts` (`right` is shuffled at build time) |

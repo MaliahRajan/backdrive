@@ -2,8 +2,6 @@
 import { render } from 'astro:content';
 import '../../styles/sheets.css';
 import StudyLayout from '../../layouts/StudyLayout.astro';
-import Donate from '../../components/Donate.astro';
-import { donateUrl } from '../../config';
 import Folder from '../../components/art/Folder.astro';
 import LevelTag from '../../components/LevelTag.astro';
 import { coverFor } from '../../components/art/skills';
@@ -110,8 +108,6 @@ const toc = [
       </section>
 
       {ahead && <p class="needs"><b>Up next:</b> {ahead.idea}{ahead.needs.includes(lesson.id) && ' It builds on this lesson.'}</p>}
-
-      {donateUrl && <p class="needs support"><b>Did this help?</b> Barebots is free. <Donate class="btn small" /></p>}
 
       <nav class="lfoot" aria-label="Lesson navigation">
         {prev && <a class="navcard" href={`/lessons/${prev.id}`}><small>Previous</small><b>{fullTitle(prev.data)}</b></a>}

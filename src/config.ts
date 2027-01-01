@@ -5,10 +5,6 @@ export const signInAfter = { lessons: 3, minutes: 20 };
 /** A Google Tag Manager container ID, such as 'GTM-ABC1234'. Empty: Tag Manager is not loaded. */
 export const gtmId: string = '';
 
-/** Where readers can give money: a Buy Me a Coffee, Razorpay, Ko-fi or similar page of your own, starting https://.
- *  Empty: no donation button anywhere. */
-export const donateUrl: string = '';
-
 /** The web app's settings from the Firebase console (project bare-bots). They identify the project and are
  *  sent to every visitor, so they are not secrets. Never put a service account key in this repository. */
 export const firebaseConfig = {

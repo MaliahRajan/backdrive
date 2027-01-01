@@ -1,7 +1,5 @@
 ---
 import StudyLayout from '../layouts/StudyLayout.astro';
-import Donate from '../components/Donate.astro';
-import { donateUrl } from '../config';
 ---
 <StudyLayout title="Settings" page="settings" crumbs={[{ label: 'Settings' }]}>
   <header class="card pad"><h1 class="h1">Settings</h1></header>
@@ -13,7 +11,6 @@ import { donateUrl } from '../config';
     <div class="setrow"><div><b>Export progress</b><p>Download your progress as a file.</p></div><button class="btn" type="button" id="export">Download</button></div>
     <div class="setrow"><div><b>Import progress</b><p>Replace what is here with a file you exported.</p></div><label class="btn">Choose file<input class="sr" type="file" id="import" accept="application/json,.json" /></label></div>
     <div class="setrow"><div><b>Reset progress</b><p>Delete lessons done, streak and reviews from this browser.</p></div><button class="btn" type="button" id="reset">Reset</button></div>
-    {donateUrl && <div class="setrow"><div><b>Support Barebots</b><p>The course is free. A donation is welcome and never needed.</p></div><Donate class="btn" /></div>}
     <p class="label" role="status" id="msg"></p>
   </section>
   <script>

@@ -17,6 +17,12 @@ export const firebaseConfig = {
   measurementId: 'G-MVZJT4J8BD',
 };
 
+/** Addresses the site used to be read at, or is also reached at. */
+export const oldHosts: readonly string[] = ['backdrive.m-maliah-rajan.workers.dev', 'www.barebots.io'];
+/** Send visitors of an old address to the new one, with their progress. Turn on only when the new address
+ *  works, sign-in included: Firebase must list it under Authorised domains. */
+export const moveReaders: boolean = false;
+
 export const site = {
   name: 'Barebots',
   /** Second half is set in the accent colour. */
@@ -24,7 +30,7 @@ export const site = {
   tagline: 'The fascinating world of robotics.',
   description: 'Discover how things work, explore the science behind intelligent machines, and experience robotics through interactive learning.',
   /** Where the site is published; link previews need the full address. */
-  url: 'https://backdrive.m-maliah-rajan.workers.dev',
+  url: 'https://barebots.io',
   repo: 'https://github.com/MaliahRajan/backdrive',
   youtube: 'https://www.youtube.com/@bare-bots',
 };

@@ -15,6 +15,7 @@ const full = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{full}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, site.url)} />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content={site.name} />
@@ -42,6 +43,8 @@ const full = title ? `${title} | ${site.name}` : `${site.name}: ${site.tagline}`
     <script>
       import { autotrack } from '../scripts/autotrack';
       autotrack();
+      import { move } from '../scripts/move';
+      move();
       import { countTime } from '../lib/sign-in-rule';
       countTime();
     </script>

@@ -2,7 +2,7 @@
 
 A free, open-source robotics course of 17 modules and 173 lessons (status in docs/curriculum.md), with a walking robot you can drive in the browser.
 
-**Read it at https://backdrive.m-maliah-rajan.workers.dev** and watch at https://www.youtube.com/@bare-bots
+**Read it at https://barebots.io** and watch at https://www.youtube.com/@bare-bots
 
 Barebots was called Backdrive until December 2026. The repository, the web address and the names of the saved
 progress in the browser still use the old name, so that links and progress keep working.

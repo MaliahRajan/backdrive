@@ -1,0 +1,10 @@
+{
+  "name": "backdrive",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "assets": { "directory": "../dist" },
+  "routes": [
+    { "pattern": "barebots.io", "custom_domain": true },
+    { "pattern": "www.barebots.io", "custom_domain": true }
+  ]
+}

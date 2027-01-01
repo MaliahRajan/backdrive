@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE: https://backdrive.m-maliah-rajan.workers.dev
+  SITES: https://barebots.io https://backdrive.m-maliah-rajan.workers.dev
 
 jobs:
   publish:
@@ -40,14 +40,18 @@ jobs:
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || unset CLOUDFLARE_ACCOUNT_ID
           cd "$(mktemp -d)"
-          npx --yes wrangler@4 deploy --assets "$GITHUB_WORKSPACE/dist" --name backdrive --compatibility-date 2026-12-30
+          npx --yes wrangler@4 deploy --config "$GITHUB_WORKSPACE/deploy/wrangler.json"
       - name: Check the live pages
         run: |
-          for page in index.html workbench/arm/index.html; do
-            url="$SITE/${page%index.html}"
-            for attempt in 1 2 3 4 5 6; do
-              curl -fsSL "$url" | cmp -s - "dist/$page" && break
-              [ "$attempt" = 6 ] && { echo "::error::$url does not match this build"; exit 1; }
-              sleep 10
+          # A new address can take a few minutes to get its certificate.
+          for site in $SITES; do
+            for page in index.html workbench/arm/index.html; do
+              url="$site/${page%index.html}"
+              for attempt in $(seq 30); do
+                curl -fsSL "$url" | cmp -s - "dist/$page" && break
+                [ "$attempt" = 30 ] && { echo "::error::$url does not match this build"; exit 1; }
+                sleep 10
+              done
+              echo "$url matches this build"
             done
           done

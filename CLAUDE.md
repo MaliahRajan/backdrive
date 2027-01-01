@@ -11,16 +11,15 @@
 - Commit as `sf2k24` with an empty email (`git config user.name sf2k24` and `git config user.email ""`), never as `Claude`.
 
 ## Publishing to Cloudflare
-- Live at https://backdrive.m-maliah-rajan.workers.dev: a Worker named `backdrive` that serves `dist/` as static files.
+- Live at https://barebots.io (also www.barebots.io and https://backdrive.m-maliah-rajan.workers.dev): a Worker named `backdrive` that serves `dist/` as static files. Its settings and domains are in `deploy/wrangler.json`.
 - A push to `main` publishes it (`.github/workflows/cloudflare.yml`, using the repository secret `CLOUDFLARE_API_TOKEN`). If that cannot run, publish by hand with Node from `.nvmrc`:
 
       npm ci && npm run build && npm run links   # root build, not build:pages
       repo="$PWD"; cd "$(mktemp -d)"             # run Wrangler outside the repo
-      npx wrangler@4 deploy --assets "$repo/dist" --name backdrive --compatibility-date 2026-12-30
+      npx wrangler@4 deploy --config "$repo/deploy/wrangler.json"
 
 - Sign in with a scoped `CLOUDFLARE_API_TOKEN` ("Edit Cloudflare Workers" template) set in the shell. This repository is public: never commit tokens, keys, account IDs or login emails.
 
 ## Address
+- The site's address is barebots.io, bought on 2027-01-01. Keep the old workers.dev address serving: readers' progress is stored per address, and `moveReaders` in `src/config.ts` carries it across. Turn that on only once barebots.io is listed under Firebase Authorised domains.
 - Free addresses are `<worker>.<account subdomain>.workers.dev`. Changing the account subdomain affects every Worker on the account.
-- A shorter address needs a domain we own. `barebots.dev` showed no registration on 2026-12-31 and has not been bought. `backdrive.dev` and `backdrivelabs.dev` showed no registration on 2026-12-31; neither of those has been bought either. `backdrive.labs.dev` is not possible, as `labs.dev` belongs to someone else.
-- After buying a domain, attach it to the `backdrive` Worker as a custom domain.

@@ -1,6 +1,6 @@
 /** Every event goes through here. It is put on the data layer (for Google Tag Manager) and sent to Google Analytics.
  *  Nothing is sent anywhere except from the published site. The events are listed in docs/tracking.md. */
-import { gtmId, site } from '../config';
+import { gtmId, oldHosts, site } from '../config';
 
 export type Params = Record<string, string | number | boolean>;
 type Layered = Window & { dataLayer?: unknown[] };
@@ -35,7 +35,7 @@ function loadTagManager(w: Layered) {
 }
 
 async function start(): Promise<Sender | null> {
-  if (location.hostname !== new URL(site.url).hostname) return null;
+  if (location.hostname !== new URL(site.url).hostname && !oldHosts.includes(location.hostname)) return null;
   loadTagManager(window);
   try {
     const [{ initializeAnalytics, isSupported, logEvent, setUserId, setUserProperties }, { app }] = await Promise.all([import('firebase/analytics'), import('../lib/firebase')]);

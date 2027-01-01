@@ -19,6 +19,7 @@ export function autotrack() {
     const el = (e.target as Element).closest?.<HTMLElement>('a, button, summary, [role="button"], label.btn');
     if (!el) return;
     const link = el instanceof HTMLAnchorElement ? el : null;
+    if (el.hasAttribute('data-donate')) track('donate_click', { area: area(el) });
     track('ui_click', {
       element_text: el.getAttribute('aria-label') || el.querySelector('.letter + span')?.textContent || el.textContent || '',
       element_id: el.id || el.dataset.go || el.dataset.drive || el.dataset.v || '',
